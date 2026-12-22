@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<title>Momentum crash lab</title>
+<meta name="claude:search" content="A 3D physics game for Grade 12 learners about momentum and impulse. The player sets a launch speed, a change in momentum, a crumple-zone stopping time and a drone speed, then runs crash tests with a minibus taxi to see if the working was right. Five short missions give marks out of 20. Also a crash test simulator, a momentum quiz game and a prototype of SKYLearnIQ Quest.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Momentum crash lab</h1>
+  <ol id="steps" aria-label="Missions"></ol>
+  <p id="score"></p>
+  <button type="button" id="sound" aria-pressed="true">Sound on</button>
+</header>
+<main>
+  <div id="stage">
+    <div id="scene" role="img" aria-label="Crash test yard with a minibus taxi on a test road"></div>
+    <p id="no3d" hidden>This device can't show the 3D yard. You can still play: the results appear in the panel.</p>
+    <p id="speed" aria-hidden="true"></p>
+    <figure id="hud"><figcaption>Net force on taxi</figcaption><svg id="graph" viewBox="0 0 220 96" role="img" aria-label="Force against time graph"></svg><p id="area"></p></figure>
+  </div>
+  <section id="panel">
+    <div id="play">
+      <h2 id="title"></h2>
+      <p id="concept"></p>
+      <p id="brief"></p>
+      <dl id="given"></dl>
+      <p id="note"></p>
+      <div id="set">
+        <label for="dial" id="dialLabel"></label>
+        <output id="value" for="dial"></output>
+        <div id="slide"><button type="button" id="less" aria-label="Less">−</button><input type="range" id="dial"><button type="button" id="more" aria-label="More">+</button></div>
+        <p id="extra"></p>
+        <div id="choice" hidden><p id="choiceLabel"></p><div id="options"></div></div>
+        <button type="button" id="go"></button>
+        <p id="left"></p>
+      </div>
+      <div id="result" hidden>
+        <h3 id="head" tabindex="-1"></h3>
+        <p id="why"></p>
+        <p id="earned"></p>
+        <ol id="working" hidden></ol>
+        <button type="button" id="next"></button>
+      </div>
+      <details>
+        <summary>Data sheet</summary>
+        <ul>
+          <li>p = mv</li><li>Δp = mv<sub>f</sub> − mv<sub>i</sub></li><li>F<sub>net</sub>Δt = Δp</li><li>E<sub>k</sub> = ½mv²</li><li>Σp<sub>before</sub> = Σp<sub>after</sub> in an isolated system</li>
+        </ul>
+      </details>
+    </div>
+    <div id="end" hidden>
+      <h2>Your crash report</h2>
+      <p id="pct"></p>
+      <p id="sum"></p>
+      <ul id="bars"></ul>
+      <p id="advice"></p>
+      <button type="button" id="again">Play again with new numbers</button>
+      <button type="button" id="copy">Copy my results</button>
+      <p id="copied" role="status"></p>
+    </div>
+  </section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="missions.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
