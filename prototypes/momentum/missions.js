@@ -6,7 +6,7 @@
 
   // 2500 -> "2 500", 0.1 -> "0,1", as printed in NSC papers.
   const num = (n, dp = 2) => {
-    const [whole, frac] = String(Math.abs(+n.toFixed(dp))).split(".");
+    const [whole, frac] = String(+(Math.abs(n) * (1 + 1e-12)).toFixed(dp)).split(".");
     return (n < 0 ? "−" : "") + whole.replace(/\B(?=(\d{3})+$)/g, "\u00a0") + (frac ? "," + frac : "");
   };
   const signed = (n, dp) => (n > 0 ? "+" : "") + num(n, dp);

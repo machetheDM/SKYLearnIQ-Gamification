@@ -37,7 +37,7 @@
     box.innerHTML = (ghost ? rect(ghost, ghost.dt, "ghost") : "") + (upto ? rect(now, upto, "now") : "") +
       (s.limit ? `<line class="limit" x1="${X(0)}" x2="${W - 6}" y1="${Y(s.limit)}" y2="${Y(s.limit)}"/><text class="limit" x="${W - 6}" y="${Y(s.limit) - 4 < 12 ? Y(s.limit) + 13 : Y(s.limit) - 4}" text-anchor="end">Safe limit</text>` : "") +
       `<path class="axis" d="M${X(0)} 4V${Y(0)}H${W - 4}"/><text x="${W - 6}" y="${H - 4}" text-anchor="end">${num(span)} s</text><text x="${L}" y="${H - 4}">0</text>`;
-    $("area").textContent = upto >= now.dt ? `${num(now.F, 0)} N × ${num(now.dt)} s = ${num(now.F * now.dt, 0)} N·s` : "Force × time = impulse";
+    $("area").textContent = upto >= now.dt && (mission().id !== "impulse" || S.log[S.i]) ? `${num(now.F, 0)} N × ${num(now.dt)} s = ${num(now.F * now.dt, 0)} N·s` : "Force × time = impulse";
   }
 
   // ---- screens
@@ -108,6 +108,7 @@
       if (out.ok || S.tries >= TRIES) S.log[S.i] = { id: m.id, concept: m.concept, marks: m.marks, got: out.ok ? award(m.marks, S.tries) : 0, tries: S.tries, answers: S.answers };
       ghost = m.id === "crumple" && !out.ok ? pulse(s) : null;
       if (s.kind !== "pair" && view && (m.id !== "impulse" || out.ok || S.tries >= TRIES)) view.board(label(m), s.board, s.boardUnit, out.ok ? "#4ade80" : "#ff8a80");
+      if (m.id === "impulse" && S.log[S.i]) graph(s, 9); // the area is the answer, so it waits until the mission is over
       chime(out.ok); progress(); controls(); $("head").focus({ preventScroll: true }); $("result").scrollIntoView({ block: "nearest" });
     };
     if (!view) { graph(s, 9); return settle(); }

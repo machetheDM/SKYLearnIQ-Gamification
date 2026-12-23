@@ -1,0 +1,7 @@
+{
+  "name": "Quest.Editor",
+  "rootNamespace": "Quest.EditorTools",
+  "references": ["Quest"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

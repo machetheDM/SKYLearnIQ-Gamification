@@ -1,0 +1,19 @@
+# Unity
+/unity/[Ll]ibrary/
+/unity/[Tt]emp/
+/unity/[Oo]bj/
+/unity/[Ll]ogs/
+/unity/[Uu]ser[Ss]ettings/
+/unity/Builds/
+/unity/*.csproj
+/unity/*.sln
+/unity/*.slnx
+/unity/.vs/
+/unity/Checks/bin/
+/unity/Checks/obj/
+*.apk
+*.aab
+*.keystore
+# Blender and Python
+*.blend1
+__pycache__/

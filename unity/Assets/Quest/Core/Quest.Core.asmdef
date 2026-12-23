@@ -1,0 +1,6 @@
+{
+  "name": "Quest.Core",
+  "rootNamespace": "Quest",
+  "noEngineReferences": true,
+  "autoReferenced": true
+}

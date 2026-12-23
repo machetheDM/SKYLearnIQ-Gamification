@@ -1,0 +1,6 @@
+{
+  "name": "Quest",
+  "rootNamespace": "Quest",
+  "references": ["Quest.Core"],
+  "autoReferenced": true
+}
