@@ -125,7 +125,7 @@ namespace Quest
                 Words(list, "topic", Display, group.Key);
                 var cards = Box(list, "cards");
                 foreach (var x in group) Card(cards, Kinds[x.Kind], x.Title, x.Aim, () => Opened?.Invoke(x.Id));
-                if (crashLab && group.Key == "Momentum and impulse") Card(cards, "Game", "Momentum crash lab", "Solve six crash tests with a minibus taxi. Each mission is marked.", () => CrashLab?.Invoke());
+                if (crashLab && group.Key == "Momentum and impulse") Card(cards, "Game", "Momentum crash lab", "Solve five crash tests with a minibus taxi. Each mission is marked.", () => CrashLab?.Invoke());
             }
         }
 
