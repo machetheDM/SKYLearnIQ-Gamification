@@ -8,47 +8,36 @@ namespace Quest
     /// Everything drawn over the 3D yard. Upright phones get the panel below the yard, wide screens get it
     /// on the right. The styles are in Resources/Quest/Quest.uss.
     /// </summary>
-    public class GameScreen
+    public class GameScreen : Page
     {
         public event Action<double> ValueChanged;
         public event Action<string> Picked;
-        public event Action<Rect> ViewChanged;
         public event Action<bool> Mute;
-        public event Action Test, Next, Again, Copy;
+        public event Action Test, Next, Again, Copy, Leave;
 
-        readonly VisualElement root, header, steps, stage, panel, dock, setting, choices, result, inText, report, mission, given, working, bars;
+        readonly VisualElement header, steps, stage, panel, dock, setting, choices, result, inText, report, mission, given, working, bars;
         readonly Label score, speed, title, concept, brief, note, dialLabel, value, extra, left, head, why, earned, choiceLabel, percent, sum, advice, copied;
-        readonly Button go, next, again, copy, sound;
+        readonly Button go, next, again, copy, sound, leave;
         readonly ScrollView scroll;
         readonly Dial dial = new Dial();
         readonly ForceGraph graph = new ForceGraph();
-        readonly Font medium, bold, display;
-        Vector2Int fitted;
-        Rect safe;
         bool muted;
 
-        public GameScreen(VisualElement host)
+        public GameScreen(VisualElement host) : base(host)
         {
-            medium = Resources.Load<Font>("Quest/Fonts/Barlow-Medium");
-            bold = Resources.Load<Font>("Quest/Fonts/Barlow-Bold");
-            display = Resources.Load<Font>("Quest/Fonts/BarlowCondensed-Bold");
-            host.style.flexGrow = 1;
-            root = Box(host, "quest");
-            root.styleSheets.Add(Resources.Load<StyleSheet>("Quest/Quest"));
-            root.style.unityFontDefinition = FontDefinition.FromFont(medium);
-
-            header = Box(root, "header");
-            Words(header, "name", display).text = "Momentum crash lab";
+            header = Box(Root, "header");
+            Words(header, "name", Display).text = "Momentum crash lab";
+            leave = Press(header, "sound", () => Leave?.Invoke(), "All experiments");
             sound = Press(header, "sound", () => { muted = !muted; sound.text = muted ? "Sound off" : "Sound on"; Mute?.Invoke(muted); });
             sound.text = "Sound on";
             steps = Box(header, "steps");
-            score = Words(header, "score", bold);
+            score = Words(header, "score", Bold);
 
-            var body = Box(root, "body");
+            var body = Box(Root, "body");
             stage = Box(body, "stage");
-            speed = Words(stage, "speed", bold);
+            speed = Words(stage, "speed", Bold);
             stage.Add(graph);
-            stage.RegisterCallback<GeometryChangedEvent>(_ => TellView());
+            Watch(stage);
 
             panel = Box(body, "panel");
             scroll = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
@@ -56,25 +45,25 @@ namespace Quest
             panel.Add(scroll);
 
             mission = Box(scroll, "mission");
-            title = Words(mission, "title", display);
+            title = Words(mission, "title", Display);
             concept = Words(mission, "concept");
             brief = Words(mission, "brief");
             given = Box(mission, "given");
             note = Words(mission, "note");
             inText = Box(mission, "in-text");
             result = Box(mission, "result");
-            head = Words(result, "head", display);
+            head = Words(result, "head", Display);
             why = Words(result, "why");
-            earned = Words(result, "earned", bold);
+            earned = Words(result, "earned", Bold);
             working = Box(result, "working");
-            Words(mission, "sheet-title", bold).text = "Data sheet";
+            Words(mission, "sheet-title", Bold).text = "Data sheet";
             foreach (var line in new[] { "p = mv", "Δp = mv<sub>f</sub> − mv<sub>i</sub>", "F<sub>net</sub>Δt = Δp", "E<sub>k</sub> = ½mv²", "Σp<sub>before</sub> = Σp<sub>after</sub> in an isolated system" })
                 Words(mission, "sheet").text = line;
 
             report = Box(scroll, "report");
-            Words(report, "title", display).text = "Your crash report";
-            percent = Words(report, "percent", display);
-            sum = Words(report, "sum", bold);
+            Words(report, "title", Display).text = "Your crash report";
+            percent = Words(report, "percent", Display);
+            sum = Words(report, "sum", Bold);
             bars = Box(report, "bars");
             advice = Words(report, "advice");
             again = Press(report, "main", () => Again?.Invoke());
@@ -88,7 +77,7 @@ namespace Quest
             setting = Box(dock, "setting");
             var line1 = Box(setting, "line");
             dialLabel = Words(line1, "dial-label");
-            value = Words(line1, "value", display);
+            value = Words(line1, "value", Display);
             dial.Changed += v => ValueChanged?.Invoke(v);
             setting.Add(dial);
             extra = Words(setting, "extra");
@@ -99,65 +88,19 @@ namespace Quest
             next = Press(dock, "main", () => Next?.Invoke());
         }
 
-        // ---- building blocks
-        static VisualElement Box(VisualElement parent, string style)
-        {
-            var e = new VisualElement();
-            e.AddToClassList(style);
-            parent.Add(e);
-            return e;
-        }
+        /// <summary>Only when the virtual lab is in the app too.</summary>
+        public bool CanLeave { set => Show(leave, value); }
 
-        Label Words(VisualElement parent, string style, Font font = null)
+        protected override void Fitted(Vector2Int size, float left, float right, float top, float bottom)
         {
-            var l = new Label { pickingMode = PickingMode.Ignore, enableRichText = true };
-            l.AddToClassList(style);
-            if (font) l.style.unityFontDefinition = FontDefinition.FromFont(font);
-            parent.Add(l);
-            return l;
-        }
-
-        Button Press(VisualElement parent, string style, Action act)
-        {
-            var b = new Button(act);
-            b.AddToClassList("button"); b.AddToClassList(style);
-            b.style.unityFontDefinition = FontDefinition.FromFont(bold);
-            parent.Add(b);
-            return b;
-        }
-
-        static void Show(VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-        static void Set(Label l, string text) { l.text = text; Show(l, !string.IsNullOrEmpty(text)); }
-
-        // ---- size and shape
-        /// <summary>Keeps text a readable size on any phone, and moves the panel when the phone turns.</summary>
-        public void Fit(PanelSettings settings)
-        {
-            var size = new Vector2Int(Screen.width, Screen.height);
-            if (size == fitted && safe == Screen.safeArea) return;
-            fitted = size; safe = Screen.safeArea;
-            float shortest = Mathf.Min(size.x, size.y), scale = Mathf.Clamp(Screen.dpi / 160f, shortest / 720f, shortest / 360f);
-            settings.scaleMode = PanelScaleMode.ConstantPixelSize;
-            settings.scale = scale;
-            bool wide = size.x > size.y;
-            root.EnableInClassList("wide", wide);
-            root.EnableInClassList("tall", !wide);
             // A phone held sideways is too short for the controls and the question, so they scroll together.
-            if (wide && size.y / scale < 600) inText.Add(setting); else dock.Insert(0, setting);
-            float leftGap = safe.xMin / scale, rightGap = (size.x - safe.xMax) / scale, bottomGap = safe.yMin / scale;
-            header.style.paddingTop = 8 + (size.y - safe.yMax) / scale;
-            header.style.paddingLeft = 16 + leftGap;
-            header.style.paddingRight = 16 + rightGap;
-            panel.style.paddingRight = rightGap;
-            dock.style.paddingBottom = 12 + bottomGap;
-            speed.style.left = 12 + leftGap;
-        }
-
-        void TellView()
-        {
-            var all = root.worldBound; var s = stage.worldBound;
-            if (all.width <= 0 || all.height <= 0 || s.width <= 0 || s.height <= 0) return;
-            ViewChanged?.Invoke(new Rect((s.xMin - all.xMin) / all.width, (all.yMax - s.yMax) / all.height, s.width / all.width, s.height / all.height));
+            if (Wide && size.y / Scale < 600) inText.Add(setting); else dock.Insert(0, setting);
+            header.style.paddingTop = 8 + top;
+            header.style.paddingLeft = 16 + left;
+            header.style.paddingRight = 16 + right;
+            panel.style.paddingRight = right;
+            dock.style.paddingBottom = 12 + bottom;
+            speed.style.left = 12 + left;
         }
 
         // ---- what to show
@@ -183,7 +126,7 @@ namespace Quest
             {
                 var pair = Box(given, "fact");
                 Words(pair, "fact-name").text = row[0];
-                Words(pair, "fact-value", bold).text = row[1];
+                Words(pair, "fact-value", Bold).text = row[1];
             }
             Set(note, m.Note);
             speed.text = "";
@@ -198,7 +141,7 @@ namespace Quest
             var m = a.Mission; var c = m.Control;
             dialLabel.text = c.Label;
             value.text = c.Show(a.Value);
-            dial.Show(c, a.Value);
+            dial.Show(c.Min, c.Max, c.Step, a.Value);
             dial.SetEnabled(!testing);
             double? zone = m.Zone(a.Value);
             Set(extra, zone == null ? "" : $"Crumple zone: {Text.Num(zone.Value)} m of the {Text.Num(Crash.Nose)} m in front of the driver");
@@ -262,7 +205,7 @@ namespace Quest
             {
                 var line = Box(bars, "line");
                 Words(line, "bar-name").text = r.Concept;
-                Words(line, "bar-mark", bold).text = $"{r.Got} / {r.Marks}";
+                Words(line, "bar-mark", Bold).text = $"{r.Got} / {r.Marks}";
                 Box(Box(bars, "bar"), "bar-fill").style.width = new Length(100f * r.Got / r.Marks, LengthUnit.Percent);
             }
             advice.text = a.Advice();

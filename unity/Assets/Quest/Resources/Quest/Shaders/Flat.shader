@@ -7,6 +7,7 @@ Shader "Quest/Flat"
         [HideInInspector] _Src ("Source blend", Float) = 1
         [HideInInspector] _Dst ("Target blend", Float) = 0
         [HideInInspector] _ZWrite ("Depth write", Float) = 1
+        [HideInInspector] _ZTest ("Depth test", Float) = 4
     }
     SubShader
     {
@@ -14,6 +15,7 @@ Shader "Quest/Flat"
         {
             Blend [_Src] [_Dst]
             ZWrite [_ZWrite]
+            ZTest [_ZTest]
             Cull Off
             CGPROGRAM
             #pragma vertex vert

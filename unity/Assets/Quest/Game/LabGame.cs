@@ -1,0 +1,76 @@
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace Quest
+{
+    /// <summary>The virtual lab. Put this on one empty object in a scene and press Play.</summary>
+    public class LabGame : MonoBehaviour
+    {
+        static string last = "";        // reopened after a visit to the crash lab
+
+        Lab.Experiment experiment;
+        Lab.Experiment[] all;
+        LabView view;
+        LabScreen screen;
+        PanelSettings panel;
+        float wait;
+
+        void Start()
+        {
+            Application.targetFrameRate = 60;
+            panel = Resources.Load<PanelSettings>("Quest/Panel");
+            if (!panel) { Debug.LogError("Set the project up first: SKYLearnIQ Quest > Set up project."); enabled = false; return; }
+
+            view = new GameObject("Bench").AddComponent<LabView>();
+            var document = gameObject.AddComponent<UIDocument>();
+            document.panelSettings = panel;
+            screen = new LabScreen(document.rootVisualElement, Application.CanStreamedLevelBeLoaded("Momentum"));
+            screen.ViewChanged += view.SetView;
+            screen.Turned += view.Turn;
+            screen.Zoomed += view.Zoom;
+            screen.Tapped += Tap;
+            screen.Opened += Open;
+            screen.Again += () => Open(experiment.Id);
+            screen.Left += Home;
+            screen.CrashLab += () => SceneManager.LoadScene("Momentum");
+            screen.Copied += text => GUIUtility.systemCopyBuffer = text;
+            all = Lab.Catalogue.All.Select(make => make()).ToArray();
+            if (last != "") Open(last); else Home();
+        }
+
+        void Home() { last = ""; experiment = null; view.Open(null); screen.ShowHome(all); }
+
+        void Open(string id)
+        {
+            last = id;
+            experiment = Lab.Catalogue.Open(id, Random.Range(1, 1000000));
+            view.Open(experiment.Scene);
+            screen.ShowExperiment(experiment);
+        }
+
+        /// <summary>A tap on the apparatus works its control, just like the panel.</summary>
+        void Tap(Vector2 at)
+        {
+            string id = view.Find(at);
+            var c = id == null ? null : experiment.Controls.FirstOrDefault(x => x.Id == id);
+            if (c == null || !c.Visible() || !c.Enabled()) return;
+            if (c is Lab.LabSlider s) s.Set(s.Value + s.Step);
+            else if (c is Lab.LabChoice h) h.Set((h.Index + 1) % h.Options.Length);
+            else if (c is Lab.LabButton b) b.Press();
+            screen.Tab("do");
+            screen.Refresh();
+        }
+
+        void Update()
+        {
+            screen.Fit(panel);
+            if (experiment == null) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            for (float left = dt; left > 1e-5f; left -= 0.05f) experiment.Step(Mathf.Min(left, 0.05f));
+            view.Draw(dt);
+            if ((wait += dt) > 0.15f) { wait = 0; screen.Refresh(); }
+        }
+    }
+}

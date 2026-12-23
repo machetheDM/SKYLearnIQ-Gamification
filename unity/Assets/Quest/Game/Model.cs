@@ -12,11 +12,12 @@ namespace Quest
         public readonly Transform Root;
         readonly Dictionary<string, Transform> parts = new Dictionary<string, Transform>();
 
-        public Model(string name, Transform parent)
+        /// <summary>Laboratory models keep their names in Quest/Models/Lab, and their glass looks like real glass.</summary>
+        public Model(string name, Transform parent, bool lab = false)
         {
             Root = new GameObject(name).transform;
-            var prefab = Resources.Load<GameObject>("Quest/Models/" + name);
-            if (!prefab) { Debug.LogError($"Model {name} is missing. Run blender/build_models.py."); return; }
+            var prefab = Resources.Load<GameObject>((lab ? "Quest/Models/Lab/" : "Quest/Models/") + name);
+            if (!prefab) { Debug.LogError($"Model {name} is missing. Run the scripts in the blender folder."); return; }
             var body = Object.Instantiate(prefab).transform;
             body.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
 
@@ -34,7 +35,7 @@ namespace Quest
             foreach (var r in body.GetComponentsInChildren<Renderer>())
             {
                 var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++) mats[i] = Paints.Get(mats[i] ? mats[i].name : "");
+                for (int i = 0; i < mats.Length; i++) mats[i] = Paints.Get((lab ? "Lab" : "") + (mats[i] ? mats[i].name : ""));
                 r.sharedMaterials = mats;
                 if (r is SkinnedMeshRenderer skin) skin.updateWhenOffscreen = true;
 

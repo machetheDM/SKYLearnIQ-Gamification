@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 namespace Quest
@@ -24,6 +25,8 @@ namespace Quest
             document.panelSettings = panel;
             screen = new GameScreen(document.rootVisualElement);
             screen.ViewChanged += yard.SetView;
+            screen.CanLeave = Application.CanStreamedLevelBeLoaded("Lab");
+            screen.Leave += () => SceneManager.LoadScene("Lab");
             screen.ValueChanged += v => { if (!yard.Busy) { attempt.SetValue(v); ShowSetting(); } };
             screen.Picked += p => { if (!yard.Busy) { attempt.Choose(p); ShowSetting(); } };
             screen.Test += Test;

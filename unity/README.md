@@ -1,8 +1,8 @@
 # SKYLearnIQ Quest in Unity
 
-The Momentum and Impulse game for Android, with models made in Blender.
+The virtual lab and the Momentum and Impulse game for Android, with models made in Blender.
 
-**Not opened in Unity yet.** The rules are tested, and the game code compiles against Unity 2021.3's libraries, but the shaders, styles and Android build have only been written. Expect to fix a few things the first time it opens.
+**What has been tried.** The Momentum game runs in the Unity Editor. The virtual lab's science is tested and its code compiles against Unity 2021.3's libraries, but its screens and shaders haven't been opened in Unity yet, and nobody has built the Android app yet.
 
 ## Open it
 
@@ -12,7 +12,9 @@ The Momentum and Impulse game for Android, with models made in Blender.
 4. In Hub, choose **Add > Add project from disk** and pick the `unity` folder. The first opening takes several minutes.
 5. Wait for "SKYLearnIQ Quest is ready" in the Console, then press **Play**. If it doesn't appear, use the menu **SKYLearnIQ Quest > Set up project**.
 
-Unity creates `.meta` files, a scene and settings the first time. Commit them.
+Unity creates `.meta` files, two scenes and settings the first time. Commit them.
+
+If you already have the project, commit your own Unity files first, then pull. When Unity opens it imports the lab models, creates `Lab.unity` and opens it.
 
 ## Put it on a phone
 
@@ -24,14 +26,17 @@ Test on a low-cost phone early.
 
 | Place | Job |
 |---|---|
-| `Assets/Quest/Core` | Physics, marking, feedback, attempts and crash timing. No Unity code. |
-| `Assets/Quest/Game` | The 3D yard, the screen, controls and sound |
+| `Assets/Quest/Core` | The Momentum game's physics, marking and crash timing. No Unity code. |
+| `Assets/Quest/Core/Lab` | The virtual lab: engine, experiments and apparatus facts. No Unity code. The browser lab runs the same files. |
+| `Assets/Quest/Game` | What draws them: the 3D yard and bench, screens, controls and sound |
 | `Assets/Quest/Resources/Quest` | Models, fonts, shaders and `Quest.uss` (colours and layout) |
 | `Assets/Quest/Editor` | Project setup, model import settings and the Android build |
 | `Checks` | Tests that run without Unity |
-| `../blender/build_models.py` | Makes all the models |
+| `../blender/build_models.py` | Makes the Momentum game's models |
+| `../blender/build_lab.py` | Makes the lab apparatus |
+| `../web` | The browser version of the lab: `web/build.sh`, then `node web/serve.js` |
 
-To add a topic, write its missions like `MomentumMissions.cs`. `Attempt` handles the marks.
+To add an experiment, follow `../docs/lab-authoring.md`. To add a game topic, write its missions like `MomentumMissions.cs`.
 
 ## Test the rules
 

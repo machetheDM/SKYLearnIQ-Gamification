@@ -7,16 +7,16 @@ using UnityEngine.UIElements;
 
 namespace Quest.EditorTools
 {
-    /// <summary>Creates the scene and settings the first time the project opens, and builds the Android app.</summary>
+    /// <summary>Creates the scenes and settings the first time the project opens, and builds the Android app.</summary>
     [InitializeOnLoad]
     public static class QuestSetup
     {
-        const string ScenePath = "Assets/Quest/Momentum.unity", PanelPath = "Assets/Quest/Resources/Quest/Panel.asset",
+        const string LabPath = "Assets/Quest/Lab.unity", CrashPath = "Assets/Quest/Momentum.unity", PanelPath = "Assets/Quest/Resources/Quest/Panel.asset",
             ThemePath = "Assets/Quest/Resources/Quest/Theme.tss", ApkPath = "Builds/SKYLearnIQ-Quest.apk";
 
         static QuestSetup() => EditorApplication.delayCall += () =>
         {
-            if (!EditorApplication.isPlayingOrWillChangePlaymode && !File.Exists(ScenePath)) SetUp();
+            if (!EditorApplication.isPlayingOrWillChangePlaymode && !(File.Exists(LabPath) && File.Exists(CrashPath))) SetUp();
         };
 
         [MenuItem("SKYLearnIQ Quest/Set up project")]
@@ -53,24 +53,27 @@ namespace Quest.EditorTools
                 Debug.LogWarning("Close and reopen Unity once, so that buttons respond.");
             }
 
-            if (!File.Exists(ScenePath))
-            {
-                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-                new GameObject("Momentum game").AddComponent<MomentumGame>();
-                EditorSceneManager.SaveScene(scene, ScenePath);
-            }
-            else EditorSceneManager.OpenScene(ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            if (!File.Exists(CrashPath)) MakeScene<MomentumGame>(CrashPath, "Momentum game");
+            if (!File.Exists(LabPath)) MakeScene<LabGame>(LabPath, "Virtual lab");
+            else EditorSceneManager.OpenScene(LabPath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(LabPath, true), new EditorBuildSettingsScene(CrashPath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("SKYLearnIQ Quest is ready. Press Play.");
+        }
+
+        static void MakeScene<T>(string path, string name) where T : Component
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            new GameObject(name).AddComponent<T>();
+            EditorSceneManager.SaveScene(scene, path);
         }
 
         [MenuItem("SKYLearnIQ Quest/Build Android app")]
         public static void BuildAndroid()
         {
-            if (!File.Exists(ScenePath) || !File.Exists(PanelPath)) SetUp();
+            if (!File.Exists(LabPath) || !File.Exists(CrashPath) || !File.Exists(PanelPath)) SetUp();
             Directory.CreateDirectory(Path.GetDirectoryName(ApkPath));
-            var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, ApkPath, BuildTarget.Android, BuildOptions.None);
+            var report = BuildPipeline.BuildPlayer(new[] { LabPath, CrashPath }, ApkPath, BuildTarget.Android, BuildOptions.None);
             bool ok = report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded;
             if (ok) { Debug.Log("Built " + Path.GetFullPath(ApkPath)); EditorUtility.RevealInFinder(ApkPath); }
             else Debug.LogError("The Android build failed. The first red error above says why.");

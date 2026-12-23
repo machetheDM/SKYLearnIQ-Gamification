@@ -27,11 +27,21 @@ namespace Quest
 
         static Material Make(string kind, Color colour)
         {
+            bool lab = kind.StartsWith("Lab");
+            if (lab) kind = kind.Substring(3);
+            if (lab && (kind == "Clear" || kind == "Glass"))
+            {
+                var glass = new Material(Resources.Load<Shader>("Quest/Shaders/Glass"));
+                glass.SetFloat("_Low", kind == "Clear" ? 0.07f : 0.35f);
+                glass.SetFloat("_High", kind == "Clear" ? 0.62f : 0.8f);
+                glass.SetColor(ColorId, colour);
+                return glass;
+            }
             bool flat = kind == "Flat" || kind == "Glass" || kind == "Beam";
             var m = new Material(Resources.Load<Shader>("Quest/Shaders/" + (flat ? "Flat" : "Solid")));
             if (kind == "Glass" || kind == "Beam")
             {
-                colour.a = kind == "Glass" ? 0.32f : 0.16f;
+                colour.a = kind == "Glass" ? 0.32f : lab ? 0.4f : 0.16f;
                 m.SetFloat("_Src", (float)BlendMode.SrcAlpha);
                 m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha);
                 m.SetFloat("_ZWrite", 0);
@@ -44,6 +54,34 @@ namespace Quest
             }
             m.SetColor(ColorId, colour);
             return m;
+        }
+
+        /// <summary>A surface the lab makes in code: wires, rays and liquids.</summary>
+        public static Material Sheet(Color colour, bool bright)
+        {
+            var m = new Material(Resources.Load<Shader>("Quest/Shaders/" + (bright ? "Flat" : "Sheet")));
+            Repaint(m, colour);
+            return m;
+        }
+
+        public static void Repaint(Material m, Color colour)
+        {
+            bool see = colour.a < 0.995f;
+            m.SetColor(ColorId, colour);
+            m.SetFloat("_Src", (float)(see ? BlendMode.SrcAlpha : BlendMode.One));
+            m.SetFloat("_Dst", (float)(see ? BlendMode.OneMinusSrcAlpha : BlendMode.Zero));
+            m.SetFloat("_ZWrite", see ? 0 : 1);
+            m.renderQueue = (int)(see ? RenderQueue.Transparent : RenderQueue.Geometry);
+        }
+
+        /// <summary>Recolours and lights one part. A null colour keeps its own.</summary>
+        public static void Tint(Renderer r, Color? colour, float glow)
+        {
+            if (colour == null && glow <= 0) { r.SetPropertyBlock(null); return; }
+            var block = new MaterialPropertyBlock();
+            if (colour is Color c) { c.a = r.sharedMaterial.GetColor(ColorId).a; block.SetColor(ColorId, c); }
+            if (glow > 0) block.SetFloat("_Glow", glow);
+            r.SetPropertyBlock(block);
         }
 
         /// <summary>Recolours one object without touching others that share its material.</summary>

@@ -5,6 +5,7 @@
 - Goal: a 3D game for each CAPS topic that learners play as their assessment. Grade 12 Physical Sciences (physics and chemistry) comes first, then Mathematics.
 - `prototypes/momentum/` is a browser prototype of the first topic; its `missions.js` holds the physics and marking to port to Unity.
 - `unity/` is the Unity 6.3 LTS version (Built-in render pipeline, UI Toolkit, no scene or prefab files to hand-edit). `Assets/Quest/Core` holds the rules with no Unity code; `Game` draws them. See `unity/README.md`.
-- `blender/build_models.py` makes every 3D model and exports it into the Unity project. Change the script, not the FBX files.
+- The virtual lab covers Grade 12 experiments and demonstrations. Each one is a C# class in `unity/Assets/Quest/Core/Lab/Experiments`, drawn by both Unity (`Game/Lab*.cs`) and the browser (`web/`, the same C# as WebAssembly). Read `docs/lab-authoring.md` before changing one.
+- `blender/build_models.py` makes the Momentum game's models, and `blender/build_lab.py` makes the lab apparatus. Change the scripts, not the FBX, GLB or `Kit_*.g.cs` files.
 - After changing rules, run `dotnet run --project unity/Checks` and the comparison in `unity/README.md`. The browser and Unity versions must agree.
 - The owner wants high effort in every session and subagent. `.claude/settings.json` sets the default.
