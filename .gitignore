@@ -17,3 +17,6 @@
 # Blender and Python
 *.blend1
 __pycache__/
+/web/dist/
+/web/host/bin/
+/web/host/obj/

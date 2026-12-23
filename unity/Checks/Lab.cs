@@ -1,0 +1,150 @@
+// Checks that every experiment must pass. Topic files add their own tests next to this one.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Quest.Lab;
+
+/// <summary>Drives an experiment the way a learner would.</summary>
+public class Bench
+{
+    public readonly Experiment E;
+    public Bench(string id, int seed = 1) { E = Catalogue.Open(id, seed); }
+
+    T Find<T>(string id) where T : LabControl => (T)(E.Controls.FirstOrDefault(c => c.Id == id) ?? throw new Exception($"{E.Id} has no control {id}"));
+    static void Usable(LabControl c) { if (!c.Visible() || !c.Enabled()) throw new Exception($"{c.Id} can't be used now"); }
+    public Bench Set(string id, double v) { var c = Find<LabSlider>(id); Usable(c); c.Set(v); return this; }
+    public Bench Pick(string id, string option)
+    {
+        var c = Find<LabChoice>(id); Usable(c);
+        int i = Array.IndexOf(c.Options, option);
+        if (i < 0) throw new Exception($"{id} has no option {option}");
+        c.Set(i); return this;
+    }
+    public Bench Press(string id) { var c = Find<LabButton>(id); Usable(c); c.Press(); return this; }
+    public Bench Wait(double seconds) { for (double t = 0; t < seconds; t += 0.02) E.Step(0.02); return this; }
+    /// <summary>Runs until the condition holds, and fails after a time limit.</summary>
+    public Bench Until(Func<bool> done, double limit = 300)
+    { for (double t = 0; !done(); t += 0.02) { if (t > limit) throw new Exception($"{E.Id}: still waiting after {limit} s"); E.Step(0.02); } return this; }
+    /// <summary>Records a row and fails if the experiment refuses.</summary>
+    public Bench Record() { int n = E.Table.Rows.Count; E.Record(); if (E.Table.Rows.Count != n + 1) throw new Exception($"{E.Id} did not record: {E.Message}"); return this; }
+    public string Read(string name) => E.Readings.First(r => r.Name == name).Value();
+    public Question Q(string concept) => E.Questions.First(q => q.Concept == concept);
+    /// <summary>Answers every question correctly and returns the marks.</summary>
+    public int AnswerAll()
+    {
+        if (!E.QuestionsOpen) throw new Exception($"{E.Id}: the questions are still closed");
+        foreach (var q in E.Questions) { if (q.IsNumber) q.Type(q.Answer().ToString("R", System.Globalization.CultureInfo.InvariantCulture)); else q.Pick(q.Right); }
+        return E.Got;
+    }
+}
+
+public static partial class LabTests
+{
+    static void Is(bool ok, string what) { if (!ok) throw new Exception(what); }
+    static void Close(double a, double b, double e, string what) => Is(Math.Abs(a - b) <= e, $"{what}: {a} is not within {e} of {b}");
+
+    static void Whole(Experiment e, string when)
+    {
+        void Fine(V3 v, string what) => Is(!double.IsNaN(v.X + v.Y + v.Z) && v.Length < 2000, $"{e.Id} {when}: {what} is at {v.X}, {v.Y}, {v.Z}");
+        void Colour(string c, string what) => Is(c == null || (c.Length == 6 && c.All(Uri.IsHexDigit)), $"{e.Id} {when}: {what} has the colour '{c}'");
+        foreach (var p in e.Scene.Props)
+        {
+            Fine(p.At, p.Id); Fine(p.Turn, p.Id);
+            foreach (var x in p.Parts) { Fine(x.Value.Move, p.Id + " " + x.Key); Fine(x.Value.Turn, p.Id + " " + x.Key); Fine(x.Value.Scale, p.Id + " " + x.Key); Colour(x.Value.Colour, p.Id + " " + x.Key); }
+            if (p.Liquid != null) { Is(p.Liquid.Volume >= 0 && p.Liquid.Volume <= p.Model.Capacity * 1.001, $"{e.Id} {when}: {p.Id} holds {p.Liquid.Volume} cm³ of {p.Model.Capacity}"); Colour(p.Liquid.Colour, p.Id); }
+            Is(p.Tap == "" || e.Controls.Any(c => c.Id == p.Tap), $"{e.Id}: tapping {p.Id} works a control that doesn't exist: {p.Tap}");
+        }
+        foreach (var s in e.Scene.Shapes) { Is(s.Points.All(v => !double.IsNaN(v) && Math.Abs(v) < 2000), $"{e.Id} {when}: shape {s.Id} has a bad point"); Colour(s.Colour, s.Id); Is(s.Points.Length < 60000, $"{s.Id} is too detailed for a phone"); }
+        foreach (var d in e.Scene.AllDots) { Fine(d.At, "a dot"); Colour(d.Colour, "a dot"); }
+        Is(e.Scene.AllDots.Count <= 600, $"{e.Id} {when}: {e.Scene.AllDots.Count} dots are too many for a phone");
+        foreach (var r in e.Readings) Is(!string.IsNullOrEmpty(r.Value()) && !r.Value().Contains("NaN") && !r.Value().Contains("∞"), $"{e.Id} {when}: {r.Name} reads '{r.Value()}'");
+        e.Graph()?.Draw();
+    }
+
+    /// <summary>The rules that hold for every experiment.</summary>
+    public static void Contract(Func<Experiment> make)
+    {
+        var e = make(); string id = e.Id;
+        foreach (var s in new[] { e.Id, e.Title, e.Topic, e.Aim, e.Model }) Is(!string.IsNullOrWhiteSpace(s), id + ": a description is missing");
+        Is(e.Subject == "Physics" || e.Subject == "Chemistry", id + ": subject");
+        Is(e.Method.Length >= 2 && e.Method.Length <= 7, id + ": give 2 to 7 steps");
+        Is(e.Kind == Kind.Demonstration || e.Variables.Length >= 3, id + ": an experiment needs its variables");
+        for (int seed = 1; seed <= 4; seed++) { var x = make(); x.Start(seed); Whole(x, "at the start"); Is(x.Questions.Count >= 3, id + ": ask at least 3 questions"); }
+
+        // Use every control at both ends, in a fixed random order, and make sure nothing breaks.
+        e = make(); e.Start(2); var random = new Random(3);
+        for (int turn = 0; turn < 160; turn++)
+        {
+            var usable = e.Controls.Where(c => c.Visible() && c.Enabled()).ToList();
+            if (usable.Count > 0)
+            {
+                var c = usable[random.Next(usable.Count)];
+                if (c is LabSlider s) { s.Set(random.Next(3) switch { 0 => s.Min, 1 => s.Max, _ => s.Min + random.NextDouble() * (s.Max - s.Min) }); Is(!string.IsNullOrEmpty(s.Text), s.Id); }
+                else if (c is LabChoice h) h.Set(random.Next(h.Options.Length));
+                else if (c is LabButton b) { Is(!string.IsNullOrEmpty(b.Caption), b.Id); b.Press(); }
+            }
+            for (int i = 0; i < 12; i++) e.Step(0.05);
+            Whole(e, $"after {turn} actions");
+            if (turn % 9 == 0) { e.Record(); if (e.Table.Rows.Count == e.Table.MaxRows) e.DeleteRow(0); }
+        }
+
+        // Every question can be answered, and gives sensible help.
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            e = make(); e.Start(seed);
+            foreach (var q in e.Questions)
+            {
+                string at = $"{id}, question '{q.Concept}'";
+                Is(q.Marks >= 1 && q.Concept != "" && q.Ask != "", at);
+                Is(q.IsNumber != q.Options.Length > 1, at + ": give Answer or Options, not both");
+                if (q.IsNumber)
+                {
+                    double a = q.Answer(); Is(!double.IsNaN(a) && !double.IsInfinity(a), at + ": the answer is " + a);
+                    foreach (var s in q.Slips) Is(s.Value != null && Math.Abs(s.Value() - a) > Math.Max(Math.Abs(a) * q.Within, q.WithinAmount) * 0.999 || e.Table.Rows.Count == 0, $"{at}: the slip {s.Code} is the same as the answer");
+                    Is(q.Working().Length > 0, at + ": show the working");
+                }
+                else { Is(q.Right >= 0 && q.Right < q.Options.Length && q.Why != "", at + ": explain why"); Is(q.Slips.All(s => s.Option >= 0 && s.Option != q.Right), at + ": slips"); }
+                Is(q.Slips.All(s => s.Code != "" && s.Help != ""), at + ": slips need a code and help");
+                if (q.IsNumber) q.Type(q.Answer().ToString("R", System.Globalization.CultureInfo.InvariantCulture)); else q.Pick(q.Right);
+                Is(q.Got == q.Marks, at + ": the right answer did not get full marks");
+            }
+            Is(e.Percent == 100, id + ": all right should be 100%");
+        }
+    }
+
+    /// <summary>Files on disk for every model, and nothing left over.</summary>
+    public static void ModelsExist(string root)
+    {
+        foreach (var m in Kit.All)
+        {
+            Is(File.Exists($"{root}/unity/Assets/Quest/Resources/Quest/Models/Lab/{m.Name}.fbx"), m.Name + ".fbx is missing");
+            Is(File.Exists($"{root}/web/lab/models/{m.Name}.glb"), m.Name + ".glb is missing");
+        }
+    }
+
+    public static IEnumerable<(string name, Action body)> Common()
+    {
+        yield return ("a vessel's level matches its volume", () =>
+        {
+            foreach (var m in Kit.All.Where(m => m.IsVessel))
+            {
+                Is(m.Capacity > 1, m.Name + " holds nothing");
+                double last = -1; for (int i = 0; i <= 10; i++) { double y = m.LevelFor(m.Capacity * i / 10); Is(y >= last, m.Name); last = y; }
+            }
+            Is(Kit.Get("Beaker").Capacity > 250 && Kit.Get("Flask").Capacity > 250, "beaker and flask sizes");
+        });
+        yield return ("numbers are read the way learners type them", () =>
+        {
+            foreach (var (t, v) in new[] { ("0,25", 0.25), ("0.25", 0.25), ("−3", -3.0), ("1 250", 1250.0), ("2,5x10^-3", 0.0025) }) { Is(Question.Read(t, out double x), t); Close(x, v, 1e-12, t); }
+            Is(!Question.Read("", out _) && !Question.Read("abc", out _), "bad text");
+        });
+        yield return ("graph axes and best fit", () =>
+        {
+            var g = new Graph { Series = { new Series { Points = { (0.2, 1.4), (0.4, 1.3), (0.6, 1.2) }, Fit = true } } };
+            var (m, c) = Graph.BestFit(g.Series[0].Points); Close(m, -0.5, 1e-9, "gradient"); Close(c, 1.5, 1e-9, "intercept");
+            var d = g.Draw(); Is(d.XTicks.Count >= 3 && d.YTicks.All(t => t.at > -0.01 && t.at < 1.01) && d.Lines.Count == 1, "drawing");
+        });
+        yield return ("ids are all different", () => Is(Catalogue.All.Select(m => m().Id).Distinct().Count() == Catalogue.All.Length, "two experiments share an id"));
+    }
+}

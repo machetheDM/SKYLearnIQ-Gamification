@@ -8,6 +8,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Assets/Quest/Core/*.cs" />
+    <Compile Include="../Assets/Quest/Core/**/*.cs" />
   </ItemGroup>
 </Project>

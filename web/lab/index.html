@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<title>SKYLearnIQ virtual lab</title>
+<meta name="claude:search" content="A 3D virtual science laboratory for Grade 12 Physical Sciences. The learner picks a physics or chemistry experiment, sets up and runs the apparatus, records readings in a table, sees a graph and answers marked questions. Follows South Africa's CAPS curriculum. Also a practical simulator, titration and circuit simulator, and science demonstrations.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>SKYLearnIQ virtual lab</h1>
+  <button type="button" id="back" hidden>All experiments</button>
+</header>
+<p id="wait" role="status">Opening the laboratory…</p>
+<main id="home" hidden>
+  <nav id="subjects" aria-label="Subject"></nav>
+  <div id="topics"></div>
+</main>
+<main id="lab" hidden>
+  <div id="stage"><div id="scene" role="img" aria-label="Laboratory bench"></div><dl id="readings"></dl></div>
+  <section id="panel">
+    <h2 id="title"></h2>
+    <p id="topic"></p>
+    <div id="tabs" role="tablist"></div>
+    <div id="prepare" role="tabpanel"></div>
+    <div id="do" role="tabpanel">
+      <p id="message" role="status"></p>
+      <div id="controls"></div>
+      <div id="results"></div>
+    </div>
+    <div id="questions" role="tabpanel"></div>
+  </section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="view.js"></script>
+<script type="module" src="lab.js"></script>
+</body>
+</html>

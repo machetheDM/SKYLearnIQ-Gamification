@@ -134,5 +134,13 @@ Test("the report names every concept and mistake", () =>
     Is(a.Report().EndsWith("Momentum: 2/3, 2 tests (empty-mass, correct)"), a.Report());
 });
 
+// ---- the virtual lab. Add words to run only matching lab tests: dotnet run --project unity/Checks -- titration
+string root = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../.."));
+Test("every lab model has its files", () => LabTests.ModelsExist(root));
+var labs = Quest.Lab.Catalogue.All.Select(make => ("contract: " + make().Id, (Action)(() => LabTests.Contract(make))))
+    .Concat(LabTests.Common()).Concat(LabTests.Mechanics()).Concat(LabTests.Waves()).Concat(LabTests.Electricity())
+    .Concat(LabTests.Organic()).Concat(LabTests.RatesEquilibrium()).Concat(LabTests.Acids()).Concat(LabTests.Electrochem());
+foreach (var (name, body) in labs) if (args.Length == 0 || args.Any(name.Contains)) Test(name, body);
+
 Console.WriteLine(failed == 0 ? "All tests passed." : $"{failed} failed.");
 return failed == 0 ? 0 : 1;
