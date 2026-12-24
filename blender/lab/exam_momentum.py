@@ -57,7 +57,7 @@ def MomentumBoard():
     """A white board, 6 wide and 4,2 high, for graphs, bars and vector diagrams. Its middle is the origin. Code draws on it at z = -0,16."""
     dark = mat("Matte", "334155")
     join("Board", [box("back", (6.2, 0.08, 4.4), (0, 0.03, 0), dark, 0.03), box("white", (6, 0.03, 4.2), (0, -0.03, 0), mat("Flat", "FFFFFF"))])
-    join("Legs", [box("leg", (0.12, 0.12, 5), (x, 0.4, -2.6), dark) for x in (-2.6, 2.6)] + [box("arm", (0.12, 0.3, 0.12), (x, 0.32, -1.2), dark) for x in (-2.6, 2.6)])
+    join("Legs", [box("leg", (0.12, 0.08, 2.9), (x, 0.03, -3.65), dark) for x in (-2.6, 2.6)])
 
 
 # ---- a spring between two trolleys, and a ramp
@@ -197,7 +197,7 @@ def MomentumBumperCar():
     shell = side_profile("shell", [(-0.76, 0.16), (0.74, 0.16), (0.76, 0.36), (0.5, 0.58), (0.24, 0.62), (0.12, 0.42), (-0.4, 0.38), (-0.5, 0.86), (-0.68, 0.88), (-0.78, 0.5)], 1.0, BLUE, bevel=0.05)
     join("Body", [shell])
     seat, trim = mat("Matte", "1F2937"), mat("Metal", "D7DCE2")
-    parts = [box("seat", (0.44, 0.7, 0.08), (-0.18, 0, 0.42), seat, 0.02), box("back", (0.08, 0.7, 0.42), (-0.4, 0, 0.62), seat, 0.02), box("stripe", (1.3, 1.02, 0.05), (0, 0, 0.27), trim), tube("pole", 0.025, 3.2, (-0.7, 0, 2.2), trim, seg=8)]
+    parts = [box("seat", (0.44, 0.7, 0.08), (-0.18, 0, 0.42), seat, 0.02), box("back", (0.08, 0.7, 0.42), (-0.4, 0, 0.62), seat, 0.02), box("stripe", (1.3, 1.02, 0.05), (0, 0, 0.27), trim), tube("pole", 0.018, 0.75, (-0.7, 0.3, 1.2), trim, seg=8), box("flag", (0.3, 0.012, 0.18), (-0.56, 0.3, 1.48), YELLOW)]
     ring = pipe("wheel", [(0.1 + 0.05 * math.sin(t), 0.16 * math.cos(t), 0.78 + 0.15 * math.sin(t)) for t in [i * math.tau / 16 for i in range(17)]], 0.018, seat, 6)
     parts += [ring, pipe("column", [(0.32, 0, 0.58), (0.1, 0, 0.78)], 0.022, seat, 6)] + [box("lamp", (0.06, 0.16, 0.1), (0.66, y, 0.44), LAMP, 0.02) for y in (-0.3, 0.3)]
     join("Trim", parts)

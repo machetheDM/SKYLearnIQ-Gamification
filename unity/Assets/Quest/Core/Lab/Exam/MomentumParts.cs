@@ -9,7 +9,7 @@ namespace Quest.Lab
     /// </summary>
     class MomentumBoard
     {
-        public const double Left = -2.1, Right = 2.6, Bottom = -1.35, Top = 1.2, Front = -0.16;
+        public const double Left = -2.1, Right = 2.6, Bottom = -1.2, Top = 1.2, Front = -0.16;
         public readonly Prop Prop;
         readonly Scene scene;
         double x0, x1 = 1, y0, y1 = 1;
@@ -22,7 +22,7 @@ namespace Quest.Lab
         {
             this.x0 = x0; this.x1 = x1; this.y0 = y0; this.y1 = y1;
             Line("334155", 0.035, new V3(Left, Bottom, 0), new V3(Left, Top, 0)); Line("334155", 0.035, At(x0, 0), At(x1, 0));
-            Words(title, 0.1, 1.82, 0.34); Words(y, Left + 1.05, 1.42, 0.27, "475569"); Words(x, 0.45, -1.82, 0.27, "475569");
+            Words(title, 0.1, 1.82, 0.34); Words(y, Left + 1.05, 1.42, 0.27, "475569"); Words(x, 0.6, -1.84, 0.27, "475569");
         }
         public void TickX(double v, string text, bool below = true) { var p = At(v, 0); Line("334155", 0.03, p, p + new V3(0, below ? -0.1 : 0.1, 0)); Words(text, p.X, p.Y + (below ? -0.28 : 0.28), 0.28); }
         public void TickY(double v, string text) { var p = At(x0, v); Line("334155", 0.03, p, p + new V3(-0.1, 0, 0)); Words(text, Left - 0.45, p.Y, 0.28); }

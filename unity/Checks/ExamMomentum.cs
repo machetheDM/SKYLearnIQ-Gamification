@@ -58,5 +58,17 @@ public static partial class LabTests
                 b.AnswerAll(); MomentumAt(b, 2.4); Close(Value(b, "Bullet"), vb, 0.06, "reading"); MomentumAt(b, 8); Close(Value(b, "Trolley"), after, 0.006, "reading");
             }
         });
+        yield return ("exam-bumper-cars: momentum is conserved, kinetic energy is lost, and the graph is right", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-bumper-cars", seed); Prop x = b.E.Scene.Props.Find(p => p.Id == "x"), y = b.E.Scene.Props.Find(p => p.Id == "y");
+                double mx = MomentumGiven(b, "X with its driver is " + MomentumNumber), my = MomentumGiven(b, "Y with its driver is " + MomentumNumber), u = MomentumGiven(b, "moves at " + MomentumNumber), w = MomentumGiven(b, "and at " + MomentumNumber);
+                Close(MomentumSpeed(b, () => x.At.X, 0.05, 0.5), u, 1e-6, "X before"); Close(MomentumSpeed(b, () => x.At.X, 0.9, 1.6), w, 1e-6, "X after"); Close(MomentumSpeed(b, () => y.At.X, 0, 0.5), 0, 1e-9, "Y before");
+                double vy = MomentumSpeed(b, () => y.At.X, 0.9, 1.6); Close(b.Q("Velocity of car Y").Answer(), vy, 1e-6, "Y after"); Close(mx * u, mx * w + my * vy, 1e-6, "momentum"); Is(vy > w + 0.5, "they move apart");
+                Close(b.Q("Average net force").Answer(), my * vy / 0.2, 1e-6, "force on Y"); double before = mx * u * u / 2, after = mx * w * w / 2 + my * vy * vy / 2;
+                Close(b.Q("Total kinetic energy after").Answer(), after, 1e-6, "energy"); Is(after < before * 0.92, $"clearly inelastic: {after} of {before}");
+            }
+        });
     }
 }
