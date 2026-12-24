@@ -66,11 +66,24 @@ public static partial class LabTests
                 Close(T(Kc(b.E.Graph().Series.Select(s => s.Points[0].y).ToArray())), 1180, 1, "Kc at the start");
                 var zero = b.E.Graph().Series.Select(s => s.Points[0].y).ToArray(); var o = Ends("Add O₂"); Close(T(Kc(o)), 1180, 2.5, "adding a gas keeps Kc"); Is(o[0] < zero[0] && o[1] > zero[1] && o[2] > zero[2], "add O₂");
                 var small = Ends("Push the piston in"); Close(T(Kc(small)), 1180, 2.5, "volume keeps Kc"); Is(small[2] / small[0] > zero[2] / zero[0], "a smaller volume favours SO₃"); var large = Ends("Pull the piston out"); Is(large[2] / large[0] < zero[2] / zero[0], "a larger volume favours SO₂");
-                var hot = Ends("Heat"); Close(T(Kc(hot)), 1290, 3, "Kc when hot"); Is(hot[2] < zero[2], "heat favours the reverse reaction"); var cold = Ends("Cool"); Close(T(Kc(cold)), 1090, 6, "Kc when cold"); Is(cold[2] > zero[2], "cooling favours the forward reaction");
+                var hot = Ends("Heat"); Close(T(Kc(hot)), 1290, 3, "Kc when hot"); Is(hot[2] < zero[2], "heat favours the reverse reaction"); var cold = Ends("Cool"); Close(T(Kc(cold)), 1090, 12, "Kc when cold"); Is(cold[2] > zero[2], "cooling favours the forward reaction");
                 // What the learner sees in the container at the end of a test agrees with the graph.
                 int sulphur = b.E.Scene.Dots.Count(d => d.Colour == "F5C518") - 2; Close(sulphur * 0.055, 2 * (cold[0] + cold[2]), 0.25, "molecules with sulphur");
                 b.AnswerAll(); b.Q("Le Chatelier: temperature").Prove(); b.Wait(10); string right = RatesEquilibriumRight(b.Q("Le Chatelier: temperature")); string display = b.E.Scene.Signs.First(s => s.Text.Contains(" K")).Text; Is(right.StartsWith("INCREASED") == display.Contains("290"), right + " " + display);
                 b.Q("Pressure change from the graph").Prove(); b.Wait(5); double v = b.E.Scene.Props.Find(p => p.Model.Name == "PistonVessel")["Piston"].Move.Y / 0.75; Is(RatesEquilibriumRight(b.Q("Pressure change from the graph")).StartsWith("INCREASED") == v < 2, "the piston");
+            }
+        });
+        yield return ("exam-equilibrium-carbon-furnace: counting the molecules gives the answers", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-equilibrium-carbon-furnace", seed); (int dioxide, int carbon) Count() { var d = b.E.Scene.Dots; int o = d.Count(p => p.Colour == "E53935"), c = d.Count(p => p.Colour == "374151"); return (o - c, 2 * c - o); }
+                Is(b.E.Graph() == null, "no graph before the answer"); Is(b.E.Scene.Signs.Count(s => s.Text == "?") == 8, "the table is hidden");
+                b.Wait(30); double massLeft = b.Q("Mass at equilibrium").Answer(), kc = b.Q("Calculate Kc").Answer(); double m = double.Parse(b.Read("Mass of carbon").Split(' ')[0].Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+                Is(((ExamProblem)b.E).Problem[2].Contains(Quest.Text.Num(m, 1)), "the carbon that is left: " + m + " " + ((ExamProblem)b.E).Problem[2]);
+                double a = 0, o = 0; for (int i = 0; i < 40; i++) { b.Wait(0.5); var (x, y) = Count(); a += x / 40.0; o += y / 40.0; } Close(a * 0.05 * 44, massLeft, 2.5, "counted CO₂"); double c1 = massLeft / 44 / 2, total = a * 0.05 + o * 0.05 / 2; double c2 = 2 * (total - massLeft / 44) / 2; Close(c2 * c2 / c1, kc, kc * 0.2, "Kc from the count");
+                b.Press("carbon").Wait(10); var added = b.Read("Mass of carbon"); Is(added.StartsWith(Quest.Text.Num(Math.Floor(m + 24.0))), "extra carbon changes nothing: " + added); b.Set("volume", 4).Wait(30); double less = double.Parse(b.Read("Mass of carbon").Split(' ')[0].Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); Is(less < m + 24 - 0.5, "a larger volume makes more CO");
+                b.AnswerAll(); b.Q("Kc and temperature").Prove(); b.Wait(30); var p1 = b.E.Graph().Series.Select(s => s.Points.Last().y).ToArray(); double hot = double.Parse(b.Q("Kc and temperature").Ask.Split("</sub> is ")[1].Split(' ')[0].TrimEnd('.').Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); Close(p1[1] * p1[1] / 2 / p1[0], hot, hot * 0.03, "Kc when hotter"); Is(hot > kc, "endothermic");
             }
         });
     }

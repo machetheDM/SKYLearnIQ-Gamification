@@ -34,6 +34,8 @@ namespace Quest.Lab
             var s = new Sign { Id = "b" + (scene.Signs.Count + 1), Text = text, At = new V3(x, y, Face - 0.02), Size = size, Colour = colour, Parent = Screen };
             scene.Signs.Add(s); return s;
         }
+        /// <summary>Hides the axes, so that the screen can hold a table.</summary>
+        public RatesEquilibriumBoard Table() { axes.Visible = marks.Visible = false; return this; }
         /// <summary>A label under the time axis.</summary>
         public Sign Under(string text, double x, double size = 0.16, string colour = "334155") => Text(text, At(x, MinY).X, low.Y - 0.13, size, colour);
         /// <summary>A label to the left of the upright axis.</summary>
