@@ -107,5 +107,22 @@ public static partial class LabTests
                 foreach (var t in new[] { 0.19, 0.205, 0.21, 0.215, 0.23 }) { MomentumAt(b, t); double gap = y.At.X - x.At.X - 1.2 * x["Ball"].Scale.X - 1.4 * y["Ball"].Scale.X; Is(gap > -0.01, $"gap {gap} at {t}"); }
             }
         });
+        yield return ("exam-air-bag: the dummy stops in the given times, and the air bag does not change the impulse", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-air-bag", seed); Prop car = b.E.Scene.Props.Find(p => p.Model.Name == "MomentumCrashCar"), dummy = b.E.Scene.Props.Find(p => p.Model.Name == "MomentumDummy");
+                double m = MomentumGiven(b, "mass of the dummy is " + MomentumNumber), v = MomentumGiven(b, "move at " + MomentumNumber), end = MomentumEnd(b);
+                Close(MomentumSpeed(b, () => car.At.X, 0, 0.05), v, 1e-6, "car before"); Close(MomentumSpeed(b, () => car.At.X, end - 0.01, end), 0, 1e-6, "car after");
+                Close(b.Q("Change in momentum of the dummy").Answer(), -m * v, 1e-6, "change"); Close(b.Q("Average net force").Answer(), m * v / 0.02, 1e-6, "force");
+                foreach (int bag in new[] { 0, 1 })
+                {
+                    b.E.Controls.OfType<LabChoice>().First(c => c.Id == "bag").Set(bag); double given = bag == 0 ? 0.02 : 0.1, moving = 0, last = 0, chest = 0;
+                    for (double t = 0.055; t <= end; t += 0.001) { MomentumAt(b, t); double now = Chest(); if (t > 0.056) { double speed = (now - last) / 0.001; if (speed > 0.02 * v && speed < 0.985 * v) moving += 0.001; } last = now; }
+                    Close(moving, given, 0.12, "time to stop, bag " + bag); chest = last + 0.115; MomentumAt(b, end); double wheel = car.At.X - 1.55; Is(bag == 1 ? chest < wheel - 0.03 : chest > wheel + 0.05, $"the bag keeps the chest from the wheel: {chest} {wheel}");
+                }
+                double Chest() => dummy.At.X + 0.36 * Math.Sin(-dummy["Upper"].Turn.Z * Math.PI / 180);
+            }
+        });
     }
 }
