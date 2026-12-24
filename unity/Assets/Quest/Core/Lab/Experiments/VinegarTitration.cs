@@ -254,7 +254,8 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Check the label", Marks = 2, Ask = $"The label on {brands[0].name} says {Num(brands[0].label)} %. What do your results show?",
+                Concept = "Check the label", Marks = 2, KeepOrder = true,       // Settle sets the right answer by its place
+                Ask = $"The label on {brands[0].name} says {Num(brands[0].label)} %. What do your results show?",
                 Options = new[] { "The label agrees with my result, within a few per cent", "The vinegar has clearly less acid than the label says", "The vinegar has clearly more acid than the label says" },
                 Right = percent[0] < brands[0].label * 0.95 ? 1 : 0, Why = "Compare the size of the difference with the size of your measuring error. Good runs differ by less than 2 %, so a difference of 10 % is real.",
                 Slips = { new Slip { Option = percent[0] < brands[0].label * 0.95 ? 0 : 1, Code = "label-conclusion", Help = "Work out how far your percentage is from the label, as a part of the label's value." } }

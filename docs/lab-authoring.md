@@ -63,7 +63,7 @@ node web/shoot.js <id> <folder> "shot; press start; run 3; shot; record; tab que
 - Experiments: a table with real units, a graph where the CAPS experiment has one, and 4 to 6 questions worth about 8 to 14
   marks, moving from recall to calculation to conclusion or error analysis. Demonstrations: 3 or 4 questions, no table needed.
 - Wrong answers that show a known misconception get a `Slip` with a short code and a hint that doesn't give the answer away.
-- The engine shuffles the options for each attempt. Write the right one first, or set `KeepOrder` when the order matters.
+- The engine shuffles the options for each attempt. Write the right one first, or set `KeepOrder` when the order matters. Code that changes `Right` while the experiment runs needs `KeepOrder` too. In tests, compare the words of `Options[Right]`, not its place.
 - Questions must not be answered by the readings, the message or the method.
 - `Graph.Draw` picks the axes. Label them as quantity (unit), as in NSC papers.
 

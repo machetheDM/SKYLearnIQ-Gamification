@@ -99,7 +99,7 @@ public static partial class LabTests
                 }
                 double p = b.Q("Percentage of acid").Answer(), label = brand == 2 ? 6 : 5;
                 Is(p > 4 && p < 6.4, name + ": " + p);
-                Is(b.Q("Check the label").Right == (p < label * 0.95 ? 1 : 0), $"{name} has {p} %, but the right answer is option {b.Q("Check the label").Right}");
+                var q = b.Q("Check the label"); Is(q.Options[q.Right].StartsWith(p < label * 0.95 ? "The vinegar has clearly less" : "The label agrees"), $"{name} has {p} %, but the right answer is: {q.Options[q.Right]}");
                 Is(b.Q("Check the label").Ask.Contains(name), "the question is about the tested brand");
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
@@ -156,7 +156,7 @@ public static partial class LabTests
                     int ph = 0; for (int k = 1; k <= 14 && ph == 0; k++) { b.Set("match", k).Wait(0.5); int n = b.E.Table.Rows.Count; b.E.Record(); if (b.E.Table.Rows.Count > n) ph = k; }
                     var row = b.E.Table.Rows.Last();
                     if (expected.TryGetValue(s, out var e)) { Close(ph, e.Item1, 1, s); Is(row[3].Text == e.Item2, s + " " + row[3].Text); }
-                    else Is(row[3].Text == (b.Q("The unknown salt").Right == 0 ? "Acidic" : "Basic"), "salt X");
+                    else { var q = b.Q("The unknown salt"); Is(q.Options[q.Right] == (row[3].Text == "Acidic" ? "A strong acid and a weak base" : "A weak acid and a strong base"), "salt X"); }
                 }
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
