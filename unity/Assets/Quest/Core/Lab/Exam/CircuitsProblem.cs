@@ -237,7 +237,7 @@ namespace Quest.Lab
             // About half the height of a letter for each letter, so that text next to an upright symbol clears it.
             var lines = s.Text.Split('\n'); double wide = lines.Max(l => l.Length) * s.Size * 0.5; bool across = Math.Abs(p.Along.X) > 0.5;
             if (p.Kind == CircuitsKind.Lamp && !across) away -= 0.09; var at = OnBoard(p.Middle, 0.012) + (across ? new V3(0, p.Side * (away + s.Size * (0.12 + 0.6 * lines.Length)), 0) : new V3(p.Side * (away + 0.08 + wide / 2), 0, 0));
-            if (across && p.Label.Length > 5 && (p.Kind == CircuitsKind.Cell || p.Kind == CircuitsKind.Inner)) at.X += p.Kind == CircuitsKind.Cell ? -0.18 : 0.14; // room for two labels side by side
+            if (across && p.Label.Length > 5 && (p.Kind == CircuitsKind.Cell || p.Kind == CircuitsKind.Inner)) at += new V3(p.Kind == CircuitsKind.Cell ? -0.18 : 0.14, 0, 0); // room for two labels side by side
             for (int i = 0; i < words.Count; i++) if (words[i].sign == s) words[i] = (s, at);
         }
 
