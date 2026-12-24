@@ -51,13 +51,15 @@ namespace Quest.Lab
             plus.Colour = "DC2626"; minus.Colour = "1D4ED8";
         }
 
+        /// <summary>All the signs can be counted from the front, and again from the back.</summary>
         static V3[] Spread(int n)
         {
-            var all = new V3[n];
+            var all = new V3[2 * n];
             for (int i = 0; i < n; i++)
             {
-                double z = 1 - (2 * i + 1.0) / n, r = Math.Sqrt(1 - z * z), a = i * 2.39996 + 0.7;
-                all[i] = new V3(r * Math.Cos(a), r * Math.Sin(a), -z);      // the first ones face the viewer
+                double tilt = n == 1 ? 0 : Math.PI / 180 * (n < 5 ? 34 : 64 * Math.Sqrt((i + 0.35) / (n - 0.65))), a = n < 5 ? 2 * Math.PI * i / n + (n == 3 ? Math.PI / 2 : n == 4 ? Math.PI / 4 : 0) : i * 2.39996 + 0.7;
+                all[2 * i] = new V3(Math.Sin(tilt) * Math.Cos(a), Math.Sin(tilt) * Math.Sin(a), -Math.Cos(tilt));
+                all[2 * i + 1] = new V3(all[2 * i].X, all[2 * i].Y, -all[2 * i].Z);
             }
             return all;
         }
@@ -66,7 +68,7 @@ namespace Quest.Lab
         {
             shape.Visible = at.Count > 0; if (at.Count == 0) return;
             shape.Colour = "FFFFFF";
-            var points = new List<V3>(); var tri = new List<int>(); const double Long = 0.085, Wide = 0.024;
+            var points = new List<V3>(); var tri = new List<int>(); double Long = at.Count > 24 ? 0.055 : at.Count > 14 ? 0.066 : 0.085, Wide = Long * 0.28;
             foreach (var n in at)
             {
                 var right = V3.Cross(V3.Up, n); right = right.Length < 0.05 ? new V3(1, 0, 0) : right.Unit; var up = V3.Cross(n, right).Unit;
@@ -95,11 +97,11 @@ namespace Quest.Lab
         public ElectrostaticsArrow(Scene scene, string name, string colour, double radius = 0.055, double size = 0.36)
         { arrow = new VectorArrow(scene, colour, radius); Name = scene.Label(name, 0, 0, 0, size, colour); Name.Visible = false; }
 
-        /// <summary>Beside moves the name away from the tip. Without it the name goes just past the tip.</summary>
+        /// <summary>Beside moves the name away from the middle of the arrow. Without it the name goes just past the tip.</summary>
         public void Show(V3 from, V3 along, bool visible = true, V3? beside = null)
         {
             arrow.Show(from, along, visible); Name.Visible = arrow.Shape.Visible;
-            Name.At = from + along + (beside ?? along.Unit * 0.36);
+            Name.At = beside == null ? from + along + along.Unit * 0.36 : from + along * 0.5 + beside.Value;
         }
     }
 
@@ -107,7 +109,8 @@ namespace Quest.Lab
     class ElectrostaticsSpan
     {
         readonly Shape line; public readonly Sign Name; V3 a, b;
-        public ElectrostaticsSpan(Scene scene, double size = 0.36) { line = scene.Shape("475569", 1, true); Name = scene.Label("", 0, 0, 0, size, "334155"); }
+        /// <summary>The line is light, for the dark bench. Give a dark colour if it lies in front of the wall.</summary>
+        public ElectrostaticsSpan(Scene scene, double size = 0.36, string colour = "F1F5F9") { line = scene.Shape(colour, 1, true); Name = scene.Label("", 0, 0, 0, size, "334155"); }
         public bool Visible { set { line.Visible = Name.Visible = value; } }
         public void Set(V3 from, V3 to, V3 tick, string text, V3? name = null)
         {

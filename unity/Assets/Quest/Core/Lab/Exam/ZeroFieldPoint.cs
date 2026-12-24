@@ -42,7 +42,7 @@ namespace Quest.Lab
         {
             var pairs = new[] { (2, 8), (3, 12), (8, 2), (12, 3), (2, 18), (18, 2) }; var pair = pairs[Random.Next(pairs.Length)]; p = pair.Item1; s = pair.Item2;
             bool thirds = p * 4 == s || s * 4 == p; gap = (thirds ? new[] { 0.12, 0.15, 0.18, 0.24 } : new[] { 0.12, 0.16, 0.2, 0.24 })[Random.Next(4)];
-            Scene.Look(0, 2.0, 0, 15.2, 8, 9);
+            Scene.Look(0, 2.5, 0, 15.8, 8, 9);
             ballP = new ElectrostaticsBall(Scene, "P  " + Charge(p, "µC")); ballS = new ElectrostaticsBall(Scene, "S  " + Charge(s, "µC"));
             probe = Scene.Add("ElectrostaticsProbe", 0, High); nameX = Scene.Label("X", 0, 0, 0, 0.4);
             fieldP = new ElectrostaticsArrow(Scene, "E from P", OfP); fieldS = new ElectrostaticsArrow(Scene, "E from S", OfS); net = new ElectrostaticsArrow(Scene, "net E", "0F172A", 0.075);
@@ -56,9 +56,8 @@ namespace Quest.Lab
             var touch = Button("touch", "", () => { if (clock > 0 && !touched) { clock = 0; Recharge(false); return; } touched = false; Recharge(false); clock = 1e-6; Message = "The spheres move together and touch. Then they go back."; });
             touch.Text = () => clock > 0 && !touched ? "Stop" : touched ? "Let them touch again, with the first charges" : "Let the spheres touch";
             touch.Enabled = () => zero.Closed;
-            Read("Charge on P", () => touched && !after.Closed ? "?" : Charge(touched ? (p + s) / 2 : p, "µC")); Read("Charge on S", () => touched && !after.Closed ? "?" : Charge(touched ? (p + s) / 2 : s, "µC"));
-            ReadAfter(force, "Force on each sphere", () => touched ? "–" : Num(Force) + " N");
-            ReadAfter(zero, "Net field at the test charge", () => Math.Abs(Field) < 500 ? "0 N·C⁻¹" : Sci(Math.Abs(Field)) + " N·C⁻¹");
+            ReadAfter(force, "Force on each", () => touched ? "–" : Num(Force) + " N");
+            ReadAfter(zero, "Net field at X", () => Math.Abs(Field) < 500 ? "0 N·C⁻¹" : Sci(Math.Abs(Field)) + " N·C⁻¹");
             Message = "Slide the small positive test charge. The arrows show the field of each sphere where it is.";
         }
 
@@ -66,7 +65,7 @@ namespace Quest.Lab
         double PartP => K * (touched ? Mean : p) * 1e-6 / (x * x);
         double PartS => K * (touched ? Mean : s) * 1e-6 / ((gap - x) * (gap - x));
         double Field => PartP - PartS;              // to the right is positive
-        void Recharge(bool mixed) { touched = mixed; ballP.Name.Text = mixed ? "P" : "P  " + Charge(p, "µC"); ballS.Name.Text = mixed ? "S" : "S  " + Charge(s, "µC"); }
+        void Recharge(bool mixed) => touched = mixed;
 
         protected override void Pose(double dt)
         {
@@ -76,16 +75,19 @@ namespace Quest.Lab
             near = near * near * (3 - 2 * near);
             double half = Wide / 2 - near * (Wide / 2 - ballP.Radius), share = clock <= 0 ? touched ? 1 : 0 : Math.Min(1, Math.Max(0, (clock - Go - 0.3) / 1.4)); if (touched) share = 1;
             var a = new V3(-half, High, 0); var b = new V3(half, High, 0);
-            ballP.Put(a, 0.78, -0.55 * near); ballS.Put(b, 0.78, 0.55 * near);
+            ballP.Put(a, 0.9, -0.55 * near); ballS.Put(b, 0.9, 0.55 * near);
             ballP.Charge((int)Math.Round(p + (Mean - p) * share)); ballS.Charge((int)Math.Round(s + (Mean - s) * share));
+
+            string now = after.Closed ? Charge(Mean, "µC") : "?";
+            ballP.Name.Text = "P  " + (touched ? now : Charge(p, "µC")); ballS.Name.Text = "S  " + (touched ? now : Charge(s, "µC"));
 
             bool still = near == 0; double u = Wide / gap, at = -Wide / 2 + x * u, size = Arrow / (K * p * 1e-6 / (Zero * Zero));
             probe.Visible = nameX.Visible = still && !forces; probe.At = new V3(at, High, 0); nameX.At = new V3(at, High - 0.42, 0);
-            fieldP.Show(new V3(at + 0.13, High, 0), new V3(Math.Min(Longest, PartP * size), 0, 0), still && !forces, new V3(0.1, 0.36, 0));
-            fieldS.Show(new V3(at - 0.13, High, 0), new V3(-Math.Min(Longest, PartS * size), 0, 0), still && !forces, new V3(-0.1, 0.36, 0));
+            fieldP.Show(new V3(at + 0.13, High, 0), new V3(Math.Min(Longest, PartP * size), 0, 0), still && !forces, new V3(0.15, 0.4, 0));
+            fieldS.Show(new V3(at - 0.13, High, 0), new V3(-Math.Min(Longest, PartS * size), 0, 0), still && !forces, new V3(-0.15, 0.4, 0));
             double sum = Math.Max(-Longest, Math.Min(Longest, Field * size));
             net.Show(new V3(at, High + 1.15, 0), new V3(sum, 0, 0), still && !forces && middle.Closed, new V3(0, 0.36, 0));
-            forceP.Show(a + new V3(-0.4, 0, 0), new V3(-1.3, 0, 0), still && forces && !touched); forceS.Show(b + new V3(0.4, 0, 0), new V3(1.3, 0, 0), still && forces && !touched);
+            forceP.Show(a + new V3(-0.4, 0, 0), new V3(-1.3, 0, 0), still && forces && !touched, new V3(0, 0.42, 0)); forceS.Show(b + new V3(0.4, 0, 0), new V3(1.3, 0, 0), still && forces && !touched, new V3(0, 0.42, 0));
             whole.Visible = part.Visible = still; part.Visible = still && !forces;
             whole.Set(new V3(-Wide / 2, 0.62, -0.6), new V3(Wide / 2, 0.62, -0.6), V3.Up, Num(gap) + " m");
             part.Set(new V3(-Wide / 2, 1.3, -0.6), new V3(at, 1.3, -0.6), V3.Up, "r");

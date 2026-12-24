@@ -19,7 +19,7 @@ public static partial class LabTests
     {
         yield return ("exam-zero-field: the arrows and the forces agree with the answers", () =>
         {
-            ElectrostaticsNoLeak("exam-zero-field", 3, b => new[] { "Force on each sphere", "Net field at the test charge" });
+            ElectrostaticsNoLeak("exam-zero-field", 3, b => new[] { "Force on each", "Net field at X" });
             for (int seed = 1; seed <= 8; seed++)
             {
                 var b = new Bench("exam-zero-field", seed); var balls = ElectrostaticsBalls(b); var probe = b.E.Scene.Props.Find(p => p.Model.Name == "ElectrostaticsProbe");
@@ -28,12 +28,14 @@ public static partial class LabTests
                 var slider = (LabSlider)b.E.Controls.First(c => c.Id == "place"); Is(slider.Text == "r = ?", "the slider does not give r away");
                 double best = slider.Min; for (double v = slider.Min; v <= slider.Max; v += slider.Step) if (Math.Abs(Unequal(v)) < Math.Abs(Unequal(best))) best = v;
                 double r = b.Q("Point of zero field").Answer(); Close(best, r, 0.02 * r, "the place where the arrows are equal");
-                b.Set("place", best).Wait(0.05); double wide = balls[1].At.X - balls[0].At.X, share = (probe.At.X - balls[0].At.X) / wide; Close(share, 1 / (1 + Math.Sqrt(ElectrostaticsMicro(b.Read("Charge on S")) / ElectrostaticsMicro(b.Read("Charge on P")))), 0.02, "the place in the scene");
-                b.AnswerAll(); b.Press("touch").Until(() => b.Read("Charge on P") != b.E.Readings[0].Value() || balls[0].At.X > -1, 3).Wait(6);
-                Is(b.Read("Charge on P") == b.Read("Charge on S"), "the charges are equal after the spheres touch");
-                b.Q("Zero field after contact").Prove(); b.Wait(0.1); Is(b.Read("Net field at the test charge") == "0 N·C⁻¹", "no field halfway"); Close(probe.At.X, 0, 0.01, "halfway");
+                b.Set("place", best).Wait(0.05); double wide = balls[1].At.X - balls[0].At.X, share = (probe.At.X - balls[0].At.X) / wide; Close(share, 1 / (1 + Math.Sqrt(ElectrostaticsMicro(ElectrostaticsName(b, "S")) / ElectrostaticsMicro(ElectrostaticsName(b, "P")))), 0.02, "the place in the scene");
+                b.AnswerAll(); b.Press("touch").Until(() => balls[0].At.X > -1, 3).Wait(6);
+                Is(ElectrostaticsName(b, "P") == ElectrostaticsName(b, "S"), "the charges are equal after the spheres touch");
+                b.Q("Zero field after contact").Prove(); b.Wait(0.1); Is(b.Read("Net field at X") == "0 N·C⁻¹", "no field halfway"); Close(probe.At.X, 0, 0.01, "halfway");
             }
         });
     }
+    /// <summary>The charge that stands next to a sphere's name in the scene.</summary>
+    static string ElectrostaticsName(Bench b, string name) => b.E.Scene.Signs.First(s => s.Text.StartsWith(name + "  ")).Text.Substring(3);
     static double ElectrostaticsMicro(string text) { Is(Question.Read(text.Replace("+", "").Split(' ')[0], out double v), text); return v; }
 }
