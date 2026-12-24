@@ -78,7 +78,7 @@ namespace Quest.Lab
         void Label()
         {
             string v = Num(Kilovolts[volts.Index]);
-            up.Text = volts.Index == 0 ? "Not used" : $"11 kV to {v} kV"; down.Text = $"{v} kV to 230 V";
+            up.Text = volts.Index == 0 ? "No step-up" : $"11 kV to {v} kV"; down.Text = $"{v} kV to 230 V";
         }
         void Tell()
         {
