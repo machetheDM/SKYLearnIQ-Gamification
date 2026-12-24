@@ -8,6 +8,7 @@ namespace Quest.Lab
         {
             () => new RatesMassLoss(),
             () => new RatesGasSyringe(),
+            () => new RatesEnergyPass(),
         };
     }
 }

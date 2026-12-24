@@ -42,6 +42,19 @@ public static partial class LabTests
                 Close(g.Last().y, h.Last().y, 0.05, "same final volume"); Is(Enumerable.Range(1, 20).All(i => h[i].y > g[i].y), "B is above A at first"); Is(double.Parse(b.Read("Temperature of the mixture").Split(' ')[0]) is > 45 and < 75, b.Read("Temperature of the mixture"));
             }
         });
+        yield return ("exam-rates-energy-pass: the answers match the graph, and more pairs get over with a catalyst or heat", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-rates-energy-pass", seed); b.Pick("catalyst", "With"); b.Wait(0.1); var g = b.E.Graph().Series; double left = g[0].Points[0].y, right = g[0].Points.Last().y, top = g[0].Points.Max(p => p.y), low = g[1].Points.Max(p => p.y);
+                Close(b.Q("Activation energy from the graph").Answer(), top - left, 1e-6, "Ea"); Close(b.Q("ΔH of the reverse reaction").Answer(), left - right, 1e-6, "reverse heat"); Close(b.Q("Activation energy with a catalyst").Answer(), low - right, 1e-6, "Ea with catalyst"); Is(low > Math.Max(left, right) + 20, "a real pass");
+                Is(RatesEquilibriumRight(b.Q("Exothermic or endothermic")).StartsWith(right < left ? "EXO" : "ENDO"), "exothermic or not");
+                Is(!b.E.Scene.Signs.Any(s => s.Visible && (s.Text == "T₂" || s.Text == "more gas")), "new curves are hidden"); b.Pick("heat", "Higher (T₂)"); b.Wait(0.1); Is(!b.E.Scene.Signs.Any(s => s.Visible && s.Text == "T₂"), "T2 is hidden"); b.AnswerAll(); b.Wait(0.1); Is(b.E.Scene.Signs.Any(s => s.Visible && s.Text == "T₂"), "T2 is shown");
+            }
+            // The share of orange pairs, over a minute. The orange ring of a pair has ten dots, and the pair itself four.
+            double Over(string catalyst, string heat) { var b = new Bench("exam-rates-energy-pass", 3); b.Pick("catalyst", catalyst).Pick("heat", heat); double orange = 0, all = 0; for (int i = 0; i < 300; i++) { b.Wait(0.2); orange += b.E.Scene.Dots.Count(d => d.Colour == "F97316") / 10.0; all += b.E.Scene.Dots.Count(d => d.Colour == "7C3AED") / 2.0; } return orange / all; }
+            double none = Over("Without", "T₁"), with = Over("With", "T₁"), hot = Over("Without", "Higher (T₂)"); Is(none > 0.03 && with > none * 1.3 && hot > none * 1.3, $"{none} {with} {hot}");
+        });
     }
 
     static string RatesTools2(double v) { string s = Quest.Text.Num(v, 2); if (!s.Contains(',')) s += ","; return s.PadRight(s.IndexOf(',') + 3, '0'); }
