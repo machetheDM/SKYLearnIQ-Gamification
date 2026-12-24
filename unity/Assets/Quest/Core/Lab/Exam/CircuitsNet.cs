@@ -15,6 +15,8 @@ namespace Quest.Lab
         public double Value;
         /// <summary>An open switch, a lead that isn't connected, or a lamp that has burnt out.</summary>
         public bool Open;
+        /// <summary>For an open lamp: the bulb was taken out of its holder, and did not burn out.</summary>
+        public bool Taken;
         public double Amps, Volts;                  // Volts is the potential at A less the potential at B
         public double Watts => Math.Abs(Amps * Volts);
 
