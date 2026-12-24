@@ -70,5 +70,18 @@ public static partial class LabTests
                 Close(b.Q("Total kinetic energy after").Answer(), after, 1e-6, "energy"); Is(after < before * 0.92, $"clearly inelastic: {after} of {before}");
             }
         });
+        yield return ("exam-skate-throw: the total momentum stays the same, and the hands reach the ball", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-skate-throw", seed); Prop board = b.E.Scene.Props.Find(p => p.Model.Name == "MomentumSkateboard"), ball = b.E.Scene.Props.Find(p => p.Model.Name == "MomentumMedicineBall");
+                double big = MomentumGiven(b, "skateboard is " + MomentumNumber), v = MomentumGiven(b, "velocity of " + MomentumNumber), end = MomentumEnd(b), m = b.Q("Mass of the ball").Answer();
+                Close(MomentumSpeed(b, () => board.At.X, 0, 0.8), v, 1e-6, "together"); Close(MomentumSpeed(b, () => ball.At.X, 0, 0.8), v, 1e-6, "the ball moves with her");
+                double girl = MomentumSpeed(b, () => board.At.X, 1.2, end), thrown = MomentumSpeed(b, () => ball.At.X, 1.2, end);
+                Close((big + m) * v, big * girl + m * thrown, 1e-6, "momentum"); Close(b.Q("Impulse on the ball").Answer(), m * (thrown - v), 1e-6, "impulse"); Is(m > 3 && m < 6.5 && girl > 1 && girl < v - 0.15, $"sensible: {m} kg, {girl}");
+                MomentumAt(b, 1.1); double reach = ball.At.X - board.At.X; Is(reach > 0.55 && reach < 0.78, "reach " + reach);
+                Is(!b.E.Scene.Signs.Any(s => s.Text == Quest.Text.Num(m) + " kg"), "the mass is hidden");
+            }
+        });
     }
 }
