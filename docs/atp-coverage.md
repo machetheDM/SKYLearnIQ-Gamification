@@ -1,0 +1,103 @@
+# What the ATP asks, and where the lab covers it
+
+Grade 12 Physical Sciences. Checked in December 2026 against the Department of Basic Education's
+
+- 2024 Grade 12 Physical Sciences ATP (Circular S19 of 2025 kept it for 2026. Circular S19 of 2026 changes Physical Sciences for 2027 in Grade 11 only)
+- Physical Sciences Examination Guidelines, Grade 12, 2021, which also list the Grade 10 and 11 work that the final papers ask.
+
+The words in the first column are ours, not the Department's. Ids that start with `exam-` are exam problems. The others are
+experiments and demonstrations. A test checks that every id in this table exists.
+
+## Term 1
+
+| Concept | Where |
+| --- | --- |
+| Momentum as a vector, change in momentum, vector diagrams | `momentum-change`, `exam-ball-vectors`, `momentum-trolleys` |
+| Newton's second law as rate of change of momentum: speeding up, slowing down, turning back | `momentum-change`, `exam-air-bag`, `exam-newton-ceiling-pulley` |
+| Impulse, the impulse–momentum theorem, force–time graphs | `exam-stick-ball`, `exam-bumper-cars`, `exam-skate-throw` |
+| Impulse and safety: air bags, seat belts, arrestor beds | `exam-air-bag`, `newton-seat-belt`, `escape-road` |
+| Systems, internal and external forces, isolated systems | `momentum-change`, `momentum-trolleys`, `exam-bullet-block`, `exam-skate-throw` |
+| Conservation of momentum for two objects in a line | `momentum-trolleys`, `exam-cocopans`, `exam-spring-ramp`, `exam-bullet-block` |
+| Elastic and inelastic collisions by calculation | `newtons-cradle`, `exam-bumper-cars`, `exam-bullet-block`, `exam-cocopans` |
+| Projectiles and free fall; equations of motion | `free-fall-g`, `exam-drop-past-point`, `exam-thrown-past-door`, `exam-two-balls-meet`, `exam-two-balls-roof`, `exam-balloon-rising-stones` |
+| Graphs of position, velocity and acceleration: dropped, thrown up, thrown down, bouncing | `projectile-equations`, `ball-thrown-up`, `exam-velocity-graph-bounce`, `exam-balcony-bounce`, `exam-balloon-drop-bounce` |
+| Equations for the graphs of projectile motion | `projectile-equations` |
+| Organic terms, functional groups, homologous series, saturated and unsaturated | `molecule-builder`, `exam-organic-table`, `alkane-alkene-bromine` |
+| Structural, condensed and molecular formulae; IUPAC names, with substituents and haloalkanes | `name-the-molecule`, `molecule-builder`, `exam-organic-table`, `exam-organic-carbonyl` |
+| Chain, positional and functional isomers; primary, secondary and tertiary | `molecule-builder`, `name-the-molecule`, `exam-organic-table`, `exam-organic-major`, `exam-organic-bottles` |
+| Boiling point, melting point, vapour pressure: forces, groups, chain length, branches | `intermolecular-forces`, `heating-curve`, `boiling-points`, `exam-organic-forces`, `exam-organic-branch`, `exam-organic-carbonyl` |
+| Alkanes as fuels; combustion | `fuel-safety`, `exam-organic-piston`, `exam-organic-cracking` |
+| Esters | `esters`, `exam-organic-flow`, `exam-organic-bottles` |
+| Addition: hydrohalogenation, halogenation, hydration, hydrogenation; major products | `reaction-map`, `exam-organic-major`, `exam-organic-flow` |
+| Elimination: dehydrohalogenation, dehydration, cracking | `reaction-map`, `cracking`, `exam-organic-cracking`, `exam-organic-major` |
+| Substitution: hydrolysis of haloalkanes, alcohols with HX, halogenation of alkanes | `reaction-map`, `alkane-alkene-bromine`, `exam-organic-flow` |
+| Practicals: conservation of momentum, acceleration due to gravity, esters, bromine water | `momentum-trolleys`, `free-fall-g`, `esters`, `alkane-alkene-bromine` |
+
+## Term 2
+
+| Concept | Where |
+| --- | --- |
+| Work by a constant force, positive and negative work, net work | `work-energy-incline`, `exam-energy-floor-pull`, `escape-road` |
+| Work–energy theorem on horizontal, vertical and inclined planes | `work-energy-incline`, `exam-energy-ramp-down`, `exam-energy-chute`, `exam-energy-rope-breaks`, `exam-energy-carpet-test` |
+| Conservative and non-conservative forces; conservation of mechanical energy; W<sub>nc</sub> = ΔE<sub>k</sub> + ΔE<sub>p</sub> | `exam-energy-wrecking-ball`, `exam-energy-unknown-mass`, `exam-energy-chute` |
+| Power; P = Fv at a constant speed on a rough road and a rough slope | `exam-energy-constant-speed`, `power-stairs`, `exam-energy-rope-breaks` |
+| Smallest power of a pump for a borehole | `exam-energy-borehole` |
+| Doppler effect with sound and ultrasound; the equation; uses | `doppler-ambulance`, `doppler-measure`, `exam-siren-drives-past`, `exam-drive-towards-siren`, `exam-train-hooter-echo` |
+| Red shift and the expanding universe | `red-shift`, `exam-star-spectra-shift` |
+| Heat of reaction, exothermic and endothermic, activation energy, energy graphs with a catalyst | `energy-profile`, `exam-rates-energy-pass` |
+| Reaction rate from data; ways to measure it | `rate-thiosulphate`, `rate-gas-syringe`, `exam-rates-mass-loss`, `exam-rates-sealed-gas` |
+| Factors: kind of substance, surface area, concentration, pressure, temperature, catalyst; collision theory | `rate-metals`, `rate-gas-syringe`, `rate-catalyst`, `collision-theory`, `exam-rates-gas-syringe` |
+| Maxwell–Boltzmann curves | `collision-theory`, `exam-rates-energy-pass` |
+| Open and closed systems, reversible reactions, dynamic equilibrium | `kc-size`, `equilibrium-chromate`, `equilibrium-kc`, `exam-equilibrium-carbon-furnace` |
+| Le Chatelier's principle; graphs of equilibrium | `equilibrium-cobalt`, `equilibrium-no2`, `exam-equilibrium-three-changes`, `exam-equilibrium-two-rates`, `haber-process` |
+| K<sub>c</sub>: expression, calculations, what changes it, what a high or low value means | `kc-size`, `equilibrium-kc`, `exam-equilibrium-carbon-furnace`, `exam-equilibrium-ammonia-yield` |
+| Arrhenius and Lowry–Brønsted; conjugate pairs; ampholytes | `neutralisation`, `exam-acids-water`, `exam-acids-antacid`, `exam-acids-limestone`, `exam-acids-cleaner` |
+| Strong and weak, concentrated and dilute; pH, conductivity and rate compared; K<sub>a</sub> and K<sub>b</sub> | `strong-weak-acids`, `ph-scale`, `exam-acids-lamps` |
+| Equations for neutralisation | `neutralisation`, `titration-oxalic`, `exam-acids-antacid` |
+| Hydrolysis of salts | `hydrolysis-salts` |
+| pH scale, pH calculations, auto-ionisation of water, K<sub>w</sub> | `ph-scale`, `exam-acids-water`, `exam-acids-mixture`, `exam-acids-barium` |
+| Titrations, equivalence point and end point, choice of indicator, percentage purity | `titration-oxalic`, `titration-vinegar`, `indicator-choice`, `standard-solution`, `exam-acids-washing-soda`, `exam-acids-limestone` |
+| Practicals: power on stairs, rate of thiosulphate and acid, titration, shifts of an equilibrium | `power-stairs`, `rate-thiosulphate`, `titration-oxalic`, `equilibrium-cobalt`, `equilibrium-no2` |
+
+## Term 3
+
+| Concept | Where |
+| --- | --- |
+| Series and parallel circuits with up to four resistors | `series-parallel`, `exam-circuit-four-resistors`, `exam-circuit-same-bulbs` |
+| Emf, internal resistance, lost volts | `internal-resistance`, `emf-terminal-pd`, `exam-circuit-battery-graph`, `exam-circuit-car-battery`, `exam-circuit-voltmeters`, `exam-circuit-short-circuit` |
+| Generators: energy, induction, parts and what they do, uses of AC and DC | `electromagnetic-induction`, `ac-dc-generator`, `machines-at-work`, `exam-coil-positions`, `exam-unknown-pole`, `exam-dc-generator-graph` |
+| Motors: energy, motor effect, parts and what they do, uses | `dc-motor`, `machines-at-work`, `exam-dc-motor-direction` |
+| Why the mains is AC; voltage and current graphs; rms and average power | `power-to-the-home`, `ac-rms`, `machines-at-work`, `exam-same-heat-ac-dc`, `exam-kettle-and-heater` |
+| Photoelectric effect: threshold, work function, equation, intensity and frequency, particles of light | `photoelectric`, `night-vision`, `exam-photocell-three-colours`, `exam-photon-energy-graph`, `exam-electroscope-ultraviolet` |
+| Emission and absorption spectra | `spectra`, `exam-energy-levels-spectra` |
+| Oxidation and reduction by electrons and by oxidation numbers; agents | `oxidation-numbers`, `metal-displacement`, `halogen-displacement`, `exam-metals-in-solutions` |
+| Galvanic cells: ions, electrons, salt bridge, half-reactions, cell notation, emf | `galvanic-cell`, `exam-chlorine-cell`, `exam-hydrogen-cell` |
+| Emf falls to zero at equilibrium: a flat cell | `cell-goes-flat`, `exam-emf-concentration` |
+| Hydrogen half-cell and standard conditions | `exam-hydrogen-cell`, `exam-chlorine-cell` |
+| Electrolytic cells: copper(II) chloride, electroplating, refining copper, concentrated sodium chloride | `electrolysis-copper-chloride`, `copper-refining`, `electrolysis-brine`, `exam-copper-chloride`, `exam-electroplating`, `exam-impure-copper`, `exam-brine-electrolysis` |
+| Practicals: internal resistance and equivalent resistance, galvanic and electrolytic cells, a simple motor | `internal-resistance`, `series-parallel`, `galvanic-cell`, `electrolysis-copper-chloride`, `dc-motor` |
+
+## Grade 10 and 11 work in the final papers
+
+| Concept | Where |
+| --- | --- |
+| Friction: static and kinetic; what it depends on, and what it doesn't | `newton-friction`, `exam-newton-slip-graph`, `exam-newton-angled-pull` |
+| Newton's first law and seat belts; third law and action–reaction pairs | `newton-seat-belt`, `exam-newton-steady-slope`, `exam-newton-ramp-pair` |
+| Newton's second law: one object on a flat or sloping surface, two joined objects, pulleys | `exam-newton-table-pulley`, `exam-newton-ramp-pair`, `exam-newton-sloping-string`, `exam-newton-ceiling-pulley` |
+| Motion in the vertical plane: lifts | `newton-lift` |
+| Universal gravitation; mass and weight; weight on other planets; weightlessness | `exam-newton-gravitation`, `newton-lift` |
+| Coulomb's law in a line and at a right angle | `exam-three-in-line`, `exam-corner-charges`, `exam-hanging-share`, `exam-thread-angle` |
+| Field lines of one charge, two charges and a charged sphere | `field-lines`, `exam-field-pattern` |
+| Electric field at a point, for up to three charges in a line | `exam-zero-field`, `exam-field-distance`, `exam-floating-sphere` |
+| Ohm's law; ohmic and non-ohmic conductors | `ohms-law-lamp`, `exam-circuit-lamp-switch` |
+| Power, energy, the kilowatt hour and the cost of electricity | `exam-circuit-rated-bulbs`, `exam-kettle-and-heater` |
+| Balanced equations; atoms and mass are conserved | `conservation-of-mass`, `exam-organic-flow` |
+| Molar volume of a gas; volumes of gases that react | `molar-gas-volume`, `exam-organic-piston` |
+| Concentration, limiting reagents, percentage yield, purity and composition | `standard-solution`, `rate-gas-syringe`, `esters`, `exam-acids-limestone`, `conservation-of-mass` |
+| Empirical and molecular formula | `exam-organic-bottles` |
+| London forces, dipole–dipole forces and hydrogen bonds; forces between and inside molecules | `intermolecular-forces`, `exam-organic-forces` |
+
+## In the lab, but not asked by the ATP
+
+`slime` (polymers), `haber-process` as an industry, `aluminium-smelter`, `rusting-protection` and `mine-drainage` show real
+uses of the chemistry. They are extra.

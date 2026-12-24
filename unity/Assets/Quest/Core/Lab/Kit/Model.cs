@@ -66,6 +66,7 @@ namespace Quest.Lab
         static readonly Dictionary<string, Model> all = new[]
         {
             KitCommon.All, KitMechanics.All, KitWaves.All, KitElectricity.All, KitOrganic.All, KitRatesEquilibrium.All, KitAcids.All, KitElectrochem.All,
+            KitAtpForces.All, KitAtpMotion.All, KitAtpMatter.All, KitAtpOrganic.All, KitAtpChange.All, KitAtpIons.All,
             KitExamNewton.All, KitExamProjectile.All, KitExamMomentum.All, KitExamEnergy.All, KitExamWaves.All, KitExamElectrostatics.All, KitExamCircuits.All, KitExamElectrodynamics.All, KitExamOrganic.All, KitExamRatesEquilibrium.All, KitExamAcids.All, KitExamElectrochem.All
         }.SelectMany(x => x).ToDictionary(m => m.Name);
 
