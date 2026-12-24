@@ -4,6 +4,10 @@ namespace Quest.Lab
 {
     public static class RatesEquilibriumLab
     {
-        public static readonly Func<Experiment>[] All = { };
+        public static readonly Func<Experiment>[] All =
+        {
+            () => new ThiosulphateRate(), () => new GasSyringeRate(), () => new PeroxideCatalyst(), () => new CollisionTheory(),
+            () => new CobaltEquilibrium(), () => new No2Equilibrium(), () => new ChromateEquilibrium(), () => new KcSimulation(), () => new HaberProcess()
+        };
     }
 }
