@@ -99,6 +99,19 @@ public static partial class LabTests
                 b.AnswerAll(); b.Q("Read a yield graph").Prove(); b.Wait(5); Close(double.Parse(b.Read("Yield at the red ball").TrimEnd('%')), b.Q("Read a yield graph").Answer(), 0.51, "the ball stops at the point");
             }
         });
+        yield return ("exam-equilibrium-two-rates: the rates jump and meet as the explanations say", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-equilibrium-two-rates", seed); string right = RatesEquilibriumRight(b.Q("Rates before equilibrium")); var g = b.E.Graph(); var rev = g.Series.First(s => s.Name == right.Substring(0, 1)).Points; var fwd = g.Series.First(s => s.Name != right.Substring(0, 1)).Points;
+                double At(List<(double x, double y)> p, double t) => p.Last(q => q.x <= t + 1e-9).y; Is(rev[0].y == 0 && fwd[0].y > 0, "the reverse rate starts at zero");
+                foreach (double t in new[] { 24.0, 39, 61, 81, 99 }) Close(At(fwd, t), At(rev, t), At(fwd, t) * 0.04, "equal rates at " + t);
+                Is(!b.E.Scene.Dots.Any(d => d.Colour == "4B5563") && !b.E.Scene.Signs.Any(s => s.Text.Contains(((ExamProblem)b.E).Problem[3].Contains("H₂") ? "565 K" : "539 K")), "nothing is given away");
+                double fJump = At(fwd, 40) / At(fwd, 39.8), rJump = At(rev, 40) / At(rev, 39.8); bool methanol = ((ExamProblem)b.E).Problem[3].Contains("CH₃OH"); Is(methanol ? rJump > 1.4 && Math.Abs(fJump - 1) < 0.02 : fJump > 1.4 && Math.Abs(rJump - 1) < 0.02, "the jump at t2");
+                fJump = At(fwd, 62) / At(fwd, 61.8); rJump = At(rev, 62) / At(rev, 61.8); bool hot = RatesEquilibriumRight(b.Q("Temperature from the rates")).StartsWith("INC"); Is(hot ? fJump > 1.1 && rJump > fJump * 1.2 : fJump < 0.9 && rJump < fJump * 0.85, "the jump at t3"); Close(At(fwd, 82) / At(fwd, 81.8), 1.6, 0.02, "the catalyst"); Close(At(rev, 82) / At(rev, 81.8), 1.6, 0.02, "the catalyst");
+                b.Press("play").Wait(26); int carbon = b.E.Scene.Dots.Count(d => d.Colour == "374151") - 2; Close(carbon, methanol ? 32.5 : 25, 1.6, "carbon atoms are not lost");
+            }
+        });
     }
 
     static string RatesTools2(double v) { string s = Quest.Text.Num(v, 2); if (!s.Contains(',')) s += ","; return s.PadRight(s.IndexOf(',') + 3, '0'); }

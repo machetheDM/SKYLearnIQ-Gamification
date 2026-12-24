@@ -10,6 +10,7 @@ namespace Quest.Lab
             () => new RatesGasSyringe(),
             () => new RatesEnergyPass(),
             () => new EquilibriumThreeChanges(),
+            () => new EquilibriumTwoRates(),
             () => new EquilibriumCarbonFurnace(),
             () => new EquilibriumAmmoniaYield(),
         };
