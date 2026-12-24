@@ -20,7 +20,7 @@ namespace Quest.Lab
 
         public override string Id => "exam-acids-lamps";
         public override string Title => "Three acids and three lamps";
-        public override string Aim => "Compare a strong and a weak acid. Keep strong apart from concentrated, and calculate Kₐ from a pH.";
+        public override string Aim => "Compare a strong and a weak acid. Keep strong apart from concentrated, and calculate Ka from a pH.";
         public override string[] Problem => new[]
         {
             "Zinhle has three acid solutions at 25 °C, all with the same volume:",
@@ -29,7 +29,7 @@ namespace Quest.Lab
             $"She measures the pH of solution B: it is {Fix(phB, 2)}. Ethanoic acid ionises in water: CH<sub>3</sub>COOH(aq) + H<sub>2</sub>O(l) ⇌ CH<sub>3</sub>COO<sup>−</sup>(aq) + H<sub>3</sub>O<sup>+</sup>(aq)"
         };
         public override string[] PastPapers => new[] { "NSC May/June 2026 P2, question 7.3", "NSC May/June 2023 P2, question 7.1", "NSC May/June 2022 P2, question 7.1", "NSC November 2021 P2, question 7.1" };
-        public override string Model => "The lenses leave out the water, and they show ethanoic acid ions too often: in solution B only about 1 in every 75 molecules is ionised. The power supply gives alternating current, so hardly any gas forms at the rods.";
+        public override string Model => "The lenses leave out the water, and they show ethanoic acid ions too often: in solution B only 1 or 2 in every 100 molecules are ionised. The power supply gives alternating current, so hardly any gas forms at the rods.";
         public override string[] DataSheet => new[] { "pH = −log[H<sub>3</sub>O<sup>+</sup>]", "K<sub>a</sub> = [H<sub>3</sub>O<sup>+</sup>][CH<sub>3</sub>COO<sup>−</sup>]/[CH<sub>3</sub>COOH]", "c = n/V" };
 
         double IonsIn(int i) => i == 0 ? c : Math.Pow(10, -AcidBase.PH(0, 0, new AcidBase.Weak(i == 1 ? c : 10 * c, 0, AcidBase.Ethanoic)));
@@ -39,11 +39,10 @@ namespace Quest.Lab
         protected override void Build()
         {
             c = amounts[Random.Next(amounts.Length)]; phB = Math.Round(AcidBase.PH(0, 0, new AcidBase.Weak(c, 0, AcidBase.Ethanoic)), 2);
-            Scene.Look(0, 2.55, 0, 10.6, 0, 8);
-            var supply = Scene.Add("PowerSupply", -2.75, 0, 1.9); Scene.Display(supply, "Display", 0.24, "8CF5B0").Text = $"{Num(Volts)} V ~";
+            Scene.Look(0, 2.5, 0, 10.7, 0, 8);
             const double red = 1.05, black = 0.8;
-            Scene.Shape("DC2626").Tube(new[] { new V3(-3.35, 0.05, red), new V3(3.1, 0.05, red) }, 0.035, 8); Scene.Shape("1F2937").Tube(new[] { new V3(-3.35, 0.05, black), new V3(3.1, 0.05, black) }, 0.035, 8);
-            Scene.Cable(supply.Anchor("Plus"), new V3(-3.3, 0.05, red), "DC2626", 0.05); Scene.Cable(supply.Anchor("Minus"), new V3(-2.9, 0.05, black), "1F2937", 0.05);
+            Scene.Shape("DC2626").Tube(new[] { new V3(-5, 0.05, red), new V3(3.1, 0.05, red) }, 0.035, 8); Scene.Shape("1F2937").Tube(new[] { new V3(-5, 0.05, black), new V3(3.1, 0.05, black) }, 0.035, 8);
+            Scene.Label($"{Num(Volts)} V ~", -1.12, 0.45, 1.05, 0.2);
             string[] names = { $"A: HCl\n{Num(c)} mol·dm⁻³", $"B: CH₃COOH\n{Num(c)} mol·dm⁻³", $"C: CH₃COOH\n{Num(10 * c)} mol·dm⁻³" };
             for (int i = 0; i < 3; i++)
             {
@@ -53,14 +52,14 @@ namespace Quest.Lab
                 lamps[i] = Scene.Add("Lamp", x + 0.55, 0, -0.05); lamps[i].Tap = "play";
                 halos[i] = Scene.Shape("FFE27A", 0.5, true).Ball(0.26); halos[i].At = lamps[i].Place(new V3(0, 0.62, 0));
                 Scene.Cable(rods.Anchor("B"), lamps[i].Anchor("A"), "DC2626", 0.12); Scene.Cable(lamps[i].Anchor("B"), new V3(x + 1.02, 0.07, red), "DC2626", 0.03); Scene.Cable(rods.Anchor("A"), new V3(x - 0.9, 0.07, black), "1F2937", 0.1);
-                Scene.Label(names[i], x, 0.12, -1.0, 0.19, i == 0 ? "B91C1C" : "1D4ED8");
+                Scene.Label(names[i], x, 0.02, -1.35, 0.19, i == 0 ? "B91C1C" : "1D4ED8");
                 marks[i] = Scene.Label("?", x + 0.55, 1.35, -0.05, 0.4, "1D4ED8");
-                lenses[i] = new AcidsDrop(Scene, x, 3.95, 0.6, 180, 1.0);
+                lenses[i] = new AcidsDrop(Scene, x, 3.95, 0.6, 180, 1.0) { Glow = true, Key = i == 1 ? new[] { "H₃O⁺", "Cl⁻", "CH₃COO⁻", "CH₃COOH" } : new string[0], Gap = 1.35 };
             }
             Ask();
-            Story((3, "Three solutions", "The three lenses show one drop of each solution. The water is left out. The switch is still open. Press Play."),
+            Story((3, "Three solutions", "The three lenses show one drop of each solution. The ions glow, the molecules don't. The switch is still open. Press Play."),
                 (3.5, "Close the switch", "The switch is closed. If a lamp has a ? above it, first predict in question 1.2 which lamp is the brightest."),
-                (2, "Compare", "Compare the three lamps with the number of ions in the three lenses."));
+                (2, "Compare", "Compare the lamps with the number of ions in the lenses. A ? means: answer question 1.2 first."));
         }
 
         protected override void Pose(double dt)
@@ -93,7 +92,7 @@ namespace Quest.Lab
                 Options = new[] { "The lamp of A, because its solution has the highest concentration of ions", "The lamp of C, because its solution has the highest concentration of acid", "The lamps of A and B are equally bright and brighter than C, because their acids have the same concentration", "All three are equally bright, because all three are acids" },
                 Why = "The ions carry the charge. HCl ionises completely, so A has far more ions in each dm³ than B or C.",
                 Slips = { new Slip { Option = 1, Code = "concentration-means-ions", Help = "C has the most molecules, but molecules carry no charge. Count the ions." }, new Slip { Option = 2, Code = "same-c-same-ions", Help = "A and B have the same concentration of acid. Do they have the same number of ions?" } },
-                Show = See(0, 0.5, "Count only the ions in each lens. Molecules of CH₃COOH have no charge."),
+                Show = See(0, 0.5, "Count only the ions in each lens: they glow. Molecules of CH₃COOH have no charge."),
                 Prove = Watch(1, 2, "Now the lamps are on. More ions in each dm³ means a larger current.")
             });
             Questions.Add(new Question

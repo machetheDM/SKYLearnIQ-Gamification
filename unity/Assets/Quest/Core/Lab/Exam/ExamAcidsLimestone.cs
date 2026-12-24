@@ -34,7 +34,7 @@ namespace Quest.Lab
             "CaCO<sub>3</sub>(s) + 2HCl(aq) → CaCl<sub>2</sub>(aq) + CO<sub>2</sub>(g) + H<sub>2</sub>O(l)",
             $"When the bubbles stop, all the CaCO<sub>3</sub> has reacted and all the CO<sub>2</sub> has left the solution. The impurities don't react. The volume is still {Num(V)} cm³, and the pH is now {Fix(ph, 2)}."
         };
-        public override string[] PastPapers => new[] { "NSC May/June 2025 P2, question 7.4", "NSC November 2023 P2, question 7", "NSC November 2020 P2, question 7.2", "NSC November 2018 P2, question 7.2" };
+        public override string[] PastPapers => new[] { "NSC May/June 2025 P2, question 7.4", "NSC November 2023 P2, question 7", "NSC November 2020 P2, question 7.2", "NSC November 2018 P2, question 7.2 and 7.3" };
         public override string Model => "The limestone reacts faster than real lumps would, and the impurities don't react at all. The lens shows only a few of the ions, and no water.";
         public override string[] DataSheet => new[] { "c = n/V", "n = m/M", "M(CaCO<sub>3</sub>) = 100 g·mol⁻¹", "pH = −log[H<sub>3</sub>O<sup>+</sup>]" };
 

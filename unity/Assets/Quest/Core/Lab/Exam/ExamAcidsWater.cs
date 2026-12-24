@@ -16,7 +16,7 @@ namespace Quest.Lab
         double H3O => Math.Sqrt(kw);
         double PH => -Math.Log10(H3O);
 
-        Prop board, beaker, plate, thermometer; AcidsDrop lens; Emitter steam; Sign meter, title, note, left, right; readonly List<Sign> rows = new List<Sign>();
+        Prop board, beaker, plate, thermometer; AcidsDrop lens; Emitter steam; Sign degrees, meter, title, note, left, right; readonly List<Sign> rows = new List<Sign>();
         Question ph;
 
         public override string Id => "exam-acids-water";
@@ -28,7 +28,7 @@ namespace Quest.Lab
             "Water molecules also react with each other: 2H<sub>2</sub>O(l) ⇌ H<sub>3</sub>O<sup>+</sup>(aq) + OH<sup>−</sup>(aq)",
             $"Ayesha heats a beaker of pure water from 25 °C to {Num(hot)} °C. The ionisation constant of water, K<sub>w</sub>, is 1 × 10⁻¹⁴ at 25 °C and {Sci(kw, 1)} at {Num(hot)} °C."
         };
-        public override string[] PastPapers => new[] { "NSC May/June 2026 P2, question 7.1", "NSC November 2025 P2, question 7.1" };
+        public override string[] PastPapers => new[] { "NSC May/June 2026 P2, question 7.1 and 7.2", "NSC November 2025 P2, question 7.1" };
         public override string Model => "The molecules on the board are far too large, and the lens shows far too many ions: in pure water at 25 °C only about 2 in every 1 000 million molecules are ionised. The water heats faster than in real life.";
         public override string[] DataSheet => new[] { "K<sub>w</sub> = [H<sub>3</sub>O<sup>+</sup>][OH<sup>−</sup>]", "pH = −log[H<sub>3</sub>O<sup>+</sup>]" };
 
@@ -50,12 +50,13 @@ namespace Quest.Lab
             thermometer = Scene.Add("Thermometer", top.X - 0.16, top.Y + 0.1, top.Z); thermometer.Scale = 0.72; thermometer.Turn = new V3(0, 0, 5);
             var probe = Scene.Add("PhProbe", top.X + 0.13, top.Y + 0.12, top.Z - 0.1); probe.Turn = new V3(-4, 0, -9);
             var box = Scene.Add("PhMeter", 1.9, 0, -0.3, 6); meter = Scene.Display(box, "Display", 0.26); Scene.Cable(probe.Anchor("Cable"), box.Anchor("Socket"), "1F2937", 0.3);
+            degrees = Scene.Label("", top.X - 0.95, 1.75, top.Z, 0.28, "B91C1C");
             steam = Scene.Emit(new Emitter { Size = 0.05, Grow = 0.12, Colour = "FFFFFF", Speed = new V3(0, 0.4, 0), Spread = 0.22, Wander = 0.15, Life = 1.3, Alpha = 0.16 });
-            lens = new AcidsDrop(Scene, 2.42, 4.0, 1.0, 42, 0.95);
+            lens = new AcidsDrop(Scene, 2.42, 4.0, 1.0, 42, 0.95) { Glow = true };
             Ask();
             Story((4.5, "HCO₃⁻ and water", "The orange ball on the board is a proton, H⁺. Press Play and see where it goes."),
                 (4.5, "Water and water", "Now two water molecules meet. One gives a proton, and the other one takes it."),
-                (2.5, "Water at 25 °C", "The beaker holds pure water. For each H₃O⁺ ion there is one OH⁻ ion."),
+                (2.5, "Water at 25 °C", "The beaker holds pure water. The ions glow. For each H₃O⁺ ion there is one OH⁻ ion."),
                 (5, "Heat the water", "The temperature goes up. Watch the number of ions in the lens."),
                 (2.5, $"Water at {Num(hot)} °C", "There are more ions now, but still one OH⁻ for each H₃O⁺."));
         }
@@ -63,7 +64,7 @@ namespace Quest.Lab
         protected override void Pose(double dt)
         {
             double warm = Part(3), temp = 25 + (hot - 25) * warm; bool hopping = StepNow < 2;
-            thermometer["Thread"].Scale = new V3(1, (0.4 + 0.02 * temp) / 2.4, 1);
+            degrees.Text = Num(temp, 0) + " °C"; thermometer["Thread"].Scale = new V3(1, (0.4 + 0.02 * temp) / 2.4, 1);
             plate["Ring"].Colour = Mix("3B3F46", "E2502A", StepNow == 3 ? 1 : 0.15 * warm); plate["Ring"].Glow = StepNow == 3 ? 1.2 : 0; plate["Knob"].Turn = new V3(0, 0, StepNow == 3 ? -110 : 0);
             steam.At = beaker.Surface + V3.Up * 0.1; steam.Rate = temp > 45 ? (temp - 45) * 0.35 : 0;
             meter.Text = StepNow < 2 ? "pH –" : warm <= 0 ? "pH 7,00" : ph.Closed ? "pH " + Fix(warm >= 1 ? PH : Warm(temp) / 2, 2) : "pH ?";
@@ -77,7 +78,7 @@ namespace Quest.Lab
                 string[] cells = { "25 °C", "Kw = 1 × 10⁻¹⁴", "pH 7,00", $"{Num(hot)} °C", $"Kw = {Sci(kw, 1)}", ph.Closed ? "pH " + Fix(PH, 2) : "pH ?" };
                 for (int i = 0; i < 6; i++) { rows[i].Text = cells[i]; if (i >= 3) rows[i].Visible = warm >= 1; }
             }
-            int ions = 2 + (int)Math.Round(warm * 4); lens.Set(("H₂O", 18), ("H₃O⁺", ions), ("OH⁻", ions)); lens.Step(dt); Tell();
+            int ions = 2 + (int)Math.Round(warm * 4); lens.Set(("H₂O", 12), ("H₃O⁺", ions), ("OH⁻", ions)); lens.Step(dt); Tell();
         }
 
         /// <summary>pKw at a temperature in °C.</summary>

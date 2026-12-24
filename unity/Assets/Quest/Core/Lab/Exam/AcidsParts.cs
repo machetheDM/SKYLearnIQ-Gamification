@@ -278,6 +278,12 @@ namespace Quest.Lab
             for (int i = 0; i < key.Length; i++) key[i] = scene.Label("", x, y, z, 0.22 * size);
         }
 
+        /// <summary>The particles in the key, if they are not simply the ones in view, and how far apart they stand.</summary>
+        public string[] Key; public double Gap = 0.8;
+        /// <summary>Gives ions a glow, pink for positive and blue for negative, so that they stand out between molecules.</summary>
+        public bool Glow;
+        string[] Named => Key ?? shown;
+
         public V3 At { get => glass.At; set => glass.At = value; }
         public bool Visible { get => glass.Visible; set => glass.Visible = value; }
         /// <summary>How many of one kind are in view.</summary>
@@ -302,7 +308,7 @@ namespace Quest.Lab
 
         public void Step(double dt)
         {
-            for (int i = 0; i < key.Length; i++) { key[i].Text = i < shown.Length ? shown[i] : ""; key[i].Visible = Visible; key[i].At = At + (beside ? Spot(i) + new V3(0.52, 0, 0) : Spot(i) - V3.Up * 0.3) * size; }
+            for (int i = 0; i < key.Length; i++) { key[i].Text = i < Named.Length ? Named[i] : ""; key[i].Visible = Visible; key[i].At = At + (beside ? Spot(i) + new V3(0.52, 0, 0) : Spot(i) - V3.Up * 0.3) * size; }
             bits.RemoveAll(b => (b.Size = Math.Min(1, Math.Max(0, b.Size + (b.Gone ? -3 : 3) * dt))) <= 0 && b.Gone);
             for (int i = 0; i < bits.Count; i++)
             {
@@ -322,15 +328,16 @@ namespace Quest.Lab
                 if (r > Room) { b.X *= Room / r; b.Y *= Room / r; double away = (b.VX * b.X + b.VY * b.Y) / (Room * Room); if (away > 0) { b.VX -= 2 * away * b.X; b.VY -= 2 * away * b.Y; } }
                 Draw(b.Kind, b.X, b.Y, b.Turn, i % 5 * 0.01, b.Size);
             }
-            for (int i = 0; i < shown.Length; i++) { var p = Spot(i); Draw(shown[i], p.X, p.Y, 0, 0, 1.15); }
+            for (int i = 0; i < Named.Length; i++) { var p = Spot(i); Draw(Named[i], p.X, p.Y, 0, 0, 1.15); }
         }
 
-        V3 Spot(int i) => beside ? new V3(1.4, 0.6 - 0.4 * i, 0) : new V3((i - (shown.Length - 1) / 2.0) * 0.8, -1.32, 0);
+        V3 Spot(int i) => beside ? new V3(1.4, 0.6 - 0.4 * i, 0) : new V3((i - (Named.Length - 1) / 2.0) * Gap, -1.32, 0);
 
         void Draw(string kind, double x, double y, double turn, double deep, double grown)
         {
             if (!Visible || grown <= 0.01) return;
             double c = Math.Cos(turn), s = Math.Sin(turn);
+            if (Glow && (kind.EndsWith("⁺") || kind.EndsWith("⁻"))) scene.Dots.Add(new Dot { At = At + new V3(x, y, deep + 0.02) * size, Size = 0.15 * size * grown, Alpha = 0.55, Colour = kind.EndsWith("⁺") ? "FB7185" : "60A5FA", Bright = true });
             foreach (var (bx, by, r, colour) in kinds[kind]) scene.Dots.Add(new Dot { At = At + new V3(x + (bx * c - by * s) * grown, y + (bx * s + by * c) * grown, deep - 0.05) * size, Size = r * size * grown, Alpha = 1, Colour = colour });
         }
     }

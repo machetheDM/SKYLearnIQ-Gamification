@@ -29,7 +29,7 @@ namespace Quest.Lab
             $"He then titrates {Num(Sample)} cm³ of the diluted solution with a {Num(c)} mol·dm⁻³ hydrochloric acid solution. At the end point, {Fix(v, 1)} cm³ of the acid has been added. The balanced equation is:",
             "NH<sub>3</sub>(aq) + HCl(aq) → NH<sub>4</sub>Cl(aq)"
         };
-        public override string[] PastPapers => new[] { "NSC May/June 2023 P2, question 7.2", "NSC November 2017 P2, question 7.2" };
+        public override string[] PastPapers => new[] { "NSC May/June 2023 P2, question 7.2", "NSC November 2017 P2, question 7.1 and 7.3" };
         public override string Model => "Khanya Clean is not a real product. The lenses leave out the water and the few ions that ammonia forms. The titration runs faster than a real one. The last drop of acid, which changes the colour, is not counted.";
         public override string[] DataSheet => new[] { "c = n/V", "n = m/M", "M(NH<sub>3</sub>) = 17 g·mol⁻¹", "NH<sub>3</sub>(aq) + H<sub>2</sub>O(l) ⇌ NH<sub>4</sub><sup>+</sup>(aq) + OH<sup>−</sup>(aq)" };
 
