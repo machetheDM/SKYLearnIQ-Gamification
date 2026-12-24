@@ -49,7 +49,7 @@ namespace Quest.Lab
             "Headache, dizziness and sleepiness are warning signs. Get everyone into fresh air, and call 112 or 10177.",
             "Keep paraffin in a marked bottle with a safety cap, away from children."
         };
-        public override string Model => "One second here is one minute. LPG, paraffin and petrol are mixtures, so one typical compound stands for each. The gas spreads evenly in a room of 30 m³ or a garage of 40 m³. Real rooms, stoves and engines differ a lot, so never use these numbers to decide what is safe.";
+        public override string Model => "One second here is one minute. LPG, paraffin and petrol are mixtures, so one typical compound stands for each. The gas spreads evenly in a room of 30 m³ or a garage of 40 m³. In the picture there are more red dots than the real share of carbon monoxide, so that you can see them. Real rooms, stoves and engines differ a lot, so never use these numbers to decide what is safe.";
         public override string[] DataSheet => new[] { "Complete combustion: hydrocarbon + O₂ → CO₂ + H₂O", "Incomplete combustion, with too little O₂: CO, soot (carbon) and H₂O form", "Energy values are for water as a gas.", "energy per gram = energy per mole ÷ molar mass" };
 
         Fuel F => fuels[place.Index];
@@ -72,8 +72,8 @@ namespace Quest.Lab
             air = Slider("air", "Window open", 0, 100, 10, 0); air.Format = v => v == 0 ? "Closed" : v == 100 ? "Wide open" : Num(v) + " %";
             Button("light", "Light the stove", Light, true).Text = () => place.Index == 2 ? (lit ? "Switch the engine off" : "Start the engine") : lit ? "Put the stove out" : "Light the stove";
             Button("reset", "Air the room and start again", () => { CleanAir(); Message = "The air is clean again."; }).Enabled = () => minutes > 0;
-            Read("Time", () => Num(Math.Floor(minutes), 0) + " min"); Read("Carbon monoxide", () => Num(Round(ppm), 0) + " ppm");
-            Read("Fuel burnt", () => Num(burnt, 0) + " g"); Read("Energy released", () => Num(energy / 1000, 2) + " MJ");
+            Read("Time", () => Num(Math.Floor(minutes), 0) + " min"); Read("CO", () => Num(Round(ppm), 0) + " ppm");
+            Read("Fuel", () => Num(burnt, 0) + " g"); Read("Energy", () => Num(energy / 1000, 2) + " MJ");
             Move(); Message = "The window is closed. Light the stove and watch the flame.";
             Questions_();
         }
@@ -165,7 +165,7 @@ namespace Quest.Lab
                 3 => "At 800 ppm people are dizzy and sick within 45 minutes, and may then pass out.",
                 _ => "At 1 600 ppm people die within about 2 hours. A real alarm has long since told everyone to get out."
             };
-            else if (level == 0) Message = "The air is safe again, below 35 ppm.";
+            else if (level == 0) Message = "The reading is below 35 ppm again. Keep it open.";
             told = level;
         }
 

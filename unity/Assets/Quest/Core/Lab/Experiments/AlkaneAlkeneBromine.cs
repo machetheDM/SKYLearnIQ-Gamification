@@ -129,7 +129,7 @@ namespace Quest.Lab
                 double m = Smooth(t.Mixed), c = Math.Pow(t.Colour, 0.6);
                 t.Glass.Liquid.Volume = Water; t.Glass.Liquid.Alpha = 0.8;
                 if (t.Reagent == 0) { t.Glass.Liquid.Colour = Mix(Clear, Bromine, c * (1 - 0.7 * m)); t.Top.Colour = Mix("EEF3F4", "C2480A", c * m); t.Top.Alpha = 0.7 + 0.28 * c * m; }
-                else { t.Glass.Liquid.Colour = Mix(t.Reagent == 1 ? "F1EEF3" : "7A4520", "7E1FA0", c); t.Top.Colour = "EEF3F4"; t.Glass.Liquid.Alpha = 0.75 + 0.22 * c; if (t.Reagent == 2) t.Glass.Liquid.Alpha = 0.95; }
+                else { t.Glass.Liquid.Colour = Mix(t.Reagent == 1 ? "F1EEF3" : "5F3012", "7E1FA0", c); t.Top.Colour = "EEF3F4"; t.Glass.Liquid.Alpha = 0.75 + 0.22 * c; if (t.Reagent == 2) t.Glass.Liquid.Alpha = 0.95; }
                 t.Top.At = t.Glass.Surface; t.Top.Turn = t.Glass.Turn; t.Top.Scale = new V3(1, Oil / 21.6, 1);
             }
             bool dark = now != null && !now.Lamp, lit = now == null ? light.Index == 0 : now.Lamp;

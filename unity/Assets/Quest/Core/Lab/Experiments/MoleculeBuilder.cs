@@ -104,7 +104,7 @@ namespace Quest.Lab
             bool pair = second != null;
             // Show long molecules from a little further back.
             double reach = Math.Max(first.Atoms.Max(a => a.at.X), second?.Atoms.Max(a => a.at.X) ?? 0) * 0.8 + 0.5;
-            Scene.Look(0, pair ? 4.0 : 2.75, 0, Math.Max(pair ? 17.8 : 11.5, reach * 2 / 0.62), 0, 7);
+            Scene.Look(0, pair ? 4.45 : 2.75, 0, Math.Max(pair ? 18.8 : 11.5, reach * 2 / 0.62), 0, 7);
             nameOne.At = pair ? new V3(0, 4.35, 0) : new V3(0, 0.75, -2.3); nameTwo.At = new V3(0, 0.3, -2.3);
             heightOne = pair ? 6.35 : 2.95; heightTwo = 2.5;
         }

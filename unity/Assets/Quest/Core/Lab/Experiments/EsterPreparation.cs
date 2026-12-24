@@ -62,7 +62,7 @@ namespace Quest.Lab
             "Never sniff from a tube. Waft the vapour with your hand."
         };
         public override string Model => $"One second here is {Num(Pace)} seconds in the laboratory. Smells are described in words, and people don't all describe them in the same way. The real reaction is a little faster with some alcohols than with others.";
-        public override string[] DataSheet => new[] { "carboxylic acid + alcohol ⇌ ester + water", "The alcohol gives the first part of the name (-yl). The acid gives the second part (-oate).", "M(C) = 12, M(H) = 1, M(O) = 16 g·mol⁻¹", "n = m / M" };
+        public override string[] DataSheet => new[] { "carboxylic acid(l) + alcohol(l) ⇌ ester(l) + water(l)", "The alcohol gives the first part of the name (-yl). The acid gives the second part (-oate).", "M(C) = 12, M(H) = 1, M(O) = 16 g·mol⁻¹", "n = m / M" };
 
         Molecule Product => Molecule.Ester(acidC[acid.Index], alcoholC[alcohol.Index]);
         double Share => ester / Limit;      // how close the reaction came to the most ester it can give
@@ -134,7 +134,7 @@ namespace Quest.Lab
         {
             stage = Stage.Smelt; waft = 2.5;
             string s = smells[acid.Index, alcohol.Index].ToLowerInvariant();
-            if (Share >= 0.5) { var m = Product; Message = $"You waft the vapour towards your nose. It has a strong smell: {s}. You made {m.Name}."; model.Show(m); model.Visible = true; modelSize = Math.Min(1, 1.5 / (0.24 * m.Atoms.Max(a => Math.Abs(a.at.X)))); modelName.Text = m.Name + "\n" + (m.Condensed.Length > 22 ? m.Condensed.Replace("COO", "COO\n") : m.Condensed); }
+            if (Share >= 0.5) { var m = Product; Message = $"You waft the vapour towards your nose. It has a strong smell: {s}. You made {m.Name}."; model.Show(m); model.Visible = true; modelSize = Math.Min(1, 1.4 / (0.24 * m.Atoms.Max(a => Math.Abs(a.at.X)))); modelName.Text = m.Name + "\n" + (m.Condensed.Length > 22 ? m.Condensed.Replace("COO", "COO\n") : m.Condensed); }
             else if (Share >= 0.12) Message = $"There is a very faint smell: {s}. Most of the alcohol and acid did not react.";
             else Message = "You smell only the alcohol. Almost no ester formed.";
         }
@@ -206,8 +206,8 @@ namespace Quest.Lab
                 (Name(c, a), "name-swapped", "Which reactant gives the first word, ending in -yl?"), (Name(a, c + 2), "acid-carbons", "Count the carbon atoms in the acid again. The carbon of –COOH counts too."), (Name(a, c).Replace("oate", "oic acid"), "suffix", "The name of an ester does not end in “acid”."));
             Ask("Structural formula", 2, "Which is the structural formula of ethyl propanoate?", "The propanoate part has three carbon atoms, with the C=O. The ethyl part is joined to the single-bonded oxygen.",
                 Molecule.Ester(3, 2).Condensed, (Molecule.Ester(2, 3).Condensed, "name-swapped", "Find the C=O. How many carbon atoms are in that part?"), (Molecule.Make(Homologous.Ketone, 5, 3).Condensed, "ketone-for-ester", "An ester has two oxygen atoms."), (Molecule.Make(Homologous.CarboxylicAcid, 5).Condensed, "acid-for-ester", "This one ends in –COOH. To which series does it belong?"));
-            Ask("Equation", 2, "Which equation shows how ethyl ethanoate forms?", "Water is the other product. The double arrow shows that the reaction is reversible.",
-                "CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂O", ("CH₃COOH + C₂H₅OH ⇌ CH₃COOC₂H₅ + H₂", "water-missing", "Count the oxygen atoms on both sides."), ("CH₃COOH + C₂H₅OH → C₄H₁₀O₃", "nothing-left-out", "Is anything given off when the two molecules join?"));
+            Ask("Equation", 2, "Ethanoic acid and ethanol are warmed with concentrated H₂SO₄. Which equation is correct?", "Water is the other product. The double arrow shows that the reaction is reversible.",
+                "CH₃COOH(l) + C₂H₅OH(l) ⇌ CH₃COOC₂H₅(l) + H₂O(l)", ("CH₃COOH(l) + C₂H₅OH(l) ⇌ CH₃COOC₂H₅(l) + H₂(g)", "water-missing", "Count the oxygen atoms on both sides."), ("CH₃COOH(l) + C₂H₅OH(l) → C₄H₁₀O₃(l)", "nothing-left-out", "Is anything given off when the two molecules join?"));
             Ask("Safety", 1, "Why is a water bath used, and not a flame?", "The vapour of an alcohol can catch fire. Warm water has no flame, and it never gets hotter than 100 °C.",
                 "Alcohols give off a vapour that burns easily", ("A flame makes the acid stronger", "", ""), ("The ester only forms in water", "", ""));
             double moles = 0.05 * Random.Next(2, 6), percent = 60 + Random.Next(0, 13), start = Math.Round(60 * moles, 1), got = Math.Round(88 * moles * percent / 100, 1);

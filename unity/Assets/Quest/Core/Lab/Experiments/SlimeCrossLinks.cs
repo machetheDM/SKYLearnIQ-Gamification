@@ -63,7 +63,7 @@ namespace Quest.Lab
             void Test(string id, string label, int k) { var b = Button(id, label, () => Begin(k), true); b.Visible = () => mixed; b.Enabled = () => testing == 0 && !done[k]; }
             Test("flow", "Let it flow down the slope", 1); Test("stretch", "Stretch it slowly", 2); Test("bounce", "Drop a ball of it", 3);
             var f = Button("fresh", "Make a fresh batch", Fresh); f.Visible = () => mixed; f.Enabled = () => testing == 0;
-            Read("Borax in 50 cm³ of glue", () => amount.Text);
+            Read("Borax", () => amount.Text);
             Read("Last test", () => testing == 1 ? $"{Num(Math.Min(30, test * 10), 0)} s on the slope" : testing == 2 ? $"{Num(grip, 0)} cm long" : last);
             Table.Columns = new[] { new Column("Borax", "cm³", 0), new Column("Flow in 30 s", "cm", 0), new Column("Stretch", "cm", 0), new Column("Bounce", "cm", 0) };
             Table.Needed = 4; Table.MaxRows = 8;

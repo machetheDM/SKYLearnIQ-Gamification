@@ -140,7 +140,8 @@ namespace Quest.Lab
         {
             int big = Math.Max(up, n.Kids.Count == 0 ? 1 : n.Kids.Max(k => k.Order));
             if (n.El == "C" && big == 3) return Enumerable.Repeat(d, count).ToArray();
-            var u = (back - d * V3.Dot(back, d)).Unit * -1; var v = V3.Cross(d, u);
+            // After a triple bond the last three atoms are in line, so turn in the plane of the chain instead.
+            var turn = back - d * V3.Dot(back, d); var u = turn.Length < 0.01 ? V3.Cross(d, new V3(0, 0, 1)).Unit : turn.Unit * -1; var v = V3.Cross(d, u);
             bool flat = n.El == "C" && big == 2;
             double cos = flat ? -0.5 : -1 / 3.0, sin = Math.Sqrt(1 - cos * cos);
             return Enumerable.Range(0, count).Select(i => { double a = i * (flat ? Math.PI : 2 * Math.PI / 3); return d * -cos + (u * Math.Cos(a) + v * Math.Sin(a)) * sin; }).ToArray();
