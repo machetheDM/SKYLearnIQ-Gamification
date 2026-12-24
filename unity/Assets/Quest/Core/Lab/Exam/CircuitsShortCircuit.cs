@@ -36,7 +36,7 @@ namespace Quest.Lab
             Battery($"ε = {Num(emf)} V", $"r = {Num(r)} Ω", emf, r, -2.6, 0.6, 2.6, 0.6, -1);
             a = Ammeter("A", -2.6, -1.45, -2.6, 0.6, 1, () => !wire.Open && !large.Closed);
             Resistor("R₁", r1, -0.6, -1.45, -2.6, -1.45); Resistor("R₂", r2, 2.6, -1.45, -0.6, -1.45);
-            s = Switch("S", true, 2.6, -0.55, -0.6, -0.55);
+            s = Switch("S", true, 2.6, -0.55, -0.6, -0.55); s.At = 0.25;
             Wire(2.6, 0.6, 2.6, -0.55, 2.6, -1.45); Wire(-0.6, -0.55, -0.6, -1.45); Wire(-2.6, 0.6, -2.6, 1.55); Wire(2.6, 0.6, 2.6, 1.55);
             wire = Loose(2.6, 0.6, -2.6, 0.6);
             Assemble();

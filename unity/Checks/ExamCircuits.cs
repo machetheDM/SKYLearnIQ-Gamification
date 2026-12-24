@@ -17,7 +17,7 @@ public static partial class LabTests
         for (int n = 0; n < net.Nodes.Count; n++) Close(net.Parts.Sum(p => p.A == n ? p.Amps : p.B == n ? -p.Amps : 0), 0, 1e-5, what + ": current at point " + n);
         Close(net.Parts.Sum(p => p.Amps * p.Volts), 0, 1e-3, what + ": energy");
     }
-    static bool CircuitsHidden(Bench b, string meter) => b.E.Scene.Signs.Any(s => s.Text == meter + " = ?");
+    static bool CircuitsHidden(Bench b, string meter) { b.Wait(0.1); return b.E.Scene.Signs.Any(s => s.Text == meter + " = ?"); }
 
     public static IEnumerable<(string, Action)> ExamCircuits()
     {
@@ -44,6 +44,96 @@ public static partial class LabTests
                 b.Press("s"); Is(lamp.Watts > shut * 1.2, "the bulb is clearly brighter"); CircuitsBalance(CircuitsOf(b), "open"); double open = CircuitsFind(b, "A").Amps; b.Press("s");
                 b.AnswerAll(); double i = CircuitsShows(b, "A"); Close(i, b.Q("Ammeter reading").Answer(), 0.005, "ammeter"); Is(Math.Abs(open) < i, "less current with S open");
                 var battery = CircuitsFind(b, "battery"); var r = CircuitsFind(b, "r"); Close((battery.Value - i * r.Value) / i, b.Q("External resistance").Answer(), 0.02, "terminal pd over current is the external resistance");
+            }
+        });
+        yield return ("exam-circuit: every part is joined, and the laws of Kirchhoff hold for every setting of every problem", () =>
+        {
+            foreach (var make in CircuitsExam.All) for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench(make().Id, seed); var net = CircuitsOf(b); var presses = b.E.Controls.OfType<LabButton>().Select(c => c.Id).ToList();
+                foreach (var q in b.E.Questions) foreach (var act in new[] { q.Show, q.Prove }) if (act != null) { act(); b.Wait(0.2); CircuitsBalance(net, b.E.Id + " " + q.Number); }
+                foreach (string id in presses.Concat(presses)) { b.Press(id); b.Wait(0.1); CircuitsBalance(net, b.E.Id + " " + id); }
+                // A lead that ends on another part, and not at one of its ends, would not be connected to it.
+                for (int n = 0; n < net.Nodes.Count; n++) Is(net.Parts.Count(p => p.A == n || p.B == n) >= 2, $"{b.E.Id}: nothing joins the part that ends at {net.Nodes[n].X}; {net.Nodes[n].Z}");
+            }
+        });
+        yield return ("exam-circuit-car-battery: the meters agree with the answers", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-circuit-car-battery", seed); double Q(string c) => b.Q(c).Answer(); Is(CircuitsHidden(b, "V"), "the voltmeter is hidden, because it shows the emf"); b.AnswerAll();
+                b.Press("s2"); double i2 = CircuitsShows(b, "A₂"), v2 = CircuitsShows(b, "V"); Close(v2, Q("Voltmeter while starting"), 0.006, "voltmeter while starting");
+                b.Press("s2"); b.Press("s1"); double i1 = CircuitsShows(b, "A₁"), v1 = CircuitsShows(b, "V"); Close(i1, Q("Ammeter in the headlight circuit"), 0.006, "headlights"); Close(i1 / 2, Q("Current in a headlight"), 0.006, "one headlight");
+                // Two equations with two unknowns, from the meters alone. V₁ = ε − I₁r and V₂ = ε − I₂r.
+                double r = (v1 - v2) / (i2 - i1); Close(v1 + i1 * r, Q("Emf from two sets of readings"), 0.03, "emf");
+                b.Press("s2"); Is(CircuitsShows(b, "A₁") < i1 * 0.9, "the headlights become dim");
+            }
+        });
+        yield return ("exam-circuit-rated-bulbs: both bulbs work as rated, and then both burn out", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-circuit-rated-bulbs", seed); double Q(string c) => b.Q(c).Answer(); var l1 = CircuitsFind(b, "L₁"); var l2 = CircuitsFind(b, "L₂");
+                Close(l1.Watts, l1.Rated, 1e-6, "L₁ works as rated"); Close(l2.Watts, l2.Rated, 1e-6, "L₂ works as rated"); Is(CircuitsHidden(b, "A₁") && CircuitsHidden(b, "A₂"), "meters hidden");
+                Close(CircuitsFind(b, "battery").Value, Q("Emf of the battery"), 1e-9, "emf"); Close(CircuitsFind(b, "R₁").Value, Q("Resistor in series with a bulb"), 1e-9, "R₁"); double rated = l2.Amps; b.AnswerAll();
+                Close(CircuitsShows(b, "A₂"), Q("Current in the second bulb"), 0.006, "A₂"); Close(CircuitsShows(b, "A₁"), Q("Current in the battery"), 0.006, "A₁");
+                b.Press("burn"); Close(CircuitsShows(b, "A₂"), Q("Bulb left after a burn-out"), 0.006, "after the burn-out"); Is(l2.Amps > rated * 1.03, "more than the rated current");
+                b.Q("Bulb left after a burn-out").Prove(); b.Wait(5); Is(l2.Open && Math.Abs(l2.Amps) < 1e-6, "L₂ burns out too"); b.Press("burn"); Is(!l2.Open, "new bulbs");
+            }
+        });
+        yield return ("exam-circuit-four-resistors: the meters and the power agree with the answers", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-circuit-four-resistors", seed); double Q(string c) => b.Q(c).Answer(); var r1 = CircuitsFind(b, "R₁"); var r4 = CircuitsFind(b, "R₄"); Is(CircuitsHidden(b, "A₁"), "A₁ is hidden");
+                double power = r1.Watts; Close(Math.Sqrt(power / r1.Value), Q("Current from power"), 1e-6, "current"); Close(Math.Abs(r4.Volts / r4.Amps), Q("Unknown resistor in a branch"), 1e-6, "R₄"); Close(CircuitsFind(b, "r").Value, Q("Internal resistance"), 1e-9, "r");
+                Is(Math.Abs(CircuitsFind(b, "R₂").Volts) < Math.Abs(r4.Volts), "V across R₂ is less than V across R₄"); b.Press("s"); Is(r1.Watts < power * 0.97 && CircuitsHidden(b, "A₁"), "less power, and the meter does not show it"); b.Press("s");
+                b.AnswerAll(); Close(CircuitsShows(b, "A₁"), Q("Current from power"), 0.005, "A₁");
+            }
+        });
+        yield return ("exam-circuit-short-circuit: a bypassed resistor, and a wire across the battery", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-circuit-short-circuit", seed); double Q(string c) => b.Q(c).Answer(); var r1 = CircuitsFind(b, "R₁"); var r2 = CircuitsFind(b, "R₂"); double emf = CircuitsFind(b, "battery").Value, r = CircuitsFind(b, "r").Value;
+                Close(r2.Amps, 0, 1e-6, "no current in R₂"); double shut = CircuitsShows(b, "A"); Close(emf / shut - r, Q("Resistance from the first reading"), 0.01, "R₁"); Is(CircuitsHidden(b, "V"), "V is hidden"); double low = Math.Abs(r1.Volts);
+                b.Press("s"); double open = CircuitsShows(b, "A"); Close(emf / open - emf / shut, Q("Resistance from the second reading"), 0.02, "R₂"); Is(Math.Abs(r1.Volts + r2.Volts) > low, "V is larger with S open");
+                b.Press("wire"); Close(CircuitsFind(b, "r").Amps, Q("Short-circuit current"), 1e-6, "short circuit"); Close(r1.Amps, 0, 1e-6, "nothing in R₁"); b.AnswerAll(); b.Q("Why the battery becomes hot").Show(); Close(CircuitsShows(b, "V"), 0, 0.001, "no potential difference outside");
+            }
+        });
+        yield return ("exam-circuit-voltmeters: the meters agree with the answers, with S closed and open", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-circuit-voltmeters", seed); double Q(string c) => b.Q(c).Answer(); Is(CircuitsHidden(b, "V₁") && CircuitsHidden(b, "V₂"), "voltmeters hidden");
+                double i = CircuitsShows(b, "A"); b.Press("s"); Is(CircuitsHidden(b, "V₁") && CircuitsHidden(b, "V₂") && CircuitsHidden(b, "A"), "hidden with S open too"); b.Press("s"); b.AnswerAll(); b.Q("Voltmeter across a closed switch").Show();
+                double v = CircuitsShows(b, "V₁"); Close(v, Q("Voltmeter across the battery"), 0.006, "V₁"); Close(v / i, Q("External resistance"), 0.01, "external resistance"); Close(CircuitsShows(b, "V₂"), 0, 0.001, "V₂ across a closed switch");
+                b.Press("s"); Is(CircuitsShows(b, "V₁") > v && CircuitsShows(b, "A") < i, "V₁ rises and the current falls"); Close(CircuitsShows(b, "V₂"), Math.Abs(CircuitsFind(b, "R₂").Volts), 0.006, "V₂ is the potential difference across R₂"); Close(CircuitsFind(b, "R₃").Volts, 0, 1e-5, "nothing across R₃");
+            }
+        });
+        yield return ("exam-circuit-same-bulbs: brightness in the three circuits", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-circuit-same-bulbs", seed); double Q(string c) => b.Q(c).Answer(); CircuitsPart Of(string n, int k) => CircuitsOf(b).Parts.Where(p => p.Name == n).ElementAt(k); double W(string n, int k) => Of(n, k).Watts;
+                void Dark(string when) => Is(!b.E.Scene.Shapes.Any(s => s.Visible && s.Alpha > 0 && s.Colour == "FDE047"), "no bulb is lit " + when);
+                b.Wait(1); Dark("at first"); Is(W("X", 2) > W("X", 1) && W("X", 1) > W("X", 0), "C, then B, then A"); Close(W("X", 0), Q("Power of a bulb in series"), 1e-6, "X in A"); Close(W("X", 1), 4 * W("Y", 1), 1e-6, "X has four times the power of Y in B");
+                double a = W("X", 0), x = W("X", 1), y = W("Y", 1); b.Press("w"); Close(W("X", 0), a, 1e-9, "W does not change X"); b.Press("z"); Is(W("X", 1) < x && W("Y", 1) > y, "X dims and Y becomes brighter"); b.Press("w"); b.Press("z");
+                Close(Of("X", 2).Amps + Of("Y", 2).Amps + Of("Z", 2).Amps, Q("Current in the battery"), 1e-6, "battery of C"); b.AnswerAll(); b.Wait(1); Is(b.E.Scene.Shapes.Any(s => s.Visible && s.Alpha > 0 && s.Colour == "FDE047"), "the bulbs light up after the answers");
+            }
+        });
+        yield return ("exam-circuit-battery-graph: the readings lie on the graphs", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-circuit-battery-graph", seed); double Q(string c) => b.Q(c).Answer(); double I() => CircuitsShows(b, "A"); var ohms = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "ohms");
+                ohms.Set(2); double i1 = I(), v1 = CircuitsShows(b, "V₁"), w1 = CircuitsShows(b, "V₂"); ohms.Set(20); double i2 = I(), v2 = CircuitsShows(b, "V₁"); Is(i2 < i1 && v2 > v1, "less current, larger V₁");
+                double r = (v2 - v1) / (i1 - i2); Close(r, Q("Internal resistance from the gradient"), 0.03, "r"); Close(v1 + i1 * r, Q("Emf from the graph"), 0.05, "emf"); Close(w1 / i1, Q("Resistance from a graph"), 0.05, "R");
+                foreach (var g in new[] { 0, 1 })
+                {
+                    b.E.Controls.OfType<LabChoice>().First(c => c.Id == "graph").Set(g); b.Wait(0.1); var lines = b.E.Graph().Series.Where(s => s.Line).ToList(); var dots = b.E.Graph().Series.Where(s => !s.Line).SelectMany(s => s.Points).ToList();
+                    foreach (var d in dots) Is(lines.Any(l => { var (p, q) = (l.Points[0], l.Points[l.Points.Count - 1]); return Math.Abs(p.Item2 + (q.Item2 - p.Item2) * (d.Item1 - p.Item1) / (q.Item1 - p.Item1) - d.Item2) < 1e-6; }), "the dot is on a line");
+                }
             }
         });
     }

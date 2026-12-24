@@ -36,9 +36,9 @@ namespace Quest.Lab
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; starter = x[2]; big = x[3]; lamp = x[4]; watts = x[5]; Lift = 2.2 / emf;
             Battery("ε", "r", emf, r, 0, -1.4, 0, 1.4, 1);
             a1 = Ammeter("A₁", 0, 1.4, 2.75, 1.4, 1, () => !(s2.Open ? both : dim).Closed && !s1.Open);
-            a2 = Ammeter("A₂", 0, 1.4, -2.7, 1.4, 1, () => !s2.Open && !s1.Open && !dim.Closed);
+            Wire(0, 1.4, -1.05, 1.4); a2 = Ammeter("A₂", -1.05, 1.4, -2.7, 1.4, -1, () => !s2.Open && !s1.Open && !dim.Closed);
             v = Voltmeter("V", -1.05, 1.4, -1.05, -1.4, -1, () => !(!s2.Open && s1.Open ? volts : total).Closed);
-            a2.At = 0.7;
+            a1.At = 0.62; a2.At = 0.52;
             light = Lamp("L₁", lamp, watts, 2.75, 0.5, 1.15, 0.5, 1, "CircuitsHeadlight"); Lamp("L₂", lamp, watts, 2.75, -0.45, 1.15, -0.45, 1, "CircuitsHeadlight");
             Wire(2.75, 1.4, 2.75, 0.5, 2.75, -0.45); Wire(1.15, 0.5, 1.15, -0.45, 1.15, -1.4);
             s1 = Switch("S₁", false, 1.15, -1.4, 0, -1.4);

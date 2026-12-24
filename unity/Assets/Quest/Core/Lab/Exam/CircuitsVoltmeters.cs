@@ -33,10 +33,10 @@ namespace Quest.Lab
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; r1 = x[2]; r2 = x[3]; r3 = x[4]; Pace = 1.4 / I; Lift = 2.2 / emf;
             v1 = Voltmeter("V₁", -2.6, 1.7, 1.2, 1.7, -1, () => !(s.Open ? rise : terminal).Closed); v1.At = 0.79;
             Battery("ε", $"r = {Num(r)} Ω", emf, r, -2.6, 0.85, 1.2, 0.85, -1);
-            a = Ammeter("A", 1.2, 0.85, 2.7, 0.85, 1, () => s.Open && !zero.Closed); Resistor($"R₁ = {Num(r1)} Ω", r1, 2.7, 0.85, 2.7, -0.35, -1);
-            Resistor($"R₂ = {Num(r2)} Ω", r2, 2.7, -0.35, -2.6, -0.35, -1); s = Switch("S", true, 2.3, -1.15, 0.6, -1.15); Resistor($"R₃ = {Num(r3)} Ω", r3, 0.6, -1.15, -2.6, -1.15, -1);
-            v2 = Voltmeter("V₂", 2.3, -1.9, 0.6, -1.9, 1, () => !(s.Open ? zero : shut).Closed);
-            Wire(2.7, -0.35, 2.7, -1.15, 2.3, -1.15, 2.3, -1.9); Wire(0.6, -1.15, 0.6, -1.9); Wire(-2.6, -1.15, -2.6, -0.35, -2.6, 0.85, -2.6, 1.7); Wire(1.2, 0.85, 1.2, 1.7);
+            a = Ammeter("A", 1.2, 0.85, 2.7, 0.85, 1, () => s.Open && !zero.Closed); Resistor($"R₁ = {Num(r1)} Ω", r1, 2.7, 0.85, 2.7, -0.2, -1);
+            Resistor($"R₂ = {Num(r2)} Ω", r2, 0.2, -0.2, -2.6, -0.2, -1); s = Switch("S", true, 2.7, -1.5, 0.2, -1.5); s.At = 0.3; Resistor($"R₃ = {Num(r3)} Ω", r3, 0.2, -1.5, -2.6, -1.5);
+            v2 = Voltmeter("V₂", 2.7, -0.85, 0.2, -0.85, 1, () => !(s.Open ? zero : shut).Closed);
+            v2.At = 0.68; Wire(0.2, -0.2, 2.7, -0.2, 2.7, -0.85, 2.7, -1.5); Wire(0.2, -0.85, 0.2, -1.5); Wire(-2.6, -1.5, -2.6, -0.2, -2.6, 0.85, -2.6, 1.7); Wire(1.2, 0.85, 1.2, 1.7);
             Assemble(0, 11);
             SwitchButton("s", s, () => s.Open ? "S is open. Look where the charge still moves, and at the two sides of the switch." : "S is closed. Charge moves in both branches.");
             Read("Ammeter", () => Amp(a)); Read("V₁", () => Volt(v1)); Read("V₂", () => Volt(v2));

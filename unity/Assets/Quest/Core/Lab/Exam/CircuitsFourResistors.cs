@@ -35,10 +35,10 @@ namespace Quest.Lab
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; r1 = x[2]; r2 = x[3]; r3 = x[4]; r4 = x[5]; Pace = 1.4 / I; Lift = 2.2 / emf;
             Battery($"ε = {Num(emf)} V", "r", emf, r, -2.7, 1.35, 0.8, 1.35);
             first = Resistor($"R₁ = {Num(r1)} Ω", r1, 0.8, 1.35, 2.7, 1.35); first.Rated = P;
-            a1 = Ammeter("A₁", 2.7, 1.35, 2.7, 0, -1, () => !(s.Open ? after : main).Closed);
+            a1 = Ammeter("A₁", -2.7, 0, -2.7, 1.35, 1, () => !(s.Open ? after : main).Closed);
             a2 = Ammeter("A₂", 2.7, 0, 1.1, 0, 1, () => s.Open && !after.Closed); Resistor($"R₂ = {Num(r2)} Ω", r2, 1.1, 0, -0.8, 0); Resistor($"R₃ = {Num(r3)} Ω", r3, -0.8, 0, -2.7, 0);
             s = Switch("S", true, 2.7, -1.3, 0.2, -1.3); Resistor("R₄", r4, 0.2, -1.3, -2.7, -1.3);
-            Wire(2.7, 0, 2.7, -1.3); Wire(-2.7, -1.3, -2.7, 0, -2.7, 1.35);
+            Wire(2.7, 1.35, 2.7, 0, 2.7, -1.3); Wire(-2.7, -1.3, -2.7, 0);
             Assemble();
             SwitchButton("s", s, () => s.Open ? "S is open. R₄ carries no current now." : "S is closed. The current splits between the two branches.");
             Read("Ammeter A₁", () => Amp(a1)); Read("Ammeter A₂", () => Amp(a2));
@@ -62,7 +62,7 @@ namespace Quest.Lab
                 Slips = { new Slip { Code = "forgot-root", Value = () => P / r1, Help = "P = I²R gives I². Take the square root." }, new Slip { Code = "used-emf", Value = () => P / emf, Help = "In P = VI, V must be the potential difference across R₁. It is not the emf." }, new Slip { Code = "ammeter-two", Value = () => Ib, Help = "A₂ is after the branch point. It shows only a part of the current." } },
                 Working = () => new[] { "P = I²R", $"{Num(P)} = I²({Num(r1)})", $"I = {Num(I)} A" },
                 Show = See("R₁ is before the branch point. Compare the speed of the charge in R₁ and in A₂.", false, (s, true)),
-                Prove = See("A₁ carries the same current as R₁. Read it now.", false, (s, true))
+                Prove = See("A₁ carries the whole current back to the battery. It is the same as the current in R₁. Read it now.", false, (s, true))
             });
             Questions.Add(unknown = new Question
             {

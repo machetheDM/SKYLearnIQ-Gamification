@@ -39,11 +39,11 @@ namespace Quest.Lab
             Lift = 2.2 / Emf; Pace = 1.4 / I;
             Battery("ε", $"r = {Num(r)} Ω", Emf, r, -0.7, 1.35, 2.6, 1.35);
             Resistor($"R₂ = {Num(rs)} Ω", rs, -2.6, 1.35, -2.6, 0, 1); 
-            a1 = Ammeter("A₁", 2.6, 1.35, 2.6, 0, -1, () => !(l1.Open ? after : main).Closed);
+            a1 = Ammeter("A₁", -2.6, 1.35, -0.7, 1.35, -1, () => !(l1.Open ? after : main).Closed);
             a2 = Ammeter("A₂", 2.6, 0, 0.6, 0, 1, () => !(l1.Open ? after : second).Closed);
             l2 = Lamp("L₂", Rl2, p2, 0.6, 0, -2.6, 0);
             Resistor("R₁", Rx, 2.6, -1.3, 0.6, -1.3); l1 = Lamp("L₁", v1 / I1, p1, 0.6, -1.3, -2.6, -1.3);
-            Wire(2.6, 0, 2.6, -1.3); Wire(-2.6, 0, -2.6, -1.3); Wire(-2.6, 1.35, -0.7, 1.35);
+            Wire(2.6, 1.35, 2.6, 0, 2.6, -1.3); Wire(-2.6, 0, -2.6, -1.3);
             Assemble();
             var burn = Button("burn", "L₁ burns out", () => { bool out_ = l1.Open; Reset(); l1.Open = !out_; Change(); Message = l1.Open ? "L₁ is an open circuit now. Look at L₂." : "Both bulbs are new, and work as rated."; });
             burn.Text = () => l1.Open ? "Put in new bulbs" : "Let L₁ burn out";
@@ -78,9 +78,9 @@ namespace Quest.Lab
             Questions.Add(main = new Question
             {
                 Number = "1.2.2", Concept = "Current in the battery", Marks = 3, Unit = "A", Ask = "Calculate the reading on ammeter A₁.", Answer = () => I,
-                Slips = { new Slip { Code = "one-bulb-only", Value = () => I1, Help = "That is the current in L₁ only. A₁ is before the branch point." } },
+                Slips = { new Slip { Code = "one-bulb-only", Value = () => I1, Help = "That is the current in L₁ only. A₁ carries the current of both branches." } },
                 Working = () => new[] { "For L₁: P = VI", $"{Num(p1)} = {Num(v1)}I, so I = {Num(I1)} A", $"A₁ = {Num(I1)} + {Num(I2)} = {Num(I)} A" },
-                Show = See("Look at the branch point after A₁. The current splits there.", false, (l1, true)),
+                Show = See("Look at the two branch points. The current splits at one and joins again at the other. Where is A₁?", false, (l1, true)),
                 Prove = See("Read A₁ now. It is the sum of the currents in the two branches.", false, (l1, true))
             });
             Questions.Add(series = new Question

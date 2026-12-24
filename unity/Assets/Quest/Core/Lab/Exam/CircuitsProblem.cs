@@ -80,12 +80,12 @@ namespace Quest.Lab
         protected CircuitsPart InnerOf(CircuitsPart cell) => batteries.First(b => b.cell == cell).inner;
 
         /// <summary>Call this after the plan is complete. It makes everything the learner sees.</summary>
-        protected void Assemble(double yaw = 0, double distance = 10.7)
+        protected void Assemble(double yaw = 0, double distance = 10.7, double high = 0.88)
         {
             SplitWires();
             foreach (var p in Net.Parts) Measure(p);
             middle = (Net.Nodes.Min(n => n.Z) + Net.Nodes.Max(n => n.Z)) / 2;
-            view = (yaw, distance);
+            view = (yaw, distance, high);
             board = Scene.Add("CircuitsWhiteboard", 0, 0, BoardZ); ink = Scene.Shape(Ink, 1, true); onBoard.Add((ink, V3.Zero));
             slopes = Scene.Shape("94A3B8", 0.22, true);
             for (int i = 0; i < batteries.Count; i++) if (batteries[i].inner != null) { var b = batteries[i]; b.box = Scene.Shape("93C5FD", 0.2, true); Case(b.box, b.cell, b.inner); batteries[i] = b; }
@@ -97,13 +97,13 @@ namespace Quest.Lab
                 : "This is the bench, with the same circuit on the board.");
             Net.Solve(); shown = (double[])Net.Potential.Clone(); Camera();
         }
-        (double yaw, double distance) view;
+        (double yaw, double distance, double high) view;
         /// <summary>Set this to look at a part of the scene.</summary>
         protected (double x, double z, double distance)? Close;
         void Camera()
         {
             if (Close is var (x, z, far)) { Scene.Look(x, High ? 1.1 : 0.9, z, far, High ? -24 : view.yaw, High ? 20 : 30); return; }
-            if (High) Scene.Look(0, 1.05, 0, view.distance * 0.88, -24, 24); else Scene.Look(0, 1.6, 0.7, view.distance, view.yaw, 27);
+            if (High) Scene.Look(0, 1.05, 0, view.distance * view.high, -24, 24); else Scene.Look(0, 1.6, 0.7, view.distance, view.yaw, 27);
         }
 
         /// <summary>Cuts a wire wherever a point of the circuit lies on it, so that every branch point joins.</summary>
@@ -236,7 +236,7 @@ namespace Quest.Lab
         {
             // About half the height of a letter for each letter, so that text next to an upright symbol clears it.
             var lines = s.Text.Split('\n'); double wide = lines.Max(l => l.Length) * s.Size * 0.5; bool across = Math.Abs(p.Along.X) > 0.5;
-            var at = OnBoard(p.Middle, 0.012) + (across ? new V3(0, p.Side * (away + s.Size * (0.12 + 0.6 * lines.Length)), 0) : new V3(p.Side * (away + 0.08 + wide / 2), 0, 0));
+            if (p.Kind == CircuitsKind.Lamp && !across) away -= 0.09; var at = OnBoard(p.Middle, 0.012) + (across ? new V3(0, p.Side * (away + s.Size * (0.12 + 0.6 * lines.Length)), 0) : new V3(p.Side * (away + 0.08 + wide / 2), 0, 0));
             for (int i = 0; i < words.Count; i++) if (words[i].sign == s) words[i] = (s, at);
         }
 
@@ -265,8 +265,9 @@ namespace Quest.Lab
                         p.Closed = Scene.Shape(Ink, 1, true); p.Opened = Scene.Shape("DC2626", 1, true); var shut = new CircuitsPen(); shut.Line(c - d * h, c + d * h); shut.Into(p.Closed);
                         var apart = new CircuitsPen(); apart.Line(c - d * h, c - d * h + (d * 0.86 + s * 0.5) * (2 * h)); apart.Into(p.Opened); onBoard.Add((p.Closed, V3.Zero)); onBoard.Add((p.Opened, V3.Zero)); break;
                 }
-                if (p.Kind == CircuitsKind.Lamp) { var disc = new CircuitsPen(); disc.Dot(V3.Zero, 0.2); p.Glow = disc.Into(Scene.Shape("FDE047", 0, true)); onBoard.Add((p.Glow, c + new V3(0, 0, 0.002))); }
-                p.Mark = Word(p.Label, c, 0.24); Beside(p.Mark, p, p.Kind == CircuitsKind.Cell || p.Kind == CircuitsKind.Inner ? 0.36 : p.Kind == CircuitsKind.Resistor || p.Kind == CircuitsKind.Rheostat ? 0.16 : 0.25);
+                if (p.Kind == CircuitsKind.Lamp) { var disc = new CircuitsPen(); disc.Dot(V3.Zero, 0.2); p.Glow = disc.Into(Scene.Shape("FDE047", 0, true)); onBoard.Add((p.Glow, c + new V3(0, 0, 0.002)));
+                    if (p.Taken) { var none = new CircuitsPen(); none.Dot(V3.Zero, 0.19); p.Opened = none.Into(Scene.Shape("FFFFFF", 1, true)); onBoard.Add((p.Opened, c - new V3(0, 0, 0.004))); } }
+                p.Mark = Word(p.Label, c, 0.24); Beside(p.Mark, p, p.Kind == CircuitsKind.Cell || p.Kind == CircuitsKind.Inner ? 0.36 : p.Kind == CircuitsKind.Rheostat ? 0.28 : p.Kind == CircuitsKind.Resistor ? 0.16 : 0.25);
             }
             foreach (var (cell, inner, _) in batteries)
             {
@@ -361,7 +362,7 @@ namespace Quest.Lab
             if (!emfLine.Visible) return;
             double y = battery.cell.Value * Lift * up + 0.27, z = battery.cell.Middle.Z + 0.02; var dashes = new List<Shape>();
             for (double x = -2.3; x < 2.8; x += 0.34) dashes.Add(Bar(new V3(x, y, z), new V3(x + 0.2, y, z)));
-            Join(emfLine, dashes); emfName.At = new V3(-2.0, y + 0.22, z); emfName.Text = "emf";
+            Join(emfLine, dashes); emfName.At = new V3(-2.0, y + (Math.Abs(battery.cell.Along.X) > 0.5 ? 0.22 : 0.75), z); emfName.Text = "emf";
         }
         static Shape Bar(V3 a, V3 b) => new Shape().Tube(new[] { a, b }, 0.016, 5);
 
@@ -386,8 +387,8 @@ namespace Quest.Lab
             string text = p.Label;
             if (p.Kind == CircuitsKind.Ammeter || p.Kind == CircuitsKind.Voltmeter) { string r = p.Kind == CircuitsKind.Ammeter ? Amp(p) : Volt(p); text = p.Name + " = " + r; if (p.Mark.Text != r) { p.Mark.Text = r; Beside(p.Mark, p, 0.25); } }
             if (p.Kind == CircuitsKind.Voltmeter) { p.Prop.Visible = up < 0.5; if (up >= 0.5) p.Tag.At = p.Middle + V3.Up * ((ya + yb) / 2 + 0.1) + new V3(0.1, 0, -0.1); }
-            if (p.Kind == CircuitsKind.Lamp && p.Open) text = p.Name + (p.Taken ? " (no bulb)" : " burnt out");
-            if (p.Kind == CircuitsKind.Lamp) { string mark = p.Open ? p.Name + (p.Taken ? "\nempty" : "\nburnt out") : p.Label; if (p.Mark.Text != mark) { p.Mark.Text = mark; Beside(p.Mark, p, 0.25); } if (p.Model == "Lamp") p.Prop["Bulb"].Visible = p.Prop["Filament"].Visible = !(p.Open && p.Taken); }
+            if (p.Kind == CircuitsKind.Lamp && p.Open) text = p.Name + (p.Taken ? "\nempty" : " burnt out");
+            if (p.Kind == CircuitsKind.Lamp) { string mark = p.Open && !p.Taken ? p.Name + "\nburnt out" : p.Label; if (p.Opened != null) p.Opened.Visible = p.Open && up < 0.99; if (p.Mark.Text != mark) { p.Mark.Text = mark; Beside(p.Mark, p, 0.25); } if (p.Model == "Lamp") p.Prop["Bulb"].Visible = p.Prop["Filament"].Visible = !(p.Open && p.Taken); }
             if (p.Kind == CircuitsKind.Inner && up > 0.5) text += "\nlost volts";
             p.Tag.Text = text;
 

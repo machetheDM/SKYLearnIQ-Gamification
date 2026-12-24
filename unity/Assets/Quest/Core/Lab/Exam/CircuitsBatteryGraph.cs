@@ -33,9 +33,9 @@ namespace Quest.Lab
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; fixed_ = x[2]; Pace = 1.1; Lift = 2.2 / emf;
             v1 = Voltmeter("V₁", -2.6, 1.55, 2.6, 1.55, -1); v1.At = 0.77;
             Battery("ε", "r", emf, r, -2.6, 0.6, 2.6, 0.6, -1);
-            a = Ammeter("A", 2.6, 0.6, 2.6, -0.65, -1); slide = Rheostat("rheostat", 8, 2.6, -0.65, 0.2, -0.65); Resistor("R", fixed_, 0.2, -0.65, -2.6, -0.65);
-            v2 = Voltmeter("V₂", 0.2, -1.6, -2.6, -1.6, 1);
-            Wire(0.2, -0.65, 0.2, -1.6); Wire(-2.6, -1.6, -2.6, -0.65, -2.6, 0.6, -2.6, 1.55); Wire(2.6, 0.6, 2.6, 1.55);
+            a = Ammeter("A", 2.6, 0.6, 2.6, -1.4, -1); slide = Rheostat("rheostat", 8, 2.6, -1.4, 0.2, -1.4); Resistor("R", fixed_, 0.2, -1.4, -2.6, -1.4);
+            v2 = Voltmeter("V₂", 0.2, -0.65, -2.6, -0.65, 1);
+            Wire(0.2, -0.65, 0.2, -1.4); Wire(-2.6, -1.4, -2.6, -0.65, -2.6, 0.6, -2.6, 1.55); Wire(2.6, 0.6, 2.6, 1.55);
             Assemble(0, 10.8);
             ohms = Slider("ohms", "Resistance of the rheostat", 0, Most, 0.5, 8, "Ω", () => { Change(); Message = "The dots on the graphs show the readings now."; }); slide.Prop.Tap = "ohms";
             graph = Choice("graph", "Graph", new[] { "V against I", "R against 1/I" });

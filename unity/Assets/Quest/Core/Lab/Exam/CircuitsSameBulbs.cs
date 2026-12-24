@@ -30,19 +30,19 @@ namespace Quest.Lab
         protected override void Build()
         {
             emf = new[] { 6, 9, 12 }[Random.Next(3)]; ohm = new[] { 5, 6, 8, 10 }[Random.Next(4)]; Pace = 0.45 * ohm / emf; Lift = 2.2 / emf;
-            const double top = 1.3, low = -1.2, gap = 0.7;
-            CircuitsPart Bulb(string n, double x, double from, double to) => Lamp(n, ohm, Full, x, from, x, to);
-            double x0 = -3.12;                                          // A: X and Y in series, in parallel with Z
+            const double top = 1.3, low = -1.2;
+            CircuitsPart Bulb(string n, double x, double from, double to) => Lamp(n, ohm, Full, x, from, x, to, -1);
+            double x0 = -3.1, gap = 0.68;                                          // A: X and Y in series, in parallel with Z
             Battery("", null, emf, 0, x0, low, x0, top); Bulb("X", x0 + gap, top, 0.05); Bulb("Y", x0 + gap, 0.05, low); Bulb("Z", x0 + 2 * gap, top, low);
             w = Bulb("W", x0 + 3 * gap, top, low); w.Open = w.Taken = true; Wire(x0, top, x0 + 3 * gap, top); Wire(x0, low, x0 + 3 * gap, low);
-            x0 = -0.52;                                                 // B: X in series with Y and Z in parallel
+            x0 = -0.5; gap = 0.62;                                                 // B: X in series with Y and Z in parallel
             Battery("", null, emf, 0, x0, low, x0, top); Bulb("X", x0 + gap, top, 0.05); Bulb("Y", x0 + gap, 0.05, low); zb = Bulb("Z", x0 + 2 * gap, 0.05, low); zb.Taken = true;
             Wire(x0, top, x0 + gap, top); Wire(x0 + gap, 0.05, x0 + 2 * gap, 0.05); Wire(x0, low, x0 + 2 * gap, low);
-            x0 = 1.32;                                                  // C: all in parallel
-            Battery("", null, emf, 0, x0, low, x0, top); for (int i = 0; i < 3; i++) Bulb("XYZ".Substring(i, 1), x0 + (i + 1) * 0.62, top, low);
-            Wire(x0, top, x0 + 3 * 0.62, top); Wire(x0, low, x0 + 3 * 0.62, low);
-            Assemble(0, 10.9);
-            Heading("A", -2.07, -1.62); Heading("B", 0.18, -1.62); Heading("C", 2.25, -1.62);
+            x0 = 1.25; gap = 0.64;                                                  // C: all in parallel
+            Battery("", null, emf, 0, x0, low, x0, top); for (int i = 0; i < 3; i++) Bulb("XYZ".Substring(i, 1), x0 + (i + 1) * gap, top, low);
+            Wire(x0, top, x0 + 3 * gap, top); Wire(x0, low, x0 + 3 * gap, low);
+            Assemble(0, 10.9, 0.98);
+            Heading("A", -2.08, -1.62); Heading("B", 0.12, -1.62); Heading("C", 2.21, -1.62);
             var add = Button("w", "Bulb W", () => { w.Open = !w.Open; Change(); Message = Say(w.Open ? "Holder W is empty again." : "Bulb W is in circuit A now. Look at the charge in X."); }); add.Text = () => w.Open ? "Circuit A: put in bulb W" : "Circuit A: take out bulb W";
             var take = Button("z", "Bulb Z", () => { zb.Open = !zb.Open; Change(); Message = Say(zb.Open ? "Bulb Z is out of circuit B. Look at the charge in X and Y." : "Bulb Z is back in circuit B."); }); take.Text = () => zb.Open ? "Circuit B: put Z back" : "Circuit B: take out bulb Z";
             w.Prop.Tap = "w"; zb.Prop.Tap = "z";
