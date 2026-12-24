@@ -117,7 +117,7 @@ const route = () => { const id = location.hash.slice(1); if (all.some(e => e.id 
 
 // ---- start
 try {
-  const { dotnet } = await import("./_framework/dotnet.js");
+  const { dotnet } = await import("./framework/dotnet.js");
   const { getAssemblyExports, getConfig } = await dotnet.create();
   lab = (await getAssemblyExports(getConfig().mainAssemblyName)).Host;
   all = JSON.parse(lab.List()); view = createLabView($("scene")); view.onTap = id => { if (tab !== "do") show("do"); act("tap", id, "0"); };

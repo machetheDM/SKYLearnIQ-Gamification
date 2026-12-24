@@ -11,6 +11,6 @@ cp -r lab/. dist/
 rm -r dist/models
 node pack.js lab/models ../unity/Assets/Quest/Core/Lab/Kit dist/models
 mkdir -p dist/fonts && cp ../unity/Assets/Quest/Resources/Quest/Fonts/*.ttf ../unity/Assets/Quest/Resources/Quest/Fonts/OFL.txt dist/fonts/
-cp -r host/bin/out/wwwroot/_framework dist/
-find dist/_framework -name '*.br' -delete -o -name '*.gz' -delete -o -name '*.pdb' -delete
+cp -r host/bin/out/wwwroot/_framework dist/framework          # some hosts keep names that start with _ for themselves
+find dist/framework -name '*.br' -delete -o -name '*.gz' -delete -o -name '*.pdb' -delete
 du -sh dist
