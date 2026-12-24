@@ -102,6 +102,32 @@ public static partial class LabTests
                 b.Set("try", 4).Wait(0.05); Is(b.E.Scene.Shapes.Count(x => x.Visible && x.Bright) > 3, "a trial charge shows its force");
             }
         });
+        yield return ("exam-field-distance: the readings give the gradient and the charge", () =>
+        {
+            ElectrostaticsNoLeak("exam-field-distance", 4, b => new[] { "Charge on A", "Charge on B" });
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-field-distance", seed); var answer = b.Q("Gradient of the graph").Answer(); b.Wait(0.5);
+                double E(double r) { b.Set("place", r).Wait(1.5); return ElectrostaticsMicro(b.Read("E").Replace("\u00a0", "")); }
+                foreach (double r in new[] { 0.2, 0.33, 0.5, 0.7 }) Close(E(r) * r * r, answer, 0.01 * answer, "E × r² at " + r); Close(E(0.6) * 4, E(0.3), 5, "double the distance");
+                double ea = E(0.4); b.Pick("ball", "Sphere B"); double eb = E(0.4); var q = b.Q("Compare the gradients"); Is(q.Options[q.Right].StartsWith(eb > ea ? "It is larger" : "It is smaller"), "B compared with A");
+                Close(b.Q("Charge from the gradient").Answer() * 1e-9 * 9e9, answer, 1e-6 * answer, "charge");
+            }
+        });
+        yield return ("exam-three-in-line: forces, friction and sharing", () =>
+        {
+            ElectrostaticsNoLeak("exam-three-in-line", 4, b => new[] { "Force by Y", "Force by Z", "Friction on X" });
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-three-in-line", seed); var balls = ElectrostaticsBalls(b); double Q(string n) => ElectrostaticsMicro(ElectrostaticsName(b, n)) * 1e-6;
+                double x = Q("X"), y = Q("Y"), z = Q("Z"), left = b.Q("Distance from the field").Answer(), right = ElectrostaticsMicro(System.Text.RegularExpressions.Regex.Match(ElectrostaticsText1(b, 1), @"X and Z is ([\d,]+) m").Groups[1].Value);
+                Close((balls[1].At.X - balls[0].At.X) / (balls[2].At.X - balls[1].At.X), left / right, 0.005, "to scale"); Is(x > 0 && y < 0 && z < 0, "signs");
+                var f = ElectrostaticsField.At(V3.Zero, new[] { (new V3(-left, 0, 0), y), (new V3(right, 0, 0), z) }) * (9e9 * x); Close(Math.Abs(f.X), b.Q("Net force in a line").Answer(), 0.02, "net force");
+                var rub = b.Q("Friction keeps it at rest"); Is(rub.Options[rub.Right].EndsWith(f.X > 0 ? "to the left" : "to the right"), "friction is opposite"); b.AnswerAll();
+                b.Press("touch").Wait(6); double shared = Q("X"); Close(shared, Q("Y"), 1e-12, "equal charges"); Close(shared, (x + y) / 2, 1e-12, "charge is conserved"); Close((x - shared) / 1.6e-19, b.Q("Number of electrons that moved").Answer() * 1e12, 1e9, "electrons");
+                var last = b.Q("Force after contact"); Is(last.Options[last.Right].StartsWith(shared * shared < Math.Abs(x * y) ? "It decreases" : "It increases"), "force after contact"); Is((balls[1].At.X - balls[0].At.X) > 0.71, "apart again");
+            }
+        });
         yield return ("exam-zero-field: the arrows and the forces agree with the answers", () =>
         {
             ElectrostaticsNoLeak("exam-zero-field", 3, b => new[] { "Force on each", "Net field at X" });

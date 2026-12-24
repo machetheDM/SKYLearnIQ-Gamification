@@ -76,7 +76,7 @@ namespace Quest.Lab
                 if (start.Index == 0) { r = gap; v = 0; }
             }
             var atM = new V3(0, HighM, 0); var atN = new V3(0, HighM - r * u, 0);
-            m.Put(atM, 0.05, -0.75); n.Put(atN, 0, -1.35); m.Name.Text = size.Closed ? "M  " + Num(-Big * 1e6) + " µC" : "M"; if (size.Closed) m.Name.At = atM + new V3(-1.5, 0.05, 0);
+            m.Put(atM, 0.05, -0.75); n.Put(atN, probing ? 0.28 : 0, -1.35); m.Name.Text = size.Closed ? "M  " + Num(-Big * 1e6) + " µC" : "M"; if (size.Closed) m.Name.At = atM + new V3(-1.5, 0.05, 0);
             m.Charge(sign.Closed ? -9 : 0); n.Charge(3);
 
             bool first = Math.Abs(r - gap) < 1e-6; double y = HighM - (gap + x) * u;
@@ -86,9 +86,9 @@ namespace Quest.Lab
 
             const double Scale = 1.15; bool forces = body.Closed && !probing; double pulls = Math.Min(2.2, Scale * gap * gap / (r * r));
             weight.Show(atN + new V3(0, 0, -0.4), new V3(0, -Scale, 0), forces, new V3(0.5, 0, 0)); pull.Show(atN + new V3(0.05, 0, -0.4), new V3(0, pulls, 0), forces, new V3(0.5, 0.05, 0));
-            back.Show(atM + new V3(-0.2, 0, -0.4), new V3(0, -pulls, 0), forces && pair.Closed && !free, new V3(-0.5, 0.1, 0));
+            back.Show(atM + new V3(-0.2, 0, -0.4), new V3(0, -pulls, 0), forces && pair.Closed && !free && first, new V3(-0.5, 0.1, 0));
             bool e = probing && there && sign.Closed; double big = K * Big / ((gap + x) * (gap + x)), low = K * small * 1e-9 / (x * x), k = 1.35 / Math.Max(FromM, FromN);
-            fieldM.Show(probe.At + new V3(-0.09, 0, -0.45), new V3(0, Math.Min(1.6, big * k), 0), e, new V3(-0.95, 0.1, 0)); fieldN.Show(probe.At + new V3(0.09, 0, -0.45), new V3(0, -Math.Min(1.6, low * k), 0), e, new V3(0.95, -0.1, 0));
+            fieldM.Show(probe.At + new V3(-0.09, 0, -0.45), new V3(0, Math.Min(1.6, big * k), 0), e, new V3(-0.95, -0.15, 0)); fieldN.Show(probe.At + new V3(0.09, 0, -0.45), new V3(0, -Math.Min(1.6, low * k), 0), e, new V3(0.95, -0.1, 0));
             net.Show(probe.At + new V3(-2.75, 0, 0), new V3(0, Math.Max(-1.6, Math.Min(1.6, (big - low) * k)), 0), e && field.Closed, new V3(-0.65, 0, 0));
         }
 
