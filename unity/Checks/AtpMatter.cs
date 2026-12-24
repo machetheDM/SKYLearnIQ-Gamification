@@ -73,6 +73,36 @@ public static partial class LabTests
                 b.Press("spark").Wait(3); Close(AtpMatterRead(b.Read("Volume of gas")), left, 0.01, "after"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "no table here"); b.Press("spark").Wait(1).Pick("part", "One mole of gas");
             }
         });
+        // ---- intermolecular-forces
+        yield return ("intermolecular-forces: every substance has the right force and boils at the table value", () =>
+        {
+            var b = new Bench("intermolecular-forces"); var kinds = new[] { "Kind of force", "Size", "Branches", "H on N, O or F" }; var points = new Dictionary<string, double>();
+            for (int s = 0; s < 4; s++)
+            {
+                b.Pick("set", kinds[s]); var pick = (LabChoice)b.E.Controls.First(c => c.Id == "pick" + (s + 1)); Is(pick.Visible(), "the substances of this group are shown");
+                foreach (string name in pick.Options.ToArray())
+                {
+                    b.Pick(pick.Id, name).Wait(0.3); bool Shows(string t) => b.E.Scene.Signs.Any(x => x.Visible && x.Text.Contains(t));
+                    string force = new[] { "Propan-1-ol", "Ethanoic acid", "Water", "Ammonia", "Hydrogen fluoride" }.Contains(name) ? "hydrogen bonds" : name == "Propanal" ? "dipole-dipole" : "London"; Is(Shows(force), name + " has " + force);
+                    Is(b.Read("Boiling point") == "not known yet" || points.ContainsKey(name), "the boiling point is given away"); int triangles = b.E.Scene.Shapes.Where(x => x.Visible).Sum(x => x.Triangles.Length / 3); Is(triangles < 45000, name + ": " + triangles + " triangles");
+                    b.Press("heat").Until(() => b.E.Message.Contains("still whole"), 15); points[name] = AtpMatterRead(b.Read("Boiling point"));
+                }
+                Is(b.E.Graph().Series.Count == pick.Options.Length, "the graph shows the group");
+            }
+            void Rising(params string[] n) { for (int i = 1; i < n.Length; i++) Is(points[n[i]] > points[n[i - 1]], n[i] + " boils above " + n[i - 1]); }
+            Rising("Butane", "Propanal", "Propan-1-ol", "Ethanoic acid"); Rising("Propane", "Pentane", "Heptane"); Rising("2,2-dimethylpropane", "2-methylbutane", "Pentane"); Rising("Methane", "Ammonia", "Hydrogen fluoride", "Water");
+            Is(b.AnswerAll() == b.E.Total && b.E.Total == 10, "marks: " + b.E.Total);
+        });
+        yield return ("intermolecular-forces: two neighbours lie at real distances from each other", () =>
+        {
+            foreach (string n in new[] { "butane", "propanal", "propan-1-ol", "ethanoic acid", "propane", "heptane", "2-methylbutane", "2,2-dimethylpropane", "methane", "ammonia", "water", "hydrogen fluoride" })
+            {
+                var m = AtpMatterMolecule.Get(n).Pair(); Is(m.Lines.Count > 0, n + " has lines");
+                foreach (var (a, b, _) in m.Bonds) { double d = (m.At[a] - m.At[b]).Length; Is(d > 0.9 && d < 1.6, n + " bond of " + d); Close((m.B[a] - m.B[b]).Length, d, 1e-9, n + " second molecule"); }
+                double nearest = m.A.SelectMany(p => m.B.Select(q => (p - q).Length)).Min(); bool h = m.Force == AtpMatterForce.Hydrogen; Is(nearest > (h ? 1.5 : 2.3) && nearest < (h ? 2.4 : 3.4), n + ": nearest atoms " + nearest);
+                foreach (var (a, b) in m.Lines) Is((m.A[a] - m.B[b]).Length < 4.6, n + ": a line of " + (m.A[a] - m.B[b]).Length);
+            }
+        });
     }
     static double AtpMatterRead(string reading) => Question.Read(reading.Split(' ')[0], out double v) ? v : throw new Exception("not a number: " + reading);
     static double AtpMatterAtomsLeft(Bench b) => double.Parse(b.E.Scene.Signs.First(s => s.Text.StartsWith("C: ")).Text.Substring(3).Split('\n')[0]);
