@@ -31,7 +31,7 @@ namespace Quest.Lab
             field = Scene.Shape(FieldColour, 0.6, true); field.At = new V3(x, Axle, z);
             along = new[] { -1, 1 }.Select(s => { var a = Scene.Shape(ChargeColour, 1, true).Arrow(new V3(0, 0, -0.42), new V3(0, 0, 0.42), 0.034); a.Parent = Coil; a.At = new V3(s * (Half + 0.02), 0.16, 0); return a; }).ToArray();
             Pushes = new[] { 0, 1 }.Select(_ => Scene.Shape(ForceColour, 1, true).Arrow(V3.Zero, V3.Up, 0.055)).ToArray();
-            Names = new[] { Scene.Label("", 0, 0, 0, 0.2, "166534"), Scene.Label("", 0, 0, 0, 0.2, "166534"), Scene.Label("Field B →", x + 1.55, Axle + 0.85, z + 0.9, 0.2, "0369A1") };
+            Names = new[] { Scene.Label("", 0, 0, 0, 0.23, "166534"), Scene.Label("", 0, 0, 0, 0.23, "166534"), Scene.Label("Field B →", x + 1.55, Axle + 0.85, z + 0.9, 0.24, "0369A1") };
         }
 
         /// <summary>A brush's terminal. The base is 0,16 high, so the lead lies on top of it first.</summary>
@@ -52,7 +52,7 @@ namespace Quest.Lab
                 for (int k = 0; k < rows; k++)
                 {
                     double y = rows == 1 ? 0 : -0.45 + 0.9 * i / (rows - 1), z = -0.7 + 1.4 * k / Math.Max(1, rows - 1), w = Math.Sqrt(1.06 * 1.06 - y * y);
-                    all.Add(new Shape().Tube(new[] { new V3(-w, y, z), new V3(w, y, z) }, 0.013, 5)); all.Add(new Shape().Arrow(new V3(0.12, y, z), new V3(0.42, y, z), 0.03));
+                    all.Add(new Shape().Tube(new[] { new V3(-w, y, z), new V3(w, y, z) }, 0.012, 5)); if (k == 0) all.Add(new Shape().Arrow(new V3(0.12, y, z), new V3(0.42, y, z), 0.03));
                 }
             Join(field, all.ToArray());
         }

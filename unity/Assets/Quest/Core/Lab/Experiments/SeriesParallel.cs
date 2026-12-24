@@ -50,7 +50,7 @@ namespace Quest.Lab
             screen = Scene.Display(psu, "Display", 0.24, "7CFC9A");
             ammeter = Meter("A", -1.1, 1.5, () => current, 0.006);
             voltmeter = Meter("V", 1.4, 1.6, () => Across, 0.012); voltmeter.Prop.Tap = "place";
-            for (int i = 0; i < 3; i++) { resistors[i] = Scene.Add("Resistor"); names[i] = Scene.Label($"R{"₁₂₃"[i]} = {Num(marked[i])} Ω", 0, 0, 0, 0.21); }
+            for (int i = 0; i < 3; i++) { resistors[i] = Scene.Add("Resistor"); names[i] = Scene.Label($"R{"₁₂₃"[i]} = {Num(marked[i])} Ω", 0, 0, 0, 0.24); }
             Lead New(string colour) => new Lead { Shape = Scene.Shape(colour) };
             toAmmeter = New(Red); into = New(Red); back = New(Black); probeA = New(Blue); probeB = New(Blue);
             for (int i = 0; i < 4; i++) links[i] = New(Green);
@@ -73,7 +73,7 @@ namespace Quest.Lab
             var at = n == 0 ? new[] { new V3(-0.2, 0, -0.9), new V3(1.15, 0, -0.9), new V3(2.5, 0, -0.9) }
                 : n == 1 ? new[] { new V3(1.4, 0, 0.1), new V3(1.4, 0, -0.75), new V3(1.4, 0, -1.6) }
                 : new[] { new V3(-0.1, 0, -0.75), new V3(1.65, 0, -0.2), new V3(1.65, 0, -1.3) };
-            for (int i = 0; i < 3; i++) { resistors[i].At = at[i]; names[i].At = at[i] + (n == 0 || n == 2 && i == 0 ? new V3(0, 0.62, 0) : new V3(1.12, 0.3, 0)); }
+            for (int i = 0; i < 3; i++) { resistors[i].At = at[i]; names[i].At = at[i] + (n == 0 || n == 2 && i == 0 ? new V3(0, 0.62, 0) : new V3(1.2, 0.3, 0)); }
             V3 A(int i) => resistors[i].Anchor("A"); V3 B(int i) => resistors[i].Anchor("B");
             for (int i = 0; i < 4; i++) links[i].Shape.Visible = n != 0 || i < 2;
             var R = resistors; const double front = -2.45;

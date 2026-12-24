@@ -19,7 +19,7 @@ namespace Quest.Lab
         public override string Aim => "See why a coil that carries a current turns in a magnetic field, and why it keeps turning the same way.";
         public override string[] Method => new[]
         {
-            "Raise the current. Look at the current, field and force arrows.",
+            "Raise the current. Look at the yellow arrows (current), the blue lines (field) and the green arrows (force).",
             "Slow the picture down. Follow the white side of the coil through one full turn.",
             "Watch the brushes and the split ring when the coil stands upright.",
             "Reverse the current. Then change the current and the magnets."

@@ -13,14 +13,15 @@ namespace Quest.Lab
         double speed, emf, time, page, needle; bool frozen;
         LabChoice rings; LabSlider hand;
         Prop crank, galvanometer; readonly Flow leads = new Flow(), leads2 = new Flow(); Lead a, b;
-        readonly List<(double t, double emf)> trace = new List<(double, double)>();
+        // The graph sweeps like an oscilloscope: the last sweep stays in grey until the new one reaches it.
+        List<(double t, double emf)> trace = new List<(double, double)>(), last = new List<(double, double)>();
 
         public override string Id => "ac-dc-generator";
         public override string Title => "AC and DC generators";
         public override string Aim => "See how a turning coil makes an emf, and how the rings decide whether the output is AC or DC.";
         public override string[] Method => new[]
         {
-            "Turn the coil slowly with slip rings. Watch the needle, the coil and the graph together.",
+            "Turn the coil slowly with slip rings. The yellow arrows show the current. Watch the needle, the coil and the graph together.",
             "Freeze the picture when the coil is flat, and when it is upright. Compare the emf.",
             "Change to the split ring and compare the graph.",
             "Turn the coil faster and compare again."
@@ -39,7 +40,7 @@ namespace Quest.Lab
             galvanometer = Scene.Add("Galvanometer", -2.75, 0, -0.7); galvanometer.Turn = new V3(0, 8, 0);
             Scene.Display(galvanometer, "Label", 0.15, "FFFFFF").Text = "one mark = 0,25 V";
             a = new Lead { Shape = Scene.Shape(Black) }; b = new Lead { Shape = Scene.Shape(Red) };
-            rings = Choice("rings", "Contacts on the axle", new[] { "Slip rings", "Split ring" }, () => { Connect(); trace.Clear(); page = time; Message = Slips ? "Each end of the coil now has its own whole ring." : "Each end of the coil now has half of a split ring."; });
+            rings = Choice("rings", "Contacts on the axle", new[] { "Slip rings", "Split ring" }, () => { frozen = false; Connect(); trace.Clear(); last.Clear(); page = time; Message = Slips ? "Each end of the coil now has its own whole ring." : "Each end of the coil now has half of a split ring."; });
             hand = Slider("hand", "Turning speed", 0, 2, 0.25, 0.5, "turns per second", () => { if (frozen) frozen = false; Message = hand.Value == 0 ? "The coil is still." : "Watch the height and the spacing of the waves on the graph."; });
             hand.Format = v => Num(v) + " per second";
             var f = Button("freeze", "Freeze", () => { frozen = !frozen; Message = frozen ? $"The picture is frozen. The coil has turned {Num(Turned, 0)}°." : "The coil turns again."; }, true);
@@ -78,7 +79,7 @@ namespace Quest.Lab
             if (!frozen) emf = Slips ? inside : Touching || speed == 0 ? Math.Abs(inside) : 0;
             if (real > 0 && speed > 0)
             {
-                time += real; if (time - page > Window) { page += Window; trace.Clear(); }
+                time += real; if (time - page > Window) { page += Window; last = trace; trace = new List<(double, double)>(); }
                 if (trace.Count == 0 || time - page - trace[trace.Count - 1].t > 0.018) trace.Add((time - page, emf));
             }
             needle = Ease(needle, -60 * Math.Max(-1.03, Math.Min(1.03, emf / FullScale)), 30, dt);
@@ -96,7 +97,7 @@ namespace Quest.Lab
         public override Graph Graph() => trace.Count < 2 ? null : new Graph
         {
             Title = "emf against time", X = "Time (s)", Y = "emf (V)", MinX = 0, MaxX = Window, MinY = -2.5, MaxY = 2.5,
-            Series = { new Series { Points = trace, Line = true }, new Series { Colour = "DC2626", Points = { trace[trace.Count - 1] } } }
+            Series = { new Series { Colour = "94A3B8", Points = last.Where(p => p.t > time - page + 0.12).ToList(), Line = true }, new Series { Points = trace, Line = true }, new Series { Colour = "DC2626", Points = { trace[trace.Count - 1] } } }
         };
 
         void Ask()

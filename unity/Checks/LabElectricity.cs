@@ -147,9 +147,19 @@ public static partial class LabTests
         });
         yield return ("power-to-the-home: ten times the voltage cuts the loss a hundred times", () =>
         {
-            var b = new Bench("power-to-the-home"); b.Set("homes", 5000).Pick("volts", "11 kV").Wait(1); Close(Amount(b, "Current in the lines"), 909, 1, "P = VI"); Is(b.Read("Lost as heat").StartsWith("3,31 MW"), b.Read("Lost as heat"));
-            double before = Amount(b, "Voltage in the homes"); b.Pick("volts", "132 kV").Wait(1); Is(b.Read("Lost as heat").StartsWith("23 kW"), b.Read("Lost as heat")); Is(Amount(b, "Voltage in the homes") > before + 50, "the homes get more");
+            var b = new Bench("power-to-the-home"); b.Set("homes", 5000).Pick("volts", "11 kV").Wait(1); Close(Amount(b, "Line current"), 909, 1, "P = VI"); Is(b.Read("Lost as heat").StartsWith("3,31 MW"), b.Read("Lost as heat"));
+            double before = Amount(b, "In the homes"); b.Pick("volts", "132 kV").Wait(1); Is(b.Read("Lost as heat").StartsWith("23 kW"), b.Read("Lost as heat")); Is(Amount(b, "In the homes") > before + 50, "the homes get more");
             Is(b.AnswerAll() == b.E.Total, "full marks");
+        });
+        yield return ("circuits: electricity scenes are light enough for cheap phones", () =>
+        {
+            foreach (var make in ElectricityLab.All)
+            {
+                var e = make(); e.Start(1); int dots = 0;
+                foreach (var c in e.Controls.ToList()) { if (c is LabSlider s) s.Set(s.Max); if (c is LabChoice h) h.Set(h.Options.Length - 1); if (c is LabButton b) b.Press(); for (int i = 0; i < 200; i++) { e.Step(0.02); dots = Math.Max(dots, e.Scene.AllDots.Count); } }
+                int parts = e.Scene.Props.Count + e.Scene.Shapes.Count, triangles = e.Scene.Shapes.Sum(s => s.Triangles.Length / 3);
+                Is(parts <= 150 && dots <= 400 && triangles <= 25000, $"{e.Id}: {parts} parts, {dots} dots, {triangles} triangles in shapes");
+            }
         });
         yield return ("circuits: every lead ends on a terminal", () =>
         {

@@ -34,7 +34,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             Scene.Room = "GridLand";
-            Scene.Look(0.1, 0.8, 1.4, 16.8, 0, 19);
+            Scene.Look(0.1, 1.35, 1.4, 16.8, 0, 19);
             var station = Scene.Add("GridStation", -3.7, 0, 6.6);
             var step1 = Scene.Add("GridTransformer", -2.6, 0, 3.6, Slope); var step2 = Scene.Add("GridTransformer", 2.55, 0, -0.1, Slope + 180);
             var pylons = new[] { Scene.Add("GridPylon", -0.95, 0, 2.42, Slope), Scene.Add("GridPylon", 1.05, 0, 0.97, Slope) };
@@ -62,15 +62,15 @@ namespace Quest.Lab
             foreach (string a in new[] { "Stack1", "Stack2" }) Scene.Emit(new Emitter { At = station.Anchor(a), Speed = new V3(0.22, 0.35, 0), Rate = 4, Life = 2.4, Size = 0.05, Grow = 0.08, Wander = 0.04, Colour = "94A3B8", Alpha = 0.5 });
             for (int i = 0; i < losses.Length; i++) losses[i] = Scene.Emit(new Emitter { At = way[13 + 3 + i * 6], Speed = new V3(0, 0.55, 0), Life = 1.1, Size = 0.05, Spread = 0.3, Wander = 0.08, Colour = "EF4444", Alpha = 0.9, Bright = true });
 
-            Scene.Label("Power station, 11 kV", -4.5, 0.05, 4.7, 0.25);
-            up = Scene.Label("", -2.8, 2.15, 3.6, 0.25); down = Scene.Label("", 2.9, 2.0, 0.3, 0.25);
-            Scene.Label("Homes", -2.0, 0.4, -1.7, 0.24);
+            Scene.Label("Power station", -4.5, 0.05, 4.7, 0.34);
+            up = Scene.Label("", -3.1, 2.2, 3.6, 0.32); down = Scene.Label("", 3.1, 2.05, 0.3, 0.32);
+            Scene.Label("Homes", -2.0, 0.4, -1.7, 0.32);
 
             volts = Choice("volts", "Voltage of the long lines", Kilovolts.Select(v => Num(v) + " kV").ToArray(), Tell);
             homes = Slider("homes", "Homes connected", 1000, 5000, 1000, 3000, "", Tell);
-            Read("Current in the lines", () => Num(Current, Current < 100 ? 1 : 0) + " A");
+            Read("Line current", () => Num(Current, Current < 100 ? 1 : 0) + " A");
             Read("Lost as heat", () => (Lost >= 1e6 ? Num(Lost / 1e6) + " MW" : Num(Lost / 1000, Lost < 1e4 ? 1 : 0) + " kW") + $" ({Num(Share * 100, Share < 0.001 ? 3 : Share < 0.01 ? 2 : 1)}%)");
-            Read("Voltage in the homes", () => Num(230 * (1 - Share), 0) + " V");
+            Read("In the homes", () => Num(230 * (1 - Share), 0) + " V");
             Message = "The red specks are energy lost as heat. Raise the line voltage and compare.";
             Label(); Ask();
         }
@@ -78,7 +78,7 @@ namespace Quest.Lab
         void Label()
         {
             string v = Num(Kilovolts[volts.Index]);
-            up.Text = volts.Index == 0 ? "Transformer not used" : $"Step up: 11 kV to {v} kV"; down.Text = $"Step down: {v} kV to 230 V";
+            up.Text = volts.Index == 0 ? "Not used" : $"11 kV to {v} kV"; down.Text = $"{v} kV to 230 V";
         }
         void Tell()
         {
