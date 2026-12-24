@@ -9,6 +9,7 @@ namespace Quest.Lab
             () => new EnergyChuteProblem(),
             () => new EnergyRopeBreaks(),
             () => new EnergyFloorPull(),
+            () => new EnergyRampDown(),
         };
     }
 }

@@ -71,5 +71,20 @@ public static partial class LabTests
                 Close(EnergyRead(b, "Work done by F"), F * Math.Cos(angle) * d, 0.06, "the same work with the bag"); Is(t > 2 * d / v, "but it takes longer");
             }
         });
+        yield return ("exam-energy-ramp-down: the crate passes C only when the answer says so", () =>
+        {
+            int yes = 0;
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-energy-ramp-down", seed); double m = EnergyGiven(b, "kg"), F = EnergyGiven(b, "N"), f = EnergyGiven(b, "N", 1), ab = EnergyGiven(b, "m"), bc = EnergyGiven(b, "m", 1);
+                double angle = double.Parse(System.Text.RegularExpressions.Regex.Match(string.Join(" ", ((ExamProblem)b.E).Problem), @"(\d+)°").Groups[1].Value) * Math.PI / 180;
+                double v = Math.Sqrt(2 * F / m * ab), slow = f / m - EnergyG * Math.Sin(angle), stop = v * v / (2 * slow);
+                Close(EnergyQ(b, "4.2").Answer(), m * v * v / 2, 1e-9, "kinetic energy at B"); Close(EnergyQ(b, "4.4").Answer(), stop, 1e-9, "distance from Newton's second law");
+                bool pass = stop > bc; if (pass) yes++; Is(EnergyQ(b, "4.5").Options[EnergyQ(b, "4.5").Right] == (pass ? "Yes" : "No"), "the verdict"); Is(Math.Abs(stop / bc - 1) > 0.1, "not a close call: " + stop / bc);
+                var crate = EnergyProp(b, "EnergyCrate"); b.Press("play"); EnergySettle(b); Is(crate.At.X < 1.2, "the scene must not show the end before the question");
+                EnergyClose(b, "4.4"); EnergyClose(b, "4.5").Prove(); EnergySettle(b); Close((crate.At.X - 0.15) / Math.Cos(angle), stop, 1e-6, "where it stops"); Close(EnergyRead(b, "Distance from B, down the ramp"), stop, 0.006, "reading");
+            }
+            Is(yes > 2 && yes < 10, "both answers come up: " + yes + " of 12");
+        });
     }
 }
