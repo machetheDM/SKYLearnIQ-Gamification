@@ -9,7 +9,7 @@ namespace Quest.Lab
     /// </summary>
     class MomentumBoard
     {
-        public const double Left = -2.1, Right = 2.6, Bottom = -1.35, Top = 1.2, Front = -0.12;
+        public const double Left = -2.1, Right = 2.6, Bottom = -1.35, Top = 1.2, Front = -0.16;
         public readonly Prop Prop;
         readonly Scene scene;
         double x0, x1 = 1, y0, y1 = 1;

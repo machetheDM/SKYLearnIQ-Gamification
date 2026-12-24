@@ -54,10 +54,10 @@ def momentum_tree(x, y, h):
 # ---- shared: a graph board
 @model
 def MomentumBoard():
-    """A white board, 6 wide and 4,2 high, for graphs, bars and vector diagrams. Its middle is the origin. Code draws on it at z = -0,12."""
+    """A white board, 6 wide and 4,2 high, for graphs, bars and vector diagrams. Its middle is the origin. Code draws on it at z = -0,16."""
     dark = mat("Matte", "334155")
     join("Board", [box("back", (6.2, 0.08, 4.4), (0, 0.03, 0), dark, 0.03), box("white", (6, 0.03, 4.2), (0, -0.03, 0), mat("Flat", "FFFFFF"))])
-    join("Legs", [box("leg", (0.12, 0.12, 5), (x, 0.4, -2.6), dark) for x in (-2.6, 2.6)] + [box("arm", (0.12, 0.4, 0.12), (x, 0.24, -1.2), dark) for x in (-2.6, 2.6)])
+    join("Legs", [box("leg", (0.12, 0.12, 5), (x, 0.4, -2.6), dark) for x in (-2.6, 2.6)] + [box("arm", (0.12, 0.3, 0.12), (x, 0.32, -1.2), dark) for x in (-2.6, 2.6)])
 
 
 # ---- a spring between two trolleys, and a ramp

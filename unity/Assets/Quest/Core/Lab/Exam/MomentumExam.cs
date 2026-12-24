@@ -6,7 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new MomentumSpringRamp(), () => new MomentumStickBall()
+            () => new MomentumSpringRamp(), () => new MomentumStickBall(), () => new MomentumBulletBlock()
         };
     }
 }

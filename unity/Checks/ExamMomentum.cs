@@ -44,5 +44,19 @@ public static partial class LabTests
                 Is(b.Read("Net force") == "?" && b.Read("Velocity") == "?", "hidden"); b.AnswerAll();
             }
         });
+        yield return ("exam-bullet-block: momentum is conserved, and the bullet stops inside the block", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-bullet-block", seed); Prop block = b.E.Scene.Props.Find(p => p.Model.Name == "MomentumBlockTrolley"), bullet = b.E.Scene.Props.Find(p => p.Model.Name == "MomentumBullet");
+                double mt = MomentumGiven(b, "trolley is " + MomentumNumber), vt = MomentumGiven(b, "velocity of " + MomentumNumber), mb = MomentumGiven(b, "bullet of mass " + MomentumNumber), f = MomentumGiven(b, "force of " + MomentumNumber), dt = MomentumGiven(b, "in " + MomentumNumber + " s");
+                double vb = b.Q("Velocity of the bullet").Answer(), after = b.Q("Velocity after the collision").Answer();
+                Close(mb * vb - mt * vt, (mb + mt) * after, 0.002, "momentum"); Close(mb * (vb - after), f * dt, 1e-6, "impulse on the bullet"); Is(vb > 250 && vb < 450 && after > 0.15, $"sensible: {vb}, {after}");
+                // How deep the bullet goes, from the work done by the force on both objects.
+                MomentumAt(b, 8.7); double deep = bullet.At.X - (block.At.X - 2), lost = (mb * vb * vb + mt * vt * vt - (mb + mt) * after * after) / 2;
+                Close(deep / 10, lost / f, 0.002, "depth"); Is(deep < 3.6, "the bullet stays inside"); MomentumAt(b, 6.8); Close(bullet.At.X - (block.At.X - 2), deep, 1e-6, "they move together");
+                b.AnswerAll(); MomentumAt(b, 2.4); Close(Value(b, "Bullet"), vb, 0.06, "reading"); MomentumAt(b, 8); Close(Value(b, "Trolley"), after, 0.006, "reading");
+            }
+        });
     }
 }
