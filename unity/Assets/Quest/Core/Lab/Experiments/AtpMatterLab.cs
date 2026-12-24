@@ -7,6 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
+            () => new ConservationOfMass(), () => new MolarGasVolume(), () => new IntermolecularForces(), () => new HeatingCurve()
         };
     }
 }
