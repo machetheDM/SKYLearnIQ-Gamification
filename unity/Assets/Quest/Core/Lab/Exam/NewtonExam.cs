@@ -9,6 +9,8 @@ namespace Quest.Lab
             () => new NewtonTablePulley(),
             () => new NewtonSlipGraph(),
             () => new NewtonSlopingString(),
+            () => new NewtonRampPair(),
+            () => new NewtonSteadySlope(),
         };
     }
 }

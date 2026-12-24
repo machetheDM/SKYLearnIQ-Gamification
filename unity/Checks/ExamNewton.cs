@@ -71,5 +71,34 @@ public static partial class LabTests
                 b.Q("Friction when the string breaks").Show(); b.Wait(6); Is(tall.At.X - low.At.X > 5.2, "crate A stays behind");
             }
         });
+        yield return ("exam-newton-ramp-pair: the forces along the ramp, and friction on a flatter ramp", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-newton-ramp-pair", seed); double seen = NewtonAccelerationSeen(b, NewtonProp(b, "NewtonCrate"), 5); double tilt = NewtonProp(b, "NewtonRamp").Turn.Z * Math.PI / 180;
+                Is(((ExamProblem)b.E).Problem[1].Contains($"at {Quest.Text.Num(seen)} m"), "the acceleration given is the one seen: " + seen); Is(b.E.Scene.Signs.Any(s => s.Visible && s.Text == "F"), "F has no number yet");
+                b.AnswerAll(); double t = b.Q("Tension on a slope").Answer(), force = b.Q("Force on the front crate").Answer();
+                b.Pick("look", "Crate A alone").Pick("draw", "Components").Wait(1.5); double wa = NewtonLabel(b, "w∥") / Math.Sin(tilt), fa = NewtonLabel(b, "f"), na = NewtonLabel(b, "N"); Close(NewtonLabel(b, "T"), t, 0.01, "tension"); Close(t - fa - wa * Math.Sin(tilt), wa / 9.8 * seen, 0.05, "second law for A"); Close(na, NewtonLabel(b, "w⊥"), 0.001, "perpendicular forces balance");
+                b.Pick("look", "Crate B alone").Wait(1.5); double wb = NewtonLabel(b, "w∥") / Math.Sin(tilt), fb = NewtonLabel(b, "f"); Close(force - t - fb - wb * Math.Sin(tilt), wb / 9.8 * seen, 0.08, "second law for B"); Close(fa / na, fb / NewtonLabel(b, "N"), 0.002, "one coefficient");
+                // the whole system, which the marking guideline does not accept as a method but which must agree
+                Close(force, (wa + wb) / 9.8 * seen + fa + fb + (wa + wb) * Math.Sin(tilt), 0.1, "both crates together");
+                b.Pick("look", "Crate A alone").Set("tilt", 10).Wait(2); Is(NewtonLabel(b, "f") > fa + 0.2 && NewtonLabel(b, "N") > na + 1, "friction grows on a flatter ramp"); Close(NewtonLabel(b, "f") / NewtonLabel(b, "N"), fa / na, 0.002, "the coefficient stays the same");
+            }
+        });
+        yield return ("exam-newton-steady-slope: constant velocity at two angles, and what other angles do", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-newton-steady-slope", seed); var box = NewtonProp(b, "NewtonCrateBig"); var ramp = NewtonProp(b, "NewtonRamp"); Close(NewtonAccelerationSeen(b, box, 5), 0, 1e-6, "constant velocity with the rope"); double steep = ramp.Turn.Z * Math.PI / 180;
+                b.AnswerAll(); double force = b.Q("Force at constant velocity on a slope").Answer(), mu = b.Q("Coefficient of kinetic friction").Answer(), flat = b.Q("Angle for constant velocity").Answer();
+                b.Pick("stage", "Steep, with the rope").Pick("look", "Crate alone").Pick("draw", "Components").Wait(2); double w = NewtonLabel(b, "w∥") / Math.Sin(steep); Close(NewtonLabel(b, "F") + NewtonLabel(b, "f"), NewtonLabel(b, "w∥"), 0.011, "zero net force with the rope"); Close(NewtonLabel(b, "f") / NewtonLabel(b, "N"), mu, 0.002, "the coefficient"); Close(NewtonLabel(b, "F"), force, 0.011, "force F");
+                b.Pick("look", "Whole scene").Pick("stage", "Flatter, without the rope").Wait(2); Close(NewtonAccelerationSeen(b, box, 5), 0, 1e-6, "constant velocity without the rope"); Close(ramp.Turn.Z, flat, 0.06, "the ramp is at θ"); Close(Math.Tan(flat * Math.PI / 180), mu, 0.001, "tan θ");
+                foreach (double by in new[] { 8.0, -5.0 })
+                {
+                    b.Set("tilt", flat + by).Wait(2); double t = (flat + by) * Math.PI / 180, a = 9.8 * (Math.Sin(t) - mu * Math.Cos(t)), along = 0; double X(double at) { b.Set("time", at).Wait(0.02); return -box.At.X / Math.Cos(t) / 5; }
+                    var time = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "time"); double step = time.Step * 25, x0 = X(0), x1 = X(step); along = (X(2 * step) - 2 * x1 + x0) / step / step; Close(along, a, 0.02, "acceleration at another angle, down the ramp"); Is(Math.Sign(a) == Math.Sign(by), "a steeper ramp makes it faster");
+                }
+            }
+        });
     }
 }

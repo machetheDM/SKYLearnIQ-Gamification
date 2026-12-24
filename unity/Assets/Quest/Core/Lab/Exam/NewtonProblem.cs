@@ -16,6 +16,8 @@ namespace Quest.Lab
         public Func<bool> Known = () => false;
         /// <summary>True when the problem itself shows this force, as a diagram in a paper would.</summary>
         public bool Given;
+        /// <summary>True while a given force has no number yet.</summary>
+        public Func<bool> Unknown = () => false;
         public Func<bool> Acts = () => true;
         /// <summary>Names of the components along and perpendicular to the surface. Leave empty for a force that needs none.</summary>
         public string Along = "", Across = "";
@@ -62,6 +64,8 @@ namespace Quest.Lab
         public V3 NetAt = new V3(-2.3, -1.9, 0);
         /// <summary>The angle of the surface under it, in degrees.</summary>
         public Func<double> Slope = () => 0;
+        /// <summary>The name of that angle, when its number must not be shown.</summary>
+        public Func<string> SlopeText;
         public V3 Net() => Forces.Where(f => f.Acts()).Aggregate(V3.Zero, (sum, f) => sum + f.Now());
         internal V3 HomeAt, HomeTurn; internal double Out;
     }
@@ -113,7 +117,7 @@ namespace Quest.Lab
         const int Whole = 0;
 
         LabChoice look, draw; Shape sheet, dot; VectorArrow net; Sign netSign; NewtonArc slopeArc;
-        readonly List<NewtonBody> bodies = new List<NewtonBody>(); readonly List<Sign> sceneSigns = new List<Sign>();
+        readonly List<NewtonBody> bodies = new List<NewtonBody>(); readonly List<Sign> sceneSigns = new List<Sign>(), away = new List<Sign>();
         bool split;                                         // some force here has components
         double cx, cy, distance = 20, yaw, pitch = 6;
         /// <summary>Units of arrow for each newton in the whole scene.</summary>
@@ -155,7 +159,7 @@ namespace Quest.Lab
             {
                 if (look.Index == Whole) { Message = "This is the whole scene again."; return; }
                 var b = bodies[look.Index - 1];
-                Message = b.Closed() ? $"These are all the forces on {Lower(b.Name)}, drawn to scale." : $"{b.Name} is pulled apart from everything that touches it. A force acts at every yellow mark. Which force acts without touching?";
+                Message = b.Closed() ? $"These are all the forces on {The(b.Name, false)}, drawn to scale." : $"{The(b.Name, true)} is pulled apart from everything that touches it. A force acts at every yellow mark. Which force acts without touching?";
             });
             split = bodies.Any(b => b.Forces.Any(f => f.Along != ""));
             draw = Choice("draw", "Show", split ? new[] { "Forces", "Components", "As on paper" } : new[] { "Forces", "As on paper" }); draw.Visible = () => look.Index != Whole && bodies[look.Index - 1].Closed();
@@ -180,13 +184,15 @@ namespace Quest.Lab
             }
             net = new VectorArrow(Scene, "0F172A", 0.055); netSign = Scene.Label("", 0, 0, 0, Letters, "0F172A"); slopeArc = new NewtonArc(Scene, Letters);
         }
-        static string Lower(string name) => name.Length > 1 ? char.ToLowerInvariant(name[0]) + name.Substring(1) : name;
+        // "Crate A" is a name, but "Crate" needs an article
+        static string The(string name, bool first) => name.Contains(' ') ? (first ? name : char.ToLowerInvariant(name[0]) + name.Substring(1)) : (first ? "The " : "the ") + name.ToLowerInvariant();
 
         // The sheet of paper stands between the scene and the viewer. A body that is pulled out hangs in front of it.
         V3 Front => new V3(cx, cy + 5, -8);            // high up, so that the floor stays out of view
 
         protected sealed override void Pose(double dt)
         {
+            foreach (var s in away) s.Visible = true; away.Clear();
             Place(dt);
             bool any = look.Index != Whole; double most = 0;
             for (int i = 0; i < bodies.Count; i++)
@@ -199,7 +205,7 @@ namespace Quest.Lab
             }
             sheet.At = new V3(cx, Front.Y, -5.4); sheet.Visible = most > 0.01; sheet.Alpha = most > 0.99 ? 1 : most;
             if (any) Scene.Look(cx, Front.Y, Front.Z, 13.6 + 2 * Math.Max(0, bodies[look.Index - 1].Middle.Y - 0.7), 0, 3); else Scene.Look(cx, cy, 0, distance, yaw, pitch);
-            foreach (var s in sceneSigns) if (any || most > 0.3) s.Visible = false;
+            if (any || most > 0.3) foreach (var s in sceneSigns) if (s.Visible) { s.Visible = false; away.Add(s); }
             dot.Visible = net.Shape.Visible = netSign.Visible = false; slopeArc.Hide();
             foreach (var b in bodies) Draw(b, any);
         }
@@ -225,7 +231,7 @@ namespace Quest.Lab
                 var from = paper ? middle + (f.Below ? Way(tilt - 90) * 0.13 : V3.Zero) : b.Prop.Place(new V3(f.At.X, f.At.Y, -b.Depth / 2 - 0.12));
                 bool split = parts && f.Along != "" && on;
                 f.Arrow.Show(from, along, on); f.Arrow.Shape.Alpha = split ? 0.3 : 1;
-                Name(f.Sign, f.Arrow, f.Known() || f.Given ? $"{f.Name} = {Num(newtons.Length)} N" : f.Name, from, along, size, f.Below, !split);
+                Name(f.Sign, f.Arrow, (f.Known() || f.Given) && !f.Unknown() ? $"{f.Name} = {Num(newtons.Length)} N" : f.Name, from, along, size, f.Below, !split, f.Arc == null);
                 if (f.Along != "")
                 {
                     V3 ax = Way(tilt), up = Way(tilt + 90), one = ax * V3.Dot(along, ax), two = up * V3.Dot(along, up);
@@ -242,22 +248,23 @@ namespace Quest.Lab
             }
             if (!alone) return;
             dot.Visible = paper; dot.At = middle;
-            if (parts && tilt > 1) slopeArc.Show(middle, -90, -90 + tilt, 1.15, Num(tilt, 1) + "°", size * 0.9);
+            if (parts && tilt > 1) slopeArc.Show(middle, -90, -90 + tilt, 1.15, b.SlopeText != null ? b.SlopeText() : Num(tilt, 1) + "°", size * 0.9);
             if (closed && b.NetKnown())
             {
                 var sum = b.Net(); var at = new V3(cx, Front.Y, Front.Z - b.Depth / 2) + b.NetAt; bool none = sum.Length < 0.02;
                 net.Show(at, sum * scale, !none); netSign.Visible = true; netSign.Size = size;
-                netSign.Text = none ? "Net force = 0" : $"Net force = {Num(sum.Length)} N"; netSign.At = at + (none ? V3.Zero : sum * (scale / 2)) + (Math.Abs(sum.X) >= Math.Abs(sum.Y) ? new V3(0, -0.42, 0) : new V3(1.75, 0, 0));
+                netSign.Text = none ? "Net force = 0" : $"Net force = {Num(sum.Length)} N"; netSign.At = none ? at : at + sum * (scale / 2) + (Math.Abs(sum.X) >= Math.Abs(sum.Y) ? new V3(0, -0.42, 0) : new V3(1.75, 0, 0));
             }
         }
 
         /// <summary>Puts a name beside a level arrow, or past the end of an upright one.</summary>
-        static void Name(Sign s, VectorArrow arrow, string text, V3 from, V3 along, double size, bool below, bool visible)
+        static void Name(Sign s, VectorArrow arrow, string text, V3 from, V3 along, double size, bool below, bool visible, bool past = false)
         {
             s.Visible = visible && arrow.Shape.Visible; if (!s.Visible) return;
             s.Text = text; s.Size = size;
             double wide = size * (0.62 + 0.47 * text.Length); var way = along.Unit;
-            if (Math.Abs(way.X) < 0.45) { s.At = from + along + way * (size * 0.95) + new V3(way.X * wide * 0.5, 0, 0); return; }
+            if (Math.Abs(way.X) < 0.6) { s.At = from + along + way * (size * 0.95) + new V3(way.X * way.Y < 0 ? (way.Y > 0 ? 0 : way.X * wide * 0.85) : way.X * wide * 0.5, 0, 0); return; }
+            if (past && !below && Math.Abs(way.Y) > 0.3 && along.Length < wide / 2) { s.At = from + along + new V3(way.X * wide * 0.5, way.Y * size * 0.7, 0) + way * 0.15; return; }
             var up = new V3(-way.Y, way.X, 0); if (up.Y < 0) up = up * -1; if (below) up = up * -1;
             double far = Math.Max(along.Length * 0.62, wide / 2 + 0.12);
             s.At = from + way * far + up * (size * 0.95 + Math.Abs(way.Y) * wide * 0.36);
