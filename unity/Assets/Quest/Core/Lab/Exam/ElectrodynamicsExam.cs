@@ -8,6 +8,8 @@ namespace Quest.Lab
         {
             () => new FivePositions(),
             () => new UnknownPole(),
+            () => new MotorDirection(),
+            () => new OneChange(),
         };
     }
 }

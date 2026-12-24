@@ -234,16 +234,17 @@ namespace Quest.Lab
         }
 
         // ---- leads and the load in front of the machine
-        /// <summary>Leads from both brushes to a load on the base, 2,75 in front of the coil, with terminals A on the left and B on the right. The points between are inside the load, from B to A.</summary>
-        public void Wire(Shape leftLead, Shape rightLead, Prop part, params V3[] between)
+        /// <summary>Leads from both brushes to a load on the base, 2,75 in front of the coil, with a terminal on the left and one on the right. The points between are inside the load, from right to left.</summary>
+        public void Wire(Shape leftLead, Shape rightLead, Prop part, params V3[] between) => Wire(leftLead, rightLead, part, "A", "B", between);
+        public void Wire(Shape leftLead, Shape rightLead, Prop part, string left, string right, params V3[] between)
         {
             List<V3> Lead(Prop brush, V3 end)
             {
                 var a = brush.Anchor("Post"); double side = Math.Sign(a.X);
                 return ElectrodynamicsDraw.Bend(new[] { a, a + V3.Up * 0.24, new V3(a.X + side * 0.22, 0.5, a.Z - 0.25), new V3(a.X + side * 0.1, 0.42, end.Z - 0.1), new V3(end.X + side * 0.18, end.Y + 0.22, end.Z), end + V3.Up * 0.2, end }, 0.2);
             }
-            rewire = () => Wire(leftLead, rightLead, part, between);
-            var l = Lead(Left, part.Anchor("A")); var r = Lead(Right, part.Anchor("B"));
+            rewire = () => Wire(leftLead, rightLead, part, left, right, between);
+            var l = Lead(Left, part.Anchor(left)); var r = Lead(Right, part.Anchor(right));
             leftLead.Tube(l, 0.032, 7); rightLead.Tube(r, 0.032, 7);
             l.Reverse(); Connect(r.Concat(between.Select(part.Place)).Concat(l));
         }

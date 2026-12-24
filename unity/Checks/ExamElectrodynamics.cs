@@ -50,6 +50,49 @@ public static partial class LabTests
             }
             Is(starts.Count == 2, "both starting positions come up");
         });
+        yield return ("exam-dc-motor-direction: the coil turns the way that I × B pushes it", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-dc-motor-direction", seed); var e = b.E; string text = string.Concat(((ExamProblem)e).Problem);
+                var battery = ElectrodynamicsProp(b, "Battery6V"); bool plusLeft = battery.Anchor("Plus").X < battery.Anchor("Minus").X;
+                Is(text.Contains("connected to the brush on the " + (plusLeft ? "left" : "right")), "the battery is as the words say");
+                Is(e.Scene.Signs.First(s => s.Text == "+").At.X < e.Scene.Signs.First(s => s.Text == "−").At.X == plusLeft, "the signs are at the right terminals");
+                var field = ElectrodynamicsField(b); Is(text.Contains("north pole is on the " + (field.X > 0 ? "left" : "right")), "the poles are as the words say");
+                Is(!e.Controls.First(c => c.Id == "play").Enabled(), "the coil is held until the learner has predicted"); var before = ElectrodynamicsSide(b); b.Wait(1); Is((ElectrodynamicsSide(b) - before).Length < 1e-9, "the coil stays still");
+                // Current goes in at the side of the positive terminal: away from the viewer in that side of the coil.
+                int left = ElectrodynamicsArrow(b); Close(left, plusLeft ? -1 : 1, 0, "the current in the copper side, on the left");
+                double up = V3.Cross(new V3(0, 0, left), field).Y; string way = up > 0 ? "Clockwise" : "Anticlockwise"; seen.Add(plusLeft + " " + field.X);
+                Is(ElectrodynamicsWord(b.Q("Direction of rotation")) == way, "the direction");
+                b.AnswerAll(); b.E.Step(0); b.Set("time", 0.1); b.E.Step(0); Is(ElectrodynamicsSide(b).Y > 1.85 == up > 0, "the scene turns that way");
+                // After half a turn the copper side is on the right, and its current has reversed.
+                b.Set("time", 0.5); b.E.Step(0); Close(ElectrodynamicsArrow(b), -left, 0, "the commutator reverses the current in the coil");
+                b.Pick("leads", "Swapped"); b.Set("time", 0.1); b.E.Step(0); Is(ElectrodynamicsSide(b).Y > 1.85 != up > 0, "one change reverses it");
+                b.Pick("magnets", "Swapped"); b.E.Step(0); Is(ElectrodynamicsSide(b).Y > 1.85 == up > 0, "two changes don't"); Is(ElectrodynamicsField(b).X == -field.X, "the poles are swapped");
+            }
+            Is(seen.Count == 4, "all four arrangements come up");
+        });
+        yield return ("exam-dc-generator-graph: the answers come from the graphs", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-dc-generator-graph", seed); double turn = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "time").Max / 2;
+                List<(double x, double y)> Line(int i) => b.E.Graph().Series[i].Points;
+                int Humps(List<(double x, double y)> p) => Enumerable.Range(1, p.Count - 2).Count(i => p[i].y > p[i - 1].y && p[i].y >= p[i + 1].y);
+                double Turned(double t) { ElectrodynamicsAt(b, t); return Math.Abs(ElectrodynamicsProp(b, "ElectrodynamicsCoil").Turn.Z - 90); }
+                var one = Line(0); Is(one.All(p => p.y >= 0) && Humps(one) == 4, "graph 1 is DC and shows two rotations"); Close(Turned(turn / 2), 180, 1e-6, "half a turn");
+                Close(b.Q("Frequency of rotation").Answer(), Humps(one) / 2.0 / (2 * turn), 1e-9, "frequency"); Close(b.Q("Peaks in one second").Answer(), Humps(one) / (2 * turn), 1e-9, "peaks in a second");
+                Close(b.Q("rms current").Answer(), Math.Sqrt(one.Take(160).Average(p => p.y * p.y)), 1e-3, "rms");
+                b.Pick("graph", "Graph 2: after the change"); var two = Line(1); b.Press("play").Wait(1); Close(Turned(turn / 4), 0, 1e-9, "the coil stands still, so that it doesn't answer");
+                double speed = (double)Humps(two) / Humps(one), high = two.Max(p => p.y) / one.Max(p => p.y);
+                string right = ElectrodynamicsWord(b.Q("Describe the change")); seen.Add(right);
+                Is(right == (speed == 0.5 && high == 0.5 ? "The speed of rotation of the coil was halved" : speed == 2 && high == 2 ? "The speed of rotation of the coil was doubled" : speed == 1 && high == 0.5 ? "The magnets were replaced with magnets of half the strength" : "?"), $"the change: {speed}, {high}, {right}");
+                b.AnswerAll(); Close(Turned(turn / 5), 72 * speed, 1e-6, "afterwards the coil turns at its new speed");
+            }
+            Is(seen.Count == 3, "all three changes come up");
+        });
         yield return ("exam-unknown-pole: the poles, the currents and the graph follow v × B", () =>
         {
             var seen = new HashSet<string>();
