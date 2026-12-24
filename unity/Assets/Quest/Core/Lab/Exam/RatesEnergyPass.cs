@@ -140,12 +140,12 @@ namespace Quest.Lab
             IEnumerable<(double, double)> Points(double rt, double n, double from = 0) => Enumerable.Range(0, 81).Select(i => from + (Top - from) * i / 80).Select(e => (e, n * Share(e, rt)));
             bool hot = heat.Index == 1, much = amount.Index == 1, known = (!hot || hotter.Closed) && (!much || more.Closed); double rt = hot ? Warm : Cool, count = much ? 1.4 : 1, ea = catalyst.Index == 1 ? Barrier * (lower - reactants) / (peak - reactants) : Barrier;
             board.Curve(first, Points(Cool, 1)); var a = board.At(Cool * 0.5 + 0.6, Share(Cool * 0.5, Cool)); firstName.At = new V3(a.X, a.Y + 0.13, -0.12);
-            second.Visible = secondName.Visible = known && (hot || much); if (second.Visible) { board.Curve(second, Points(rt, count), 1); secondName.Text = hot && much ? "T₂, more gas" : hot ? "T₂" : "more gas"; double e = hot ? 10.5 : 5.5; var p = board.At(e, count * Share(e, rt)); secondName.At = new V3(p.X + 0.15 + 0.1 * secondName.Text.Length, p.Y + 0.12, -0.12); }
+            second.Visible = secondName.Visible = known && (hot || much); if (second.Visible) { board.Curve(second, Points(rt, count), 1); secondName.Text = hot && much ? "T₂, more gas" : hot ? "T₂" : "more gas"; double e = hot ? 10.5 : 4.2; var p = board.At(e, count * Share(e, rt)); secondName.At = new V3(p.X + 0.15 + 0.1 * secondName.Text.Length, p.Y + 0.12, -0.12); }
             ask.Text = known ? "" : "Sketch the new curve yourself"; ask.Visible = !known;
             // The area under the curve from Ea on: the molecules with enough energy.
             double k = known ? count : 1, t = known ? rt : Cool; area.Area(Points(t, k, ea).Select(p => board.At(p.Item1, p.Item2, 0.001)).ToList(), board.At(0, 0).Y);
             board.Curve(line, new[] { (ea, 0.0), (ea, 0.1) }, 0, 0.03, 0.012); board.Curve(oldLine, new[] { (Barrier, 0.0), (Barrier, 0.1) }, 1, 0.025, 0.01); oldLine.Visible = catalyst.Index == 1;
-            var at = board.At(ea, 0.1); eaName.Text = catalyst.Index == 1 ? "Ea with catalyst" : "Ea"; eaName.At = new V3(at.X + (catalyst.Index == 1 ? 0.3 : 0), at.Y + 0.13, -0.12);
+            var at = board.At(ea, 0.1); eaName.Text = catalyst.Index == 1 ? "Ea with catalyst" : "Ea"; eaName.At = new V3(at.X + (catalyst.Index == 1 ? 0.42 : 0), at.Y + 0.13, -0.12);
         }
 
         public override Graph Graph()
