@@ -1,12 +1,111 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Quest.Lab;
 
 public static partial class LabTests
 {
+    // ---- works out an IUPAC name from the atoms and bonds alone, as a second opinion on every name that is shown
+    static readonly string[] organicMany = { "", "", "di", "tri", "tetra" };
+
+    static string OrganicName(OrganicStructure m)
+    {
+        string El(int i) => m.Atoms[i].El; var carbons = Enumerable.Range(0, m.Atoms.Count).Where(i => El(i) == "C").ToList();
+        int[] Near(int i, string el, int order = 0) => m.Next(i).Where(n => El(n.atom) == el && (order == 0 || n.order == order)).Select(n => n.atom).ToArray();
+        // An ester is two parts, joined at an oxygen atom.
+        foreach (int c in carbons) foreach (int o in Near(c, "O", 1)) if (Near(c, "O", 2).Length == 1 && Near(o, "C").Length == 2)
+        {
+            int next = Near(o, "C").First(k => k != c), n = 0, from = o; for (int at = next; at >= 0;) { n++; var on = Near(at, "C").Where(k => k != from).ToArray(); Is(on.Length <= 1, "the alcohol part is straight"); from = at; at = on.Length == 0 ? -1 : on[0]; }
+            return Molecule.Stem[n] + "yl " + Chain(carbons.Where(k => Reach(m, c, k, o)).ToList(), k => k == c, "oate", true);
+        }
+        int[] with(Func<int, bool> f) => carbons.Where(f).ToArray();
+        var acid = with(c => Near(c, "O", 2).Length == 1 && Near(c, "O", 1).Length == 1); if (acid.Length > 0) return Chain(carbons, acid.Contains, "oic acid", true);
+        var aldehyde = with(c => Near(c, "O", 2).Length == 1 && m.Hydrogens(c) > 0); if (aldehyde.Length > 0) return Chain(carbons, aldehyde.Contains, "al", true);
+        var ketone = with(c => Near(c, "O", 2).Length == 1); if (ketone.Length > 0) return Chain(carbons, ketone.Contains, "one", false);
+        var alcohol = with(c => Near(c, "O", 1).Length == 1); return Chain(carbons, alcohol.Contains, alcohol.Length > 0 ? "ol" : "", false);
+
+        string Chain(List<int> some, Func<int, bool> main, string end, bool ends)
+        {
+            var paths = new List<List<int>>();
+            void Walk(List<int> p) { paths.Add(p.ToList()); foreach (int n in Near(p[p.Count - 1], "C")) if (some.Contains(n) && !p.Contains(n)) { p.Add(n); Walk(p); p.RemoveAt(p.Count - 1); } }
+            foreach (int c in some) Walk(new List<int> { c });
+            var multiple = m.Bonds.Where(b => b.order > 1 && El(b.a) == "C" && El(b.b) == "C").ToArray();
+            var good = paths.Where(p => some.Where(main).All(p.Contains) && multiple.All(b => p.Contains(b.a) && p.Contains(b.b))).ToList(); int longest = good.Max(p => p.Count);
+            var best = good.Where(p => p.Count == longest).Select(p =>
+            {
+                var side = new List<(string name, int at)>();
+                for (int i = 0; i < p.Count; i++) foreach (var (n, _) in m.Next(p[i]))
+                {
+                    if (El(n) == "Br") side.Add(("bromo", i + 1)); if (El(n) == "Cl") side.Add(("chloro", i + 1));
+                    if (El(n) == "C" && !p.Contains(n) && some.Contains(n)) { Is(Near(n, "C").Length <= 2, "side chains are straight"); side.Add((Molecule.Stem[Near(n, "C").Length] + "yl", i + 1)); }
+                }
+                int group = p.FindIndex(c => main(c)) + 1, bond = multiple.Length == 0 ? 0 : p.FindIndex(c => c == multiple[0].a || c == multiple[0].b) + 1;
+                string key = $"{9 - side.Count}{group}{bond}" + string.Concat(side.Select(s => s.at).OrderBy(x => x)) + "|" + string.Concat(side.OrderBy(s => s.name, StringComparer.Ordinal).Select(s => s.at)); return (side, group, bond, key);
+            }).OrderBy(x => x.key, StringComparer.Ordinal).First();
+            string before = string.Join("-", best.side.GroupBy(s => s.name).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => string.Join(",", g.Select(s => s.at).OrderBy(x => x)) + "-" + organicMany[g.Count()] + g.Key));
+            string stem = Molecule.Stem.Concat(new[] { "non" }).ElementAt(longest), an = best.bond == 0 ? "an" : multiple[0].order == 2 ? "en" : "yn";
+            if (best.bond > 0) return before + (longest > 3 ? $"{stem}-{best.bond}-{an}e" : stem + an + "e");
+            return before + (end == "" ? stem + "ane" : ends || longest < 3 ? stem + "an" + end : $"{stem}an-{best.group}-{end}");
+        }
+    }
+    static bool Reach(OrganicStructure m, int from, int to, int not) { var seen = new HashSet<int> { from, not }; var next = new Queue<int>(new[] { from }); while (next.Count > 0) { int i = next.Dequeue(); if (i == to) return true; foreach (var (n, _) in m.Next(i)) if (seen.Add(n)) next.Enqueue(n); } return false; }
+
+    /// <summary>Counts the atoms in a condensed formula such as CH₃C(CH₃)₂CH₂OH.</summary>
+    static Dictionary<string, int> OrganicCount(string condensed)
+    {
+        string s = string.Concat(condensed.Select(c => c >= '₀' && c <= '₉' ? (char)(c - '₀' + '0') : c)); int i = 0;
+        Dictionary<string, int> Part()
+        {
+            var n = new Dictionary<string, int>(); void Add(string el, int k) => n[el] = n.GetValueOrDefault(el) + k;
+            int Number() { var d = Regex.Match(s.Substring(i), @"^\d+").Value; i += d.Length; return d == "" ? 1 : int.Parse(d); }
+            while (i < s.Length && s[i] != ')')
+            {
+                if (s[i] == '(') { i++; var inner = Part(); i++; int k = Number(); foreach (var x in inner) Add(x.Key, x.Value * k); continue; }
+                if (!char.IsLetter(s[i])) { i++; continue; }
+                string el = Regex.Match(s.Substring(i), "^(Br|Cl|[A-Z])").Value; i += el.Length; Add(el, Number());
+            }
+            return n;
+        }
+        return Part();
+    }
+
     public static IEnumerable<(string, Action)> ExamOrganic()
     {
-        yield break;
+        yield return ("exam-organic: every IUPAC name follows from its structure", () => { foreach (string name in OrganicNames.All) { string worked = OrganicName(OrganicNames.Get(name)); Is(worked == name, $"{name} should be called {worked}"); } });
+        yield return ("exam-organic: every condensed formula has the atoms of its structure, and the model looks right", () =>
+        {
+            foreach (string name in OrganicNames.All)
+            {
+                var m = OrganicNames.Get(name); var count = OrganicCount(m.Condensed);
+                foreach (string el in new[] { "C", "H", "O", "Cl", "Br" }) Is(count.GetValueOrDefault(el) == m.Count(el), $"{name}: {m.Condensed} has {count.GetValueOrDefault(el)} {el} and the structure has {m.Count(el)}");
+                for (int i = 0; i < m.Atoms.Count; i++)
+                {
+                    int bonds = m.Next(i).Sum(n => n.order); Is(bonds == (m.Atoms[i].El == "C" ? 4 : m.Atoms[i].El == "O" ? 2 : 1), $"{name}: an atom {m.Atoms[i].El} has {bonds} bonds");
+                    for (int j = 0; j < i; j++)
+                    {
+                        Is(Math.Abs(m.Atoms[i].X - m.Atoms[j].X) + Math.Abs(m.Atoms[i].Y - m.Atoms[j].Y) > 0.9, $"{name}: two letters overlap on the page");
+                        if (!m.Next(i).Any(n => n.atom == j)) Is((m.Atoms[i].At - m.Atoms[j].At).Length > 1.5, $"{name}: atoms {m.Atoms[i].El} and {m.Atoms[j].El} are {(m.Atoms[i].At - m.Atoms[j].At).Length} Å apart");
+                    }
+                }
+            }
+        });
+        yield return ("exam-organic-table: each answer follows from the molecules", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-organic-table", seed);
+                var words = string.Join(" ", ((ExamProblem)b.E).Problem); var six = Regex.Matches(words, @"([A-F]): ([^\s\u2003]+)").Select(x => x.Groups[2].Value).ToArray(); Is(six.Length == 6, words);
+                var made = six.Select(f => OrganicNames.Get(OrganicNames.All.First(n => OrganicNames.Condensed(n) == f))).ToArray();
+                bool Unsaturated(OrganicStructure s) => s.Bonds.Any(x => x.order > 1 && s.Atoms[x.a].El == "C" && s.Atoms[x.b].El == "C") && s.Count("O") == 0;
+                Is(made.Count(Unsaturated) == 1 && Unsaturated(made[b.Q("Find the unsaturated hydrocarbon").Right]), "the unsaturated hydrocarbon");
+                var same = Enumerable.Range(0, 6).Where(i => made.Count(x => x.Formula == made[i].Formula) > 1).ToArray(); Is(same.SequenceEqual(b.Q("Functional isomers").Rights), $"seed {seed}: compounds with the same molecular formula: {string.Join(" ", same)}");
+                foreach (var (concept, i) in new[] { ("Name a haloalkane", 0), ("Name an alkyne", 1), ("Name an ester", 5) }) { var q = b.Q(concept); Is(q.Options[q.Right] == OrganicName(made[i]) && q.Options.Distinct().Count() == q.Options.Length, q.Options[q.Right]); }
+                var alcohol = made[4]; int o = alcohol.Atoms.FindIndex(a => a.El == "O"), holder = alcohol.Next(o).First(n => alcohol.Atoms[n.atom].El == "C").atom, others = alcohol.Next(holder).Count(n => alcohol.Atoms[n.atom].El == "C");
+                Is(b.Q("Kind of alcohol").Right == others - 1 || others == 0, "primary, secondary or tertiary");
+                var moved = b.Q("Positional isomer"); var isomer = OrganicNames.Get(moved.Options[moved.Right]); Is(isomer.Formula == alcohol.Formula && isomer.Name != alcohol.Name && isomer.Longest().Count == alcohol.Longest().Count, isomer.Name);
+                Is(b.E.Readings.Any(r => r.Value() == "?"), "names are hidden"); b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Readings.All(r => r.Value() != "?"), "names appear");
+            }
+        });
     }
 }
