@@ -122,5 +122,33 @@ public static partial class LabTests
             }
             Is(places.Count == 4, "the right drawing is always in the same place");
         });
+        yield return ("machines-at-work: AC, DC, and what each part does", () =>
+        {
+            foreach (var (name, ac, generator, peak, most) in new[] { ("Power-station generator", true, true, 12.0, 3.0), ("Old car's dynamo", false, true, 12, 3), ("Cordless drill", false, false, 18, 10), ("Cooling fan of a car", false, false, 12, 8) })
+            {
+                var b = new Bench("machines-at-work").Pick("machine", name); double V() => AtpMotionNumber(b.Read("p.d.")); double I() => AtpMotionNumber(b.Read("Current"));
+                double low = 99, high = -99; for (int k = 0; k < 300; k++) { b.Wait(0.02); double v = V(), i = I(); low = Math.Min(low, v); high = Math.Max(high, v); if (generator) Close(v, i * 4, 0.26, name + ": V = IR"); else Close(i, most, 1e-9, "current"); }
+                Close(high, peak, 0.05, name + ": maximum"); Close(low, ac ? -peak : generator ? 0 : peak, 0.35, name + ": minimum");
+                var g = b.E.Graph(); var u = g.Series[0].Points; var c = g.Series[1].Points; for (int k = 0; k < u.Count; k++) if (generator) Close(u[k].y, 4 * c[k].y, 1e-9, "in step"); Is(u.Any(p => p.y < -1) == ac, "only AC changes direction");
+                if (generator) { int zeros = Enumerable.Range(1, u.Count - 1).Count(k => u[k].y <= 1e-9 && u[k - 1].y > 1e-9); Is(zeros == (ac ? 2 : 4), $"{name}: {zeros} falls to zero in 40 ms"); }
+                // The hand rules: north is on top, and the top of the coil moves away from the viewer. The induced current in the top side runs to the left, and the current that drives a motor runs to the right.
+                b.Press("open").Wait(3); int seen = 0, agree = 0;
+                for (int k = 0; k < 200; k++)
+                {
+                    var was = b.E.Scene.Dots.Select(d => d.At).ToList(); double before = generator ? Math.Abs(V()) : 12; b.Wait(0.02); if (before < 8) continue;
+                    foreach (var d in b.E.Scene.Dots.Where(d => d.At.Y > 2.3 + 0.55 && d.At.Y < 2.3 + 0.95 && Math.Abs(d.At.X) < 0.7)) { var o = was.OrderBy(w => (w - d.At).Length).First(); if ((o - d.At).Length > 0.12 || Math.Abs(d.At.X - o.X) < 1e-6) continue; seen++; if (d.At.X < o.X == generator) agree++; }
+                }
+                Is(seen > 40 && agree > seen * 0.97, $"{name}: the current in the top side, {agree} of {seen}");
+                foreach (string part in new[] { "Coil", "Magnets", "Rings", "Brushes" })
+                {
+                    b.Pick("part", part).Press("take").Wait(3); double a = b.E.Scene.Props.First(p => p.Model.Name == "AtpMotionShaft").Turn.X; b.Wait(0.3); double z = b.E.Scene.Props.First(p => p.Model.Name == "AtpMotionShaft").Turn.X;
+                    Is((Math.Abs(a - z) > 1) == generator, $"{name} without {part}: a generator's axle still turns and a motor's stops");
+                    if (generator || part != "Magnets") Close(I(), 0, 1e-9, $"{name} without {part}: current"); else Is(b.Read("Current").StartsWith("more than"), "a motor without a field still has a current");
+                    b.Press("take").Wait(2);
+                }
+                b.Pick("speed", "Half speed"); high = 0; for (int k = 0; k < 400; k++) { b.Wait(0.02); high = Math.Max(high, V()); } Close(high, peak / 2, 0.05, "half speed");
+            }
+            Is(new Bench("machines-at-work").E.Total == 12, "marks");
+        });
     }
 }
