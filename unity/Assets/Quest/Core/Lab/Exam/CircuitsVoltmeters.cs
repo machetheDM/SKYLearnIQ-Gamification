@@ -32,12 +32,12 @@ namespace Quest.Lab
         protected override void Build()
         {
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; r1 = x[2]; r2 = x[3]; r3 = x[4]; Pace = 1.4 / I; Lift = 2.2 / emf;
-            v1 = Voltmeter("V₁", -2.6, 1.7, 1.2, 1.7, -1, () => !(s.Open ? rise : terminal).Closed); v1.At = 0.85;
+            v1 = Voltmeter("V₁", -2.6, 1.95, 1.2, 1.95, -1, () => !(s.Open ? rise : terminal).Closed); v1.At = 0.72;
             Battery("emf", $"r = {Num(r)} Ω", emf, r, -2.6, 0.85, 1.2, 0.85, -1);
             a = Ammeter("A", 1.2, 0.85, 2.7, 0.85, 1, () => s.Open && !zero.Closed); a.At = 0.42; Resistor($"R₁ = {Num(r1)} Ω", r1, 2.7, 0.85, 2.7, -0.2, -1);
             Resistor($"R₂ = {Num(r2)} Ω", r2, 0.2, -0.2, -2.6, -0.2, -1); s = Switch("S", true, 2.7, -1.5, 0.2, -1.5); s.At = 0.3; Resistor($"R₃ = {Num(r3)} Ω", r3, 0.2, -1.5, -2.6, -1.5);
             v2 = Voltmeter("V₂", 2.7, -0.85, 0.2, -0.85, 1, () => !(s.Open ? zero : shut).Closed);
-            v2.At = 0.68; Wire(0.2, -0.2, 2.7, -0.2, 2.7, -0.85, 2.7, -1.5); Wire(0.2, -0.85, 0.2, -1.5); Wire(-2.6, -1.5, -2.6, -0.2, -2.6, 0.85, -2.6, 1.7); Wire(1.2, 0.85, 1.2, 1.7);
+            v2.At = 0.68; Wire(0.2, -0.2, 2.7, -0.2, 2.7, -0.85, 2.7, -1.5); Wire(0.2, -0.85, 0.2, -1.5); Wire(-2.6, -1.5, -2.6, -0.2, -2.6, 0.85, -2.6, 1.95); Wire(1.2, 0.85, 1.2, 1.95);
             Assemble(0, 11);
             SwitchButton("s", s, () => s.Open ? "S is open. Look where the charge still moves, and at the two sides of the switch." : "S is closed. Charge moves in both branches.");
             Ask();
