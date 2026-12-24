@@ -94,5 +94,18 @@ public static partial class LabTests
                 Close(b.Q("Average net force on wagon B").Answer(), mb * v / touch, 1e-6, "force"); Close(end, 0.6 + touch + t, 1e-9, "the scene ends after the given time"); MomentumAt(b, end); Close(y.At.X - x.At.X, 1.8, 0.35, "they stay together");
             }
         });
+        yield return ("exam-ball-vectors: the changes in momentum are opposite, and the balls do not pass through each other", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-ball-vectors", seed); Prop x = b.E.Scene.Props.Find(p => p.Id == "a"), y = b.E.Scene.Props.Find(p => p.Id == "b");
+                double m = MomentumGiven(b, "ball B is " + MomentumNumber), v = MomentumGiven(b, "collision is " + MomentumNumber), change = MomentumGiven(b, "ball A by " + MomentumNumber), end = MomentumEnd(b);
+                double a0 = MomentumSpeed(b, () => x.At.X, 0, 0.18) / 10, b0 = MomentumSpeed(b, () => y.At.X, 0, 0.18) / 10, a1 = MomentumSpeed(b, () => x.At.X, 0.24, end) / 10, b1 = MomentumSpeed(b, () => y.At.X, 0.24, end) / 10;
+                Close(b0, -v, 1e-6, "B before"); Close(m * (b1 - b0), change, 1e-6, "change of B"); Close(0.6 * (a1 - a0), -change, 1e-6, "change of A"); Close(b.Q("Velocity of ball B").Answer(), b1, 1e-6, "B after"); Is(a1 < b1 && b1 < 0, "both move left and separate");
+                Is(0.3 * (a1 * a1 - a0 * a0) + m / 2 * (b1 * b1 - b0 * b0) < 0, "no kinetic energy is made");
+                Close(b.Q("Average net force").Answer(), change / 0.02, 1e-6, "force");
+                foreach (var t in new[] { 0.19, 0.205, 0.21, 0.215, 0.23 }) { MomentumAt(b, t); double gap = y.At.X - x.At.X - 1.2 * x["Ball"].Scale.X - 1.4 * y["Ball"].Scale.X; Is(gap > -0.01, $"gap {gap} at {t}"); }
+            }
+        });
     }
 }
