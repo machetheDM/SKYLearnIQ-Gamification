@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Runs a command in one of three slots, so that several threads don't overload a small machine.
+W=${SKYLEARN_WORK:-/tmp/skylearn}; mkdir -p "$W"
+for _ in $(seq 1 2400); do
+  for n in 1 2 3; do
+    exec 9>"$W/slot$n"
+    if flock -n 9; then "$@" 9>&-; exit $?; fi
+  done
+  sleep 0.5
+done
+echo "no free slot" >&2; exit 75

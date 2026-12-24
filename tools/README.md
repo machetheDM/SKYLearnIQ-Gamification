@@ -1,0 +1,18 @@
+# Tools for building and checking the lab
+
+Everything goes into a work folder outside the repository: `$SKYLEARN_WORK`, or `/tmp/skylearn` if you don't set it.
+
+| Command | What it does |
+| --- | --- |
+| `tools/setup.sh` | Installs the .NET 8 SDK (Debian or Ubuntu), Blender as a Python module, and Unity's libraries for compile checks. Run it once on a new machine. It prints the `BPY` line to use |
+| `tools/heavy <command>` | Runs a command in one of three slots, so that many threads don't overload one machine. Put it before every slow command |
+| `python3 tools/papers.py "Mathematics"` | Downloads the national NSC papers and marking guidelines of a subject from the Department's site, with their text. They are copyright: keep them out of the repository |
+| `node tools/exam-shots.js . <folder> 1100x640 "<id pattern>" [part/parts]` | Pictures of an exam problem: the problem, the scene, and every Show and Prove. It also reports page errors |
+| `node tools/gallery.js . <folder> 1100x640 "<id pattern>"` | Pictures of experiments and demonstrations at the start and in the middle |
+| `tools/sheets.sh <folder>` | One contact sheet for each problem, made from the pictures of `exam-shots.js` |
+| `python3 tools/sheet.py out.png <columns> <width> <pictures>` | A contact sheet of any pictures |
+| `python3 tools/glyphs.py` | Lists characters in the texts that the lab's fonts don't have |
+| `dotnet run --project tools/content > content.txt` | Prints every experiment and problem with its questions and right answers, to read or search |
+| `tools/unity-compile.sh` | Compiles the Unity game and editor code without Unity |
+
+`exam-shots.js`, `gallery.js` need `web/build.sh` first. Don't rebuild `web/dist` while pictures are being taken.

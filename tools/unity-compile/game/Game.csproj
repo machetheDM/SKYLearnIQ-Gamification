@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><LangVersion>9</LangVersion><AssemblyName>Quest</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../unity/Assets/Quest/Core/**/*.cs;../../../unity/Assets/Quest/Game/*.cs" />
+    <Reference Include="$(SKYLEARN_WORK)/nuget/unityengine.modules/lib/netstandard2.0/UnityEngine*.dll" />
+  </ItemGroup>
+</Project>
