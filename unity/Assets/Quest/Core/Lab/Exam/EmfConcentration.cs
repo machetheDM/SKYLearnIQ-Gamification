@@ -20,7 +20,7 @@ namespace Quest.Lab
         public override string[] Problem => new[]
         {
             "A group of learners builds this cell: Cr(s) | Cr³⁺(aq) || M²⁺(aq) | M(s). M is an unknown metal.",
-            "They change the concentration of the M²⁺(aq) ions and measure the initial emf each time. The concentration of the Cr³⁺(aq) ions and the temperature stay at standard conditions. The graph on the Scene tab shows their results.",
+            "They change the concentration of the M²⁺(aq) ions and measure the initial emf each time. The chromium half-cell always has 1 mol·dm⁻³ of Cr³⁺(aq) ions, and the laboratory is at 25 °C. Their results are in the graph on the Scene tab.",
             "The salt bridge contains potassium nitrate, KNO₃. A small motor can be connected, so that a current flows.",
             $"They prepare the chromium solution by dissolving chromium(III) sulphate, Cr₂(SO₄)₃, in water. They need {Num(volume * 1000)} cm³ of it."
         };

@@ -27,7 +27,7 @@ namespace Quest.Lab
         public override string Aim => "Use the relative strengths of oxidising and reducing agents to explain and predict what happens to metals in solutions.";
         public override string[] Problem => new[]
         {
-            "Experiment 1: a clean copper strip is placed in a colourless solution of silver nitrate, AgNO₃(aq). After a while the solution is blue.",
+            "Experiment 1: Sipho hangs a copper strip in silver nitrate solution, AgNO₃(aq). At first the solution has no colour. Half an hour later it is blue.",
             "Experiment 2: a strip of magnesium and a strip of copper are placed in dilute hydrochloric acid, HCl(aq). Magnesium reacts and hydrogen gas forms. Copper does not react.",
             $"Experiment 3: a laboratory must store a solution of {salt}, which contains {y.Ion}(aq) ions. It has an iron can and a copper can.",
             "All the solutions have a concentration of 1 mol·dm⁻³ and a temperature of 25 °C."

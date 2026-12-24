@@ -24,7 +24,7 @@ namespace Quest.Lab
             "A gas forms at P and a different gas forms at Q.",
             $"After {Num(minutes)} minutes, {Num(volume)} cm³ of gas has collected at electrode {C}. One mole of gas has a volume of 24 dm³ under these conditions."
         };
-        public override string[] PastPapers => new[] { "NSC May/June 2025 P2, question 9", "NSC November 2024 P2, question 9", "NSC May/June 2022 P2, question 9" };
+        public override string[] PastPapers => new[] { "NSC May/June 2025 P2, question 9", "NSC November 2024 P2, question 9.2", "NSC May/June 2022 P2, question 9" };
         public override string Model => "Both gases are collected without loss. In a real cell some chlorine dissolves and reacts with the hydroxide ions, and a little oxygen forms. Chlorine is poisonous, so do this only in a fume cupboard. The round windows show particles about a hundred million times larger than they are.";
         public override string[] DataSheet => new[] { "n = V / V<sub>m</sub>", "n = N / N<sub>A</sub>", "N<sub>A</sub> = 6,02 × 10²³ mol⁻¹", "Na⁺ + e⁻ ⇌ Na: −2,71 V", "2H₂O + 2e⁻ ⇌ H₂ + 2OH⁻: −0,83 V", "O₂ + 4H⁺ + 4e⁻ ⇌ 2H₂O: +1,23 V", "Cl₂ + 2e⁻ ⇌ 2Cl⁻: +1,36 V" };
 
