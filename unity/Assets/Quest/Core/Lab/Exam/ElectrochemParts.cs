@@ -16,7 +16,7 @@ namespace Quest.Lab
 
         static readonly ElectrochemMetal[] all =
         {
-            New("aluminium", "Al", 3, -1.66, 27, "C9CED2", "DCECF4", "7C93A8"), New("zinc", "Zn", 2, -0.76, 65, "9FA9B1", "DCECF4", "5F7F99"),
+            New("magnesium", "Mg", 2, -2.36, 24, "C5CACE", "DCECF4", "7C93A8"), New("aluminium", "Al", 3, -1.66, 27, "C9CED2", "DCECF4", "7C93A8"), New("zinc", "Zn", 2, -0.76, 65, "9FA9B1", "DCECF4", "5F7F99"),
             New("chromium", "Cr", 3, -0.74, 52, "B9C2CC", "4F8F7A", "2F8F6B"), New("iron", "Fe", 2, -0.44, 56, "6A6E73", "BFDDB4", "5C9A55"),
             New("cadmium", "Cd", 2, -0.40, 112, "B7BCC4", "DCECF4", "7F8FB5"), New("nickel", "Ni", 2, -0.27, 59, "B5B09E", "5DB98A", "1F9D63"),
             New("tin", "Sn", 2, -0.14, 119, "C6C9C9", "DCECF4", "8290A0"), New("lead", "Pb", 2, -0.13, 207, "5B626B", "DCECF4", "69758A"),
@@ -54,6 +54,7 @@ namespace Quest.Lab
         public int Electrons;
         public bool Gains;                  // the particles take electrons from the electrode
         public bool FromMetal, ToMetal;     // an atom that leaves the metal, or an ion that joins it
+        public string Joined;               // the colour of the new atom, if it is not the colour of the electrode
 
         const double Out = -0.36, Down = -0.1;
         static Ball B(double x, double y, double x2, double y2, string colour, double size = 0.075, double awayX = Out, double awayY = Down) => new Ball { X = x, Y = y, X2 = x2, Y2 = y2, Colour = colour, Size = size, AwayX = awayX, AwayY = awayY };
@@ -71,6 +72,9 @@ namespace Quest.Lab
         /// <summary>H₂ → 2H⁺ + 2e⁻.</summary>
         public static ElectrochemChange HydrogenToIons() => new ElectrochemChange
         { Electrons = 2, Balls = new[] { B(-0.01, 0.038, -0.02, 0.09, Hydrogen, 0.05), B(-0.01, -0.038, -0.02, -0.09, Hydrogen, 0.05) }, Before = new[] { N("H₂", -0.01, 0.15) }, After = new[] { N("H⁺", -0.13, 0.11), N("H⁺", -0.13, -0.09) } };
+        /// <summary>2H⁺ + 2e⁻ → H₂.</summary>
+        public static ElectrochemChange IonsToHydrogen() => new ElectrochemChange
+        { Gains = true, Electrons = 2, Balls = new[] { B(-0.02, 0.09, -0.01, 0.038, Hydrogen, 0.05, -0.12, 0.3), B(-0.02, -0.09, -0.01, -0.038, Hydrogen, 0.05, -0.12, 0.3) }, Before = new[] { N("H⁺", -0.13, 0.11), N("H⁺", -0.13, -0.09) }, After = new[] { N("H₂", -0.15, 0, -0.12, 0.3) } };
         /// <summary>Fe³⁺ + e⁻ → Fe²⁺. The ion does not join the platinum.</summary>
         public static ElectrochemChange IronIons() => new ElectrochemChange
         { Gains = true, Electrons = 1, Balls = new[] { B(0, 0, 0, 0, "C77B1E") }, Before = new[] { N("Fe³⁺", 0, 0.13) }, After = new[] { N("Fe²⁺", 0, 0.13) } };
@@ -179,7 +183,7 @@ namespace Quest.Lab
                 string colour = b.Colour;
                 if (c.FromMetal) { x += 0.15 * (1 - Smooth(t / 0.25)); if (t < 0.5) colour = Metal; size = 0.077; }
                 else { x += -0.5 * (1 - come); y += 0.12 * (1 - come); size *= small; }
-                if (c.ToMetal) { x += 0.15 * Smooth((t - 0.75) / 0.25); if (t > 0.52) colour = Metal; size = b.Size * Math.Min(1, t / 0.06); }
+                if (c.ToMetal) { x += 0.15 * Smooth((t - 0.75) / 0.25); if (t > 0.52) colour = c.Joined ?? Metal; size = b.Size * Math.Min(1, t / 0.06); }
                 else { x += b.AwayX * 1.3 * go; y += b.AwayY * go; size *= Math.Min(1, (1 - t) / 0.06); }
                 Ball(x, y, -0.03, size, colour);
             }

@@ -71,5 +71,20 @@ public static partial class LabTests
                 b.Set("strength", 1).Wait(2); Close(ElectrochemNumber(ElectrochemMeter(b)), e1, 0.0051, "the meter at 1 mol·dm⁻³");
             }
         });
+        yield return ("exam-metals-in-solutions: only the right pairs react", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-metals-in-solutions", seed); var strips = b.E.Scene.Props.Where(p => p.Model.Name == "RedoxStrip").ToList(); var cans = b.E.Scene.Props.Where(p => p.Model.Name == "ElectrochemCan").ToList();
+                string ion = b.Q("Choosing a can").Ask.Split("solution with ")[1].Substring(0, 2); double e = ElectrochemTable[ion];
+                Is(ElectrochemTable["Fe"] < e && e < ElectrochemTable["Cu"], "iron reduces the ion and copper does not");
+                b.Press("play").Wait(5);
+                Is(strips[0]["Coat"].Visible && strips[0]["Needles"].Visible, "silver grows on copper"); Is(strips[1]["Metal"].Scale.X < 0.9, "magnesium dissolves"); Is(!strips[2]["Coat"].Visible && strips[2]["Metal"].Scale.X == 1, "copper does not react with the acid");
+                b.Pick("view", "Experiment 3").Wait(1); Is(cans.All(c => c["Cover"].Visible && !c["Coat"].Visible) && b.E.Scene.Props.Where(p => p.Model.Name == "ElectrochemLens").All(p => !p.Visible), "the cans are closed before the question");
+                Bench.Answer(b.Q("Choosing a can")); Is(ElectrochemRight(b.Q("Choosing a can")).StartsWith("Copper: Cu is a weaker"), "the copper can");
+                b.Q("Choosing a can").Prove(); b.Wait(9); Is(cans[0]["Coat"].Visible && cans[0]["Pits"].Visible && !cans[1]["Coat"].Visible && !cans[1]["Pits"].Visible, "only the iron can reacts");
+                double cell = b.Q("E° of a reaction").Answer(); Close(cell, e - 0.8, 1e-9, "E° cell"); Is(cell < 0 && ElectrochemRight(b.Q("Spontaneous or not")).StartsWith("No, because E°<sub>cell</sub> is negative"), "not spontaneous");
+            }
+        });
     }
 }
