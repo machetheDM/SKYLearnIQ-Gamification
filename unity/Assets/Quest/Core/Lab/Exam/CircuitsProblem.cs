@@ -388,7 +388,7 @@ namespace Quest.Lab
             string text = p.Label;
             if (p.Kind == CircuitsKind.Ammeter || p.Kind == CircuitsKind.Voltmeter) { string r = p.Kind == CircuitsKind.Ammeter ? Amp(p) : Volt(p); text = p.Name + " = " + r; if (p.Mark.Text != r) { p.Mark.Text = r; Beside(p.Mark, p, 0.25); } }
             if (p.Kind == CircuitsKind.Voltmeter) { p.Prop.Visible = up < 0.5; if (up >= 0.5) p.Tag.At = p.Middle + V3.Up * ((ya + yb) / 2 + 0.1) + new V3(p.Side > 0 ? 0.4 : 0.1, 0, -0.1); }
-            if (p.Kind == CircuitsKind.Lamp && p.Open) text = p.Name + (p.Taken ? "\nempty" : "\nburnt out");
+            if (p.Kind == CircuitsKind.Lamp && p.Open) text = p.Name + (p.Taken ? "\nempty" : up > 0.5 ? " burnt out" : "");
             if (p.Kind == CircuitsKind.Lamp) { string mark = p.Open && !p.Taken ? p.Name + "\nburnt out" : p.Label; if (p.Opened != null) p.Opened.Visible = p.Open && up < 0.99; if (p.Mark.Text != mark) { p.Mark.Text = mark; Beside(p.Mark, p, 0.25); } if (p.Model == "Lamp") p.Prop["Bulb"].Visible = p.Prop["Filament"].Visible = !(p.Open && p.Taken); }
             if (p.Kind == CircuitsKind.Inner && up > 0.5) text += "\nlost volts";
             if (p.Kind == CircuitsKind.Cell && Math.Abs(p.Along.X) > 0.5 && p.Label.Length > 5) p.Tag.At += new V3(-0.18, 0, 0);

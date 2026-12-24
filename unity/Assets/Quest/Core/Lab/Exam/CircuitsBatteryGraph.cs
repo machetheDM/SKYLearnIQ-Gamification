@@ -21,7 +21,7 @@ namespace Quest.Lab
         public override string Aim => "Read the emf, the internal resistance and a resistance from the graphs of an experiment.";
         public override string[] Problem => new[]
         {
-            "Learners do an experiment with a battery that has an unknown emf and internal resistance. They connect it to a resistor R, a rheostat (variable resistor) and an ammeter. Voltmeter V₁ is across the battery and voltmeter V₂ is across resistor R.",
+            "Learners do an experiment with a battery that has an unknown emf and internal resistance. They connect it to a resistor R₁, a rheostat (variable resistor) and an ammeter. Voltmeter V₁ is across the battery and voltmeter V₂ is across resistor R₁.",
             "They change the resistance of the rheostat and record the readings on all the meters. Then they draw two graphs of potential difference against current, X and Y. The graphs are on the Scene tab.",
             $"Graph X passes through the points ({Num(Low)} A; {Num(V1(Low))} V) and ({Num(High)} A; {Num(V1(High))} V). Graph Y passes through the origin and the point ({Num(High)} A; {Num(High * fixed_)} V)."
         };
@@ -33,7 +33,7 @@ namespace Quest.Lab
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; fixed_ = x[2]; Pace = 1.1; Lift = 2.2 / emf;
             v1 = Voltmeter("V₁", -2.6, 1.55, 2.6, 1.55, -1); v1.At = 0.77;
             Battery("emf", "r", emf, r, -2.6, 0.6, 2.6, 0.6);
-            a = Ammeter("A", 2.6, 0.6, 2.6, -1.4, -1); slide = Rheostat("rheostat", 8, 2.6, -1.4, 0.2, -1.4); Resistor("R", fixed_, 0.2, -1.4, -2.6, -1.4).At = 0.6;
+            a = Ammeter("A", 2.6, 0.6, 2.6, -1.4, -1); slide = Rheostat("rheostat", 8, 2.6, -1.4, 0.2, -1.4); Resistor("R₁", fixed_, 0.2, -1.4, -2.6, -1.4).At = 0.6;
             v2 = Voltmeter("V₂", 0.2, -0.65, -2.6, -0.65, 1);
             v2.At = 0.28; Wire(0.2, -0.65, 0.2, -1.4); Wire(-2.6, -1.4, -2.6, -0.65, -2.6, 0.6, -2.6, 1.55); Wire(2.6, 0.6, 2.6, 1.55);
             Assemble(0, 10.8);
@@ -74,8 +74,8 @@ namespace Quest.Lab
             Questions.Add(which = new Question
             {
                 Number = "1.2", Concept = "Match a graph to a voltmeter", Marks = 2, Ask = "Which voltmeter gave the readings for graph X?",
-                Options = new[] { "V₁, because more volts are lost inside the battery when the current is larger", "V₂, because the potential difference across R decreases when the current increases", "V₁, because the emf of the battery decreases when the current increases", "V₂, because the graph does not pass through the origin" },
-                Why = "V₁ = emf − Ir, so it decreases as I increases. V₂ = IR is directly proportional to I, so it gives graph Y.",
+                Options = new[] { "V₁, because more volts are lost inside the battery when the current is larger", "V₂, because the potential difference across R₁ decreases when the current increases", "V₁, because the emf of the battery decreases when the current increases", "V₂, because the graph does not pass through the origin" },
+                Why = "V₁ = emf − Ir, so it decreases as I increases. V₂ = IR₁ is directly proportional to I, so it gives graph Y.",
                 Slips = { new Slip { Option = 1, Code = "falls-across-resistor", Help = "For a resistor V = IR. What happens to V when I increases?" }, new Slip { Option = 2, Code = "emf-changes", Help = "The voltmeter is right, but the emf is constant. What does change?" }, new Slip { Option = 3, Code = "origin", Help = "If there is no current in R, what is the potential difference across it?" } },
                 Show = With(2, true, "The rheostat is set to a small resistance, so the current is large. Raise the resistance slowly and watch the heights at V₁ and V₂."),
                 Prove = With(2, false, "Open the Scene tab. Move the slider, and compare the two dots on the graph with the readings of V₁ and V₂.")
@@ -100,9 +100,9 @@ namespace Quest.Lab
             });
             Questions.Add(resistor = new Question
             {
-                Number = "1.4", Concept = "Resistance from a graph", Marks = 2, Unit = "Ω", Ask = $"Graph Y passes through the origin and the point ({Num(High)} A; {Num(High * fixed_)} V). Calculate the resistance of R.", Answer = () => fixed_,
+                Number = "1.4", Concept = "Resistance from a graph", Marks = 2, Unit = "Ω", Ask = $"Graph Y passes through the origin and the point ({Num(High)} A; {Num(High * fixed_)} V). Calculate the resistance of R₁.", Answer = () => fixed_,
                 Slips = { new Slip { Code = "upside-down", Value = () => 1 / fixed_, Help = "Resistance is V ÷ I." }, new Slip { Code = "used-graph-x", Value = () => V1(High) / High, Help = "That point is on graph X. It gives the resistance of everything outside the battery." } },
-                Working = () => new[] { "R = V / I = gradient of graph Y", $"R = {Num(High * fixed_)} / {Num(High)}", $"R = {Num(fixed_)} Ω" }
+                Working = () => new[] { "R₁ = V / I = gradient of graph Y", $"R₁ = {Num(High * fixed_)} / {Num(High)}", $"R₁ = {Num(fixed_)} Ω" }
             });
             Questions.Add(change = new Question
             {
