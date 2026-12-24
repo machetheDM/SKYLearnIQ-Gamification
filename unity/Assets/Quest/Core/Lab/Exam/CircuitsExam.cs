@@ -6,6 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
+            () => new CircuitsLampSwitch(),
         };
     }
 }
