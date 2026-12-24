@@ -20,7 +20,7 @@ namespace Quest.Lab
         public double Gap = 1.9;
         double scale, page; V3 pageAt; bool visible = true;
 
-        public OrganicReaction(Scene scene, bool paper = true) { this.scene = scene; this.paper = paper; plus = Enumerable.Range(0, paper ? 4 : 0).Select(_ => scene.Shape("111827", 1, true)).ToArray(); }
+        public OrganicReaction(Scene scene, bool paper = true) { this.scene = scene; this.paper = paper; plus = Enumerable.Range(0, paper ? 8 : 0).Select(_ => scene.Shape("111827", 1, true)).ToArray(); }
 
         public double Scale => scale;
         /// <summary>Bonds that are different after the reaction, as (first atom, second atom, order before, order after).</summary>
@@ -33,24 +33,26 @@ namespace Quest.Lab
         static (List<(OrganicStructure.Atom atom, V3 at, V3 page, int up)> atoms, List<(int a, int b, int order)> bonds, double width, double pageWidth, List<double> gaps) Row(OrganicStructure[] side, double Gap)
         {
             const double PageGap = 1.7;
-            double width = side.Sum(m => m.Long) + Gap * (side.Length - 1), wide = side.Sum(m => m.Width) + PageGap * (side.Length - 1), x = -width / 2, px = -wide / 2;
+            // The charge of an ion is written after its letter, so the next plus sign needs more space.
+            double Charge(OrganicStructure m) => m.Atoms.Count == 1 && m.Atoms[0].Charge != 0 ? 0.6 : 0;
+            double width = side.Sum(m => m.Long) + Gap * (side.Length - 1), wide = side.Sum(m => m.Width) + PageGap * (side.Length - 1) + side.Take(side.Length - 1).Sum(Charge), x = -width / 2, px = -wide / 2;
             var all = new List<(OrganicStructure.Atom, V3, V3, int)>(); var bonds = new List<(int, int, int)>(); var gaps = new List<double>();
             foreach (var m in side)
             {
                 int n = all.Count; double low = m.Atoms.Min(a => a.At.X), left = m.Atoms.Min(a => a.X);
                 foreach (var a in m.Atoms) all.Add((a, a.At + new V3(x - low, 0, 0), new V3(a.X + px - left, a.Y, 0), a.Up < 0 ? -1 : a.Up + n));
                 bonds.AddRange(m.Bonds.Select(b => (b.a + n, b.b + n, b.order)));
-                x += m.Long + Gap; px += m.Width + PageGap; gaps.Add(px - PageGap / 2);
+                x += m.Long + Gap; px += m.Width + Charge(m) + PageGap; gaps.Add(px - PageGap / 2);
             }
             gaps.RemoveAt(gaps.Count - 1);
             return (all, bonds, width, wide, gaps);
         }
 
-        public void Load(OrganicStructure[] before, OrganicStructure[] after, double width, double mostScale, V3 pageAt = default, double pageWidth = 0, double pageHeight = 0, double mostPage = 0.8)
+        public void Load(OrganicStructure[] before, OrganicStructure[] after, double width, double mostScale, V3 pageAt = default, double pageWidth = 0, double pageHeight = 0, double mostPage = 0.8, double mostHeight = 0)
         {
             var (l, lb, lw, lpw, lg) = Row(before, Gap); var (r, rb, rw, rpw, rg) = Row(after, Gap);
             if (l.Count != r.Count) throw new ArgumentException($"{string.Join(" + ", before.Select(m => m.Code))}: {l.Count} atoms, but {string.Join(" + ", after.Select(m => m.Code))} has {r.Count}");
-            scale = Math.Min(mostScale, width / (Math.Max(lw, rw) + 1)); this.pageAt = pageAt;
+            scale = Math.Min(mostScale, width / (Math.Max(lw, rw) + 1)); if (mostHeight > 0) scale = Math.Min(scale, mostHeight / (l.Concat(r).Max(k => Math.Abs(k.at.Y)) + 0.6)); this.pageAt = pageAt;
             if (paper) page = Math.Min(mostPage, Math.Min(pageWidth / (Math.Max(lpw, rpw) + 0.9), pageHeight / (before.Concat(after).Max(m => m.Height) + 0.9)));
 
             // Which atom is which? Tags first, then the order in which atoms are written. Hydrogen stays with its atom if it can.

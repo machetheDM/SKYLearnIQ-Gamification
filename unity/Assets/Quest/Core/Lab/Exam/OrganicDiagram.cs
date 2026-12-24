@@ -52,7 +52,7 @@ namespace Quest.Lab
         protected override void Pose(double dt)
         {
             clock += dt; int i = reaction.Index, way = path != null && stages[i].Other != null ? path.Index : 0; var s = stages[i]; bool known = Known(s.From);
-            if (shown != 2 * i + way) { shown = 2 * i + way; ready = !known; stage.Load(s.Before, way == 1 ? s.Other : s.After, 9.6, 0.72, new V3(0, 3.1, -0.02), 9.9, 2.2, 0.66); }
+            if (shown != 2 * i + way) { shown = 2 * i + way; ready = !known; stage.Load(s.Before, way == 1 ? s.Other : s.After, 9.6, 0.72, new V3(0, 3.1, -0.02), 9.9, 2.2, 0.66, 1.35); }
             if (known != ready) { stage.Visible = known; ready = known; }
             bool whole = Whole(s); double t = Now / End; if (!whole) t = Math.Min(t, Hold);
             stage.Pose(new V3(0, 6.15, 0), Rock(16, -12), t); Moment = t; Seen = known;

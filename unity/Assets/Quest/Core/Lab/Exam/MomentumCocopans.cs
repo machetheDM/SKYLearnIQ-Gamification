@@ -141,7 +141,7 @@ namespace Quest.Lab
                     new Slip { Option = 2, Code = "ignored-force", Help = "The product F<sub>net</sub> × Δt is the same. The force changed, so what must happen to the time?" },
                     new Slip { Option = 3, Code = "inverse-taken-as-direct", Help = "A greater force gives the same change in momentum in a different time. Use F<sub>net</sub>Δt = Δp." }
                 },
-                Show = Freeze(() => Hit + contact / 2, "Think of F<sub>net</sub> × Δt for wagon B. This product must stay the same. Now make the force greater."),
+                Show = Freeze(() => Hit + contact / 2, "Think of the net force × Δt for wagon B. This product must stay the same. Now make the force greater."),
                 Prove = Freeze(() => Hit + contact / 2, "The two blocks on the board have the same area, so the impulse is the same. The higher block is narrower.")
             });
         }

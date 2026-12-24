@@ -133,9 +133,9 @@ public static partial class LabTests
             Is(e.Questions.Any(q => q.Prove != null), id + ": at least one question needs Prove");
             foreach (var q in e.Questions)
             {
-                q.Show?.Invoke(); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Show for {q.Number}");
+                q.Show?.Invoke(); Is(!e.Message.Contains("<"), $"{id}: the message is plain text, but Show for {q.Number} says {e.Message}"); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Show for {q.Number}");
                 Bench.Answer(q);
-                q.Prove?.Invoke(); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Prove for {q.Number}");
+                q.Prove?.Invoke(); Is(!e.Message.Contains("<"), $"{id}: the message is plain text, but Prove for {q.Number} says {e.Message}"); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Prove for {q.Number}");
             }
         }
     }

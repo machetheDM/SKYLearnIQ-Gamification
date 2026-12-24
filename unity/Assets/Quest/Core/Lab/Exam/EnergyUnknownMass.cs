@@ -66,7 +66,7 @@ namespace Quest.Lab
 
         void SetRun(bool without)
         {
-            smooth = without; Scene.Look(-0.55, 2.45, 0, 15.3, 7, without ? 24 : 8); double square = without ? speed * speed : AtY2;
+            smooth = without; Scene.Look(-0.7, 2.45, 0, 16.2, 7, without ? 24 : 8); double square = without ? speed * speed : AtY2;
             ride = new EnergyRide(On(0), speed).To(On(level), square); atY = ride.End;
             ride.To(On(level + (without ? speed * speed / (2 * G * Sin) : climb)), 0); SetEnd(ride.End);
         }

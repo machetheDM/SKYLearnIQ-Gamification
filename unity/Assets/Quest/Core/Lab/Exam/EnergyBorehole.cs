@@ -44,7 +44,7 @@ namespace Quest.Lab
             for (int i = 0; i < bands.Length; i++) bands[i] = Scene.Shape(i == 0 ? "F59E0B" : "2F7FBC").Tube(new[] { new V3(0, -0.35, 0.5), new V3(0, 0.35, 0.5) }, i == 0 ? 0.225 : 0.21, 16);
             gauge = EnergyChart.Box(Scene.Shape("38BDF8", 1, true)); level = Scene.Label("", 3.4, 0, 0.7, 0.34);
             Scene.Shape("0F172A", 1, true).Tube(new[] { new V3(3.12, 1.25, 0.78), new V3(3.12, 3.2, 0.78), new V3(3.68, 3.2, 0.78), new V3(3.68, 1.25, 0.78), new V3(3.12, 1.25, 0.78) }, 0.03, 5);
-            Scene.Measure(new V3(-1.5, 0, -0.2), new V3(-1.5, -Deep, -0.2), Num(depth) + " m", new V3(-0.1, 0, -0.1), 0.46);
+            Scene.Measure(new V3(-2.9, 0, -0.2), new V3(-2.9, -Deep, -0.2), Num(depth) + " m", new V3(-0.1, 0, -0.1), 0.46);
             Scene.Label("water source", -4.6, -7.75, -0.2, 0.36, "1D4ED8"); Scene.Label("ground level", -4.6, 0.3, -0.2, 0.34, "475569");
             slugName = Scene.Label("a fixed mass\nof water", 0, 0, -0.1, 0.3, "92400E");
             up = new EnergyArrow(Scene, "F of the pump", "C2410C", 0.07, 0.34); down = new EnergyArrow(Scene, "w", "6D28D9", 0.07, 0.4);

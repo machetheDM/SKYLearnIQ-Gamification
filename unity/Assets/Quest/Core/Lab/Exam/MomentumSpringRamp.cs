@@ -45,7 +45,7 @@ namespace Quest.Lab
         {
             mb = 1.5 + 0.5 * Random.Next(0, 3); ma = mb + 0.5 + 0.5 * Random.Next(1, 3); mc = mb + 1.5; high = 0.16 + 0.02 * Random.Next(0, 5);
             push = 5 * Math.Round(P / 0.05 / 5);
-            Scene.Look(-0.1, 1.55, 0, 20, 6, 11);
+            Scene.Look(0.45, 1.55, 0, 21, 6, 11);
             Scene.Add("MomentumRampTrack");
             a = Scene.Add("Trolley", 0, 0, 0, 0, "a"); b = Scene.Add("Trolley", 0, 0, 0, 0, "b"); a.Tap = b.Tap = "play";
             foreach (var t in new[] { a, b }) foreach (var p in new[] { "Card", "Mass1", "Mass2", "Magnet", "Velcro", "Spring" }) t[p].Visible = false;
