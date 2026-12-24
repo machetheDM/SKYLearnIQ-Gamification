@@ -102,7 +102,7 @@ namespace Quest.Lab
             Read("Voltmeter", () => Fixed(voltage.Value, 2) + " V");
             Table.Columns = new[] { new Column("Metal"), new Column("Frequency", "×10¹⁴ Hz", 1), new Column("Stopping voltage", "V"), new Column("E<sub>k(max)</sub>", "×10⁻¹⁹ J") };
             Table.Needed = 5; Table.MaxRows = 14;
-            Say(); Ask(); WavesLab.Mix(Questions, Seed);
+            Say(); Ask();
         }
         Sign plateLabel, electronLabel;
         /// <summary>A number with all its decimals, as an instrument shows it.</summary>

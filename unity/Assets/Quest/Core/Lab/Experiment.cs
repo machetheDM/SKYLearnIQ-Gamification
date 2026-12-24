@@ -51,6 +51,8 @@ namespace Quest.Lab
         {
             Seed = seed; Random = new Random(seed);
             Build();
+            var order = new Random(seed * 7919 + 17);
+            foreach (var q in Questions) q.Shuffle(order);
             foreach (var d in Controls.GroupBy(c => c.Id).Where(g => g.Count() > 1 || g.Key == "")) throw new InvalidOperationException($"{Id}: control ids must be different and not empty ({d.Key}).");
             Step(0);
         }

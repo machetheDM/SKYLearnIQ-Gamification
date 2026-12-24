@@ -42,6 +42,19 @@ namespace Quest.Lab
         public int Tries => Marks == 1 || Options.Length == 2 ? 1 : 2;
         public bool Correct => Closed && Got > 0;
 
+        /// <summary>Set this when the options have a natural order, such as sizes or yes and no.</summary>
+        public bool KeepOrder;
+
+        /// <summary>Puts the options in another order for each attempt, so that the right one isn't always first.</summary>
+        internal void Shuffle(Random random)
+        {
+            if (KeepOrder || Options.Length < 2) return;
+            var order = Enumerable.Range(0, Options.Length).OrderBy(_ => random.Next()).ToArray();
+            Options = order.Select(i => Options[i]).ToArray();
+            Right = Array.IndexOf(order, Right);
+            foreach (var s in Slips) if (s.Option >= 0) s.Option = Array.IndexOf(order, s.Option);
+        }
+
         public void Pick(int option)
         {
             if (Closed || option < 0 || option >= Options.Length) return;

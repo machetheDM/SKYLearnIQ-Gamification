@@ -72,7 +72,7 @@ namespace Quest.Lab
             Table.Needed = 4; Table.MaxRows = 9;
             NewSpeed();
             Message = "The loudspeaker plays one steady note. Run the trolley towards the microphone.";
-            Ask(); WavesLab.Mix(Questions, Seed);
+            Ask();
         }
 
         /// <summary>The motor never runs at exactly the speed on the dial, so the light gates measure it.</summary>

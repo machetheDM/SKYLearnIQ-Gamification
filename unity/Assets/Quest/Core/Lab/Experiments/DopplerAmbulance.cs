@@ -81,7 +81,7 @@ namespace Quest.Lab
             Read("Wavelength behind", () => Num((Sound + (SourceMoves ? V : 0)) / pitch.Value * 100, 1) + " cm");
             Park();
             Message = "The ambulance is parked with its siren on. The waves spread equally in all directions.";
-            Ask(); WavesLab.Mix(Questions, Seed);
+            Ask();
         }
         const double ListenerSpot = 1.35;
 

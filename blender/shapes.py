@@ -158,6 +158,8 @@ def build(name, make, folder="", glb=None):
     make()
     marker()
     made = [o for o in scene.collection.all_objects if o not in before]
+    again = [o.name for o in made if "." in o.name]
+    assert not again, f"{name} has parts with the same name: {again}"
     for o in bpy.context.selected_objects:
         o.select_set(False)
     for o in made:
@@ -179,7 +181,7 @@ def build(name, make, folder="", glb=None):
                                   export_animations=False, export_texcoords=False, export_yup=True)
     tris = sum(len(p.vertices) - 2 for o in made if o.type == "MESH" for p in o.data.polygons)
     print(f"{name}: {len(made)} parts, {tris} triangles, {os.path.getsize(out) // 1024} KB")
-    group = bpy.data.objects.new(name, None)        # kept only for the preview
+    group = bpy.data.objects.new("Preview " + name, None)        # kept only for the preview
     scene.collection.objects.link(group)
     for o in made:
         o.name = f"{name}.{o.name}"

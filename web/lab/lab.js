@@ -123,5 +123,5 @@ try {
   all = JSON.parse(lab.List()); view = createLabView($("scene")); view.onTap = id => { if (tab !== "do") show("do"); act("tap", id, "0"); };
   $("wait").hidden = true; addEventListener("hashchange", route); route(); requestAnimationFrame(frame);
   // For tests: open(id, seed) gives the same unknown values every time.
-  window.labTest = { open, show, act, orbit: o => Object.assign(view.orbit, o), state: () => JSON.parse(lab.State()), run: seconds => { for (let t = 0; t < seconds; t += 1) lab.Frame(1); panel(); }, busy: () => busy };
+  window.labTest = { open, show, act, orbit: o => Object.assign(view.orbit, o), state: () => JSON.parse(lab.State()), run: seconds => { view.draw(JSON.parse(lab.Frame(seconds)), 1); panel(); }, busy: () => busy };
 } catch (e) { console.error(e); $("wait").textContent = "The laboratory could not start in this browser. Try the latest Chrome, Edge, Firefox or Safari."; }

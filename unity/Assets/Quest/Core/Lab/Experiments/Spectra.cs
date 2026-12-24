@@ -95,7 +95,7 @@ namespace Quest.Lab
             Table.Needed = 4; Table.MaxRows = 16;
             Say();
             Message = "Hydrogen glows in the tube. The grating spreads its light into separate lines. Move the pointer onto a line.";
-            Ask(); WavesLab.Mix(Questions.Skip(1), Seed);  // the first question lists the gases in the order of the buttons
+            Ask(); Questions[0].KeepOrder = true;  // the first question lists the gases in the order of the buttons
         }
 
         /// <summary>Text on the big screen.</summary>

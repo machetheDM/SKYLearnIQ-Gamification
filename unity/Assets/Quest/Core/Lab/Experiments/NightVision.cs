@@ -68,7 +68,7 @@ namespace Quest.Lab
             Read("Energy of one photon", () => Num(Photo) + " × 10⁻¹⁹ J");
             Read("Energy needed (W₀)", () => Num(Work) + " × 10⁻¹⁹ J");
             Message = "It is a dark night. There is too little light for the ranger's eyes. Switch the goggles on.";
-            Ask(); WavesLab.Mix(Questions, Seed);
+            Ask();
         }
 
         void Say()

@@ -97,7 +97,7 @@ namespace Quest.Lab
             var stand = Button("stand", "Stand in another galaxy", () => { at = new[] { 0, 5, 7 }[(Array.IndexOf(new[] { 0, 5, 7 }, at) + 1) % 3]; Message = at == 0 ? "You are back in our galaxy." : "You are in another galaxy now. Look at the arrows on the others, ours too."; });
             stand.Visible = () => view.Index == 1;
             Message = "The galaxy is not moving, so its lines are in the same places as in the laboratory. Make it move away.";
-            Show(); Ask(); WavesLab.Mix(Questions, Seed);
+            Show(); Ask();
         }
 
         Shape Bar(string colour, double w, double h, V3 where) { var s = Scene.Shape(colour, 1, true).Panel(w, h); s.At = where; return s; }

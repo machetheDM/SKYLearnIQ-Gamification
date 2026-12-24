@@ -50,7 +50,6 @@ for file in wanted:
         group, parts = build(name, run, "Lab", GLB)
         facts = kit.FACTS[name]
         names = sorted(p for p in parts if p != "AxisX")
-        assert not any("." in p for p in names), f"{name} has parts with the same name: {names}"
         anchors = ", ".join(f'["{k}"] = new V3({num(x)}, {num(z)}, {num(y)})' for k, (x, y, z) in facts["anchors"].items())
         inner = ", ".join(num(v) for rz in facts["inner"] for v in rz)
         rows.append(f'            new Model("{name}", new[] {{ {", ".join(chr(34) + p + chr(34) for p in names)} }}, new Dictionary<string, V3> {{ {anchors} }}, new double[] {{ {inner} }}),')
