@@ -123,6 +123,23 @@ public static partial class LabTests
                 b.Pick("light", "Ultraviolet").Wait(12); Close(foil.Turn.Z, 0, 0.5, "the foil hangs down"); b.Press("charge").Wait(0.1); b.AnswerAll(); Is(b.E.Percent == 100, "all right");
             }
         });
+        yield return ("exam-energy-levels-spectra: the lines, the arrows and the answers use the same energies", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-energy-levels-spectra", seed); var p = ((ExamProblem)b.E).Problem[1]; var e = System.Text.RegularExpressions.Regex.Matches(p, @"= (\d,\d) ×").Select(m => WavesNumber(m.Groups[1].Value)).ToList(); Is(e.Count == 4, "four levels");
+                WavesNear(b.Q("Frequency from two energy levels").Answer() * 1e14 * VisibleLight.H, (e[2] - e[0]) * 1e-19, 1e-6, "frequency");
+                double f0 = WavesNumbers(b.Q("Light from the gas on a metal").Ask.Split("threshold")[1])[0]; WavesNear(b.Q("Light from the gas on a metal").Answer() * 1e-19, (e[3] - e[0]) * 1e-19 - VisibleLight.H * f0 * 1e14, 1e-6, "kinetic energy"); Is(b.Q("Light from the gas on a metal").Answer() > 0.5, "electrons are ejected");
+                // The six gaps, sorted: only the falls to E1 can be seen, and the smallest gap is the answer to 1.4.
+                var gaps = new List<(double gap, int from, int to)>(); for (int i = 1; i < 4; i++) for (int j = 0; j < i; j++) gaps.Add((e[i] - e[j], i + 1, j + 1)); gaps.Sort();
+                foreach (var g in gaps) Is(VisibleLight.Seen(3e8 * VisibleLight.H / (g.gap * 1e-19) * 1e9) == (g.to == 1), $"E{g.from} to E{g.to}");
+                Is(gaps[1].gap - gaps[0].gap > 0.15, "one gap is clearly the smallest"); var q = b.Q("Longest wavelength"); Is(q.Options[q.Right] == $"E<sub>{gaps[0].from}</sub> to E<sub>{gaps[0].to}</sub>", "longest wavelength");
+                double odd = WavesNumbers(b.Q("Which photons can be absorbed").Ask)[0]; Is(gaps.Where(g => g.to == 1).All(g => Math.Abs(g.gap - odd) > 0.2), "the odd photon fits no gap");
+                b.Pick("gas", "Cool gas in white light").Wait(1); Is(WavesVisible(b, "05070B").Count == 0, "the dark lines are hidden"); Is(b.Read("Wavelength") == "?", "hidden");
+                b.Pick("gas", "Hot gas").Wait(1); var bright = b.E.Scene.Shapes.Where(s => s.Visible && s.At.Y > 4.8).Select(s => s.At.X).ToList(); Is(bright.Count == 3, "three bright lines");
+                b.AnswerAll(); Is(b.E.Percent == 100, "all right"); b.Pick("gas", "Cool gas in white light").Wait(1); var dark = WavesVisible(b, "05070B").Select(s => s.At.X).ToList(); Is(dark.SequenceEqual(bright), "dark lines at the same places");
+            }
+        });
     }
     static bool VisibleWavesNm(double nm) => nm > 380 && nm < 750;
 }
