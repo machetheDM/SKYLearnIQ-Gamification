@@ -55,7 +55,7 @@ namespace Quest.Lab
             var p = On(level + climb) + front; markP = Scene.Shape("B45309", 1, true).Tube(new[] { p + up * 0.02, p - up * 0.45 }, 0.03, 5); pointP = Scene.Point("P", p.X - up.X * 0.75, p.Y - up.Y * 0.75, -0.9, 0.38);
             Scene.Label(Num(angle) + "°", YX + 0.72, -0.32, -1, 0.28);
             note = Scene.Label("No friction now", 0, 4.6, 0, 0.36, "B45309");
-            chart = new EnergyChart(Scene, "Energy of the block", -4.9, 3.0, 0.6, 3.6, 1.45, mass * speed * speed / 2, 0, 0.27, ("kinetic", "047857"), ("potential", "1D4ED8"), ("total", "334155"));
+            chart = new EnergyChart(Scene, "Energy of the block", -3.6, 2.95, 0.6, 3.6, 1.45, mass * speed * speed / 2, 0, 0.27, ("kinetic", "047857"), ("potential", "1D4ED8"), ("total", "334155"));
             Ask();
             Timeline(1, 0.5); SetRun(false);
             ReadAfter(found, "Mass M", () => Num(mass) + " kg"); ReadAfter(found, "Speed", () => Num(ride.At(Now).v) + " m·s⁻¹");
@@ -66,7 +66,7 @@ namespace Quest.Lab
 
         void SetRun(bool without)
         {
-            smooth = without; Scene.Look(-0.55, 2.15, 0, 15.3, 7, without ? 24 : 8); double square = without ? speed * speed : AtY2;
+            smooth = without; Scene.Look(-0.55, 2.45, 0, 15.3, 7, without ? 24 : 8); double square = without ? speed * speed : AtY2;
             ride = new EnergyRide(On(0), speed).To(On(level), square); atY = ride.End;
             ride.To(On(level + (without ? speed * speed / (2 * G * Sin) : climb)), 0); SetEnd(ride.End);
         }

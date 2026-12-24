@@ -38,7 +38,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             depth = 15 + 3 * Random.Next(0, 6); rate = new[] { 2, 2.5, 4 }[Random.Next(3)]; water = 200 + 100 * Random.Next(0, 4);
-            Scene.Room = "EnergyFarm"; Scene.Look(0.35, -1.75, 0, 22.5, 5, 4);
+            Scene.Room = "EnergyFarm"; Scene.Look(0.35, -1.0, 0, 24.3, 5, 4);
             pump = Scene.Add("EnergyPump"); pump.Tap = "play"; Scene.Add("EnergyPipe");
             Scene.Shape("5AA9DD").Tube(new[] { new V3(0, -7.6, 0.5), new V3(0, 0.05, 0.5) }, 0.2, 16);
             for (int i = 0; i < bands.Length; i++) bands[i] = Scene.Shape(i == 0 ? "F59E0B" : "2F7FBC").Tube(new[] { new V3(0, -0.35, 0.5), new V3(0, 0.35, 0.5) }, i == 0 ? 0.225 : 0.21, 16);

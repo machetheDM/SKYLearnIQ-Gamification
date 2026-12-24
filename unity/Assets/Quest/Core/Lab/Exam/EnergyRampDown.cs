@@ -42,7 +42,7 @@ namespace Quest.Lab
             mass = 4 + Random.Next(0, 3); push = 14 + 2 * Random.Next(0, 4); level = 3 + 0.5 * Random.Next(0, 3); angle = new[] { 18, 20, 22 }[Random.Next(3)]; slope = 3 + 0.2 * Random.Next(0, 4); passes = Random.Next(2) == 0;
             friction = Math.Round(Along + Kinetic / (slope * (passes ? 1.13 + 0.09 * Random.NextDouble() : 0.72 + 0.14 * Random.NextDouble())));
             double cos = Math.Cos(Rad(angle)), sin = Math.Sin(Rad(angle)), h = Rise, end = BX + (slope + Slack) * cos;
-            Scene.Room = "EnergyDepot"; Scene.Look(-0.1, 2.25, 0, 14.6, 7, 8);
+            Scene.Room = "EnergyDepot"; Scene.Look(-0.1, 2.45, 0, 14.6, 7, 8);
             var wedge = Scene.Add("EnergyWedge", end); wedge.Turn = new V3(0, 180, 0); wedge["Wedge"].Scale = new V3((slope + Slack) * cos, h, 1);
             var platform = Scene.Add("EnergyPlatform", BX - 5.4); platform["Platform"].Scale = new V3(5.4, h - Stand, 1);
             Scene.Add("EnergyRollers", BX, h);
@@ -66,7 +66,7 @@ namespace Quest.Lab
             Timeline(AtB + 0.12, 0.7);
             look = Choice("look", "Show", new[] { "Energy", "Forces" }); look.Visible = () => free.Closed;
             ReadAfter(energy, "Kinetic energy", () => Num(mass * Math.Pow(ride.At(Now).v, 2) / 2, 1) + " J");
-            ReadAfter(stop, "Distance from B, down the ramp", () => Num(Math.Max(0, ride.At(Now).s - level)) + " m");
+            ReadAfter(stop, "Distance from B", () => Num(Math.Max(0, ride.At(Now).s - level)) + " m");
             Message = "Press Play. The rest of the ramp stays a question until you have worked out the answer.";
         }
 

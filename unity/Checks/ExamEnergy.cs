@@ -82,7 +82,7 @@ public static partial class LabTests
                 Close(EnergyQ(b, "4.2").Answer(), m * v * v / 2, 1e-9, "kinetic energy at B"); Close(EnergyQ(b, "4.4").Answer(), stop, 1e-9, "distance from Newton's second law");
                 bool pass = stop > bc; if (pass) yes++; Is(EnergyQ(b, "4.5").Options[EnergyQ(b, "4.5").Right] == (pass ? "Yes" : "No"), "the verdict"); Is(Math.Abs(stop / bc - 1) > 0.1, "not a close call: " + stop / bc);
                 var crate = EnergyProp(b, "EnergyCrate"); b.Press("play"); EnergySettle(b); Is(crate.At.X < 1.2, "the scene must not show the end before the question");
-                EnergyClose(b, "4.4"); EnergyClose(b, "4.5").Prove(); EnergySettle(b); Close((crate.At.X - 0.15) / Math.Cos(angle), stop, 1e-6, "where it stops"); Close(EnergyRead(b, "Distance from B, down the ramp"), stop, 0.006, "reading");
+                EnergyClose(b, "4.4"); EnergyClose(b, "4.5").Prove(); EnergySettle(b); Close((crate.At.X - 0.15) / Math.Cos(angle), stop, 1e-6, "where it stops"); Close(EnergyRead(b, "Distance from B"), stop, 0.006, "reading");
             }
             Is(yes > 2 && yes < 10, "both answers come up: " + yes + " of 12");
         });
