@@ -72,9 +72,9 @@ namespace Quest.Lab
             road = Scene.Add("AtpForcesRoad"); taxi = Scene.Add("AtpForcesTaxi"); barrier = Scene.Add("AtpForcesBarrier"); taxi.Tap = barrier.Tap = "go";
             front = Seat("Front", "f"); back = Seat("Back", "b");
             taxiArrow = new AtpForcesArrow(Scene, "v of the taxi", "475569", "334155", 0.045, 0.2);
-            slow = Scene.Label("", 0.4, 3.35, 0, 0.24, "475569");
+            slow = Scene.Label("", 0.4, 2.98, 0, 0.21, "475569");
             one = new AtpForcesArrow(Scene, "", "2563EB", "1D4ED8", 0.035, 0.115); two = new AtpForcesArrow(Scene, "", "EA580C", "C2410C", 0.035, 0.115);
-            board = new AtpForcesBoard(Scene, new V3(2.16, 1.32, -1.5), 1.62, 1.72, 0.03);
+            board = new AtpForcesBoard(Scene, new V3(2.16, 1.1, -1.5), 1.62, 1.72, 0.03);
             board.Words("Are they a pair?", 0, 0.7, 0.145);
             for (int i = 0; i < 5; i++) checks[i] = board.Words("", 0, 0.44 - i * 0.2, 0.108); verdict = board.Words("", 0, -0.68, 0.135);
 
@@ -87,7 +87,7 @@ namespace Quest.Lab
             foreach (var c in new LabControl[] { go, happening, belts, speed }) c.Visible = () => part.Index == 0;
             speed.Visible = () => part.Index == 0 && happening.Index != Away; first.Visible = second.Visible = () => part.Index == 1;
             foreach (var c in new LabControl[] { happening, belts, speed }) c.Enabled = go.Enabled;
-            Read("Front dummy", () => Kilo(front)); Read("Back dummy", () => Kilo(back)); Read("Pairs found", () => found.Count + " of 3");
+            Read("Net force, front", () => part.Index == 1 ? "–" : Kilo(front)); Read("Net force, back", () => part.Index == 1 ? "–" : Kilo(back)); Read("Pairs found", () => found.Count + " of 3");
             Reset(); Message = "Two dummies sit in a taxi. Only the front one wears a belt. Which one keeps moving when the taxi brakes?";
             Ask();
         }
@@ -103,13 +103,13 @@ namespace Quest.Lab
         }
         string Kilo(Rider r) => r.Largest < 1 ? "0 N" : Num(Math.Round(r.Largest / 100) * 100, 0) + " N";
 
-        double Start => happening.Index == Away ? 0 : speed.Value / 3.6;
+        double First => happening.Index == Away ? 0 : speed.Value / 3.6;
 
         void Reset()
         {
-            stage = Stage.Ready; clock = -Lead; taxiX = 0; driven = 0; taxiV = Start; taxiTrace.Clear();
+            stage = Stage.Ready; clock = -Lead; taxiX = 0; driven = 0; taxiV = First; taxiTrace.Clear();
             front.Belt = belts.Index == 0 || belts.Index == 2; back.Belt = belts.Index == 1 || belts.Index == 2;
-            foreach (var r in new[] { front, back }) { r.Ahead = r.Force = r.Largest = r.Stopped = 0; r.Speed = Start; r.Trace.Clear(); }
+            foreach (var r in new[] { front, back }) { r.Ahead = r.Force = r.Largest = r.Stopped = 0; r.Speed = First; r.Trace.Clear(); }
         }
 
         void Say()
@@ -125,19 +125,19 @@ namespace Quest.Lab
         }
 
         // ---- the rules. t is the time since the taxi began to brake, crash or pull away, in s.
-        double End => happening.Index == Away ? 2.4 : happening.Index == Crash ? 1.95 / Start : Math.Max(Start / Slowing, 0.8) + 0.05;
+        double End => happening.Index == Away ? 2.4 : happening.Index == Crash ? 1.95 / First : Math.Max(First / Slowing, 0.8) + 0.05;
         double Rate => stage == Stage.Approach ? 1 : happening.Index == Away ? 1 : happening.Index == Crash ? End / 4.2 : 0.3;
 
         void TaxiAt(double t, out double x, out double v)
         {
-            double u = Start;
+            double u = First;
             if (happening.Index == Away) { x = Pulling * t * t / 2; v = Pulling * t; return; }
             double a = happening.Index == Crash ? u * u / (2 * Crush) : Slowing, s = Math.Min(t, u / a); x = u * s - a * s * s / 2; v = u - a * s;
         }
 
         void RiderAt(Rider r, double t)
         {
-            double u = Start; TaxiAt(t, out double x, out double v);
+            double u = First; TaxiAt(t, out double x, out double v);
             if (happening.Index == Away) { r.Speed = v; r.Ahead = -0.05 * Math.Min(1, t / 0.25); r.Force = Mass * Pulling; return; }
             if (happening.Index == Crash)
             {
@@ -156,7 +156,7 @@ namespace Quest.Lab
             double before = taxiV * dt;
             if (stage == Stage.Approach)
             {
-                clock = Math.Min(0, clock + dt); driven += Start * dt;
+                clock = Math.Min(0, clock + dt); driven += First * dt;
                 if (clock >= 0) { stage = Stage.Event; Message = happening.Index == Away ? "The taxi speeds up. The dummies tend to stay at rest until the seats push them." : happening.Index == Crash ? "The nose of the taxi folds up. Watch the velocity of each dummy." : "The brakes slow down the taxi. Watch the velocity of each dummy."; }
             }
             else if (stage == Stage.Event)
@@ -173,7 +173,7 @@ namespace Quest.Lab
 
             bool pairs = part.Index == 1, crash = happening.Index == Crash && !pairs;
             // In the crash the barrier stands still. For the other events the camera drives along.
-            double at = crash ? taxiX : 0, past = driven + (crash ? 0 : taxiX), full = crash ? Start * Lead : 0;
+            double at = crash ? taxiX : 0, past = driven + (crash ? 0 : taxiX), full = crash ? First * Lead : 0;
             taxi.At = new V3(at, 0, 0); road.At = new V3(Math.IEEERemainder(-past, 60), 0, 0); barrier.Visible = crash; barrier.At = new V3(2.57 + full - driven, 0, 0.2);
             if (stage == Stage.Ready && crash) barrier.At = new V3(2.57 + full, 0, 0.2);
             spin -= before / 0.32 * 180 / Math.PI; spin %= 360; taxi["WheelFront"].Turn = taxi["WheelBack"].Turn = new V3(0, 0, spin);
@@ -195,7 +195,7 @@ namespace Quest.Lab
         }
 
         /// <summary>Force arrows of one ride have the same scale. The largest one is 1,5 long.</summary>
-        double Reach => happening.Index == Away ? 0.6 / (Mass * Pulling) : 1.5 / (happening.Index == Crash ? Mass * Start * Start / (2 * Hit) : Mass * Slowing * (Gap / Hit + 1));
+        double Reach => happening.Index == Away ? 0.6 / (Mass * Pulling) : 1.5 / (happening.Index == Crash ? Mass * First * First / (2 * Hit) : Mass * Slowing * (Gap / Hit + 1));
 
         void Draw(Rider r, double at, bool pairs)
         {
@@ -214,7 +214,7 @@ namespace Quest.Lab
             r.F.Show(new V3(chest.X - (r.Force > 0 && happening.Index == Away ? -0.1 : 0.1), chest.Y - 0.02, -0.75), new V3((happening.Index == Away ? 1 : -1) * (r.Force < 1 ? 0 : r.Force * Reach), 0, 0), new V3(happening.Index == Away ? 0.13 : -0.13, 0, 0), !pairs && stage == Stage.Event);
             r.Tag.Visible = !pairs; r.Tag.Text = r.Belt ? "belt" : "no belt"; r.Tag.Colour = r.Belt ? "047857" : "B91C1C"; r.Tag.At = new V3(at + r.HipX - 0.35, 2.52, -0.5);
             r.Result.Visible = !pairs && stage == Stage.Done && happening.Index != Away && r.Stopped > 0; r.Result.Colour = r.Tag.Colour;
-            r.Result.Text = $"{(happening.Index == Crash || r.Belt ? "stopped in" : "hit it in")} {Short(r.Stopped)} s\nnet force {Kilo(r)}"; r.Result.At = new V3(at + r.HipX - (r == back ? 0.5 : -0.5), 2.95, -0.5);
+            r.Result.Text = $"{(happening.Index == Crash || r.Belt ? "stopped in" : "hit lasted")} {Short(r.Stopped)} s\nnet force {Kilo(r)}"; r.Result.At = new V3(at + r.HipX - (r == back ? 0.5 : -0.5), 2.95, -0.5);
         }
         static string Short(double t) => Num(t, t < 0.1 ? 3 : 2);
 
@@ -243,9 +243,9 @@ namespace Quest.Lab
 
         void Force(AtpForcesArrow arrow, int i, double shift)
         {
-            var from = i == 0 ? new V3(0.46, 1.2, -0.6) : i == 1 ? new V3(0.56, 1.32, -0.6) : i == 2 ? new V3(0.36, 1.1, -0.65) : i == 3 ? new V3(0.2, -0.46, -1.75) : i == 4 ? new V3(0.17, 0.79, -0.6) : new V3(0.17, 0.76, -0.6);
+            var from = i == 0 ? new V3(0.46, 1.2, -0.6) : i == 1 ? new V3(0.56, 1.32, -0.6) : i == 2 ? new V3(0.36, 1.1, -0.85) : i == 3 ? new V3(0.2, -0.46, -1.75) : i == 4 ? new V3(0.17, 0.79, -0.85) : new V3(0.17, 0.76, -0.85);
             var along = Forces[i].way * (Size(i) / 588 * 0.5); arrow.Name.Text = Forces[i].name;
-            var name = i == 0 ? new V3(-0.2, 0.15, 0) : i == 1 ? new V3(0.06, 0.15, 0) : i == 2 ? new V3(0.1, -0.1, 0) : i == 3 ? new V3(0, 0.12, 0) : i == 4 ? new V3(-0.3, 0.1, 0) : new V3(-0.3, -0.1, 0);
+            var name = i == 0 ? new V3(-0.2, 0.15, 0) : i == 1 ? new V3(-0.12, 0.17, 0) : i == 2 ? new V3(0.1, -0.1, 0) : i == 3 ? new V3(0, 0.12, 0) : i == 4 ? new V3(-0.46, -0.24, 0) : new V3(-0.3, -0.1, 0);
             arrow.Show(from + new V3(shift, 0, 0), along, name + new V3(0, shift * 1.4, 0));
         }
 
@@ -254,7 +254,9 @@ namespace Quest.Lab
             if (part.Index != 0 || taxiTrace.Count < 2) return null;
             var g = new Graph { Title = "Velocity against time", X = "Time from the start of the event (s)", Y = "Velocity (m·s⁻¹)", MinX = -End * 0.15, MaxX = End };
             void Add(string name, string colour, List<(double, double)> p) => g.Series.Add(new Series { Name = name, Colour = colour, Line = true, Points = p.Where(q => q.Item1 >= -End * 0.15).ToList() });
-            Add("taxi", "475569", taxiTrace); Add("front dummy", front.Belt ? "059669" : "DC2626", front.Trace); Add("back dummy", back.Belt == front.Belt ? "2563EB" : back.Belt ? "059669" : "DC2626", back.Trace);
+            Add("taxi", "475569", taxiTrace);
+            if (front.Belt == back.Belt) { Add("both dummies", front.Belt ? "059669" : "DC2626", front.Trace); return g; }
+            Add("front dummy", front.Belt ? "059669" : "DC2626", front.Trace); Add("back dummy", back.Belt ? "059669" : "DC2626", back.Trace);
             return g;
         }
 

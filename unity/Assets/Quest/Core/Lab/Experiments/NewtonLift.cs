@@ -12,25 +12,25 @@ namespace Quest.Lab
     public class NewtonLift : Experiment
     {
         const int Rest = 0, Faster = 1, Steady = 2, Slower = 3, Cut = 4, Earth = 0, Mars = 1, Moon = 2, Orbit = 3;
-        const double Storey = 3.2, Ride = 4, Cruise = 3, FallTime = 2, ArrowScale = 0.0016;
+        const double Storey = 3.2, Ride = 4, Cruise = 3, FallTime = 2, TrueScale = 0.0016;
         // Weight per kilogram, in N·kg⁻¹. In orbit 400 km up it is GM/r², with the values of the data sheet.
         static readonly double[] Field = { 9.8, 3.7, 1.6, 6.67e-11 * 5.98e24 / (6.78e6 * 6.78e6) };
         static readonly string[] Views = { "Earth", "Mars", "Moon", "Orbit" };
         enum Stage { Ready, Moving, Stopped }
 
-        double mass, clock, travelled, start, error, height, floating;
+        double mass, clock, travelled, start, height, floating;
         Stage stage;
         double qMass, qSlow, qWeight;
 
         Prop lift, scale, person, tower, places;
         Figure body;
         LabChoice place, motion, way;
-        LabSlider rate;
+        LabSlider rateHere, rateMoon;
         Shape cable, stub;
         Sign display;
         readonly List<Sign> floors = new List<Sign>();
         AtpForcesVector normal, weight, net;
-        Sign nName, wName, netName, none;
+        Sign nName, wName, netName, none, larger;
         AtpForcesArrow velocity, acceleration;
 
         public override string Id => "newton-lift";
@@ -68,7 +68,7 @@ namespace Quest.Lab
             for (int i = 0; i < 5; i++) { var s = Scene.Label("", -3.35, 0, 1.36, 0.5, "475569"); s.Floats = false; floors.Add(s); }
 
             var board = new AtpForcesBoard(Scene, new V3(3.0, 1.35, -0.3), 2.3, 3.5);
-            board.Words("Forces on the learner", 0, 1.52, 0.21); board.Mark("0F172A", 0.075, Dot, Middle);
+            board.Words("Forces on the learner", 0, 1.52, 0.21); larger = board.Words("arrows drawn 4 times longer", 0, 1.27, 0.135, "475569"); board.Mark("0F172A", 0.075, Dot, Middle);
             boardAt = board;
             normal = new AtpForcesVector(Scene, "2563EB", 0.04); weight = new AtpForcesVector(Scene, "7C3AED", 0.04); net = new AtpForcesVector(Scene, "EA580C", 0.032);
             nName = board.Words("", 0, 0, 0.19, "1D4ED8"); wName = board.Words("", 0, 0, 0.19, "6D28D9"); netName = board.Words("", 0, -1.52, 0.19, "C2410C"); none = board.Words("no normal force", Dot + 0.15, 0.4, 0.17, "1D4ED8");
@@ -79,14 +79,14 @@ namespace Quest.Lab
             motion = Choice("motion", "Motion of the lift", new[] { "At rest", "Speeds up", "Constant velocity", "Slows down", "Cable cut" }, Reset);
             go.Visible = () => place.Index != Orbit && motion.Index != Rest;
             way = Choice("way", "Direction", new[] { "Up", "Down" }, Reset);
-            rate = Slider("rate", "Size of the acceleration", 0.5, 3, 0.5, 2, "m·s⁻²", Reset);
+            rateHere = Slider("rate", "Size of the acceleration", 0.5, 3, 0.5, 2, "m·s⁻²", Reset); rateMoon = Slider("rateMoon", "Size of the acceleration", 0.25, 1.5, 0.25, 1, "m·s⁻²", Reset);
             place = Choice("place", "Place", new[] { "Earth", "Mars", "Moon", "In orbit" }, Travel);
             motion.Visible = () => place.Index != Orbit;
-            way.Visible = () => place.Index != Orbit && motion.Index != Rest && motion.Index != Cut; rate.Visible = () => way.Visible() && motion.Index != Steady;
+            way.Visible = () => place.Index != Orbit && motion.Index != Rest && motion.Index != Cut; rateHere.Visible = () => way.Visible() && motion.Index != Steady && place.Index != Moon; rateMoon.Visible = () => way.Visible() && motion.Index != Steady && place.Index == Moon;
             place.Enabled = () => Table.Rows.Count >= 4;
             Read("Scale", () => Num(Shown, 0) + " N"); Read("Acceleration", () => (Now > 0 ? "+" : "") + Num(Now, 1) + " m·s⁻²");
 
-            Table.Columns = new[] { new Column("Place"), new Column("Motion"), new Column("a", "m·s⁻²", 1), new Column("Scale, N", "N", 0) };
+            Table.Columns = new[] { new Column("Place"), new Column("Motion"), new Column("a", "m·s⁻²", 2), new Column("Scale, N", "N", 0) };
             Table.Needed = 6; Table.MaxRows = 14;
             Reset(); Message = "The learner stands on a scale in a lift at rest. Record the reading, then choose a motion.";
             Ask();
@@ -95,13 +95,17 @@ namespace Quest.Lab
         const double Dot = -0.1, Middle = -0.05;      // the dot of the free-body diagram
 
         double G => Field[place.Index];
+        /// <summary>The forces on the Moon are so small that their arrows are drawn longer. The board says so.</summary>
+        double ArrowScale => place.Index == Moon ? 4 * TrueScale : TrueScale;
+        /// <summary>A lift that hangs from a cable can't speed up downwards faster than g, so the Moon has a smaller range.</summary>
+        LabSlider rate => place.Index == Moon ? rateMoon : rateHere;
         double Sign => way.Index == 0 ? 1 : -1;
         /// <summary>The acceleration that the learner chose, with up as positive.</summary>
         double Chosen => place.Index == Orbit || motion.Index == Cut ? -G : motion.Index == Faster ? Sign * rate.Value : motion.Index == Slower ? -Sign * rate.Value : 0;
         double Now => place.Index == Orbit || stage != Stage.Ready ? Chosen : 0;
         double Weight => mass * G;
         double Normal => Math.Max(0, mass * (G + Now));
-        double Shown => Normal < 0.5 ? 0 : Math.Round(Normal + error);
+        double Shown => Normal < 0.5 ? 0 : Math.Round(Normal);
         bool Falling => Normal < 0.5;
         double Duration => motion.Index == Cut ? FallTime : motion.Index == Slower ? Ride - 0.3 : Ride;
         double Velocity => stage == Stage.Ready || place.Index == Orbit ? 0
@@ -109,15 +113,13 @@ namespace Quest.Lab
 
         void Reset()
         {
-            stage = Stage.Ready; clock = travelled = 0; error = Wobble(1.6);
+            stage = Stage.Ready; clock = travelled = 0;
             start = Storey * (motion.Index == Cut || way.Index == 1 && motion.Index != Rest ? 24 : 5);
             Message = motion.Index == Rest ? "The lift is at rest. Read the scale and record." : motion.Index == Cut ? "Before you cut the cable: what will the scale show?" : "Before you start: will the scale show more than the weight, less, or the same?";
         }
 
         void Travel()
         {
-            // On the Moon a lift that hangs from a cable can't move down faster than the weight pulls it.
-            rate.Max = place.Index == Moon ? 1.5 : 3; if (rate.Value > rate.Max) rate.Value = rate.Max;
             if (place.Index == Orbit) { motion.Index = Rest; }
             Reset();
             Message = place.Index == Orbit ? "The cabin moves around the Earth, 400 km up. There is no cable and no engine: it is in free fall all the time. Compare w with the scale reading."
@@ -162,6 +164,7 @@ namespace Quest.Lab
             display.Text = Num(Shown, 0) + " N";
 
             // ---- the free-body diagram
+            larger.Visible = place.Index == Moon;
             var dot = boardAt.At(Dot, Middle, 0.06);
             normal.Show(dot, new V3(0, Normal * ArrowScale, 0)); weight.Show(dot, new V3(0, -Weight * ArrowScale, 0));
             Beside(nName, $"N = {Num(Shown, 0)} N", dot + new V3(0.62, Math.Max(0.2, Normal * ArrowScale * 0.62), 0)); nName.Visible = !Falling; none.Visible = Falling;
@@ -181,7 +184,7 @@ namespace Quest.Lab
             bool orbit = place.Index == Orbit; int n = Table.Rows.Count;
             if (stage == Stage.Moving) { Message = "Wait until the clock stops, or stop it."; return null; }
             if (stage == Stage.Ready && !orbit && motion.Index != Rest) { Message = motion.Index == Cut ? "Cut the cable first." : "Start the lift first."; return null; }
-            string words = orbit ? "Free fall around the Earth" : motion.Index == Cut ? "Free fall" : motion.Index == Rest ? "At rest" : $"{way.Picked}, {motion.Picked.ToLower()}"; double a = Math.Round(Chosen, 1);
+            string words = orbit ? "Free fall around the Earth" : motion.Index == Cut ? "Free fall" : motion.Index == Rest ? "At rest" : $"{way.Picked}, {motion.Picked.ToLower()}"; double a = Math.Round(Chosen, 2);
             if (Table.Rows.Any(r => r[0].Text == place.Picked && r[1].Text == words && Math.Abs(r[2].Number - a) < 0.01)) { Message = "This is already in the table. Change the motion or the acceleration."; return null; }
             bool falls = place.Index == Earth && motion.Index == Cut, fallen = falls || Table.Rows.Any(r => r[0].Text == "Earth" && r[1].Text == "Free fall"), away = place.Index != Earth || Table.Rows.Any(r => r[0].Text != "Earth");
             if (n >= 4 && !fallen) { Message = "First cut the cable on the Earth, and record what the scale shows."; return null; }

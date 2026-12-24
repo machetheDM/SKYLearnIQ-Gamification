@@ -115,7 +115,9 @@ def AtpForcesTower():
 
 def stars(count, seed, y, x, z0, z1):
     rng = random.Random(seed)
-    return [box("star", (s, 0.1, s), (rng.uniform(-x, x), y, rng.uniform(z0, z1)), mat("Flat", rng.choice(("FFFFFF", "DCE7FF", "FFF1D6")))) for s in (rng.choice((0.12, 0.16, 0.24)) for _ in range(count))]
+    def star(s, cx, cz):
+        return outline_face([(cx, cz + s), (cx + s, cz), (cx, cz - s), (cx - s, cz)], y, mat("Flat", rng.choice(("FFFFFF", "DCE7FF", "FFF1D6"))))
+    return [star(s * 0.6, rng.uniform(-x, x), rng.uniform(z0, z1)) for s in (rng.choice((0.12, 0.16, 0.24)) for _ in range(count))]
 
 
 @model
@@ -153,7 +155,11 @@ def AtpForcesPlaces():
     def blob(cx, cz, w, h, m, seed, d):
         r = random.Random(seed)
         return outline_face([(cx + w * math.cos(-t) * k, cz + h * math.sin(-t) * k) for t, k in ((i * math.tau / 14, r.uniform(0.7, 1.1)) for i in range(14))], y - d, m)
-    earth = [flat_disc(4, y + 3, -92, 88.6, mat("Flat", "9CC9EE"), 120), flat_disc(4, y + 2.6, -92, 87.6, mat("Flat", "2F78BF"), 120)]
+    def cap(r, d, m):
+        """Only the top of the Earth, because the rest is never in the picture."""
+        arc = [math.radians(125 - 2.5 * i) for i in range(29)]
+        return outline_face([(-60, -75), *((4 + r * math.cos(t), -92 + r * math.sin(t)) for t in arc), (68, -75)], y + d, m)
+    earth = [cap(88.6, 3, mat("Flat", "9CC9EE")), cap(87.6, 2.6, mat("Flat", "2F78BF"))]
     earth += [blob(-10, -11, 9, 3, mat("Flat", "B99A5B"), 1, 0), blob(-7, -13.5, 6, 2, mat("Flat", "6D9A55"), 2, 0.2), blob(20, -14, 6, 2.4, mat("Flat", "6D9A55"), 3, 0)]
     earth += [blob(cx, cz, w, h, WHITE_FLAT, s, 0.5) for cx, cz, w, h, s in ((-19, -9.5, 4, 0.7, 5), (3, -8.5, 6, 0.6, 6), (10, -12, 5, 0.8, 7), (25, -10.5, 4, 0.6, 8), (-2, -16, 7, 0.9, 9))]
     join("OrbitEarth", earth)
@@ -314,7 +320,7 @@ def AtpForcesRocket():
         o.data.transform(Matrix.Translation(o.location))
         o.location = (0, 0, 0)
         o.data.transform(Matrix.Rotation(math.pi / 2, 4, "Y"))
-    join("Body", [body, *rings, nozzle, front_text("SKYLearnIQ", 0.5, (0.35, -0.632, 0), band)])
+    join("Body", [body, *rings, nozzle, front_text("SKYLearnIQ", 0.44, (-0.08, -0.634, 0), band)])
     glow = lathe("flame", [(0.34, 0), (0.42, -0.35), (0.3, -1.0), (0.0, -1.9)], mat("Flat", "FFB347"), seg=20)
     core = lathe("core", [(0.3, 0.02), (0.24, -0.4), (0.0, -1.15)], mat("Flat", "FFF6D6"), seg=16)
     for o in (glow, core):
