@@ -99,5 +99,18 @@ public static partial class LabTests
                 foreach (var x in b.E.Questions) Bench.Answer(x); EnergyQ(b, "5.6").Prove(); EnergySettle(b); Close((block.At.X + 1.15) * Math.Tan(angle), v * v / (2 * EnergyG), 1e-6, "height without friction"); Is((block.At.X + 1.15) / Math.Cos(angle) < 5.6, "it stays on the ramp");
             }
         });
+        yield return ("exam-energy-borehole: the water, the time and the power agree", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-energy-borehole", seed); double h = EnergyGiven(b, "m"), rate = EnergyGiven(b, "kg"), m = EnergyGiven(b, "kg", 1);
+                Close(EnergyQ(b, "6.6").Answer(), rate * EnergyG * h, 1e-6, "power is the weight of each second's water times the height"); Close(EnergyQ(b, "6.4").Answer() + EnergyQ(b, "6.5").Answer(), 0, 1e-9, "no net work"); Is(EnergyQ(b, "6.6").Answer() < 1500, "a farm pump");
+                foreach (var n in new[] { "6.2", "6.3", "6.4", "6.6" }) EnergyClose(b, n);
+                b.Press("play"); var fast = b.E.Scene.Shapes.First(s => s.Colour == "F59E0B"); var step = new List<double>(); for (int i = 0; i < 60; i++) { double y = fast.At.Y; b.E.Step(0.02); if (fast.At.Y > y) step.Add(fast.At.Y - y); }
+                Close(step.Max(), step.Min(), 1e-6, "the water moves at a constant speed"); EnergySettle(b); var clock = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "time");
+                Close(EnergyRead(b, "Water lifted"), m, 0.5, "the tank is full"); Close(clock.Value, m / rate, 1e-6, "time"); double one = clock.Value;
+                EnergyQ(b, "6.7").Show(); EnergyClose(b, "6.7").Prove(); EnergySettle(b); Close(clock.Value, one / 2, 1e-6, "half the time"); Close(EnergyRead(b, "Water lifted"), m, 0.5, "the same water");
+            }
+        });
     }
 }

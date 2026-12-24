@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new EnergyFloorPull(),
             () => new EnergyRampDown(),
             () => new EnergyUnknownMass(),
+            () => new EnergyBorehole(),
         };
     }
 }
