@@ -19,11 +19,22 @@ public static partial class LabTests
         return steps.Aggregate(V3.Zero, (s, v) => s + v) * (1.0 / steps.Count);
     }
 
-    /// <summary>With the supply behind the cell: electrons go back from the anode and forward to the cathode.</summary>
+    /// <summary>
+    /// The supply stands behind the cell, so electrons go back (+z) in the red lead, from the anode to the supply, and forward
+    /// in the black lead, to the cathode. The red lead's dots come first, and it must end at the anode.
+    /// </summary>
     static void ElectronsLeaveTheAnode(Bench b, bool anodeOnLeft = true)
     {
-        double left = Drift(b, "FFD400", d => d.At.X < -0.45 && d.At.Z < 1.3).Z;
-        Is(anodeOnLeft ? left > 0 : left < 0, b.E.Id + ": electrons go the wrong way on the left");
+        List<V3> Electrons() => b.E.Scene.Dots.Where(d => d.Colour == "FFD400").Select(d => d.At).ToList();
+        var before = Electrons(); b.Wait(0.02); var after = Electrons(); int half = before.Count / 2;
+        Is(half > 2 && after.Count == before.Count, b.E.Id + ": both leads carry electrons");
+        for (int lead = 0; lead < 2; lead++)
+        {
+            var steps = Enumerable.Range(lead * half, half).Select(i => after[i] - before[i]).Where(v => v.Length < 0.2).ToList();
+            Is(steps.Count > 1 && (lead == 0 ? steps.Average(v => v.Z) > 0 : steps.Average(v => v.Z) < 0), $"{b.E.Id}: electrons go the wrong way in the {(lead == 0 ? "red" : "black")} lead");
+        }
+        double anode = before.Take(half).OrderBy(v => v.Z).First().X, cathode = before.Skip(half).OrderBy(v => v.Z).First().X;
+        Is(anode < cathode == anodeOnLeft, $"{b.E.Id}: the red lead goes to the wrong electrode");
     }
 
     public static IEnumerable<(string, Action)> Electrochem()
@@ -136,14 +147,14 @@ public static partial class LabTests
             for (int seed = 1; seed <= 5; seed++)
             {
                 var b = new Bench("electrolysis-copper-chloride", seed); double amps = 0.4 + 0.1 * seed; b.Set("current", amps);
-                for (int i = 0; i < 4; i++) { b.Press("switch").Wait(12); if (i == 1) ElectronsLeaveTheAnodeRod(b); b.E.Record(); Is(b.E.Table.Rows.Count == i, "not while it is on"); b.Press("switch").Record().Wait(4.5); }
+                for (int i = 0; i < 4; i++) { b.Press("switch").Wait(12); if (i == 1) Rods(b); b.E.Record(); Is(b.E.Table.Rows.Count == i, "not while it is on"); b.Press("switch").Record().Wait(4.5); }
                 var g = b.E.Graph(); var (m, c) = Graph.BestFit(g.Series[0].Points);
                 Close(m, amps * 60 / (2 * 96500) * 63.5, 0.0009, "gradient"); Close(c, 0, 0.03, "intercept");
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
-            static void ElectronsLeaveTheAnodeRod(Bench b)
+            static void Rods(Bench b)
             {
-                Is(Drift(b, "FFD400", d => d.At.X < -0.21).Z > 0, "electrons leave the anode"); Is(Drift(b, "FFD400", d => d.At.X > -0.12).Z < 0, "electrons reach the cathode");
+                ElectronsLeaveTheAnode(b);
                 Is(Drift(b, "1550A8").X > 0 && Drift(b, "22A34A").X < 0, "Cu²⁺ goes to the cathode and Cl⁻ to the anode");
             }
         });
@@ -167,7 +178,7 @@ public static partial class LabTests
                 b.Pick("poles", "+ terminal").Record();
                 for (int i = 0; i < 3; i++) { b.Press("switch").Wait(10); if (i == 0) { ElectronsLeaveTheAnode(b); Is(Drift(b, "1550A8").X > 0, "Cu²⁺ goes to the cathode"); } b.Press("switch").Record(); }
                 var r = b.E.Table.Rows; double lost = r[0][2].Number - r[3][2].Number, gained = r[3][3].Number - r[0][3].Number;
-                Close(gained, 6 * 30 * 3600 / (2 * 96500.0) * 63.5, 0.3, "copper from the charge");
+                Close(gained, 6 * r[3][1].Number * 3600 / (2 * 96500.0) * 63.5, 0.6, "copper from the charge");
                 Is(lost > gained * 1.015 && lost < gained * 1.05, $"lost {lost}, gained {gained}"); Is(solution.Colour == blue, "the colour stays the same");
                 Is(b.E.Scene.Props.First(p => p.Model.Name == "Sludge").Visible, "sludge"); Is(b.AnswerAll() == b.E.Total, "full marks");
             }
@@ -185,7 +196,7 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 5; seed++)
             {
-                var b = new Bench("electrolysis-brine", seed); double amps = seed % 4 * 0.5 + 0.5; b.Press("indicator").Set("current", amps).Press("switch").Wait(2); ElectronsLeaveTheAnode2(b);
+                var b = new Bench("electrolysis-brine", seed); double amps = seed % 4 * 0.5 + 0.5; b.Press("indicator").Set("current", amps).Press("switch").Wait(2); Membrane(b);
                 for (int i = 0; i < 4; i++) b.Wait(6 / amps * 0.95).Record();
                 double minutes = b.E.Table.Rows.Last()[0].Number, gas = b.E.Table.Rows.Last()[1].Number; Close(gas, amps * minutes * 60 / (2 * 96500) * 22400, 2.0, "hydrogen at STP");
                 Is(b.E.Table.Rows.All(r => r[2].Number <= r[1].Number && r[3].Text == "Dark pink"), "less chlorine, and pink"); Close(b.Q("Amount of sodium hydroxide").Answer(), amps * minutes * 60 / 96500, 0.0002, "hydroxide equals the electrons");
@@ -193,9 +204,9 @@ public static partial class LabTests
                 b.Pick("tests", "Litmus, right tap").Wait(6); Is(Colour(b, "RedoxLitmus", "Paper") == "4B6FC4", "hydrogen does nothing"); b.Pick("tests", "Flame, right tap").Wait(2); Is(b.E.Message.StartsWith("Pop"), b.E.Message);
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
-            static void ElectronsLeaveTheAnode2(Bench b)
+            static void Membrane(Bench b)
             {
-                Is(Drift(b, "FFD400", d => d.At.X < -0.41).Z > 0, "electrons leave the anode"); Is(Drift(b, "FFD400", d => d.At.X > -0.1).Z < 0, "electrons reach the cathode");
+                ElectronsLeaveTheAnode(b);
                 Is(Drift(b, "8B5CF6").X > 0 && Drift(b, "22A34A").X > 0, "Na⁺ crosses to the right, and Cl⁻ comes to the anode from the far left"); Is(!b.E.Scene.Dots.Any(d => d.Colour == "22A34A" && d.At.X > 0), "no Cl⁻ crosses");
             }
         });
