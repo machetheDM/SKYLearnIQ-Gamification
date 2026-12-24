@@ -9,6 +9,7 @@ namespace Quest.Lab
             () => new RatesMassLoss(),
             () => new RatesGasSyringe(),
             () => new RatesEnergyPass(),
+            () => new RatesSealedGas(),
             () => new EquilibriumThreeChanges(),
             () => new EquilibriumTwoRates(),
             () => new EquilibriumCarbonFurnace(),

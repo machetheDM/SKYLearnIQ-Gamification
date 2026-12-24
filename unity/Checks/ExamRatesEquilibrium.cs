@@ -112,6 +112,18 @@ public static partial class LabTests
                 b.Press("play").Wait(26); int carbon = b.E.Scene.Dots.Count(d => d.Colour == "374151") - 2; Close(carbon, methanol ? 32.5 : 25, 1.6, "carbon atoms are not lost");
             }
         });
+        yield return ("exam-rates-sealed-gas: molecules, graph and masses agree", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-rates-sealed-gas", seed); var g = b.E.Graph().Series[0].Points; double start = g[0].y, ten = g[10].y, over = g[60].y; double rate = b.Q("Average rate in mol per second").Answer(), mass = b.Q("Mass of product").Answer();
+                Close(rate, (start - ten) * 2 * 2 / 10, 0.0002, "the rate from the graph"); Close(mass, (start - over) * 2 * 2 * 46, mass * 0.012, "the mass from the graph"); Is(start - ten > ten - g[20].y, "the rate decreases");
+                (int no, int o2, int no2) Count() { var d = b.E.Scene.Dots; int n = d.Count(p => p.Colour == "2F6FE4") - 2, o = d.Count(p => p.Colour == "E53935") - 5; return (n, o, 0); }      // the key has 2 N and 5 O
+                b.Wait(0.1); var first = Count(); b.Q("Compare rates on a curve").Show(); b.Press("play").Wait(17); b.Press("play").Wait(0.1); var later = Count(); Close(first.no, later.no, 2.1, "nitrogen atoms stay the same"); Close(first.o2, later.o2, 4.1, "oxygen atoms stay the same");
+                bool oxygen = RatesEquilibriumRight(b.Q("Reactant in excess")).StartsWith("O₂"); Is(oxygen == over > 0.01, "which one is left");
+                b.AnswerAll(); b.Q("Smaller container").Prove(); b.Wait(1); var two = b.E.Graph().Series; Close(two[1].Points[0].y, 2 * two[0].Points[0].y, 1e-6, "twice the concentration"); Is(two[1].Points[0].y - two[1].Points[3].y > 2 * (two[0].Points[0].y - two[0].Points[3].y), "steeper");
+            }
+        });
     }
 
     static string RatesTools2(double v) { string s = Quest.Text.Num(v, 2); if (!s.Contains(',')) s += ","; return s.PadRight(s.IndexOf(',') + 3, '0'); }

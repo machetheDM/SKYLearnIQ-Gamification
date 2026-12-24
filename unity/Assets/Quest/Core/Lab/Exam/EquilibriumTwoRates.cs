@@ -37,7 +37,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             methanol = Random.Next(0, 2) == 0; hot = Random.Next(0, 2) == 0; forwardIsP = Random.Next(0, 2) == 0;
-            run = new RatesEquilibriumRun(new[] { -1, -2, 1 }, 1.2, Base, -91, 60, 0.1, new[] { 0.5, 1.0, 0 }, 1, Base); run.To(T2, 0.2);
+            run = new RatesEquilibriumRun(new[] { -1, -2, 1 }, 1.2, Base, -91, 60, 0.12, new[] { 0.5, 1.0, 0 }, 1, Base); run.To(T2, 0.2);
             if (methanol) run.N[2] += 0.15; else run.N[1] += 0.24; run.Keep(); run.To(T3, 0.2); run.T += hot ? 12 : -14; run.Keep(); run.To(T4, 0.2); run.Catalyst = 1.6; run.Keep(); run.To(Last, 0.2);
 
             Scene.Look(0, 2.2, 0, 11.2, 0, 8);
