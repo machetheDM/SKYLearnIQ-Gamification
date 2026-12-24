@@ -74,7 +74,7 @@ namespace Quest.Lab
             string redox = "2Cl⁻ → Cl₂ + 2e⁻", water = "2H₂O + 2e⁻ → H₂ + 2OH⁻";
             Questions.Add(anode = new Question
             {
-                Number = "7.1", Concept = "Which electrode is the anode", Marks = 2, Ask = "Which electrode is the anode? Choose the answer with the right reason.",
+                Number = "1.1", Concept = "Which electrode is the anode", Marks = 2, Ask = "Which electrode is the anode? Choose the answer with the right reason.",
                 Options = new[] { $"{A}: it is on the positive terminal, so oxidation takes place there", $"{C}: it is on the negative terminal, so oxidation takes place there", $"{A}: it is on the positive terminal, so reduction takes place there", $"{C}: positive ions move to it" },
                 Why = "The positive terminal pulls electrons away from its electrode. Substances lose electrons there, and that is oxidation.",
                 Slips = { new Slip { Option = 1, Code = "galvanic-sign", Help = "In a galvanic cell the anode is negative. Here the power supply decides. Which terminal takes electrons away?" }, new Slip { Option = 2, Code = "reduction-at-anode", Help = "Which process takes place at every anode?" }, new Slip { Option = 3, Code = "cation-anode", Help = "Positive ions are cations. To which electrode do cations move?" } },
@@ -83,7 +83,7 @@ namespace Quest.Lab
             });
             Questions.Add(oxidation = new Question
             {
-                Number = "7.2", Concept = "Oxidation half-reaction", Marks = 2, Ask = "Write down the oxidation half-reaction.",
+                Number = "1.2", Concept = "Oxidation half-reaction", Marks = 2, Ask = "Write down the oxidation half-reaction.",
                 Options = new[] { redox, "Cl₂ + 2e⁻ → 2Cl⁻", "2Cl⁻ ⇌ Cl₂ + 2e⁻", "Na → Na⁺ + e⁻", "2Cl⁻ + 2e⁻ → Cl₂" }, Why = "The solution is concentrated, so there are many Cl⁻ ions. They are oxidised to chlorine gas.",
                 Slips =
                 {
@@ -95,7 +95,7 @@ namespace Quest.Lab
             });
             Questions.Add(reduction = new Question
             {
-                Number = "7.3", Concept = "Reduction half-reaction", Marks = 2, Ask = $"Write down the half-reaction that takes place at electrode {C}.",
+                Number = "1.3", Concept = "Reduction half-reaction", Marks = 2, Ask = $"Write down the half-reaction that takes place at electrode {C}.",
                 Options = new[] { water, "Na⁺ + e⁻ → Na", "2H₂O → O₂ + 4H⁺ + 4e⁻", "2H₂O + 2e⁻ ⇌ H₂ + 2OH⁻", "H₂ + 2OH⁻ → 2H₂O + 2e⁻" }, Why = "Water molecules are reduced. Hydrogen gas forms, and OH⁻ ions stay in the solution.",
                 Slips =
                 {
@@ -107,7 +107,7 @@ namespace Quest.Lab
             });
             Questions.Add(sodium = new Question
             {
-                Number = "7.4", Concept = "Why no sodium forms", Marks = 2, Ask = $"Explain why sodium does not form at electrode {C}, in terms of the relative strengths of the oxidising agents.",
+                Number = "1.4", Concept = "Why no sodium forms", Marks = 2, Ask = $"Explain why sodium does not form at electrode {C}, in terms of the relative strengths of the oxidising agents.",
                 Options = new[] { "H₂O is a stronger oxidising agent than Na⁺, so water is reduced", "Na⁺ is a stronger oxidising agent than H₂O, so water is reduced", "H₂O is a stronger reducing agent than Na⁺, so water is reduced", "Na⁺ is a weaker reducing agent than H₂O, so sodium dissolves" },
                 Why = "Water (−0,83 V) is higher than Na⁺ (−2,71 V) in E°, so it takes the electrons more easily.",
                 Slips = { new Slip { Option = 1, Code = "oxidising-strength", Help = "The stronger oxidising agent has the higher E°. Compare −0,83 V with −2,71 V." }, new Slip { Option = 2, Code = "agent-name", Help = "A substance that is reduced is not the reducing agent. What is it?" }, new Slip { Option = 3, Code = "agent-name", Help = "Na⁺ can only gain electrons. Which kind of agent is it?" } },
@@ -115,20 +115,20 @@ namespace Quest.Lab
             });
             Questions.Add(net = new Question
             {
-                Number = "7.5", Concept = "Net cell reaction", Marks = 3, Ask = "Choose the balanced net (overall) cell reaction.",
+                Number = "1.5", Concept = "Net cell reaction", Marks = 3, Ask = "Choose the balanced net (overall) cell reaction.",
                 Options = new[] { "2Cl⁻ + 2H₂O → Cl₂ + H₂ + 2OH⁻", "2Cl⁻ + H₂O → Cl₂ + H₂ + OH⁻", "2NaCl → 2Na + Cl₂", "Cl₂ + H₂ + 2OH⁻ → 2Cl⁻ + 2H₂O" }, Why = "Add the two half-reactions. The two electrons cancel.",
                 Slips = { new Slip { Option = 1, Code = "not-balanced", Help = "Count the hydrogen atoms and the charges on both sides." }, new Slip { Option = 2, Code = "sodium-reduced", Help = "That happens in molten sodium chloride. Here there is water." }, new Slip { Option = 3, Code = "reaction-reversed", Help = "Which substances are there at the start?" } }
             });
             Questions.Add(ph = new Question
             {
-                Number = "7.6", Concept = "pH of the solution", Marks = 2, Ask = "How does the pH of the solution change during the electrolysis? Choose the answer with the right reason.",
+                Number = "1.6", Concept = "pH of the solution", Marks = 2, Ask = "How does the pH of the solution change during the electrolysis? Choose the answer with the right reason.",
                 Options = new[] { "It increases: OH⁻ ions form", "It decreases: OH⁻ ions form", "It decreases: H⁺ ions form", "It stays the same: NaCl is a neutral salt" }, Why = "OH⁻ ions form at the cathode. With the Na⁺ ions they make a solution of sodium hydroxide, a strong base.",
                 Slips = { new Slip { Option = 1, Code = "ph-direction", Help = "OH⁻ ions make a solution basic. Is the pH of a base high or low?" }, new Slip { Option = 2, Code = "wrong-water-reaction", Help = "H⁺ ions form when water is oxidised. Here water is reduced." }, new Slip { Option = 3, Code = "products-ignored", Help = "That is true before the current flows. What forms at the cathode, besides the gas?" } },
                 Show = Freeze(() => 0, "Look at your net cell reaction. Which new ion is among the products?", () => Look(0)), Prove = Run(() => 0, () => End, "Watch the pH reading at the top. It is for 1 dm³ of solution.", () => Look(0))
             });
             Questions.Add(number = new Question
             {
-                Number = "7.7", Concept = "Electrons from gas volume", Marks = 4, Unit = "× 10²¹ electrons", Within = 0.02, Ask = $"Calculate the number of electrons that passed through the wires in the {Num(minutes)} minutes. Give your answer as a number × 10²¹.",
+                Number = "1.7", Concept = "Electrons from gas volume", Marks = 4, Unit = "× 10²¹ electrons", Within = 0.02, Ask = $"Calculate the number of electrons that passed through the wires in the {Num(minutes)} minutes. Give your answer as a number × 10²¹.",
                 Answer = () => Electrons / 1e21,
                 Slips = { new Slip { Code = "electron-ratio", Value = () => Electrons / 2e21, Help = "Each H₂ molecule needs two electrons." }, new Slip { Code = "ratio-upside-down", Value = () => Electrons / 4e21, Help = "There are more electrons than H₂ molecules, not fewer." }, new Slip { Code = "power-of-ten", Value = () => Electrons / 1e23, Help = "Check the power of ten: the answer box already has × 10²¹." }, new Slip { Code = "cm3-not-dm3", Value = () => Electrons / 1e18, Help = "Change cm³ to dm³ first." } },
                 Working = () => new[] { $"n(H₂) = V / V<sub>m</sub> = {Num(volume / 1000, 4)} / 24 = {ElectrochemText.Sci(Moles)} mol", $"n(e⁻) = 2n(H₂) = {ElectrochemText.Sci(2 * Moles)} mol", $"N(e⁻) = nN<sub>A</sub> = ({ElectrochemText.Sci(2 * Moles)})(6,02 × 10²³) = {ElectrochemText.Sci(Electrons)} electrons" },

@@ -113,7 +113,7 @@ namespace Quest.Lab
             double root = Math.Sqrt(2), r = Volts / KettleRms, watts = Volts * KettleRms, seconds = minutes * 60, kilo = heaterWatts / 1000, all = kilo * hours * 30;
             Questions.Add(meaning = new Question
             {
-                Number = "5.1", Concept = "Define rms current", Marks = 2, Ask = "Define the term root mean square (rms) value of an alternating current.",
+                Number = "1.1", Concept = "Define rms current", Marks = 2, Ask = "Define the term root mean square (rms) value of an alternating current.",
                 Options = new[] { "The alternating current that dissipates energy at the same rate as an equivalent direct current", "The largest current that is reached in one cycle", "The average of the alternating current over one full cycle", "The direct current that a rectifier makes from an alternating current" },
                 Why = "The word energy (or heat, or power) must be in your definition, and you must compare the alternating current with a direct current.",
                 Slips = { new Slip { Option = 1, Code = "rms-is-peak", Help = "That is the maximum or peak value." }, new Slip { Option = 2, Code = "rms-is-mean", Help = "The current is positive for as long as it is negative. What is its average over a full cycle?" } },
@@ -122,7 +122,7 @@ namespace Quest.Lab
             });
             Questions.Add(kettleRms = new Question
             {
-                Number = "5.2", Concept = "rms current from the maximum", Marks = 3, Unit = "A", Ask = "Calculate the rms current in the kettle.", Answer = () => KettleRms,
+                Number = "1.2", Concept = "rms current from the maximum", Marks = 3, Unit = "A", Ask = "Calculate the rms current in the kettle.", Answer = () => KettleRms,
                 Slips = { new Slip { Code = "times-root-two", Value = () => peak * root, Help = "The rms value must be smaller than the maximum value." }, new Slip { Code = "divide-by-two", Value = () => peak / 2, Help = "Divide the maximum by √2, not by 2." } },
                 Working = () => new[] { "I<sub>rms</sub> = I<sub>max</sub> / √2", $"= {Num(peak)} / √2", $"= {Num(KettleRms)} A" },
                 Show = Run(() => 0, () => Period, "Only the kettle is on. Read the highest point of its graph. Is that the rms value?", Set(1, 0)),
@@ -130,13 +130,13 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "5.3", Concept = "Resistance of an appliance", Marks = 3, Unit = "Ω", Ask = "Calculate the resistance of the kettle's element.", Answer = () => r,
+                Number = "1.3", Concept = "Resistance of an appliance", Marks = 3, Unit = "Ω", Ask = "Calculate the resistance of the kettle's element.", Answer = () => r,
                 Slips = { new Slip { Code = "peak-with-rms", Value = () => Volts / peak, Help = "220 V is an rms value. Use the rms current with it." }, new Slip { Code = "upside-down", Value = () => KettleRms / Volts, Help = "R = V ÷ I, not I ÷ V." } },
                 Working = () => new[] { "R = V<sub>rms</sub> / I<sub>rms</sub>", $"= 220 / {Num(KettleRms)}", $"= {Num(r)} Ω" }
             });
             Questions.Add(heaterRms = new Question
             {
-                Number = "5.4", Concept = "Current from the power rating", Marks = 3, Unit = "A", Ask = "Calculate the rms current in the heater when it is on.", Answer = () => HeaterRms,
+                Number = "1.4", Concept = "Current from the power rating", Marks = 3, Unit = "A", Ask = "Calculate the rms current in the heater when it is on.", Answer = () => HeaterRms,
                 Slips = { new Slip { Code = "divide-again", Value = () => HeaterRms / root, Help = "The power and the 220 V already give an rms current. Don't divide by √2 again." }, new Slip { Code = "peak-for-rms", Value = () => HeaterRms * root, Help = "That is the maximum current." }, new Slip { Code = "upside-down", Value = () => Volts / heaterWatts, Help = "I = P ÷ V, not V ÷ P." } },
                 Working = () => new[] { "P<sub>ave</sub> = V<sub>rms</sub> I<sub>rms</sub>", $"{Num(heaterWatts)} = (220) I<sub>rms</sub>", $"I<sub>rms</sub> = {Num(HeaterRms)} A" },
                 Show = Run(() => 0, () => End, "Only the heater is on. Its label gives its average power and its rms voltage. The question mark on the ammeter is the current that you must find.", Set(0, 1)),
@@ -144,7 +144,7 @@ namespace Quest.Lab
             });
             Questions.Add(total = new Question
             {
-                Number = "5.5", Concept = "Total current in parallel", Marks = 2, Unit = "A", Ask = "Both appliances are now on. Calculate the reading on the ammeter.", Answer = () => KettleRms + HeaterRms,
+                Number = "1.5", Concept = "Total current in parallel", Marks = 2, Unit = "A", Ask = "Both appliances are now on. Calculate the reading on the ammeter.", Answer = () => KettleRms + HeaterRms,
                 Slips = { new Slip { Code = "peak-plus-rms", Value = () => peak + HeaterRms, Help = "Add two rms values. Don't use the kettle's maximum current." }, new Slip { Code = "kettle-only", Value = () => KettleRms, Help = "That is the current in the kettle alone. What does the supply cable carry?" } },
                 Working = () => new[] { "The appliances are in parallel, so their currents add.", "I = I<sub>kettle</sub> + I<sub>heater</sub>", $"= {Num(KettleRms)} + {Num(HeaterRms)}", $"= {Num(KettleRms + HeaterRms)} A" },
                 Show = Run(() => 0, () => End, "Follow the dots from the ammeter to the place where the cable splits. The supply cable carries the current of both branches.", Set(1, 1)),
@@ -152,7 +152,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "5.6", Concept = "One appliance is switched off", Marks = 1, Ask = "The heater is switched off while the kettle stays on. What happens to the rms current in the kettle?",
+                Number = "1.6", Concept = "One appliance is switched off", Marks = 1, Ask = "The heater is switched off while the kettle stays on. What happens to the rms current in the kettle?",
                 Options = new[] { "It stays the same", "It increases", "It decreases" },
                 Why = "The kettle still has 220 V across it and its resistance is the same, so I = V / R gives the same current. Only the total current decreases.",
                 Slips = { new Slip { Option = 1, Code = "current-is-shared", Help = "The supply does not share out a fixed current. What is the voltage across the kettle now?" } },
@@ -161,13 +161,13 @@ namespace Quest.Lab
             });
             Questions.Add(energy = new Question
             {
-                Number = "5.7", Concept = "Energy of an appliance", Marks = 3, Unit = "J", Ask = $"The kettle is on for {minutes} minutes. Calculate the electrical energy that it uses.", Answer = () => watts * seconds,
+                Number = "1.7", Concept = "Energy of an appliance", Marks = 3, Unit = "J", Ask = $"The kettle is on for {minutes} minutes. Calculate the electrical energy that it uses.", Answer = () => watts * seconds,
                 Slips = { new Slip { Code = "minutes", Value = () => watts * minutes, Help = "Change the minutes to seconds." }, new Slip { Code = "peak-current", Value = () => Volts * peak * seconds, Help = "Use the rms current for the average power, not the maximum current." } },
                 Working = () => new[] { "W = P<sub>ave</sub> Δt = V<sub>rms</sub> I<sub>rms</sub> Δt", $"= (220)({Num(KettleRms)})({minutes} × 60)", $"= {Num(watts * seconds)} J" }
             });
             Questions.Add(new Question
             {
-                Number = "5.8", Concept = "Cost of electricity", Marks = 3, Unit = "R", Ask = $"The heater is on for {hours} hours every day. Electricity costs R{Fix(rate, 2)} per kWh. Calculate the cost of using the heater for 30 days, in rand.", Answer = () => all * rate,
+                Number = "1.8", Concept = "Cost of electricity", Marks = 3, Unit = "R", Ask = $"The heater is on for {hours} hours every day. Electricity costs R{Fix(rate, 2)} per kWh. Calculate the cost of using the heater for 30 days, in rand.", Answer = () => all * rate,
                 Slips = { new Slip { Code = "one-day", Value = () => kilo * hours * rate, Help = "That is the cost for one day." }, new Slip { Code = "watts-for-kilowatts", Value = () => heaterWatts * hours * 30 * rate, Help = "Change the power to kilowatts first: 1 kW = 1 000 W." }, new Slip { Code = "no-hours", Value = () => kilo * 30 * rate, Help = "A kilowatt-hour is power in kW × time in hours. Did you use the hours?" } },
                 Working = () => new[] { "Energy in kWh = P (in kW) × t (in hours)", $"= {Num(kilo)} × {hours} × 30 = {Num(all)} kWh", $"Cost = {Num(all)} × {Fix(rate, 2)}", $"= R{Fix(all * rate, 2)}" }
             });

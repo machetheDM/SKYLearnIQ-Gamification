@@ -66,14 +66,14 @@ namespace Quest.Lab
         {
             Questions.Add(new Question
             {
-                Number = "6.1", Concept = "Define electrolysis", Marks = 2, Ask = "Define the term electrolysis.",
+                Number = "1.1", Concept = "Define electrolysis", Marks = 2, Ask = "Define the term electrolysis.",
                 Options = new[] { "The chemical process in which electrical energy is converted to chemical energy", "The chemical process in which chemical energy is converted to electrical energy", "The movement of electrons through a solution", "The process in which a substance breaks up into ions when it dissolves" },
                 Why = "Electrolysis is the use of electrical energy to produce a chemical change.",
                 Slips = { new Slip { Option = 1, Code = "galvanic-not-electrolytic", Help = "That is what a galvanic cell does. Does this cell need a power supply?" }, new Slip { Option = 2, Code = "electrons-in-solution", Help = "Electrons move in the wires. Which particles move in the solution?" }, new Slip { Option = 3, Code = "dissociation", Help = "That is dissociation. It happens without a power supply." } }
             });
             Questions.Add(half = new Question
             {
-                Number = "6.2", Concept = "Half-reaction at electrode S", Marks = 2, Ask = "Write down the half-reaction that takes place at electrode S.",
+                Number = "1.2", Concept = "Half-reaction at electrode S", Marks = 2, Ask = "Write down the half-reaction that takes place at electrode S.",
                 Options = new[] { "Cu²⁺ + 2e⁻ → Cu", "Cu → Cu²⁺ + 2e⁻", "Cu²⁺ + 2e⁻ ⇌ Cu", "Cu²⁺ + e⁻ → Cu", "Zn²⁺ + 2e⁻ → Zn" }, Why = "The mass of S increases, so copper ions are reduced there. S is the cathode.",
                 Slips =
                 {
@@ -85,13 +85,13 @@ namespace Quest.Lab
             });
             Questions.Add(flowing = new Question
             {
-                Number = "6.3", Concept = "Direction of the electrons", Marks = 1, Ask = "In which direction do electrons flow in the wires?", KeepOrder = true,
+                Number = "1.3", Concept = "Direction of the electrons", Marks = 1, Ask = "In which direction do electrons flow in the wires?", KeepOrder = true,
                 Options = new[] { "From R to S, through the supply", "From S to R, through the supply" }, Why = "Metal atoms in R are oxidised and leave their electrons behind. The supply pushes electrons to S.",
                 Show = Freeze(() => 0, "Find the + and − terminals on the power supply. Which electrode needs electrons for its half-reaction?", () => Look(0)), Prove = Run(() => 0, () => End, "Follow the yellow electrons from R, through the supply, to S.", () => Look(0))
             });
             Questions.Add(ions = new Question
             {
-                Number = "6.4", Concept = "Amount of copper ions", Marks = 3, Ask = "How does the amount (in mol) of Cu²⁺ ions in the solution change while the cell works? Choose the full explanation.",
+                Number = "1.4", Concept = "Amount of copper ions", Marks = 3, Ask = "How does the amount (in mol) of Cu²⁺ ions in the solution change while the cell works? Choose the full explanation.",
                 Options = new[] { "It decreases: Zn is also oxidised at R, so fewer Cu²⁺ ions form at R than are reduced at S", "It stays the same: Cu is oxidised at R as fast as Cu²⁺ is reduced at S", "It increases: Ag is not oxidised, so more Cu²⁺ ions form at R than are reduced at S", "It decreases: Cu²⁺ ions are reduced at S, and no Cu²⁺ ions form at R" },
                 Why = "Some of the electrons that leave R come from zinc. All the electrons that reach S reduce Cu²⁺. So the solution loses a few Cu²⁺ ions and gains Zn²⁺ ions.",
                 Slips =
@@ -104,7 +104,7 @@ namespace Quest.Lab
             });
             Questions.Add(silver = new Question
             {
-                Number = "6.5", Concept = "Silver in the sludge", Marks = 2, Ask = "Silver is not oxidised. It falls to the floor of the tank. Explain why, in terms of the relative strengths of the reducing agents.",
+                Number = "1.5", Concept = "Silver in the sludge", Marks = 2, Ask = "Silver is not oxidised. It falls to the floor of the tank. Explain why, in terms of the relative strengths of the reducing agents.",
                 Options = new[] { "Ag is a weaker reducing agent than Cu and Zn", "Ag is a stronger reducing agent than Cu and Zn", "Ag is a weaker oxidising agent than Cu²⁺", "Ag⁺ is a weaker oxidising agent than Cu²⁺ and Zn²⁺" }, Why = "Copper and zinc lose electrons more easily, so they are oxidised and silver is not.",
                 Slips = { new Slip { Option = 1, Code = "reducing-strength", Help = "The stronger reducing agent has the lower E°. Silver has +0,80 V." }, new Slip { Option = 2, Code = "metal-as-oxidising-agent", Help = "A metal can only lose electrons, so it is a reducing agent." }, new Slip { Option = 3, Code = "oxidising-strength", Help = "Ag⁺ has the highest E° of the three." } },
                 Show = Freeze(() => 0, "Compare the E° values of silver, copper and zinc on the table.", () => Look(1)),
@@ -113,7 +113,7 @@ namespace Quest.Lab
             string a = Num(zinc);
             Questions.Add(mass = new Question
             {
-                Number = "6.6", Concept = "Mass of copper and zinc from R", Marks = 6, Unit = "g", Within = 0, WithinAmount = 0.013, Ask = $"In the {Num(hours)} hours, the amount of Cu²⁺ ions in the solution changes by {a} mol. Calculate the total mass of copper and zinc that is oxidised at R. Give at least two decimals.",
+                Number = "1.6", Concept = "Mass of copper and zinc from R", Marks = 6, Unit = "g", Within = 0, WithinAmount = 0.013, Ask = $"In the {Num(hours)} hours, the amount of Cu²⁺ ions in the solution changes by {a} mol. Calculate the total mass of copper and zinc that is oxidised at R. Give at least two decimals.",
                 Answer = () => Loss,
                 Slips =
                 {
@@ -129,7 +129,7 @@ namespace Quest.Lab
             });
             Questions.Add(current = new Question
             {
-                Number = "6.7", Concept = "Current from mass", Marks = 5, Unit = "A", Within = 0.02, Ask = "Calculate the current in the cell.",
+                Number = "1.7", Concept = "Current from mass", Marks = 5, Unit = "A", Within = 0.02, Ask = "Calculate the current in the cell.",
                 Answer = () => Current,
                 Slips =
                 {

@@ -34,7 +34,7 @@ namespace Quest.Lab
             $"Point C is {Num(slope)} m down the ramp from B. Will the crate pass point C?"
         };
         public override string[] PastPapers => new[] { "NSC November 2025 P1, question 5", "NSC May/June 2026 P1, question 5" };
-        public override string Model => "The crate keeps its speed when it goes from the rollers onto the ramp. Real crates lose a little energy at the corner. The scene stops soon after B until you have answered question 4.5.";
+        public override string Model => "The crate keeps its speed when it goes from the rollers onto the ramp. Real crates lose a little energy at the corner. The scene stops soon after B until you have answered question 1.5.";
         public override string[] DataSheet => new[] { "W = FΔx cos θ", "W<sub>net</sub> = ΔE<sub>k</sub>", "E<sub>k</sub> = ½mv²", "E<sub>p</sub> = mgh", "W<sub>nc</sub> = ΔE<sub>k</sub> + ΔE<sub>p</sub>", "g = 9,8 m·s⁻²" };
 
         protected override void Build()
@@ -92,10 +92,10 @@ namespace Quest.Lab
 
         void Ask()
         {
-            Questions.Add(EnergyAsk.Theorem("4.1"));
+            Questions.Add(EnergyAsk.Theorem("1.1"));
             Questions.Add(energy = new Question
             {
-                Number = "4.2", Concept = "Kinetic energy at B", Marks = 3, Unit = "J", Ask = "Use ENERGY PRINCIPLES only. Calculate the kinetic energy of the crate at point B.",
+                Number = "1.2", Concept = "Kinetic energy at B", Marks = 3, Unit = "J", Ask = "Use ENERGY PRINCIPLES only. Calculate the kinetic energy of the crate at point B.",
                 Answer = () => Kinetic,
                 Slips =
                 {
@@ -108,7 +108,7 @@ namespace Quest.Lab
             });
             Questions.Add(free = new Question
             {
-                Number = "4.3", Concept = "Free-body diagram down the ramp", Marks = 3, Ask = "On paper, draw a free-body diagram that shows all the forces on the crate as it moves down the ramp. Then choose every force that is on your diagram.",
+                Number = "1.3", Concept = "Free-body diagram down the ramp", Marks = 3, Ask = "On paper, draw a free-body diagram that shows all the forces on the crate as it moves down the ramp. Then choose every force that is on your diagram.",
                 Options = new[] { "The gravitational force (weight), vertically downwards", "The normal force, perpendicular to the ramp", "The frictional force, up the ramp", "The force F, down the ramp", "The frictional force, down the ramp" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "Three forces act on the ramp: w, N and f. Naledi let go at B, so F is gone. The crate moves down, so friction acts up the ramp.",
@@ -118,7 +118,7 @@ namespace Quest.Lab
             });
             Questions.Add(stop = new Question
             {
-                Number = "4.4", Concept = "Distance down the ramp", Marks = 4, Unit = "m", Ask = "Use ENERGY PRINCIPLES only. The ramp is long. How far down the ramp from B does the crate move before it stops?",
+                Number = "1.4", Concept = "Distance down the ramp", Marks = 4, Unit = "m", Ask = "Use ENERGY PRINCIPLES only. The ramp is long. How far down the ramp from B does the crate move before it stops?",
                 Answer = () => Stop,
                 Slips =
                 {
@@ -130,20 +130,20 @@ namespace Quest.Lab
                     "W<sub>net</sub> = ΔE<sub>k</sub>", "mg sin θ Δx cos 0° + fΔx cos 180° = E<sub>k(f)</sub> − E<sub>k(i)</sub>",
                     $"({Num(mass)})(9,8)(sin {Num(angle)}°)Δx − ({Num(friction)})Δx = 0 − {Num(Kinetic)}", $"Δx = {Num(Stop)} m"
                 },
-                Show = Freeze(() => AtB, "The crate is at B with the kinetic energy of question 4.2. On the ramp, two forces do work. Which one adds energy of motion, and which one removes it?")
+                Show = Freeze(() => AtB, "The crate is at B with the kinetic energy of question 1.2. On the ramp, two forces do work. Which one adds energy of motion, and which one removes it?")
             });
             Questions.Add(verdict = new Question
             {
-                Number = "4.5", Concept = "Does it pass point C?", Marks = 1, Ask = "Will the crate pass point C?", KeepOrder = true,
+                Number = "1.5", Concept = "Does it pass point C?", Marks = 1, Ask = "Will the crate pass point C?", KeepOrder = true,
                 Options = new[] { "Yes", "No" }, Right = passes ? 0 : 1,
                 Why = passes ? $"The crate needs {Num(Stop)} m to stop, which is more than the {Num(slope)} m from B to C. It still has kinetic energy at C." : $"The crate stops after {Num(Stop)} m, which is less than the {Num(slope)} m from B to C. Its kinetic energy is zero before it gets there.",
-                Slips = { new Slip { Option = passes ? 1 : 0, Code = "compare-distances", Help = "Compare your answer in 4.4 with the distance from B to C." } },
+                Slips = { new Slip { Option = passes ? 1 : 0, Code = "compare-distances", Help = "Compare your answer in 1.4 with the distance from B to C." } },
                 Show = Freeze(() => AtB, "Compare two distances: from B to C, and the distance that the crate needs to stop."),
                 Prove = Run(() => 0, () => Whole, "Now the whole motion plays. Watch where the crate goes.", () => { look.Set(0); SetEnd(Whole); })
             });
             Questions.Add(new Question
             {
-                Number = "4.6", Concept = "Slowing down on a downhill", Marks = 2, Ask = "Why does the kinetic energy of the crate decrease on the ramp, although the crate moves downwards?",
+                Number = "1.6", Concept = "Slowing down on a downhill", Marks = 2, Ask = "Why does the kinetic energy of the crate decrease on the ramp, although the crate moves downwards?",
                 Options = new[]
                 {
                     "Friction does more negative work than the positive work done by the gravitational force, so the net work is negative", "The gravitational force does negative work on an object that moves down a ramp",

@@ -40,7 +40,7 @@ test in `unity/Checks/ExamProjectile.cs`, which are the pattern to copy.
 ## The questions
 
 - 4 to 8 questions for 8 to 24 marks, in the order and style of a paper: define or state, identify, calculate, explain, and
-  "what happens if". Number them 1.1, 1.2, 1.2.1. Give about the marks that a paper gives.
+  "what happens if". Number them 1.1, 1.2, 1.2.1. Every problem starts at 1.1. Give about the marks that a paper gives.
 - Learners can't write or draw here. A definition becomes a choice between close wordings, and an explanation a choice of
   reason. For a free-body diagram or a sketch graph, ask the learner to draw it on paper first, and then choose every
   statement that is true, or every force that acts (`Rights`).

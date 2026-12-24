@@ -86,7 +86,7 @@ namespace Quest.Lab
         {
             Questions.Add(new Question
             {
-                Number = "3.1", Concept = "Define work done by a force", Marks = 2, Ask = "What is the work done on an object by a constant force F?",
+                Number = "1.1", Concept = "Define work done by a force", Marks = 2, Ask = "What is the work done on an object by a constant force F?",
                 Options = new[]
                 {
                     "FΔx cos θ, where θ is the angle between the force F and the displacement Δx", "FΔx cos θ, where θ is the angle between the force F and the vertical",
@@ -101,7 +101,7 @@ namespace Quest.Lab
             });
             Questions.Add(free = new Question
             {
-                Number = "3.2", Concept = "Free-body diagram on the floor", Marks = 4, Ask = "On paper, draw a labelled free-body diagram that shows all the forces on the crate while it moves. Then choose every force that is on your diagram.",
+                Number = "1.2", Concept = "Free-body diagram on the floor", Marks = 4, Ask = "On paper, draw a labelled free-body diagram that shows all the forces on the crate while it moves. Then choose every force that is on your diagram.",
                 Options = new[]
                 {
                     "The gravitational force (weight), downwards", "The normal force, upwards", "The frictional force, to the left", $"The applied force F, to the right at {Num(angle)}° above the horizontal",
@@ -115,7 +115,7 @@ namespace Quest.Lab
             });
             Questions.Add(none = new Question
             {
-                Number = "3.3", Concept = "Forces that do no work", Marks = 2, Ask = "Which forces do NO work on the crate while it moves from A to B? Choose the answer with the right reason.",
+                Number = "1.3", Concept = "Forces that do no work", Marks = 2, Ask = "Which forces do NO work on the crate while it moves from A to B? Choose the answer with the right reason.",
                 Options = new[] { "The weight and the normal force: they are perpendicular to the displacement", "The weight and the normal force: they are equal and cancel", "Friction: it only slows the crate down", "The normal force only: the weight always does work" },
                 Why = "For w and N the angle to the displacement is 90°, and cos 90° = 0. They don't cancel here: F also lifts a little, so N is smaller than w.",
                 Slips =
@@ -128,7 +128,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.4", Concept = "Work done by friction", Marks = 3, Unit = "J", Ask = "Calculate the work done by friction on the crate from A to B.",
+                Number = "1.4", Concept = "Work done by friction", Marks = 3, Unit = "J", Ask = "Calculate the work done by friction on the crate from A to B.",
                 Answer = () => -friction * distance,
                 Slips =
                 {
@@ -139,7 +139,7 @@ namespace Quest.Lab
             });
             Questions.Add(force = new Question
             {
-                Number = "3.5", Concept = "Magnitude of the pull", Marks = 4, Unit = "N", Ask = "Use ENERGY PRINCIPLES only. Calculate the magnitude of the force F.",
+                Number = "1.5", Concept = "Magnitude of the pull", Marks = 4, Unit = "N", Ask = "Use ENERGY PRINCIPLES only. Calculate the magnitude of the force F.",
                 Answer = () => Pull,
                 Slips =
                 {
@@ -157,7 +157,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.6", Concept = "A heavier crate, the same force", Marks = 2, Ask = $"A bag of {Num(Extra)} kg is put on the crate. The same force F, at the same angle, again moves the crate from A to B. What happens to the WORK DONE BY THE FORCE F? Choose the answer with the right reason.",
+                Number = "1.6", Concept = "A heavier crate, the same force", Marks = 2, Ask = $"A bag of {Num(Extra)} kg is put on the crate. The same force F, at the same angle, again moves the crate from A to B. What happens to the WORK DONE BY THE FORCE F? Choose the answer with the right reason.",
                 Options = new[] { "Remains the same: F, Δx and θ do not change", "Increases: a heavier crate needs more work", "Decreases: the crate moves more slowly", "Increases: the frictional force is larger" },
                 Why = "W = FΔx cos θ does not depend on the mass. The crate takes longer and is slower at B, because friction does more negative work and the mass is larger.",
                 Slips =

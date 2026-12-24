@@ -95,17 +95,17 @@ namespace Quest.Lab
 
         void Ask()
         {
-            Questions.Add(EnergyAsk.Theorem("8.1", With(2, false, Run(() => Leaves, () => End, "One force has a component along the motion here. What does its work do to the kinetic energy?"))));
+            Questions.Add(EnergyAsk.Theorem("1.1", With(2, false, Run(() => Leaves, () => End, "One force has a component along the motion here. What does its work do to the kinetic energy?"))));
             Questions.Add(new Question
             {
-                Number = "8.2", Concept = "Independent variable", Marks = 1, Ask = "What is the independent variable in this investigation?",
+                Number = "1.2", Concept = "Independent variable", Marks = 1, Ask = "What is the independent variable in this investigation?",
                 Options = new[] { "The kinetic energy of the block at A", "The distance that the block slides", "The mass of the block", "The type of carpet" },
                 Why = "The learners choose the kinetic energy for each run. The distance depends on it. The block and the carpet are controlled variables.",
                 Slips = { new Slip { Option = 1, Code = "dependent-variable", Help = "The distance is what they measure: the dependent variable." }, new Slip { Option = 2, Code = "controlled-variable", Help = "They keep the mass the same: a controlled variable." }, new Slip { Option = 3, Code = "controlled-variable", Help = "They keep the carpet the same: a controlled variable." } }
             });
             Questions.Add(forces = new Question
             {
-                Number = "8.3", Concept = "Forces while it slides", Marks = 3, Ask = "On paper, draw a labelled free-body diagram for the block while it slides on the carpet, after it has left the launcher. Then choose every force that is on your diagram.",
+                Number = "1.3", Concept = "Forces while it slides", Marks = 3, Ask = "On paper, draw a labelled free-body diagram for the block while it slides on the carpet, after it has left the launcher. Then choose every force that is on your diagram.",
                 Options = new[] { "The gravitational force (weight), downwards", "The normal force, upwards", "The kinetic frictional force, opposite to the motion", "The force of the spring, in the direction of motion", "The force of its motion, forwards" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "The spring stops pushing at A. After that, only the Earth and the carpet exert forces on the block. Friction is the net force, and it slows the block down.",
@@ -115,7 +115,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "8.4", Concept = "Shape of the graph", Marks = 2, Ask = "The graph is a straight line through the origin. What does this tell you?",
+                Number = "1.4", Concept = "Shape of the graph", Marks = 2, Ask = "The graph is a straight line through the origin. What does this tell you?",
                 Options = new[]
                 {
                     "The distance is directly proportional to the kinetic energy, because the frictional force is constant", "The distance is directly proportional to the speed at A",
@@ -131,7 +131,7 @@ namespace Quest.Lab
             });
             Questions.Add(friction = new Question
             {
-                Number = "8.5", Concept = "Friction from the graph", Marks = 4, Unit = "N", Ask = "Use the graph and the work–energy theorem to calculate the magnitude of the frictional force on the block.",
+                Number = "1.5", Concept = "Friction from the graph", Marks = 4, Unit = "N", Ask = "Use the graph and the work–energy theorem to calculate the magnitude of the frictional force on the block.",
                 Answer = () => rub, Within = 0.04,
                 Slips = { new Slip { Code = "gradient-for-force", Value = () => 1 / rub, Help = "That is the gradient of this graph, Δx/E<sub>k</sub>. Start with fΔx = E<sub>k</sub>. How do you get f from the gradient?" }, new Slip { Code = "multiplied-axes", Value = () => 4 / rub, Help = "It looks as if you multiplied the energy by the distance. Start with fΔx = E<sub>k</sub>." } },
                 Working = () => new[] { $"Read one point from the line: E<sub>k</sub> = 2 J and Δx = {Num(2 / rub, 3)} m", "W<sub>net</sub> = ΔE<sub>k</sub>", $"f({Num(2 / rub, 3)}) cos 180° = 0 − 2", $"f = {Num(rub)} N", "It is also 1 ÷ gradient." },
@@ -140,7 +140,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "8.6", Concept = "Mass from the friction", Marks = 3, Unit = "kg", Ask = "Calculate the mass of the block.",
+                Number = "1.6", Concept = "Mass from the friction", Marks = 3, Unit = "kg", Ask = "Calculate the mass of the block.",
                 Answer = () => mass, Within = 0.04,
                 Slips =
                 {
@@ -151,7 +151,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "8.7", Concept = "Twice the speed", Marks = 2, Ask = "The block leaves A in one run at speed v and in another run at speed 2v. How do the distances compare?",
+                Number = "1.7", Concept = "Twice the speed", Marks = 2, Ask = "The block leaves A in one run at speed v and in another run at speed 2v. How do the distances compare?",
                 Options = new[] { "The second distance is four times the first", "The second distance is twice the first", "The two distances are the same", "The second distance is eight times the first" },
                 Why = "E<sub>k</sub> = ½mv², so twice the speed gives four times the kinetic energy. The distance is directly proportional to the kinetic energy.",
                 Slips = { new Slip { Option = 1, Code = "energy-for-speed", Help = "The graph has kinetic energy on its axis, not speed. What happens to ½mv² when v doubles?" }, new Slip { Option = 2, Code = "same-friction-same-distance", Help = "The force is the same, but the kinetic energy that it must remove is not." }, new Slip { Option = 3, Code = "cube-speed", Help = "In ½mv² the speed is squared, not cubed." } },
@@ -160,7 +160,7 @@ namespace Quest.Lab
             });
             Questions.Add(slope = new Question
             {
-                Number = "8.8", Concept = "A rougher carpet", Marks = 2, Ask = "The learners repeat the investigation with the same block on a ROUGHER carpet. How does the gradient of the new graph compare with the gradient of the first graph?",
+                Number = "1.8", Concept = "A rougher carpet", Marks = 2, Ask = "The learners repeat the investigation with the same block on a ROUGHER carpet. How does the gradient of the new graph compare with the gradient of the first graph?",
                 Options = new[] { "It is smaller: friction is larger, so each joule gives a shorter distance", "It is larger: friction is larger, so the line is steeper", "It is the same: the block has the same mass", "It is negative: friction does negative work" },
                 Why = "From fΔx = E<sub>k</sub>, the gradient Δx/E<sub>k</sub> is equal to 1/f. A larger frictional force gives a smaller gradient.",
                 Slips = { new Slip { Option = 1, Code = "gradient-for-force", Help = "The gradient here is Δx/E<sub>k</sub>. Does a rougher carpet make Δx longer or shorter?" }, new Slip { Option = 2, Code = "mass-only", Help = "The gradient depends on the frictional force. Does μ stay the same?" }, new Slip { Option = 3, Code = "negative-gradient", Help = "Does the block slide further or less far when its kinetic energy increases?" } },

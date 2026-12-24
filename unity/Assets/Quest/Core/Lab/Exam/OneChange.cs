@@ -80,7 +80,7 @@ namespace Quest.Lab
             string[] reasons = { "One rotation takes twice as long, so the speed was halved. The flux then changes half as fast, so the maximum current is also halved.", "One rotation takes half the time, so the speed was doubled. The flux then changes twice as fast, so the maximum current is also doubled.", "The time for one rotation is the same, so the speed did not change. A field of half the strength gives half the emf and half the current." };
             Questions.Add(new Question
             {
-                Number = "4.1", Concept = "Type of generator", Marks = 2, Ask = "Is this an AC generator or a DC generator? Choose the answer with the right reason.",
+                Number = "1.1", Concept = "Type of generator", Marks = 2, Ask = "Is this an AC generator or a DC generator? Choose the answer with the right reason.",
                 Options = new[] { "DC: the current always has the same direction", "AC: the size of the current changes", "AC: the current is zero twice in each rotation", "DC: the current has a constant size" },
                 Why = "The graph never goes below the time axis. The current changes in size but not in direction.",
                 Slips = { new Slip { Option = 1, Code = "size-for-direction", Help = "AC means that the DIRECTION of the current changes." }, new Slip { Option = 2, Code = "zero-means-ac", Help = "Is the current on the other side of the time axis after it was zero?" }, new Slip { Option = 3, Code = "dc-is-constant", Help = "The type is right, but look at the shape of the graph." } },
@@ -88,21 +88,21 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.2", Concept = "The component that makes it DC", Marks = 1, Ask = "Which component of the generator gives the graph this shape?",
+                Number = "1.2", Concept = "The component that makes it DC", Marks = 1, Ask = "Which component of the generator gives the graph this shape?",
                 Options = new[] { "The split-ring commutator", "The slip rings", "The resistor", "The bearing of the axle" },
                 Why = "Every half turn, the split ring swaps the ends of the coil between the two brushes. This happens just when the current in the coil reverses.",
                 Show = Run(() => 0, () => turn, "Watch the ring and the brushes at the moments when the coil is upright.", () => { graph.Index = 0; Near(); })
             });
             Questions.Add(new Question
             {
-                Number = "4.3", Concept = "Energy in a generator", Marks = 2, Ask = "State the energy conversion that takes place in this generator while it is in operation.",
+                Number = "1.3", Concept = "Energy in a generator", Marks = 2, Ask = "State the energy conversion that takes place in this generator while it is in operation.",
                 Options = new[] { "Mechanical (kinetic) energy to electrical energy", "Electrical energy to mechanical (kinetic) energy", "Magnetic energy to mechanical energy" },
                 Why = "Something must do work to turn the coil. The coil then supplies electrical energy to the resistor.",
                 Slips = { new Slip { Option = 1, Code = "motor-for-generator", Help = "That is what a motor does." } }
             });
             Questions.Add(new Question
             {
-                Number = "4.4", Concept = "Frequency of rotation", Marks = 2, Unit = "Hz", Ask = "Use graph 1. Calculate the frequency at which the coil rotates.",
+                Number = "1.4", Concept = "Frequency of rotation", Marks = 2, Unit = "Hz", Ask = "Use graph 1. Calculate the frequency at which the coil rotates.",
                 Answer = () => 1 / turn,
                 Slips = { new Slip { Code = "one-hump-one-turn", Value = () => 2 / turn, Help = "One hump is only half a rotation. How many humps does the graph have in one full rotation?" }, new Slip { Code = "period-for-frequency", Value = () => turn, Help = "That is the time for one rotation. The frequency is the number of rotations in one second." }, new Slip { Code = "whole-graph", Value = () => 1 / (2 * turn), Help = "The whole graph shows two rotations." } },
                 Working = () => new[] { "One full rotation gives two humps.", "f = 1 / T", $"= 1 / {Num(turn, 3)}", $"= {Num(1 / turn)} Hz" },
@@ -110,28 +110,28 @@ namespace Quest.Lab
             });
             Questions.Add(often = new Question
             {
-                Number = "4.5", Concept = "Peaks in one second", Marks = 2, Ask = "Use graph 1. How many times is the current a maximum in ONE second?", Answer = () => 2 / turn, Within = 0.001,
+                Number = "1.5", Concept = "Peaks in one second", Marks = 2, Ask = "Use graph 1. How many times is the current a maximum in ONE second?", Answer = () => 2 / turn, Within = 0.001,
                 Slips = { new Slip { Code = "one-peak-per-turn", Value = () => 1 / turn, Help = "That is the number of rotations. The current reaches its peak more than once in each rotation." } },
                 Working = () => new[] { $"The coil makes {Num(1 / turn)} rotations in one second.", "In each rotation the coil is flat twice, so there are 2 peaks.", $"2 × {Num(1 / turn)} = {Num(2 / turn)} peaks" },
                 Show = Run(() => 0, () => turn, "Count the peaks while the coil makes one full rotation.", () => { graph.Index = 0; Far(); })
             });
             Questions.Add(new Question
             {
-                Number = "4.6", Concept = "rms current", Marks = 3, Unit = "A", Ask = "Use graph 1. Calculate the root mean square (rms) current that the generator delivers.",
+                Number = "1.6", Concept = "rms current", Marks = 3, Unit = "A", Ask = "Use graph 1. Calculate the root mean square (rms) current that the generator delivers.",
                 Answer = () => peak / Math.Sqrt(2),
                 Slips = { new Slip { Code = "divide-by-two", Value = () => peak / 2, Help = "Divide the maximum by √2, not by 2." }, new Slip { Code = "times-root-two", Value = () => peak * Math.Sqrt(2), Help = "The rms value must be smaller than the maximum value." } },
                 Working = () => new[] { "I<sub>rms</sub> = I<sub>max</sub> / √2", $"= {Num(peak)} / √2", $"= {Num(peak / Math.Sqrt(2))} A" }
             });
             Questions.Add(new Question
             {
-                Number = "4.7", Concept = "DC over long distances", Marks = 1, Ask = "Why is this generator NOT suitable for the transmission of electricity over long distances?",
+                Number = "1.7", Concept = "DC over long distances", Marks = 1, Ask = "Why is this generator NOT suitable for the transmission of electricity over long distances?",
                 Options = new[] { "A transformer can't step up its voltage, so the current in the lines is large and too much power is lost", "Direct current can't flow through long wires", "The current is zero twice in each rotation, so it can't leave the power station", "Direct current moves more slowly than alternating current" },
                 Why = "Transformers work with alternating current only. A high voltage gives a small current, and then the power lost in the lines, I²R, is small.",
                 Slips = { new Slip { Option = 1, Code = "dc-needs-short-wires", Help = "A battery can send a current through a long wire." } }
             });
             Questions.Add(changed = new Question
             {
-                Number = "4.8", Concept = "Describe the change", Marks = 2, Ask = "Compare graph 2 with graph 1. Fully describe the change that the farmer made to the generator.",
+                Number = "1.8", Concept = "Describe the change", Marks = 2, Ask = "Compare graph 2 with graph 1. Fully describe the change that the farmer made to the generator.",
                 Options = new[] { changes[change], changes[(change + 1) % 3], changes[(change + 2) % 3], "The split ring was replaced with slip rings" },
                 Why = reasons[change],
                 Slips = { new Slip { Option = 1, Code = "wrong-change", Help = "Compare the time for one full rotation in the two graphs." }, new Slip { Option = 2, Code = "wrong-change", Help = "Compare the time for one full rotation in the two graphs." }, new Slip { Option = 3, Code = "ring-change", Help = "Is a part of graph 2 below the time axis?" } },

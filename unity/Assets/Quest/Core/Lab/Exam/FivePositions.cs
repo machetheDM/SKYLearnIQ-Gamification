@@ -92,7 +92,7 @@ namespace Quest.Lab
         {
             Questions.Add(new Question
             {
-                Number = "2.1", Concept = "Why an emf is induced", Marks = 2, Ask = "Use the principle of electromagnetic induction to explain why an emf is induced in the coil while it turns.",
+                Number = "1.1", Concept = "Why an emf is induced", Marks = 2, Ask = "Use the principle of electromagnetic induction to explain why an emf is induced in the coil while it turns.",
                 Options = new[] { "The magnetic flux linked with the coil changes, and this change induces an emf in the coil", "The coil is in a strong magnetic field, and a magnetic field always induces an emf", "The magnetic field gets stronger and weaker, and this induces an emf in the magnets", "The magnets attract the charges in the coil and pull them from the north pole to the south pole" },
                 Why = "The two ideas that earn the marks are the CHANGE in the magnetic FLUX LINKAGE of the coil, and the emf that this change induces.",
                 Slips = { new Slip { Option = 1, Code = "field-is-enough", Help = "What is the emf when the coil stands still in the same field?" }, new Slip { Option = 2, Code = "field-changes", Help = "The field between the poles stays the same. What changes when the coil turns?" } },
@@ -100,7 +100,7 @@ namespace Quest.Lab
             });
             Questions.Add(greatest = new Question
             {
-                Number = "2.2", Concept = "Position of maximum emf", Marks = 2, KeepOrder = true, Ask = "At which of the positions 1 to 5 is a maximum emf induced? Choose every right position.",
+                Number = "1.2", Concept = "Position of maximum emf", Marks = 2, KeepOrder = true, Ask = "At which of the positions 1 to 5 is a maximum emf induced? Choose every right position.",
                 Options = new[] { "Position 1", "Position 2", "Position 3", "Position 4", "Position 5" }, Rights = flat ? new[] { 0, 4 } : new[] { 2 },
                 Why = "The coil is flat there: its plane is parallel to the field. Its sides cut straight across the field lines, so the flux linkage changes at the greatest rate.",
                 Slips = (flat ? new[] { 2 } : new[] { 0, 4 }).Select(i => new Slip { Option = i, Code = "most-flux", Help = "The most flux goes through the coil there. But how fast does the flux change at that moment? Look at the motion of the sides." }).ToList(),
@@ -109,7 +109,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.3", Concept = "Why the emf is zero", Marks = 2, Ask = "Why is the induced emf zero at the moment when the coil is upright?",
+                Number = "1.3", Concept = "Why the emf is zero", Marks = 2, Ask = "Why is the induced emf zero at the moment when the coil is upright?",
                 Options = new[] { "The sides of the coil move parallel to the field, so at that moment the flux linkage does not change", "No field lines go through the coil at that moment", "The coil stops for a moment before it turns the other way", "The two poles are equally strong, so their fields cancel at that moment" },
                 Why = "The flux through the upright coil is a maximum. A maximum is a turning point: at that moment the flux is not increasing or decreasing, so no emf is induced.",
                 Slips = { new Slip { Option = 1, Code = "zero-flux", Help = "Count the dark blue lines that go through the upright coil." }, new Slip { Option = 2, Code = "coil-stops", Help = "The coil turns at a constant speed and in one direction." } },
@@ -118,7 +118,7 @@ namespace Quest.Lab
             });
             Questions.Add(sketch = new Question
             {
-                Number = "2.4", Concept = "emf–time graph with positions", Marks = 3, Ask = "Draw a graph of induced emf against time on paper for ONE complete rotation that starts at position 1. Write the numbers 1 to 5 on it. Then choose every statement that is true of your graph.",
+                Number = "1.4", Concept = "emf–time graph with positions", Marks = 3, Ask = "Draw a graph of induced emf against time on paper for ONE complete rotation that starts at position 1. Write the numbers 1 to 5 on it. Then choose every statement that is true of your graph.",
                 Options = new[]
                 {
                     flat ? "Position 1 is at a peak of the graph" : "Position 1 is on the time axis", flat ? "Position 3 is on the time axis" : "Position 3 is at a peak of the graph", "The rotation gives one complete wave, with one part above the time axis and one part below it",
@@ -132,7 +132,7 @@ namespace Quest.Lab
             });
             Questions.Add(amps = new Question
             {
-                Number = "2.5", Concept = "rms current in the resistor", Marks = 4, Unit = "A", Ask = "Calculate the rms current that passes through the resistor.",
+                Number = "1.5", Concept = "rms current in the resistor", Marks = 4, Unit = "A", Ask = "Calculate the rms current that passes through the resistor.",
                 Answer = () => Vrms / r,
                 Slips =
                 {
@@ -144,7 +144,7 @@ namespace Quest.Lab
             });
             Questions.Add(convert = new Question
             {
-                Number = "2.6", Concept = "Change AC to DC", Marks = 1, Ask = "The generator is now changed to a DC generator, and the coil turns at the same speed as before. What was changed?",
+                Number = "1.6", Concept = "Change AC to DC", Marks = 1, Ask = "The generator is now changed to a DC generator, and the coil turns at the same speed as before. What was changed?",
                 Options = new[] { "The slip rings were replaced with a split-ring commutator", "The poles of the magnets were swapped", "The resistor was replaced with a battery", "The brushes were removed" },
                 Why = "The split ring swaps the connections to the brushes every half turn. The current in the resistor then keeps one direction.",
                 Show = Run(() => 0, () => turn, "These are the parts that connect the coil to the resistor. Each end of the coil always touches the same brush.", Near),
@@ -152,7 +152,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.7", Concept = "Peak voltage of the DC generator", Marks = 1, KeepOrder = true, Ask = $"Is the peak voltage of this DC generator still {Num(peak)} V?",
+                Number = "1.7", Concept = "Peak voltage of the DC generator", Marks = 1, KeepOrder = true, Ask = $"Is the peak voltage of this DC generator still {Num(peak)} V?",
                 Options = new[] { "Yes", "No" }, Right = 0,
                 Why = "The coil, the field and the speed are the same, so the flux changes just as fast as before. The rings only change the connections.",
                 Prove = Freeze(() => flat ? 0 : turn / 4, "The split ring is on the axle, and the coil is flat. Read the emf.", () => { Far(); ring.Index = 1; machine.Rings(false); })

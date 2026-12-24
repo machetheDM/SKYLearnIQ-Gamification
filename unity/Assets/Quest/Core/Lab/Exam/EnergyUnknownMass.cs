@@ -87,10 +87,10 @@ namespace Quest.Lab
 
         void Ask()
         {
-            Questions.Add(EnergyAsk.Conservative("5.1", "The gravitational force is conservative. Friction is not."));
+            Questions.Add(EnergyAsk.Conservative("1.1", "The gravitational force is conservative. Friction is not."));
             Questions.Add(new Question
             {
-                Number = "5.2", Concept = "Signs of the work on the ramp", Marks = 3, Ask = "Think of the block as it moves up the ramp from Y to P. Choose every statement that is true.",
+                Number = "1.2", Concept = "Signs of the work on the ramp", Marks = 3, Ask = "Think of the block as it moves up the ramp from Y to P. Choose every statement that is true.",
                 Options = new[]
                 {
                     "The gravitational force does negative work on the block", "Friction does negative work on the block", "The normal force does no work on the block",
@@ -106,7 +106,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "5.3", Concept = "Speed at Y in terms of M", Marks = 3, Ask = "Use ENERGY PRINCIPLES only. Which expression gives v<sub>Y</sub>², the square of the speed at point Y?",
+                Number = "1.3", Concept = "Speed at Y in terms of M", Marks = 3, Ask = "Use ENERGY PRINCIPLES only. Which expression gives v<sub>Y</sub>², the square of the speed at point Y?",
                 Options = new[]
                 {
                     $"v<sub>Y</sub>² = {Num(speed * speed)} − {Num(2 * floorRub * level)}/M", $"v<sub>Y</sub>² = {Num(speed * speed)} − {Num(floorRub * level)}/M",
@@ -122,11 +122,11 @@ namespace Quest.Lab
             });
             Questions.Add(found = new Question
             {
-                Number = "5.4", Concept = "Mass of the block", Marks = 5, Unit = "kg", Ask = "Use ENERGY PRINCIPLES only. Calculate the mass M of the block.",
+                Number = "1.4", Concept = "Mass of the block", Marks = 5, Unit = "kg", Ask = "Use ENERGY PRINCIPLES only. Calculate the mass M of the block.",
                 Answer = () => mass,
                 Slips =
                 {
-                    new Slip { Code = "forgot-floor", Value = () => rampRub * climb / (speed * speed / 2 - G * Sin * climb), Help = "Use the speed at Y from question 5.3 for the start of the ramp, not the speed at X." },
+                    new Slip { Code = "forgot-floor", Value = () => rampRub * climb / (speed * speed / 2 - G * Sin * climb), Help = "Use the speed at Y from question 1.3 for the start of the ramp, not the speed at X." },
                     new Slip { Code = "forgot-ramp-friction", Value = () => floorRub * level / (speed * speed / 2 - G * Sin * climb), Help = "Friction also does work on the ramp. Include it." },
                     new Slip { Code = "used-cos", Value = () => Lost / (speed * speed / 2 - G * Math.Cos(Rad(angle)) * climb), Help = "You need the height that the block gains. Is that Δx sin θ or Δx cos θ?" }
                 },
@@ -140,7 +140,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "5.5", Concept = "Work done by the non-conservative force", Marks = 3, Unit = "J", Ask = "Calculate the total work done by friction on the block from X to P.",
+                Number = "1.5", Concept = "Work done by the non-conservative force", Marks = 3, Unit = "J", Ask = "Calculate the total work done by friction on the block from X to P.",
                 Answer = () => -Lost,
                 Slips =
                 {
@@ -152,7 +152,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "5.6", Concept = "No friction, a heavier block", Marks = 2, Ask = $"Suppose that the floor and the ramp are frictionless. A second block, with mass 2M, also passes X at {Num(speed)} m·s⁻¹. How does the height that it reaches compare with the height that the first block reaches? Choose the answer with the right reason.",
+                Number = "1.6", Concept = "No friction, a heavier block", Marks = 2, Ask = $"Suppose that the floor and the ramp are frictionless. A second block, with mass 2M, also passes X at {Num(speed)} m·s⁻¹. How does the height that it reaches compare with the height that the first block reaches? Choose the answer with the right reason.",
                 Options = new[]
                 {
                     "The same height: ½mv² = mgh, and the mass cancels", "Half the height: the weight that pulls it back is twice as large",

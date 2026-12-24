@@ -76,10 +76,10 @@ namespace Quest.Lab
 
         void Ask()
         {
-            Questions.Add(EnergyAsk.Power("6.1"));
+            Questions.Add(EnergyAsk.Power("1.1"));
             Questions.Add(free = new Question
             {
-                Number = "6.2", Concept = "Forces on the moving water", Marks = 2, Ask = "On paper, draw a labelled free-body diagram for a fixed mass of water as it moves up the pipe at a constant speed. Then choose every force that is on your diagram.",
+                Number = "1.2", Concept = "Forces on the moving water", Marks = 2, Ask = "On paper, draw a labelled free-body diagram for a fixed mass of water as it moves up the pipe at a constant speed. Then choose every force that is on your diagram.",
                 Options = new[] { "The gravitational force (weight), downwards", "The force of the pump, upwards", "A frictional force, downwards", "An extra force of motion, upwards" },
                 Rights = new[] { 0, 1 },
                 Why = "Friction is ignored, so only two forces act. The speed is constant, so the net force is zero and the two arrows have the same length.",
@@ -89,7 +89,7 @@ namespace Quest.Lab
             });
             Questions.Add(zero = new Question
             {
-                Number = "6.3", Concept = "Net work at a constant speed", Marks = 2, Ask = "Why is the net work done on the water zero while it moves up the pipe?",
+                Number = "1.3", Concept = "Net work at a constant speed", Marks = 2, Ask = "Why is the net work done on the water zero while it moves up the pipe?",
                 Options = new[]
                 {
                     "The speed is constant, so the change in kinetic energy is zero", "The pump does no work when the speed is constant",
@@ -106,7 +106,7 @@ namespace Quest.Lab
             });
             Questions.Add(lift = new Question
             {
-                Number = "6.4", Concept = "Work done by the pump", Marks = 3, Unit = "J", Ask = $"Calculate the work done by the pump to lift {Num(water)} kg of water from the source to the ground.",
+                Number = "1.4", Concept = "Work done by the pump", Marks = 3, Unit = "J", Ask = $"Calculate the work done by the pump to lift {Num(water)} kg of water from the source to the ground.",
                 Answer = () => Work,
                 Slips =
                 {
@@ -119,14 +119,14 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "6.5", Concept = "Work done by the gravitational force", Marks = 1, Unit = "J", Ask = "Write down the work done by the gravitational force on the same water.",
+                Number = "1.5", Concept = "Work done by the gravitational force", Marks = 1, Unit = "J", Ask = "Write down the work done by the gravitational force on the same water.",
                 Answer = () => -Work,
                 Slips = { new Slip { Code = "sign-of-work", Value = () => Work, Help = "The weight acts downwards and the displacement is upwards." } },
                 Working = () => new[] { "W<sub>net</sub> = W<sub>pump</sub> + W<sub>w</sub> = 0", $"W<sub>w</sub> = {Num(-Work)} J" }
             });
             Questions.Add(power = new Question
             {
-                Number = "6.6", Concept = "Average power of the pump", Marks = 4, Unit = "W", Ask = "Calculate the average power of the pump while it lifts this water. Ignore energy lost as heat and sound.",
+                Number = "1.6", Concept = "Average power of the pump", Marks = 4, Unit = "W", Ask = "Calculate the average power of the pump while it lifts this water. Ignore energy lost as heat and sound.",
                 Answer = () => Power,
                 Slips =
                 {
@@ -139,7 +139,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "6.7", Concept = "A more powerful pump", Marks = 2, Ask = "Another pump has twice the power of this one. It lifts the same mass of water through the same height. How does it compare with the first pump?",
+                Number = "1.7", Concept = "A more powerful pump", Marks = 2, Ask = "Another pump has twice the power of this one. It lifts the same mass of water through the same height. How does it compare with the first pump?",
                 Options = new[] { "It does the same work in half the time", "It does twice the work in the same time", "It does twice the work in half the time", "It does half the work in the same time" },
                 Why = "The work mgΔh depends only on the mass and the height. P = W/Δt, so twice the power means half the time.",
                 Slips =

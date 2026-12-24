@@ -68,7 +68,7 @@ namespace Quest.Lab
             view = Choice("view", "Look at", new[] { "Experiment 1", "Experiment 2", "Experiment 3" }, () =>
             {
                 See();
-                Message = view.Index == 0 ? "Experiment 1: a copper strip in silver nitrate solution." : view.Index == 1 ? "Experiment 2: magnesium and copper in dilute hydrochloric acid." : can.Closed ? "Experiment 3: press Play to see what happens in the two cans." : "Experiment 3: the cans stay closed until you have chosen one in question 4.3.";
+                Message = view.Index == 0 ? "Experiment 1: a copper strip in silver nitrate solution." : view.Index == 1 ? "Experiment 2: magnesium and copper in dilute hydrochloric acid." : can.Closed ? "Experiment 3: press Play to see what happens in the two cans." : "Experiment 3: the cans stay closed until you have chosen one in question 1.3.";
             });
             Ask();
             Timeline(End30, 3, "min", 1);
@@ -117,18 +117,18 @@ namespace Quest.Lab
             double emf = y.Potential - 0.80;
             Questions.Add(new Question
             {
-                Number = "4.1.1", Concept = "Another observation", Marks = 1, Ask = "Experiment 1: what else can you see, besides the blue solution?",
+                Number = "1.1.1", Concept = "Another observation", Marks = 1, Ask = "Experiment 1: what else can you see, besides the blue solution?",
                 Options = new[] { "A silver-grey solid forms on the copper strip", "The copper strip becomes thicker with copper", "Bubbles of hydrogen form", "Red-brown rust forms on the strip" }, Why = "Silver ions become silver atoms. They form crystals on the strip, while the copper itself is slowly eaten away.",
                 Show = Run(() => 0, () => End30, "Watch the surface of the strip. You can go closer with your fingers or the mouse wheel.", () => Look(0))
             });
             Questions.Add(new Question
             {
-                Number = "4.1.2", Concept = "The oxidising agent", Marks = 1, Ask = "Experiment 1: write down the formula of the oxidising agent.",
+                Number = "1.1.2", Concept = "The oxidising agent", Marks = 1, Ask = "Experiment 1: write down the formula of the oxidising agent.",
                 Options = new[] { "Ag⁺", "Cu", "Cu²⁺", "NO₃⁻", "Ag" }, Why = "Ag⁺ ions gain electrons from copper. They are reduced, so they are the oxidising agent."
             });
             Questions.Add(blue = new Question
             {
-                Number = "4.1.3", Concept = "Why the solution turns blue", Marks = 3, Ask = "Experiment 1: explain why the solution turns blue, in terms of the relative strengths of the oxidising agents.",
+                Number = "1.1.3", Concept = "Why the solution turns blue", Marks = 3, Ask = "Experiment 1: explain why the solution turns blue, in terms of the relative strengths of the oxidising agents.",
                 Options = new[] { "Ag⁺ is a stronger oxidising agent than Cu²⁺, and it oxidises Cu to Cu²⁺", "Cu²⁺ is a stronger oxidising agent than Ag⁺, and it oxidises Ag to Ag⁺", "Ag⁺ is a stronger oxidising agent than Cu²⁺, and it reduces Cu to Cu²⁺", "Cu is a stronger oxidising agent than Ag, and it oxidises Ag⁺ to Ag" },
                 Why = "Copper atoms lose electrons to silver ions and go into the solution. Cu²⁺ ions make the solution blue.",
                 Slips =
@@ -141,7 +141,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.1.4", Concept = "Net ionic equation", Marks = 3, Ask = "Experiment 1: choose the balanced net ionic equation.",
+                Number = "1.1.4", Concept = "Net ionic equation", Marks = 3, Ask = "Experiment 1: choose the balanced net ionic equation.",
                 Options = new[] { "Cu + 2Ag⁺ → Cu²⁺ + 2Ag", "Cu + Ag⁺ → Cu²⁺ + Ag", "Cu²⁺ + 2Ag → Cu + 2Ag⁺", "Cu + 2Ag⁺ + 2e⁻ → Cu²⁺ + 2Ag + 2e⁻" },
                 Why = "Cu → Cu²⁺ + 2e⁻ and 2Ag⁺ + 2e⁻ → 2Ag. The two electrons cancel.",
                 Slips =
@@ -153,7 +153,7 @@ namespace Quest.Lab
             });
             Questions.Add(acidQ = new Question
             {
-                Number = "4.2", Concept = "Copper and acid", Marks = 2, Ask = "Experiment 2: explain why copper does not react with dilute hydrochloric acid, in terms of the relative strengths of the reducing agents.",
+                Number = "1.2", Concept = "Copper and acid", Marks = 2, Ask = "Experiment 2: explain why copper does not react with dilute hydrochloric acid, in terms of the relative strengths of the reducing agents.",
                 Options = new[] { "Cu is a weaker reducing agent than H₂, so it cannot reduce H⁺ ions", "Cu is a stronger reducing agent than H₂, so it cannot reduce H⁺ ions", "Cu is a weaker reducing agent than Cl⁻, so it cannot reduce Cl⁻ ions", "Cu is a weaker reducing agent than Mg, so magnesium protects it" },
                 Why = "Copper has a higher E° than hydrogen, so it does not give its electrons to H⁺ ions. Magnesium is a stronger reducing agent than H₂, and it reduces H⁺ to H₂.",
                 Slips = { new Slip { Option = 1, Code = "reducing-strength", Help = "The stronger reducing agent has the lower E°. Compare +0,34 V with 0,00 V." }, new Slip { Option = 2, Code = "wrong-pair", Help = "Which ions in the acid would have to gain electrons?" }, new Slip { Option = 3, Code = "wrong-pair", Help = "The two strips are in different beakers. Compare copper with the substance that would form." } },
@@ -162,7 +162,7 @@ namespace Quest.Lab
             });
             Questions.Add(can = new Question
             {
-                Number = "4.3", Concept = "Choosing a can", Marks = 4, Ask = $"Experiment 3: which can is suitable for the solution with {ion} ions? Choose the full explanation.",
+                Number = "1.3", Concept = "Choosing a can", Marks = 4, Ask = $"Experiment 3: which can is suitable for the solution with {ion} ions? Choose the full explanation.",
                 Options = new[]
                 {
                     $"Copper: Cu is a weaker reducing agent than {Y} and will not reduce {ion}. Fe is stronger than {Y} and will reduce {ion}", $"Iron: Fe is a weaker reducing agent than {Y} and will not reduce {ion}. Cu is stronger than {Y} and will reduce {ion}",
@@ -179,7 +179,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.4.1", Concept = "E° of a reaction", Marks = 4, Unit = "V", Within = 0, WithinAmount = 0.0051, Ask = $"A silver spoon falls into the solution with {ion} ions. Calculate E°<sub>cell</sub> for this reaction: 2Ag(s) + {ion}(aq) → 2Ag⁺(aq) + {Y}(s).",
+                Number = "1.4.1", Concept = "E° of a reaction", Marks = 4, Unit = "V", Within = 0, WithinAmount = 0.0051, Ask = $"A silver spoon falls into the solution with {ion} ions. Calculate E°<sub>cell</sub> for this reaction: 2Ag(s) + {ion}(aq) → 2Ag⁺(aq) + {Y}(s).",
                 Answer = () => emf,
                 Slips =
                 {
@@ -190,7 +190,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.4.2", Concept = "Spontaneous or not", Marks = 1, Ask = "Is the reaction in question 4.4.1 spontaneous?", KeepOrder = true,
+                Number = "1.4.2", Concept = "Spontaneous or not", Marks = 1, Ask = "Is the reaction in question 1.4.1 spontaneous?", KeepOrder = true,
                 Options = new[] { "Yes, because E°<sub>cell</sub> is positive", "Yes, because E°<sub>cell</sub> is negative", "No, because E°<sub>cell</sub> is positive", "No, because E°<sub>cell</sub> is negative" }, Right = 3,
                 Why = "A reaction is spontaneous under standard conditions only when E°cell is positive. The silver spoon does not react."
             });

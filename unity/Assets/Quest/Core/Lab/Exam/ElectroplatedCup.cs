@@ -24,7 +24,7 @@ namespace Quest.Lab
             $"A school wants to cover a steel trophy with a thin layer of {m.Name}. The trophy and a plate of pure {m.Name} are the two electrodes of an electrolytic cell.",
             $"The electrolyte is a solution of {salt}, {formula}. It contains {m.Ion}(aq) ions.",
             $"The power supply keeps the current constant for {Num(minutes)} minutes. In this time a mass of {Num(mass, 2)} g of {m.Name} forms on the trophy.",
-            "On the Scene tab, a card covers the terminals of the power supply, because question 5.2 asks about them."
+            "On the Scene tab, a card covers the terminals of the power supply, because question 1.2 asks about them."
         };
         public override string[] PastPapers => new[] { "NSC May/June 2024 P2, question 9", "NSC May/June 2023 P2, question 9", "NSC November 2021 P2, question 9" };
         public override string Model => "The layer is drawn thicker and brighter than it is. All the current forms metal on the trophy. Factories use other mixtures for a smooth layer, and some of them are very poisonous. The round windows show particles about a hundred million times larger than they are.";
@@ -76,13 +76,13 @@ namespace Quest.Lab
             string M = m.Symbol, ion = m.Ion, name = m.Name; int z = m.Charge;
             Questions.Add(new Question
             {
-                Number = "5.1", Concept = "Energy conversion", Marks = 1, Ask = "Write down the energy conversion that takes place in this cell.",
+                Number = "1.1", Concept = "Energy conversion", Marks = 1, Ask = "Write down the energy conversion that takes place in this cell.",
                 Options = new[] { "Electrical energy to chemical energy", "Chemical energy to electrical energy", "Electrical energy to kinetic energy", "Heat energy to chemical energy" },
                 Why = "An electrolytic cell uses electrical energy to produce a chemical change. A galvanic cell does the opposite."
             });
             Questions.Add(terminal = new Question
             {
-                Number = "5.2", Concept = "Connecting the trophy", Marks = 2, Ask = "To which terminal of the power supply must the trophy be connected? Choose the answer with the right reason.",
+                Number = "1.2", Concept = "Connecting the trophy", Marks = 2, Ask = "To which terminal of the power supply must the trophy be connected? Choose the answer with the right reason.",
                 Options = new[] { $"Negative: {ion} ions must be reduced on the trophy", $"Positive: {ion} ions must be oxidised on the trophy", "Positive: the trophy must attract negative ions", "Negative: the steel must be oxidised" },
                 Why = $"The negative terminal gives electrons to the trophy, so the trophy is the cathode. {ion} ions gain the electrons and become {name}.",
                 Slips =
@@ -96,7 +96,7 @@ namespace Quest.Lab
             string wrong = z == 1 ? $"{ion} + 2e⁻ → {M}" : $"{ion} + e⁻ → {M}";
             Questions.Add(half = new Question
             {
-                Number = "5.3", Concept = "Half-reaction on the trophy", Marks = 2, Ask = "Write down the half-reaction that takes place at the trophy.",
+                Number = "1.3", Concept = "Half-reaction on the trophy", Marks = 2, Ask = "Write down the half-reaction that takes place at the trophy.",
                 Options = new[] { m.Reduction, m.Oxidation, $"{ion} + {m.Electrons} ⇌ {M}", wrong, "Fe → Fe²⁺ + 2e⁻" }, Why = $"Reduction takes place at the cathode. Each {ion} ion gains {(z == 1 ? "one electron" : z == 2 ? "two electrons" : "three electrons")}.",
                 Slips =
                 {
@@ -108,13 +108,13 @@ namespace Quest.Lab
             });
             Questions.Add(flowing = new Question
             {
-                Number = "5.4", Concept = "Direction of the electrons", Marks = 1, Ask = "In which direction do electrons flow in the wires?",
+                Number = "1.4", Concept = "Direction of the electrons", Marks = 1, Ask = "In which direction do electrons flow in the wires?",
                 Options = new[] { "From the plate to the supply, and from the supply to the trophy", "From the trophy to the supply, and from the supply to the plate", "From both electrodes to the supply", "Through the solution, from the trophy to the plate" }, Why = $"{ElectrochemText.Capital(name)} atoms leave their electrons in the plate. The supply pushes electrons to the trophy.",
                 Show = Freeze(() => 0, "At which electrode are electrons used up? At which one are they set free?", () => Look(0)), Prove = Run(() => 0, () => End, "Follow the yellow electrons in the wires.", () => Look(0))
             });
             Questions.Add(same = new Question
             {
-                Number = "5.5", Concept = "Concentration of the electrolyte", Marks = 2, Ask = $"What happens to the concentration of the {ion} ions while the cell works? Choose the answer with the right reason.",
+                Number = "1.5", Concept = "Concentration of the electrolyte", Marks = 2, Ask = $"What happens to the concentration of the {ion} ions while the cell works? Choose the answer with the right reason.",
                 Options = new[] { $"It stays the same: {M} is oxidised as fast as {ion} is reduced", $"It decreases: {ion} ions are used up at the trophy", $"It increases: the plate forms more and more {ion} ions", "It stays the same: no ions react at the electrodes" },
                 Why = $"For every {ion} ion that becomes {name} at the trophy, one {name} atom of the plate becomes an ion.",
                 Slips = { new Slip { Option = 1, Code = "one-electrode-only", Help = "That is right for the trophy. What happens at the plate at the same time?" }, new Slip { Option = 2, Code = "one-electrode-only", Help = "That is right for the plate. What happens at the trophy at the same time?" }, new Slip { Option = 3, Code = "no-reaction", Help = "The plate gets thinner. Where do its atoms go?" } },
@@ -123,7 +123,7 @@ namespace Quest.Lab
             });
             Questions.Add(charge = new Question
             {
-                Number = "5.6", Concept = "Charge from mass", Marks = 4, Unit = "C", Within = 0.02, Ask = $"Calculate the total charge that passes through the cell while {Num(mass, 2)} g of {name} forms.",
+                Number = "1.6", Concept = "Charge from mass", Marks = 4, Unit = "C", Within = 0.02, Ask = $"Calculate the total charge that passes through the cell while {Num(mass, 2)} g of {name} forms.",
                 Answer = () => Passed,
                 Slips =
                 {
@@ -135,7 +135,7 @@ namespace Quest.Lab
             });
             Questions.Add(current = new Question
             {
-                Number = "5.7", Concept = "Current", Marks = 3, Unit = "A", Within = 0.025, Ask = $"Calculate the current that the power supply gives for the {Num(minutes)} minutes.",
+                Number = "1.7", Concept = "Current", Marks = 3, Unit = "A", Within = 0.025, Ask = $"Calculate the current that the power supply gives for the {Num(minutes)} minutes.",
                 Answer = () => Current,
                 Slips = { new Slip { Code = "minutes-not-seconds", Value = () => Passed / minutes, Help = "The time must be in seconds." } },
                 Working = () => new[] { "q = IΔt", $"{Num(Passed, 0)} = I({Num(minutes)} × 60)", $"I = {Num(Current, 2)} A" },

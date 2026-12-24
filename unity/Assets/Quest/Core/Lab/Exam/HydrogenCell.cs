@@ -67,7 +67,7 @@ namespace Quest.Lab
             string[] names = { "zinc", "iron", "cadmium", "nickel", "tin", "copper" };
             Questions.Add(reading = new Question
             {
-                Number = "2.1", Concept = "Reading of cell 1", Marks = 1, Unit = "V", Within = 0, WithinAmount = 0.0051, Ask = "Write down the initial reading on the voltmeter for cell 1.",
+                Number = "1.1", Concept = "Reading of cell 1", Marks = 1, Unit = "V", Within = 0, WithinAmount = 0.0051, Ask = "Write down the initial reading on the voltmeter for cell 1.",
                 Answer = () => 0.77, Slips = { new Slip { Code = "wrong-iron-half-cell", Value = () => 0.44, Help = "Half-cell A has Fe³⁺ and Fe²⁺ ions, and no solid iron." }, new Slip { Code = "sign-of-emf", Value = () => -0.77, Help = "The emf of a working cell is positive." } },
                 Working = () => new[] { "E° of the hydrogen half-cell is 0,00 V.", "E°<sub>cell</sub> = 0,77 − 0,00 = 0,77 V" },
                 Show = Freeze(() => 0, "The solution in A contains two kinds of iron ions, and the strip is platinum. Find that half-reaction on the table.", () => { Use(0); Look(0); }),
@@ -75,7 +75,7 @@ namespace Quest.Lab
             });
             Questions.Add(cathode = new Question
             {
-                Number = "2.2", Concept = "The cathode of cell 1", Marks = 3, Ask = "Which electrode is the cathode of cell 1? Choose the full explanation, in terms of the relative strengths of the reducing agents.",
+                Number = "1.2", Concept = "The cathode of cell 1", Marks = 3, Ask = "Which electrode is the cathode of cell 1? Choose the full explanation, in terms of the relative strengths of the reducing agents.",
                 Options = new[]
                 {
                     "A: H₂ is a stronger reducing agent than Fe²⁺, and it will reduce Fe³⁺ to Fe²⁺", "A: Fe²⁺ is a stronger reducing agent than H₂, and it will reduce H⁺ to H₂",
@@ -92,7 +92,7 @@ namespace Quest.Lab
             });
             Questions.Add(half = new Question
             {
-                Number = "2.3", Concept = "Half-reaction at electrode B", Marks = 2, Ask = "Which half-reaction takes place at electrode B in cell 1?",
+                Number = "1.3", Concept = "Half-reaction at electrode B", Marks = 2, Ask = "Which half-reaction takes place at electrode B in cell 1?",
                 Options = new[] { "H₂ → 2H⁺ + 2e⁻", "2H⁺ + 2e⁻ → H₂", "H₂ ⇌ 2H⁺ + 2e⁻", "H₂ → H⁺ + e⁻", "Pt → Pt²⁺ + 2e⁻" },
                 Why = "Hydrogen is oxidised. Each H₂ molecule loses two electrons and forms two H⁺ ions. The platinum does not react.",
                 Slips =
@@ -105,7 +105,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.4", Concept = "Cell notation of cell 1", Marks = 3, Ask = "Choose the correct cell notation for cell 1.",
+                Number = "1.4", Concept = "Cell notation of cell 1", Marks = 3, Ask = "Choose the correct cell notation for cell 1.",
                 Options = new[] { "Pt(s) | H₂(g) | H⁺(aq) || Fe³⁺(aq), Fe²⁺(aq) | Pt(s)", "Pt(s) | Fe²⁺(aq), Fe³⁺(aq) || H⁺(aq) | H₂(g) | Pt(s)", "Pt(s) | H₂(g) | H⁺(aq) || Fe³⁺(aq) | Fe²⁺(aq) | Fe(s)", "H₂(g) | H⁺(aq) || Fe³⁺(aq), Fe²⁺(aq)" },
                 Why = "The anode is on the left. A comma separates Fe³⁺ and Fe²⁺, because both are in the same solution. Both electrodes are platinum.",
                 Slips =
@@ -117,7 +117,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.5", Concept = "Reading of zero", Marks = 1, Ask = "After cell 1 has worked for a long time, the reading on the voltmeter is zero. Why?",
+                Number = "1.5", Concept = "Reading of zero", Marks = 1, Ask = "After cell 1 has worked for a long time, the reading on the voltmeter is zero. Why?",
                 Options = new[] { "The cell reaction has reached equilibrium", "The platinum electrodes have dissolved", "The salt bridge has no ions left", "All the electrons are used up" },
                 Why = "At equilibrium the forward and the reverse reactions have the same rate, so there is no net flow of electrons. The emf is zero.",
                 Show = Run(() => Hours * 0.55, () => Hours, "Watch the motor and the colour in A until the motor stops.", () => { Use(0); Look(0); }),
@@ -125,7 +125,7 @@ namespace Quest.Lab
             });
             Questions.Add(potential = new Question
             {
-                Number = "2.6.1", Concept = "Reduction potential of X", Marks = 4, Unit = "V", Within = 0, WithinAmount = 0.0051, Ask = "Calculate the standard reduction potential of the half-cell X²⁺ | X in cell 2.",
+                Number = "1.6.1", Concept = "Reduction potential of X", Marks = 4, Unit = "V", Within = 0, WithinAmount = 0.0051, Ask = "Calculate the standard reduction potential of the half-cell X²⁺ | X in cell 2.",
                 Answer = () => x.Potential,
                 Slips = { new Slip { Code = "x-as-cathode", Value = () => -x.Potential, Help = "Strip X loses mass. Is X the cathode or the anode?" } },
                 Working = () => new[] { "The mass of X decreases, so X is oxidised. X is the anode.", "E°<sub>cell</sub> = E°<sub>reduction</sub> − E°<sub>oxidation</sub>", $"{Redox.Fixed(-x.Potential, 2)} = 0,00 − E°<sub>X</sub>", $"E°<sub>X</sub> = {Redox.Fixed(x.Potential, 2)} V" },
@@ -134,13 +134,13 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.6.2", Concept = "Name of metal X", Marks = 1, Ask = "Use the table of standard reduction potentials. Which metal is X?", KeepOrder = true,
+                Number = "1.6.2", Concept = "Name of metal X", Marks = 1, Ask = "Use the table of standard reduction potentials. Which metal is X?", KeepOrder = true,
                 Options = names, Right = Array.IndexOf(names, x.Name), Why = $"{ElectrochemText.Capital(x.Name)} has a standard reduction potential of {Redox.Fixed(x.Potential, 2)} V."
             });
             string[] right = { "X²⁺ ; H⁺ ; Fe³⁺", "Fe³⁺ ; H⁺ ; X²⁺", "H⁺ ; X²⁺ ; Fe³⁺", "X²⁺ ; Fe³⁺ ; H⁺" };
             Questions.Add(order = new Question
             {
-                Number = "2.7", Concept = "Order of oxidising agents", Marks = 3, Ask = "Arrange the oxidising agents H⁺, Fe³⁺ and X²⁺ in order of INCREASING strength.",
+                Number = "1.7", Concept = "Order of oxidising agents", Marks = 3, Ask = "Arrange the oxidising agents H⁺, Fe³⁺ and X²⁺ in order of INCREASING strength.",
                 Options = right,
                 Why = "Hydrogen reduces Fe³⁺, so Fe³⁺ is a stronger oxidising agent than H⁺. Metal X reduces H⁺, so H⁺ is stronger than X²⁺.",
                 Slips =

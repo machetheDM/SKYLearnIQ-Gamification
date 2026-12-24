@@ -87,7 +87,7 @@ namespace Quest.Lab
         {
             Questions.Add(name = new Question
             {
-                Number = "3.1", Concept = "Name the component", Marks = 1, Ask = "Write down the name of component A, the ring on the axle that is cut into two halves.",
+                Number = "1.1", Concept = "Name the component", Marks = 1, Ask = "Write down the name of component A, the ring on the axle that is cut into two halves.",
                 Options = new[] { "Split ring (commutator)", "Slip rings", "Armature", "Carbon brush" },
                 Why = "A DC motor has a split ring, which is also called a commutator.",
                 Slips = { new Slip { Option = 1, Code = "slip-for-split", Help = "Slip rings are two whole rings. Look at the gaps in this ring." } },
@@ -95,14 +95,14 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.2", Concept = "Energy in a motor", Marks = 2, Ask = "State the energy conversion that takes place while the motor turns.",
+                Number = "1.2", Concept = "Energy in a motor", Marks = 2, Ask = "State the energy conversion that takes place while the motor turns.",
                 Options = new[] { "Electrical energy to mechanical (kinetic) energy", "Mechanical (kinetic) energy to electrical energy", "Magnetic energy to electrical energy" },
                 Why = "The battery supplies electrical energy to the coil, and the coil turns.",
                 Slips = { new Slip { Option = 1, Code = "generator-for-motor", Help = "That is what a generator does. What does this machine receive, and what does it give?" } }
             });
             Questions.Add(direction = new Question
             {
-                Number = "3.3", Concept = "Direction of rotation", Marks = 2, KeepOrder = true, Ask = "Naledi lets the coil go. In which direction does it turn, as seen from the front?",
+                Number = "1.3", Concept = "Direction of rotation", Marks = 2, KeepOrder = true, Ask = "Naledi lets the coil go. In which direction does it turn, as seen from the front?",
                 Options = new[] { "Clockwise", "Anticlockwise" }, Right = Clockwise > 0 ? 0 : 1,
                 Why = $"The current flows {(plus > 0 ? "to the back" : "to the front")} in the left side of the coil, and the field points to the {(north > 0 ? "right" : "left")}. The left-hand rule gives a force that points {(Clockwise > 0 ? "up" : "down")} on the left side and {(Clockwise > 0 ? "down" : "up")} on the right side.",
                 Show = Freeze(() => 0, "Look at the left side of the coil. Which way do the yellow dots go in it? Set the second finger that way, and the first finger from N to S. The thumb then shows the force on the left side.", Far),
@@ -110,23 +110,23 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.4", Concept = "Function of the commutator", Marks = 2, Ask = "What is the function of component A in this motor?",
+                Number = "1.4", Concept = "Function of the commutator", Marks = 2, Ask = "What is the function of component A in this motor?",
                 Options = new[] { "It reverses the current in the coil every half turn, so that the coil keeps turning in one direction", "It keeps the current in the coil in one direction, so that the coil keeps turning in one direction", "It makes the current in the coil larger, so that the coil turns faster", "It changes the direct current of the battery into a larger voltage" },
                 Why = "After half a turn, the side that was on the left is on the right. Its force must now have the opposite direction, so its current must reverse.",
                 Slips = { new Slip { Option = 1, Code = "coil-current-constant", Help = "Follow the copper side for one full turn. Does the current in it always have the same direction?" } },
-                Show = () => { if (direction.Closed) Run(() => 0, () => 1.2 * Turn, "Follow the copper side. Look at the yellow arrow on it before and after the gaps pass the brushes.", Near)(); else Freeze(() => 0, "Each half of A is joined to one end of the coil. After half a turn, each half touches the other brush. Answer question 3.3 to set the coil free.", Near)(); },
+                Show = () => { if (direction.Closed) Run(() => 0, () => 1.2 * Turn, "Follow the copper side. Look at the yellow arrow on it before and after the gaps pass the brushes.", Near)(); else Freeze(() => 0, "Each half of A is joined to one end of the coil. After half a turn, each half touches the other brush. Answer question 1.3 to set the coil free.", Near)(); },
                 Prove = Run(() => 0, () => 1.2 * Turn, "The yellow arrow on the copper side reverses at each gap. The side on the left always has the same current and the same force.", Far)
             });
             Questions.Add(new Question
             {
-                Number = "3.5", Concept = "Make the motor turn faster", Marks = 2, Ask = "Which TWO changes will make the coil turn faster? Choose both.",
+                Number = "1.5", Concept = "Make the motor turn faster", Marks = 2, Ask = "Which TWO changes will make the coil turn faster? Choose both.",
                 Options = new[] { "Use stronger magnets", "Use a battery with a higher emf", "Swap the leads to the battery", "Use a coil with a smaller area", "Replace the split ring with slip rings" }, Rights = new[] { 0, 1 },
                 Why = "A stronger field or a larger current gives a larger force on each side of the coil. More turns or a larger area also give a larger turning effect.",
                 Slips = { new Slip { Option = 2, Code = "swap-is-faster", Help = "Does a current in the other direction have a different size?" }, new Slip { Option = 3, Code = "small-coil", Help = "A smaller coil has less turning effect: the wires are shorter and closer to the axle." }, new Slip { Option = 4, Code = "slip-rings-in-motor", Help = "What would the motor do after half a turn if the current in the coil did not reverse?" } }
             });
             Questions.Add(swap = new Question
             {
-                Number = "3.6", Concept = "Reverse the rotation", Marks = 2, Ask = "Which of these changes, made to the motor as it was at first, will reverse the direction of rotation? Choose every right change.",
+                Number = "1.6", Concept = "Reverse the rotation", Marks = 2, Ask = "Which of these changes, made to the motor as it was at first, will reverse the direction of rotation? Choose every right change.",
                 Options = new[] { "Swap the leads to the battery, and leave the magnets as they are", "Swap the two poles of the magnets, and leave the battery as it is", "Swap the leads to the battery and also swap the poles", "Replace the magnets with stronger ones" }, Rights = new[] { 0, 1 },
                 Why = "The force reverses when the current reverses or when the field reverses. When both reverse, the force stays the same.",
                 Slips = { new Slip { Option = 2, Code = "both-reverse", Help = "Use the left hand. Reverse the first finger AND the second finger. What happens to the thumb?" }, new Slip { Option = 3, Code = "strength-reverses", Help = "That changes the size of the force. Does it change its direction?" } },
@@ -135,7 +135,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.7", Concept = "Change the motor into an AC generator", Marks = 1, Ask = "Naledi takes the battery away, connects a lamp and turns the coil by hand. Which component must she replace so that the machine is an AC generator?",
+                Number = "1.7", Concept = "Change the motor into an AC generator", Marks = 1, Ask = "Naledi takes the battery away, connects a lamp and turns the coil by hand. Which component must she replace so that the machine is an AC generator?",
                 Options = new[] { "The split ring, with slip rings", "The magnets, with stronger magnets", "The coil, with a coil of more turns", "The brushes, with a second battery" },
                 Why = "With slip rings, each end of the coil always stays connected to the same brush. The current in the lamp then changes direction every half turn."
             });

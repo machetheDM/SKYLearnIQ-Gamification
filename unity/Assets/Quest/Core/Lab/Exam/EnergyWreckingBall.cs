@@ -91,7 +91,7 @@ namespace Quest.Lab
         {
             Questions.Add(power = new Question
             {
-                Number = "7.1", Concept = "Average power of the crane", Marks = 3, Unit = "W", Ask = "Calculate the average power of the crane while it lifts the ball from its lowest position to point R.",
+                Number = "1.1", Concept = "Average power of the crane", Marks = 3, Unit = "W", Ask = "Calculate the average power of the crane while it lifts the ball from its lowest position to point R.",
                 Answer = () => Energy / lift,
                 Slips =
                 {
@@ -103,7 +103,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "7.2", Concept = "Energy conversion in the swing", Marks = 1, Ask = "Which energy conversion takes place while the ball swings down from R?",
+                Number = "1.2", Concept = "Energy conversion in the swing", Marks = 1, Ask = "Which energy conversion takes place while the ball swings down from R?",
                 Options = new[] { "Gravitational potential energy to kinetic energy", "Kinetic energy to gravitational potential energy", "Gravitational potential energy to heat" },
                 Why = "The ball loses height and gains speed. The sum of the two energies stays constant during the swing.",
                 Slips = { new Slip { Option = 1, Code = "conversion-reversed", Help = "Does the ball get higher or lower? Does it get faster or slower?" }, new Slip { Option = 2, Code = "heat-in-swing", Help = "Air friction is ignored." } },
@@ -111,7 +111,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "7.3", Concept = "Tension in the cable", Marks = 2, Ask = "The tension in the cable is a non-conservative force. Why is the mechanical energy of the ball still conserved during the swing?",
+                Number = "1.3", Concept = "Tension in the cable", Marks = 2, Ask = "The tension in the cable is a non-conservative force. Why is the mechanical energy of the ball still conserved during the swing?",
                 Options = new[]
                 {
                     "The tension is always perpendicular to the motion of the ball, so it does no work", "The tension is equal to the weight of the ball, so the net work is zero",
@@ -127,7 +127,7 @@ namespace Quest.Lab
             });
             Questions.Add(speed = new Question
             {
-                Number = "7.4", Concept = "Speed at the lowest point", Marks = 3, Unit = "m·s⁻¹", Ask = "Use ENERGY PRINCIPLES. Calculate the speed of the ball just before it strikes the wall.",
+                Number = "1.4", Concept = "Speed at the lowest point", Marks = 3, Unit = "m·s⁻¹", Ask = "Use ENERGY PRINCIPLES. Calculate the speed of the ball just before it strikes the wall.",
                 Answer = () => Speed,
                 Slips = { new Slip { Code = "no-square-root", Value = () => Speed * Speed, Help = "That is v². Take the square root." }, new Slip { Code = "forgot-half", Value = () => Math.Sqrt(G * height), Help = "Check the formula for kinetic energy. It has a ½." } },
                 Working = () => new[] { "(E<sub>p</sub> + E<sub>k</sub>)<sub>R</sub> = (E<sub>p</sub> + E<sub>k</sub>)<sub>lowest</sub>", $"({Num(mass)})(9,8)({Num(height)}) + 0 = 0 + ½({Num(mass)})v²", $"v = {Num(Speed)} m·s⁻¹" },
@@ -136,7 +136,7 @@ namespace Quest.Lab
             });
             Questions.Add(force = new Question
             {
-                Number = "7.5", Concept = "Average force of the wall", Marks = 5, Unit = "N", Ask = "Use ENERGY PRINCIPLES. Calculate the magnitude of the average force that the wall exerts on the ball while the ball moves into the wall.",
+                Number = "1.5", Concept = "Average force of the wall", Marks = 5, Unit = "N", Ask = "Use ENERGY PRINCIPLES. Calculate the magnitude of the average force that the wall exerts on the ball while the ball moves into the wall.",
                 Answer = () => Force,
                 Slips =
                 {
@@ -149,7 +149,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "7.6", Concept = "Conservative or non-conservative", Marks = 2, Ask = "Is the force that the wall exerts on the ball conservative or non-conservative? Choose the answer with the right reason.",
+                Number = "1.6", Concept = "Conservative or non-conservative", Marks = 2, Ask = "Is the force that the wall exerts on the ball conservative or non-conservative? Choose the answer with the right reason.",
                 Options = new[]
                 {
                     "Non-conservative: its work changes mechanical energy into heat, sound and broken bricks, which can't be returned to the ball", "Conservative: the force acts opposite to the motion of the ball",
@@ -165,7 +165,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "7.7", Concept = "A softer wall", Marks = 2, Ask = "The same ball swings from R into a softer wall. It moves TWICE the distance into this wall before it stops. How does the average force of this wall compare with your answer in 7.5?",
+                Number = "1.7", Concept = "A softer wall", Marks = 2, Ask = "The same ball swings from R into a softer wall. It moves TWICE the distance into this wall before it stops. How does the average force of this wall compare with your answer in 1.5?",
                 Options = new[] { "It is half as large: the same change in kinetic energy happens over twice the distance", "It is the same: the kinetic energy of the ball is the same", "It is twice as large: the wall does more work on the ball", "It is a quarter as large: the distance must be squared" },
                 Why = "FΔx is equal to the kinetic energy at the wall, which does not change. Twice the distance means half the force. Helmets and airbags use the same idea.",
                 Slips =

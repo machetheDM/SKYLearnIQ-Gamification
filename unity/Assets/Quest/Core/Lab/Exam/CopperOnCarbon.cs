@@ -41,7 +41,7 @@ namespace Quest.Lab
             LiquidLow = new V3(-0.13, 0.14, -0.28); LiquidHigh = new V3(0.13, 0.58, 0);
             LeftLens.Metal = RightLens.Metal = "4A4E53";
             gas = Scene.Emit(new Emitter { Size = 0.017, Life = 1.6, Spread = 0.06, Speed = new V3(0, 0.32, 0), Ceiling = 0.62, Alpha = 0.9, At = new V3(LeftIsAnode ? -0.2 : 0.2, 0.14, 0) });
-            salt = Choice("salt", "Solution", new[] { "CuCl₂ only", "CuCl₂ and " + Salt }, () => Freeze(() => 0, salt.Index == 0 ? "A fresh solution of copper(II) chloride." : added.Closed ? "Press Play, and look at the surface of each rod." : "The windows and the rods stay unchanged for this solution until you have answered question 8.6.")());
+            salt = Choice("salt", "Solution", new[] { "CuCl₂ only", "CuCl₂ and " + Salt }, () => Freeze(() => 0, salt.Index == 0 ? "A fresh solution of copper(II) chloride." : added.Closed ? "Press Play, and look at the surface of each rod." : "The windows and the rods stay unchanged for this solution until you have answered question 1.6.")());
             Ask();
             SeePoles = SeeWire = SeeIons = () => half.Closed; SeeCathode = () => salt.Index == 0 ? half.Closed : added.Closed; SeeAnode = () => salt.Index == 0 ? possible.Closed && larger.Closed : added.Closed;
             Timeline(minutes, minutes / 10, "min", 1);
@@ -81,7 +81,7 @@ namespace Quest.Lab
             void Only() => salt.Index = 0;
             Questions.Add(half = new Question
             {
-                Number = "8.1", Concept = "Half-reaction at the cathode", Marks = 2, Ask = $"Write down the half-reaction that takes place at rod {C}.",
+                Number = "1.1", Concept = "Half-reaction at the cathode", Marks = 2, Ask = $"Write down the half-reaction that takes place at rod {C}.",
                 Options = new[] { "Cu²⁺ + 2e⁻ → Cu", "Cu → Cu²⁺ + 2e⁻", "Cu²⁺ + 2e⁻ ⇌ Cu", "2H₂O + 2e⁻ → H₂ + 2OH⁻", "2Cl⁻ → Cl₂ + 2e⁻" }, Why = $"Rod {C} is on the negative terminal, so it is the cathode. Cu²⁺ is a stronger oxidising agent than water, so Cu²⁺ is reduced.",
                 Slips =
                 {
@@ -93,15 +93,15 @@ namespace Quest.Lab
             });
             Questions.Add(possible = new Question
             {
-                Number = "8.2", Concept = "Possible reactions at the anode", Marks = 4, Ask = $"TWO oxidation half-reactions are possible at rod {A}. Choose both.",
+                Number = "1.2", Concept = "Possible reactions at the anode", Marks = 4, Ask = $"TWO oxidation half-reactions are possible at rod {A}. Choose both.",
                 Options = new[] { "2Cl⁻ → Cl₂ + 2e⁻", "2H₂O → O₂ + 4H⁺ + 4e⁻", "Cu → Cu²⁺ + 2e⁻", "2H₂O + 2e⁻ → H₂ + 2OH⁻", "Cl₂ + 2e⁻ → 2Cl⁻" }, Rights = new[] { 0, 1 }, Why = "Cl⁻ ions and water molecules are both near the anode, and both can lose electrons.",
                 Slips = { new Slip { Option = 2, Code = "carbon-not-copper", Help = "The rods are carbon. Is there copper metal at the anode?" }, new Slip { Option = 3, Code = "reduction-at-anode", Help = "That half-reaction gains electrons." }, new Slip { Option = 4, Code = "reduction-at-anode", Help = "That half-reaction gains electrons." } },
                 Show = Freeze(() => 0, "This is the surface of the anode. Which particles in the solution can lose electrons? Remember the water.", () => { Only(); LookAtAnode(); }),
-                Prove = Freeze(() => 0, "Question 8.3 asks which of the two gives more gas. After that, you can watch both here.", () => { Only(); LookAtAnode(); })
+                Prove = Freeze(() => 0, "Question 1.3 asks which of the two gives more gas. After that, you can watch both here.", () => { Only(); LookAtAnode(); })
             });
             Questions.Add(larger = new Question
             {
-                Number = "8.3", Concept = "Which gas forms more", Marks = 2, Ask = $"Which gas forms in the larger amount at rod {A}? Choose the answer with the right reason.",
+                Number = "1.3", Concept = "Which gas forms more", Marks = 2, Ask = $"Which gas forms in the larger amount at rod {A}? Choose the answer with the right reason.",
                 Options = new[] { "Cl₂: the concentration of Cl⁻ ions is high", "O₂: water is a stronger reducing agent than Cl⁻", "O₂: there is more water than Cl⁻ in the solution", "Cl₂: Cl⁻ is a stronger reducing agent than water under standard conditions" }, Why = "The E° values are close: +1,23 V and +1,36 V. The high concentration of Cl⁻ ions favours the formation of chlorine.",
                 Slips = { new Slip { Option = 1, Code = "concentration-ignored", Help = "That is the order under standard conditions. This solution is concentrated." }, new Slip { Option = 2, Code = "concentration-ignored", Help = "Read the first sentence of the problem again. Which word describes the solution?" }, new Slip { Option = 3, Code = "reducing-strength", Help = "On the table, water has the lower E°, so it is the stronger reducing agent. What else counts here?" } },
                 Show = Freeze(() => 0, "Look at the ions near the anode. Is this solution dilute or concentrated?", () => { Only(); LookAtAnode(); }),
@@ -109,13 +109,13 @@ namespace Quest.Lab
             });
             Questions.Add(charge = new Question
             {
-                Number = "8.4", Concept = "Charge from current", Marks = 3, Unit = "C", Within = 0.005, Ask = "Calculate the charge that passes through the cell.", Answer = () => Passed,
+                Number = "1.4", Concept = "Charge from current", Marks = 3, Unit = "C", Within = 0.005, Ask = "Calculate the charge that passes through the cell.", Answer = () => Passed,
                 Slips = { new Slip { Code = "minutes-not-seconds", Value = () => Current * minutes, Help = "The time must be in seconds." }, new Slip { Code = "divided", Value = () => Current / (minutes * 60), Help = "Charge = current × time." } },
                 Working = () => new[] { "q = IΔt", $"= ({Num(Current)})({Num(minutes)} × 60)", $"= {Num(Passed, 0)} C" }, Show = Freeze(() => 0, "The problem gives the current and the time. Which unit must the time have?", () => { Only(); Look(0); })
             });
             Questions.Add(mass = new Question
             {
-                Number = "8.5", Concept = "Final mass of the cathode", Marks = 5, Unit = "g", Within = 0, WithinAmount = 0.021, Ask = $"Calculate the mass of rod {C} at the end. Give at least two decimals.", Answer = () => before + Copper,
+                Number = "1.5", Concept = "Final mass of the cathode", Marks = 5, Unit = "g", Within = 0, WithinAmount = 0.021, Ask = $"Calculate the mass of rod {C} at the end. Give at least two decimals.", Answer = () => before + Copper,
                 Slips =
                 {
                     new Slip { Code = "rod-forgotten", Value = () => Copper, Help = "That is the mass of the copper. Add the mass of the rod." }, new Slip { Code = "electron-ratio", Value = () => before + 2 * Copper, Help = "Each Cu²⁺ ion needs two electrons, so there are half as many copper atoms." },
@@ -127,7 +127,7 @@ namespace Quest.Lab
             });
             Questions.Add(added = new Question
             {
-                Number = "8.6", Concept = "Products with a bromide added", Marks = 2, Ask = $"The solution now contains CuCl₂ and a large amount of {Salt}. Which products form at rods {A} and {C}?",
+                Number = "1.6", Concept = "Products with a bromide added", Marks = 2, Ask = $"The solution now contains CuCl₂ and a large amount of {Salt}. Which products form at rods {A} and {C}?",
                 Options = new[] { $"Bromine at {A} and copper at {C}", $"Chlorine at {A} and copper at {C}", $"Bromine at {A} and {other.Name} at {C}", $"Chlorine at {A} and {other.Name} at {C}" },
                 Why = $"Br⁻ is a stronger reducing agent than Cl⁻ and water, so it is oxidised. Cu²⁺ is a stronger oxidising agent than {other.Ion}, so it is reduced.",
                 Slips =

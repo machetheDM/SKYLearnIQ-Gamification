@@ -102,7 +102,7 @@ namespace Quest.Lab
             double root = Math.Sqrt(2);
             Questions.Add(new Question
             {
-                Number = "6.1", Concept = "Define rms voltage", Marks = 2, Ask = "Define the term root mean square (rms) voltage of an AC source.",
+                Number = "1.1", Concept = "Define rms voltage", Marks = 2, Ask = "Define the term root mean square (rms) voltage of an AC source.",
                 Options = new[] { "The AC voltage that dissipates the same amount of energy as an equivalent DC voltage", "The greatest voltage of the AC source during one cycle", "The average voltage of the AC source during one cycle", "The AC voltage that gives the same current at every moment as a DC voltage" },
                 Why = "P and Q show this: they get equal energy in equal time, so the rms voltage of the source is equal to the voltage of the battery.",
                 Slips = { new Slip { Option = 1, Code = "rms-is-peak", Help = "That is the maximum voltage." }, new Slip { Option = 2, Code = "rms-is-mean", Help = "The voltage is positive for half of the cycle and negative for the other half. What is the average?" }, new Slip { Option = 3, Code = "same-every-moment", Help = "The alternating current changes all the time, but the direct current is constant. What is the same for both?" } },
@@ -111,14 +111,14 @@ namespace Quest.Lab
             });
             Questions.Add(rms = new Question
             {
-                Number = "6.2", Concept = "rms voltage from energy", Marks = 4, Unit = "V", Ask = "Calculate the rms voltage of the AC source.", Answer = () => volts,
+                Number = "1.2", Concept = "rms voltage from energy", Marks = 4, Unit = "V", Ask = "Calculate the rms voltage of the AC source.", Answer = () => volts,
                 Slips = { new Slip { Code = "forgot-root", Value = () => Watts * ohms, Help = "That is V². Take the square root." }, new Slip { Code = "divided-by-root-two", Value = () => volts / root, Help = "The average power already gives the rms voltage. Don't divide by √2." }, new Slip { Code = "forgot-time", Value = () => Math.Sqrt(Joules * ohms), Help = "That uses the energy in place of the power. First calculate P = W ÷ Δt." } },
                 Working = () => new[] { "P<sub>ave</sub> = W / Δt", $"= {Num(Joules)} / {Num(seconds)} = {Num(Watts)} W", "P<sub>ave</sub> = V<sup>2</sup><sub>rms</sub> / R", $"{Num(Watts)} = V<sup>2</sup><sub>rms</sub> / {Num(ohms)}", $"V<sub>rms</sub> = {Num(volts)} V" },
                 Show = Run(() => 0, () => End, "Q gets its energy in pulses, and P gets it steadily. Compare the columns at the end. What does that tell you about the average power of each?", () => { source.Index = 0; screen.Index = 0; Far(); })
             });
             Questions.Add(new Question
             {
-                Number = "6.3", Concept = "Maximum voltage", Marks = 3, Unit = "V", Ask = "Calculate the maximum (peak) voltage of the AC source.", Answer = () => Peak,
+                Number = "1.3", Concept = "Maximum voltage", Marks = 3, Unit = "V", Ask = "Calculate the maximum (peak) voltage of the AC source.", Answer = () => Peak,
                 Slips = { new Slip { Code = "divided", Value = () => volts / root, Help = "The maximum voltage must be larger than the rms voltage." }, new Slip { Code = "doubled", Value = () => 2 * volts, Help = "Multiply by √2, not by 2." } },
                 Working = () => new[] { "V<sub>rms</sub> = V<sub>max</sub> / √2", $"{Num(volts)} = V<sub>max</sub> / √2", $"V<sub>max</sub> = {Num(Peak)} V" },
                 Show = Freeze(() => 0, "The screen shows the two voltages. Is the peak of the blue curve above or below the voltage of the battery?", () => { source.Index = 0; screen.Index = 1; Far(); }),
@@ -126,14 +126,14 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "6.4", Concept = "Frequency of the source", Marks = 2, Unit = "Hz", Ask = "Calculate the frequency of the AC source.", Answer = () => 1 / turn,
+                Number = "1.4", Concept = "Frequency of the source", Marks = 2, Unit = "Hz", Ask = "Calculate the frequency of the AC source.", Answer = () => 1 / turn,
                 Slips = { new Slip { Code = "counted-power-peaks", Value = () => 2 / turn, Help = "The power has two peaks in each cycle, but the voltage has only one positive peak." }, new Slip { Code = "period-for-frequency", Value = () => turn, Help = "That is the time for one cycle." } },
                 Working = () => new[] { "f = 1 / T", $"= 1 / {Num(turn, 3)}", $"= {Num(1 / turn)} Hz" },
                 Show = Run(() => 0, () => turn, "Follow the voltage from zero, through one positive and one negative peak, back to zero. That is one full cycle.", () => { source.Index = 0; screen.Index = 1; Far(); })
             });
             Questions.Add(quarter = new Question
             {
-                Number = "6.5", Concept = "Half the maximum voltage", Marks = 2, Ask = $"The maximum voltage of the AC source is now halved. How much energy does Q get in {Num(seconds)} s?",
+                Number = "1.5", Concept = "Half the maximum voltage", Marks = 2, Ask = $"The maximum voltage of the AC source is now halved. How much energy does Q get in {Num(seconds)} s?",
                 Options = new[] { "One quarter of the energy that P gets", "Half of the energy that P gets", "The same energy as P", "1/√2 of the energy that P gets" },
                 Why = "The rms voltage is also halved. P = V²/R, so the average power is (½)² = ¼ of what it was.",
                 Slips = { new Slip { Option = 1, Code = "power-is-linear", Help = "When the voltage is halved, the current in Q is also halved. What happens to P = VI?" }, new Slip { Option = 3, Code = "root-two-again", Help = "√2 connects the rms and maximum values. Here both are halved. Use P = V²/R." } },
@@ -141,7 +141,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "6.6", Concept = "Why mains electricity is AC", Marks = 2, Ask = "A battery and an AC source can heat a resistor equally well. Why do power stations supply AC to towns that are far away?",
+                Number = "1.6", Concept = "Why mains electricity is AC", Marks = 2, Ask = "A battery and an AC source can heat a resistor equally well. Why do power stations supply AC to towns that are far away?",
                 Options = new[] { "Transformers can step up AC to a high voltage, so the current in the power lines is small and little energy is lost", "AC delivers more energy than DC with the same rms value", "AC has no energy losses in the power lines", "AC is safer than DC at the same voltage" },
                 Why = "For the same power, a higher voltage means a smaller current. The energy lost in the lines depends on I²R.",
                 Slips = { new Slip { Option = 1, Code = "ac-gives-more", Help = "Look at the two columns again at the end of a full cycle." }, new Slip { Option = 2, Code = "no-losses", Help = "The lines have resistance, so there is always some loss. How can it be made small?" } }

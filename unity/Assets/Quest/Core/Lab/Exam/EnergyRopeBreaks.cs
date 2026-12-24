@@ -105,10 +105,10 @@ namespace Quest.Lab
 
         void Ask()
         {
-            Questions.Add(EnergyAsk.NonConservative("2.1", "Friction and the pull of the rope are non-conservative. The gravitational force is conservative."));
+            Questions.Add(EnergyAsk.NonConservative("1.1", "Friction and the pull of the rope are non-conservative. The gravitational force is conservative."));
             Questions.Add(free = new Question
             {
-                Number = "2.2", Concept = "Free-body diagram on the way up", Marks = 4, Ask = "On paper, draw a labelled free-body diagram for the crate while the motor pulls it up the ramp. Then choose every force that is on your diagram.",
+                Number = "1.2", Concept = "Free-body diagram on the way up", Marks = 4, Ask = "On paper, draw a labelled free-body diagram for the crate while the motor pulls it up the ramp. Then choose every force that is on your diagram.",
                 Options = new[]
                 {
                     "The gravitational force (weight), vertically downwards", "The normal force, perpendicular to the ramp", "The tension in the rope, up the ramp", "The frictional force, down the ramp",
@@ -122,7 +122,7 @@ namespace Quest.Lab
             });
             Questions.Add(speed = new Question
             {
-                Number = "2.3", Concept = "Speed when the rope breaks", Marks = 5, Unit = "m·s⁻¹", Ask = "Use ENERGY PRINCIPLES to calculate the speed of the crate when it reaches point C.",
+                Number = "1.3", Concept = "Speed when the rope breaks", Marks = 5, Unit = "m·s⁻¹", Ask = "Use ENERGY PRINCIPLES to calculate the speed of the crate when it reaches point C.",
                 Answer = () => Speed,
                 Slips =
                 {
@@ -141,7 +141,7 @@ namespace Quest.Lab
             });
             Questions.Add(power = new Question
             {
-                Number = "2.4", Concept = "Average power of the motor", Marks = 3, Unit = "W", Ask = "Calculate the average power of the motor while it pulls the crate from A to C.",
+                Number = "1.4", Concept = "Average power of the motor", Marks = 3, Unit = "W", Ask = "Calculate the average power of the motor while it pulls the crate from A to C.",
                 Answer = () => pull * Speed / 2,
                 Slips =
                 {
@@ -154,7 +154,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.5", Concept = "Net force going up and coming down", Marks = 3, Ask = "After the rope breaks, how does the magnitude of the net force on the crate while it still moves UP compare with that while it slides DOWN? Choose the answer with the right reason.",
+                Number = "1.5", Concept = "Net force going up and coming down", Marks = 3, Ask = "After the rope breaks, how does the magnitude of the net force on the crate while it still moves UP compare with that while it slides DOWN? Choose the answer with the right reason.",
                 Options = new[]
                 {
                     "Greater on the way up: friction and the component of the weight along the ramp act in the same direction", "Equal: the weight and the frictional force have the same size on the way up and down",
@@ -171,7 +171,7 @@ namespace Quest.Lab
             });
             Questions.Add(graph = new Question
             {
-                Number = "2.6", Concept = "Velocity–time graph", Marks = 4, Ask = "Sketch the velocity–time graph on paper, from A until the crate passes B on its way down. Take up the ramp as positive. Then choose every statement that is true of your graph.",
+                Number = "1.6", Concept = "Velocity–time graph", Marks = 4, Ask = "Sketch the velocity–time graph on paper, from A until the crate passes B on its way down. Take up the ramp as positive. Then choose every statement that is true of your graph.",
                 Options = new[]
                 {
                     "The first line starts at zero and slopes upwards", "The velocity is zero when the crate is at D", "The graph goes below the time axis when the crate slides down",

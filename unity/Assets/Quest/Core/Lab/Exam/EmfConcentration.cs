@@ -69,14 +69,14 @@ namespace Quest.Lab
             double molar = 392, need = volume * molar / 2;
             Questions.Add(new Question
             {
-                Number = "3.1", Concept = "Define electrolyte", Marks = 2, Ask = "Define the term electrolyte.",
+                Number = "1.1", Concept = "Define electrolyte", Marks = 2, Ask = "Define the term electrolyte.",
                 Options = new[] { "A substance whose aqueous solution contains ions", "A substance that conducts electricity as a solid", "A solution through which electrons move", "A substance that is used to make an electrode" },
                 Why = "An electrolyte dissolves in water to give a solution that conducts electricity through the movement of ions.",
                 Slips = { new Slip { Option = 2, Code = "electrons-in-solution", Help = "Which particles carry the charge in a solution?" }, new Slip { Option = 1, Code = "solid-conductor", Help = "Solid potassium nitrate does not conduct, but it is an electrolyte." } }
             });
             Questions.Add(ions = new Question
             {
-                Number = "3.2", Concept = "Which concentration increases", Marks = 2, Ask = "Which ion concentration increases while the cell works? Choose the answer with the right reason.",
+                Number = "1.2", Concept = "Which concentration increases", Marks = 2, Ask = "Which ion concentration increases while the cell works? Choose the answer with the right reason.",
                 Options = new[] { "Cr³⁺: chromium is oxidised", "M²⁺: metal M is oxidised", "Cr³⁺: chromium ions are reduced", "Both: ions leave both strips" },
                 Why = "In the cell notation the anode is on the left. Chromium is the reducing agent: Cr → Cr³⁺ + 3e⁻. At the cathode M²⁺ ions are used up.",
                 Slips = { new Slip { Option = 1, Code = "anode-cathode-swapped", Help = "In cell notation, which half-cell is written on the left?" }, new Slip { Option = 2, Code = "reduction-makes-ions", Help = "If Cr³⁺ ions were reduced, would there be more of them or fewer?" }, new Slip { Option = 3, Code = "both-oxidised", Help = "If one substance is oxidised, what must happen to another one?" } },
@@ -85,7 +85,7 @@ namespace Quest.Lab
             });
             Questions.Add(bridge = new Question
             {
-                Number = "3.3", Concept = "Ions in the salt bridge", Marks = 2, Ask = "To which half-cell do the K⁺ ions in the salt bridge move, and why?",
+                Number = "1.3", Concept = "Ions in the salt bridge", Marks = 2, Ask = "To which half-cell do the K⁺ ions in the salt bridge move, and why?",
                 Options = new[] { "To M: positive M²⁺ ions are used up there", "To Cr: positive Cr³⁺ ions are formed there", "To M: K⁺ ions are reduced at strip M", "To Cr: the chromium strip is the negative electrode" },
                 Why = "M²⁺ ions leave the solution, so it becomes less positive. K⁺ ions move in and keep it neutral. NO₃⁻ ions move to the chromium half-cell.",
                 Slips =
@@ -98,16 +98,16 @@ namespace Quest.Lab
             });
             Questions.Add(read = new Question
             {
-                Number = "3.4", Concept = "Reading the graph", Marks = 2, Unit = "mol·dm⁻³", Within = 0, WithinAmount = 0.051, Ask = $"Use the graph. Which concentration of M²⁺ gives an emf of {Redox.Fixed(E(ask), 2)} V?",
+                Number = "1.4", Concept = "Reading the graph", Marks = 2, Unit = "mol·dm⁻³", Within = 0, WithinAmount = 0.051, Ask = $"Use the graph. Which concentration of M²⁺ gives an emf of {Redox.Fixed(E(ask), 2)} V?",
                 Answer = () => Math.Pow(10, (Math.Round(E(ask), 2) - E(1)) * 2 / 0.0592),
                 Slips = { new Slip { Code = "standard-concentration", Value = () => 1, Help = "At 1 mol·dm⁻³ the emf is higher. Go across from the emf axis to the curve, and then down." } },
                 Working = () => new[] { $"Go across from {Redox.Fixed(E(ask), 2)} V to the curve, and then down to the concentration axis.", $"[M²⁺] = {Num(read.Answer(), 2)} mol·dm⁻³ (a little more or less is accepted)" },
                 Show = Freeze(() => 0, "Open the graph on the Scene tab. Find the emf on the vertical axis first.", () => Look(0)),
-                Prove = Freeze(() => 0, "This is the lower concentration. When question 3.5 is closed too, the voltmeter shows its emf.", () => { Use(Math.Round(read.Answer() / 0.05) * 0.05); Look(0); })
+                Prove = Freeze(() => 0, "This is the lower concentration. When question 1.5 is closed too, the voltmeter shows its emf.", () => { Use(Math.Round(read.Answer() / 0.05) * 0.05); Look(0); })
             });
             Questions.Add(potential = new Question
             {
-                Number = "3.5", Concept = "Reduction potential of M", Marks = 5, Unit = "V", Within = 0, WithinAmount = 0.0101, Ask = "Use the graph to calculate the standard reduction potential of the half-cell M²⁺ | M. Then find the name of M on the table.",
+                Number = "1.5", Concept = "Reduction potential of M", Marks = 5, Unit = "V", Within = 0, WithinAmount = 0.0101, Ask = "Use the graph to calculate the standard reduction potential of the half-cell M²⁺ | M. Then find the name of M on the table.",
                 Answer = () => m.Potential,
                 Slips =
                 {
@@ -120,7 +120,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.6", Concept = "Mass of salt for the solution", Marks = 4, Unit = "g", Within = 0.006, Ask = $"Calculate the mass of Cr₂(SO₄)₃ needed to prepare {Num(volume * 1000)} cm³ of the chromium solution, so that the cell works under standard conditions.",
+                Number = "1.6", Concept = "Mass of salt for the solution", Marks = 4, Unit = "g", Within = 0.006, Ask = $"Calculate the mass of Cr₂(SO₄)₃ needed to prepare {Num(volume * 1000)} cm³ of the chromium solution, so that the cell works under standard conditions.",
                 Answer = () => need,
                 Slips =
                 {

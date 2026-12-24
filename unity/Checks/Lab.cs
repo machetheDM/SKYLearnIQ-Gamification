@@ -128,7 +128,7 @@ public static partial class LabTests
             Is(e.Problem.Length >= 1 && e.Problem.All(p => p != "" && p.Length < 600) && !string.Concat(e.Problem).Contains("NaN"), id + ": the problem's words");
             Is(e.PastPapers.Length >= 1 && e.PastPapers.All(p => System.Text.RegularExpressions.Regex.IsMatch(p, @"^NSC (November|May/June|February/March) 20\d\d P[12], question \d+(\.\d+)*( and \d+(\.\d+)*)?$")), id + ": write past papers as NSC November 2024 P1, question 3");
             Is(e.Questions.Count >= 4 && e.Total >= 8 && e.Total <= 24, $"{id}: {e.Questions.Count} questions for {e.Total} marks");
-            Is(e.Questions.All(q => System.Text.RegularExpressions.Regex.IsMatch(q.Number, @"^\d+(\.\d+)+$")) && e.Questions.Select(q => q.Number).Distinct().Count() == e.Questions.Count, id + ": number the questions 1.1, 1.2, 1.2.1");
+            Is(e.Questions.All(q => System.Text.RegularExpressions.Regex.IsMatch(q.Number, @"^1(\.\d+)+$")) && e.Questions.Select(q => q.Number).Distinct().Count() == e.Questions.Count, id + ": number the questions 1.1, 1.2, 1.2.1");
             Is(e.Questions.Count(q => q.Show != null) * 2 >= e.Questions.Count, id + ": at least half of the questions need Show");
             Is(e.Questions.Any(q => q.Prove != null), id + ": at least one question needs Prove");
             foreach (var q in e.Questions)
