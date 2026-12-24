@@ -89,14 +89,14 @@ namespace Quest.Lab
             double x = yield / 100, nN = start * (1 - x), nH = 3 * start * (1 - x), nA = 2 * start * x, cN = nN / volume, cH = nH / volume, cA = nA / volume; double Kc() => cA * cA / (cN * cH * cH * cH);
             Questions.Add(read = new Question
             {
-                Number = "4.1", Concept = "Read a yield graph", Marks = 1, Unit = "%", WithinAmount = 4, Ask = $"Write down the percentage yield of ammonia at {Num(pRead)} atm and {Num(tRead)} °C.",
+                Number = "1.1", Concept = "Read a yield graph", Marks = 1, Unit = "%", WithinAmount = 4, Ask = $"Write down the percentage yield of ammonia at {Num(pRead)} atm and {Num(tRead)} °C.",
                 Answer = () => Percent100(tRead, pRead), Slips = { new Slip { Code = "wrong-line", Value = () => Percent100(900 - tRead, pRead), Help = $"That is the line for {Num(900 - tRead)} °C." } },
                 Working = () => new[] { $"Go up from {Num(pRead)} atm to the line for {Num(tRead)} °C.", $"Read the yield on the upright axis: about {Num(Percent100(tRead, pRead), 0)}%." },
                 Show = Go(() => 50, () => tRead, $"The ball is on the line for {Num(tRead)} °C. Move it along this line with the pressure slider, and follow the red line to the axis.")
             });
             Questions.Add(new Question
             {
-                Number = "4.2", Concept = "Yield and temperature", Marks = 3, Ask = "At a constant pressure, the yield decreases when the temperature increases. Explain this. Choose EVERY statement that belongs in the explanation.",
+                Number = "1.2", Concept = "Yield and temperature", Marks = 3, Ask = "At a constant pressure, the yield decreases when the temperature increases. Explain this. Choose EVERY statement that belongs in the explanation.",
                 Options = new[] { "The forward reaction is exothermic", "An increase in temperature favours the endothermic reaction", "The reverse reaction is favoured", "An increase in temperature makes the reaction rate lower", "An increase in temperature favours the exothermic reaction" },
                 Rights = new[] { 0, 1, 2 }, Why = "ΔH < 0, so the forward reaction is exothermic and the reverse reaction is endothermic. The system opposes the increase in temperature with the endothermic reaction, which uses up ammonia.",
                 Slips = { new Slip { Option = 3, Code = "yield-is-rate", Help = "A higher temperature makes both reactions faster. The yield is about how much forms, not how fast." }, new Slip { Option = 4, Code = "heat-favours-exo", Help = "The system works against the change. Which reaction takes in energy?" } },
@@ -104,7 +104,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.3", Concept = "Yield and pressure", Marks = 3, Ask = "At a constant temperature, the yield increases when the pressure increases. Explain this with Le Chatelier's principle.",
+                Number = "1.3", Concept = "Yield and pressure", Marks = 3, Ask = "At a constant temperature, the yield increases when the pressure increases. Explain this with Le Chatelier's principle.",
                 Options = new[]
                 {
                     "An increase in pressure favours the reaction that produces the smaller number of moles of gas. This is the forward reaction: 4 mol to 2 mol",
@@ -118,13 +118,13 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.4", Concept = "Maximum amount of product", Marks = 2, Unit = "mol", WithinAmount = 0.05, Ask = $"In one experiment, {Num(start)} mol of N₂ and {Num(3 * start)} mol of H₂ are sealed in a container. Calculate the MAXIMUM amount of NH₃ that could form if the yield were 100%.",
+                Number = "1.4", Concept = "Maximum amount of product", Marks = 2, Unit = "mol", WithinAmount = 0.05, Ask = $"In one experiment, {Num(start)} mol of N₂ and {Num(3 * start)} mol of H₂ are sealed in a container. Calculate the MAXIMUM amount of NH₃ that could form if the yield were 100%.",
                 Answer = () => 2 * start, Slips = { new Slip { Code = "mole-ratio", Value = () => start, Help = "Look at the coefficients. How many moles of NH₃ form from 1 mol of N₂?" }, new Slip { Code = "adds-reactants", Value = () => 4 * start, Help = "The moles of the reactants and the products are not equal here. Use the ratio in the equation." }, new Slip { Code = "ratio-from-hydrogen", Value = () => 3 * start, Help = "3 mol of H₂ gives only 2 mol of NH₃." } },
                 Working = () => new[] { "1 mol of N₂ gives 2 mol of NH₃", $"n(NH₃) = 2 × {Num(start)}", $"= {Num(2 * start)} mol" }
             });
             Questions.Add(new Question
             {
-                Number = "4.5", Concept = "Kc from the yield", Marks = 7, Within = 0.04, Ask = $"The mixture in question 4.4 reaches equilibrium at {Num(tCalc)} °C and {Num(pCalc)} atm, where the yield is {Num(yield)}%. The volume of the container is then {Num(volume, 1)} dm³. Calculate the equilibrium constant (K<sub>c</sub>) at {Num(tCalc)} °C.",
+                Number = "1.5", Concept = "Kc from the yield", Marks = 7, Within = 0.04, Ask = $"The mixture in question 1.4 reaches equilibrium at {Num(tCalc)} °C and {Num(pCalc)} atm, where the yield is {Num(yield)}%. The volume of the container is then {Num(volume, 1)} dm³. Calculate the equilibrium constant (K<sub>c</sub>) at {Num(tCalc)} °C.",
                 Answer = Kc,
                 Slips =
                 {
@@ -138,14 +138,14 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.6", Concept = "What changes Kc", Marks = 2, Ask = "How does the value of Kc for the forward reaction change if ONLY the pressure is increased, and if ONLY the temperature is increased?",
+                Number = "1.6", Concept = "What changes Kc", Marks = 2, Ask = "How does the value of Kc for the forward reaction change if ONLY the pressure is increased, and if ONLY the temperature is increased?",
                 Options = new[] { "Pressure: Kc remains the same. Temperature: Kc decreases", "Pressure: Kc increases. Temperature: Kc decreases", "Pressure: Kc remains the same. Temperature: Kc increases", "Pressure: Kc remains the same. Temperature: Kc remains the same" },
                 Why = "Only the temperature changes Kc. The forward reaction is exothermic, so at a higher temperature there is less product and more reactant: Kc is smaller.",
                 Slips = { new Slip { Option = 1, Code = "kc-with-pressure", Help = "The yield changes with the pressure, but the concentrations of the reactants change too. What is the only condition that changes Kc?" }, new Slip { Option = 2, Code = "kc-wrong-way", Help = "At a higher temperature, is there more product or less? Is Kc then larger or smaller?" }, new Slip { Option = 3, Code = "kc-never-changes", Help = "Kc is constant only while one condition stays the same. Which one?" } }
             });
             Questions.Add(new Question
             {
-                Number = "4.7", Concept = "Catalyst and yield", Marks = 2, Ask = "Iron powder is added as a catalyst. How does this affect the percentage yield at equilibrium?",
+                Number = "1.7", Concept = "Catalyst and yield", Marks = 2, Ask = "Iron powder is added as a catalyst. How does this affect the percentage yield at equilibrium?",
                 Options = new[] { "It REMAINS THE SAME: the rates of the forward and the reverse reaction increase equally", "It INCREASES: only the forward reaction gets faster", "It INCREASES: the activation energy is lower, so more ammonia forms", "It DECREASES: the catalyst is used up in the reaction" },
                 Why = "A catalyst lowers the activation energy of both reactions. Equilibrium is reached sooner, but it is the same equilibrium.",
                 Slips = { new Slip { Option = 1, Code = "catalyst-one-way", Help = "The lower path is there for molecules from both sides." }, new Slip { Option = 2, Code = "catalyst-sets-yield", Help = "Ammonia forms faster. What happens to the rate at which it breaks up?" }, new Slip { Option = 3, Code = "catalyst-used-up", Help = "A catalyst is not used up." } }

@@ -124,7 +124,7 @@ namespace Quest.Lab
             string dv = Num(V2 / GasVolume, 5);
             Questions.Add(new Question
             {
-                Number = "2.1", Concept = "Meaning of excess", Marks = 2, Ask = "Explain what is meant by EXCESS hydrochloric acid.",
+                Number = "1.1", Concept = "Meaning of excess", Marks = 2, Ask = "Explain what is meant by EXCESS hydrochloric acid.",
                 Options = new[] { "There are more moles of acid than are needed to react with all the magnesium", "The acid is concentrated", "There is a larger volume of acid than of magnesium", "The acid is used up before the magnesium" },
                 Why = "The magnesium is used up first. Some acid is left over at the end.",
                 Slips = { new Slip { Option = 1, Code = "excess-is-concentrated", Help = "Concentrated tells you how much acid is in each dm³. Excess compares amounts." }, new Slip { Option = 2, Code = "excess-is-volume", Help = "Compare moles, with the ratio of the balanced equation." }, new Slip { Option = 3, Code = "excess-is-limiting", Help = "The substance that is used up first is the limiting reagent." } },
@@ -132,7 +132,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.2", Concept = "Rate from the gradient", Marks = 2, Ask = "At which time, t₁, t₂ or t₃, is the reaction rate the highest? Choose the answer with the right reason.",
+                Number = "1.2", Concept = "Rate from the gradient", Marks = 2, Ask = "At which time, t₁, t₂ or t₃, is the reaction rate the highest? Choose the answer with the right reason.",
                 Options = new[] { "t₂, because the gradient of the graph is the steepest", "t₃, because the volume of gas is the largest", "t₁, because there is the most magnesium left", "t₁, because the acid is the most concentrated" },
                 Why = "The gradient of a volume–time graph is the rate at which gas forms. It is the steepest at t₂.",
                 Slips = { new Slip { Option = 1, Code = "height-for-gradient", Help = "The height of the graph is the volume. What shows how fast the volume changes?" }, new Slip { Option = 2, Code = "ignores-graph", Help = "That would be true at a constant temperature. What does the graph show?" }, new Slip { Option = 3, Code = "ignores-graph", Help = "That would be true at a constant temperature. What does the graph show?" } },
@@ -141,7 +141,7 @@ namespace Quest.Lab
             });
             Questions.Add(warmth = new Question
             {
-                Number = "2.3", Concept = "Exothermic from the graph", Marks = 3, Ask = "The reaction is EXOTHERMIC. Choose EVERY statement that belongs in an explanation that uses the graph between t₁ and t₂.",
+                Number = "1.3", Concept = "Exothermic from the graph", Marks = 3, Ask = "The reaction is EXOTHERMIC. Choose EVERY statement that belongs in an explanation that uses the graph between t₁ and t₂.",
                 Options = new[] { "The gradient of the graph increases", "The volume of gas that forms per unit time increases", "The temperature of the mixture increases", "The concentration of the acid increases", "The energy of the products is higher than that of the reactants" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "The curve gets steeper, so the rate increases, although the reactants are being used up. The reason is that the reaction releases energy, which heats the mixture.",
@@ -151,7 +151,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.4", Concept = "Collision theory: rate decreases", Marks = 3, Ask = "Use the collision theory to explain why the reaction rate decreases between t₃ and t₄.",
+                Number = "1.4", Concept = "Collision theory: rate decreases", Marks = 3, Ask = "Use the collision theory to explain why the reaction rate decreases between t₃ and t₄.",
                 Options = new[]
                 {
                     "Less magnesium is left, so fewer particles are exposed to the acid, and there are fewer effective collisions per unit time",
@@ -165,7 +165,7 @@ namespace Quest.Lab
             });
             Questions.Add(left = new Question
             {
-                Number = "2.5", Concept = "Mass of magnesium left", Marks = 5, Unit = "g", WithinAmount = 0.0012, Ask = "Calculate the mass of magnesium that is still in the flask at t₂.",
+                Number = "1.5", Concept = "Mass of magnesium left", Marks = 5, Unit = "g", WithinAmount = 0.0012, Ask = "Calculate the mass of magnesium that is still in the flask at t₂.",
                 Answer = () => Left,
                 Slips =
                 {
@@ -178,7 +178,7 @@ namespace Quest.Lab
             });
             Questions.Add(sketch = new Question
             {
-                Number = "2.6", Concept = "Sketch for a higher concentration", Marks = 3, Ask = $"The experiment is repeated with acid of concentration {Num(conc * Strong, 2)} mol·dm⁻³. All other conditions stay the same. Copy the graph on paper and label it A. Sketch the new graph on the same axes and label it B. Then choose EVERY statement that is true of graph B.",
+                Number = "1.6", Concept = "Sketch for a higher concentration", Marks = 3, Ask = $"The experiment is repeated with acid of concentration {Num(conc * Strong, 2)} mol·dm⁻³. All other conditions stay the same. Copy the graph on paper and label it A. Sketch the new graph on the same axes and label it B. Then choose EVERY statement that is true of graph B.",
                 Options = new[] { "Its steepest part is steeper than that of graph A", "It becomes horizontal sooner than graph A", "It ends at the same volume as graph A", "It ends at a larger volume than graph A", "It starts above zero" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "A higher concentration gives a higher rate, so graph B is steeper and ends sooner. The mass of magnesium, the limiting reagent, is the same, so the volume of gas is the same.",
@@ -188,7 +188,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.7", Concept = "Powder and the final volume", Marks = 1, KeepOrder = true, Right = 2, Ask = "The first experiment is repeated with the same mass of magnesium POWDER. How does the final volume of hydrogen compare with that in the first experiment?",
+                Number = "1.7", Concept = "Powder and the final volume", Marks = 1, KeepOrder = true, Right = 2, Ask = "The first experiment is repeated with the same mass of magnesium POWDER. How does the final volume of hydrogen compare with that in the first experiment?",
                 Options = new[] { "GREATER THAN", "LESS THAN", "EQUAL TO" }, Why = "Powder has a larger surface area, so the rate is higher. The mass is the same, so the same volume of gas forms.",
                 Slips = { new Slip { Option = 0, Code = "area-sets-yield", Help = "A larger surface area changes the rate. Does it change the number of moles?" } }
             });

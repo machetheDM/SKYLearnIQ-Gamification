@@ -96,13 +96,13 @@ namespace Quest.Lab
             string up = hot ? "INCREASED" : "DECREASED", down = hot ? "DECREASED" : "INCREASED", rise = hot ? "increase" : "decrease", more = hot ? "increases" : "decreases", R = forwardIsP ? "Q" : "P", F = forwardIsP ? "P" : "Q";
             Questions.Add(new Question
             {
-                Number = "2.1", Concept = "Reversible reaction", Marks = 1, Ask = "What is meant by a reversible reaction?",
+                Number = "1.1", Concept = "Reversible reaction", Marks = 1, Ask = "What is meant by a reversible reaction?",
                 Options = new[] { "A reaction in which the products can be changed back into the reactants", "A reaction in which the reactants are used up completely", "A reaction that goes backwards when the time is up", "A reaction in which the products are the same as the reactants" }, Why = "The double arrow ⇌ shows that the reaction can take place in both directions.",
                 Slips = { new Slip { Option = 1, Code = "goes-to-completion", Help = "Look at the double arrow in the equation." }, new Slip { Option = 2, Code = "one-after-the-other", Help = "Watch the rings. Do the two reactions take turns, or do they go on at the same time?" }, new Slip { Option = 3, Code = "same-substances", Help = "Methanol is a different substance from CO and H₂." } }
             });
             Questions.Add(which = new Question
             {
-                Number = "2.2", Concept = "Rates before equilibrium", Marks = 2, Ask = "Which curve, P or Q, represents the rate of the REVERSE reaction? Choose the answer with the right reason.",
+                Number = "1.2", Concept = "Rates before equilibrium", Marks = 2, Ask = "Which curve, P or Q, represents the rate of the REVERSE reaction? Choose the answer with the right reason.",
                 Options = new[] { $"{R}, because there is no CH₃OH at the start, so this rate starts at zero", $"{F}, because this rate decreases between t = 0 and t₁", $"{F}, because the rate of the reverse reaction is the highest at the start", $"{R}, because the reactants are used up between t = 0 and t₁" },
                 Why = "The reverse reaction needs CH₃OH. Its rate increases from zero while CH₃OH forms. The forward rate starts high and decreases, because CO and H₂ are used.",
                 Slips = { new Slip { Option = 1, Code = "falling-is-reverse", Help = "Reverse does not mean that the rate goes down. Which gases does the reverse reaction need?" }, new Slip { Option = 2, Code = "reverse-starts-high", Help = "Look into the globe at the start. Is there any CH₃OH?" }, new Slip { Option = 3, Code = "reason-for-forward", Help = "The curve is right, but this is the reason why the other curve goes down." } },
@@ -110,7 +110,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.3", Concept = "What is true at equilibrium", Marks = 3, Ask = "Choose EVERY statement that is true between t₁ and t₂.",
+                Number = "1.3", Concept = "What is true at equilibrium", Marks = 3, Ask = "Choose EVERY statement that is true between t₁ and t₂.",
                 Options = new[] { "The forward and the reverse reaction both take place", "The forward and the reverse reaction have the same rate", "The concentration of each gas stays constant", "The concentrations of the three gases are equal", "All the CO has been used up" }, Rights = new[] { 0, 1, 2 },
                 Why = "Chemical equilibrium is dynamic: both reactions go on at the same rate, so the amount of each gas stays constant.",
                 Slips = { new Slip { Option = 3, Code = "equal-concentrations", Help = "Count the molecules of each kind in the globe." }, new Slip { Option = 4, Code = "goes-to-completion", Help = "Look for CO in the globe between t₁ and t₂." } },
@@ -118,7 +118,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "2.4", Concept = "Rates after adding a gas", Marks = 3, Ask = $"At t₂ one rate jumps up. The other rate then rises slowly. Choose the full explanation.",
+                Number = "1.4", Concept = "Rates after adding a gas", Marks = 3, Ask = $"At t₂ one rate jumps up. The other rate then rises slowly. Choose the full explanation.",
                 Options = methanol
                     ? new[] { "More CH₃OH makes the reverse rate jump. The reverse reaction then forms more CO and H₂, so the forward rate rises slowly", "More CH₃OH makes the forward rate jump. The forward reaction then forms more CH₃OH, so the reverse rate rises slowly", "More CH₃OH makes the reverse rate jump. The forward rate rises slowly because Kc increases", "More gas makes the temperature jump, so both rates increase" }
                     : new[] { "More H₂ makes the forward rate jump. The forward reaction then forms more CH₃OH, so the reverse rate rises slowly", "More H₂ makes the reverse rate jump. The reverse reaction then forms more CO, so the forward rate rises slowly", "More H₂ makes the forward rate jump. The reverse rate rises slowly because Kc increases", "More gas makes the temperature jump, so both rates increase" },
@@ -128,14 +128,14 @@ namespace Quest.Lab
             });
             Questions.Add(warmer = new Question
             {
-                Number = "2.5", Concept = "Temperature from the rates", Marks = 2, Ask = "Was the temperature INCREASED or DECREASED at t₃? Choose the answer with the right reason.",
+                Number = "1.5", Concept = "Temperature from the rates", Marks = 2, Ask = "Was the temperature INCREASED or DECREASED at t₃? Choose the answer with the right reason.",
                 Options = new[] { $"{up}, because both rates {rise} suddenly", $"{down}, because both rates {rise} suddenly", $"{up}, because only the forward rate {more}", $"{down}, because the two rates become equal again" }, Why = $"{(hot ? "A higher" : "A lower")} temperature makes BOTH reactions {(hot ? "faster: more" : "slower: fewer")} molecules have enough kinetic energy, so there are {(hot ? "more" : "fewer")} effective collisions per unit time.",
                 Slips = { new Slip { Option = 1, Code = "heat-slows-down", Help = "What does a higher temperature do to the rate of any reaction?" }, new Slip { Option = 2, Code = "heat-one-way", Help = "Look at both curves at the moment t₃." }, new Slip { Option = 3, Code = "reads-after-change", Help = "The rates become equal after every change. Look at the moment t₃ itself." } },
                 Show = Run(() => T3 - 2, () => T3 + 12, "Watch both arrows at t₃. What does the speed of the molecules do?")
             });
             Questions.Add(new Question
             {
-                Number = "2.6", Concept = "Exothermic from the rates", Marks = 3, Ask = "Is the forward reaction EXOTHERMIC or ENDOTHERMIC? Use the graph just after t₃, and choose the full explanation.",
+                Number = "1.6", Concept = "Exothermic from the rates", Marks = 3, Ask = "Is the forward reaction EXOTHERMIC or ENDOTHERMIC? Use the graph just after t₃, and choose the full explanation.",
                 Options = new[]
                 {
                     hot ? "EXOTHERMIC: the reverse rate is higher than the forward rate, and an increase in temperature favours the endothermic reaction" : "EXOTHERMIC: the forward rate is higher than the reverse rate, and a decrease in temperature favours the exothermic reaction",
@@ -149,14 +149,14 @@ namespace Quest.Lab
             });
             Questions.Add(last = new Question
             {
-                Number = "2.7", Concept = "Catalyst on a rate graph", Marks = 2, Ask = "What change was made at t₄? Choose the answer with the right reason.",
+                Number = "1.7", Concept = "Catalyst on a rate graph", Marks = 2, Ask = "What change was made at t₄? Choose the answer with the right reason.",
                 Options = new[] { "A catalyst was added, because both rates increase equally", "The temperature was increased, because both rates increase", "More CO was added, because the forward rate increases", "CH₃OH was removed, because the rates are equal" }, Why = "A catalyst lowers the activation energy of both reactions, and both rates increase by the same amount. The system is still at equilibrium.",
                 Slips = { new Slip { Option = 1, Code = "catalyst-or-heat", Help = "Compare t₄ with t₃. When the temperature changes, do the two rates change equally?" }, new Slip { Option = 2, Code = "catalyst-or-gas", Help = "If CO is added, only one rate jumps at that moment." }, new Slip { Option = 3, Code = "catalyst-or-gas", Help = "If CH₃OH is removed, one rate must drop." } },
                 Show = Run(() => T4 - 3, () => Last, "Watch both arrows at t₄. Do they still have the same length?"), Prove = Run(() => T4 - 3, () => Last, "You can see the grains of the catalyst now. Both arrows grow equally.")
             });
             Questions.Add(new Question
             {
-                Number = "2.8", Concept = "Catalyst, Kc and yield", Marks = 2, Ask = "How does the change at t₄ affect the amount of CH₃OH and the value of Kc?",
+                Number = "1.8", Concept = "Catalyst, Kc and yield", Marks = 2, Ask = "How does the change at t₄ affect the amount of CH₃OH and the value of Kc?",
                 Options = new[] { "Both REMAIN THE SAME", "Both INCREASE", "The amount of CH₃OH INCREASES, and Kc REMAINS THE SAME", "The amount of CH₃OH REMAINS THE SAME, and Kc INCREASES" }, Why = "The two rates stay equal, so no concentration changes. The temperature is constant, so Kc is constant too.",
                 Slips = { new Slip { Option = 1, Code = "rate-changes-kc", Help = "A faster reaction does not mean more product. Are the two rates still equal?" }, new Slip { Option = 2, Code = "catalyst-sets-yield", Help = "CH₃OH forms faster. What happens to the rate at which it is used?" }, new Slip { Option = 3, Code = "catalyst-changes-kc", Help = "What is the only condition that changes Kc?" } }
             });

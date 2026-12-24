@@ -106,7 +106,7 @@ namespace Quest.Lab
             double used = oxygen - read, rate = 2 * used * Volume / Moment, made = 2 * (oxygen - end) * Volume; string more = oxygenLeft ? "O₂" : "NO", less = oxygenLeft ? "NO" : "O₂";
             Questions.Add(new Question
             {
-                Number = "4.1", Concept = "Compare rates on a curve", Marks = 2, Ask = "Is the reaction rate at 10 s HIGHER THAN, LOWER THAN or EQUAL TO the rate at 30 s? Choose the answer with the right reason.",
+                Number = "1.1", Concept = "Compare rates on a curve", Marks = 2, Ask = "Is the reaction rate at 10 s HIGHER THAN, LOWER THAN or EQUAL TO the rate at 30 s? Choose the answer with the right reason.",
                 Options = new[] { "HIGHER THAN, because the gradient of the graph is steeper at 10 s", "LOWER THAN, because less NO₂ has formed at 10 s", "HIGHER THAN, because the concentration of NO₂ is higher at 10 s", "EQUAL TO, because the temperature is constant" },
                 Why = "The gradient of a concentration–time graph shows the rate. The curve is steeper at 10 s than at 30 s.",
                 Slips = { new Slip { Option = 1, Code = "amount-for-rate", Help = "The amount that has formed is not the rate. What shows how fast [O₂] changes?" }, new Slip { Option = 2, Code = "wrong-reason", Help = "Look at the colour of the gas. Is there more NO₂ at 10 s or at 30 s?" }, new Slip { Option = 3, Code = "constant-t-constant-rate", Help = "The temperature is constant, but what happens to the concentrations?" } },
@@ -114,7 +114,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.2", Concept = "Average rate in mol per second", Marks = 5, Unit = "mol·s⁻¹", Within = 0.03, Ask = $"Calculate the average rate at which NO₂(g) forms, in mol·s⁻¹, during the first {Num(Moment)} s.",
+                Number = "1.2", Concept = "Average rate in mol per second", Marks = 5, Unit = "mol·s⁻¹", Within = 0.03, Ask = $"Calculate the average rate at which NO₂(g) forms, in mol·s⁻¹, during the first {Num(Moment)} s.",
                 Answer = () => rate,
                 Slips =
                 {
@@ -128,7 +128,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.3", Concept = "Reactant in excess", Marks = 2, Ask = "Which reactant, NO or O₂, is in EXCESS? Choose the answer with the right reason.",
+                Number = "1.3", Concept = "Reactant in excess", Marks = 2, Ask = "Which reactant, NO or O₂, is in EXCESS? Choose the answer with the right reason.",
                 Options = new[] { oxygenLeft ? "O₂, because some O₂ is left when the reaction stops" : "NO, because all the O₂ has been used when the reaction stops", oxygenLeft ? "NO, because some O₂ is left when the reaction stops" : "O₂, because all the O₂ has been used when the reaction stops", "NO, because its coefficient in the equation is larger", oxygenLeft ? "NEITHER, because the graph becomes horizontal" : "NEITHER, because the concentration becomes zero" },
                 Why = $"The reaction stops when one reactant is used up. The graph shows that the concentration of O₂ {(oxygenLeft ? "does not reach zero, so the NO has been used up" : "reaches zero, so some NO is left")}.",
                 Slips = { new Slip { Option = 1, Code = "excess-is-limiting", Help = "The reactant in excess is the one that is NOT used up first." }, new Slip { Option = 2, Code = "coefficient-is-excess", Help = "The coefficients give the ratio in which they react. They don't say how much there is." }, new Slip { Option = 3, Code = "flat-means-none", Help = "The reaction is over. Which reactant ran out?" } },
@@ -136,7 +136,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.4", Concept = "Collision theory: rate decreases", Marks = 2, Ask = "Use the collision theory to explain why the reaction rate decreases with time.",
+                Number = "1.4", Concept = "Collision theory: rate decreases", Marks = 2, Ask = "Use the collision theory to explain why the reaction rate decreases with time.",
                 Options = new[] { "There are fewer reactant molecules per unit volume, so there are fewer effective collisions per unit time", "The molecules lose kinetic energy, so there are fewer effective collisions per unit time", "The activation energy increases, so fewer molecules have enough energy", "The NO₂ molecules keep the reactants apart, so collisions stop" },
                 Why = "The reactants are used up, so their concentrations decrease. The temperature is constant, so the average kinetic energy is constant.",
                 Slips = { new Slip { Option = 1, Code = "particles-slow-down", Help = "The temperature is constant. What does that tell you about the average kinetic energy?" }, new Slip { Option = 2, Code = "ea-changes", Help = "The activation energy does not change while the reaction goes on." }, new Slip { Option = 3, Code = "product-blocks", Help = "The volume does not change. What happens to the number of NO and O₂ molecules in it?" } },
@@ -144,7 +144,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.5", Concept = "Mass of product", Marks = 4, Unit = "g", Ask = "Calculate the mass of NO₂(g) in the container when the reaction is over.",
+                Number = "1.5", Concept = "Mass of product", Marks = 4, Unit = "g", Ask = "Calculate the mass of NO₂(g) in the container when the reaction is over.",
                 Answer = () => made * 46,
                 Slips =
                 {
@@ -156,7 +156,7 @@ namespace Quest.Lab
             });
             Questions.Add(smaller = new Question
             {
-                Number = "4.6", Concept = "Smaller container", Marks = 2, Ask = "The experiment is repeated with the same amounts of gas and the same temperature, but in a container of 1 dm³. How does the graph of [O₂] against time differ at the start?",
+                Number = "1.6", Concept = "Smaller container", Marks = 2, Ask = "The experiment is repeated with the same amounts of gas and the same temperature, but in a container of 1 dm³. How does the graph of [O₂] against time differ at the start?",
                 Options = new[] { "It starts at a higher concentration, and it is steeper", "It starts at the same concentration, and it is steeper", "It starts at a higher concentration, and it is less steep", "It is the same, because the amounts of gas are the same" },
                 Why = "The same number of moles in half the volume has twice the concentration. There are more molecules per unit volume, so there are more effective collisions per unit time.",
                 Slips = { new Slip { Option = 1, Code = "same-start", Help = "c = n / V. What happens to c when V becomes smaller?" }, new Slip { Option = 2, Code = "crowded-is-slow", Help = "The molecules are closer together. Do they collide more often or less often?" }, new Slip { Option = 3, Code = "amount-is-concentration", Help = "The graph shows the concentration. Does that stay the same in a smaller volume?" } },
@@ -164,7 +164,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "4.7", Concept = "Collision theory: temperature", Marks = 3, Ask = "The first experiment is repeated at a HIGHER temperature. Use the collision theory to explain why the rate is higher. Choose EVERY statement that belongs in the explanation.",
+                Number = "1.7", Concept = "Collision theory: temperature", Marks = 3, Ask = "The first experiment is repeated at a HIGHER temperature. Use the collision theory to explain why the rate is higher. Choose EVERY statement that belongs in the explanation.",
                 Options = new[] { "The average kinetic energy of the molecules is higher", "More molecules have enough kinetic energy to react", "There are more effective collisions per unit time", "The activation energy is lower", "There are more molecules per unit volume" }, Rights = new[] { 0, 1, 2 },
                 Why = "The molecules move faster. More of them have at least the activation energy, so more collisions per unit time are effective.",
                 Slips = { new Slip { Option = 3, Code = "heat-lowers-ea", Help = "Only a catalyst gives a path with a lower activation energy." }, new Slip { Option = 4, Code = "heat-adds-molecules", Help = "The container is sealed, and its volume is the same." } },

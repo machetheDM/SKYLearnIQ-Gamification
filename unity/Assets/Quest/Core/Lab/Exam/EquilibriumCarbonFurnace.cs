@@ -8,7 +8,7 @@ namespace Quest.Lab
 {
     /// <summary>
     /// C(s) + CO₂(g) ⇌ 2CO(g) in a sealed furnace with a piston. The amounts are chosen first, and the temperature then follows
-    /// from the real equilibrium constant: ΔG = 170 700 − 174,5T J·mol⁻¹. The reaction runs live, so every change is a real one.
+    /// from an approximate equilibrium constant: ΔG = 170 700 − 174,5T J·mol⁻¹. The reaction runs live, so every change is a real one.
     /// </summary>
     public class EquilibriumCarbonFurnace : ExamProblem
     {
@@ -34,7 +34,7 @@ namespace Quest.Lab
         };
         double LeftCarbon => carbon - 12 * used;
         public override string[] PastPapers => new[] { "NSC November 2025 P2, question 6.2", "NSC May/June 2025 P2, question 6", "NSC November 2019 P2, question 6" };
-        public override string Model => "The equilibrium constant of this reaction in the furnace is close to the real one. Both reactions take place on the surface of the carbon. The scene runs much faster than a real furnace.";
+        public override string Model => "The equilibrium constant is an approximate value for this reaction. Both reactions take place on the surface of the carbon. The scene runs much faster than a real furnace.";
         public override string[] DataSheet => new[] { "n = m / M", "c = n / V", "M(C) = 12 g·mol⁻¹", "M(CO₂) = 44 g·mol⁻¹", "Leave solids out of the K<sub>c</sub> expression" };
 
         protected override void Build()
@@ -104,14 +104,14 @@ namespace Quest.Lab
             double left = dioxide - used, made = 2 * used, c1 = left / V0, c2 = made / V0; string nu = Num(used, 2), nl = Num(left, 2);
             Questions.Add(new Question
             {
-                Number = "3.1", Concept = "Closed container", Marks = 1, Ask = "Why must the furnace be SEALED for the reaction to reach equilibrium?",
+                Number = "1.1", Concept = "Closed container", Marks = 1, Ask = "Why must the furnace be SEALED for the reaction to reach equilibrium?",
                 Options = new[] { "So that no reactants or products can escape", "So that no heat can leave the furnace", "So that the gas stays at a high temperature", "So that the reverse reaction cannot take place" },
                 Why = "If CO could escape, the reverse reaction could not keep up with the forward one, and all the carbon or all the CO₂ would be used up.",
                 Slips = { new Slip { Option = 1, Code = "closed-is-isolated", Help = "A closed system may exchange heat with its surroundings. What may it not exchange?" }, new Slip { Option = 2, Code = "sealed-for-heat", Help = "The coils keep the temperature constant. What could get out through a hole?" }, new Slip { Option = 3, Code = "no-reverse", Help = "At equilibrium both reactions take place." } }
             });
             Questions.Add(mass = new Question
             {
-                Number = "3.2", Concept = "Mass at equilibrium", Marks = 6, Unit = "g", Ask = "Calculate the mass of CO₂(g) in the furnace at equilibrium.",
+                Number = "1.2", Concept = "Mass at equilibrium", Marks = 6, Unit = "g", Ask = "Calculate the mass of CO₂(g) in the furnace at equilibrium.",
                 Answer = () => left * 44,
                 Slips =
                 {
@@ -126,7 +126,7 @@ namespace Quest.Lab
             });
             Questions.Add(constant = new Question
             {
-                Number = "3.3", Concept = "Calculate Kc", Marks = 5, Within = 0.03, Ask = $"Calculate the equilibrium constant (K<sub>c</sub>) for this reaction at {Num(temp)} K.",
+                Number = "1.3", Concept = "Calculate Kc", Marks = 5, Within = 0.03, Ask = $"Calculate the equilibrium constant (K<sub>c</sub>) for this reaction at {Num(temp)} K.",
                 Answer = () => kc,
                 Slips =
                 {
@@ -142,7 +142,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.4", Concept = "Adding a solid", Marks = 2, Ask = "More carbon is now added. The temperature and the volume of the gas stay the same. How does this affect the amount of CO(g) at equilibrium?",
+                Number = "1.4", Concept = "Adding a solid", Marks = 2, Ask = "More carbon is now added. The temperature and the volume of the gas stay the same. How does this affect the amount of CO(g) at equilibrium?",
                 Options = new[] { "It REMAINS THE SAME, because the concentration of a solid is constant", "It INCREASES, because more of a reactant is added", "It DECREASES, because the carbon takes up CO₂", "It INCREASES, because the surface area of the carbon is larger" },
                 Why = "A solid does not appear in the Kc expression. More carbon speeds up the forward and the reverse reaction equally.",
                 Slips = { new Slip { Option = 1, Code = "solid-shifts-equilibrium", Help = "That is true for a gas. Does the carbon have a concentration that can change?" }, new Slip { Option = 2, Code = "solid-shifts-equilibrium", Help = "Look at the Kc expression. Is carbon in it?" }, new Slip { Option = 3, Code = "area-shifts-equilibrium", Help = "Both reactions take place on that surface. Which one gets faster?" } },
@@ -151,7 +151,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.5", Concept = "Effect of a larger volume", Marks = 1, KeepOrder = true, Ask = $"The volume of the furnace is now increased to 4 dm³ at {Num(temp)} K. How does this affect the amount (in moles) of CO(g)?",
+                Number = "1.5", Concept = "Effect of a larger volume", Marks = 1, KeepOrder = true, Ask = $"The volume of the furnace is now increased to 4 dm³ at {Num(temp)} K. How does this affect the amount (in moles) of CO(g)?",
                 Options = new[] { "INCREASES", "DECREASES", "REMAINS THE SAME" }, Why = "The larger volume lowers the pressure, and the forward reaction makes more molecules of gas.",
                 Slips = { new Slip { Option = 1, Code = "amount-is-concentration", Help = "The concentration drops when the volume increases. The question asks for the number of moles after the reaction has adjusted." }, new Slip { Option = 2, Code = "volume-no-effect", Help = "Count the moles of GAS on each side of the equation." } },
                 Show = Settled("The volume is larger, and the reaction waits. What has happened to the pressure? How will the system work against that?", () => { piston.Value = 4; hold = true; }),
@@ -159,7 +159,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.6", Concept = "Le Chatelier: volume", Marks = 3, Ask = "Explain your answer to question 3.5 with Le Chatelier's principle. Choose EVERY statement that belongs in the explanation.",
+                Number = "1.6", Concept = "Le Chatelier: volume", Marks = 3, Ask = "Explain your answer to question 1.5 with Le Chatelier's principle. Choose EVERY statement that belongs in the explanation.",
                 Options = new[] { "The pressure decreases when the volume increases", "The reaction that produces the larger number of moles of gas is favoured", "The forward reaction is favoured", "The value of Kc increases", "The reaction that produces the smaller number of moles of gas is favoured" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "There is 1 mol of gas on the left and 2 mol on the right. The system opposes the decrease in pressure by making more molecules of gas. The temperature is the same, so Kc is too.",
@@ -167,7 +167,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.7", Concept = "Kc and temperature", Marks = 3, Ask = $"At {Num(temp + Hotter)} K the value of K<sub>c</sub> is {Num(kcHot, 2)}. Is the forward reaction EXOTHERMIC or ENDOTHERMIC? Compare this value with your answer to question 3.3, and choose the full explanation.",
+                Number = "1.7", Concept = "Kc and temperature", Marks = 3, Ask = $"At {Num(temp + Hotter)} K the value of K<sub>c</sub> is {Num(kcHot, 2)}. Is the forward reaction EXOTHERMIC or ENDOTHERMIC? Compare this value with your answer to question 1.3, and choose the full explanation.",
                 Options = new[]
                 {
                     "ENDOTHERMIC: Kc is larger at the higher temperature, so an increase in temperature favours the forward reaction",

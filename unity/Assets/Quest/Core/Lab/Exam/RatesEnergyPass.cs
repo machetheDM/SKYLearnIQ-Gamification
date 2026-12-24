@@ -161,7 +161,7 @@ namespace Quest.Lab
             double dh = products - reactants; string kind = exo ? "EXOTHERMIC" : "ENDOTHERMIC", not = exo ? "ENDOTHERMIC" : "EXOTHERMIC", side = exo ? "lower" : "higher", other = exo ? "higher" : "lower";
             Questions.Add(new Question
             {
-                Number = "3.1", Concept = "Define activated complex", Marks = 2, Ask = "Define the term activated complex.",
+                Number = "1.1", Concept = "Define activated complex", Marks = 2, Ask = "Define the term activated complex.",
                 Options = new[] { "The unstable transition state from reactants to products", "The minimum energy that is needed for a reaction to take place", "The product with the highest potential energy", "A substance that speeds up a reaction" },
                 Why = "At the top of the graph the old bonds are breaking while the new bonds form. This arrangement of atoms is unstable and exists for a very short time.",
                 Slips = { new Slip { Option = 1, Code = "complex-is-ea", Help = "That is the activation energy. The activated complex is an arrangement of atoms." }, new Slip { Option = 2, Code = "complex-is-product", Help = "Is the reaction complete at the top of the graph?" }, new Slip { Option = 3, Code = "complex-is-catalyst", Help = "That is a catalyst." } },
@@ -169,7 +169,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.2", Concept = "Exothermic or endothermic", Marks = 2, Ask = "Is the forward reaction EXOTHERMIC or ENDOTHERMIC? Choose the answer with the right reason.",
+                Number = "1.2", Concept = "Exothermic or endothermic", Marks = 2, Ask = "Is the forward reaction EXOTHERMIC or ENDOTHERMIC? Choose the answer with the right reason.",
                 Options = new[] { $"{kind}, because the products have a {side} potential energy than the reactants", $"{not}, because the products have a {side} potential energy than the reactants", $"{not}, because the products have a {other} potential energy than the reactants", "ENDOTHERMIC, because the reactants need activation energy" },
                 Why = exo ? "The potential energy decreases from reactants to products, so energy is released: ΔH < 0." : "The potential energy increases from reactants to products, so energy is absorbed: ΔH > 0.",
                 Slips = { new Slip { Option = 1, Code = "exo-endo-swapped", Help = "If the products have less energy, where did the energy go? If they have more, where did it come from?" }, new Slip { Option = 2, Code = "misread-graph", Help = "Look again at the flat parts on the two sides of the mountain." }, new Slip { Option = 3, Code = "ea-means-endo", Help = "Exothermic reactions need activation energy too. Compare the start with the end." } },
@@ -177,7 +177,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.3", Concept = "Activation energy from the graph", Marks = 2, Unit = "kJ", WithinAmount = 0.5, Ask = "Calculate the activation energy of the forward reaction WITHOUT a catalyst.",
+                Number = "1.3", Concept = "Activation energy from the graph", Marks = 2, Unit = "kJ", WithinAmount = 0.5, Ask = "Calculate the activation energy of the forward reaction WITHOUT a catalyst.",
                 Answer = () => peak - reactants,
                 Slips = { new Slip { Code = "peak-is-ea", Value = () => peak, Help = "That is the energy of the activated complex. How much do the molecules have to climb?" }, new Slip { Code = "ea-reverse", Value = () => peak - products, Help = "That is for the reverse reaction. Start at the reactants." }, new Slip { Code = "ea-with-catalyst", Value = () => lower - reactants, Help = "That is with the catalyst." } },
                 Working = () => new[] { "E<sub>a</sub> = E(activated complex) − E(reactants)", $"= {Num(peak)} − {Num(reactants)}", $"= {Num(peak - reactants)} kJ" },
@@ -185,7 +185,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.4", Concept = "ΔH of the reverse reaction", Marks = 2, Unit = "kJ", WithinAmount = 0.5, Ask = "Write down the heat of reaction (ΔH) for the REVERSE reaction. Give the sign as well.",
+                Number = "1.4", Concept = "ΔH of the reverse reaction", Marks = 2, Unit = "kJ", WithinAmount = 0.5, Ask = "Write down the heat of reaction (ΔH) for the REVERSE reaction. Give the sign as well.",
                 Answer = () => reactants - products,
                 Slips = { new Slip { Code = "dh-sign", Value = () => products - reactants, Help = "Read again which reaction this is. Where does it start, and where does it end?" }, new Slip { Code = "dh-is-ea", Value = () => peak - products, Help = "That is the activation energy of the reverse reaction." } },
                 Working = () => new[] { "ΔH(reverse) = E(X₂ + Y₂) − E(2XY)", $"= {Num(reactants)} − {Num(products)}", $"= {(reactants > products ? "+" : "−")}{Num(Math.Abs(reactants - products))} kJ" },
@@ -193,7 +193,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.5", Concept = "Activation energy with a catalyst", Marks = 2, Unit = "kJ", WithinAmount = 0.5, Ask = "Calculate the activation energy of the REVERSE reaction WITH the catalyst.",
+                Number = "1.5", Concept = "Activation energy with a catalyst", Marks = 2, Unit = "kJ", WithinAmount = 0.5, Ask = "Calculate the activation energy of the REVERSE reaction WITH the catalyst.",
                 Answer = () => lower - products,
                 Slips = { new Slip { Code = "ea-forward", Value = () => lower - reactants, Help = "That is for the forward reaction. Where does the reverse reaction start?" }, new Slip { Code = "ea-no-catalyst", Value = () => peak - products, Help = "That is without the catalyst. Use the lower pass." } },
                 Working = () => new[] { "E<sub>a</sub>(reverse) = E(activated complex) − E(2XY)", $"= {Num(lower)} − {Num(products)}", $"= {Num(lower - products)} kJ" },
@@ -201,7 +201,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "3.6", Concept = "How a catalyst works", Marks = 3, Ask = "Use the collision theory to explain how the catalyst increases the reaction rate. Choose EVERY statement that belongs in the explanation.",
+                Number = "1.6", Concept = "How a catalyst works", Marks = 3, Ask = "Use the collision theory to explain how the catalyst increases the reaction rate. Choose EVERY statement that belongs in the explanation.",
                 Options = new[] { "It provides an alternative path with a lower activation energy", "More molecules have enough kinetic energy to react", "There are more effective collisions per unit time", "It gives the molecules more kinetic energy", "It makes the heat of reaction smaller" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "The energy of the molecules stays the same, but they need less of it on the lower path. The start and the end of the graph do not move, so ΔH stays the same.",
@@ -210,7 +210,7 @@ namespace Quest.Lab
             });
             Questions.Add(hotter = new Question
             {
-                Number = "3.7", Concept = "Maxwell–Boltzmann: higher temperature", Marks = 3, Ask = "The temperature is increased from T₁ to T₂. Copy the distribution curve on paper, and sketch the curve for T₂ on the same axes. Then choose EVERY statement that is true of the curve for T₂.",
+                Number = "1.7", Concept = "Maxwell–Boltzmann: higher temperature", Marks = 3, Ask = "The temperature is increased from T₁ to T₂. Copy the distribution curve on paper, and sketch the curve for T₂ on the same axes. Then choose EVERY statement that is true of the curve for T₂.",
                 Options = new[] { "Its peak is lower than that of T₁", "Its peak is to the right of that of T₁", "The area under it for energies above the activation energy is larger", "Its peak is higher than that of T₁", "It starts above the origin" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "At a higher temperature the average kinetic energy is higher, so the curve moves to the right. The number of molecules, which is the total area, stays the same, so the peak must be lower. More molecules have at least the activation energy.",
@@ -220,7 +220,7 @@ namespace Quest.Lab
             });
             Questions.Add(more = new Question
             {
-                Number = "3.8", Concept = "Maxwell–Boltzmann: more gas", Marks = 2, Ask = "More X₂ and Y₂ are now added at temperature T₁. The volume stays the same. How does the new distribution curve compare with the first one?",
+                Number = "1.8", Concept = "Maxwell–Boltzmann: more gas", Marks = 2, Ask = "More X₂ and Y₂ are now added at temperature T₁. The volume stays the same. How does the new distribution curve compare with the first one?",
                 Options = new[] { "It is higher, and its peak is at the same kinetic energy", "It is higher, and its peak is further to the right", "It is lower, and its peak is further to the right", "It is exactly the same" },
                 Why = "There are more molecules at every energy, so the whole curve is higher. The temperature is the same, so the most common energy is the same.",
                 Slips = { new Slip { Option = 1, Code = "more-gas-more-energy", Help = "The peak moves sideways only when the temperature changes." }, new Slip { Option = 2, Code = "gas-like-heat", Help = "That is the curve for a higher temperature." }, new Slip { Option = 3, Code = "more-gas-no-change", Help = "The upright axis is the number of molecules. Is it still the same?" } },
