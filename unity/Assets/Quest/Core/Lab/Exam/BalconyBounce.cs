@@ -30,7 +30,7 @@ namespace Quest.Lab
             $"The ball misses the balcony on its way down and hits the ground. It then bounces to a maximum height of {Num(bounce)} m above the ground.",
             "Ignore the effects of air friction."
         };
-        public override string[] PastPapers => new[] { "NSC November 2025 P1, question 3" };
+        public override string[] PastPapers => new[] { "NSC November 2025 P1, question 3", "NSC November 2023 P1, question 3", "NSC May/June 2017 P1, question 3" };
         public override string Model => "There is no air friction. The ball is drawn larger than it is, and its time on the ground is too short to show.";
         public override string[] DataSheet => new[] { "v<sub>f</sub> = v<sub>i</sub> + aΔt", "Δy = v<sub>i</sub>Δt + ½aΔt²", "v<sub>f</sub>² = v<sub>i</sub>² + 2aΔy", "g = 9,8 m·s⁻²" };
 

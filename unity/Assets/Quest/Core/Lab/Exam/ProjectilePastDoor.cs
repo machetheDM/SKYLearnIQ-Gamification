@@ -16,7 +16,7 @@ namespace Quest.Lab
         double Past => (Rounded(Hit) - Rounded(AtDoor)) / G;
 
         ProjectileBall ball; Figure thrower; ProjectileChart acceleration, velocity; LabChoice view, kind; VectorArrow force; Sign forceName, doorName, bigDoorName; bool slowed;
-        Question net, land, past, constant, sketch;
+        Question net, land, past, constant, area, sketch;
 
         public override string Id => "exam-thrown-past-door";
         public override string Title => "Thrown up, then down past a door";
@@ -27,7 +27,7 @@ namespace Quest.Lab
             $"On its way down the ball moves past the front of the building, passes a door that is {Num(door)} m high, and hits the ground.",
             "Ignore the effects of air friction."
         };
-        public override string[] PastPapers => new[] { "NSC November 2022 P1, question 3", "NSC May/June 2019 P1, question 3", "NSC November 2018 P1, question 3" };
+        public override string[] PastPapers => new[] { "NSC November 2022 P1, question 3", "NSC May/June 2019 P1, question 3", "NSC November 2018 P1, question 3", "NSC November 2024 P1, question 1.2" };
         public override string Model => "There is no air friction. The ball is drawn larger than it is.";
 
         protected override void Build()
@@ -47,6 +47,7 @@ namespace Quest.Lab
 
             const double left = -0.4; double right = 14 * k, low = 3.6 * k, high = 20.5 * k;
             acceleration = new ProjectileChart(Scene, Letter, left, right, low + 4 * k, high - 4 * k, Land, -9.8, 4, "Acceleration (m·s⁻²)");
+            acceleration.Area("93C5FD", t => -9.8, 0, Land, () => area.Closed);
             acceleration.Value(-9.8, () => "−9,8"); acceleration.Curve(Blue, t => -9.8, 0, Land, true);
             velocity = new ProjectileChart(Scene, Letter, left, right, low, high, Land, -up, Hit, "Velocity (m·s⁻¹)");
             velocity.Blank(() => sketch.Closed); Func<bool> drawn = () => sketch.Closed;
@@ -147,9 +148,23 @@ namespace Quest.Lab
                 Show = All(Watch(() => 0, () => Land, "Think about the force on the ball on the way up, at the highest point and on the way down.")),
                 Prove = All(() => { Watch(() => 0, () => Land, "This is the acceleration–time graph. The dot stays at the same level all the time.")(); kind.Set(0); })
             });
+            Questions.Add(area = new Question
+            {
+                Number = "1.4", Concept = "Area of an acceleration–time graph", Marks = 2, Ask = "What does the area between the acceleration–time graph and the time axis represent?",
+                Options = new[] { "The change in the velocity of the ball", "The displacement of the ball", "The net force on the ball", "The velocity with which the ball hits the ground" },
+                Why = $"The area is acceleration × time, and aΔt = v<sub>f</sub> − v<sub>i</sub>. Here it is (−9,8)({Num((up + Rounded(Hit)) / G)}) = {Num(-Rounded(Hit) - up)} m·s⁻¹: the velocity changes from {Num(up)} to −{Num(Hit)} m·s⁻¹.",
+                Slips =
+                {
+                    new Slip { Option = 1, Code = "velocity-graph-area", Help = "That is the area under a velocity–time graph. Here you multiply acceleration by time." },
+                    new Slip { Option = 2, Code = "area-for-force", Help = "The net force is mass × acceleration. The graph does not show the mass." },
+                    new Slip { Option = 3, Code = "forgets-start", Help = "That is right only if the ball starts from rest. This ball has a starting velocity." }
+                },
+                Show = All(() => { Watch(() => 0, () => Land, "The area is acceleration × time. In which equation of motion do you see aΔt?")(); kind.Set(0); }),
+                Prove = All(() => { Watch(() => 0, () => Land, "The blue area is the change in velocity. It is negative, because the acceleration is downwards and up is positive.")(); kind.Set(0); })
+            });
             Questions.Add(sketch = new Question
             {
-                Number = "1.4", Concept = "Velocity–time graph with down as positive", Marks = 4, Ask = "Take DOWN as positive. Sketch the velocity–time graph of the ball on paper, from the throw until just before it hits the ground. Then choose every statement that is true of your graph.",
+                Number = "1.5", Concept = "Velocity–time graph with down as positive", Marks = 4, Ask = "Take DOWN as positive. Sketch the velocity–time graph of the ball on paper, from the throw until just before it hits the ground. Then choose every statement that is true of your graph.",
                 Options = new[] { $"It starts at −{Num(up)} m·s⁻¹", $"It crosses the time axis at {Num(Top)} s", "It is one straight line with a positive gradient", $"It starts at +{Num(up)} m·s⁻¹", "It ends at 0, because the ball stops on the ground" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "The ball is thrown up, and up is now negative. The acceleration is downwards, so it is +9,8 m·s⁻² and the gradient is positive. The line ends above the axis, because the ball moves down when it hits the ground.",
@@ -163,7 +178,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "A lower building", Marks = 2, Ask = "The ball is thrown again with the same velocity, but from the top of a lower building. How do the time to the highest point and the speed at the ground compare with those of the first throw?",
+                Number = "1.6", Concept = "A lower building", Marks = 2, Ask = "The ball is thrown again with the same velocity, but from the top of a lower building. How do the time to the highest point and the speed at the ground compare with those of the first throw?",
                 Options = new[] { "The time is the same and the speed is smaller", "The time is shorter and the speed is smaller", "The time is the same and the speed is the same", "The time is longer and the speed is larger" },
                 Why = "The time to the highest point depends only on the starting velocity and g. From a lower building the ball falls through a smaller distance, so it gains less speed.",
                 Slips =
