@@ -72,7 +72,7 @@ def AtpMatterCylinder():
     ice = []
     for i in range(46):
         a, s = i * math.tau / 23 + rng.random() * 0.2, 0.13 + 0.05 * rng.random()
-        o = box("ice", (s, s, s), (0, 0, 0), mat("Clear", "F4FBFF"), 0.02)
+        o = box("ice", (s, s, s), (0, 0, 0), mat("Glass", "F1FAFF"), 0.02)
         o.data.transform(Matrix.Rotation(rng.random() * 3, 4, Vector((rng.random(), rng.random(), 1)).normalized()))
         o.location = (1.64 * math.cos(a), 1.64 * math.sin(a), top - 0.5 - (i % 2) * 0.2 - 0.08 * rng.random())
         ice.append(o)
@@ -131,9 +131,9 @@ def AtpMatterTrough():
         a = math.radians(-20 + i * 27.5)
         b = box("ring", (0.035, 0.13, 0.1), (0, 0, 0), DARK)
         b.data.transform(Matrix.Rotation(a, 4, "Z"))
-        b.location = (0.24 * math.cos(a), 0.24 * math.sin(a), 1.5)
+        b.location = (0.24 * math.cos(a), 0.24 * math.sin(a), 1.61)
         ring.append(b)
-    join("Stand", [box("base", (1.3, 0.7, 0.1), (0, 1.05, 0.05), DARK, 0.03), tube("rod", 0.04, 2.7, (0, 0.95, 1.35), STEEL, seg=14), box("boss", (0.16, 0.18, 0.18), (0, 0.95, 1.5), DARK, 0.03), tube("arm", 0.03, 0.68, (0, 0.58, 1.5), STEEL, "Y", 10)] + ring)
+    join("Stand", [box("base", (1.3, 0.7, 0.1), (0, 1.05, 0.05), DARK, 0.03), tube("rod", 0.04, 2.7, (0, 0.95, 1.35), STEEL, seg=14), box("boss", (0.16, 0.18, 0.18), (0, 0.95, 1.61), DARK, 0.03), tube("arm", 0.03, 0.68, (0, 0.58, 1.61), STEEL, "Y", 10)] + ring)
     lathe("Block", [(0.2, 0.04), (0.3, 0.04), (0.3, 0.12), (0.2, 0.12), (0.2, 0.04)], IVORY, seg=24, smooth=False)
     anchor("Tube", 0, 0, 0.12)
     anchor("Water", 0, 0, 0.44)

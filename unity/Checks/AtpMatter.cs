@@ -49,6 +49,31 @@ public static partial class LabTests
             var b = AtpMatterBalanced(1); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "recorded before mixing"); b.Press("mix").Wait(2); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "recorded too soon");
             b.Wait(8).Record(); b.E.Record(); Is(b.E.Table.Rows.Count == 1, "recorded twice"); Close(AtpMatterAtomsLeft(b), 0, 0.5, "carbon atoms on the board");
         });
+        // ---- molar-gas-volume
+        yield return ("molar-gas-volume: one mole of each gas has the same volume at 0 °C, and more at 25 °C", () =>
+        {
+            for (int seed = 1; seed <= 5; seed++)
+            {
+                var b = new Bench("molar-gas-volume", seed); var volumes = new List<double>();
+                foreach (var (gas, m) in new[] { ("H₂", 2.0), ("O₂", 32), ("CO₂", 44) })
+                {
+                    b.Pick("gas", gas).Set("valve", 2).Until(() => AtpMatterRead(b.Read("Mass of gas")) > m * 0.85, 60).Set("valve", 1).Until(() => AtpMatterRead(b.Read("Mass of gas")) >= m * 0.998, 60).Set("valve", 0); Is(b.E.Message.Contains("one mole"), b.E.Message);
+                    b.Record(); var r = b.E.Table.Rows.Last(); Close(r[2].Number, 1, 0.012, gas + " moles"); Close(r[4].Number / r[2].Number, 22.4, 0.35, gas + " molar volume"); volumes.Add(r[4].Number);
+                    if (gas == "CO₂") { b.Pick("bath", "Warm water, 25 °C").Wait(6).Record(); Close(b.E.Table.Rows.Last()[4].Number, 24.4, 0.45, "warm"); }
+                    b.Press("empty");
+                }
+                Close(b.Q("Molar volume from your results").Answer(), 22.4, 0.4, "from the table"); Is(b.AnswerAll() == 14, "marks");
+            }
+        });
+        yield return ("molar-gas-volume: hydrogen and oxygen react two to one", () =>
+        {
+            foreach (var (h, o, left) in new[] { (30.0, 30.0, 15.0), (40, 20, 0), (60, 30, 0), (60, 10, 40), (10, 40, 35) })
+            {
+                var b = new Bench("molar-gas-volume").Pick("part", "Gases that react").Set("hydrogen", h).Set("oxygen", o).Wait(1.5); Close(AtpMatterRead(b.Read("Volume of gas")), h + o, 0.6, "before");
+                b.Press("spark").Wait(3); Close(AtpMatterRead(b.Read("Volume of gas")), left, 0.01, "after"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "no table here"); b.Press("spark").Wait(1).Pick("part", "One mole of gas");
+            }
+        });
     }
+    static double AtpMatterRead(string reading) => Question.Read(reading.Split(' ')[0], out double v) ? v : throw new Exception("not a number: " + reading);
     static double AtpMatterAtomsLeft(Bench b) => double.Parse(b.E.Scene.Signs.First(s => s.Text.StartsWith("C: ")).Text.Substring(3).Split('\n')[0]);
 }
