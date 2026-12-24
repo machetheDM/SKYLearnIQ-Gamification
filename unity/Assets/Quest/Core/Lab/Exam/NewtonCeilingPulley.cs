@@ -80,7 +80,7 @@ namespace Quest.Lab
             // The string on the left hangs loose when block A goes up faster than the string is pulled in.
             double length = left.Y - ring.Y, bow = Math.Sqrt(Math.Max(0, free * Metre * length)) * 0.6; slack.Through(Enumerable.Range(0, bow > 0.02 ? 13 : 2).Select(i => { double p = i / (bow > 0.02 ? 12.0 : 1); return V3.Lerp(left, ring, p) + new V3(-bow * Math.Sin(Math.PI * p), 0, 0); }).ToList());
             v.Show(new V3(-Wheel - 1.2, light.At.Y + 0.5, 0), new V3(0, now * 0.6, 0), SeesWhole); vName.Visible = v.Shape.Visible; vName.At = new V3(-Wheel - 1.75, light.At.Y + 0.6 + now * 0.3, 0);
-            heightLine.Visible = SeesWhole; peak.Visible = peakLine.Visible = highest.Closed && SeesWhole; peakLine.At = new V3(-Wheel - 0.95, (drop + Extra) * Metre, -0.6); peak.Text = $"{Num(drop + Extra)} m"; peak.At = new V3(-Wheel - 2.1, (drop + Extra) * Metre, -0.6);
+            heightLine.Visible = cord.Shape.Visible = slack.Shape.Visible = SeesWhole; peak.Visible = peakLine.Visible = highest.Closed && SeesWhole; peakLine.At = new V3(-Wheel - 0.95, (drop + Extra) * Metre, -0.6); peak.Text = $"{Num(drop + Extra)} m"; peak.At = new V3(-Wheel - 2.1, (drop + Extra) * Metre, -0.6);
         }
 
         void Ask()
