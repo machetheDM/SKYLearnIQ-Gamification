@@ -23,7 +23,7 @@ namespace Quest.Lab
             "C can also be changed to E in reaction 4. E can be changed back to A in reaction 5. In reaction 6, B is changed directly to E."
         };
         public override string[] PastPapers => new[] { "NSC May/June 2026 P2, question 4", "NSC May/June 2025 P2, question 4", "NSC May/June 2024 P2, question 4.1", "NSC November 2020 P2, question 4", "NSC November 2019 P2, question 4" };
-        public override string Model => "Each picture follows one set of molecules, and shows which bonds break and which form. Real reactions happen in several steps, and they also give other products. In real solutions, many water molecules surround the ions.";
+        public override string Model => "Each picture follows one set of molecules, and shows which bonds break and which form. Real reactions happen in several steps, and they also give other products. For example, some alkene molecules form with the double bond in another place in the chain. In real solutions, many water molecules surround the ions.";
         public override string[] DataSheet => new[] { "Orange: a bond that breaks. Green: a bond that forms.", "Black: C. White: H. Red: O. " + (x == "Br" ? "Brown: Br." : "Green: Cl.") + " Violet: Na⁺." };
 
         protected override void Build()

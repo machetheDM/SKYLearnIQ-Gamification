@@ -9,11 +9,11 @@ namespace Quest.Lab
     public class OrganicBottles : OrganicProblem
     {
         class Set { public string Acid, Ester, Empirical, Other; public double AcidPressure, EsterPressure; public (string, string, string)[] Wrong; }
-        // Vapour pressures at 25 °C in kPa, from data books.
+        // Vapour pressures at 25 °C in kPa. Checked against Poling and Perry (tables in the Python package "chemicals").
         static readonly Set[] sets =
         {
             new Set { Acid = "propanoic acid", Ester = "methyl ethanoate", Other = "ethyl methanoate", Empirical = "C3H6O2", AcidPressure = 0.47, EsterPressure = 28.8, Wrong = new[] { ("C2H3O", "ratio-rounded", "The ratio of C to O is 1,5 to 1. Multiply to get whole numbers. Don't round 1,5."), ("C6HO5", "mass-ratio", "That is the ratio of the masses. First divide each mass by the molar mass."), ("CH2O", "ratio-rounded", "The ratio of C to O is 1,5 to 1. Multiply to get whole numbers. Don't round 1,5.") } },
-            new Set { Acid = "butanoic acid", Ester = "methyl propanoate", Other = "propyl methanoate", Empirical = "C2H4O", AcidPressure = 0.22, EsterPressure = 11.3, Wrong = new[] { ("C4H8O2", "molecular-for-empirical", "Divide by the largest whole number that goes into all three."), ("C6HO4", "mass-ratio", "That is the ratio of the masses. First divide each mass by the molar mass."), ("CH2O", "ratio-rounded", "Divide each amount by the smallest amount. The ratio of C to O is 2 to 1.") } },
+            new Set { Acid = "butanoic acid", Ester = "methyl propanoate", Other = "propyl methanoate", Empirical = "C2H4O", AcidPressure = 0.10, EsterPressure = 11.3, Wrong = new[] { ("C4H8O2", "molecular-for-empirical", "Divide by the largest whole number that goes into all three."), ("C6HO4", "mass-ratio", "That is the ratio of the masses. First divide each mass by the molar mass."), ("CH2O", "ratio-rounded", "Divide each amount by the smallest amount. The ratio of C to O is 2 to 1.") } },
             new Set { Acid = "pentanoic acid", Ester = "methyl butanoate", Other = "butyl methanoate", Empirical = "C5H10O2", AcidPressure = 0.026, EsterPressure = 4.3, Wrong = new[] { ("C3H5O", "ratio-rounded", "The ratio of C to O is 2,5 to 1. Multiply to get whole numbers. Don't round 2,5."), ("C6HO3", "mass-ratio", "That is the ratio of the masses. First divide each mass by the molar mass."), ("C2H5O", "ratio-rounded", "The ratio of C to O is 2,5 to 1. Multiply to get whole numbers. Don't round 2,5.") } }
         };
         static readonly (string el, double mass, string colour)[] elements = { ("C", 12, "374151"), ("H", 1, "94A3B8"), ("O", 16, "DC2626") };

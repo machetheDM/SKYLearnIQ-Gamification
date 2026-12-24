@@ -153,7 +153,7 @@ public static partial class LabTests
                 }
             }
         });
-        yield return ("exam-organic-branch: boiling points and vapour pressures agree with data books", () =>
+        yield return ("exam-organic-branch: boiling points and vapour pressures agree with published values", () =>
         {
             foreach (var (name, t) in new[] { ("pentane", 36.1), ("2-methylbutane", 27.8), ("2,2-dimethylpropane", 9.5), ("hexane", 68.7), ("2-methylpentane", 60.3), ("2,2-dimethylbutane", 49.7) }) Is(Math.Abs(OrganicBranch.Boils(name, 101.3) - t) < 0.4, $"{name} boils at {OrganicBranch.Boils(name, 101.3)}");
             for (int seed = 1; seed <= 10; seed++)

@@ -8,7 +8,7 @@ namespace Quest.Lab
     /// <summary>Three chain isomers that boil at different temperatures. Vapour pressures come from the Antoine equation.</summary>
     public class OrganicBranch : OrganicProblem
     {
-        /// <summary>The constants of the Antoine equation for pressure in mmHg and temperature in °C.</summary>
+        /// <summary>The constants of the Antoine equation for pressure in mmHg and temperature in °C. The boiling points and the vapour pressures at 25 °C were checked against published tables.</summary>
         public static readonly Dictionary<string, (double a, double b, double c)> Antoine = new Dictionary<string, (double, double, double)>
         {
             ["pentane"] = (6.87632, 1075.78, 233.205), ["2-methylbutane"] = (6.83315, 1040.73, 235.445), ["2,2-dimethylpropane"] = (6.60427, 883.42, 227.782),

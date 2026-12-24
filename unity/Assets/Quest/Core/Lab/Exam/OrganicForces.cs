@@ -13,8 +13,8 @@ namespace Quest.Lab
             new[] { "methanal", "ethanal", "propanal", "butanal", "pentanal" }, new[] { "methanol", "ethanol", "propan-1-ol", "butan-1-ol", "pentan-1-ol" },
             new[] { "methanoic acid", "ethanoic acid", "propanoic acid", "butanoic acid", "pentanoic acid" }
         };
-        /// <summary>Boiling points in °C at 101,3 kPa, from data books.</summary>
-        public static readonly double[][] Boiling = { new double[] { -19, 20, 49, 75, 103 }, new double[] { 65, 78, 97, 118, 138 }, new double[] { 101, 118, 141, 164, 186 } };
+        /// <summary>Boiling points in °C at 101,3 kPa. Checked against the CRC Handbook and the NIST WebBook (tables in the Python package "chemicals").</summary>
+        public static readonly double[][] Boiling = { new double[] { -19, 21, 49, 75, 103 }, new double[] { 65, 78, 97, 118, 138 }, new double[] { 101, 118, 141, 164, 186 } };
         static readonly string[] curves = { "P", "Q", "R" }, colours = { "2563EB", "DC2626", "15803D" };
 
         int[] order; int asked, compared; double apart; bool pulled; (int, int, int) shown = (-1, 0, 0); OrganicPair pair; OrganicPage page; Sign name;
