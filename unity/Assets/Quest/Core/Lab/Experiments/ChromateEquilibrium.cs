@@ -42,13 +42,12 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0.15, 0.95, 0, 5.8, 4, 12);
+            Scene.Look(0.5, 1.0, 0, 6.7, 0, 12);
             rack = Scene.Add("BoilingRack", -0.35, 0, 0); tags = new Sign[2];
             foreach (var (n, text) in new[] { (1, "CrO₄²⁻"), (2, "A"), (3, "B"), (4, "Cr₂O₇²⁻") }) Scene.Display(rack, "Label" + n, n == 2 || n == 3 ? 0.13 : 0.11).Text = text;
             foreach (var (n, share) in new[] { (1, 0.0), (4, 1.0) }) { var p = Scene.Add("BoilingTube"); p.At = rack.Anchor("Tube" + n); p.Liquid.Volume = Filled; Paint(p, share); }
-            for (int i = 0; i < 2; i++) { tubes[i].Prop = Scene.Add("BoilingTube"); tubes[i].Prop.At = rack.Anchor("Tube" + (i + 2)); tubes[i].Prop.Tap = "add"; tags[i] = Scene.Label("", tubes[i].Prop.At.X, 1.84, 0, 0.13); }
-            bottles = new[] { ("HNO₃", "FFFFFF", -0.9), ("NaOH", "DCEBF7", 0.2) }.Select(b => { var p = Scene.Add("Bottle", b.Item3, 0, 1.4); p["Label"].Colour = b.Item2; Scene.Display(p, "Label", 0.17).Text = b.Item1; return p; }).ToArray();
-            var meter = Scene.Add("Meter", 1.75, 0, 0.1); meter.Turn = new V3(0, 12, 0); var lcd = Scene.Display(meter, "Display", 0.24); ph = lcd; Scene.Label("pH meter", 1.75, 1.68, 0.1, 0.14);
+            for (int i = 0; i < 2; i++) { tubes[i].Prop = Scene.Add("BoilingTube"); tubes[i].Prop.At = rack.Anchor("Tube" + (i + 2)); tubes[i].Prop.Tap = "add"; tags[i] = Scene.Label("", tubes[i].Prop.At.X + (i == 0 ? -0.24 : 0.24), 1.93, 0, 0.13); }
+            bottles = new[] { ("HNO₃", "FFFFFF", 1.5), ("NaOH", "DCEBF7", 2.4) }.Select(b => { var p = Scene.Add("Bottle", b.Item3, 0, 0.25); p["Label"].Colour = b.Item2; Scene.Display(p, "Label", 0.17).Text = b.Item1; return p; }).ToArray();
             pipette = Scene.Add("DropPipette", 0, 3, 0);
             drops = Scene.Emit(new Emitter { Size = 0.026, Colour = "EAF2F8", Gravity = 12, Life = 0.36, Alpha = 0.95 });
 
@@ -65,7 +64,6 @@ namespace Quest.Lab
             Message = "Tube A is yellow and tube B is orange. Choose a tube and a liquid.";
             Ask();
         }
-        Sign ph;
 
         void Fresh()
         {
@@ -115,7 +113,6 @@ namespace Quest.Lab
                 bool moving = act >= 0.6 && u == t; u.Prop.Turn = moving ? new V3(2.5 * Math.Sin(act * 22), 0, 2.5 * Math.Cos(act * 22)) : V3.Zero;
             }
             for (int i = 0; i < 2; i++) { tags[i].Text = Colour(tubes[i].Orange); tags[i].Visible = !(act >= 0 && act < 1.8 && i == target); }
-            ph.Text = Fix(t.Ph, 1);
             pipette.Visible = act >= 0;
             if (act >= 0)
             {

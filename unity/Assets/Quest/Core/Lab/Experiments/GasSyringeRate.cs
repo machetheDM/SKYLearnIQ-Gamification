@@ -33,7 +33,7 @@ namespace Quest.Lab
         Shape hose, gas;
         Sign plateText;
         Emitter bubbles, grains;
-        readonly V3 boatHome = new V3(-2.75, 0, -0.75);
+        readonly V3 boatHome = new V3(-2.35, 0, -0.75);
         double plungerAt;
 
         public override string Id => "rate-gas-syringe";
@@ -62,16 +62,16 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0.55, 1.15, 0, 8.6, 6, 12);
-            plate = Scene.Add("HotPlate", -1.75, 0, 0); plate.Tap = "temp"; plateText = Scene.Display(plate, "Display", 0.12, "FDBA74");
-            flask = Scene.Add("FlaskSmall", -1.75, 0.3, 0); flask.Tap = "go"; flask.Liquid.Volume = 50; flask.Liquid.Colour = "DCEBF3"; flask.Liquid.Alpha = 0.45;
-            bung = Scene.Add("Bung", -1.75, 1.6, 0); bung.Tap = "go";
-            var stand = Scene.Add("SyringeStand", 0.75, 0, 0);
+            Scene.Look(0.15, 1.2, 0, 8.7, 0, 12);
+            plate = Scene.Add("HotPlate", -1.35, 0, 0); plate.Tap = "temp"; plateText = Scene.Display(plate, "Display", 0.12, "FDBA74");
+            flask = Scene.Add("FlaskSmall", -1.35, 0.3, 0); flask.Tap = "go"; flask.Liquid.Volume = 50; flask.Liquid.Colour = "DCEBF3"; flask.Liquid.Alpha = 0.45;
+            bung = Scene.Add("Bung", -1.35, 1.6, 0); bung.Tap = "go";
+            var stand = Scene.Add("SyringeStand", 1.72, 0, 0);
             syringe = Scene.Add("GasSyringe", 0.75, 1.75, 0);
             hose = Scene.Shape("9A3B1E"); gas = Scene.Shape("EAF6FF", 0.25);
             boat = Scene.Add("WeighBoat", boatHome.X, boatHome.Y, boatHome.Z); boat.Tap = "mass";
             granules = Scene.Add("Granules"); powder = Scene.Add("Powder");
-            var b = Scene.Add("Bottle", -3.05, 0, 0.7); b.Tap = "acid"; Scene.Display(b, "Label", 0.19).Text = "HCl";
+            var b = Scene.Add("Bottle", -2.5, 0, 0.7); b.Tap = "acid"; Scene.Display(b, "Label", 0.19).Text = "HCl";
             foreach (int v in new[] { 0, 20, 40, 60, 80, 100 })
                 Scene.Signs.Add(new Sign { Id = "scale" + v, Parent = syringe, Text = v.ToString(), Size = 0.13, At = new V3(-0.75 + v * 0.016, 0.26, -0.17), Colour = "0F172A" });
             bubbles = Scene.Emit(new Emitter { Size = 0.018, Colour = "FFFFFF", Alpha = 0.9, Speed = new V3(0, 0.5, 0), Spread = 0.16, Wander = 0.1, Life = 2 });
@@ -130,6 +130,7 @@ namespace Quest.Lab
                 if (lead > 1.7)
                 {
                     // Ten times real time at first, then faster while the end of the reaction creeps along.
+                    if (clock == 0) Message = "The gas pushes the plunger out. Wait until it stops.";
                     double step = dt * (clock < 60 ? 10 : clock < 200 ? 20 : 50) / 10;
                     for (int i = 0; i < 10; i++)
                     {
@@ -152,7 +153,7 @@ namespace Quest.Lab
         {
             bool inFlask = running && lead > 0.85 || done;
             double tip = running ? Smooth(lead / 0.6) * (1 - Smooth((lead - 1.1) / 0.5)) : 0;
-            boat.At = V3.Lerp(boatHome, new V3(-2.12, 1.45, -0.1), tip) + V3.Up * (Math.Sin(Math.PI * tip) * 0.25);
+            boat.At = V3.Lerp(boatHome, new V3(-1.72, 1.45, -0.1), tip) + V3.Up * (Math.Sin(Math.PI * tip) * 0.25);
             boat.Turn = new V3(0, 0, -75 * tip);
             // The stopper is off until the zinc is in.
             double open = running ? 1 - Smooth((lead - 1.2) / 0.4) : done ? 0 : 1;
@@ -166,7 +167,7 @@ namespace Quest.Lab
             else { solid.At = boat.Place(new V3(0, 0.015, 0)); solid.Turn = boat.Turn; }
             if (left < 0.02) solid.Visible = false;
             solid[part].Scale = V3.One * Math.Max(0.05, size);
-            grains.At = new V3(-1.78, 1.45, 0); grains.Rate = running && lead > 0.6 && lead < 1.0 ? 60 : 0;
+            grains.At = new V3(-1.38, 1.45, 0); grains.Rate = running && lead > 0.6 && lead < 1.0 ? 60 : 0;
 
             bubbles.At = flask.At + new V3(0, 0.07, 0); bubbles.Ceiling = flask.Surface.Y - 0.01;
             bubbles.Rate = Math.Min(90, rate * 1e6 * 2.2 + (rate > 1e-8 ? 3 : 0));
@@ -194,12 +195,13 @@ namespace Quest.Lab
             if (all.Count == 0) return null;
             var g = new Graph { Title = "Volume of gas against time", X = "Time (s)", Y = "Volume of H₂ (cm³)", MinX = 0, MinY = 0 };
             double end = Math.Max(120, all.Max(r => r.Curve[r.Curve.Count - 1].t));
+            g.MaxX = Math.Ceiling(end / 60) * 60; g.MaxY = Math.Max(40, Math.Ceiling(all.Max(r => r.Curve[r.Curve.Count - 1].v) / 20) * 20);
             for (int i = 0; i < all.Count; i++)
             {
                 var s = new Series { Name = all[i].Name, Colour = Colours[i % Colours.Length], Line = true };
                 s.Points.AddRange(all[i].Curve);
                 // A finished run stays flat to the end of the axis.
-                if (all[i] != run || done) s.Points.Add((end, all[i].Final));
+                if (all[i] != run || done) s.Points.Add((g.MaxX.Value, all[i].Final));
                 g.Series.Add(s);
             }
             return g;

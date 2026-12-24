@@ -62,7 +62,7 @@ namespace Quest.Lab
             converter = Scene.Add("Converter", -1.55, 0.03, 0.3); converter.Tap = "temp";
             condenser = Scene.Add("Condenser", 1.05, 0.03, 0);
             sphere = Scene.Add("AmmoniaSphere", 3.75, 0.03, 0.5);
-            truck = Scene.Add("FertiliserTruck", 2.1, 0.03, -2.5);
+            truck = Scene.Add("FertiliserTruck", 3.1, 0.03, -2.5);
             foreach (var (text, x, y) in new[] { ("Compressor", -4.4, 2.25), ("Converter", -1.55, 5.6), ("Cooler", 1.05, 3.55), ("Storage", 3.75, 3.65) }) Scene.Label(text, x, y, -0.2, 0.24);
 
             V3 a = compressor.Anchor("Out"), top = converter.Anchor("Top"), foot = converter.Anchor("Foot"), into = condenser.Anchor("In"), low = condenser.Anchor("Out"), high = condenser.Anchor("Top"), tank = sphere.Anchor("In"), inlet = compressor.Anchor("In");
@@ -82,13 +82,13 @@ namespace Quest.Lab
             Table.Columns = new[] { new Column("Temperature", "°C", 0), new Column("Pressure", "atm", 0), new Column("Catalyst"), new Column("Yield at equilibrium", "%", 0), new Column("Ammonia made", "t", 0), new Column("Profit", "R million", 1) };
             Table.Needed = 2; Table.MaxRows = 12;
             for (int i = 0; i < 110; i++) flow.Add((i % 4, chance.NextDouble(), chance.Next(4)));
-            Message = "Low temperature gives a high yield at equilibrium. Run the plant for a day and see what it makes.";
+            Message = "The converter is at a low temperature and pressure, with no catalyst. Run the plant for a day and see what it makes.";
             Ask();
         }
 
         void Pipe(string kind, string colour, double alpha, params V3[] path)
         {
-            Scene.Shape(colour, alpha).Hose(0.11, path); pipes.Add((path, kind));
+            path = Rounded(path); Scene.Shape(colour, alpha).Tube(path, 0.11); pipes.Add((path, kind));
         }
 
         void Changed() { ran = false; Message = Iron && temp.Value > 525 ? "Careful: above about 525 °C the iron catalyst loses its power and must be replaced often." : "Run the plant for a day to see the result."; }
@@ -113,7 +113,7 @@ namespace Quest.Lab
             level = Ease(level, day >= 0 || ran ? Math.Min(1.5, 0.05 + made / 1500) : 0.05, 1.2, dt); condenser["Level"].Scale = new V3(1, level, 1);
             // The tanker drives off at the end of a good day and the next one comes in.
             truckAt = day >= 0 ? 0 : ran && made >= 300 ? Math.Min(1, truckAt + dt / 3) : Math.Max(0, truckAt - dt);
-            double go = truckAt < 0.5 ? Smooth(truckAt * 2) * 9 : -14 + 14 * Smooth(truckAt * 2 - 1); truck.At = new V3(2.1 + go, 0.03, -2.5); truck.Visible = Math.Abs(go) < 8.9 && go > -7;
+            double go = truckAt < 0.5 ? Smooth(truckAt * 2) * 9 : -14 + 14 * Smooth(truckAt * 2 - 1); truck.At = new V3(3.1 + go, 0.03, -2.5); truck.Visible = Math.Abs(go) < 8.9 && go > -7;
 
             // Specks inside the pipes: blue nitrogen, white hydrogen and green ammonia, in the shares that the converter really makes.
             Scene.Dots.Clear(); double share = OnePass(temp.Value, press.Value, Iron) / 100;

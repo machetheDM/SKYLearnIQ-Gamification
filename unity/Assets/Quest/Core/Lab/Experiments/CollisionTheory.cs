@@ -54,7 +54,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             chance = new Random(Seed + 77);
-            Scene.Look(0.05, 2.5, 0.4, 9.6, 4, 9);
+            Scene.Look(0.05, 2.62, 0.4, 11.1, 4, 8);
             heater = Scene.Add("ParticleHeater", 0, 0, 0); heater.Tap = "temp"; heat = Scene.Display(heater, "Display", 0.17, "FDBA74");
             var box = Scene.Add("ParticleBox", 0, 0.3, 0); box.Tap = "count";
             var screen = Scene.Add("WallScreen", 0, 2.95, 1.9);
@@ -65,7 +65,7 @@ namespace Quest.Lab
             pieces = Enumerable.Range(0, 8).Select(_ => Scene.Shape("9AA3AD")).ToArray();
 
             temp = Slider("temp", "Temperature", 300, 600, 50, 300, "K", Restart);
-            count = Slider("count", "Particles in the box", 20, 80, 20, 40, "", () => { Fill(); Restart(); });
+            count = Slider("count", "Particles in the box", 20, 80, 20, 60, "", () => { Fill(); Restart(); });
             catalyst = Choice("catalyst", "Catalyst", new[] { "Without", "With" }, Restart);
             solid = Choice("solid", "Solid", new[] { "None", "One lump", "Small pieces" }, () => { Pieces(); Restart(); });
             var go = Button("time", "Count collisions for 10 s", () => { counting = 0; counted = false; countedHits = countedGood = 0; Message = "Counting…"; }, true);
@@ -184,10 +184,14 @@ namespace Quest.Lab
                     double dx = b.At.X - a.At.X; if (dx > 2 * Radius || dx < -2 * Radius) continue;
                     var d = b.At - a.At; double gap = d.Length;
                     if (gap >= 2 * Radius || gap < 1e-9) continue;
-                    var n = d * (1 / gap); double into = V3.Dot(a.V - b.V, n);
-                    var push = n * ((2 * Radius - gap) / 2); a.At -= push; b.At += push;
+                    // Go back to the moment when they touched, so that the direction of the push is right, and then on again.
+                    var w = b.V - a.V; double ww = V3.Dot(w, w), dw = V3.Dot(d, w), root = dw * dw - ww * (gap * gap - 4 * Radius * Radius), ago = ww < 1e-9 ? 0 : (dw + Math.Sqrt(Math.Max(0, root))) / ww;
+                    if (ago > 0.05) ago = 0;        // they started too close together
+                    a.At -= a.V * ago; b.At -= b.V * ago;
+                    var n = (b.At - a.At).Unit; double into = V3.Dot(a.V - b.V, n);
+                    if (ago == 0) { var push = n * ((2 * Radius - gap) / 2); a.At -= push; b.At += push; }
                     if (into <= 0) continue;
-                    a.V -= n * into; b.V += n * into;
+                    a.V -= n * into; b.V += n * into; a.At += a.V * ago; b.At += b.V * ago;
                     Hit(0.25 * into * into >= Ea, (a.At + b.At) * 0.5, false);     // ½μv² with μ = ½
                 }
         }

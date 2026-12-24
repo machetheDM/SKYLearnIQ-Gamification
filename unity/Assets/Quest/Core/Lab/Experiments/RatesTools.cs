@@ -32,7 +32,10 @@ namespace Quest.Lab
         }
 
         /// <summary>A rubber hose or pipe with rounded corners.</summary>
-        public static Shape Hose(this Shape s, double radius, params V3[] path)
+        public static Shape Hose(this Shape s, double radius, params V3[] path) => s.Tube(Rounded(path), radius);
+
+        /// <summary>The same path with its corners rounded off.</summary>
+        public static V3[] Rounded(params V3[] path)
         {
             var p = path.ToList();
             for (int round = 0; round < 3; round++)
@@ -41,7 +44,7 @@ namespace Quest.Lab
                 for (int i = 0; i + 1 < p.Count; i++) { if (i > 0) q.Add(V3.Lerp(p[i], p[i + 1], 0.25)); if (i + 2 < p.Count) q.Add(V3.Lerp(p[i], p[i + 1], 0.75)); }
                 q.Add(p[p.Count - 1]); p = q;
             }
-            return s.Tube(p, radius);
+            return p.ToArray();
         }
 
         /// <summary>A block with its middle at the shape's At.</summary>

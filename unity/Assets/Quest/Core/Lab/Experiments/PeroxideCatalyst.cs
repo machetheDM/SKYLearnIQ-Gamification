@@ -51,7 +51,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(-0.35, 1.0, 0, 8.4, 4, 14);
+            Scene.Look(-0.85, 0.95, 0, 8.6, 0, 14);
             flask = Scene.Add("FlaskSmall", -1.35, 0, 0); flask.Tap = "go"; flask.Liquid.Volume = 50; flask.Liquid.Alpha = 0.45;
             bung = Scene.Add("Bung"); bung.Tap = "go";
             trough = Scene.Add("Trough", 0.95, 0, 0);
@@ -110,12 +110,13 @@ namespace Quest.Lab
                 lead += dt;
                 if (lead > 1.7)
                 {
+                    if (clock == 0 && run.Mass > 0) Message = "The mixture fizzes. The gas pushes the water out of the cylinder.";
                     double k = run.Mass > 0 ? K * run.Mass / 0.5 : 1e-7, step = dt * (clock < 60 ? 5 : 15), before = clock;
                     double left = Peroxide / 2 - made, next = left * Math.Exp(-k * step);
                     rate = k * left; made += left - next; clock += step;
                     if (before < 20 && clock >= 20) run.Early = Volume;
                     if (clock - run.Curve[run.Curve.Count - 1].t >= (clock < 60 ? 1.5 : 6)) run.Curve.Add((clock, Volume));
-                    if (next < Peroxide / 2 * 0.006 || clock > 300)
+                    if (next < Peroxide / 2 * 0.006 || clock > (run.Mass > 0 ? 600 : 300))
                     {
                         run.Final = Volume; run.Curve.Add((clock, Volume)); running = false; done = true;
                         Message = run.Mass == 0 ? "Five minutes have passed and you can't see any gas in the cylinder." : "The fizzing has stopped. Test the gas, then weigh the powder.";

@@ -19,9 +19,9 @@ namespace Quest.Lab
         // Kc values: HI at 700 K, SO₃ at 1 000 K, NH₃ at 773 K. Heat and Energy (forward activation energy) are in kJ·mol⁻¹.
         static readonly Reaction[] All =
         {
-            new Reaction { Equation = "H₂ + I₂ ⇌ 2HI", Expression = "[HI]² / ([H₂][I₂])", Names = new[] { "H₂", "I₂", "HI" }, Nu = new[] { 1, 1, 2 }, Kc = 54, T = 700, Heat = -9.5, Energy = 110, PerMinute = 0.22, Start = new[] { 1.0, 1.2, 0 }, Atoms = new[] { new[] { "F8FAFC", "F8FAFC" }, new[] { "8B3FC7", "8B3FC7" }, new[] { "8B3FC7", "F8FAFC" } } },
-            new Reaction { Equation = "2SO₂ + O₂ ⇌ 2SO₃", Expression = "[SO₃]² / ([SO₂]²[O₂])", Names = new[] { "SO₂", "O₂", "SO₃" }, Nu = new[] { 2, 1, 2 }, Kc = 280, T = 1000, Heat = -198, Energy = 90, PerMinute = 0.16, Start = new[] { 1.2, 0.7, 0 }, Atoms = new[] { new[] { "F5C518", "E53935", "E53935" }, new[] { "E53935", "E53935" }, new[] { "F5C518", "E53935", "E53935", "E53935" } } },
-            new Reaction { Equation = "N₂ + 3H₂ ⇌ 2NH₃", Expression = "[NH₃]² / ([N₂][H₂]³)", Names = new[] { "N₂", "H₂", "NH₃" }, Nu = new[] { 1, 3, 2 }, Kc = 0.06, T = 773, Heat = -92, Energy = 80, PerMinute = 0.1, Start = new[] { 1.4, 3.6, 0 }, Atoms = new[] { new[] { "2F6FE4", "2F6FE4" }, new[] { "F8FAFC", "F8FAFC" }, new[] { "2F6FE4", "F8FAFC", "F8FAFC", "F8FAFC" } } }
+            new Reaction { Equation = "H₂ + I₂ ⇌ 2HI", Expression = "[HI]² / ([H₂][I₂])", Names = new[] { "H₂", "I₂", "HI" }, Nu = new[] { 1, 1, 2 }, Kc = 54, T = 700, Heat = -9.5, Energy = 110, PerMinute = 0.5, Start = new[] { 1.0, 1.2, 0 }, Atoms = new[] { new[] { "F8FAFC", "F8FAFC" }, new[] { "8B3FC7", "8B3FC7" }, new[] { "8B3FC7", "F8FAFC" } } },
+            new Reaction { Equation = "2SO₂ + O₂ ⇌ 2SO₃", Expression = "[SO₃]² / ([SO₂]²[O₂])", Names = new[] { "SO₂", "O₂", "SO₃" }, Nu = new[] { 2, 1, 2 }, Kc = 280, T = 1000, Heat = -198, Energy = 90, PerMinute = 0.35, Start = new[] { 1.2, 0.7, 0 }, Atoms = new[] { new[] { "F5C518", "E53935", "E53935" }, new[] { "E53935", "E53935" }, new[] { "F5C518", "E53935", "E53935", "E53935" } } },
+            new Reaction { Equation = "N₂ + 3H₂ ⇌ 2NH₃", Expression = "[NH₃]² / ([N₂][H₂]³)", Names = new[] { "N₂", "H₂", "NH₃" }, Nu = new[] { 1, 3, 2 }, Kc = 0.06, T = 773, Heat = -92, Energy = 80, PerMinute = 0.2, Start = new[] { 1.4, 3.6, 0 }, Atoms = new[] { new[] { "2F6FE4", "2F6FE4" }, new[] { "F8FAFC", "F8FAFC" }, new[] { "2F6FE4", "F8FAFC", "F8FAFC", "F8FAFC" } } }
         };
         static readonly string[] Colours = { "2563EB", "059669", "DC2626" };
         static readonly string[] Changes = { "Add first reactant", "Remove product", "Push piston in", "Pull piston out", "Heat by 50 K", "Cool by 50 K", "Add a catalyst" };
@@ -63,7 +63,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             chance = new Random(Seed + 5); hidden = Random.Next(4);
-            Scene.Look(0.35, 2.05, 0, 9.9, 0, 9);
+            Scene.Look(0.18, 2.0, 0, 10.3, 0, 9);
             vessel = Scene.Add("PistonVessel", -1.75, 0, 0); vessel.Tap = "go"; heat = Scene.Display(vessel, "Display", 0.21, "FDBA74");
             screen = Scene.Add("WallScreen", 1.75, 0.9, 0.9); screen.Scale = 0.86; var legs = Scene.Shape("1E2630").Block(1.2, 0.9, 0.3); legs.At = new V3(1.75, 0.45, 0.95);
             plot = new ScreenPlot(Scene, screen);
@@ -187,7 +187,7 @@ namespace Quest.Lab
 
         void Draw()
         {
-            plot.MinX = Begin; plot.MaxX = End; plot.MaxY = Peak(false); title.Text = "Concentration";
+            plot.MinX = Begin; plot.MaxX = End + (End - Begin) * 0.08; plot.MaxY = Peak(false); title.Text = "Concentration";
             for (int k = 0; k < 3; k++)
             {
                 double Y((double t, double a, double b, double c, double f, double g) p) => k == 0 ? p.a : k == 1 ? p.b : p.c;

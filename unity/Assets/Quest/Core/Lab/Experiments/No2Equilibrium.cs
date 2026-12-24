@@ -46,27 +46,28 @@ namespace Quest.Lab
         bool Pressure => mode.Index == 1;
         double Strength => no2 * 1000;
         double Bath => place == 1 ? 80 : place == 2 ? 0 : 25;
-        static readonly V3 HotAt = new V3(0.55, 0.3, 0), IceAt = new V3(2.0, 0, 0);
+        static readonly V3 HotAt = new V3(1.05, 0.3, 0), IceAt = new V3(2.3, 0, 0);
 
         protected override void Build()
         {
-            rack = Scene.Add("BoilingRack", -1.6, 0, 0);
+            rack = Scene.Add("BoilingRack", -1.05, 0, 0);
             foreach (var (n, text) in new[] { (1, "25 °C"), (3, "Test") }) Scene.Display(rack, "Label" + n, 0.12).Text = text;
             same = Scene.Add("GasTube"); same.At = rack.Anchor("Tube1") + V3.Up * 0.01;
             tube = Scene.Add("GasTube"); tube.Tap = "bath";
             var plate = Scene.Add("HotPlate", HotAt.X, 0, HotAt.Z); plate["Plate"].Glow = 0.8; plate["Plate"].Colour = "D4472A"; Scene.Display(plate, "Display", 0.12, "FDBA74").Text = "80 °C";
-            var hot = Scene.Add("Beaker", HotAt.X, HotAt.Y, HotAt.Z); hot.Liquid.Volume = 230; hot.Liquid.Alpha = 0.25;
-            var cold = Scene.Add("Beaker", IceAt.X, IceAt.Y, IceAt.Z); cold.Liquid.Volume = 230; cold.Liquid.Alpha = 0.3; cold.Liquid.Colour = "CDE8F7";
+            var hot = Scene.Add("Beaker", HotAt.X, HotAt.Y, HotAt.Z); hot.Liquid.Volume = 230; hot.Liquid.Alpha = 0.12;
+            var cold = Scene.Add("Beaker", IceAt.X, IceAt.Y, IceAt.Z); cold.Liquid.Volume = 230; cold.Liquid.Alpha = 0.14; cold.Liquid.Colour = "CDE8F7";
             var lumps = Scene.Add("Ice", IceAt.X, 0.62, IceAt.Z);
-            tubeProps.AddRange(new[] { rack, same, tube, plate, hot, cold, lumps });
-            var stand = Scene.Add("SyringeStand", 0, 0, 0); syringe = Scene.Add("GasSyringe", 0, 1.75, 0); syringe.Tap = "volume";
+            var back = Scene.Add("Tile", HotAt.X, 0.75, 0.62); back.Turn = new V3(-90, 0, 0); back.Scale = 0.98; var back2 = Scene.Add("Tile", IceAt.X, 0.66, 0.62); back2.Turn = new V3(-90, 0, 0); back2.Scale = 0.92;
+            tubeProps.AddRange(new[] { back, back2, rack, same, tube, plate, hot, cold, lumps });
+            var stand = Scene.Add("SyringeStand", 1.1, 0, 0); syringe = Scene.Add("GasSyringe", 0, 1.75, 0); syringe.Tap = "volume";
             var cap = Scene.Add("SyringeCap"); cap.At = syringe.Anchor("Nozzle");
-            var card = Scene.Add("Tile", -0.05, 1.1, 0.5); card.Turn = new V3(-90, 0, 0); card.Scale = 1.05;
+            var card = Scene.Add("Tile", 0, 1.75, 0.45); card.Turn = new V3(-90, 0, 0); card.Scale = 1.4;
             syringeProps.AddRange(new[] { stand, syringe, cap, card });
             gas = Scene.Shape("A8480F"); gas.Parent = syringe; gas.At = new V3(-0.86, 0, 0);
             foreach (int v in new[] { 0, 20, 40, 60, 80, 100 }) Scene.Signs.Add(new Sign { Id = "scale" + v, Parent = syringe, Text = v.ToString(), Size = 0.13, At = new V3(-0.75 + v * 0.016, 0.26, -0.17) });
-            lamp = Scene.Add("Meter", -2.75, 0, -0.35); lamp.Turn = new V3(0, 0, 0); meterText = Scene.Display(lamp, "Display", 0.26);
-            squeeze = Scene.Label("Colour meter", -2.75, 1.68, -0.35, 0.15);
+            lamp = Scene.Add("Meter", -2.85, 0, 0); lamp.Scale = 0.85; meterText = Scene.Display(lamp, "Display", 0.26);
+            squeeze = Scene.Label("Colour meter", -2.85, 1.45, 0, 0.16);
 
             mode = Choice("mode", "What do you want to change?", new[] { "Temperature", "Pressure" }, () => { trace.Clear(); clock = 0; pending = false; since = 99; Aim2(); Message = Pressure ? "The syringe is sealed. Push the plunger in and watch the colour." : "Put the sealed tube in hot water or in ice water."; });
             bath = Choice("bath", "Put the test tube in", new[] { "Rack (25 °C)", "Hot water (80 °C)", "Ice water (0 °C)" }, () => { from = place; place = bath.Index; move = 0; since = 0; pending = true; peak = 0; Message = "Watch the colour until it is steady."; });
@@ -86,7 +87,7 @@ namespace Quest.Lab
             foreach (var p in tubeProps) p.Visible = !Pressure; foreach (var p in syringeProps) p.Visible = Pressure;
             foreach (var s in Scene.Signs) if (s.Parent != null && s.Parent != lamp) s.Visible = s.Parent.Visible;
             gas.Visible = Pressure;
-            if (Pressure) Scene.Look(-0.2, 1.15, 0, 7.2, 4, 10); else Scene.Look(-0.3, 0.95, 0, 7.0, 4, 12);
+            if (Pressure) Scene.Look(-0.35, 1.25, 0, 8.2, 0, 9); else Scene.Look(-0.25, 0.85, 0, 8.4, 0, 12);
         }
 
         void Push()
@@ -114,11 +115,12 @@ namespace Quest.Lab
             Paint(same.Liquid, Balance(Atoms, 25)); Paint(tube.Liquid, tubeNo2);
             same.Liquid.Volume = same.Model.Capacity; tube.Liquid.Volume = tube.Model.Capacity;
             double x = volume * 0.016; syringe["Plunger"].Move = new V3(Ease(syringe["Plunger"].Move.X, x, 25, dt == 0 ? 9 : dt), 0, 0);
-            gas.Rod(0.152, syringe["Plunger"].Move.X + 0.01); gas.Alpha = Shade(syringeNo2); gas.Colour = "A8480F";
+            gas.Rod(0.152, syringe["Plunger"].Move.X + 0.01); gas.Alpha = 0.1 + 0.85 * Shade(syringeNo2); gas.Colour = Brown(syringeNo2);
             meterText.Text = Fix(Strength, 1);
         }
         static double Shade(double c) => 1 - Math.Exp(-60 * c);
-        static void Paint(Liquid l, double c) { l.Colour = "A8480F"; l.Alpha = Shade(c); }
+        static void Paint(Liquid l, double c) { l.Colour = Brown(c); l.Alpha = 0.1 + 0.85 * Shade(c); }
+        static string Brown(double c) => Mix("E09A45", "7A2A06", Shade(c));
 
         bool Steady => Pressure ? since > 5.5 : since > 6 && Math.Abs(warm - Bath) < 0.8;
 

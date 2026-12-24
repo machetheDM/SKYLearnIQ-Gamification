@@ -250,13 +250,13 @@ def BoilingTube():
 def BoilingRack():
     """Holds four boiling tubes at Tube1 to Tube4, with a white card behind them to show the colours."""
     w = 2.7
-    parts = [box("base", (w, 0.62, 0.1), (0, 0, 0.05), WOOD, 0.01), *[box("end", (0.08, 0.62, 1.0), (s * (w / 2 - 0.04), 0, 0.55), WOOD, 0.01) for s in (-1, 1)]]
+    parts = [box("base", (w, 0.62, 0.17), (0, 0, 0.085), WOOD, 0.01), *[box("end", (0.08, 0.62, 1.0), (s * (w / 2 - 0.04), 0, 0.55), WOOD, 0.01) for s in (-1, 1)]]
     parts += [box("rail", (w, 0.05, 0.08), (0, y, 0.98), WOOD, 0.01) for y in (-0.2, 0.2)]
     for i in range(4):
         x = -0.93 + i * 0.62
         parts += [box("bar", (0.04, 0.4, 0.05), (x + s * 0.17, 0, 0.98), WOOD) for s in (-1, 1)]
-        anchor(f"Tube{i + 1}", x, 0, 0.1)
-        anchor(f"Label{i + 1}", x, -0.33, 0.05)
+        anchor(f"Tube{i + 1}", x, 0, 0.17)
+        anchor(f"Label{i + 1}", x, -0.325, 0.09)
     join("Rack", parts)
     box("Card", (w - 0.1, 0.02, 0.85), (0, 0.28, 0.52), PAPER)
 
@@ -290,7 +290,6 @@ def GasTube():
     """Sealed glass tube of gas. Its own liquid fills the whole tube, so use that for the gas."""
     lathe("Glass", [(0, 0), (0.1, 0.02), (0.165, 0.1), (0.18, 0.2), (0.18, 1.1), (0.15, 1.22), (0.06, 1.3), (0.03, 1.42), (0, 1.45)], CLEAR, seg=28)
     holds([(0.001, 0.015), (0.09, 0.035), (0.15, 0.11), (0.165, 0.2), (0.165, 1.1), (0.135, 1.2), (0.045, 1.28), (0.012, 1.4)])
-    join("Tag", [box("tag", (0.2, 0.01, 0.12), (0, -0.185, 0.96), PAPER)])
 
 
 @model
@@ -397,7 +396,7 @@ def AmmoniaSphere():
              *[tube("leg", 0.07, 1.7, (0.95 * math.cos(a), 0.95 * math.sin(a), 0.85), STEEL, seg=10) for a in [i * math.pi / 3 + 0.52 for i in range(6)]],
              lathe("rail", [(1.16, 1.72), (1.2, 1.72), (1.2, 1.78), (1.16, 1.78)], YELLOW), tube("vent", 0.08, 0.3, (0, 0, 3.0), STEEL, seg=12)]
     join("Tank", parts)
-    join("Name", [lettering("letters", "NH", 0.6, (-0.1, -1.13, 2.14), mat("Paint", "0F766E")), lettering("three", "3", 0.36, (0.3, -1.13, 1.99), mat("Paint", "0F766E"))])
+    join("Name", [lettering("letters", "NH", 0.6, (-0.1, -1.13, 2.14), mat("Paint", "0F766E")), lettering("three", "3", 0.36, (0.19, -1.13, 2.0), mat("Paint", "0F766E"))])
     anchor("In", -1.0, 0, 2.3)
 
 

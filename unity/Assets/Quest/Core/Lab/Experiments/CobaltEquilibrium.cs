@@ -41,20 +41,20 @@ namespace Quest.Lab
         public override string Model => "The colours follow the real equilibrium equation, with a constant and a ΔH of about the right size. Real solutions also hold small amounts of other cobalt ions. The silver nitrate is very concentrated (5 mol·dm⁻³), because the tube holds a lot of chloride.";
         public override string[] DataSheet => new[] { "[Co(H₂O)₆]²⁺ + 4Cl⁻ ⇌ [CoCl₄]²⁻ + 6H₂O", "[Co(H₂O)₆]²⁺ is pink", "[CoCl₄]²⁻ is blue", "Ag⁺ + Cl⁻ → AgCl (white solid)" };
 
-        static readonly V3 HotAt = new V3(0.95, 0.3, 0.1), IceAt = new V3(2.2, 0, 0.1);
+        static readonly V3 HotAt = new V3(0.75, 0.3, 0.1), IceAt = new V3(1.95, 0, 0.1);
 
         protected override void Build()
         {
-            Scene.Look(0.1, 0.95, 0, 6.9, 4, 12);
-            rack = Scene.Add("BoilingRack", -1.35, 0, 0);
-            foreach (var (n, text) in new[] { (2, "Compare"), (3, "Test") }) { var s = Scene.Display(rack, "Label" + n, 0.11); s.Text = text; }
+            Scene.Look(-0.12, 0.95, 0, 7.9, 0, 12);
+            rack = Scene.Add("BoilingRack", -1.42, 0, 0);
+            foreach (var (n, text) in new[] { (2, "Compare"), (3, "Test") }) { var s = Scene.Display(rack, "Label" + n, 0.13); s.Text = text; }
             var same = Scene.Add("BoilingTube"); same.At = rack.Anchor("Tube2"); same.Liquid.Volume = StartVolume; Paint(same, Share(StartChloride / StartVolume, 25));
             tube = Scene.Add("BoilingTube"); tube.Tap = "do"; tag = Scene.Label("", 0, 0, 0, 0.14);
-            plate = Scene.Add("HotPlate", 0.95, 0, 0.1); plate["Plate"].Glow = 0.8; plate["Plate"].Colour = "D4472A"; Scene.Display(plate, "Display", 0.12, "FDBA74").Text = "80 °C";
-            hot = Scene.Add("Beaker", HotAt.X, HotAt.Y, HotAt.Z); hot.Liquid.Volume = 210; hot.Liquid.Alpha = 0.35;
-            ice = Scene.Add("Beaker", IceAt.X, IceAt.Y, IceAt.Z); ice.Liquid.Volume = 210; ice.Liquid.Alpha = 0.4; ice.Liquid.Colour = "CDE8F7";
+            plate = Scene.Add("HotPlate", 0.75, 0, 0.1); plate["Plate"].Glow = 0.8; plate["Plate"].Colour = "D4472A"; Scene.Display(plate, "Display", 0.12, "FDBA74").Text = "80 °C";
+            hot = Scene.Add("Beaker", HotAt.X, HotAt.Y, HotAt.Z); hot.Liquid.Volume = 210; hot.Liquid.Alpha = 0.18;
+            ice = Scene.Add("Beaker", IceAt.X, IceAt.Y, IceAt.Z); ice.Liquid.Volume = 210; ice.Liquid.Alpha = 0.2; ice.Liquid.Colour = "CDE8F7";
             Scene.Add("Ice", IceAt.X, 0.57, IceAt.Z);
-            bottles = new[] { ("HCl", 0.19, "FFFFFF", 0.15), ("Water", 0.18, "BFE0F5", 1.15), ("AgNO₃", 0.17, "E5E7EB", 2.15) }.Select(b =>
+            bottles = new[] { ("HCl", 0.19, "FFFFFF", 0.25), ("Water", 0.18, "BFE0F5", 1.42), ("AgNO₃", 0.17, "E5E7EB", 2.62) }.Select(b =>
             { var p = Scene.Add("Bottle", b.Item4, 0, 1.35); p["Label"].Colour = b.Item3; Scene.Display(p, "Label", b.Item2).Text = b.Item1; return p; }).ToArray();
             pipette = Scene.Add("DropPipette", 0, 3, 0);
             sediment = Scene.Shape("F7F7F2"); sediment.Parent = tube;
@@ -131,7 +131,7 @@ namespace Quest.Lab
             cloud = Ease(cloud, 0, 0.7, dt);
             Paint(tube, blue); tube.Liquid.Volume = volume;
             if (cloud > 0.02) { tube.Liquid.Colour = Mix(tube.Liquid.Colour, "F7F7F2", cloud); tube.Liquid.Alpha = 0.82 + 0.15 * cloud; }
-            double depth = Math.Min(0.3, solid * 0.0125) * (1 - cloud);
+            double depth = Math.Min(0.3, solid * 0.004) * (1 - cloud);
             sediment.Visible = depth > 0.01;
             if (sediment.Visible) sediment.Spin(new[] { (0.0, 0.015), (0.075, 0.035), (0.111, 0.09), (0.12, 0.1 + depth), (0.0, 0.1 + depth) }, 26);
             tag.At = tube.At + V3.Up * 1.78; tag.Text = Colour(blue); tag.Visible = act < 0;
