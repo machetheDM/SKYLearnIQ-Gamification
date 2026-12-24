@@ -83,5 +83,16 @@ public static partial class LabTests
                 Is(!b.E.Scene.Signs.Any(s => s.Text == Quest.Text.Num(m) + " kg"), "the mass is hidden");
             }
         });
+        yield return ("exam-cocopans: momentum is conserved, and the wagons roll the given distance in the given time", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-cocopans", seed); Prop x = b.E.Scene.Props.Find(p => p.Id == "a"), y = b.E.Scene.Props.Find(p => p.Id == "b");
+                double ma = MomentumGiven(b, "total mass is " + MomentumNumber), mb = MomentumGiven(b, "wagon B is " + MomentumNumber), d = MomentumGiven(b, "they move " + MomentumNumber), t = MomentumGiven(b, "right in " + MomentumNumber), touch = MomentumGiven(b, "lasts " + MomentumNumber), end = MomentumEnd(b);
+                double u = MomentumSpeed(b, () => x.At.X, 0, 0.5), v = MomentumSpeed(b, () => y.At.X, end - 0.8, end);
+                Close(v, d / t, 1e-6, "after"); Close(ma * u, (ma + mb) * v, 1e-6, "momentum"); Close(b.Q("Velocity before the collision").Answer(), u, 1e-6, "before");
+                Close(b.Q("Average net force on wagon B").Answer(), mb * v / touch, 1e-6, "force"); Close(end, 0.6 + touch + t, 1e-9, "the scene ends after the given time"); MomentumAt(b, end); Close(y.At.X - x.At.X, 1.8, 0.35, "they stay together");
+            }
+        });
     }
 }
