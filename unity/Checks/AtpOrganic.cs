@@ -77,6 +77,78 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions) Is(q.Options.Distinct().Count() == q.Options.Length, q.Concept); b.AnswerAll(); Is(b.E.Percent == 100, "all right");
             }
         });
+        // ---- naming
+        // Names that are certain, each with a drawing of the molecule in some direction.
+        var certain = new[]
+        {
+            ("CC(C)CC", "2-methylbutane"), ("CCC(C)C", "2-methylbutane"), ("CC(C)(_C)C", "2,2-dimethylpropane"), ("CC(CC)CC", "3-methylpentane"), ("CC(CC)CCC", "3-methylhexane"), ("CC(CC)CC(C)C", "2,4-dimethylhexane"), ("CC(CC)C(_C)C", "2,3-dimethylpentane"),
+            ("CC(C)CC(C)(_C)C", "2,2,4-trimethylpentane"), ("CCC(C)(_C)C(C)C", "2,3,3-trimethylpentane"), ("CC(C)(_C)C(C)CC", "2,2,3-trimethylpentane"), ("CC(C)C(_C)C(C)C", "2,3,4-trimethylpentane"), ("CCC(CC)CCC", "3-ethylhexane"), ("CCC(CC)CC", "3-ethylpentane"), ("CCC(CC)C(_C)C", "3-ethyl-2-methylpentane"), ("CCC(C)(_CC)CC", "3-ethyl-3-methylpentane"),
+            ("CC=C", "propene"), ("CCC=C", "but-1-ene"), ("CC=CC", "but-2-ene"), ("CC(C)=C", "2-methylpropene"), ("CC(C)C=CC", "4-methylpent-2-ene"), ("CC(C)=CC", "2-methylbut-2-ene"), ("CCC(C)C=C", "3-methylpent-1-ene"), ("C#C", "ethyne"), ("CCC#C", "but-1-yne"), ("CC(C)CC#C", "4-methylpent-1-yne"), ("CC(C)(_C)C#C", "3,3-dimethylbut-1-yne"), ("CC(C)C#CC", "4-methylpent-2-yne"),
+            ("CCC(Br)C", "2-bromobutane"), ("CC(C)CC(Cl)C", "2-chloro-4-methylpentane"), ("CC(C)C(_Br)C", "2-bromo-3-methylbutane"), ("CCC(Br)CC(C)C", "4-bromo-2-methylhexane"), ("CCC(Cl)CCC(C)C", "5-chloro-2-methylheptane"), ("CC(C)(_Br)C", "2-bromo-2-methylpropane"), ("CCC(Cl)C(_Br)C", "2-bromo-3-chloropentane"), ("CC(Cl)C(_Br)CC", "3-bromo-2-chloropentane"), ("CC(Cl)CC(Br)C", "2-bromo-4-chloropentane"), ("CC(Br)(_Br)C(Cl)C", "2,2-dibromo-3-chlorobutane"), ("CC(C)CC(Cl)(_Cl)C", "2,2-dichloro-4-methylpentane"), ("CCC(C)C(_Cl)CC", "3-chloro-4-methylhexane"), ("CCC(Br)C(_C)(C)C", "3-bromo-2,2-dimethylpentane"),
+            ("CO", "methanol"), ("CCO", "ethanol"), ("CC(O)C", "propan-2-ol"), ("CC(C)C(_O)C", "3-methylbutan-2-ol"), ("CCC(O)(_C)C", "2-methylbutan-2-ol"), ("CCC(C)CO", "2-methylbutan-1-ol"), ("CC(C)CC(O)C", "4-methylpentan-2-ol"),
+            ("C=O", "methanal"), ("CC(=O)", "ethanal"), ("CC(C)CC(=O)", "3-methylbutanal"), ("CCC(C)C(=O)", "2-methylbutanal"), ("CC(=O)C", "propan-2-one"), ("CCC(=O)C", "butan-2-one"), ("CC(C)CC(=O)C", "4-methylpentan-2-one"), ("CCC(=O)C(C)C", "2-methylpentan-3-one"), ("CCC(C)C(=O)C", "3-methylpentan-2-one"),
+            ("C(=O)O", "methanoic acid"), ("CC(C)C(=O)O", "2-methylpropanoic acid"), ("CC(C)CC(=O)O", "3-methylbutanoic acid"), ("CC(=O)OC", "methyl ethanoate"), ("C(=O)OCC", "ethyl methanoate"), ("CCCC(=O)OCC", "ethyl butanoate"), ("CCC(=O)OCCC", "propyl propanoate")
+        };
+        yield return ("name-the-molecule: the naming code gives names that are certain", () => { foreach (var (code, name) in certain) { string got = new AtpOrganicNamer(new OrganicStructure(code)).Name; Is(got == name, $"{code} is {name}, not {got}"); } });
+        yield return ("name-the-molecule: the naming code agrees with a second way of naming, for many molecules", () =>
+        {
+            var random = new Random(5); int n = 0; var codes = NameTheMolecule.Pools.SelectMany(p => p).Concat(OrganicNames.All.Select(k => OrganicNames.Get(k).Code)).ToList(); string[] side = { "C", "C", "C", "CC", "Br", "Cl" }, end = { "", "", "O", "(=O)", "(=O)O", "(=O)C", "=C", "#C", "=CC" };
+            while (codes.Count < 700)
+            {
+                int row = 3 + random.Next(4), sides = random.Next(4); string e = end[random.Next(end.Length)]; string code = "C"; bool halogen = e == "";
+                for (int i = 1; i < row; i++) { int free = i == row - 1 ? e == "#C" ? 0 : e == "" || e == "(=O)C" ? 0 : e == "(=O)O" || e == "(=O)" ? 0 : 1 : 2; string s = ""; for (int k = 0; k < free && sides > 0; k++) if (random.Next(3) == 0) { sides--; string x; do x = side[random.Next(side.Length)]; while (!halogen && (x == "Br" || x == "Cl")); s += k == 0 && s == "" ? $"({x})" : $"(_{x})"; } code += "C" + s; }
+                codes.Add(code + e);
+            }
+            foreach (string code in codes.Distinct())
+            {
+                OrganicStructure m; string second; try { m = new OrganicStructure(code); second = OrganicName(m); } catch (Exception) { continue; }        // side chains that are not straight
+                if (m.Count("C") > 8) continue; var namer = new AtpOrganicNamer(m); n++; Is(namer.Name == second, $"{code}: {namer.Name} or {second}?");
+                var c = OrganicCount(AtpOrganicNamer.Condensed(m)); foreach (string el in new[] { "C", "H", "O", "Br", "Cl" }) Is(c.GetValueOrDefault(el) == m.Count(el), $"{code}: {AtpOrganicNamer.Condensed(m)}");
+            }
+            Is(n > 200, n + " molecules");
+        });
+        yield return ("name-the-molecule: every molecule in every pool can be named, and each wrong step gets a hint", () =>
+        {
+            Is(NameTheMolecule.Pools.SelectMany(p => p).All(c => new OrganicStructure(c).Count("C") <= 8), "up to 8 C atoms"); foreach (string c in NameTheMolecule.Pools.SelectMany(p => p)) AtpOrganicApart(new OrganicStructure(c)); var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("name-the-molecule", seed); var step = (LabChoice)b.E.Controls.First(c => c.Id.StartsWith("step-")); var series = new HashSet<string>(); int rows = 0;
+                for (int i = 1; i <= 12; i++)
+                {
+                    if (i > 1) b.Pick("molecule", i.ToString()); int wrong = 0;
+                    for (int guard = 0; step.Visible(); guard++)
+                    {
+                        Is(guard < 7, "too many steps"); string id = step.Id; var options = step.Options; Is(options.Distinct().Count() == options.Length && options.Length >= 2, string.Join(" | ", options)); bool on = false;
+                        // Try the options one by one. Every wrong one must give a hint that isn't the answer.
+                        for (int k = 0; k < options.Length && !on; k++) { step.Set(k); b.Wait(0.04); b.Press("check"); on = !b.E.Message.StartsWith("Not yet."); if (!on) { wrong++; Is(b.E.Message.Length > 25, b.E.Message); Is(b.Read("Wrong steps") == wrong.ToString(), "wrong steps"); } else if (id == "step-series") series.Add(options[k]); else if (id == "step-kind") kinds.Add(options[k]); }
+                        Is(on, id + " has no right option");
+                        // The C atom of –CHO and –COOH is always C1.
+                        if (id == "step-number" && (i == 7 || i == 9)) { Is(b.E.Message.Contains("on C1."), b.E.Message); }
+                    }
+                    b.Wait(0.1).Record(); rows++; var row = b.E.Table.Rows.Last(); string code = NameTheMolecule.Pools[i - 1].First(c => new AtpOrganicNamer(new OrganicStructure(c)).Name == row[1].Text); string sure = certain.Where(c => c.Item1 == code).Select(c => c.Item2).DefaultIfEmpty("").First(); Is((sure != "" ? sure : OrganicName(new OrganicStructure(code))) == row[1].Text && row[2].Text == new OrganicStructure(code).Formula, row[1].Text); seen.Add(code);
+                    Is(b.E.Scene.Signs.Any(s => s.Text == row[1].Text), "the name stands on the card"); int before = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == before, "each molecule once");
+                }
+                Is(series.Count == 9, "all nine series: " + string.Join(", ", series)); b.AnswerAll(); Is(b.E.Percent == 100, "all right"); Is(b.E.Table.Rows.Count == 12, "all named");
+            }
+            Is(seen.Count == NameTheMolecule.Pools.Sum(p => p.Length), "every molecule was tried: " + seen.Count); Is(kinds.Count == 3, "primary, secondary and tertiary");
+        });
+        yield return ("name-the-molecule: the answers to the questions are right", () =>
+        {
+            var formula = new Dictionary<string, string> { ["CH₃CH₂CHBrCH₂CH(CH₃)CH₃"] = "CCC(Br)CC(C)C", ["CH₃CH(CH₃)CH₂CHClCH₃"] = "CC(C)CC(Cl)C", ["CH₃CH₂CHClCH(CH₃)CH₂CH₃"] = "CCC(Cl)C(_C)CC", ["CH₃CH₂CH₂COCH₃"] = "CCCC(=O)C", ["CH₃CH(CH₃)C≡CCH₃"] = "CC(C)C#CC", ["CH₃CH₂CH(CH₃)CH₂CHO"] = "CCC(C)CC(=O)" };
+            var named = new Dictionary<string, string> { ["2-ethylbutane"] = "CC(CC)CC", ["2-ethylpentane"] = "CC(CC)CCC", ["2-ethylpropane"] = "CC(CC)C", ["2,3-dimethylpentane"] = "CC(C)C(_C)CC", ["ethyl propanoate"] = "CCC(=O)OCC", ["2-chloro-3-methylbutane"] = "CC(Cl)C(_C)C" }; var tried = new HashSet<string>();
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("name-the-molecule", seed);
+                foreach (string concept in new[] { "Name a haloalkane", "Name from the functional group" }) { var q = b.Q(concept); string f = q.Ask.Substring(q.Ask.IndexOf("of ") + 3).TrimEnd('.'); var m = new OrganicStructure(formula[f]); Is(AtpOrganicNamer.Condensed(m) == f, f + " " + AtpOrganicNamer.Condensed(m)); Is(OrganicName(m) == AtpOrganicRight(q), f); tried.Add(f); }
+                var e = b.Q("Find the mistake in a name"); string bad = Regex.Match(e.Ask, @"molecule (\S+)\. Draw").Groups[1].Value; Is(OrganicName(new OrganicStructure(named[bad])) == AtpOrganicRight(e), bad); tried.Add(bad);
+                var a = b.Q("Molecular formula from a name"); string n = a.Ask.Substring(a.Ask.IndexOf("of ", 25) + 3).TrimEnd('.'); Is(new OrganicStructure(named[n]).Formula == AtpOrganicRight(a), n); tried.Add(n);
+                foreach (var q in b.E.Questions) Is(q.Options.Distinct().Count() == q.Options.Length, q.Concept);
+            }
+            Is(tried.Count == 12, "every question was tried: " + tried.Count);
+        });
     }
+    /// <summary>No two atoms of a structural formula may lie on top of each other.</summary>
+    static void AtpOrganicApart(OrganicStructure m)
+    { for (int i = 0; i < m.Atoms.Count; i++) for (int j = 0; j < i; j++) Is(Math.Abs(m.Atoms[i].X - m.Atoms[j].X) > 0.9 || Math.Abs(m.Atoms[i].Y - m.Atoms[j].Y) > 0.9, $"{m.Code}: two atoms are in the same place on the page"); }
     static V3 AtpOrganicHeading(V3 d) => (V3)typeof(Experiment).Assembly.GetType("Quest.Lab.AtpOrganicRoads").GetMethod("Heading").Invoke(null, new object[] { d });
 }
