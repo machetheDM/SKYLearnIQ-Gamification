@@ -116,5 +116,20 @@ public static partial class LabTests
                 b.Pick("way", "Pushes").Set("tilt", Math.Round(theta)).Wait(1); Close(NewtonAccelerationSeen(b, box, 5), 0, 1e-9, "a push does not move it"); b.Pick("look", "Crate alone").Wait(2); Close(NewtonLabel(b, "N"), w + up, 0.02, "the push presses the crate down"); Close(NewtonLabel(b, "f"), level, 0.02, "friction balances the push");
             }
         });
+        yield return ("exam-newton-gravitation: weights, heights and other planets", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-newton-gravitation", seed); var text = ((ExamProblem)b.E).Problem; b.AnswerAll();
+                double[] Numbers(string line) => System.Text.RegularExpressions.Regex.Matches(line.Replace("\u00a0", "").Replace("10²⁴", "").Replace("10⁶", ""), @"\d+(,\d+)?").Select(m => double.Parse(m.Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                double m = Numbers(text[0])[0], big = Numbers(text[0])[1] * 1e24, r = Numbers(text[0])[2] * 1e6, h = Numbers(text[1])[0] * 1000, ry = Numbers(text[2])[0] * 1e6, wy = Numbers(text[2])[1];
+                double w = 6.67e-11 * big * m / r / r; Close(b.Q("Weight on a planet's surface").Answer(), w, w * 1e-6, "weight"); Is(w / m > 3.5 && w / m < 11, "a sensible planet"); Close(b.Q("Gravitational force at a height").Answer(), 6.67e-11 * big * m / (r + h) / (r + h), 0.01, "force at the height");
+                double my = b.Q("Mass of a planet from a weight").Answer() * 1e24; Close(6.67e-11 * my * m / ry / ry, wy, 0.01, "weight on planet Y");
+                double Seen() => double.Parse(b.E.Scene.Signs.First(s => s.Visible && s.Text.StartsWith("F on the probe = ")).Text.Substring(17).Replace(" N", "").Replace("\u00a0", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+                b.Q("Weight on a planet's surface").Prove(); b.Wait(2); Close(Seen(), w, 0.51, "the number in the scene"); var probe = NewtonProp(b, "NewtonSatellite"); double start = probe.At.X;
+                b.Q("Force and distance: the inverse square").Prove(); b.Wait(3); Close(Seen(), w / 4, 0.51, "a quarter at a height R"); Close(probe.At.X - start, NewtonProp(b, "NewtonPlanet").Scale, 0.02, "the probe is one radius higher");
+                b.Q("Weight on a planet with other mass and radius").Prove(); b.Wait(2); Close(Seen(), w / 2, 0.51, "half the weight on planet Z");
+            }
+        });
     }
 }

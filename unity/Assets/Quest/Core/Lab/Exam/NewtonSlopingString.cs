@@ -70,6 +70,7 @@ namespace Quest.Lab
                     String(() => Way(theta) * tension, RingA, 0.6, () => !Loose)
                 }
             });
+            var above = NewtonTablePulley.Known(NewtonForce.Friction("f", () => new V3(-FrictionB, 0, 0)), -0.85, 0.08, () => friction.Closed); above.Below = false;     // the string leaves below it on paper
             Pull(new NewtonBody
             {
                 Name = "Crate B", Prop = tall, Middle = new V3(0, 1.3, 0), Depth = 1.4, Closed = () => diagram.Closed, NetKnown = () => friction.Closed && !Loose, Quiet = () => true, NetAt = new V3(2.6, -1.9, 0),
@@ -82,7 +83,7 @@ namespace Quest.Lab
                 Forces =
                 {
                     NewtonTablePulley.Known(NewtonForce.Weight(() => mb * G), 0, 0, () => slope.Closed), NewtonTablePulley.Known(NewtonForce.Normal(() => new V3(0, NormalB, 0)), 0, 2.6, () => slope.Closed),
-                    NewtonTablePulley.Known(NewtonForce.Friction("f", () => new V3(-FrictionB, 0, 0)), -0.85, 0.08, () => friction.Closed),
+                    above,
                     String(() => Way(180 + theta) * tension, -RingB, 0.6 + Rise, () => !Loose), At(NewtonForce.Applied(() => new V3(force, 0, 0)), RingB, 1.2)
                 }
             });
