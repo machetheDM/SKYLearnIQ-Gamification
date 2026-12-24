@@ -110,6 +110,7 @@ public static partial class LabTests
                 Is(q.Slips.All(s => s.Code != "" && s.Help != ""), at + ": slips need a code and help");
                 Bench.Answer(q);
                 Is(q.Got == q.Marks, at + ": the right answer did not get full marks");
+                Is(q.Feedback != "", at + ": a right answer needs feedback, or the screens show no marks");
             }
             Is(e.Percent == 100, id + ": all right should be 100%");
         }

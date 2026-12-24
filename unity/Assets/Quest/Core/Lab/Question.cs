@@ -109,7 +109,7 @@ namespace Quest.Lab
         void Mark(bool right, Slip slip)
         {
             Codes.Add(right ? "correct" : slip?.Code ?? "other");
-            if (right) { Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true; Feedback = Why; return; }
+            if (right) { Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true; Feedback = Why == "" ? "Right." : Why; return; }
             Closed = Codes.Count >= Tries;
             string help = slip?.Help ?? (IsNumber ? "Check your substitution and units." : "");
             Feedback = Closed ? (help + " " + Why).Trim() : help == "" ? "Not quite. Think again." : help;
