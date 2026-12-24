@@ -286,7 +286,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Sources of error", Marks = 2, Ask = "In most runs the total momentum after a collision is slightly smaller than before. What is the most likely cause?",
+                Concept = "Sources of error", Marks = 2, Ask = "On a real track, the total momentum after a collision is usually slightly smaller than before. What is the most likely cause?",
                 Options = new[] { "Friction acts on the trolleys between the gates", "Momentum is used up when objects collide", "The cards on the trolleys are 10 cm wide" },
                 Right = 0, Why = "Friction is an external force opposite to the motion. It takes away a little momentum between one gate and the next.",
                 Slips = { new Slip { Option = 1, Code = "momentum-used-up", Help = "The trolleys push each other with equal and opposite forces. Can that change their total momentum?" }, new Slip { Option = 2, Code = "error-ignored", Help = "The card width is the same before and after. Look for something that changes the velocity." } }

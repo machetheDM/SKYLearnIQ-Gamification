@@ -60,7 +60,7 @@ namespace Quest.Lab
             road = Scene.Add("PassRoad"); bed = Scene.Add("EscapeBed");
             for (int i = 0; i < 6; i++) { drums.Add(Scene.Add("SandDrum")); kick.Add(new V3(3 + Random.NextDouble() * 4, 3 + Random.NextDouble() * 4, (i % 3 - 1) * 2.5 + Random.NextDouble())); }
             for (int i = 0; i < 2; i++) { ruts[i] = Scene.Shape("9C8A63").Panel(1, 0.5); ruts[i].Parent = bed; ruts[i].Turn = new V3(90, 0, 0); }
-            smoke = Scene.Emit(new Emitter { Colour = "D1D5DB", Size = 0.14, Grow = 0.45, Life = 0.9, Spread = 0.2, Wander = 0.7, Alpha = 0.6 });
+            smoke = Scene.Emit(new Emitter { Colour = "B6BAC2", Size = 0.07, Grow = 0.5, Life = 0.9, Spread = 0.25, Wander = 1.3, Alpha = 0.3 });
             sprayFront = Scene.Emit(new Emitter { Colour = "D8C8A4", Size = 0.09, Life = 0.7, Spread = 0.35, Wander = 1.6, Gravity = 9.8, Alpha = 0.95 });
             sprayBack = Scene.Emit(new Emitter { Colour = "C9B68C", Size = 0.11, Life = 0.8, Spread = 0.5, Wander = 1.8, Gravity = 9.8, Alpha = 0.95 });
             friction = new VectorArrow(Scene, "DC2626", 0.13); gravity = new VectorArrow(Scene, "7C3AED", 0.13);
@@ -71,7 +71,7 @@ namespace Quest.Lab
             mass = Slider("mass", "Mass of the truck and load", 8, 26, 2, 16, "t"); surface = Choice("surface", "Surface", new[] { "Loose gravel", "Sand" });
             foreach (var c in new LabControl[] { speed, slope, mass, surface }) { c.Visible = () => stage == Stage.Ready; }
             speed.Changed = slope.Changed = mass.Changed = surface.Changed = () => { if (stage == Stage.Ready) Message = "Will the truck stop within 100 m? Predict, then send it in."; };
-            Read("Speed", () => stage == Stage.Ready ? Num(speed.Value) + " km·h⁻¹" : $"{Num(v * 3.6, 0)} km·h⁻¹ = {Num(v, 1)} m·s⁻¹");
+            Read("Speed", () => Num(stage == Stage.Ready ? speed.Value : v * 3.6, 0) + " km·h⁻¹");
             Read("Distance in the bed", () => Num(Math.Min(Bed, Math.Max(0, d)), 0) + " m of 100 m");
             Read("Kinetic energy", () => Num((stage == Stage.Ready ? Energy(speed.Value / 3.6) : Energy(v)), 2) + " MJ");
             Reset();
@@ -102,7 +102,7 @@ namespace Quest.Lab
             if (stage == Stage.Approach)
             {
                 v += Gain * dt; d += v * dt;
-                if (d >= 0) { d = 0; v = speed.Value / 3.6; stage = Stage.Gravel; clock = 0; trace.Add((0, Energy(v))); Message = "The wheels sink into the " + surface.Picked.ToLower() + ". Friction and the slope do negative work on the truck."; }
+                if (d >= 0) { d = 0; v = speed.Value / 3.6; stage = Stage.Gravel; clock = 0; trace.Add((0, Energy(v))); Message = "The wheels sink into the " + surface.Picked.ToLower() + ". Look at the two forces along the road."; }
             }
             else if (stage == Stage.Gravel)
             {
@@ -115,7 +115,7 @@ namespace Quest.Lab
                 else if (v < 1e-6)
                 {
                     v = 0; d = Math.Pow(speed.Value / 3.6, 2) / (2 * a); stage = Stage.Stopped; Add(d);
-                    Message = $"The truck stopped after {Num(d, 0)} m, with {Num(Bed - d, 0)} m to spare. Friction and its weight did enough negative work."; Keep();
+                    Message = $"The truck stopped after {Num(d, 0)} m, with {Num(Bed - d, 0)} m to spare."; Keep();
                 }
                 else if (d - trace[trace.Count - 1].Item1 > 2) Add(d);
             }
@@ -164,7 +164,7 @@ namespace Quest.Lab
             for (int i = 0; i < 2; i++) { double s = Math.Min(Bed, d); ruts[i].Visible = s > 0.2 && stage != Stage.Ready; ruts[i].At = new V3(s / 2, 0.075, i * 2 - 1); ruts[i].Scale = new V3(Math.Max(0.2, s), 1, 1); }
 
             bool rolling = v > 0.3, gravel = d > 0 && stage != Stage.Ready;
-            smoke.At = truck.Anchor("Smoke"); smoke.Rate = stage == Stage.Approach ? 26 : 0; smoke.Speed = new V3(-v * 0.7, 1.2, 0);
+            smoke.At = truck.Anchor("Smoke"); smoke.Rate = stage == Stage.Approach ? 70 : 0; smoke.Speed = new V3(-v * 0.7, 1.2, 0);
             foreach (var (e, name) in new[] { (sprayFront, "Front"), (sprayBack, "Back") })
             { e.At = truck.Anchor(name); e.Rate = gravel && rolling ? 20 + 3.5 * v : 0; e.Speed = new V3(-v * 0.75, 1.5 + v * 0.11, 0); e.Floor = -1.4; }
 

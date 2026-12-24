@@ -69,10 +69,10 @@ namespace Quest.Lab
             for (int i = 1; i <= Extra; i++) feet.Add(new V3(x + 0.42 * i, Rise * Steps, 0));
             feet.Add(new V3(x + 0.42 * Extra + 0.12, Rise * Steps, 0));
 
+            var go = Button("go", "Say: ready, steady, go", Go, true); go.Text = () => stage == Stage.Top ? "Back down for another climb" : "Say: ready, steady, go";
+            go.Visible = () => stage == Stage.Ready || stage == Stage.Top && !ticking;
             how = Choice("pace", "Pace", Paces); how.Visible = () => stage == Stage.Ready;
             mass = Slider("mass", "Mass of the learner", 40, 80, 1, 50 + Random.Next(0, 20), "kg"); mass.Visible = () => stage == Stage.Ready; mass.Enabled = () => Table.Rows.Count == 0;
-            var go = Button("go", "Say: ready, steady, go", Go, true); go.Text = () => stage == Stage.Top ? "Back down for another climb" : "Say: ready, steady, go";
-            go.Enabled = () => stage == Stage.Ready || stage == Stage.Top && !ticking;
             var watch = Button("watch", "Stopwatch", Watch, true); watch.Text = () => ticking ? "STOP the stopwatch" : "START the stopwatch";
             watch.Visible = () => ticking || stage == Stage.Countdown || stage == Stage.Climbing && !used;
             Read("Stopwatch", () => Fix(Math.Floor(clock * 100) / 100, 2) + " s"); Read("Mass", () => Num(mass.Value) + " kg");

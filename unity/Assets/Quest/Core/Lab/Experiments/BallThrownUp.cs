@@ -58,7 +58,7 @@ namespace Quest.Lab
         {
             roof = 15 + 5 * Random.Next(0, 3); speed = 12 + Random.Next(0, 4);
             Scene.Room = "Street";
-            Scene.Look(0.9, 6.7, 0, 24.5, 9, 3);
+            Scene.Look(0.9, 7.4, 0, 27.5, 9, 3);
             thrower = new Figure(Scene.Add("Learner", -0.72, 4.9, 0)); thrower.Prop.Tap = "go";
             ball = Scene.Add("Ball", 0, Hand, 0); ball.Tap = "go";
             for (int h = 0; h <= 12; h += 2)
@@ -73,10 +73,10 @@ namespace Quest.Lab
             velocity = new VectorArrow(Scene, "059669", 0.07); acceleration = new VectorArrow(Scene, "EA580C", 0.07);
             velocityName = Scene.Label("v", 0, 0, 0, 0.42, "047857"); accelerationName = Scene.Label("a", 0, 0, 0, 0.42, "C2410C");
 
+            var go = Button("go", "Throw", Go, true); go.Text = () => landed ? "Go again" : motion.Index == 0 ? "Throw the ball up" : "Drop the ball"; go.Enabled = () => !flying;
             motion = Choice("motion", "Motion", new[] { "Thrown up", "Dropped, then bounces" }, Hold);
             push = Slider("speed", "Throwing speed", 3, 10, 1, 7, "m·s⁻¹"); push.Changed = Hold;
             motion.Visible = () => !flying && !landed; push.Visible = () => !flying && !landed && motion.Index == 0;
-            var go = Button("go", "Throw", Go, true); go.Text = () => landed ? "Go again" : motion.Index == 0 ? "Throw the ball up" : "Drop the ball"; go.Enabled = () => !flying;
             look = Slider("look", "Look at time", 0, 1, 0.05, 0, "s", () => { clock = look.Value; double u = Velocity(clock); Message = At(clock).Ground ? "The ball is touching the ground." : u > 0.3 ? "The ball is on its way up." : u < -0.3 ? "The ball is on its way down." : "The ball is very close to its highest point."; });
             look.Visible = () => landed; look.Format = v => Fix(v, 2) + " s";
             chart = Choice("chart", "Graph", new[] { "Position", "Velocity", "Acceleration" });

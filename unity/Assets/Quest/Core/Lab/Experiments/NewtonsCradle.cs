@@ -15,6 +15,7 @@ namespace Quest.Lab
         const int N = 5;
         const double Mass = 0.26, L = 0.20, G = 9.8;        // kg, m, m·s⁻². A steel ball of radius 2 cm is about 0,26 kg.
         static readonly string[] Kinds = { "Perfectly elastic", "Real steel balls", "Putty on the balls" };
+        static readonly string[] Short = { "Elastic", "Steel", "Putty" };      // for the narrow table on a phone
         static readonly string[] Colours = { "2563EB", "059669", "DB2777" };
 
         readonly double[] a = new double[N], w = new double[N];
@@ -22,6 +23,7 @@ namespace Quest.Lab
         double clock, sample, flash, flashX, height;
         double pBefore, pAfter, eBefore, eAfter;
         int swungOut, pulled, used;
+        readonly Dictionary<Cell[], double> drops = new Dictionary<Cell[], double>();      // m, for each row
         bool swinging, struck, recorded;
 
         readonly Prop[] balls = new Prop[N];
@@ -40,7 +42,7 @@ namespace Quest.Lab
         {
             "Choose how many balls to pull back, and how far.",
             "Let go, and count the balls that swing out on the other side.",
-            "Record the momentum and kinetic energy just before and just after the first hit.",
+            "Record the total momentum (Σp) and total kinetic energy (ΣE<sub>k</sub>) just before and just after the first hit.",
             "Try other numbers of balls, then real steel balls and balls with putty."
         };
         public override (string, string)[] Variables => new[]
@@ -71,7 +73,7 @@ namespace Quest.Lab
             Read("Balls that swung out", () => struck ? swungOut.ToString() : "–");
             Read("Kinetic energy now", () => Fix(Kinetic(), 3) + " J");
 
-            Table.Columns = new[] { new Column("Kind of ball"), new Column("Pulled back", "", 0), new Column("Swung out", "", 0), new Column("Drop height", "cm", 1), new Column("Total p before", "kg·m·s⁻¹", 3), new Column("Total p after", "kg·m·s⁻¹", 3), new Column("Total E<sub>k</sub> before", "J", 3), new Column("Total E<sub>k</sub> after", "J", 3) };
+            Table.Columns = new[] { new Column("Balls"), new Column("In", "", 0), new Column("Out", "", 0), new Column("Σp before", "kg·m·s⁻¹", 3), new Column("Σp after", "kg·m·s⁻¹", 3), new Column("ΣE<sub>k</sub> before", "J", 3), new Column("ΣE<sub>k</sub> after", "J", 3) };
             Table.Needed = 3; Table.MaxRows = 10;
             Message = "Pull back one ball and let go. Before you look: how many will swing out?";
             Ask();
@@ -152,7 +154,9 @@ namespace Quest.Lab
             if (recorded) { Message = "This run is already in the table. Stop the balls and change something."; return null; }
             recorded = true;
             Message = Table.Rows.Count >= 2 ? "Recorded. Compare the columns before and after." : "Recorded. Stop the balls, change something and let go again.";
-            return new Cell[] { Kinds[used], pulled, swungOut, 100 * height, pBefore, pAfter, eBefore, eAfter };
+            var row = new Cell[] { Short[used], pulled, swungOut, pBefore, pAfter, eBefore, eAfter };
+            drops[row] = height;
+            return row;
         }
 
         public override Graph Graph()
@@ -164,7 +168,7 @@ namespace Quest.Lab
         }
 
         // The learner's first row, or a 30° pull when the table is empty.
-        double Drop => Table.Rows.Count > 0 ? Table.Rows[0][3].Number / 100 : 0.0268;
+        double Drop => Table.Rows.Count > 0 ? drops[Table.Rows[0]] : 0.0268;
         double Speed => Math.Sqrt(2 * G * Drop);
         void Reask() => fall.Ask = $"In {(Table.Rows.Count > 0 ? "your first row" : "one run")}, each ball dropped through a height of {Num(100 * Drop, 1)} cm. Calculate the speed of each ball just before the hit.";
 

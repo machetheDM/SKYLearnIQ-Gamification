@@ -32,6 +32,7 @@ namespace Quest.Lab
         Prop stand, mass, reader, rule;
         LabChoice load, chart;
         LabSlider dot;
+        LabButton timerButton, releaseButton;
         Shape front, behind, loose, specks, flat, flatSpecks;
         Sign note, name;
         Question velocity, gradient, percent;
@@ -72,11 +73,11 @@ namespace Quest.Lab
             flat.Turn = flatSpecks.Turn = new V3(90, 0, 0);
             note = Scene.Label("", 2.6, 6, 0.9, 0.42); name = Scene.Label("", 0, 0, 0, 0.36);
 
+            timerButton = Button("timer", "Ticker-timer", () => { timerOn = !timerOn; Message = timerOn ? "The timer makes 50 dots each second. Let the mass fall." : "The timer is off."; });
+            timerButton.Text = () => timerOn ? "Switch the timer off" : "Switch the timer on"; timerButton.Visible = () => stage == Stage.Ready;
+            releaseButton = Button("release", "Let the mass fall", Release, true); releaseButton.Visible = () => stage == Stage.Ready; releaseButton.Enabled = () => CanDelete;
             load = Choice("load", "Falling mass", Names, () => Message = "Switch on the timer before you let go."); load.Index = 2;
             load.Visible = () => stage == Stage.Ready;
-            var timer = Button("timer", "Ticker-timer", () => { timerOn = !timerOn; Message = timerOn ? "The timer makes 50 dots each second. Let the mass fall." : "The timer is off."; });
-            timer.Text = () => timerOn ? "Switch the timer off" : "Switch the timer on"; timer.Visible = () => stage == Stage.Ready;
-            var release = Button("release", "Let the mass fall", Release, true); release.Visible = () => stage == Stage.Ready; release.Enabled = () => CanDelete;
             dot = Slider("dot", "Reader at dot", 1, 18, 1, 4); dot.Visible = () => stage == Stage.Tape && marks.Length > 2;
             chart = Choice("chart", "Graph", new[] { "Position–time", "Velocity–time" }); chart.Visible = () => stage == Stage.Tape;
             Button("again", "Set up another fall", Again).Visible = () => stage == Stage.Tape;
@@ -162,7 +163,8 @@ namespace Quest.Lab
             if (reader.Visible) { shown = Ease(shown, marks[(int)dot.Value] * 10, 12, dt); reader.At = new V3(TapeLeft + shown, 0, TapeZ); }
             name.Visible = reader.Visible; name.Text = "Dot " + Num(dot.Value); name.At = new V3(TapeLeft + shown, 0.75, TapeZ + 0.5);
             note.Visible = stage == Stage.Falling; note.Text = "5 times slower\n" + Fix(clock, 2) + " s";
-            if (tape) Scene.Look(0, 0, -0.75, 12.6, 0, 50); else Scene.Look(0.5, 6, 0.5, 21.5, 14, 6);
+            if (tape) Scene.Look(0, 0, -0.45, 12.6, 0, 50); else Scene.Look(0.5, 6.8, 0.5, 24, 14, 6);
+            timerButton.Main = !timerOn; releaseButton.Main = timerOn;
             Reask();
         }
         double beat, shown;

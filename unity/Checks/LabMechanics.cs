@@ -65,11 +65,11 @@ public static partial class LabTests
                     if (b.E.Table.Rows.Count == b.E.Table.MaxRows) b.E.DeleteRow(0);
                     b.Record(); var r = b.E.Table.Rows.Last();
                     Is(r[2].Number == (kind.StartsWith("Putty") ? 5 : n), $"{kind}: {n} in, {r[2].Number} out");
-                    Close(r[5].Number / r[4].Number, 1, 0.013, "momentum");
-                    double left = r[7].Number / r[6].Number;
+                    Close(r[4].Number / r[3].Number, 1, 0.013, "momentum");
+                    double left = r[6].Number / r[5].Number;
                     if (kind.StartsWith("Perf")) Close(left, 1, 0.013, "energy"); else if (kind.StartsWith("Real")) Is(left > 0.85 && left < 0.985, $"steel keeps {left}"); else Close(left, n / 5.0, 0.013, "putty keeps n/5");
                     // v = √(2gh), and one ball has 0,26 kg
-                    Close(r[4].Number, n * 0.26 * Math.Sqrt(2 * 9.8 * r[3].Number / 100), 0.02 * n, "speed at the bottom");
+                    Close(r[3].Number, n * 0.26 * Math.Sqrt(2 * 9.8 * 0.2 * (1 - Math.Cos(Math.PI / 6))), 0.02 * n, "speed at the bottom");
                     b.Press("go");
                 }
             Is(b.AnswerAll() == b.E.Total, "full marks");

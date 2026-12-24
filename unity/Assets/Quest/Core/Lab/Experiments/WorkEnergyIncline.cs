@@ -7,12 +7,12 @@ using static Quest.Lab.MechanicsShapes;
 namespace Quest.Lab
 {
     /// <summary>
-    /// A 2 kg block pulled up a rough incline by a winch, or sliding down it. 1 unit is 10 cm. Forces are drawn at 1,1 units
+    /// A 2 kg block pulled up a rough incline by a winch, or sliding down it. 1 unit is 10 cm. Forces are drawn at 0,9 units
     /// for 10 N. Along the board, up is s; work is found from the forces and the distance moved.
     /// </summary>
     public class WorkEnergyIncline : Experiment
     {
-        const double Mass = 2, G = 9.8, Low = 1.35, High = 7.35, Run = 0.6, Slow = 0.4, Lift = 0.112, Scale = 0.11, Rise = 1.2;
+        const double Mass = 2, G = 9.8, Low = 1.35, High = 7.35, Run = 0.6, Slow = 0.4, Lift = 0.112, Scale = 0.09, Rise = 1.2;
         double mu;                                          // coefficient of kinetic friction for this board
         double moved, v, clock;                             // m, m·s⁻¹, s
         bool running, ended;
@@ -37,7 +37,8 @@ namespace Quest.Lab
             "Choose whether the winch pulls the block up or the block slides down.",
             "Set the angle of the slope and the pull of the winch.",
             "Start. Look at the arrow for each force. Pause anywhere you like.",
-            "Record, and compare the net work with the gain in kinetic energy."
+            "Record the work done by the pull (W<sub>F</sub>), the weight (W<sub>w</sub>) and friction (W<sub>f</sub>).",
+            "Compare the net work (W<sub>net</sub>) with the gain in kinetic energy (ΔE<sub>k</sub>)."
         };
         public override (string, string)[] Variables => new[]
         {
@@ -53,7 +54,7 @@ namespace Quest.Lab
             crate = new[] { 20, 25, 40 }[Random.Next(3)]; slope = new[] { 20, 25, 30 }[Random.Next(3)]; distance = 3 + Random.Next(0, 4);
             rub = 30 + 5 * Random.Next(0, 5); force = Math.Ceiling((crate * G * Math.Sin(Rad(slope)) + rub + crate * (0.8 + 0.6 * Random.NextDouble())) / 5) * 5;
 
-            Scene.Look(-0.35, 3.15, 0, 16.8, 6, 8);
+            Scene.Look(-0.35, 4.55, 0, 17.8, 6, 8);
             Scene.Add("InclineBase", -4.6, Rise);
             board = Scene.Add("InclineBoard", -4.6, Rise + 0.3); board.Tap = "angle";
             jack = Scene.Add("Jack", 2, Rise + 0.14); jack.Tap = "angle";
@@ -61,8 +62,8 @@ namespace Quest.Lab
             rope = Scene.Shape("1F2937");
             weight = new VectorArrow(Scene, "7C3AED", 0.05); normal = new VectorArrow(Scene, "2563EB", 0.05); friction = new VectorArrow(Scene, "DC2626", 0.05); applied = new VectorArrow(Scene, "059669", 0.05);
             along = new VectorArrow(Scene, "A78BFA", 0.04); into = new VectorArrow(Scene, "A78BFA", 0.04);
-            wName = Scene.Label("", 0, 0, 0, 0.26, "6D28D9"); nName = Scene.Label("", 0, 0, 0, 0.26, "1D4ED8"); fName = Scene.Label("", 0, 0, 0, 0.26, "B91C1C"); pName = Scene.Label("", 0, 0, 0, 0.26, "047857");
-            alongName = Scene.Label("", 0, 0, 0, 0.24, "6D28D9"); intoName = Scene.Label("", 0, 0, 0, 0.24, "6D28D9");
+            wName = Scene.Label("", 0, 0, 0, 0.32, "6D28D9"); nName = Scene.Label("", 0, 0, 0, 0.32, "1D4ED8"); fName = Scene.Label("", 0, 0, 0, 0.32, "B91C1C"); pName = Scene.Label("", 0, 0, 0, 0.32, "047857");
+            alongName = Scene.Label("", 0, 0, 0, 0.3, "6D28D9"); intoName = Scene.Label("", 0, 0, 0, 0.3, "6D28D9");
             angleName = Scene.Label("", -1.55, Rise + 0.42, 0.9, 0.34); note = Scene.Label("", 0.6, 0.3, -1.5, 0.3);
 
             var go0 = Button("go", "Start", Go, true);
@@ -76,7 +77,7 @@ namespace Quest.Lab
             var back = Button("back", "Back to the start", Reset); back.Visible = () => !running && !ended && moved > 0;
             Read("Distance moved", () => Fix(moved, 2) + " m"); Read("Speed", () => Fix(v, 2) + " m·s⁻¹"); Read("Friction", () => Fix(moved > 0 || running ? Kinetic : Holding, 1) + " N");
 
-            Table.Columns = new[] { new Column("Motion"), new Column("Angle", "°", 0), new Column("Distance", "m", 2), new Column("Work by pull", "J", 2), new Column("Work by weight", "J", 2), new Column("Work by friction", "J", 2), new Column("Net work", "J", 2), new Column("Gain in E<sub>k</sub>", "J", 2) };
+            Table.Columns = new[] { new Column("Motion"), new Column("Angle", "°", 0), new Column("Δx", "m", 2), new Column("W<sub>F</sub>", "J", 2), new Column("W<sub>w</sub>", "J", 2), new Column("W<sub>f</sub>", "J", 2), new Column("W<sub>net</sub>", "J", 2), new Column("ΔE<sub>k</sub>", "J", 2) };
             Table.Needed = 3; Table.MaxRows = 10;
             Reset(); Message = "Start the winch. Before you look: which forces do negative work on the block?";
             Ask();
@@ -139,13 +140,13 @@ namespace Quest.Lab
             along.Show(middle, ax * (-Down * Scale), split); into.Show(middle, up * (-Normal * Scale), split);
             normal.Show(middle, up * (Normal * Scale));
             friction.Show(foot, ax * (sign * fr * Scale)); applied.Show(block.Place(new V3(0.6, 0.5, 0)) + front, ax * (Pull * Scale), Up);
-            Name(wName, "w = 19,6 N", weight, middle + new V3(0, -Mass * G * Scale - 0.2, 0));
-            Name(alongName, $"w∥ = {Fix(Down, 1)} N", along, middle + ax * (-Down * Scale - 0.75) + up * 0.2);
-            Name(intoName, $"w⊥ = {Fix(Normal, 1)} N", into, middle + up * (-Normal * Scale - 0.2));
-            Name(nName, $"N = {Fix(Normal, 1)} N", normal, middle + up * (Normal * Scale + 0.2));
-            Name(fName, $"f = {Fix(fr, 1)} N", friction, foot + ax * (sign * (fr * Scale + 0.75)) + up * -0.12);
-            Name(pName, $"F = {Num(Pull, 1)} N", applied, block.Place(new V3(0.6, 0.5, 0)) + front + ax * (Pull * Scale * 0.6) + up * 0.42);
-            angleName.Text = Num(angle.Value) + "°";
+            Name(wName, "w = 19,6 N", weight, middle + new V3(0, -Mass * G * Scale - 0.24, 0));
+            Name(alongName, $"w∥ = {Fix(Down, 1)} N", along, middle + ax * (-Down * Scale - 0.85) + up * 0.24);
+            Name(intoName, $"w⊥ = {Fix(Normal, 1)} N", into, middle + up * (-Normal * Scale - 0.24));
+            Name(nName, $"N = {Fix(Normal, 1)} N", normal, middle + up * (Normal * Scale + 0.24));
+            Name(fName, $"f = {Fix(fr, 1)} N", friction, foot + ax * (sign * (fr * Scale + 0.85)) + up * -0.12);
+            Name(pName, $"F = {Num(Pull, 1)} N", applied, block.Place(new V3(0.6, 0.5, 0)) + front + ax * (Pull * Scale * 0.6) + up * 0.5);
+            angleName.Text = Num(angle.Value) + "°"; angleName.Visible = still;
             note.Text = running ? "Slow motion" : ended ? "Clock stopped at 0,60 m" : ""; note.Visible = note.Text != "";
         }
         double shownAngle; V3 ropeAt, ropeTo;
@@ -157,9 +158,9 @@ namespace Quest.Lab
             if (moved < 0.05) { Message = "The block has not moved far enough. With no displacement there is no work."; return null; }
             if (lastRow == moved) { Message = "This point is already in the table."; return null; }
             lastRow = moved;
-            Message = "Recorded. Compare the last two columns.";
+            Message = "Recorded. Compare the net work with the gain in kinetic energy.";
             double wp = Pull * moved, wg = (Up ? -1 : 1) * Down * moved, wf = -Kinetic * moved, seen = v * (1 + Wobble(0.01));
-            return new Cell[] { motion.Picked, angle.Value, moved, Tidy(wp), wg, wf, wp + wg + wf, 0.5 * Mass * seen * seen };
+            return new Cell[] { Up ? "Up" : "Down", angle.Value, moved, Tidy(wp), wg, wf, wp + wg + wf, 0.5 * Mass * seen * seen };
         }
 
         public override Graph Graph()
