@@ -86,5 +86,18 @@ public static partial class LabTests
             }
             Is(yes > 2 && yes < 10, "both answers come up: " + yes + " of 12");
         });
+        yield return ("exam-energy-unknown-mass: the mass fits the motion", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-energy-unknown-mass", seed); double v = EnergyGiven(b, "m·s⁻¹"), d1 = EnergyGiven(b, "m"), d2 = EnergyGiven(b, "m", 1), f1 = EnergyGiven(b, "N"), f2 = EnergyGiven(b, "N", 1), M = EnergyQ(b, "5.4").Answer();
+                double angle = double.Parse(System.Text.RegularExpressions.Regex.Match(string.Join(" ", ((ExamProblem)b.E).Problem), @"(\d+)°").Groups[1].Value) * Math.PI / 180;
+                double y2 = v * v - 2 * (f1 / M) * d1; Close(y2 / (2 * (EnergyG * Math.Sin(angle) + f2 / M)), d2, 1e-9, "distance up the ramp from the accelerations"); Is(Math.Abs(M - Math.Round(M)) < 0.03, "about a whole number of kilograms: " + M);
+                var q = EnergyQ(b, "5.3"); var n = System.Text.RegularExpressions.Regex.Match(q.Options[q.Right].Replace("\u00a0", ""), @"= ([\d,]+) − ([\d,]+)/M"); Question.Read(n.Groups[1].Value, out double p); Question.Read(n.Groups[2].Value, out double r); Close(p - r / M, y2, 1e-6, "the expression");
+                Close(EnergyQ(b, "5.5").Answer(), M * EnergyG * d2 * Math.Sin(angle) - M * v * v / 2, 1e-9, "work by friction is the change in mechanical energy");
+                var block = EnergyProp(b, "EnergyStone"); b.Press("play"); EnergySettle(b); Close((block.At.X + 1.15) / Math.Cos(angle), d2, 1e-6, "where it stops");
+                foreach (var x in b.E.Questions) Bench.Answer(x); EnergyQ(b, "5.6").Prove(); EnergySettle(b); Close((block.At.X + 1.15) * Math.Tan(angle), v * v / (2 * EnergyG), 1e-6, "height without friction"); Is((block.At.X + 1.15) / Math.Cos(angle) < 5.6, "it stays on the ramp");
+            }
+        });
     }
 }
