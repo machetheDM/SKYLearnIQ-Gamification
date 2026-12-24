@@ -46,12 +46,12 @@ namespace Quest.Lab
         bool Pressure => mode.Index == 1;
         double Strength => no2 * 1000;
         double Bath => place == 1 ? 80 : place == 2 ? 0 : 25;
-        static readonly V3 HotAt = new V3(1.05, 0.3, 0), IceAt = new V3(2.3, 0, 0);
+        static readonly V3 HotAt = new V3(0.4, 0.3, 0), IceAt = new V3(1.62, 0, 0);
 
         protected override void Build()
         {
-            rack = Scene.Add("BoilingRack", -1.05, 0, 0);
-            foreach (var (n, text) in new[] { (1, "25 °C"), (3, "Test") }) Scene.Display(rack, "Label" + n, 0.12).Text = text;
+            rack = Scene.Add("PairRack", -1.2, 0, 0);
+            foreach (var (n, text) in new[] { (1, "25 °C"), (2, "Test") }) Scene.Display(rack, "Label" + n, 0.12).Text = text;
             same = Scene.Add("GasTube"); same.At = rack.Anchor("Tube1") + V3.Up * 0.01;
             tube = Scene.Add("GasTube"); tube.Tap = "bath";
             var plate = Scene.Add("HotPlate", HotAt.X, 0, HotAt.Z); plate["Plate"].Glow = 0.8; plate["Plate"].Colour = "D4472A"; Scene.Display(plate, "Display", 0.12, "FDBA74").Text = "80 °C";
@@ -60,14 +60,14 @@ namespace Quest.Lab
             var lumps = Scene.Add("Ice", IceAt.X, 0.62, IceAt.Z);
             var back = Scene.Add("Tile", HotAt.X, 0.75, 0.62); back.Turn = new V3(-90, 0, 0); back.Scale = 0.98; var back2 = Scene.Add("Tile", IceAt.X, 0.66, 0.62); back2.Turn = new V3(-90, 0, 0); back2.Scale = 0.92;
             tubeProps.AddRange(new[] { back, back2, rack, same, tube, plate, hot, cold, lumps });
-            var stand = Scene.Add("SyringeStand", 1.1, 0, 0); syringe = Scene.Add("GasSyringe", 0, 1.75, 0); syringe.Tap = "volume";
+            var stand = Scene.Add("SyringeStand", 1.17, 0, 0); syringe = Scene.Add("GasSyringe", 0, 1.75, 0); syringe.Tap = "volume";
             var cap = Scene.Add("SyringeCap"); cap.At = syringe.Anchor("Nozzle");
             var card = Scene.Add("Tile", 0, 1.75, 0.45); card.Turn = new V3(-90, 0, 0); card.Scale = 1.4;
             syringeProps.AddRange(new[] { stand, syringe, cap, card });
             gas = Scene.Shape("A8480F"); gas.Parent = syringe; gas.At = new V3(-0.86, 0, 0);
             foreach (int v in new[] { 0, 20, 40, 60, 80, 100 }) Scene.Signs.Add(new Sign { Id = "scale" + v, Parent = syringe, Text = v.ToString(), Size = 0.13, At = new V3(-0.75 + v * 0.016, 0.26, -0.17) });
-            lamp = Scene.Add("Meter", -2.85, 0, 0); lamp.Scale = 0.85; meterText = Scene.Display(lamp, "Display", 0.26);
-            squeeze = Scene.Label("Colour meter", -2.85, 1.45, 0, 0.16);
+            lamp = Scene.Add("Meter", -2.5, 0, 0); lamp.Scale = 0.85; meterText = Scene.Display(lamp, "Display", 0.26);
+            squeeze = Scene.Label("Colour meter", -2.5, 1.45, 0, 0.16);
 
             mode = Choice("mode", "What do you want to change?", new[] { "Temperature", "Pressure" }, () => { trace.Clear(); clock = 0; pending = false; since = 99; Aim2(); Message = Pressure ? "The syringe is sealed. Push the plunger in and watch the colour." : "Put the sealed tube in hot water or in ice water."; });
             bath = Choice("bath", "Put the test tube in", new[] { "Rack (25 °C)", "Hot water (80 °C)", "Ice water (0 °C)" }, () => { from = place; place = bath.Index; move = 0; since = 0; pending = true; peak = 0; Message = "Watch the colour until it is steady."; });
@@ -87,7 +87,7 @@ namespace Quest.Lab
             foreach (var p in tubeProps) p.Visible = !Pressure; foreach (var p in syringeProps) p.Visible = Pressure;
             foreach (var s in Scene.Signs) if (s.Parent != null && s.Parent != lamp) s.Visible = s.Parent.Visible;
             gas.Visible = Pressure;
-            if (Pressure) Scene.Look(-0.35, 1.25, 0, 8.2, 0, 9); else Scene.Look(-0.25, 0.85, 0, 8.4, 0, 12);
+            if (Pressure) Scene.Look(0.1, 1.25, 0, 8.9, 0, 9); else Scene.Look(-0.42, 0.95, 0, 7.7, 0, 12);
         }
 
         void Push()
@@ -102,7 +102,7 @@ namespace Quest.Lab
         {
             clock += dt; since += dt;
             move = Math.Min(1, move + dt / 1.6);
-            V3 Spot(int where) => where == 0 ? rack.Anchor("Tube3") + V3.Up * 0.01 : (where == 1 ? HotAt : IceAt) + V3.Up * 0.06;
+            V3 Spot(int where) => where == 0 ? rack.Anchor("Tube2") + V3.Up * 0.01 : (where == 1 ? HotAt : IceAt) + V3.Up * 0.06;
             tube.At = from == place ? Spot(place) : Carry(Spot(from), Spot(place), move, 1.6);
             if (move >= 0.8 || from == place) warm = Ease(warm, Bath, 0.9, dt);
             tubeNo2 = Ease(tubeNo2, Balance(Atoms, warm), 2.5, dt);

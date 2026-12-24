@@ -41,22 +41,23 @@ namespace Quest.Lab
         public override string Model => "The colours follow the real equilibrium equation, with a constant and a ΔH of about the right size. Real solutions also hold small amounts of other cobalt ions. The silver nitrate is very concentrated (5 mol·dm⁻³), because the tube holds a lot of chloride.";
         public override string[] DataSheet => new[] { "[Co(H₂O)₆]²⁺ + 4Cl⁻ ⇌ [CoCl₄]²⁻ + 6H₂O", "[Co(H₂O)₆]²⁺ is pink", "[CoCl₄]²⁻ is blue", "Ag⁺ + Cl⁻ → AgCl (white solid)" };
 
-        static readonly V3 HotAt = new V3(0.75, 0.3, 0.1), IceAt = new V3(1.95, 0, 0.1);
+        static readonly V3 HotAt = new V3(-0.5, 0.3, 0.1), IceAt = new V3(0.68, 0, 0.1);
 
         protected override void Build()
         {
-            Scene.Look(-0.12, 0.95, 0, 7.9, 0, 12);
-            rack = Scene.Add("BoilingRack", -1.42, 0, 0);
-            foreach (var (n, text) in new[] { (2, "Compare"), (3, "Test") }) { var s = Scene.Display(rack, "Label" + n, 0.13); s.Text = text; }
-            var same = Scene.Add("BoilingTube"); same.At = rack.Anchor("Tube2"); same.Liquid.Volume = StartVolume; Paint(same, Share(StartChloride / StartVolume, 25));
-            tube = Scene.Add("BoilingTube"); tube.Tap = "do"; tag = Scene.Label("", 0, 0, 0, 0.14);
-            plate = Scene.Add("HotPlate", 0.75, 0, 0.1); plate["Plate"].Glow = 0.8; plate["Plate"].Colour = "D4472A"; Scene.Display(plate, "Display", 0.12, "FDBA74").Text = "80 °C";
+            Scene.Look(0.2, 1.05, 0, 8.9, 0, 12);
+            rack = Scene.Add("PairRack", -2.05, 0, 0);
+            foreach (var (n, text) in new[] { (1, "Compare"), (2, "Test") }) { var s = Scene.Display(rack, "Label" + n, 0.13); s.Text = text; }
+            var same = Scene.Add("HotTube"); same.At = rack.Anchor("Tube1"); same.Liquid.Volume = StartVolume; Paint(same, Share(StartChloride / StartVolume, 25));
+            tube = Scene.Add("HotTube"); tube.Tap = "do"; tag = Scene.Label("", 0, 0, 0, 0.14);
+            plate = Scene.Add("HotPlate", HotAt.X, 0, 0.1); plate["Plate"].Glow = 0.8; plate["Plate"].Colour = "D4472A"; Scene.Display(plate, "Display", 0.12, "FDBA74").Text = "80 °C";
             hot = Scene.Add("Beaker", HotAt.X, HotAt.Y, HotAt.Z); hot.Liquid.Volume = 210; hot.Liquid.Alpha = 0.18;
             ice = Scene.Add("Beaker", IceAt.X, IceAt.Y, IceAt.Z); ice.Liquid.Volume = 210; ice.Liquid.Alpha = 0.2; ice.Liquid.Colour = "CDE8F7";
             Scene.Add("Ice", IceAt.X, 0.57, IceAt.Z);
-            bottles = new[] { ("HCl", 0.19, "FFFFFF", 0.25), ("Water", 0.18, "BFE0F5", 1.42), ("AgNO₃", 0.17, "E5E7EB", 2.62) }.Select(b =>
-            { var p = Scene.Add("Bottle", b.Item4, 0, 1.35); p["Label"].Colour = b.Item3; Scene.Display(p, "Label", b.Item2).Text = b.Item1; return p; }).ToArray();
-            pipette = Scene.Add("DropPipette", 0, 3, 0);
+            foreach (var at in new[] { HotAt, IceAt }) { var back = Scene.Add("Tile", at.X, 0.7, 0.75); back.Turn = new V3(-90, 0, 0); back.Scale = 0.95; }
+            bottles = new[] { ("HCl", 0.19, "FFFFFF", 1.55), ("Water", 0.18, "BFE0F5", 2.25), ("AgNO₃", 0.17, "E5E7EB", 2.95) }.Select(b =>
+            { var p = Scene.Add("Bottle", b.Item4, 0, 0.3); p.Scale = 0.92; p["Label"].Colour = b.Item3; Scene.Display(p, "Label", b.Item2).Text = b.Item1; return p; }).ToArray();
+            pipette = Scene.Add("RatePipette", 0, 3, 0);
             sediment = Scene.Shape("F7F7F2"); sediment.Parent = tube;
             drops = Scene.Emit(new Emitter { Size = 0.028, Colour = "E4EEF4", Gravity = 12, Life = 0.35, Alpha = 0.95 });
 
@@ -77,7 +78,7 @@ namespace Quest.Lab
         void Fresh()
         {
             volume = StartVolume; chloride = StartChloride; solid = 0; warm = 25; place = from = 0; act = -1; pending = false; cloud = 0; dose = 0;
-            blue = Share(chloride / volume, warm); tube.At = rack.Anchor("Tube3"); Message = "A fresh violet mixture at 25 °C.";
+            blue = Share(chloride / volume, warm); tube.At = rack.Anchor("Tube2"); Message = "A fresh violet mixture at 25 °C.";
         }
 
         /// <summary>The share of cobalt that is [CoCl₄]²⁻ at equilibrium. There is far more chloride than cobalt.</summary>
@@ -99,7 +100,7 @@ namespace Quest.Lab
             else { place = 0; Message = $"Adding 3 cm³ of {(stress.Index == 2 ? "concentrated hydrochloric acid" : stress.Index == 3 ? "water" : "silver nitrate solution")}."; }
         }
 
-        V3 Spot(int where) => where == 0 ? rack.Anchor("Tube3") : (where == 1 ? HotAt : IceAt) + V3.Up * 0.07;
+        V3 Spot(int where) => where == 0 ? rack.Anchor("Tube2") : (where == 1 ? HotAt : IceAt) + V3.Up * 0.07;
 
         protected override void Tick(double dt)
         {

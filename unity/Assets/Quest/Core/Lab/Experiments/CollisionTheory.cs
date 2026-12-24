@@ -54,10 +54,10 @@ namespace Quest.Lab
         protected override void Build()
         {
             chance = new Random(Seed + 77);
-            Scene.Look(0.05, 2.62, 0.4, 11.1, 4, 8);
+            Scene.Look(0.05, 2.98, 0.4, 12, 4, 8);
             heater = Scene.Add("ParticleHeater", 0, 0, 0); heater.Tap = "temp"; heat = Scene.Display(heater, "Display", 0.17, "FDBA74");
             var box = Scene.Add("ParticleBox", 0, 0.3, 0); box.Tap = "count";
-            var screen = Scene.Add("WallScreen", 0, 2.95, 1.9);
+            var screen = Scene.Add("WallScreen", 0, 2.75, 1.9);
             plot = new ScreenPlot(Scene, screen) { MaxX = Top, MaxY = 0.3 };
             bars = plot.Curve("A9C4F5"); shaded = plot.Curve("F97316", 0.75); curve = plot.Curve("1E3A8A"); wall = plot.Curve("DC2626");
             plot.Label("XLabel", "Kinetic energy (kJ·mol⁻¹)", 0.19); plot.Label("Title", "Number of particles at each energy", 0.19);
@@ -72,7 +72,7 @@ namespace Quest.Lab
             go.Enabled = () => counting < 0; go.Text = () => counting < 0 ? "Count collisions for 10 s" : $"Counting: {Num(Math.Floor(counting))} s";
             Read("Collisions each second", () => Fix(perSecond, 0));
             Read("Effective each second", () => Fix(effectivePerSecond, 1));
-            Table.Columns = new[] { new Column("Temperature", "K", 0), new Column("Particles", "", 0), new Column("Catalyst"), new Column("Solid"), new Column("Collisions in 10 s", "", 0), new Column("Effective in 10 s", "", 0) };
+            Table.Columns = new[] { new Column("T", "K", 0), new Column("Particles", "", 0), new Column("Catalyst"), new Column("Solid"), new Column("Collisions", "in 10 s", 0), new Column("Effective", "in 10 s", 0) };
             Table.Needed = 2; Table.MaxRows = 10;
             Message = "Every ball is a particle. Look for the yellow flashes.";
             Fill(); Ask();

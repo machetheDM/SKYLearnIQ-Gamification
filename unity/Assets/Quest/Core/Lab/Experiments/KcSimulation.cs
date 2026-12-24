@@ -79,7 +79,7 @@ namespace Quest.Lab
             Button("fresh", "Start again with only reactants", Fresh);
             show = Choice("show", "Graph", new[] { "Concentration", "Rate" });
             Read("Temperature", () => mystery && !Solved ? "?" : Num(temp) + " K"); Read("Volume", () => Num(volume) + " dm³"); Read("Time", () => Num(clock, 0) + " min");
-            Table.Columns = new[] { new Column("Reaction"), new Column("Temperature", "K", 0), new Column("Volume", "dm³", 1), new Column("First reactant", "mol·dm⁻³", 3), new Column("Second reactant", "mol·dm⁻³", 3), new Column("Product", "mol·dm⁻³", 3) };
+            Table.Columns = new[] { new Column("Reaction"), new Column("T", "K", 0), new Column("V", "dm³", 1), new Column("First reactant", "mol·dm⁻³", 3), new Column("Second reactant", "mol·dm⁻³", 3), new Column("Product", "mol·dm⁻³", 3) };
             Table.Needed = 3; Table.MaxRows = 8;
             Fresh(); Ask();
         }

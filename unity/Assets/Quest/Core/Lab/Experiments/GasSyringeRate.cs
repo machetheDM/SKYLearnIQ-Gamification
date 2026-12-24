@@ -33,7 +33,7 @@ namespace Quest.Lab
         Shape hose, gas;
         Sign plateText;
         Emitter bubbles, grains;
-        readonly V3 boatHome = new V3(-2.35, 0, -0.75);
+        readonly V3 boatHome = new V3(-2.2, 0, -0.75);
         double plungerAt;
 
         public override string Id => "rate-gas-syringe";
@@ -62,14 +62,14 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0.15, 1.2, 0, 8.7, 0, 12);
+            Scene.Look(0.42, 1.2, 0, 9.1, 0, 12);
             plate = Scene.Add("HotPlate", -1.35, 0, 0); plate.Tap = "temp"; plateText = Scene.Display(plate, "Display", 0.12, "FDBA74");
             flask = Scene.Add("FlaskSmall", -1.35, 0.3, 0); flask.Tap = "go"; flask.Liquid.Volume = 50; flask.Liquid.Colour = "DCEBF3"; flask.Liquid.Alpha = 0.45;
             bung = Scene.Add("Bung", -1.35, 1.6, 0); bung.Tap = "go";
-            var stand = Scene.Add("SyringeStand", 1.72, 0, 0);
+            var stand = Scene.Add("SyringeStand", 1.82, 0, 0);
             syringe = Scene.Add("GasSyringe", 0.75, 1.75, 0);
             hose = Scene.Shape("9A3B1E"); gas = Scene.Shape("EAF6FF", 0.25);
-            boat = Scene.Add("WeighBoat", boatHome.X, boatHome.Y, boatHome.Z); boat.Tap = "mass";
+            boat = Scene.Add("PowderBoat", boatHome.X, boatHome.Y, boatHome.Z); boat.Tap = "mass";
             granules = Scene.Add("Granules"); powder = Scene.Add("Powder");
             var b = Scene.Add("Bottle", -2.5, 0, 0.7); b.Tap = "acid"; Scene.Display(b, "Label", 0.19).Text = "HCl";
             foreach (int v in new[] { 0, 20, 40, 60, 80, 100 })
@@ -131,15 +131,15 @@ namespace Quest.Lab
                 {
                     // Ten times real time at first, then faster while the end of the reaction creeps along.
                     if (clock == 0) Message = "The gas pushes the plunger out. Wait until it stops.";
-                    double step = dt * (clock < 60 ? 10 : clock < 200 ? 20 : 50) / 10;
+                    double step = dt * (clock < 60 ? 10 : clock < 200 ? 20 : clock < 600 ? 50 : 200) / 10;
                     for (int i = 0; i < 10; i++)
                     {
                         rate = Rate(); double before = clock;
                         made = Math.Min(Most, made + rate * step); clock += step;
                         if (before < 30 && clock >= 30) run.Early = Volume;
                     }
-                    if (clock - run.Curve[run.Curve.Count - 1].t >= (clock < 60 ? 2 : clock < 200 ? 5 : 20)) run.Curve.Add((clock, Volume));
-                    if (made >= Most * 0.997 && clock > 30 || clock > 2400)
+                    if (clock - run.Curve[run.Curve.Count - 1].t >= (clock < 60 ? 2 : clock < 200 ? 5 : clock < 600 ? 20 : 60)) run.Curve.Add((clock, Volume));
+                    if (made >= Most * 0.99 && clock > 30 || clock > 9000)
                     {
                         run.Curve.Add((clock, Volume)); run.Final = Volume; running = false; done = true;
                         Message = "No more gas is forming. Record this run.";
@@ -157,7 +157,7 @@ namespace Quest.Lab
             boat.Turn = new V3(0, 0, -75 * tip);
             // The stopper is off until the zinc is in.
             double open = running ? 1 - Smooth((lead - 1.2) / 0.4) : done ? 0 : 1;
-            bung.At = flask.Anchor("Mouth") + new V3(0.28 * open, 0.42 * open, 0.35 * open);
+            bung.At = flask.Anchor("Mouth") + new V3(0, 0.4 * open, 0.4 * open);
             hose.Hose(0.05, bung.Anchor("Outlet"), bung.Anchor("Outlet") + new V3(0.35, 0.0, 0), syringe.Anchor("Nozzle") - new V3(0.25, 0.02, 0), syringe.Anchor("Nozzle") + new V3(0.08, 0, 0));
 
             var solid = form.Picked == "Powder" ? powder : granules; granules.Visible = powder.Visible = false; solid.Visible = true;

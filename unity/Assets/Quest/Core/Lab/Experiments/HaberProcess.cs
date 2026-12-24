@@ -57,7 +57,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             chance = new Random(Seed);
-            Scene.Room = "PlantYard"; Scene.Look(-0.35, 2.35, 0, 15.6, 0, 9);
+            Scene.Room = "PlantYard"; Scene.Look(-0.35, 3.05, 0, 15.6, 0, 9);
             compressor = Scene.Add("Compressor", -4.4, 0.03, 0); compressor.Tap = "press";
             converter = Scene.Add("Converter", -1.55, 0.03, 0.3); converter.Tap = "temp";
             condenser = Scene.Add("Condenser", 1.05, 0.03, 0);
@@ -79,7 +79,7 @@ namespace Quest.Lab
             Read("At equilibrium", () => Fix(Yield(temp.Value, press.Value), 0) + "% NH₃");
             Read("Made in a day", () => ran ? Num(Tonnes(temp.Value, press.Value, Iron), 0) + " t" : "–");
             Read("Profit", () => ran ? Rand(Profit(temp.Value, press.Value, Iron)) : "–");
-            Table.Columns = new[] { new Column("Temperature", "°C", 0), new Column("Pressure", "atm", 0), new Column("Catalyst"), new Column("Yield at equilibrium", "%", 0), new Column("Ammonia made", "t", 0), new Column("Profit", "R million", 1) };
+            Table.Columns = new[] { new Column("T", "°C", 0), new Column("Pressure", "atm", 0), new Column("Catalyst"), new Column("Yield", "%", 0), new Column("NH₃ made", "t", 0), new Column("Profit", "R million", 1) };
             Table.Needed = 2; Table.MaxRows = 12;
             for (int i = 0; i < 110; i++) flow.Add((i % 4, chance.NextDouble(), chance.Next(4)));
             Message = "The converter is at a low temperature and pressure, with no catalyst. Run the plant for a day and see what it makes.";

@@ -143,7 +143,7 @@ def Powder():
 
 
 @model
-def WeighBoat():
+def PowderBoat():
     """Plastic weighing boat"""
     def build(bm):
         rings = [[bm.verts.new((sx * a, sy * b, z)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for a, b, z in ((0.24, 0.2, 0.012), (0.33, 0.28, 0.12), (0.36, 0.31, 0.125), (0.345, 0.295, 0.108), (0.25, 0.21, 0))]
@@ -240,25 +240,35 @@ def WallScreen():
 
 # ---- equilibrium
 @model
-def BoilingTube():
+def HotTube():
     """Wide test tube, 60 cm³. Stands upright on its own origin."""
     glassware("Glass", [(0.001, 0.02), (0.07, 0.04), (0.105, 0.09), (0.118, 0.16), (0.118, 1.5)], wall=0.014, rim=0.016, seg=26)
     anchor("Mouth", 0, 0, 1.53)
 
 
-@model
-def BoilingRack():
-    """Holds four boiling tubes at Tube1 to Tube4, with a white card behind them to show the colours."""
-    w = 2.7
+def tube_rack(places):
+    w = 0.22 + places * 0.62
     parts = [box("base", (w, 0.62, 0.17), (0, 0, 0.085), WOOD, 0.01), *[box("end", (0.08, 0.62, 1.0), (s * (w / 2 - 0.04), 0, 0.55), WOOD, 0.01) for s in (-1, 1)]]
     parts += [box("rail", (w, 0.05, 0.08), (0, y, 0.98), WOOD, 0.01) for y in (-0.2, 0.2)]
-    for i in range(4):
-        x = -0.93 + i * 0.62
+    for i in range(places):
+        x = (i - (places - 1) / 2) * 0.62
         parts += [box("bar", (0.04, 0.4, 0.05), (x + s * 0.17, 0, 0.98), WOOD) for s in (-1, 1)]
         anchor(f"Tube{i + 1}", x, 0, 0.17)
         anchor(f"Label{i + 1}", x, -0.325, 0.09)
     join("Rack", parts)
     box("Card", (w - 0.1, 0.02, 0.85), (0, 0.28, 0.52), PAPER)
+
+
+@model
+def BoilingRack():
+    """Holds four boiling tubes at Tube1 to Tube4, with a white card behind them to show the colours."""
+    tube_rack(4)
+
+
+@model
+def PairRack():
+    """The same rack for two tubes."""
+    tube_rack(2)
 
 
 @model
@@ -277,7 +287,7 @@ def Ice():
 
 
 @model
-def DropPipette():
+def RatePipette():
     """Plastic dropper. Its tip is at the origin. Recolour the part Fill."""
     lathe("Glass", [(0.008, 0), (0.016, 0.02), (0.022, 0.3), (0.04, 0.4), (0.04, 0.9), (0.032, 0.9), (0.032, 0.42), (0.012, 0.3), (0.006, 0)], CLEAR, seg=16)
     lathe("Fill", [(0, 0.02), (0.01, 0.03), (0.012, 0.3), (0.03, 0.42), (0.03, 0.7), (0, 0.7)], mat("Matte", "DCEBF7"), seg=14)

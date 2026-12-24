@@ -61,8 +61,8 @@ namespace Quest.Lab
             column = Scene.Shape("5FA3D0", 0.6); column.At = new V3(1.3, 0, 0);
             hose = Scene.Shape("9A3B1E");
             balance = Scene.Add("Balance", -3.0, 0, 0.1); balance.Tap = "weigh"; scale = Scene.Display(balance, "Display", 0.17, "A7F3D0");
-            dish = Scene.Add("WeighBoat"); dish.At = balance.Anchor("Pan");
-            boat = Scene.Add("WeighBoat", boatHome.X, boatHome.Y, boatHome.Z); boat.Tap = "mass";
+            dish = Scene.Add("PowderBoat"); dish.At = balance.Anchor("Pan");
+            boat = Scene.Add("PowderBoat", boatHome.X, boatHome.Y, boatHome.Z); boat.Tap = "mass";
             powder = Scene.Add("Powder"); powder["Heap"].Colour = "17181B";
             splint = Scene.Add("Splint", -0.6, 2.4, -0.3, 0); splint.Tap = "splint"; splint.Turn = new V3(0, 0, -30);
             var b = Scene.Add("Bottle", -2.0, 0, 1.3); Scene.Display(b, "Label", 0.2).Text = "H₂O₂";
