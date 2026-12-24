@@ -92,9 +92,12 @@ function createLabView(host) {
         if (!o.material || o.bright !== s.b) { o.bright = s.b; o.material = s.b ? new T.MeshBasicMaterial({ side: T.DoubleSide }) : new T.MeshStandardMaterial({ roughness: 0.4, side: T.DoubleSide }); o.look = ""; }
         const look = s.c + s.a; if (o.look !== look) { o.look = look; o.material.color.copy(lin(s.c)); const see = s.a < 0.995; o.material.transparent = see; o.material.opacity = s.a; o.material.depthWrite = !see; o.renderOrder = see ? 3 : 0; o.castShadow = !see && !s.b; o.material.needsUpdate = true; }
         if (s.p) {
-          const g = o.geometry, a = new Float32Array(s.p); for (let i = 2; i < a.length; i += 3) a[i] = -a[i];
+          let g = o.geometry; const a = new Float32Array(s.p); for (let i = 2; i < a.length; i += 3) a[i] = -a[i];
           const t = s.t; for (let i = 0; i < t.length; i += 3) { const k = t[i + 1]; t[i + 1] = t[i + 2]; t[i + 2] = k; }
-          g.setAttribute("position", new T.BufferAttribute(a, 3)); g.setIndex(t); g.computeVertexNormals(); g.computeBoundingSphere();
+          // Reuse the graphics memory when the size is the same. Otherwise start again, or old normals would stay.
+          if (g.index && g.attributes.position.array.length === a.length && g.index.array.length === t.length) { g.attributes.position.array.set(a); g.index.array.set(t); g.attributes.position.needsUpdate = g.index.needsUpdate = true; }
+          else { g.dispose(); g = o.geometry = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(a, 3)); g.setIndex(t); }
+          g.computeVertexNormals(); g.computeBoundingSphere();
         }
         place(o, s.at, s.turn); o.scale.set(s.s[0], s.s[1], s.s[2]); o.visible = !!s.v;
       }
