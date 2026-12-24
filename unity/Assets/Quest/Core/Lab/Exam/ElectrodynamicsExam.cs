@@ -6,6 +6,12 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
+            () => new FivePositions(),
+            () => new UnknownPole(),
+            () => new MotorDirection(),
+            () => new OneChange(),
+            () => new TwoAppliances(),
+            () => new SameHeat(),
         };
     }
 }
