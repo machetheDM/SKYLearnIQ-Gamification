@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Quest.Lab
 {
-    public enum Kind { Formal, Informal, Demonstration }
+    public enum Kind { Formal, Informal, Demonstration, Exam }
 
     /// <summary>
     /// One virtual experiment or demonstration: its apparatus, how it behaves, what is measured and what is asked.
@@ -110,7 +110,9 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new[]
         {
-            MechanicsLab.All, WavesLab.All, ElectricityLab.All, OrganicLab.All, RatesEquilibriumLab.All, AcidsLab.All, ElectrochemLab.All
+            MechanicsLab.All, WavesLab.All, ElectricityLab.All, OrganicLab.All, RatesEquilibriumLab.All, AcidsLab.All, ElectrochemLab.All,
+            NewtonExam.All, ProjectileExam.All, MomentumExam.All, EnergyExam.All, WavesExam.All, ElectrostaticsExam.All, CircuitsExam.All, ElectrodynamicsExam.All,
+            OrganicExam.All, RatesEquilibriumExam.All, AcidsExam.All, ElectrochemExam.All
         }.SelectMany(x => x).ToArray();
 
         public static Experiment Open(string id, int seed)

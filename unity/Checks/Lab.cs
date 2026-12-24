@@ -30,11 +30,12 @@ public class Bench
     public Bench Record() { int n = E.Table.Rows.Count; E.Record(); if (E.Table.Rows.Count != n + 1) throw new Exception($"{E.Id} did not record: {E.Message}"); return this; }
     public string Read(string name) => E.Readings.First(r => r.Name == name).Value();
     public Question Q(string concept) => E.Questions.First(q => q.Concept == concept);
+    public static void Answer(Question q) { if (q.IsNumber) q.Type(q.Answer().ToString("R", System.Globalization.CultureInfo.InvariantCulture)); else if (q.IsMany) q.Choose(q.Rights); else q.Pick(q.Right); }
     /// <summary>Answers every question correctly and returns the marks.</summary>
     public int AnswerAll()
     {
         if (!E.QuestionsOpen) throw new Exception($"{E.Id}: the questions are still closed");
-        foreach (var q in E.Questions) { if (q.IsNumber) q.Type(q.Answer().ToString("R", System.Globalization.CultureInfo.InvariantCulture)); else q.Pick(q.Right); }
+        foreach (var q in E.Questions) { Answer(q); }
         return E.Got;
     }
 }
@@ -69,7 +70,7 @@ public static partial class LabTests
         foreach (var s in new[] { e.Id, e.Title, e.Topic, e.Aim, e.Model }) Is(!string.IsNullOrWhiteSpace(s), id + ": a description is missing");
         Is(e.Subject == "Physics" || e.Subject == "Chemistry", id + ": subject");
         Is(e.Method.Length >= 2 && e.Method.Length <= 7, id + ": give 2 to 7 steps");
-        Is(e.Kind == Kind.Demonstration || e.Variables.Length >= 3, id + ": an experiment needs its variables");
+        Is(e.Kind == Kind.Demonstration || e.Kind == Kind.Exam || e.Variables.Length >= 3, id + ": an experiment needs its variables");
         for (int seed = 1; seed <= 4; seed++) { var x = make(); x.Start(seed); Whole(x, "at the start"); Is(x.Questions.Count >= 3, id + ": ask at least 3 questions"); }
 
         // Use every control at both ends, in a fixed random order, and make sure nothing breaks.
@@ -104,12 +105,37 @@ public static partial class LabTests
                     foreach (var s in q.Slips) Is(s.Value != null && Math.Abs(s.Value() - a) > Math.Max(Math.Abs(a) * q.Within, q.WithinAmount) * 0.999 || e.Table.Rows.Count == 0, $"{at}: the slip {s.Code} is the same as the answer");
                     Is(q.Working().Length > 0, at + ": show the working");
                 }
+                else if (q.IsMany) Is(q.Rights.Length > 0 && q.Rights.All(r => r >= 0 && r < q.Options.Length) && q.Why != "" && q.Slips.All(s => s.Option >= 0 && !q.Rights.Contains(s.Option)), at + ": options, slips and an explanation");
                 else { Is(q.Right >= 0 && q.Right < q.Options.Length && q.Why != "", at + ": explain why"); Is(q.Slips.All(s => s.Option >= 0 && s.Option != q.Right), at + ": slips"); }
                 Is(q.Slips.All(s => s.Code != "" && s.Help != ""), at + ": slips need a code and help");
-                if (q.IsNumber) q.Type(q.Answer().ToString("R", System.Globalization.CultureInfo.InvariantCulture)); else q.Pick(q.Right);
+                Bench.Answer(q);
                 Is(q.Got == q.Marks, at + ": the right answer did not get full marks");
             }
             Is(e.Percent == 100, id + ": all right should be 100%");
+        }
+        if (e is ExamProblem) ExamContract(make);
+    }
+
+    /// <summary>The extra rules for an exam problem.</summary>
+    static void ExamContract(Func<Experiment> make)
+    {
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            var e = (ExamProblem)make(); e.Start(seed); string id = e.Id;
+            Is(id.StartsWith("exam-"), id + ": start the id with exam-");
+            Is(!e.HasTable, id + ": an exam problem has no table");
+            Is(e.Problem.Length >= 1 && e.Problem.All(p => p != "" && p.Length < 600) && !string.Concat(e.Problem).Contains("NaN"), id + ": the problem's words");
+            Is(e.PastPapers.Length >= 1 && e.PastPapers.All(p => System.Text.RegularExpressions.Regex.IsMatch(p, @"^NSC (November|May/June|February/March) 20\d\d P[12], question \d+(\.\d+)*( and \d+(\.\d+)*)?$")), id + ": write past papers as NSC November 2024 P1, question 3");
+            Is(e.Questions.Count >= 4 && e.Total >= 8 && e.Total <= 24, $"{id}: {e.Questions.Count} questions for {e.Total} marks");
+            Is(e.Questions.All(q => System.Text.RegularExpressions.Regex.IsMatch(q.Number, @"^\d+(\.\d+)+$")) && e.Questions.Select(q => q.Number).Distinct().Count() == e.Questions.Count, id + ": number the questions 1.1, 1.2, 1.2.1");
+            Is(e.Questions.Count(q => q.Show != null) * 2 >= e.Questions.Count, id + ": at least half of the questions need Show");
+            Is(e.Questions.Any(q => q.Prove != null), id + ": at least one question needs Prove");
+            foreach (var q in e.Questions)
+            {
+                q.Show?.Invoke(); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Show for {q.Number}");
+                Bench.Answer(q);
+                q.Prove?.Invoke(); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Prove for {q.Number}");
+            }
         }
     }
 

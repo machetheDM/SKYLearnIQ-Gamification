@@ -12,7 +12,7 @@ header{background:var(--blue);color:#fff;display:flex;justify-content:space-betw
 header h1{font-size:26px}header button{background:none;color:#fff;border-color:#ffffff80;white-space:nowrap}
 #wait{padding:24px 18px}
 #home{overflow:auto;padding:0 0 40px;flex:1}
-#subjects{display:flex;gap:8px;padding:16px 18px;position:sticky;top:0;background:var(--bg);z-index:1}
+#subjects>div{display:flex;flex-wrap:wrap;gap:8px}#subjects{display:flex;flex-wrap:wrap;gap:8px 28px;padding:16px 18px;position:sticky;top:0;background:var(--bg);z-index:1}
 #subjects button[aria-pressed=true],.options button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .topic{padding:14px 18px 4px;max-width:1240px}.topic h2{font-size:26px;margin-bottom:8px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:10px}
@@ -42,3 +42,5 @@ svg{display:block;width:100%;height:auto;margin-top:8px}svg text{fill:var(--soft
 sub,sup{line-height:0}
 @media(max-width:760px),(orientation:portrait){#lab{flex-direction:column}#stage{flex:none;height:42dvh}#panel{width:100%;flex:1}header h1{font-size:22px}#readings dd{font-size:16px}}
 sub,sup{font-size:.64em;line-height:0}sub{vertical-align:-.16em}sup{vertical-align:.5em}
+#prepare .problem p,.problem p{margin:0 0 8px}details{background:var(--field);border-radius:10px;padding:0 12px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--link)}details .problem{padding-bottom:12px}
+.show{color:var(--link);border-color:var(--link);margin:0 0 8px;font-weight:600}.feedback+.show{margin:8px 0 0}#say{background:var(--sky);border-radius:10px;padding:8px 12px;margin:8px 0 0}#say:empty{display:none}

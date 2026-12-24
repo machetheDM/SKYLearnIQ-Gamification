@@ -1,0 +1,12 @@
+using System;
+
+namespace Quest.Lab
+{
+    public static class ProjectileExam
+    {
+        public static readonly Func<Experiment>[] All =
+        {
+            () => new BalconyBounce()
+        };
+    }
+}

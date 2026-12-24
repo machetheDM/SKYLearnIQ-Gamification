@@ -1,0 +1,11 @@
+using System;
+
+namespace Quest.Lab
+{
+    public static class ElectrostaticsExam
+    {
+        public static readonly Func<Experiment>[] All =
+        {
+        };
+    }
+}

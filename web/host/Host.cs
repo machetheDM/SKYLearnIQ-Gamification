@@ -22,7 +22,7 @@ public static partial class Host
     {
         e = Catalogue.Open(id, seed); sent.Clear();
         return Obj(("id", S(e.Id)), ("title", S(e.Title)), ("topic", S(e.Topic)), ("subject", S(e.Subject)), ("kind", S(e.Kind.ToString())), ("aim", S(e.Aim)),
-            ("method", Arr(e.Method.Select(S))), ("safety", Arr(e.Safety.Select(S))), ("model", S(e.Model)), ("sheet", Arr(e.DataSheet.Select(S))),
+            ("method", Arr(e.Method.Select(S))), ("safety", Arr(e.Safety.Select(S))), ("model", S(e.Model)), ("sheet", Arr(e.DataSheet.Select(S))), ("problem", Arr(((e as ExamProblem)?.Problem ?? new string[0]).Select(S))), ("past", Arr(((e as ExamProblem)?.PastPapers ?? new string[0]).Select(S))),
             ("variables", Arr(e.Variables.Select(v => Arr(new[] { S(v.name), S(v.value) })))), ("room", S(e.Scene.Room)),
             ("models", Arr(e.Scene.Props.Select(p => p.Model.Name).Distinct().Select(S))), ("columns", Arr(e.Table.Columns.Select(c => S(c.Heading)))));
     }
@@ -32,7 +32,17 @@ public static partial class Host
     {
         if (kind == "record") { e.Record(); return; }
         if (kind == "delete") { e.DeleteRow(int.Parse(id)); return; }
-        if (kind == "answer") { var q = e.Questions[int.Parse(id)]; if (!e.QuestionsOpen) return; if (q.IsNumber) q.Type(value); else q.Pick(int.Parse(value)); return; }
+        if (kind == "answer" || kind == "show" || kind == "prove")
+        {
+            var q = e.Questions[int.Parse(id)];
+            if (!e.QuestionsOpen) return;
+            if (kind == "show") q.Show?.Invoke();
+            else if (kind == "prove") { if (q.Closed) q.Prove?.Invoke(); }
+            else if (q.IsNumber) q.Type(value);
+            else if (q.IsMany) q.Choose(value.Split(',').Where(x => x != "").Select(int.Parse));
+            else q.Pick(int.Parse(value));
+            return;
+        }
         var c = e.Controls.FirstOrDefault(x => x.Id == id);
         if (c == null || !c.Visible() || !c.Enabled()) return;
         if (c is LabSlider s) { if (kind == "nudge") s.Set(s.Value + s.Step * double.Parse(value, CultureInfo.InvariantCulture)); else s.Set(double.Parse(value, CultureInfo.InvariantCulture)); }
@@ -58,7 +68,7 @@ public static partial class Host
             ("rows", Arr(e.Table.Rows.Select((r, i) => Arr(r.Select((_, j) => S(e.Table.Show(i, j))))))), ("canDelete", B(e.CanDelete)), ("full", B(e.Table.Rows.Count >= e.Table.MaxRows)),
             ("open", B(e.QuestionsOpen)), ("needed", N(e.Table.Needed)), ("got", N(e.Got)), ("total", N(e.Total)), ("percent", N(e.Percent)), ("finished", B(e.Finished)), ("report", S(e.Report())), ("graph", graph),
             ("questions", Arr(e.Questions.Select(q => Obj(("concept", S(q.Concept)), ("ask", S(q.Ask)), ("marks", N(q.Marks)), ("unit", S(q.Unit)), ("number", B(q.IsNumber)), ("options", Arr(q.Options.Select(S))),
-                ("closed", B(q.Closed)), ("got", N(q.Got)), ("feedback", S(q.Feedback)), ("picked", N(q.Picked)), ("right", N(q.Closed ? q.Right : -1)), ("typed", S(q.Typed)), ("left", N(q.Tries - q.Codes.Count)),
+                ("closed", B(q.Closed)), ("got", N(q.Got)), ("feedback", S(q.Feedback)), ("picked", N(q.Picked)), ("right", N(q.Closed ? q.Right : -1)), ("typed", S(q.Typed)), ("left", N(q.Tries - q.Codes.Count)), ("at", S(q.Number)), ("many", B(q.IsMany)), ("chosen", Arr(q.Chosen.Select(x => N(x)))), ("rights", Arr((q.Closed && q.IsMany ? q.Rights : new int[0]).Select(x => N(x)))), ("show", B(q.Show != null)), ("prove", B(q.Closed && q.Prove != null)),
                 ("working", Arr(q.Closed ? q.Working().Select(S) : new string[0])))))));
     }
 

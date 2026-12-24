@@ -1,42 +1,48 @@
 // The page around the 3D bench: the list of experiments, controls, table, graph and questions.
 const $ = id => document.getElementById(id);
 // Text from the lab may use <sub> and <sup> and nothing else.
-const T = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/&lt;(\/?su[bp])>/g, "<$1>").replace(/"/g, "&quot;");
+const T = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/&lt;(\/?su[bp])>/g, "<$1>").replace(/"/g, "&quot;")
+  .replace(/(\d) (?=(?:kg|g|m|cm|mm|km|N|s|min|h|J|kJ|W|kW|V|Ω|A|C|µC|nC|Hz|K|°C|kPa|mol|dm|cm³|dm³|eV|T)(?![\w]))/g, "$1\u00a0");      // a number stays with its unit
 let lab, view, info = null, tab = "prepare", last = 0, shown = "", subject = "All", busy = false, slow = 0;
 
-const KIND = { Formal: "Formal experiment", Informal: "Informal experiment", Demonstration: "Demonstration" };
+const KIND = { Formal: "Formal experiment", Informal: "Informal experiment", Demonstration: "Demonstration", Exam: "Exam problem" };
 const list = items => items.map(i => `<li>${T(i)}</li>`).join("");
 
 // ---- the list of experiments
-let all = [];
+let all = [], exam = false;
 function home() {
   info = null; $("home").hidden = false; $("lab").hidden = $("back").hidden = true;
-  $("subjects").innerHTML = ["All", "Physics", "Chemistry"].map(s => `<button type="button" id="pick-${s}" data-s="${s}" aria-pressed="${s === subject}">${s}</button>`).join("");
-  const topics = [...new Set(all.filter(e => subject === "All" || e.subject === subject).map(e => e.topic))];
-  $("topics").innerHTML = topics.map(t => `<section class="topic"><h2>${T(t)}</h2><div class="cards">${all.filter(e => e.topic === t).map(e => `<button type="button" class="card" data-open="${T(e.id)}"><i>${KIND[e.kind]}</i><b>${T(e.title)}</b><span>${T(e.aim)}</span></button>`).join("")}</div></section>`).join("");
+  const names = exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
+  $("sorts").innerHTML = ["Experiments", "Exam problems"].map((n, i) => `<button type="button" id="sort-${i}" data-e="${i}" aria-pressed="${!!i === exam}">${n}</button>`).join("");
+  $("papers").innerHTML = Object.entries(names).map(([s, n]) => `<button type="button" id="pick-${s}" data-s="${s}" aria-pressed="${s === subject}">${n}</button>`).join("");
+  const here = all.filter(e => (e.kind === "Exam") === exam && (subject === "All" || e.subject === subject)), topics = [...new Set(here.map(e => e.topic))];
+  $("topics").innerHTML = topics.map(t => `<section class="topic"><h2>${T(t)}</h2><div class="cards">${here.filter(e => e.topic === t).map(e => `<button type="button" class="card" data-open="${T(e.id)}"><i>${KIND[e.kind]}</i><b>${T(e.title)}</b><span>${T(e.aim)}</span></button>`).join("")}</div></section>`).join("");
 }
-$("subjects").onclick = e => { if (e.target.dataset.s) { subject = e.target.dataset.s; home(); } };
+$("subjects").onclick = e => { const d = e.target.dataset; if (d.s) subject = d.s; else if (d.e) exam = d.e === "1"; else return; home(); };
 $("topics").onclick = e => { const c = e.target.closest("[data-open]"); if (c) location.hash = c.dataset.open; };
 $("back").onclick = () => { location.hash = ""; };
 
 // ---- one experiment
 async function open(id, seed = 1 + Math.floor(Math.random() * 1e6)) {
-  busy = true; info = JSON.parse(lab.Open(id, seed));
+  busy = true; info = JSON.parse(lab.Open(id, seed)); exam = info.kind === "Exam"; shownAt = -1; $("lab").classList.toggle("exam", exam);
+  $("back").textContent = exam ? "All exam problems" : "All experiments";
   $("home").hidden = true; $("lab").hidden = $("back").hidden = false;
   $("title").innerHTML = T(info.title); $("topic").textContent = `${info.topic}, ${KIND[info.kind].toLowerCase()}`;
-  $("prepare").innerHTML = `<p>${T(info.aim)}</p><h3>What to do</h3><ol>${list(info.method)}</ol>`
+  $("prepare").innerHTML = (exam ? `<div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div>` : `<p>${T(info.aim)}</p>`) + `<h3>What to do</h3><ol>${list(info.method)}</ol>`
     + (info.variables.length ? `<h3>Variables</h3><dl class="facts">${info.variables.map(([k, v]) => `<dt>${T(k)}</dt><dd>${T(v)}</dd>`).join("")}</dl>` : "")
     + (info.safety.length ? `<h3>Safety in a real laboratory</h3><ul>${list(info.safety)}</ul>` : "")
     + (info.sheet.length ? `<h3>Data sheet</h3><ul>${list(info.sheet)}</ul>` : "")
-    + `<h3>About this model</h3><p>${T(info.model)}</p><button type="button" class="main wide" id="begin" style="margin-top:16px">Go to the bench</button>`;
+    + (exam ? `<h3>Practise on the real papers</h3><p>These past questions use the same idea. This problem has its own words and numbers.</p><ul>${list(info.past)}</ul>` : "")
+    + `<h3>About this model</h3><p>${T(info.model)}</p><button type="button" class="main wide" id="begin" style="margin-top:16px">${exam ? "See the scene" : "Go to the bench"}</button>`;
   $("begin").onclick = () => show("do");
+  for (const k in picks) delete picks[k];
   $("questions").innerHTML = $("controls").innerHTML = ""; shown = ""; show("prepare");
   try { await view.open(info); } catch (e) { console.error(e); $("message").textContent = "The 3D bench could not load. Check your connection and open the experiment again."; }
   busy = false; last = 0; panel();
 }
 function show(t) {
   tab = t;
-  const names = { prepare: "Prepare", do: info.kind === "Demonstration" ? "Watch" : "Experiment", questions: "Questions" };
+  const names = { prepare: exam ? "Problem" : "Prepare", do: exam ? "Scene" : info.kind === "Demonstration" ? "Watch" : "Experiment", questions: "Questions" };
   $("tabs").innerHTML = Object.entries(names).map(([k, n]) => `<button type="button" role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k === t}">${n}</button>`).join("");
   for (const k in names) $(k).hidden = k !== t;
   $("panel").scrollTop = 0;
@@ -49,6 +55,7 @@ function panel() {
   const s = JSON.parse(lab.State());
   const readings = s.readings.map(([n, v]) => `<div><dt>${T(n)}</dt><dd>${T(v)}</dd></div>`).join(""); if ($("readings").innerHTML !== readings) $("readings").innerHTML = readings;
   if ($("message").textContent !== s.message) $("message").textContent = s.message;
+  if ($("say") && $("say").textContent !== s.message) $("say").textContent = s.message;
   controls(s.controls);
   const key = JSON.stringify([s.rows, s.graph, s.questions, s.open, s.full]); if (key === shown) return; shown = key;
   $("results").innerHTML = (info.columns.length ? `<button type="button" class="wide main" id="record"${s.full ? " disabled" : ""}>Record these readings</button>` : "")
@@ -87,13 +94,25 @@ function graph(g) {
     + (g.keys.length > 1 ? `<div class="keys">${g.keys.map(([c, n]) => `<span><i style="background:#${c}"></i>${T(n)}</span>`).join("")}</div>` : "");
 }
 
+let shownAt = -1;                    // the question whose moment the scene shows
+const picks = {};                    // options ticked but not yet checked, by question
+function answers(q, i) {
+  if (q.number) return `<form class="type" data-q="${i}"><input id="q-${i}" inputmode="text" autocomplete="off" aria-label="Your answer" value="${T(q.typed)}"${q.closed ? " disabled" : ""}><span>${T(q.unit)}</span>${q.closed ? "" : `<button class="main">Check</button>`}</form>`;
+  const on = k => q.many ? (q.closed ? q.chosen : picks[i] || q.chosen).includes(k) : k === q.picked, right = k => q.closed && (q.many ? q.rights.includes(k) : k === q.right);
+  return `<div class="options">${q.options.map((o, k) => `<button type="button" id="q-${i}-${k}" data-q="${i}" data-o="${k}"${q.many ? ` data-many="1"` : ""} aria-pressed="${on(k)}"${q.closed ? " disabled" : ""}>${T(o)}${right(k) ? " ✓" : ""}</button>`).join("")}</div>`
+    + (q.many && !q.closed ? `<button type="button" class="main wide" id="qc-${i}" data-check="${i}">Check</button>` : "");
+}
 function questions(s) {
   if (!s.open) { $("questions").innerHTML = `<p>Record ${s.needed} ${s.needed === 1 ? "row" : "rows"} of results first. You have ${s.rows.length}.</p>`; return; }
   const typed = {}; $("questions").querySelectorAll("input").forEach(i => { typed[i.id] = i.value; }); const focus = document.activeElement && document.activeElement.id;
-  $("questions").innerHTML = s.questions.map((q, i) => `<div class="question"><p>${i + 1}. ${T(q.ask)} <span class="marks">(${q.marks})</span></p>`
-    + (q.number ? `<form class="type" data-q="${i}"><input id="q-${i}" inputmode="text" autocomplete="off" aria-label="Your answer" value="${T(q.typed)}"${q.closed ? " disabled" : ""}><span>${T(q.unit)}</span>${q.closed ? "" : `<button class="main">Check</button>`}</form>`
-      : `<div class="options">${q.options.map((o, k) => `<button type="button" id="q-${i}-${k}" data-q="${i}" data-o="${k}" aria-pressed="${k === q.picked}"${q.closed ? " disabled" : ""}>${T(o)}${q.closed && k === q.right ? " ✓" : ""}</button>`).join("")}</div>`)
-    + (q.feedback ? `<div class="feedback ${q.closed ? (q.got ? "good" : "bad") : ""}" role="status">${T(q.feedback)}${q.closed ? `<br><b>${q.got} of ${q.marks} ${q.marks === 1 ? "mark" : "marks"}</b>` : ""}${q.working.length ? `<ul>${list(q.working)}</ul>` : ""}</div>` : "") + `</div>`).join("")
+  const reread = $("reread") && $("reread").open;
+  $("questions").innerHTML = (exam ? `<details id="reread"${reread ? " open" : ""}><summary>Read the problem again</summary><div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div></details>` : "")
+    + s.questions.map((q, i) => `<div class="question"><p>${T(q.at) || i + 1 + "."} ${T(q.ask)} <span class="marks">(${q.marks})</span></p>`
+    + (q.show ? `<button type="button" class="show" id="qs-${i}" data-show="${i}">Show me in the scene</button>` : "")
+    + answers(q, i)
+    + (q.feedback ? `<div class="feedback ${q.closed ? (q.got ? "good" : "bad") : ""}" role="status">${T(q.feedback)}${q.closed ? `<br><b>${q.got} of ${q.marks} ${q.marks === 1 ? "mark" : "marks"}</b>` : ""}${q.working.length ? `<ul>${list(q.working)}</ul>` : ""}</div>` : "")
+      + (q.prove ? `<button type="button" class="show" id="qp-${i}" data-prove="${i}">See why in the scene</button>` : "")
+      + (shownAt === i ? `<p id="say" role="status">${T(s.message)}</p>` : "") + `</div>`).join("")
     + (s.finished ? `<p id="total">${s.got} of ${s.total} marks (${s.percent}%)</p><button type="button" class="main wide" id="copy">Copy my results</button><button type="button" class="wide" id="again">Do it again with new values</button><p id="copied" role="status"></p>` : "");
   for (const id in typed) if ($(id) && !$(id).disabled) $(id).value = typed[id];
   if (focus && $(focus)) $(focus).focus({ preventScroll: true });
@@ -103,7 +122,11 @@ function questions(s) {
   }
 }
 $("questions").addEventListener("submit", e => { e.preventDefault(); const i = e.target.dataset.q; act("answer", i, $("q-" + i).value); });
-$("questions").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (b) act("answer", b.dataset.q, b.dataset.o); });
+$("questions").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.many) { const i = +d.q, o = +d.o, now = picks[i] || JSON.parse(lab.State()).questions[i].chosen; picks[i] = now.includes(o) ? now.filter(x => x !== o) : [...now, o]; b.setAttribute("aria-pressed", picks[i].includes(o)); }
+  else if (d.check) act("answer", d.check, (picks[d.check] || JSON.parse(lab.State()).questions[d.check].chosen).join());
+  else if (d.o) act("answer", d.q, d.o);
+  else if (d.show || d.prove) { shownAt = +(d.show || d.prove); shown = ""; act(d.show ? "show" : "prove", shownAt); $("say").scrollIntoView({ block: "nearest" }); } });
 
 // ---- time
 function frame(now) {

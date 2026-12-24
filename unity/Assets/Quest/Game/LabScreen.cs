@@ -17,16 +17,20 @@ namespace Quest
         public event Action<Vector2> Tapped;            // a place on the stage, 0 to 1 from the bottom left
 
         static readonly Dictionary<Lab.Kind, string> Kinds = new Dictionary<Lab.Kind, string>
-        { [Lab.Kind.Formal] = "Formal experiment", [Lab.Kind.Informal] = "Informal experiment", [Lab.Kind.Demonstration] = "Demonstration" };
+        { [Lab.Kind.Formal] = "Formal experiment", [Lab.Kind.Informal] = "Informal experiment", [Lab.Kind.Demonstration] = "Demonstration", [Lab.Kind.Exam] = "Exam problem" };
 
-        readonly VisualElement header, home, list, body, stage, readings, tabs, prepare, work, controls, results, table, questions, subjects;
+        readonly VisualElement header, home, list, body, stage, readings, tabs, prepare, work, controls, results, table, questions, subjects, sorts;
         readonly Label title, topic, message;
         readonly Button back, record;
         readonly ScrollView homeScroll, scroll;
         readonly LabGraph graph = new LabGraph();
         readonly Dictionary<string, Action> refresh = new Dictionary<string, Action>();
         readonly Dictionary<int, TextField> fields = new Dictionary<int, TextField>();
+        readonly Dictionary<int, HashSet<int>> ticks = new Dictionary<int, HashSet<int>>();     // options chosen but not yet checked
         readonly bool crashLab;
+        bool exam, reread;
+        int shownAt = -1;                               // the question whose moment the scene shows
+        Label say;
         Lab.Experiment e;
         Lab.Experiment[] all;
         string subject = "All", tab = "", controlsKey, tableKey, questionsKey, readingsKey;
@@ -39,6 +43,7 @@ namespace Quest
             back = Press(header, "sound", () => Left?.Invoke(), "All experiments");
 
             home = Box(Root, "home");
+            sorts = Box(home, "choices");
             subjects = Box(home, "choices");
             homeScroll = Scroller(home);
             list = Box(homeScroll, "list");
@@ -116,16 +121,18 @@ namespace Quest
         {
             all = experiments; e = null;
             Show(home, true); Show(body, false); Show(back, false);
-            subjects.Clear();
-            foreach (var s in new[] { "All", "Physics", "Chemistry" })
-                Press(subjects, "choice", () => { subject = s; ShowHome(all); }, s).EnableInClassList("chosen", s == subject);
+            sorts.Clear(); subjects.Clear();
+            Press(sorts, "choice", () => { exam = false; ShowHome(all); }, "Experiments").EnableInClassList("chosen", !exam);
+            Press(sorts, "choice", () => { exam = true; ShowHome(all); }, "Exam problems").EnableInClassList("chosen", exam);
+            foreach (var (s, name) in new[] { ("All", "All"), ("Physics", exam ? "Paper 1" : "Physics"), ("Chemistry", exam ? "Paper 2" : "Chemistry") })
+                Press(subjects, "choice", () => { subject = s; ShowHome(all); }, name).EnableInClassList("chosen", s == subject);
             list.Clear();
-            foreach (var group in all.Where(x => subject == "All" || x.Subject == subject).GroupBy(x => x.Topic))
+            foreach (var group in all.Where(x => x.Kind == Lab.Kind.Exam == exam && (subject == "All" || x.Subject == subject)).GroupBy(x => x.Topic))
             {
                 Words(list, "topic", Display, group.Key);
                 var cards = Box(list, "cards");
                 foreach (var x in group) Card(cards, Kinds[x.Kind], x.Title, x.Aim, () => Opened?.Invoke(x.Id));
-                if (crashLab && group.Key == "Momentum and impulse") Card(cards, "Game", "Momentum crash lab", "Solve five crash tests with a minibus taxi. Each mission is marked.", () => CrashLab?.Invoke());
+                if (crashLab && !exam && group.Key == "Momentum and impulse") Card(cards, "Game", "Momentum crash lab", "Solve five crash tests with a minibus taxi. Each mission is marked.", () => CrashLab?.Invoke());
             }
         }
 
@@ -140,20 +147,23 @@ namespace Quest
         // ---- one experiment
         public void ShowExperiment(Lab.Experiment experiment)
         {
-            e = experiment;
+            e = experiment; exam = e.Kind == Lab.Kind.Exam; reread = false; shownAt = -1; say = null; ticks.Clear();
+            back.text = exam ? "All exam problems" : "All experiments";
             Show(home, false); Show(body, true); Show(back, true);
             title.text = e.Title;
             topic.text = $"{e.Topic}, {Kinds[e.Kind].ToLowerInvariant()}";
             controlsKey = tableKey = questionsKey = readingsKey = null;
             fields.Clear();
             prepare.Clear();
-            Words(prepare, "brief", null, e.Aim);
+            var problem = e as Lab.ExamProblem;
+            foreach (var p in problem != null ? problem.Problem : new[] { e.Aim }) Words(prepare, "brief", null, Text.Tie(p));
             Lines("What to do", e.Method.Select((m, i) => $"{i + 1}. {m}"));
             Lines("Variables", e.Variables.Select(v => $"{v.name}: {v.value}"));
             Lines("Safety in a real laboratory", e.Safety);
             Lines("Data sheet", e.DataSheet);
+            if (problem != null) Lines("Practise on the real papers", new[] { "These past questions use the same idea. This problem has its own words and numbers." }.Concat(problem.PastPapers));
             Lines("About this model", new[] { e.Model });
-            Press(prepare, "main", () => Tab("do"), "Go to the bench");
+            Press(prepare, "main", () => Tab("do"), exam ? "See the scene" : "Go to the bench");
             Tab("prepare");
             Refresh();
         }
@@ -171,7 +181,7 @@ namespace Quest
             if (tab == to && tabs.childCount > 0 && to == "do") return;
             tab = to;
             tabs.Clear();
-            foreach (var (id, name) in new[] { ("prepare", "Prepare"), ("do", e.Kind == Lab.Kind.Demonstration ? "Watch" : "Experiment"), ("questions", "Questions") })
+            foreach (var (id, name) in new[] { ("prepare", exam ? "Problem" : "Prepare"), ("do", exam ? "Scene" : e.Kind == Lab.Kind.Demonstration ? "Watch" : "Experiment"), ("questions", "Questions") })
                 Press(tabs, "choice", () => Tab(id), name).EnableInClassList("chosen", id == tab);
             Show(prepare, tab == "prepare"); Show(work, tab == "do"); Show(questions, tab == "questions");
             scroll.scrollOffset = Vector2.zero;
@@ -182,6 +192,7 @@ namespace Quest
         {
             if (e == null) return;
             Set(message, e.Message);
+            if (say != null) Set(say, e.Message);
             ShowReadings();
             ShowControls();
             ShowTable();
@@ -259,16 +270,22 @@ namespace Quest
         void ShowQuestions()
         {
             var typed = fields.ToDictionary(f => f.Key, f => f.Value.value);
-            questions.Clear(); fields.Clear();
+            questions.Clear(); fields.Clear(); say = null;
             if (!e.QuestionsOpen)
             {
                 Words(questions, "brief", null, $"Record {e.Table.Needed} {(e.Table.Needed == 1 ? "row" : "rows")} of results first. You have {e.Table.Rows.Count}.");
                 return;
             }
+            if (e is Lab.ExamProblem problem)
+            {
+                Press(questions, "plain", () => { reread = !reread; ShowQuestions(); }, reread ? "Hide the problem" : "Read the problem again");
+                if (reread) foreach (var p in problem.Problem) Words(questions, "brief", null, Text.Tie(p));
+            }
             for (int i = 0; i < e.Questions.Count; i++)
             {
                 int n = i; var q = e.Questions[i]; var box = Box(questions, "question");
-                Words(box, "brief", null, $"{i + 1}. {Text.Tie(q.Ask)} ({q.Marks})");
+                Words(box, "brief", null, $"{(q.Number != "" ? q.Number : i + 1 + ".")} {Text.Tie(q.Ask)} ({q.Marks})");
+                if (q.Show != null) Press(box, "plain", () => { shownAt = n; q.Show(); ShowQuestions(); }, "Show me in the scene");
                 if (q.IsNumber)
                 {
                     var row = Box(box, "type");
@@ -278,19 +295,33 @@ namespace Quest
                     fields[i] = field;
                     if (!q.Closed) Press(row, "check", () => { q.Type(field.value); Refresh(); }, "Check");
                 }
+                else if (q.IsMany)
+                {
+                    if (!ticks.TryGetValue(i, out var mine)) ticks[i] = mine = new HashSet<int>(q.Chosen);
+                    for (int k = 0; k < q.Options.Length; k++)
+                    {
+                        int option = k; Button b = null;
+                        b = Press(box, "option", () => { if (!mine.Remove(option)) mine.Add(option); b.EnableInClassList("chosen", mine.Contains(option)); }, q.Options[k] + (q.Closed && q.Rights.Contains(k) ? "  (correct)" : ""));
+                        b.EnableInClassList("chosen", mine.Contains(k)); b.SetEnabled(!q.Closed);
+                    }
+                    if (!q.Closed) Press(box, "main", () => { q.Choose(mine); Refresh(); }, "Check");
+                }
                 else for (int k = 0; k < q.Options.Length; k++)
                 {
                     int option = k;
                     var b = Press(box, "option", () => { q.Pick(option); Refresh(); }, q.Options[k] + (q.Closed && k == q.Right ? "  (correct)" : ""));
                     b.EnableInClassList("chosen", k == q.Picked); b.SetEnabled(!q.Closed);
                 }
-                if (q.Feedback == "") continue;
+                void Say() { if (shownAt == n) say = Words(box, "message", null, e.Message); }
+                if (q.Feedback == "") { Say(); continue; }
                 var answer = Box(box, "result");
                 if (q.Closed) answer.AddToClassList(q.Got > 0 ? "good" : "bad"); else answer.AddToClassList("hint");
                 Words(answer, "why", null, Text.Tie(q.Feedback));
-                if (!q.Closed) continue;
+                if (!q.Closed) { Say(); continue; }
                 Words(answer, "earned", Bold, $"{q.Got} of {q.Marks} {(q.Marks == 1 ? "mark" : "marks")}");
                 foreach (var line in q.Working()) Words(answer, "work", null, line);
+                if (q.Prove != null) Press(box, "plain", () => { shownAt = n; q.Prove(); ShowQuestions(); }, "See why in the scene");
+                Say();
             }
             if (!e.Finished) return;
             Words(questions, "percent", Display, e.Percent + "%");

@@ -15,7 +15,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from shapes import *  # noqa: E402,F403
 from lab import kit  # noqa: E402
 
-FILES = ["common", "mechanics", "waves", "electricity", "organic", "rates_equilibrium", "acids", "electrochem"]
+FILES = ["common", "mechanics", "waves", "electricity", "organic", "rates_equilibrium", "acids", "electrochem"] + ["exam_" + t for t in (
+    "newton", "projectile", "momentum", "energy", "waves", "electrostatics", "circuits", "electrodynamics", "organic", "rates_equilibrium", "acids", "electrochem")]
 CORE = os.path.join(HERE, "..", "unity", "Assets", "Quest", "Core", "Lab", "Kit")
 GLB = os.path.join(HERE, "..", "web", "lab", "models")
 

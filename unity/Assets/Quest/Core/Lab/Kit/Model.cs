@@ -65,7 +65,8 @@ namespace Quest.Lab
     {
         static readonly Dictionary<string, Model> all = new[]
         {
-            KitCommon.All, KitMechanics.All, KitWaves.All, KitElectricity.All, KitOrganic.All, KitRatesEquilibrium.All, KitAcids.All, KitElectrochem.All
+            KitCommon.All, KitMechanics.All, KitWaves.All, KitElectricity.All, KitOrganic.All, KitRatesEquilibrium.All, KitAcids.All, KitElectrochem.All,
+            KitExamNewton.All, KitExamProjectile.All, KitExamMomentum.All, KitExamEnergy.All, KitExamWaves.All, KitExamElectrostatics.All, KitExamCircuits.All, KitExamElectrodynamics.All, KitExamOrganic.All, KitExamRatesEquilibrium.All, KitExamAcids.All, KitExamElectrochem.All
         }.SelectMany(x => x).ToDictionary(m => m.Name);
 
         public static Model Get(string name) => all.TryGetValue(name, out var m) ? m : throw new ArgumentException($"There is no model called {name}. Add it in blender/lab and run build_lab.py.");
