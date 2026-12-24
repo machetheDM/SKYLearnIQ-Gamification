@@ -81,7 +81,7 @@ namespace Quest.Lab
 
         public override Graph Graph()
         {
-            var g = new Graph { Title = "Recorded frequency against speed, towards the siren", X = "Speed of the car (m·s⁻¹)", Y = "Recorded frequency (Hz)", MinX = 0, MaxX = 30, MinY = Math.Floor(At(-32) / 20) * 20, MaxY = Math.Ceiling(At(32) / 20) * 20 };
+            var g = new Graph { Title = away.Closed ? "Recorded frequency against speed" : "Recorded frequency against speed, towards the siren", X = "Speed of the car (m·s⁻¹)", Y = "Recorded frequency (Hz)", MinX = 0, MaxX = 30, MinY = Math.Floor(At(-32) / 20) * 20, MaxY = Math.Ceiling(At(32) / 20) * 20 };
             var line = new Series { Line = true, Name = away.Closed ? "Towards the siren" : "" };
             double a = source.Closed ? 0 : Slow, b = sound.Closed ? Third : Fast;
             line.Points.Add((a, At(a))); line.Points.Add((b, At(b))); g.Series.Add(line);

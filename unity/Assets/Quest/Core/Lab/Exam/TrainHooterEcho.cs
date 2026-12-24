@@ -42,7 +42,7 @@ namespace Quest.Lab
             sent = new WavesArcs(Scene, 12, "1D4ED8", 0, 26); back = new WavesArcs(Scene, 13, "C2410C", 180, 17);
             sentGap = Scene.Shape("1D4ED8", 1, true); backGap = Scene.Shape("C2410C", 1, true);
             sentName = Scene.Label("", 0, 0, 0, 0.3, "1D4ED8"); backName = Scene.Label("", 0, 0, 0, 0.3, "9A3412");
-            driver = Scene.Label("", 0, 0, 0, 0.32); wall = Scene.Label("", 9.4, 6.6, -2.6, 0.32);
+            driver = Scene.Label("", 0, 0, 0, 0.32); wall = Scene.Label("", 7.4, 6.9, -2.6, 0.32);
             Ask();
             Timeline(Length, 1 / 20.0);
             waves = Choice("waves", "Show the waves", new[] { "All", "Sent out", "Reflected" }, () => { gaps = false; });

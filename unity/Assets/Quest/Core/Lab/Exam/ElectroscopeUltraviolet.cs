@@ -32,11 +32,11 @@ namespace Quest.Lab
         public override string Aim => "One kind of light makes the gold foil fall and another kind doesn't. Explain why, and calculate energies.";
         public override string[] Problem => new[]
         {
-            "An electroscope has a zinc disc, a metal stem and a thin piece of gold foil. When the electroscope is neutral, the foil hangs straight down. When it is charged, the foil and the stem repel each other.",
-            $"The electroscope is given a charge of −{WavesShapes.Fix(charge, 1)} nC. Then light shines on the zinc disc. With ultraviolet light of wavelength {Num(nm)} nm the foil falls back to the stem. With green light the foil doesn't move.",
+            "A teacher uses an electroscope to show what light can do to a metal. A strip of gold foil is joined to a metal stem below a zinc disc. The more charge there is on the electroscope, the further the foil stands away from the stem.",
+            $"The teacher gives the electroscope a charge of −{WavesShapes.Fix(charge, 1)} nC and points a lamp at the zinc disc. Ultraviolet light with a wavelength of {Num(nm)} nm lets the foil sink back to the stem. Green light has no effect on the foil.",
             "The work function of zinc is 6,88 × 10⁻¹⁹ J."
         };
-        public override string[] PastPapers => new[] { "NSC May/June 2024 P1, question 10", "NSC November 2023 P1, question 10", "NSC November 2025 P1, question 10.1" };
+        public override string[] PastPapers => new[] { "NSC May/June 2024 P1, question 10", "NSC November 2023 P1, question 10", "NSC November 2022 P1, question 10", "NSC November 2025 P1, question 10.1" };
         public override string Model => "Only a few of the extra electrons and photons are drawn. In the scene each ultraviolet photon ejects one electron, and all the ejected electrons get away. The scene stops ejecting electrons when the electroscope is neutral.";
         public override string[] DataSheet => new[] { "E = W<sub>0</sub> + E<sub>k(max)</sub>", "E = hf = hc / λ and W<sub>0</sub> = hf<sub>0</sub>", "n = Q / e", "h = 6,63 × 10⁻³⁴ J·s", "c = 3,0 × 10⁸ m·s⁻¹", "e = 1,6 × 10⁻¹⁹ C" };
 
@@ -121,8 +121,8 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.3", Concept = "Frequency of the ultraviolet light", Marks = 1, KeepOrder = true, Ask = "How does the frequency of the ultraviolet light compare with the threshold frequency of zinc?",
-                Options = new[] { "Higher than", "Lower than", "Equal to" }, Why = "The foil falls because electrons are ejected with kinetic energy. For this the frequency must be higher than the threshold frequency.",
+                Number = "1.3", Concept = "Frequency of the ultraviolet light", Marks = 1, KeepOrder = true, Ask = "Compare the ultraviolet light with zinc. Its frequency is … the threshold frequency of zinc.",
+                Options = new[] { "higher than", "lower than", "equal to" }, Why = "The foil falls because electrons are ejected with kinetic energy. For this the frequency must be higher than the threshold frequency.",
                 Slips = { new Slip { Option = 1, Code = "below-threshold-ejects", Help = "Below the threshold frequency no electrons are ejected." } },
                 Show = With(2, 0, true, "Watch the disc. Does the ultraviolet light eject electrons?")
             });
@@ -178,6 +178,17 @@ namespace Quest.Lab
                 Slips = { new Slip { Code = "nano", Value = () => charge / 1.6 * 1e9, Help = "The charge is in nanocoulomb: 1 nC = 10⁻⁹ C. Then type only the number in front of 10¹⁰." }, new Slip { Code = "multiplied-by-e", Value = () => charge * 1.6, Help = "Divide the total charge by the charge of one electron." } },
                 Working = () => new[] { "n = Q / e", $"= {q} × 10⁻⁹ ÷ (1,6 × 10⁻¹⁹)", $"= {Num(Count)} × 10¹⁰ electrons", $"One photon ejects one electron, so at least {Num(Count)} × 10¹⁰ photons are needed." },
                 Show = With(2, 0, true, "How many electrons does one photon eject? The foil hangs straight down when all the extra electrons are gone.")
+            });
+            Questions.Add(new Question
+            {
+                Number = "1.8", Concept = "Nature of light", Marks = 1, Ask = "What does the photoelectric effect show about the nature of light?",
+                Options = new[] { "Light behaves like particles", "Light behaves like a wave", "Light has an electric charge", "Light has the same energy at all frequencies" },
+                Why = "Light brings its energy in small packets, the photons. One photon gives all its energy to one electron.",
+                Slips =
+                {
+                    new Slip { Option = 1, Code = "wave-for-particle", Help = "Light also has wave properties, for example in diffraction. But if light were only a wave, bright green light would eject electrons in the end." },
+                    new Slip { Option = 2, Code = "photons-have-charge", Help = "Photons have no charge. The electrons that leave the disc do." }, new Slip { Option = 3, Code = "energy-all-equal", Help = "Compare green light with ultraviolet light. Which photons have enough energy?" }
+                }
             });
         }
     }

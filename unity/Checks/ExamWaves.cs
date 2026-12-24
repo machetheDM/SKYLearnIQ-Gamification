@@ -83,8 +83,8 @@ public static partial class LabTests
             for (int seed = 1; seed <= 8; seed++)
             {
                 var b = new Bench("exam-photocell-three-colours", seed); var p = ((ExamProblem)b.E).Problem; var f = WavesNumbers(p[2].Replace("10¹⁴", "")); double fg = f[0] * 1e14, fb = f[1] * 1e14;
-                double ek = WavesNumbers(p[1].Substring(p[1].IndexOf("one is")))[0] * 1e-20, w = VisibleLight.H * fg - ek;
-                WavesNear(b.Q("Work function of the metal").Answer() * 1e-19, w, 1e-6, "work function"); Is(Math.Abs(w - 3.68e-19) < 0.01e-19 || Math.Abs(w - 3.78e-19) < 0.01e-19, "a known metal: " + w); Is(VisibleLight.H * 4.5e14 < w, "red is below the threshold");
+                double ek = WavesNumbers(p[1].Substring(p[1].IndexOf("values is")))[0] * 1e-20, w = VisibleLight.H * fg - ek;
+                WavesNear(b.Q("Work function of the metal").Answer() * 1e-19, w, 1e-6, "work function"); Is(Math.Abs(w - 3.42e-19) < 0.01e-19 || Math.Abs(w - 3.78e-19) < 0.01e-19, "a known metal: " + w); Is(VisibleLight.H * 4.5e14 < w, "red is below the threshold");
                 double v = Math.Sqrt(2 * (VisibleLight.H * fb - w) / 9.11e-31); WavesNear(b.Q("Speed with blue light").Answer() * 1e5, v, 1e-6, "speed"); Is(v < 1e6, "far below the speed of light");
                 foreach (double hz in new[] { 4.5e14, fg, fb }) Is(VisibleLight.Seen(3e8 / hz * 1e9), "a colour that can be seen");
                 double amp = WavesNumbers(b.Q("Number of photons").Ask).First(x => x < 10); WavesNear(b.Q("Number of photons").Answer() * 1e14 * 1.6e-19 / 10, amp * 1e-6, 0.002, "photons give the current");

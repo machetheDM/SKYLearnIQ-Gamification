@@ -26,8 +26,8 @@ namespace Quest.Lab
         public override string Aim => "Three colours of light shine on a photocell. Decide what each photon can do, and calculate the work function, a speed and a number of photons.";
         public override string[] Problem => new[]
         {
-            $"Red, green and blue light shine at the same time on the {metal} plate of a photocell. The photocell is connected to a battery and a sensitive ammeter. Each colour has a single frequency.",
-            "Electrons are ejected from the plate. Only two maximum kinetic energies are measured. The smaller one is " + Num(slow) + " × 10⁻²⁰ J.",
+            $"Learners study the photoelectric effect with three lamps: a red one, a green one and a blue one. Every lamp gives light of one frequency. The lamps shine on the {metal} plate of a photocell, which is connected to a battery and a sensitive ammeter.",
+            "The learners turn on one lamp at a time and find the maximum kinetic energy of the electrons that leave the plate. They get a value for only two of the lamps. The smaller of the two values is " + Num(slow) + " × 10⁻²⁰ J.",
             $"The frequency of the green light is {Num(fg)} × 10¹⁴ Hz and the frequency of the blue light is {Num(fb)} × 10¹⁴ Hz."
         };
         public override string[] PastPapers => new[] { "NSC November 2024 P1, question 10", "NSC November 2022 P1, question 10", "NSC May/June 2022 P1, question 10", "NSC May/June 2019 P1, question 10" };
@@ -36,7 +36,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            var (name, w) = new[] { ("potassium", 3.68), ("sodium", 3.78) }[Random.Next(2)]; metal = name;
+            var (name, w) = new[] { ("caesium", 3.42), ("sodium", 3.78) }[Random.Next(2)]; metal = name;
             fr = 4.5; fg = 5.8 + 0.04 * Random.Next(0, 4); fb = 6.3 + 0.1 * Random.Next(0, 6); slow = Math.Round((H * fg / 10 - w) * 10, 2);
             current = 1.6 + 0.16 * Random.Next(0, 8); blueCurrent = 2.4;
             Scene.Look(0.25, 2.75, 0, 13.4, 5, 8);
@@ -100,10 +100,10 @@ namespace Quest.Lab
                     "Green: red light ejects no electrons, and a green photon has less energy than a blue photon", "Red: a red photon has the least energy of the three",
                     "Blue: a blue photon has the shortest wavelength, so it has the least energy", "Green: green light has a lower intensity than blue light"
                 },
-                Why = "There are three colours but only two maximum kinetic energies, so one colour ejects no electrons. That must be the one with the lowest frequency: red.",
+                Why = "There are three colours but only two values, so one colour ejects no electrons. That must be the one with the lowest frequency: red.",
                 Slips =
                 {
-                    new Slip { Option = 1, Code = "red-ejects-electrons", Help = "There are three colours, but only two maximum kinetic energies. What does this tell you about one colour?" },
+                    new Slip { Option = 1, Code = "red-ejects-electrons", Help = "There are three lamps, but only two values. What does this tell you about one colour?" },
                     new Slip { Option = 2, Code = "short-wavelength-less-energy", Help = "Use E = hc / λ. What happens to E when λ is smaller?" },
                     new Slip { Option = 3, Code = "intensity-sets-energy", Help = "Intensity is the number of photons each second. It doesn't change the energy of one photon." }
                 },
