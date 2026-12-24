@@ -64,7 +64,7 @@ public static partial class LabTests
                 var b = new Bench("exam-circuit-car-battery", seed); double Q(string c) => b.Q(c).Answer(); Is(CircuitsHidden(b, "V"), "the voltmeter is hidden, because it shows the emf"); b.AnswerAll();
                 b.Press("s2"); double i2 = CircuitsShows(b, "A₂"), v2 = CircuitsShows(b, "V"); Close(v2, Q("Voltmeter while starting"), 0.006, "voltmeter while starting");
                 b.Press("s2"); b.Press("s1"); double i1 = CircuitsShows(b, "A₁"), v1 = CircuitsShows(b, "V"); Close(i1, Q("Ammeter in the headlight circuit"), 0.006, "headlights"); Close(i1 / 2, Q("Current in a headlight"), 0.006, "one headlight");
-                // Two equations with two unknowns, from the meters alone. V₁ = ε − I₁r and V₂ = ε − I₂r.
+                // Two equations with two unknowns, from the meters alone. V₁ = emf − I₁r and V₂ = emf − I₂r.
                 double r = (v1 - v2) / (i2 - i1); Close(v1 + i1 * r, Q("Emf from two sets of readings"), 0.03, "emf");
                 b.Press("s2"); Is(CircuitsShows(b, "A₁") < i1 * 0.9, "the headlights become dim");
             }

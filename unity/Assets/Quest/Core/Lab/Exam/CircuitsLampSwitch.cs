@@ -35,7 +35,7 @@ namespace Quest.Lab
         {
             var v = Sets[Random.Next(Sets.Length)]; emf = v[0]; r = v[1]; r1 = v[2]; lamp = v[3]; r2 = v[4];
             Pace = 1.5 / I; Lift = 2.2 / emf;
-            Battery($"ε = {Num(emf)} V", $"r = {Num(r)} Ω", emf, r, -2.6, 1.35, 0.7, 1.35);
+            Battery($"emf = {Num(emf)} V", $"r = {Num(r)} Ω", emf, r, -2.6, 1.35, 0.7, 1.35);
             a = Ammeter("A", 0.7, 1.35, 2.6, 1.35, 1, () => !amps.Closed); 
             Resistor($"R₁ = {Num(r1)} Ω", r1, 2.6, 1.35, 2.6, 0, -1);
             bulb = Lamp($"L = {Num(lamp)} Ω", lamp, Watts, 2.6, 0, -2.6, 0);
@@ -81,7 +81,7 @@ namespace Quest.Lab
             {
                 Number = "1.2.2", Concept = "Ammeter reading", Marks = 3, Unit = "A", Ask = "Switch S is closed. Calculate the reading on the ammeter.", Answer = () => I,
                 Slips = { new Slip { Code = "ignored-internal", Value = () => emf / Rext, Help = "The current also goes through the battery. Include its internal resistance." }, new Slip { Code = "upside-down", Value = () => (Rext + r) / emf, Help = "Current is emf divided by the total resistance." } },
-                Working = () => new[] { "ε = I(R + r)", $"{Num(emf)} = I({Num(Rext)} + {Num(r)})", $"I = {Num(I)} A" },
+                Working = () => new[] { "emf = I(R + r)", $"{Num(emf)} = I({Num(Rext)} + {Num(r)})", $"I = {Num(I)} A" },
                 Show = See("The red dashed line is the emf. The small slope in the battery is caused by r. The current goes down every slope.", true, (S, true)),
                 Prove = See("Read the ammeter now. It agrees with your calculation.", false, (S, true))
             });

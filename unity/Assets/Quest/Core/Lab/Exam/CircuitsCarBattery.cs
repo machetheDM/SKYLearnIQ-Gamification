@@ -34,11 +34,11 @@ namespace Quest.Lab
         protected override void Build()
         {
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; starter = x[2]; big = x[3]; lamp = x[4]; watts = x[5]; Lift = 2.2 / emf;
-            Battery("ε", "r", emf, r, 0, -1.4, 0, 1.4, 1);
+            Battery("emf", "r", emf, r, 0, -1.4, 0, 1.4, 1);
             a1 = Ammeter("A₁", 0, 1.4, 2.75, 1.4, 1, () => !(s2.Open ? both : dim).Closed && !s1.Open);
             Wire(0, 1.4, -1.05, 1.4); a2 = Ammeter("A₂", -1.05, 1.4, -2.7, 1.4, -1, () => !s2.Open && !s1.Open && !dim.Closed);
             v = Voltmeter("V", -1.05, 1.4, -1.05, -1.4, -1, () => !(!s2.Open && s1.Open ? volts : total).Closed);
-            a1.At = 0.62; a2.At = 0.52;
+            a1.At = 0.54; a2.At = 0.52;
             light = Lamp("L₁", lamp, watts, 2.75, 0.5, 1.15, 0.5, 1, "CircuitsHeadlight"); Lamp("L₂", lamp, watts, 2.75, -0.45, 1.15, -0.45, 1, "CircuitsHeadlight");
             Wire(2.75, 1.4, 2.75, 0.5, 2.75, -0.45); Wire(1.15, 0.5, 1.15, -0.45, 1.15, -1.4);
             s1 = Switch("S₁", false, 1.15, -1.4, 0, -1.4);
@@ -47,7 +47,6 @@ namespace Quest.Lab
             Assemble();
             string Say() => s1.Open && s2.Open ? "Both switches are open. No charge flows, so the voltmeter shows the emf." : s2.Open ? "Only the headlights are on." : s1.Open ? "Only the starter motor is on. The current in the battery is very large." : "Both are on. Compare the headlights with how they were without the starter motor.";
             SwitchButton("s1", s1, Say); SwitchButton("s2", s2, Say);
-            Read("Voltmeter", () => Volt(v)); Read("Ammeter A₁", () => Amp(a1)); Read("Ammeter A₂", () => Amp(a2));
             Ask();
             Message = "Close S₁ to switch on the headlights. Then close S₂ to start the engine.";
         }
@@ -94,10 +93,10 @@ namespace Quest.Lab
                 },
                 Working = () => new[]
                 {
-                    "The emf is the same in both cases: ε = V<sub>ext</sub> + Ir",
-                    $"Only S₂ closed: ε = {Num(Vs)} + {Num(big)}r",
-                    $"Only S₁ closed: V = IR = ({Num(IL, 3)})({Num(lamp)}) = {Num(Vl)} V, so ε = {Num(Vl)} + {Num(2 * IL)}r",
-                    $"{Num(Vs)} + {Num(big)}r = {Num(Vl)} + {Num(2 * IL)}r", $"r = {Num(R, 3)} Ω", $"ε = {Num(Vs)} + ({Num(big)})({Num(R, 3)}) = {Num(Vs + big * R, 1)} V"
+                    "The emf is the same in both cases: emf = V<sub>ext</sub> + Ir",
+                    $"Only S₂ closed: emf = {Num(Vs)} + {Num(big)}r",
+                    $"Only S₁ closed: V = IR = ({Num(IL, 3)})({Num(lamp)}) = {Num(Vl)} V, so emf = {Num(Vl)} + {Num(2 * IL)}r",
+                    $"{Num(Vs)} + {Num(big)}r = {Num(Vl)} + {Num(2 * IL)}r", $"r = {Num(R, 3)} Ω", $"emf = {Num(Vs)} + ({Num(big)})({Num(R, 3)}) = {Num(Vs + big * R, 1)} V"
                 },
                 Show = See("The red line is the emf. It does not move when you open and close the switches. Only the drop inside the battery changes.", true, (s1, false), (s2, true)),
                 Prove = See("Both switches are open. No volts are lost, so the voltmeter shows the emf. Read it now.", false, (s1, false), (s2, false))
@@ -112,7 +111,7 @@ namespace Quest.Lab
                     "It increases: the total resistance decreases, so the current in every branch increases",
                     "It remains the same: the headlights and the starter motor are in parallel, so the headlights still have the full emf"
                 },
-                Why = "A larger current through r means a larger Ir. Since V<sub>ext</sub> = ε − Ir, the headlights get a smaller potential difference and so a smaller current.",
+                Why = "A larger current through r means a larger Ir. Since V<sub>ext</sub> = emf − Ir, the headlights get a smaller potential difference and so a smaller current.",
                 Slips =
                 {
                     new Slip { Option = 1, Code = "more-branches-more-resistance", Help = "Another branch in parallel makes the total resistance smaller." },

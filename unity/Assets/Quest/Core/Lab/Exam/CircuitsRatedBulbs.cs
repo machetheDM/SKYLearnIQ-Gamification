@@ -37,17 +37,17 @@ namespace Quest.Lab
         {
             var x = Sets[Random.Next(Sets.Length)]; p1 = x[0]; v1 = x[1]; p2 = x[2]; v2 = x[3]; rs = x[4]; r = x[5]; tariff = 3 + 0.2 * Random.Next(0, 5); hours = 50 * Random.Next(3, 9);
             Lift = 2.2 / Emf; Pace = 1.4 / I;
-            Battery("ε", $"r = {Num(r)} Ω", Emf, r, -0.7, 1.35, 2.6, 1.35);
+            Battery("emf", $"r = {Num(r)} Ω", Emf, r, -0.7, 1.35, 2.6, 1.35);
             Resistor($"R₂ = {Num(rs)} Ω", rs, -2.6, 1.35, -2.6, 0, 1); 
-            a1 = Ammeter("A₁", -2.6, 1.35, -0.7, 1.35, -1, () => !(l1.Open ? after : main).Closed);
+            a1 = Ammeter("A₁", -2.6, 1.35, -0.7, 1.35, -1, () => !(l1.Open ? after : main).Closed); a1.At = 0.56;
             a2 = Ammeter("A₂", 2.6, 0, 0.6, 0, 1, () => !(l1.Open ? after : second).Closed);
             l2 = Lamp("L₂", Rl2, p2, 0.6, 0, -2.6, 0);
             Resistor("R₁", Rx, 2.6, -1.3, 0.6, -1.3); l1 = Lamp("L₁", v1 / I1, p1, 0.6, -1.3, -2.6, -1.3);
             Wire(2.6, 1.35, 2.6, 0, 2.6, -1.3); Wire(-2.6, 0, -2.6, -1.3);
+            l1.At = l2.At = 0.38;
             Assemble();
             var burn = Button("burn", "L₁ burns out", () => { bool out_ = l1.Open; Reset(); l1.Open = !out_; Change(); Message = l1.Open ? "L₁ is an open circuit now. Look at L₂." : "Both bulbs are new, and work as rated."; });
             burn.Text = () => l1.Open ? "Put in new bulbs" : "Let L₁ burn out";
-            Read("Ammeter A₁", () => Amp(a1)); Read("Ammeter A₂", () => Amp(a2));
             Ask();
             Message = "Both bulbs work as rated. Follow the charge through each branch.";
         }
@@ -103,7 +103,7 @@ namespace Quest.Lab
                     new Slip { Code = "left-out-series", Value = () => v2 + I * r, Help = "R₂ carries the whole current too." }, new Slip { Code = "left-out-internal", Value = () => v2 + I * rs, Help = "That is the potential difference across the terminals. Add the volts lost inside the battery." },
                     new Slip { Code = "added-bulbs", Value = () => v1 + v2 + I * (rs + r), Help = "The bulbs are in different branches. Go down one branch only." }
                 },
-                Working = () => new[] { "ε = V<sub>ext</sub> + Ir", $"V<sub>R2</sub> = IR₂ = ({Num(I)})({Num(rs)}) = {Num(I * rs)} V", $"ε = ({Num(v2)} + {Num(I * rs)}) + ({Num(I)})({Num(r)})", $"ε = {Num(Emf)} V" },
+                Working = () => new[] { "emf = V<sub>ext</sub> + Ir", $"V<sub>R2</sub> = IR₂ = ({Num(I)})({Num(rs)}) = {Num(I * rs)} V", $"emf = ({Num(v2)} + {Num(I * rs)}) + ({Num(I)})({Num(r)})", $"emf = {Num(Emf)} V" },
                 Show = See("Start at the red emf line and go down one way only: r, then one branch, then R₂. How many slopes are there?", true, (l1, true))
             });
             Questions.Add(after = new Question
@@ -111,12 +111,12 @@ namespace Quest.Lab
                 Number = "1.3", Concept = "Bulb left after a burn-out", Marks = 5, Unit = "A", Within = 0.015, Ask = $"Bulb L₁ burns out. Calculate the current that would now flow in L₂. Compare it with the rated current of {Num(I2)} A: will L₂ keep working?", Answer = () => Alone,
                 Slips =
                 {
-                    new Slip { Code = "same-current", Value = () => I2, Help = "The circuit has changed: the branch of L₁ carries no current. Start again from ε = I(R + r)." }, new Slip { Code = "total-current", Value = () => I, Help = "The total resistance changed, so the current in the battery changed too." },
+                    new Slip { Code = "same-current", Value = () => I2, Help = "The circuit has changed: the branch of L₁ carries no current. Start again from emf = I(R + r)." }, new Slip { Code = "total-current", Value = () => I, Help = "The total resistance changed, so the current in the battery changed too." },
                     new Slip { Code = "left-out-internal", Value = () => Emf / (Rl2 + rs), Help = "Include the internal resistance." }
                 },
                 Working = () => new[]
                 {
-                    $"R<sub>L2</sub> = V / I = {Num(v2)} / {Num(I2)} = {Num(Rl2)} Ω", "ε = I(R + r)", $"{Num(Emf)} = I({Num(Rl2)} + {Num(rs)} + {Num(r)})", $"I = {Num(Alone)} A",
+                    $"R<sub>L2</sub> = V / I = {Num(v2)} / {Num(I2)} = {Num(Rl2)} Ω", "emf = I(R + r)", $"{Num(Emf)} = I({Num(Rl2)} + {Num(rs)} + {Num(r)})", $"I = {Num(Alone)} A",
                     $"This is more than {Num(I2)} A. The power of L₂ would be {Num(Alone * Alone * Rl2)} W, but it is rated {Num(p2)} W. So L₂ burns out too."
                 },
                 Show = See("L₁ has burnt out, so its branch carries no current. Which slopes are left? Compare L₂ with how it looked before.", true, (l1, false)),

@@ -32,14 +32,13 @@ namespace Quest.Lab
         {
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; r1 = x[2]; r2 = x[3]; r3 = x[4]; Pace = 1.4 / I; Lift = 2.2 / emf;
             v1 = Voltmeter("V₁", -2.6, 1.7, 1.2, 1.7, -1, () => !(s.Open ? rise : terminal).Closed); v1.At = 0.79;
-            Battery("ε", $"r = {Num(r)} Ω", emf, r, -2.6, 0.85, 1.2, 0.85, -1);
-            a = Ammeter("A", 1.2, 0.85, 2.7, 0.85, 1, () => s.Open && !zero.Closed); Resistor($"R₁ = {Num(r1)} Ω", r1, 2.7, 0.85, 2.7, -0.2, -1);
+            Battery("emf", $"r = {Num(r)} Ω", emf, r, -2.6, 0.85, 1.2, 0.85, -1);
+            a = Ammeter("A", 1.2, 0.85, 2.7, 0.85, 1, () => s.Open && !zero.Closed); a.At = 0.42; Resistor($"R₁ = {Num(r1)} Ω", r1, 2.7, 0.85, 2.7, -0.2, -1);
             Resistor($"R₂ = {Num(r2)} Ω", r2, 0.2, -0.2, -2.6, -0.2, -1); s = Switch("S", true, 2.7, -1.5, 0.2, -1.5); s.At = 0.3; Resistor($"R₃ = {Num(r3)} Ω", r3, 0.2, -1.5, -2.6, -1.5);
             v2 = Voltmeter("V₂", 2.7, -0.85, 0.2, -0.85, 1, () => !(s.Open ? zero : shut).Closed);
             v2.At = 0.68; Wire(0.2, -0.2, 2.7, -0.2, 2.7, -0.85, 2.7, -1.5); Wire(0.2, -0.85, 0.2, -1.5); Wire(-2.6, -1.5, -2.6, -0.2, -2.6, 0.85, -2.6, 1.7); Wire(1.2, 0.85, 1.2, 1.7);
             Assemble(0, 11);
             SwitchButton("s", s, () => s.Open ? "S is open. Look where the charge still moves, and at the two sides of the switch." : "S is closed. Charge moves in both branches.");
-            Read("Ammeter", () => Amp(a)); Read("V₁", () => Volt(v1)); Read("V₂", () => Volt(v2));
             Ask();
             Message = "Find the two voltmeters. Which part is each one connected across?";
         }
@@ -83,7 +82,7 @@ namespace Quest.Lab
             {
                 Number = "1.3", Concept = "Emf and the voltmeter reading", Marks = 2, Ask = "A learner says that the emf of the battery is equal to the reading on V₁ while S is closed. Is the learner correct? Choose the answer with the right reason.",
                 Options = new[] { "No, because some volts are lost inside the battery when current flows", "Yes, because V₁ is connected across the battery", "No, because V₁ uses up some of the current", "Yes, because the internal resistance does not affect a voltmeter" },
-                Why = "ε = V<sub>ext</sub> + Ir. As long as there is a current, V<sub>ext</sub> is less than the emf.",
+                Why = "emf = V<sub>ext</sub> + Ir. As long as there is a current, V<sub>ext</sub> is less than the emf.",
                 Slips = { new Slip { Option = 1, Code = "voltmeter-shows-emf", Help = "The internal resistance is inside the case, between the terminals that V₁ touches." }, new Slip { Option = 2, Code = "voltmeter-uses-current", Help = "A voltmeter has a very high resistance, so its current is almost zero. Think of the battery." }, new Slip { Option = 3, Code = "ignored-internal", Help = "The whole current goes through the internal resistance." } },
                 Show = See("Compare the height that V₁ measures with the red emf line.", true, (s, true)),
                 Prove = See($"The emf is V₁ + Ir = {Num(I * Rext)} + ({Num(I)})({Num(r)}) = {Num(emf)} V. The difference is the drop inside the battery.", true, (s, true))
@@ -98,10 +97,10 @@ namespace Quest.Lab
                     "It remains the same: the emf of the battery does not change",
                     "It increases: the total resistance decreases, the current increases, and the battery supplies more volts"
                 },
-                Why = "V<sub>ext</sub> = ε − Ir. The emf and r are constant. A smaller current loses fewer volts, so V₁ increases.",
+                Why = "V<sub>ext</sub> = emf − Ir. The emf and r are constant. A smaller current loses fewer volts, so V₁ increases.",
                 Slips =
                 {
-                    new Slip { Option = 1, Code = "only-current-in-v-ir", Help = "In V = IR the resistance changed as well. Use V = ε − Ir, in which only I changes." }, new Slip { Option = 2, Code = "voltmeter-shows-emf", Help = "The emf is constant, but the lost volts are not." },
+                    new Slip { Option = 1, Code = "only-current-in-v-ir", Help = "In V = IR the resistance changed as well. Use V = emf − Ir, in which only I changes." }, new Slip { Option = 2, Code = "voltmeter-shows-emf", Help = "The emf is constant, but the lost volts are not." },
                     new Slip { Option = 3, Code = "less-resistors-less-resistance", Help = "The change is right, but check the reason. A parallel branch was taken away." }
                 },
                 Show = See("S is open. Look at the drop inside the battery. Then close S and compare.", true, (s, false)),

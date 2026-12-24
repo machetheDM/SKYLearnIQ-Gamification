@@ -33,10 +33,10 @@ namespace Quest.Lab
         {
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; r1 = x[2]; r2 = x[3]; Pace = 1.2 / Shut; Lift = 2.2 / emf;
             v = Voltmeter("V", -2.6, 1.55, 2.6, 1.55, -1, () => wire.Open ? !drop.Closed : !large.Closed); v.At = 0.77;
-            Battery($"ε = {Num(emf)} V", $"r = {Num(r)} Ω", emf, r, -2.6, 0.6, 2.6, 0.6, -1);
+            Battery($"emf = {Num(emf)} V", $"r = {Num(r)} Ω", emf, r, -2.6, 0.6, 2.6, 0.6, -1);
             a = Ammeter("A", -2.6, -1.45, -2.6, 0.6, 1, () => !wire.Open && !large.Closed);
-            Resistor("R₁", r1, -0.6, -1.45, -2.6, -1.45); Resistor("R₂", r2, 2.6, -1.45, -0.6, -1.45);
-            s = Switch("S", true, 2.6, -0.55, -0.6, -0.55); s.At = 0.25;
+            Resistor("R₁", r1, -0.6, -1.45, -2.6, -1.45); Resistor("R₂", r2, 2.6, -1.45, -0.6, -1.45).At = 0.6;
+            s = Switch("S", true, 2.6, -0.55, -0.6, -0.55); s.At = 0.21;
             Wire(2.6, 0.6, 2.6, -0.55, 2.6, -1.45); Wire(-0.6, -0.55, -0.6, -1.45); Wire(-2.6, 0.6, -2.6, 1.55); Wire(2.6, 0.6, 2.6, 1.55);
             wire = Loose(2.6, 0.6, -2.6, 0.6);
             Assemble();
@@ -44,7 +44,6 @@ namespace Quest.Lab
             var clip = Button("wire", "Wire", () => { wire.Open = !wire.Open; Change(); Message = wire.Open ? "The wire is off. The battery cools down." : "The wire joins the two ends of the battery. Look at the coil inside the battery."; });
             clip.Text = () => wire.Open ? "Connect a wire across the battery" : "Take the wire off";
             smoke = Scene.Emit(new Emitter { At = new V3(0.62, 0.75, 0.6), Speed = new V3(0, 0.55, 0), Life = 2.2, Size = 0.07, Grow = 0.09, Spread = 0.12, Wander = 0.12, Colour = "9CA3AF", Alpha = 0.5 });
-            Read("Ammeter", () => Amp(a)); Read("Voltmeter", () => Volt(v));
             Ask();
             Message = "Open and close switch S. Watch R₂ and the ammeter.";
         }
@@ -70,7 +69,7 @@ namespace Quest.Lab
             {
                 Number = "1.2", Concept = "Resistance from the first reading", Marks = 4, Unit = "Ω", Ask = $"Switch S is closed and the ammeter reads {Num(Shut)} A. Calculate the resistance of R₁.", Answer = () => r1,
                 Slips = { new Slip { Code = "forgot-internal", Value = () => emf / Shut, Help = "That is the total resistance. It includes the internal resistance." }, new Slip { Code = "added-internal", Value = () => emf / Shut + r, Help = "The total resistance already includes r." } },
-                Working = () => new[] { "R₂ is short-circuited, so the external resistance is R₁ only.", "ε = I(R + r)", $"{Num(emf)} = {Num(Shut)}(R₁ + {Num(r)})", $"R₁ = {Num(r1)} Ω" },
+                Working = () => new[] { "R₂ is short-circuited, so the external resistance is R₁ only.", "emf = I(R + r)", $"{Num(emf)} = {Num(Shut)}(R₁ + {Num(r)})", $"R₁ = {Num(r1)} Ω" },
                 Show = See("S is closed. Follow the charge all the way round. Which resistances does it go through?", false, (s, true))
             });
             Questions.Add(second = new Question
@@ -81,7 +80,7 @@ namespace Quest.Lab
                     new Slip { Code = "total-external", Value = () => r1 + r2, Help = "That is the total external resistance. R₁ is a part of it." }, new Slip { Code = "total", Value = () => emf / Open, Help = "That is the total resistance. Take away R₁ and r." },
                     new Slip { Code = "forgot-internal", Value = () => emf / Open - r1, Help = "Take away the internal resistance as well." }
                 },
-                Working = () => new[] { "ε = I(R + r)", $"{Num(emf)} = {Num(Open)}(R + {Num(r)})", $"R = {Num(r1 + r2)} Ω", $"R₁ and R₂ are in series now: R₂ = {Num(r1 + r2)} − {Num(r1)} = {Num(r2)} Ω" },
+                Working = () => new[] { "emf = I(R + r)", $"{Num(emf)} = {Num(Open)}(R + {Num(r)})", $"R = {Num(r1 + r2)} Ω", $"R₁ and R₂ are in series now: R₂ = {Num(r1 + r2)} − {Num(r1)} = {Num(r2)} Ω" },
                 Show = See("S is open. Follow the charge all the way round again. What is new?", false, (s, false)),
                 Prove = See($"Together, r, R₁ and R₂ bring the charge down {Num(emf)} V. A current of {Num(Open)} A in {Num(r2)} Ω needs {Num(Open * r2)} V.", true, (s, false))
             });
@@ -95,10 +94,10 @@ namespace Quest.Lab
                     "It remains the same: the voltmeter is connected across the battery, so it always shows the emf",
                     "It decreases: the total resistance increases, so the current and the potential difference both decrease"
                 },
-                Why = "V<sub>ext</sub> = ε − Ir. The emf and r are constant, so a larger current gives a smaller reading.",
+                Why = "V<sub>ext</sub> = emf − Ir. The emf and r are constant, so a larger current gives a smaller reading.",
                 Slips =
                 {
-                    new Slip { Option = 1, Code = "only-current-in-v-ir", Help = "In V = IR the external resistance has also changed. Use V = ε − Ir, in which only I changes." },
+                    new Slip { Option = 1, Code = "only-current-in-v-ir", Help = "In V = IR the external resistance has also changed. Use V = emf − Ir, in which only I changes." },
                     new Slip { Option = 2, Code = "voltmeter-shows-emf", Help = "It shows the emf only when no current flows in the battery." },
                     new Slip { Option = 3, Code = "resistance-increases", Help = "R₂ is bypassed when S is closed. Is the total resistance larger or smaller?" }
                 },
@@ -109,7 +108,7 @@ namespace Quest.Lab
             {
                 Number = "1.5.1", Concept = "Short-circuit current", Marks = 3, Unit = "A", Ask = "Switch S is open. A learner now connects a wire of negligible resistance across the battery by mistake. Calculate the current in the battery.", Answer = () => Short,
                 Slips = { new Slip { Code = "ignored-the-wire", Value = () => Open, Help = "The wire is a path with no resistance, so the external resistance is zero." }, new Slip { Code = "resistor-one", Value = () => emf / r1, Help = "R₁ is bypassed too. What resistance is left?" } },
-                Working = () => new[] { "The external resistance is 0 Ω.", "ε = I(R + r)", $"{Num(emf)} = I(0 + {Num(r)})", $"I = {Num(Short)} A" },
+                Working = () => new[] { "The external resistance is 0 Ω.", "emf = I(R + r)", $"{Num(emf)} = I(0 + {Num(r)})", $"I = {Num(Short)} A" },
                 Show = Across("The wire joins the two ends of the battery. Which path does the charge take?", false)
             });
             Questions.Add(heat = new Question

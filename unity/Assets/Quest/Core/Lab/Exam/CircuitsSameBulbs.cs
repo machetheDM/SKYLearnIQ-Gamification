@@ -42,7 +42,7 @@ namespace Quest.Lab
             Battery("", null, emf, 0, x0, low, x0, top); for (int i = 0; i < 3; i++) Bulb("XYZ".Substring(i, 1), x0 + (i + 1) * gap, top, low);
             Wire(x0, top, x0 + 3 * gap, top); Wire(x0, low, x0 + 3 * gap, low);
             Assemble(0, 10.9, 0.98);
-            Heading("A", -2.08, -1.62); Heading("B", 0.12, -1.62); Heading("C", 2.21, -1.62);
+            Heading("A", -2.08, -1.52); Heading("B", 0.12, -1.52); Heading("C", 2.21, -1.52);
             var add = Button("w", "Bulb W", () => { w.Open = !w.Open; Change(); Message = Say(w.Open ? "Holder W is empty again." : "Bulb W is in circuit A now. Look at the charge in X."); }); add.Text = () => w.Open ? "Circuit A: put in bulb W" : "Circuit A: take out bulb W";
             var take = Button("z", "Bulb Z", () => { zb.Open = !zb.Open; Change(); Message = Say(zb.Open ? "Bulb Z is out of circuit B. Look at the charge in X and Y." : "Bulb Z is back in circuit B."); }); take.Text = () => zb.Open ? "Circuit B: put Z back" : "Circuit B: take out bulb Z";
             w.Prop.Tap = "w"; zb.Prop.Tap = "z";

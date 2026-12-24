@@ -33,7 +33,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; r1 = x[2]; r2 = x[3]; r3 = x[4]; r4 = x[5]; Pace = 1.4 / I; Lift = 2.2 / emf;
-            Battery($"ε = {Num(emf)} V", "r", emf, r, -2.7, 1.35, 0.8, 1.35);
+            Battery($"emf = {Num(emf)} V", "r", emf, r, -2.7, 1.35, 0.8, 1.35);
             first = Resistor($"R₁ = {Num(r1)} Ω", r1, 0.8, 1.35, 2.7, 1.35); first.Rated = P;
             a1 = Ammeter("A₁", -2.7, 0, -2.7, 1.35, 1, () => !(s.Open ? after : main).Closed);
             a2 = Ammeter("A₂", 2.7, 0, 1.1, 0, 1, () => s.Open && !after.Closed); Resistor($"R₂ = {Num(r2)} Ω", r2, 1.1, 0, -0.8, 0); Resistor($"R₃ = {Num(r3)} Ω", r3, -0.8, 0, -2.7, 0);
@@ -41,7 +41,6 @@ namespace Quest.Lab
             Wire(2.7, 1.35, 2.7, 0, 2.7, -1.3); Wire(-2.7, -1.3, -2.7, 0);
             Assemble();
             SwitchButton("s", s, () => s.Open ? "S is open. R₄ carries no current now." : "S is closed. The current splits between the two branches.");
-            Read("Ammeter A₁", () => Amp(a1)); Read("Ammeter A₂", () => Amp(a2));
             Ask();
             Message = "Follow the charge from the battery through R₁ to the branch point.";
         }
@@ -83,7 +82,7 @@ namespace Quest.Lab
                     new Slip { Code = "total-resistance", Value = () => emf / I, Help = "That is the total resistance. Take away the external resistance." }, new Slip { Code = "lost-volts", Value = () => I * r, Help = "Those are the lost volts, Ir. Divide by the current." },
                     new Slip { Code = "left-out-series", Value = () => emf / I - Rp, Help = "R₁ is a part of the external resistance." }
                 },
-                Working = () => new[] { "ε = V<sub>ext</sub> + Ir", $"V<sub>R1</sub> = IR₁ = ({Num(I)})({Num(r1)}) = {Num(I * r1)} V", $"V<sub>ext</sub> = {Num(I * r1)} + {Num(Vp)} = {Num(I * r1 + Vp)} V", $"{Num(emf)} = {Num(I * r1 + Vp)} + {Num(I)}r", $"r = {Num(r)} Ω" },
+                Working = () => new[] { "emf = V<sub>ext</sub> + Ir", $"V<sub>R1</sub> = IR₁ = ({Num(I)})({Num(r1)}) = {Num(I * r1)} V", $"V<sub>ext</sub> = {Num(I * r1)} + {Num(Vp)} = {Num(I * r1 + Vp)} V", $"{Num(emf)} = {Num(I * r1 + Vp)} + {Num(I)}r", $"r = {Num(r)} Ω" },
                 Show = See("The charge goes down from the red line in three steps: inside the battery, in R₁, and in one of the branches.", true, (s, true))
             });
             Questions.Add(compare = new Question

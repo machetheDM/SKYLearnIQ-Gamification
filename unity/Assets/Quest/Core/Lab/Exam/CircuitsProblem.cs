@@ -23,7 +23,7 @@ namespace Quest.Lab
         };
         public override string Model => "Red wires are at a high potential and blue wires at a low one. " + DotsShow + " The bulbs keep the same resistance, as exam questions assume. A real filament has more resistance when it is hot.";
         protected const string DotsShow = "The yellow dots show conventional current, and move faster when the current is larger. Real charge moves much more slowly.";
-        public override string[] DataSheet => new[] { "R = V / I", "emf (ε) = I(R + r)", "R<sub>s</sub> = R₁ + R₂ + ...", "1/R<sub>p</sub> = 1/R₁ + 1/R₂ + ...", "P = VI = I²R = V² / R", "W = VIΔt = I²RΔt" };
+        public override string[] DataSheet => new[] { "R = V / I", "emf = I(R + r)", "R<sub>s</sub> = R₁ + R₂ + ...", "1/R<sub>p</sub> = 1/R₁ + 1/R₂ + ...", "P = VI = I²R = V² / R", "W = VIΔt = I²RΔt" };
 
         protected readonly CircuitsNet Net = new CircuitsNet();
         const double Lie = 0.045, Post = 0.22, Wide = 0.028, BoardZ = 2.6, BoardY = 2.02, Gap = 0.36;
@@ -237,6 +237,7 @@ namespace Quest.Lab
             // About half the height of a letter for each letter, so that text next to an upright symbol clears it.
             var lines = s.Text.Split('\n'); double wide = lines.Max(l => l.Length) * s.Size * 0.5; bool across = Math.Abs(p.Along.X) > 0.5;
             if (p.Kind == CircuitsKind.Lamp && !across) away -= 0.09; var at = OnBoard(p.Middle, 0.012) + (across ? new V3(0, p.Side * (away + s.Size * (0.12 + 0.6 * lines.Length)), 0) : new V3(p.Side * (away + 0.08 + wide / 2), 0, 0));
+            if (across && p.Label.Length > 5 && (p.Kind == CircuitsKind.Cell || p.Kind == CircuitsKind.Inner)) at.X += p.Kind == CircuitsKind.Cell ? -0.18 : 0.14; // room for two labels side by side
             for (int i = 0; i < words.Count; i++) if (words[i].sign == s) words[i] = (s, at);
         }
 
@@ -263,11 +264,11 @@ namespace Quest.Lab
                     case CircuitsKind.Switch:
                         pen.Dot(c - d * h, 0.05); pen.Dot(c + d * h, 0.05);
                         p.Closed = Scene.Shape(Ink, 1, true); p.Opened = Scene.Shape("DC2626", 1, true); var shut = new CircuitsPen(); shut.Line(c - d * h, c + d * h); shut.Into(p.Closed);
-                        var apart = new CircuitsPen(); apart.Line(c - d * h, c - d * h + (d * 0.86 + s * 0.5) * (2 * h)); apart.Into(p.Opened); onBoard.Add((p.Closed, V3.Zero)); onBoard.Add((p.Opened, V3.Zero)); break;
+                        var apart = new CircuitsPen(); apart.Line(c - d * h, c - d * h + (d * 0.86 + s * (s.Y < 0 ? -0.5 : 0.5)) * (2 * h)); apart.Into(p.Opened); onBoard.Add((p.Closed, V3.Zero)); onBoard.Add((p.Opened, V3.Zero)); break;
                 }
                 if (p.Kind == CircuitsKind.Lamp) { var disc = new CircuitsPen(); disc.Dot(V3.Zero, 0.2); p.Glow = disc.Into(Scene.Shape("FDE047", 0, true)); onBoard.Add((p.Glow, c + new V3(0, 0, 0.002)));
                     if (p.Taken) { var none = new CircuitsPen(); none.Dot(V3.Zero, 0.19); p.Opened = none.Into(Scene.Shape("FFFFFF", 1, true)); onBoard.Add((p.Opened, c - new V3(0, 0, 0.004))); } }
-                p.Mark = Word(p.Label, c, 0.24); Beside(p.Mark, p, p.Kind == CircuitsKind.Cell || p.Kind == CircuitsKind.Inner ? 0.36 : p.Kind == CircuitsKind.Rheostat ? 0.28 : p.Kind == CircuitsKind.Resistor ? 0.16 : 0.25);
+                p.Mark = Word(p.Kind == CircuitsKind.Motor ? "" : p.Label, c, 0.24); Beside(p.Mark, p, p.Kind == CircuitsKind.Cell || p.Kind == CircuitsKind.Inner ? 0.36 : p.Kind == CircuitsKind.Rheostat ? 0.28 : p.Kind == CircuitsKind.Resistor ? 0.16 : 0.25);
             }
             foreach (var (cell, inner, _) in batteries)
             {
@@ -362,7 +363,7 @@ namespace Quest.Lab
             if (!emfLine.Visible) return;
             double y = battery.cell.Value * Lift * up + 0.27, z = battery.cell.Middle.Z + 0.02; var dashes = new List<Shape>();
             for (double x = -2.3; x < 2.8; x += 0.34) dashes.Add(Bar(new V3(x, y, z), new V3(x + 0.2, y, z)));
-            Join(emfLine, dashes); emfName.At = new V3(-2.0, y + (Math.Abs(battery.cell.Along.X) > 0.5 ? 0.22 : 0.75), z); emfName.Text = "emf";
+            Join(emfLine, dashes); emfName.At = Math.Abs(battery.cell.Along.X) > 0.5 ? new V3(-2.0, y + 0.22, z) : new V3(2.85, y + 0.3, z); emfName.Text = "emf";
         }
         static Shape Bar(V3 a, V3 b) => new Shape().Tube(new[] { a, b }, 0.016, 5);
 
@@ -382,7 +383,7 @@ namespace Quest.Lab
             p.Prop.Turn = turn; p.Prop.At = p.Middle + V3.Up * (level + post) - (V3.Up * post).Turned(turn);
             double head = p.Kind == CircuitsKind.Lamp ? 1.02 : p.Kind == CircuitsKind.Motor ? 1.08 : p.Kind == CircuitsKind.Ammeter || p.Kind == CircuitsKind.Voltmeter ? 0.5 : p.Kind == CircuitsKind.Rheostat ? 0.72 : 0.66;
             p.Tag.At = p.Prop.At + V3.Up * head + new V3(0, 0, p.Prop.Model.Name == "CircuitsMeter" ? -0.2 : 0);
-            if (up > 0.02 && Slopes(p) && Math.Abs(p.Along.X) < 0.5) p.Tag.At += new V3(0.3 * up * p.Side, 0, 0);
+            if (up > 0.02 && Slopes(p) && Math.Abs(p.Along.X) < 0.5) p.Tag.At += new V3((p.Middle.X > 2 ? 0.35 : 0.3 * p.Side) * up, 0, 0);
 
             string text = p.Label;
             if (p.Kind == CircuitsKind.Ammeter || p.Kind == CircuitsKind.Voltmeter) { string r = p.Kind == CircuitsKind.Ammeter ? Amp(p) : Volt(p); text = p.Name + " = " + r; if (p.Mark.Text != r) { p.Mark.Text = r; Beside(p.Mark, p, 0.25); } }
@@ -390,6 +391,8 @@ namespace Quest.Lab
             if (p.Kind == CircuitsKind.Lamp && p.Open) text = p.Name + (p.Taken ? "\nempty" : " burnt out");
             if (p.Kind == CircuitsKind.Lamp) { string mark = p.Open && !p.Taken ? p.Name + "\nburnt out" : p.Label; if (p.Opened != null) p.Opened.Visible = p.Open && up < 0.99; if (p.Mark.Text != mark) { p.Mark.Text = mark; Beside(p.Mark, p, 0.25); } if (p.Model == "Lamp") p.Prop["Bulb"].Visible = p.Prop["Filament"].Visible = !(p.Open && p.Taken); }
             if (p.Kind == CircuitsKind.Inner && up > 0.5) text += "\nlost volts";
+            if (p.Kind == CircuitsKind.Cell && Math.Abs(p.Along.X) > 0.5 && p.Label.Length > 5) p.Tag.At += new V3(-0.18, 0, 0);
+            if (p.Kind == CircuitsKind.Inner) p.Tag.At += new V3((Math.Abs(p.Along.X) > 0.5 ? 0.2 : -0.75) * up, 0, 0);
             p.Tag.Text = text;
 
             if (p.Kind == CircuitsKind.Switch)

@@ -32,14 +32,13 @@ namespace Quest.Lab
         {
             var x = Sets[Random.Next(Sets.Length)]; emf = x[0]; r = x[1]; fixed_ = x[2]; Pace = 1.1; Lift = 2.2 / emf;
             v1 = Voltmeter("V₁", -2.6, 1.55, 2.6, 1.55, -1); v1.At = 0.77;
-            Battery("ε", "r", emf, r, -2.6, 0.6, 2.6, 0.6, -1);
-            a = Ammeter("A", 2.6, 0.6, 2.6, -1.4, -1); slide = Rheostat("rheostat", 8, 2.6, -1.4, 0.2, -1.4); Resistor("R", fixed_, 0.2, -1.4, -2.6, -1.4);
+            Battery("emf", "r", emf, r, -2.6, 0.6, 2.6, 0.6);
+            a = Ammeter("A", 2.6, 0.6, 2.6, -1.4, -1); slide = Rheostat("rheostat", 8, 2.6, -1.4, 0.2, -1.4); Resistor("R", fixed_, 0.2, -1.4, -2.6, -1.4).At = 0.6;
             v2 = Voltmeter("V₂", 0.2, -0.65, -2.6, -0.65, 1);
-            Wire(0.2, -0.65, 0.2, -1.4); Wire(-2.6, -1.4, -2.6, -0.65, -2.6, 0.6, -2.6, 1.55); Wire(2.6, 0.6, 2.6, 1.55);
+            v2.At = 0.28; Wire(0.2, -0.65, 0.2, -1.4); Wire(-2.6, -1.4, -2.6, -0.65, -2.6, 0.6, -2.6, 1.55); Wire(2.6, 0.6, 2.6, 1.55);
             Assemble(0, 10.8);
             ohms = Slider("ohms", "Resistance of the rheostat", 0, Most, 0.5, 8, "Ω", () => { Change(); Message = "The dots on the graphs show the readings now."; }); slide.Prop.Tap = "ohms";
             graph = Choice("graph", "Graph", new[] { "V against I", "R against 1/I" });
-            Read("Ammeter", () => Amp(a)); Read("V₁", () => Volt(v1)); Read("V₂", () => Volt(v2));
             Ask();
             Message = "Move the slider of the rheostat. Watch the three meters and the graphs.";
         }
@@ -76,7 +75,7 @@ namespace Quest.Lab
             {
                 Number = "1.2", Concept = "Match a graph to a voltmeter", Marks = 2, Ask = "Which voltmeter gave the readings for graph X?",
                 Options = new[] { "V₁, because more volts are lost inside the battery when the current is larger", "V₂, because the potential difference across R decreases when the current increases", "V₁, because the emf of the battery decreases when the current increases", "V₂, because the graph does not pass through the origin" },
-                Why = "V₁ = ε − Ir, so it decreases as I increases. V₂ = IR is directly proportional to I, so it gives graph Y.",
+                Why = "V₁ = emf − Ir, so it decreases as I increases. V₂ = IR is directly proportional to I, so it gives graph Y.",
                 Slips = { new Slip { Option = 1, Code = "falls-across-resistor", Help = "For a resistor V = IR. What happens to V when I increases?" }, new Slip { Option = 2, Code = "emf-changes", Help = "The voltmeter is right, but the emf is constant. What does change?" }, new Slip { Option = 3, Code = "origin", Help = "If there is no current in R, what is the potential difference across it?" } },
                 Show = With(2, true, "The rheostat is set to a small resistance, so the current is large. Raise the resistance slowly and watch the heights at V₁ and V₂."),
                 Prove = With(2, false, "Open the Scene tab. Move the slider, and compare the two dots on the graph with the readings of V₁ and V₂.")
@@ -88,14 +87,14 @@ namespace Quest.Lab
                 {
                     new Slip { Code = "negative", Value = () => -r, Help = "The gradient is −r. A resistance is not negative." }, new Slip { Code = "upside-down", Value = () => 1 / r, Help = "Gradient is ΔV ÷ ΔI, not ΔI ÷ ΔV." }, new Slip { Code = "one-point", Value = () => V1(High) / High, Help = "Use the change in V and the change in I between two points. The line does not go through the origin." }
                 },
-                Working = () => new[] { "V<sub>ext</sub> = ε − Ir, so the gradient is −r", $"gradient = ΔV / ΔI = ({Num(V1(High))} − {Num(V1(Low))}) / ({Num(High)} − {Num(Low)})", $"= −{Num(r)}", $"r = {Num(r)} Ω" },
+                Working = () => new[] { "V<sub>ext</sub> = emf − Ir, so the gradient is −r", $"gradient = ΔV / ΔI = ({Num(V1(High))} − {Num(V1(Low))}) / ({Num(High)} − {Num(Low)})", $"= −{Num(r)}", $"r = {Num(r)} Ω" },
                 Show = With(3, true, "Look at the drop inside the battery. How much larger does it get for each extra ampere?")
             });
             Questions.Add(emfQ = new Question
             {
                 Number = "1.3.2", Concept = "Emf from the graph", Marks = 2, Unit = "V", Within = 0.01, Ask = "Determine the emf of the battery.", Answer = () => emf,
                 Slips = { new Slip { Code = "read-a-point", Value = () => V1(Low), Help = "At that point a current flows, so some volts are lost. Go on to a current of zero." }, new Slip { Code = "wrong-way", Value = () => V1(Low) - Low * r, Help = "Add the lost volts to the voltmeter reading." } },
-                Working = () => new[] { "The emf is where graph X cuts the potential difference axis (I = 0).", $"ε = V + Ir = {Num(V1(Low))} + ({Num(Low)})({Num(r)})", $"ε = {Num(emf)} V" },
+                Working = () => new[] { "The emf is where graph X cuts the potential difference axis (I = 0).", $"emf = V + Ir = {Num(V1(Low))} + ({Num(Low)})({Num(r)})", $"emf = {Num(emf)} V" },
                 Show = With(Most, true, "The current is now as small as it can be. How far is V₁ below the red emf line? What if the current were zero?"),
                 Prove = With(Most, false, "On the Scene tab, graph X now goes on to the axis. It cuts the axis at the emf.")
             });
@@ -109,16 +108,16 @@ namespace Quest.Lab
             {
                 Number = "1.5", Concept = "Larger resistance outside", Marks = 2, Ask = "The resistance of the rheostat is increased. How do the readings on the ammeter and on V₁ change?",
                 Options = new[] { "The ammeter reading decreases and V₁ increases", "The ammeter reading increases and V₁ decreases", "Both decrease", "The ammeter reading decreases and V₁ remains the same" },
-                Why = "A larger total resistance gives a smaller current. Fewer volts are lost inside the battery, so V₁ = ε − Ir increases.",
-                Slips = { new Slip { Option = 1, Code = "current-increases", Help = "The emf is constant. What does more resistance do to the current?" }, new Slip { Option = 2, Code = "both-decrease", Help = "The current does decrease. Now use V₁ = ε − Ir." }, new Slip { Option = 3, Code = "voltmeter-shows-emf", Help = "V₁ shows the emf only when there is no current." } },
+                Why = "A larger total resistance gives a smaller current. Fewer volts are lost inside the battery, so V₁ = emf − Ir increases.",
+                Slips = { new Slip { Option = 1, Code = "current-increases", Help = "The emf is constant. What does more resistance do to the current?" }, new Slip { Option = 2, Code = "both-decrease", Help = "The current does decrease. Now use V₁ = emf − Ir." }, new Slip { Option = 3, Code = "voltmeter-shows-emf", Help = "V₁ shows the emf only when there is no current." } },
                 Show = With(4, false, "Move the slider of the rheostat yourself. Go slowly.")
             });
             Questions.Add(inverse = new Question
             {
-                Number = "1.6", Concept = "Graph of R against 1/I", Marks = 3, Ask = "The learners also draw a graph of the total external resistance R (on the y-axis) against 1/I (on the x-axis). It is a straight line. Use R = ε(1/I) − r and choose every statement that is true.",
+                Number = "1.6", Concept = "Graph of R against 1/I", Marks = 3, Ask = "The learners also draw a graph of the total external resistance R (on the y-axis) against 1/I (on the x-axis). It is a straight line. Use R = emf × (1/I) − r and choose every statement that is true.",
                 Options = new[] { "The gradient is equal to the emf", "The line cuts the y-axis at −r", "The gradient is equal to the internal resistance", "The line passes through the origin", "The gradient becomes smaller when 1/I increases" },
                 Rights = new[] { 0, 1 },
-                Why = "Compare R = ε(1/I) − r with y = mx + c. The gradient m is ε, and the y-intercept c is −r.",
+                Why = "Compare R = emf × (1/I) − r with y = mx + c. The gradient m is the emf, and the y-intercept c is −r.",
                 Slips = { new Slip { Option = 2, Code = "gradient-is-r", Help = "Compare the equation with y = mx + c. What is multiplied by 1/I?" }, new Slip { Option = 3, Code = "origin", Help = "That would be true only if the battery had no internal resistance." }, new Slip { Option = 4, Code = "not-straight", Help = "A straight line has one gradient everywhere." } },
                 Show = With(10, false, "Open the Scene tab. The graph of R against 1/I is there. Move the slider and watch the dot.", 1),
                 Prove = With(10, false, "On the Scene tab, look where the line cuts the y-axis: just below zero, at −r.", 1)
