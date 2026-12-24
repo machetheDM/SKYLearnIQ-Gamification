@@ -22,7 +22,7 @@ namespace Quest.Lab
         public Func<bool> PartsKnown = () => false;
         /// <summary>The angle in degrees between this force and the horizontal, when the problem uses one.</summary>
         public Func<double> Angle;
-        public string AngleText = "";
+        public Func<string> AngleText;
         /// <summary>Puts the name below the arrow.</summary>
         public bool Below;
 
@@ -56,6 +56,8 @@ namespace Quest.Lab
         /// <summary>Its forces stay hidden until this is true.</summary>
         public Func<bool> Closed = () => true;
         public Func<bool> NetKnown = () => false;
+        /// <summary>True while its forces must stay out of the whole scene.</summary>
+        public Func<bool> Quiet = () => false;
         /// <summary>Where the net force is drawn, from the middle of the body.</summary>
         public V3 NetAt = new V3(-2.3, -1.9, 0);
         /// <summary>The angle of the surface under it, in degrees.</summary>
@@ -112,6 +114,7 @@ namespace Quest.Lab
 
         LabChoice look, draw; Shape sheet, dot; VectorArrow net; Sign netSign; NewtonArc slopeArc;
         readonly List<NewtonBody> bodies = new List<NewtonBody>(); readonly List<Sign> sceneSigns = new List<Sign>();
+        bool split;                                         // some force here has components
         double cx, cy, distance = 20, yaw, pitch = 6;
         /// <summary>Units of arrow for each newton in the whole scene.</summary>
         protected double ArrowScale = 0.05;
@@ -143,7 +146,7 @@ namespace Quest.Lab
         protected abstract void Place(double dt);
 
         /// <summary>Shows the whole scene (0) or one body, with its forces (0), components (1) or the drawing on paper (2).</summary>
-        protected void See(int body, int how = 0) { look.Index = body; draw.Index = how; }
+        protected void See(int body, int how = 0) { look.Index = body; draw.Index = how == 2 ? draw.Options.Length - 1 : split ? how : 0; }
 
         protected sealed override void Build()
         {
@@ -154,7 +157,8 @@ namespace Quest.Lab
                 var b = bodies[look.Index - 1];
                 Message = b.Closed() ? $"These are all the forces on {Lower(b.Name)}, drawn to scale." : $"{b.Name} is pulled apart from everything that touches it. A force acts at every yellow mark. Which force acts without touching?";
             });
-            draw = Choice("draw", "Show", new[] { "Forces", "Components", "As on paper" }); draw.Visible = () => look.Index != Whole && bodies[look.Index - 1].Closed();
+            split = bodies.Any(b => b.Forces.Any(f => f.Along != ""));
+            draw = Choice("draw", "Show", split ? new[] { "Forces", "Components", "As on paper" } : new[] { "Forces", "As on paper" }); draw.Visible = () => look.Index != Whole && bodies[look.Index - 1].Closed();
             foreach (var c in Controls) if (c.Id == "play" || c.Id == "pace" || c.Id == "time") { var was = c.Visible; c.Visible = () => look.Index == Whole && was(); }
 
             sheet = Scene.Shape("EEF3F7", 0, true).Panel(60, 44); dot = Scene.Shape("0F172A", 1, true).Ball(0.13);
@@ -194,7 +198,7 @@ namespace Quest.Lab
                 most = Math.Max(most, b.Out);
             }
             sheet.At = new V3(cx, Front.Y, -5.4); sheet.Visible = most > 0.01; sheet.Alpha = most > 0.99 ? 1 : most;
-            if (any) Scene.Look(cx, Front.Y, Front.Z, 13.6, 0, 3); else Scene.Look(cx, cy, 0, distance, yaw, pitch);
+            if (any) Scene.Look(cx, Front.Y, Front.Z, 13.6 + 2 * Math.Max(0, bodies[look.Index - 1].Middle.Y - 0.7), 0, 3); else Scene.Look(cx, cy, 0, distance, yaw, pitch);
             foreach (var s in sceneSigns) if (any || most > 0.3) s.Visible = false;
             dot.Visible = net.Shape.Visible = netSign.Visible = false; slopeArc.Hide();
             foreach (var b in bodies) Draw(b, any);
@@ -202,7 +206,7 @@ namespace Quest.Lab
 
         void Draw(NewtonBody b, bool any)
         {
-            bool alone = b.Out > 0.55 && any && ReferenceEquals(bodies[look.Index - 1], b), closed = b.Closed(), paper = alone && closed && draw.Index == 2, parts = alone && closed && draw.Index == 1;
+            bool alone = b.Out > 0.55 && any && ReferenceEquals(bodies[look.Index - 1], b), closed = b.Closed(), paper = alone && closed && draw.Index == draw.Options.Length - 1, parts = alone && closed && !paper && draw.Index == 1;
             b.Prop.Visible = !paper;
             var middle = b.Prop.Place(new V3(b.Middle.X, b.Middle.Y, -b.Depth / 2 - 0.12)); double tilt = b.Slope();
             foreach (var t in b.Touches)
@@ -213,11 +217,11 @@ namespace Quest.Lab
                 var end = t.Leaves().Unit * 1.1; if ((end - t.Made).Length > 0.01) { t.Made = end; t.Stub.Tube(new[] { V3.Zero, end }, 0.035, 6); }
                 t.Stub.At = b.Prop.Place(new V3(t.From.X, t.From.Y, 0));
             }
-            double biggest = b.Forces.Where(f => f.Acts()).Select(f => f.Now().Length).DefaultIfEmpty(1).Max(), scale = alone ? 2.3 / Math.Max(1e-6, biggest) : ArrowScale, size = alone ? Letters : SignSize;
+            double biggest = b.Forces.Where(f => f.Acts()).Select(f => f.Now().Length).DefaultIfEmpty(1).Max(), scale = alone ? Math.Min(2.3, 3.6 - b.Middle.Y) / Math.Max(1e-6, biggest) : ArrowScale, size = alone ? Letters : SignSize;
             foreach (var f in b.Forces)
             {
                 var newtons = f.Now(); var along = newtons * scale;
-                bool on = f.Acts() && (alone ? closed || f.Given : !any && b.Out < 0.3 && (closed || f.Given));
+                bool on = f.Acts() && (alone ? closed || f.Given : !any && b.Out < 0.3 && (closed && !b.Quiet() || f.Given));
                 var from = paper ? middle + (f.Below ? Way(tilt - 90) * 0.13 : V3.Zero) : b.Prop.Place(new V3(f.At.X, f.At.Y, -b.Depth / 2 - 0.12));
                 bool split = parts && f.Along != "" && on;
                 f.Arrow.Show(from, along, on); f.Arrow.Shape.Alpha = split ? 0.3 : 1;
@@ -227,13 +231,13 @@ namespace Quest.Lab
                     V3 ax = Way(tilt), up = Way(tilt + 90), one = ax * V3.Dot(along, ax), two = up * V3.Dot(along, up);
                     f.AlongArrow.Show(from, one, split); f.AcrossArrow.Show(from, two, split);
                     string Part(string name, V3 v) => f.PartsKnown() ? $"{name} = {Num(v.Length / scale)} N" : name;
-                    Name(f.AlongSign, f.AlongArrow, Part(f.Along, one), from, one, size, !f.Below, true); Name(f.AcrossSign, f.AcrossArrow, Part(f.Across, two), from, two, size, false, true);
+                    Name(f.AlongSign, f.AlongArrow, Part(f.Along, one), from, one, size, two.Y > 0, true); Name(f.AcrossSign, f.AcrossArrow, Part(f.Across, two), from, two, size, false, true);
                     if (!paper) f.AcrossSign.At += new V3(Math.Sign(f.At.X) * size * 1.6, 0, 0);
                 }
                 if (f.Arc != null)
                 {
                     double a = f.Angle(), level = newtons.X < 0 ? 180 : 0, end = newtons.X < 0 ? (newtons.Y < 0 ? 180 + a : 180 - a) : newtons.Y < 0 ? -a : a;
-                    if (on && f.Arrow.Shape.Visible) f.Arc.Show(from, level, end, alone ? 0.95 : 1.5, f.AngleText != "" ? f.AngleText : Num(a, 1) + "°", size * 0.9); else f.Arc.Hide();
+                    if (on && (alone || f.Given) && f.Arrow.Shape.Visible) f.Arc.Show(from, level, end, alone ? 0.95 : 1.5, f.AngleText != null ? f.AngleText() : Num(a, 1) + "°", size * 0.9); else f.Arc.Hide();
                 }
             }
             if (!alone) return;
