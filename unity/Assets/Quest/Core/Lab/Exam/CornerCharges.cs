@@ -77,7 +77,7 @@ namespace Quest.Lab
             double k = 2.6 / net, fs = K * q * -t * 1e-12 / (east * east), real = side * ByS; var from = Corner + new V3(0, 0.42, 0);
             var north1 = new V3(0, 0, ByP * k); var east1 = new V3(Math.Max(-3, Math.Min(3, fs * k)), 0, 0);
             bool parts = first.Closed && (showParts || known);
-            given.Show(from, new V3(real * k, 0, ByP * k), true, new V3(side * 1.4, 0, 0));
+            var black = new V3(real * k, 0, ByP * k); given.Show(from, black, true, black * 0.5 + new V3(side * 0.6, 0, 0.5));      // past the tip, clear of S
             forceP.Show(from, north1, parts, new V3(-side * 0.7, 0, 0.1)); forceS.Show(from, east1, parts && q != 0, new V3(Math.Sign(q) * 0.55, 0, -0.42));
             sum.Show(from + new V3(0, 0.05, 0), north1 + east1, parts && !known && q != 0, (north1 + east1) * 0.5 + new V3(Math.Sign(q) * 0.75, 0, 0.25));
         }
