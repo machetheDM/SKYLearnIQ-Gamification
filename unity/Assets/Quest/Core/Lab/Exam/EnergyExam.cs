@@ -12,6 +12,7 @@ namespace Quest.Lab
             () => new EnergyRampDown(),
             () => new EnergyUnknownMass(),
             () => new EnergyBorehole(),
+            () => new EnergyWreckingBall(),
         };
     }
 }

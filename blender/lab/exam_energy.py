@@ -159,7 +159,7 @@ def EnergyRollers():
 def EnergySite():
     """Room: a building site. The ground is at 0. Everything stands more than 3 m behind the middle."""
     rng = random.Random(9)
-    join("Ground", [box("sand", (90, 60, 0.2), (0, 15, -0.1), SAND)] + [tube("patch", 0.5 + rng.random(), 0.012, (rng.uniform(-16, 16), rng.uniform(-5, 9), 0), mat("Matte", rng.choice(("C2AB7F", "D8C49B"))), seg=12) for _ in range(26)])
+    join("Ground", [box("sand", (90, 60, 0.2), (0, 15, -0.1), SAND)] + [tube("patch", 0.5 + rng.random(), 0.012, (rng.uniform(-16, 16), rng.uniform(-5, 9), i * 0.0006 - 0.004), mat("Matte", rng.choice(("C2AB7F", "D8C49B"))), seg=12) for i in range(26)])
     box("Sky", (300, 0.1, 160), (0, 70, 40), SKY)
     brick, dark = mat("Matte", "B4633F"), mat("Matte", "9C5234")
     house = [box("wall", (7.5, 0.3, 3.0), (-6.5, 7.5, 1.5), brick), box("wall", (2.2, 0.3, 1.6), (-1.7, 7.5, 0.8), brick), box("side", (0.3, 5, 3.4), (-10.2, 10, 1.7), dark), box("slab", (11, 6, 0.2), (-5.4, 10, 0.1), CONCRETE)]
@@ -286,12 +286,13 @@ def EnergyWall():
     """Old brick wall 0,6 m thick. Its struck face is at x = 0, with the middle of the blow at the anchor Hit. Pieces B0 to B8 can move."""
     brick, dark, lime = mat("Matte", "B4633F"), mat("Matte", "9A5033"), mat("Matte", "D6C6B4")
     rng = random.Random(12)
-    top = [(0.0, 0.0), (0.6, 0.0), (0.6, 4.1), (0.0, 4.1)]
-    fixed = [box("low", (0.6, 3.6, 1.0), (0.3, 0, 0.5), brick), box("high", (0.6, 3.6, 1.6), (0.3, 0, 3.3), brick)] + [box("side", (0.6, 1.05, 1.5), (0.3, s * 1.275, 1.75), brick) for s in (-1, 1)]
-    fixed += [box("course", (0.61, 3.61, 0.025), (0.3, 0, 0.25 * i), lime) for i in range(1, 17) if not 1.0 < 0.25 * i < 2.5]
-    fixed += [box("course", (0.61, 1.06, 0.025), (0.3, s * 1.275, 0.25 * i), lime) for i in range(5, 10) for s in (-1, 1)]
-    fixed += [box("end", (0.012, 0.02, 0.23), (0.09 + 0.25 * j + (0.12 if i % 2 else 0), -1.805, 0.125 + 0.25 * i), lime) for i in range(16) for j in range(2)]
-    fixed += [box("jag", (0.5, rng.uniform(0.3, 0.8), 0.14), (0.3, rng.uniform(-1.3, 1.3), 4.16), dark) for _ in range(5)]
+    front, back = -0.78, 1.82      # the wall ends just in front of the loose pieces, so that the ball can be seen going in
+    deep, middle = back - front, (back + front) / 2
+    fixed = [box("low", (0.6, deep, 1.0), (0.3, middle, 0.5), brick), box("high", (0.6, deep, 1.6), (0.3, middle, 3.3), brick), box("side", (0.6, 1.05, 1.5), (0.3, 1.295, 1.75), brick)]
+    fixed += [box("course", (0.61, deep + 0.01, 0.025), (0.3, middle, 0.25 * i), lime) for i in range(1, 17) if not 1.0 < 0.25 * i < 2.5]
+    fixed += [box("course", (0.61, 1.06, 0.025), (0.3, 1.295, 0.25 * i), lime) for i in range(5, 10)]
+    fixed += [box("end", (0.012, 0.02, 0.23), (0.09 + 0.25 * j + (0.12 if i % 2 else 0), front - 0.003, 0.125 + 0.25 * i), lime) for i in range(16) if not 4 <= i < 10 for j in range(2)]
+    fixed += [box("jag", (0.5, rng.uniform(0.3, 0.8), 0.14), (0.3, rng.uniform(-0.4, 1.4), 4.16), dark) for _ in range(5)]
     join("Wall", fixed)
     for i in range(9):
         y, z = -0.5 + (i % 3) * 0.5, 1.25 + (i // 3) * 0.5

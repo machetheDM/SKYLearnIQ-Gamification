@@ -112,5 +112,18 @@ public static partial class LabTests
                 EnergyQ(b, "6.7").Show(); EnergyClose(b, "6.7").Prove(); EnergySettle(b); Close(clock.Value, one / 2, 1e-6, "half the time"); Close(EnergyRead(b, "Water lifted"), m, 0.5, "the same water");
             }
         });
+        yield return ("exam-energy-wrecking-ball: the swing and the stop match the answers", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-energy-wrecking-ball", seed); double m = EnergyGiven(b, "kg"), h = EnergyGiven(b, "m"), dent = EnergyGiven(b, "m", 1), t = EnergyGiven(b, "s"), v = EnergyQ(b, "7.4").Answer(), F = EnergyQ(b, "7.5").Answer();
+                Close(EnergyQ(b, "7.1").Answer() * t, m * v * v / 2, 1e-6, "the lift gives the energy of the swing"); Close(F / m, v * v / (2 * dent), 1e-9, "deceleration in the wall");
+                var ball = EnergyProp(b, "EnergyWrecker"); double low = 1.75; Close(ball.At.Y - low, h, 1e-9, "R");
+                b.Press("play"); double before = 0, fastest = 0; for (int i = 0; i < 6000; i++) { var p = ball.At; b.E.Step(0.002); double speed = (ball.At - p).Length / (0.002 * 0.55); if (ball.At.X < 0) before = speed; fastest = Math.Max(fastest, speed); if (ball.At.X <= 0) Close((ball.At - new V3(0, 11, 0)).Length, 9.25, 0.003, "the cable keeps its length"); }
+                Close(before, v, 0.05, "speed measured from the picture"); Is(fastest < v * 1.01, "it is fastest at the bottom"); Close(ball.At.X, dent, 1e-9, "it stops in the wall"); Close(ball.At.Y, low, 1e-9, "at the lowest height");
+                EnergyClose(b, "7.4").Prove(); b.Wait(0.1); Close(EnergyRead(b, "Speed"), v, 0.006, "reading");
+                EnergyQ(b, "7.1").Show(); b.Wait(1); Is(ball.At.Y < low + h * 0.5, "the crane lifts it slowly"); b.Wait(4); Close(ball.At.Y - low, h, 1e-9, "up to R");
+            }
+        });
     }
 }
