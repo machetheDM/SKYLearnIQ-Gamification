@@ -75,7 +75,7 @@ namespace Quest.Lab
             h.Jar = Scene.Add("CellBeaker", side); h.Jar.Liquid.Volume = 315;
             h.Electrode = gas ? Scene.Add("ElectrochemGasElectrode", side * 1.12, 0.06, 0) : Scene.Add("MetalStrip", side * 1.12, 0.13, 0, side < 0 ? 0 : 180);
             h.Solution = Scene.Label("", side * 1.1, 0.1, -0.62, 0.14);
-            h.Letter = Scene.Label(letter, side * 1.42, gas ? 1.78 : 1.5, 0, 0.19, "1D4ED8");
+            h.Letter = Scene.Label(letter, side * (gas ? 1.27 : 1.42), gas ? 1.97 : 1.5, 0, 0.19, "1D4ED8");
             h.Pole = Scene.Label("", side * 1.62, 1.26, 0, 0.13);
             h.Lens = new ElectrochemLens(Scene, new V3(side * 1.82, 2.5, -0.1), new V3(side * 1.12, gas ? 0.36 : 0.42, -0.05), side, 0.95, "view");
             h.Bubbles = Scene.Emit(new Emitter { Size = 0.016, Life = 1.2, Spread = 0.09, Speed = new V3(0, 0.34, 0), Ceiling = 0.63, Alpha = 0.8 });
@@ -186,7 +186,7 @@ namespace Quest.Lab
                 h.Jar.Liquid.Colour = "DCECF4"; h.Jar.Liquid.Alpha = 0.32;
                 h.Bubbles.At = h.Electrode.At + V3.Up * 0.2; h.Bubbles.Rate = 9; h.Bubbles.Colour = h.Sort == ElectrochemSort.Chlorine ? "C9D968" : "FFFFFF";
             }
-            var lens = h.Lens; lens.Moving = live && SeeLens(); lens.Electrons = SeeElectrons(h);
+            var lens = h.Lens; lens.Moving = live && SeeLens(); lens.Hidden = !SeeLens(); lens.Electrons = SeeElectrons(h);
             lens.Waiting.Clear();
             int many(double amount) => (int)Math.Round(Math.Min(9, 4 * amount));
             if (h.Sort == ElectrochemSort.Metal) lens.Waiting.Add((h.Metal.Dot, 0.075, many(c)));

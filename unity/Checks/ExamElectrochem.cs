@@ -10,6 +10,7 @@ public static partial class LabTests
     /// <summary>CAPS Table 4 values, typed here again as a check on the problem's own table.</summary>
     static readonly Dictionary<string, double> ElectrochemTable = new Dictionary<string, double> { ["Zn"] = -0.76, ["Cr"] = -0.74, ["Fe"] = -0.44, ["Cd"] = -0.40, ["Ni"] = -0.27, ["Sn"] = -0.14, ["Pb"] = -0.13, ["Cu"] = 0.34, ["Ag"] = 0.80, ["Cl"] = 1.36 };
     static readonly Dictionary<string, double> ElectrochemMass = new Dictionary<string, double> { ["Zn"] = 65, ["Cr"] = 52, ["Ni"] = 59, ["Cu"] = 63.5, ["Ag"] = 108 };
+    static LabChoice ElectrochemChoice(Bench b, string id) => (LabChoice)b.E.Controls.First(c => c.Id == id);
     static string ElectrochemProblem(Bench b) => string.Join(" ", ((ExamProblem)b.E).Problem);
     static string ElectrochemRight(Question q) => q.Options[q.Right];
     static void ElectrochemAnswer(Bench b, params string[] concepts) { foreach (var c in concepts) Bench.Answer(b.Q(c)); }
@@ -102,7 +103,7 @@ public static partial class LabTests
                 Is(ElectrochemRight(b.Q("Half-reaction on the trophy")).EndsWith("→ " + metal), "metal forms");
                 b.AnswerAll(); b.Q("Direction of the electrons").Prove(); b.Wait(1);
                 Is(Drift(b, "FFD400", d => d.At.X > 0.3 && d.At.X < 0.8 && d.At.Y < 1.75 && d.At.Z > 0).Y < 0, "electrons go down to the trophy");
-                b.Wait(12); Is(b.Read("Metal on the trophy") == Redox.Fixed(mass, 2) + " g", "the mass at the end"); Close(ElectrochemNumber(b.Read("Charge").Replace(" ", "").Replace("\u00a0", "")), charge, charge * 0.005, "the charge at the end");
+                b.Wait(12); Is(b.Read("Metal") == Redox.Fixed(mass, 2) + " g", "the mass at the end"); Close(ElectrochemNumber(b.Read("Charge").Replace(" ", "").Replace("\u00a0", "")), charge, charge * 0.005, "the charge at the end");
             }
             Is(seen.Count == 3, "all three metals come up");
         });
@@ -115,10 +116,64 @@ public static partial class LabTests
                 double loss = b.Q("Mass of copper and zinc from R").Answer(), current = b.Q("Current from mass").Answer();
                 // R loses x mol of copper and a mol of zinc: both ends must carry the same charge.
                 double x = (loss - a * 65) / 63.5; Close(2 * x + 2 * a, 2 * gain / 63.5, 1e-9, "electrons"); Close(current * hours * 3600, 2 * gain / 63.5 * 96500, 1e-6 * 96500, "charge"); Close(gain / 63.5 - x, a, 1e-9, "the solution loses a mol of Cu²⁺");
-                b.Press("play").Wait(4); Is(b.Read("Cu²⁺ change in solution") == "?" && !b.E.Scene.Props.First(p => p.Model.Name == "Sludge").Visible, "hidden before the questions");
+                b.Press("play").Wait(4); Is(b.Read("Change in Cu²⁺") == "?" && !b.E.Scene.Props.First(p => p.Model.Name == "Sludge").Visible, "hidden before the questions");
                 b.AnswerAll(); b.Q("Silver in the sludge").Prove(); b.Wait(12); Is(b.E.Scene.Props.First(p => p.Model.Name == "Sludge").Visible, "silver on the floor");
-                Is(b.Read("Mass gained by S") == Redox.Fixed(gain, 2) + " g" && b.Read("Cu and Zn lost by R") == Redox.Fixed(loss, 2) + " g", "both masses at the end");
+                Is(b.Read("S gains") == Redox.Fixed(gain, 2) + " g" && b.Read("R loses (Cu, Zn)") == Redox.Fixed(loss, 2) + " g", "both masses at the end");
             }
+        });
+        yield return ("exam-brine-electrolysis: the gases, the pH and the electrons", () =>
+        {
+            var sides = new HashSet<string>();
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-brine-electrolysis", seed); string text = ElectrochemProblem(b), cathode = text.Split("collected at electrode ")[1].Substring(0, 1), anode = cathode == "P" ? "Q" : "P"; sides.Add(anode);
+                double volume = ElectrochemNumber(text.Split(" cm³")[0].Split(' ').Last());
+                Close(b.Q("Electrons from gas volume").Answer(), 2 * volume / 24000 * 602, 1e-6, "electrons in 10²¹"); Is(ElectrochemRight(b.Q("Which electrode is the anode")).StartsWith(anode + ": it is on the positive"), "anode");
+                b.Press("play").Wait(3); Is(b.E.Scene.Dots.All(d => d.Colour != "FFD400") && b.Read("pH") == "?", "hidden before the questions");
+                Bench.Answer(b.Q("Which electrode is the anode")); b.Wait(0.1); double side = anode == "P" ? -1 : 1;
+                Is(Drift(b, ElectrochemChange.Chlorine, d => d.At.Y < 1.3).X * side > 0 && Drift(b, "7C6BC4", d => d.At.Y < 1.3).X * side < 0, "Cl⁻ goes to the anode and Na⁺ to the cathode");
+                b.AnswerAll(); b.Q("pH of the solution").Prove(); b.Wait(12); Close(ElectrochemNumber(b.Read("Gas at " + cathode)), volume, 1e-9, "gas");
+                // Two OH⁻ ions for each H₂ molecule, in 1 dm³.
+                Close(ElectrochemNumber(b.Read("pH")), 14 + Math.Log10(2 * volume / 24000), 0.051, "pH"); Is(ElectrochemNumber(b.Read("pH")) > 7, "basic");
+            }
+            Is(sides.Count == 2, "both electrodes can be the anode");
+        });
+        yield return ("exam-copper-chloride: the mass of copper, and the bromide", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-copper-chloride", seed); string text = ElectrochemProblem(b), cathode = text.Split("the mass of rod ")[1].Substring(0, 1), anode = cathode == "X" ? "Y" : "X";
+                double before = ElectrochemNumber(text.Split("the mass of rod ")[1].Substring(5)), current = ElectrochemNumber(text.Split("current of ")[1]), minutes = ElectrochemNumber(text.Split("flows for ")[1]);
+                double charge = current * minutes * 60, copper = charge / 1.6e-19 / 2 / 6.02e23 * 63.5;       // the other route in the memo
+                Close(b.Q("Charge from current").Answer(), charge, 1e-6, "charge"); Close(b.Q("Final mass of the cathode").Answer(), before + copper, 0.02, "mass");
+                Is(b.Q("Possible reactions at the anode").Rights.Select(i => b.Q("Possible reactions at the anode").Options[i]).OrderBy(x => x).SequenceEqual(new[] { "2Cl⁻ → Cl₂ + 2e⁻", "2H₂O → O₂ + 4H⁺ + 4e⁻" }.OrderBy(x => x)), "both oxidations");
+                Is(ElectrochemRight(b.Q("Products with a bromide added")) == $"Bromine at {anode} and copper at {cathode}", "products");
+                b.Q("Products with a bromide added").Show(); b.Press("play").Wait(4); Is(b.E.Scene.Dots.All(d => d.Colour != "FFD400") && b.E.Scene.Props.Where(p => p.Model.Name == "GraphiteRod").All(p => !p["Copper"].Visible) && b.E.Graph() == null, "nothing gives the products away");
+                b.AnswerAll(); b.Q("Final mass of the cathode").Prove(); b.Wait(12); Close(ElectrochemNumber(b.Read("Mass of rod " + cathode)), before + copper, 0.02, "the scene agrees"); Is(b.E.Graph() != null, "graph");
+            }
+        });
+        yield return ("exam electrochemistry: Show and Prove work from any state of the scene", () =>
+        {
+            var switches = new Dictionary<string, Action<Bench, int>>
+            {
+                ["exam-chlorine-cell"] = (b, i) => ElectrochemChoice(b, "chloride").Set(i), ["exam-hydrogen-cell"] = (b, i) => ElectrochemChoice(b, "cell").Set(i), ["exam-emf-concentration"] = (b, i) => b.Set("strength", i == 0 ? 1 : 0.35),
+                ["exam-metals-in-solutions"] = (b, i) => ElectrochemChoice(b, "view").Set(2 * i), ["exam-electroplating"] = (b, i) => ElectrochemChoice(b, "view").Set(i), ["exam-impure-copper"] = (b, i) => ElectrochemChoice(b, "view").Set(i),
+                ["exam-brine-electrolysis"] = (b, i) => ElectrochemChoice(b, "view").Set(i), ["exam-copper-chloride"] = (b, i) => ElectrochemChoice(b, "salt").Set(i)
+            };
+            foreach (var one in switches)
+                foreach (bool prove in new[] { false, true })
+                {
+                    var a = new Bench(one.Key, 3); var c = new Bench(one.Key, 3); if (prove) { a.AnswerAll(); c.AnswerAll(); }
+                    for (int q = 0; q < a.E.Questions.Count; q++)
+                    {
+                        string Try(Bench b, int state)
+                        {
+                            one.Value(b, state); b.Wait(0.1); var go = prove ? b.E.Questions[q].Prove : b.E.Questions[q].Show; if (go == null) return "";
+                            go(); string said = b.E.Message; b.Wait(1); return said + ((LabSlider)b.E.Controls.First(x => x.Id == "time")).Text + string.Join(" ", b.E.Controls.OfType<LabChoice>().Where(x => x.Id != "chloride").Select(x => x.Index));
+                        }
+                        string first = Try(a, 0), second = Try(c, 1); Is(first == second, $"{one.Key} {a.E.Questions[q].Number}: '{first}' but '{second}'");
+                    }
+                }
         });
     }
 }

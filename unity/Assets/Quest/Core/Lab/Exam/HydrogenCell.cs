@@ -40,7 +40,7 @@ namespace Quest.Lab
             left = Half(-1, "A", false); right = Half(1, "B", true); right.Sort = ElectrochemSort.Hydrogen;
             Rest();
             OnlyWhole.Add(Scene.Label("H₂ gas in", 2.1, 1.42, 0.5, 0.12)); OnlyWhole.Add(Scene.Label("Pt", 1.33, 0.42, -0.1, 0.11));
-            cell = Choice("cell", "Cell", new[] { "Cell 1: iron ions", "Cell 2: metal X" }, Fresh);
+            cell = Choice("cell", "Cell", new[] { "Cell 1: iron ions", "Cell 2: metal X" }, () => { Fresh(); Freeze(() => 0, First ? "Cell 1: iron ions on platinum in half-cell A." : "Cell 2: metal X in half-cell A. Read the voltmeter.")(); });
             view.Options = new[] { "Whole cell", "Surface of A", "Surface of B" };
             Ask();
             Timeline(Hours, 6, "h", 1);
@@ -56,9 +56,9 @@ namespace Quest.Lab
         {
             left.Sort = First ? ElectrochemSort.IronIons : ElectrochemSort.Metal; left.Metal = First ? null : x;
             Prepare(Hours, First ? Load : 9);
-            if (reading != null) Freeze(() => 0, First ? "Cell 1: iron ions on platinum in half-cell A." : "Cell 2: metal X in half-cell A. Read the voltmeter.")();
         }
-        void Use(int i) => cell.Set(i);
+        /// <summary>For Show and Prove: changes the cell, but leaves the clock and the message alone.</summary>
+        void Use(int i) { if (cell.Index == i) return; cell.Index = i; Fresh(); }
 
         protected override void Pose(double dt) => DrawCell(dt);
 

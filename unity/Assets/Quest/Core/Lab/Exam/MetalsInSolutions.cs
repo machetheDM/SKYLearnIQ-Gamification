@@ -103,7 +103,7 @@ namespace Quest.Lab
 
             void Window(ElectrochemLens lens, int at, bool moves, bool electrons, params (string, double, int)[] ions)
             {
-                lens.Visible = view.Index == at && (at < 2 || open); lens.Moving = live && moves; lens.Electrons = electrons; lens.Waiting.Clear(); lens.Waiting.AddRange(ions); lens.Draw(dt);
+                lens.Visible = view.Index == at && (at < 2 || open); lens.Moving = live && moves; lens.Hidden = !moves; lens.Electrons = electrons; lens.Waiting.Clear(); lens.Waiting.AddRange(ions); lens.Draw(dt);
             }
             int gone = (int)Math.Round(4 * cover); string blueDot = ElectrochemMetal.Get("Cu").Dot;
             Window(first, 0, blue.Closed, blue.Closed, (ElectrochemMetal.Get("Ag").Dot, 0.08, 6 - gone), (blueDot, 0.075, blue.Closed ? gone : 0));

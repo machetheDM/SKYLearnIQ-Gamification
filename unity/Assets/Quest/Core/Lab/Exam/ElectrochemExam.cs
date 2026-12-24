@@ -7,7 +7,7 @@ namespace Quest.Lab
         public static readonly Func<Experiment>[] All =
         {
             () => new ChlorineCell(), () => new HydrogenCell(), () => new EmfConcentration(), () => new MetalsInSolutions(),
-            () => new ElectroplatedCup(), () => new ImpureCopper()
+            () => new ElectroplatedCup(), () => new ImpureCopper(), () => new BrineInTubes(), () => new CopperOnCarbon()
         };
     }
 }

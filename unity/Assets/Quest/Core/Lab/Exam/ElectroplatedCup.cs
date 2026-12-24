@@ -45,7 +45,7 @@ namespace Quest.Lab
             Scene.Add("PlateTank"); liquid = Scene.Block(m.Solution, 0.34); liquid.At = new V3(0, 0.045, 0); liquid.Scale = new V3(1.99, 1.02, 0.79);
             plate = Scene.Add("MetalSheet", -0.55, 1.24, 0); plate["Sheet"].Colour = m.Colour; cup = Scene.Add("ElectrochemCup", 0.55, 1.24, 0);
             Scene.Add("MeterStool", 0, 0, 1.3);
-            Equip(new V3(0, 1.5, 1.3), new V3(-0.6, 0.75, -0.05), new V3(0.62, 0.72, -0.1), "the plate", "the trophy", new V3(1.82, 2.5, -0.1));
+            Equip(new V3(0, 1.5, 1.3), new V3(-0.6, 0.75, -0.05), new V3(0.62, 0.72, -0.1), "the plate", "the trophy", new V3(1.8, 2.12, -0.1));
             View.Options = new[] { "Whole cell", "Surface of plate", "Surface of trophy" };
             OnlyWhole.Add(Scene.Label("pure " + m.Name, -0.95, -0.1, -0.6, 0.13)); OnlyWhole.Add(Scene.Label("steel trophy", 0.95, -0.1, -0.6, 0.13));
             Movers.Add((m.Dot, 1)); Movers.Add(("EA580C", -1));
@@ -56,7 +56,7 @@ namespace Quest.Lab
             SeeTerminals = SeePoles = () => terminal.Closed; SeeIons = () => terminal.Closed && half.Closed && same.Closed; SeeWire = () => terminal.Closed && flowing.Closed;
             SeeCathode = () => terminal.Closed && half.Closed; SeeAnode = () => terminal.Closed && half.Closed && same.Closed; SeeCurrent = () => current.Closed;
             Timeline(minutes, minutes / 10, "min", 1);
-            Read("Metal on the trophy", () => Redox.Fixed(Deposited, 2) + " g");
+            Read("Metal", () => Redox.Fixed(Deposited, 2) + " g");
             ReadAfter(charge, "Charge", () => Num(Charge(Now * 60), 0) + " C");
             Message = "Press Play to switch on the current. Watch the trophy and the plate.";
         }

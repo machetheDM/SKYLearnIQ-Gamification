@@ -35,7 +35,7 @@ namespace Quest.Lab
             Scene.Add("PlateTank"); liquid = Scene.Block("1565C8", 0.34); liquid.At = new V3(0, 0.045, 0); liquid.Scale = new V3(1.99, 1.02, 0.79);
             bar = Scene.Add("ImpureBar", -0.55, 1.24, 0); sheet = Scene.Add("MetalSheet", 0.55, 1.24, 0); sheet["Sheet"].Colour = "EE8A4C"; heap = Scene.Add("Sludge", -0.55, 0.045, 0);
             Scene.Add("MeterStool", 0, 0, 1.3);
-            Equip(new V3(0, 1.5, 1.3), new V3(-0.62, 0.75, -0.1), new V3(0.6, 0.72, -0.05), "R", "S", new V3(1.82, 2.5, -0.1));
+            Equip(new V3(0, 1.5, 1.3), new V3(-0.62, 0.75, -0.1), new V3(0.6, 0.72, -0.05), "R", "S", new V3(1.8, 2.12, -0.1));
             OnlyWhole.Add(Scene.Label("R, impure copper", -0.95, -0.1, -0.6, 0.13)); OnlyWhole.Add(Scene.Label("S, pure copper", 0.95, -0.1, -0.6, 0.13));
             Movers.Add((cu.Dot, 1)); Movers.Add(("EA580C", -1));
             LeftLens.Metal = "B5673A"; RightLens.Metal = "EE8A4C";
@@ -44,9 +44,9 @@ namespace Quest.Lab
             Ask();
             SeePoles = () => half.Closed; SeeCathode = () => half.Closed; SeeWire = () => flowing.Closed; SeeIons = () => half.Closed && ions.Closed; SeeAnode = () => ions.Closed && silver.Closed; SeeCurrent = () => current.Closed;
             Timeline(hours, hours / 10, "h", 1);
-            Read("Mass gained by S", () => Redox.Fixed(Gain * Now / hours, 2) + " g");
-            ReadAfter(mass, "Cu and Zn lost by R", () => Redox.Fixed(Loss * Now / hours, 2) + " g");
-            ReadAfter(ions, "Cu²⁺ change in solution", () => Redox.Fixed(-zinc * Now / hours, 3) + " mol");
+            Read("S gains", () => Redox.Fixed(Gain * Now / hours, 2) + " g");
+            ReadAfter(mass, "R loses (Cu, Zn)", () => Redox.Fixed(Loss * Now / hours, 2) + " g");
+            ReadAfter(ions, "Change in Cu²⁺", () => Redox.Fixed(-zinc * Now / hours, 3) + " mol");
             Message = "Press Play. Watch both electrodes and the floor of the tank.";
         }
 

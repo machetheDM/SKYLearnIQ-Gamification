@@ -117,6 +117,8 @@ namespace Quest.Lab
         public ElectrochemChange[] Changes = new ElectrochemChange[0];
         /// <summary>True while a current flows.</summary>
         public bool Moving;
+        /// <summary>Hides the changes, also while the clock stands still, so that a window cannot answer a question.</summary>
+        public bool Hidden;
         /// <summary>False while a question asks about the electrons.</summary>
         public bool Electrons;
         /// <summary>Ions that wait in the solution: colour, radius and number.</summary>
@@ -163,7 +165,7 @@ namespace Quest.Lab
                     double x = u + 0.02 * Math.Sin(wander * 0.9 + n0 * 2.1), y = v + 0.025 * Math.Cos(wander * 0.7 + n0 * 1.3);
                     Ball(x, y, 0.06, size * 0.72, colour);
                 }
-            if (Changes.Length == 0 || !Moving && phase == 0) return;
+            if (Hidden || Changes.Length == 0 || !Moving && phase == 0) return;
             for (int e = 0; e < 2; e++)
             {
                 double all = phase + e * 0.5; int turn = (int)Math.Floor(all) * 2 + e;

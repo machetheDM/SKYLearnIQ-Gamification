@@ -24,8 +24,10 @@ namespace Quest.Lab
         protected readonly List<(string colour, int toCathode)> Movers = new List<(string, int)>();
         protected V3 LiquidLow = new V3(-0.42, 0.4, -0.3), LiquidHigh = new V3(0.42, 0.95, 0.25);
         protected Prop Supply;
-        Shape card; Lead leftLead, rightLead; Sign amps, plus, minus, leftPole, rightPole, flow;
-        double phase; double lookY, lookFar;
+        Shape card; Lead leftLead, rightLead; Sign amps, plus, minus, flow; protected Sign LeftPole, RightPole;
+        double phase, lookY, lookFar;
+        /// <summary>The middle of the view of the whole cell.</summary>
+        protected double LookX;
 
         /// <summary>False while a question asks about these. They are read again in every frame.</summary>
         protected Func<bool> SeeTerminals = () => true, SeePoles = () => true, SeeWire = () => true, SeeIons = () => true, SeeCurrent = () => true, SeeAnode = () => true, SeeCathode = () => true;
@@ -43,7 +45,7 @@ namespace Quest.Lab
             plus = Terminal("+", "Plus", "B91C1C"); minus = Terminal("−", "Minus", "111827");
             card = Scene.Block("C9B48A", 1); card.At = supply + new V3(-0.26, 0.02, -0.56); card.Scale = new V3(0.56, 0.46, 0.02);
             leftLead = new Lead(Scene, "475569", 0.15); rightLead = new Lead(Scene, "475569", 0.15);
-            leftPole = Scene.Label("", LeftX(leftSpot), 1.5, -0.62, 0.14); rightPole = Scene.Label("", RightX(rightSpot), 1.5, -0.62, 0.14);
+            LeftPole = Scene.Label("", LeftX(leftSpot), 1.5, -0.62, 0.14); RightPole = Scene.Label("", RightX(rightSpot), 1.5, -0.62, 0.14);
             flow = Scene.Label("", 0, 0, -0.75, 0.13, "334155");
             LeftLens = new ElectrochemLens(Scene, new V3(-lens.X, lens.Y, lens.Z), leftSpot, -1, 0.95, "view") { Title = left + ", magnified" };
             RightLens = new ElectrochemLens(Scene, lens, rightSpot, 1, 0.95, "view") { Title = right + ", magnified" };
@@ -57,7 +59,7 @@ namespace Quest.Lab
         protected void Look(int i) { View.Index = i; See(); }
         protected void LookAtAnode() => Look(LeftIsAnode ? 1 : 2);
         protected void LookAtCathode() => Look(LeftIsAnode ? 2 : 1);
-        void See() { if (View.Index == 0) Scene.Look(0, lookY, 0, lookFar, 3, 7); else (View.Index == 1 ? LeftLens : RightLens).Look(); }
+        void See() { if (View.Index == 0) Scene.Look(LookX, lookY, 0, lookFar, 3, 7); else (View.Index == 1 ? LeftLens : RightLens).Look(); }
 
         /// <summary>Call this from Pose, after the clips are set. Text is what the label about moving ions says.</summary>
         protected void DrawCircuit(double dt, string ions, double ionsY = 0.05)
@@ -71,9 +73,9 @@ namespace Quest.Lab
             // Electrons go from the anode to the supply, and from the supply to the cathode.
             if (wire && known) { leftLead.Carry(Scene.Dots, phase, !LeftIsAnode, 8); rightLead.Carry(Scene.Dots, phase, LeftIsAnode, 8); }
             amps.Text = SeeCurrent() ? Redox.Fixed(live || Now > 0 && Now < End ? Current : 0, 2) + " A" : "? A";
-            leftPole.Text = known && SeePoles() ? LeftIsAnode ? "+ anode" : "− cathode" : ""; rightPole.Text = known && SeePoles() ? LeftIsAnode ? "− cathode" : "+ anode" : "";
+            LeftPole.Text = known && SeePoles() ? LeftIsAnode ? "+ anode" : "− cathode" : ""; RightPole.Text = known && SeePoles() ? LeftIsAnode ? "− cathode" : "+ anode" : "";
             flow.Text = SeeIons() && Now > 0 ? ions : ""; flow.At = new V3(0, ionsY, -0.75);
-            leftPole.Visible = rightPole.Visible = flow.Visible = whole; foreach (var s in OnlyWhole) s.Visible = whole;
+            LeftPole.Visible = RightPole.Visible = flow.Visible = whole; foreach (var s in OnlyWhole) s.Visible = whole;
             if (live && SeeIons())
                 for (int k = 0; k < Movers.Count; k++)
                     for (int i = 0; i < 9; i++)
@@ -82,7 +84,7 @@ namespace Quest.Lab
                         Scene.Dots.Add(new Dot { At = new V3(LiquidLow.X + (LiquidHigh.X - LiquidLow.X) * u, LiquidLow.Y + (LiquidHigh.Y - LiquidLow.Y) * ((i * 5 + k * 3) % 9) / 8.0, LiquidLow.Z + (LiquidHigh.Z - LiquidLow.Z) * ((i * 4 + k * 2) % 9) / 8.0), Size = 0.032, Colour = Movers[k].colour, Alpha = Math.Min(1, Math.Min(6 * t, 6 * (1 - t))) });
                     }
             AnodeLens.Moving = live && SeeAnode(); CathodeLens.Moving = live && SeeCathode();
-            AnodeLens.Electrons = SeeAnode(); CathodeLens.Electrons = SeeCathode();
+            AnodeLens.Hidden = !SeeAnode(); CathodeLens.Hidden = !SeeCathode(); AnodeLens.Electrons = SeeAnode(); CathodeLens.Electrons = SeeCathode();
             LeftLens.Draw(dt); RightLens.Draw(dt);
         }
     }

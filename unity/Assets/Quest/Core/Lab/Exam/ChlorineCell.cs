@@ -35,7 +35,7 @@ namespace Quest.Lab
             right = Half(1, "Q", true); right.Sort = ElectrochemSort.Chlorine;
             Rest();
             OnlyWhole.Add(Scene.Label("Cl₂ gas in", 2.1, 1.42, 0.5, 0.12, "4D7C0F")); OnlyWhole.Add(Scene.Label("Pt", 1.33, 0.42, -0.1, 0.11));
-            chloride = Choice("chloride", "Concentration of Cl⁻ in Q (mol·dm⁻³)", new[] { "1", Num(High) }, () => { right.Start = chloride.Index == 0 ? 1 : High; Prepare(40, 9); if (emf.Closed && !change.Closed && chloride.Index == 1) Message = "The reading stays hidden until you have answered the last question."; });
+            chloride = Choice("chloride", "Concentration of Cl⁻ in Q (mol·dm⁻³)", new[] { "1", Num(High) }, () => { Use(chloride.Index); if (emf.Closed && !change.Closed && chloride.Index == 1) Message = "The reading stays hidden until you have answered the last question."; });
             Ask();
             Timeline(40, 4, "h", 1);
             SeeMeter = () => emf.Closed && (chloride.Index == 0 || change.Closed);
@@ -45,6 +45,9 @@ namespace Quest.Lab
             Prepare(40, 9);
             Message = "Press Play to connect the motor. Watch strip P for some hours.";
         }
+
+        /// <summary>Changes the concentration of Cl⁻, but leaves the clock and the message alone.</summary>
+        void Use(int i) { chloride.Index = i; right.Start = i == 0 ? 1 : High; Prepare(40, 9); }
 
         protected override void Pose(double dt) => DrawCell(dt);
 
@@ -114,8 +117,8 @@ namespace Quest.Lab
                     new Slip { Code = "potential-doubled", Value = () => 2 * 1.36 - m.Potential, Help = "Never multiply a reduction potential, even if you multiply the half-reaction." }
                 },
                 Working = () => new[] { "E°<sub>cell</sub> = E°<sub>reduction</sub> − E°<sub>oxidation</sub>", $"= 1,36 − {ElectrochemText.Volts(m.Potential)}", $"= {Redox.Fixed(answer, 2)} V" },
-                Show = Freeze(() => 0, $"Find the half-reactions of {m.Name} and chlorine on the table. Which one is the cathode?", () => { chloride.Set(0); Look(0); }),
-                Prove = Freeze(() => 0, $"The cell is fresh, and the voltmeter shows {Redox.Fixed(answer, 2)} V.", () => { chloride.Set(0); Look(0); })
+                Show = Freeze(() => 0, $"Find the half-reactions of {m.Name} and chlorine on the table. Which one is the cathode?", () => { Use(0); Look(0); }),
+                Prove = Freeze(() => 0, $"The cell is fresh, and the voltmeter shows {Redox.Fixed(answer, 2)} V.", () => { Use(0); Look(0); })
             });
             Questions.Add(change = new Question
             {
@@ -130,8 +133,8 @@ namespace Quest.Lab
                     new Slip { Option = 1, Code = "le-chatelier-direction", Help = "Is Cl⁻ a reactant or a product of the reduction?" }, new Slip { Option = 2, Code = "conduction-for-emf", Help = "The emf does not depend on how well the solution conducts." },
                     new Slip { Option = 3, Code = "standard-values-only", Help = "E° values are only for 1 mol·dm⁻³. The concentration is no longer standard." }
                 },
-                Show = Freeze(() => 0, "There are more green Cl⁻ ions at the platinum now. Cl₂ + 2e⁻ ⇌ 2Cl⁻: does that help the reduction, or work against it?", () => { chloride.Set(1); Look(2); }),
-                Prove = Freeze(() => 0, $"With {Num(High)} mol·dm⁻³ of Cl⁻ the reading is lower than {Redox.Fixed(answer, 2)} V. Change the concentration to compare.", () => { chloride.Set(1); Look(0); })
+                Show = Freeze(() => 0, "There are more green Cl⁻ ions at the platinum now. Cl₂ + 2e⁻ ⇌ 2Cl⁻: does that help the reduction, or work against it?", () => { Use(1); Look(2); }),
+                Prove = Freeze(() => 0, $"With {Num(High)} mol·dm⁻³ of Cl⁻ the reading is lower than {Redox.Fixed(answer, 2)} V. Change the concentration to compare.", () => { Use(1); Look(0); })
             });
             flow = Questions[2];
         }

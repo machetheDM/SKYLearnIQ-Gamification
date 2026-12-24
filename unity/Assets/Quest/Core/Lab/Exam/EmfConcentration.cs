@@ -40,7 +40,7 @@ namespace Quest.Lab
             left = Half(-1, "Cr", false); left.Sort = ElectrochemSort.Metal; left.Metal = cr;
             right = Half(1, "M", false); right.Sort = ElectrochemSort.Metal; right.Metal = m;
             Rest(); view.Options = new[] { "Whole cell", "Surface of Cr", "Surface of M" };
-            strength = Slider("strength", "Initial concentration of M²⁺", 0.05, 1.2, 0.05, 1, "mol·dm⁻³", () => { right.Start = strength.Value; Prepare(Hours, 6); Freeze(() => 0, read.Closed ? "Read the voltmeter, and compare it with the graph." : "The meter stays hidden until you have read the graph. What happens to the emf when the concentration is lower?")(); });
+            strength = Slider("strength", "Initial concentration of M²⁺", 0.05, 1.2, 0.05, 1, "mol·dm⁻³", () => { Use(strength.Value); Freeze(() => 0, read.Closed ? "Read the voltmeter, and compare it with the graph." : "The meter stays hidden until you have read the graph. What happens to the emf when the concentration is lower?")(); });
             Ask();
             Timeline(Hours, 6, "h", 1);
             SeeMeter = () => read.Closed && potential.Closed;
@@ -48,6 +48,9 @@ namespace Quest.Lab
             Prepare(Hours, 6);
             Message = "Press Play to connect the motor. The graph for this cell is lower down on this tab.";
         }
+
+        /// <summary>Changes the concentration, but leaves the clock and the message alone.</summary>
+        void Use(double c) { strength.Value = right.Start = Math.Round(c, 2); Prepare(Hours, 6); }
 
         protected override void Pose(double dt) => DrawCell(dt);
 
@@ -77,8 +80,8 @@ namespace Quest.Lab
                 Options = new[] { "Cr³⁺: chromium is oxidised", "M²⁺: metal M is oxidised", "Cr³⁺: chromium ions are reduced", "Both: ions leave both strips" },
                 Why = "In the cell notation the anode is on the left. Chromium is the reducing agent: Cr → Cr³⁺ + 3e⁻. At the cathode M²⁺ ions are used up.",
                 Slips = { new Slip { Option = 1, Code = "anode-cathode-swapped", Help = "In cell notation, which half-cell is written on the left?" }, new Slip { Option = 2, Code = "reduction-makes-ions", Help = "If Cr³⁺ ions were reduced, would there be more of them or fewer?" }, new Slip { Option = 3, Code = "both-oxidised", Help = "If one substance is oxidised, what must happen to another one?" } },
-                Show = Run(() => 0, () => Hours * 0.7, "Compare the two strips. One gets thinner and the other gets thicker. Where do the atoms go, or come from?", () => { strength.Set(1); Look(0); }),
-                Prove = Run(() => 0, () => Hours * 0.7, "Chromium atoms leave the strip as Cr³⁺ ions, so there are more and more of them in the solution.", () => { strength.Set(1); Look(1); })
+                Show = Run(() => 0, () => Hours * 0.7, "Compare the two strips. One gets thinner and the other gets thicker. Where do the atoms go, or come from?", () => { Use(1); Look(0); }),
+                Prove = Run(() => 0, () => Hours * 0.7, "Chromium atoms leave the strip as Cr³⁺ ions, so there are more and more of them in the solution.", () => { Use(1); Look(1); })
             });
             Questions.Add(bridge = new Question
             {
@@ -90,8 +93,8 @@ namespace Quest.Lab
                     new Slip { Option = 1, Code = "bridge-direction", Help = "That solution gets more positive ions. Does it need still more, or negative ones?" }, new Slip { Option = 2, Code = "spectator-ion", Help = "K⁺ is a much weaker oxidising agent than M²⁺. It does not react." },
                     new Slip { Option = 3, Code = "electrode-attracts-bridge", Help = "Think about the solutions: which one loses positive ions?" }
                 },
-                Show = Run(() => 0, () => Hours * 0.7, "Watch strip M grow. It takes positive ions out of its solution. What does that solution need?", () => { strength.Set(1); Look(0); }),
-                Prove = Run(() => 0, () => Hours * 0.7, "Purple K⁺ ions move to M. Orange NO₃⁻ ions move to Cr.", () => { strength.Set(1); Look(0); })
+                Show = Run(() => 0, () => Hours * 0.7, "Watch strip M grow. It takes positive ions out of its solution. What does that solution need?", () => { Use(1); Look(0); }),
+                Prove = Run(() => 0, () => Hours * 0.7, "Purple K⁺ ions move to M. Orange NO₃⁻ ions move to Cr.", () => { Use(1); Look(0); })
             });
             Questions.Add(read = new Question
             {
@@ -100,7 +103,7 @@ namespace Quest.Lab
                 Slips = { new Slip { Code = "standard-concentration", Value = () => 1, Help = "At 1 mol·dm⁻³ the emf is higher. Go across from the emf axis to the curve, and then down." } },
                 Working = () => new[] { $"Go across from {Redox.Fixed(E(ask), 2)} V to the curve, and then down to the concentration axis.", $"[M²⁺] = {Num(read.Answer(), 2)} mol·dm⁻³ (a little more or less is accepted)" },
                 Show = Freeze(() => 0, "Open the graph on the Scene tab. Find the emf on the vertical axis first.", () => Look(0)),
-                Prove = Freeze(() => 0, "This is the lower concentration. When question 3.5 is closed too, the voltmeter shows its emf.", () => { strength.Set(Math.Round(read.Answer() / 0.05) * 0.05); Look(0); })
+                Prove = Freeze(() => 0, "This is the lower concentration. When question 3.5 is closed too, the voltmeter shows its emf.", () => { Use(Math.Round(read.Answer() / 0.05) * 0.05); Look(0); })
             });
             Questions.Add(potential = new Question
             {
@@ -112,8 +115,8 @@ namespace Quest.Lab
                     new Slip { Code = "m-as-anode", Value = () => -0.74 - E(1), Help = "Is M the cathode or the anode in this cell?" }
                 },
                 Working = () => new[] { $"Standard conditions: at [M²⁺] = 1 mol·dm⁻³ the emf is {Redox.Fixed(E(1), 2)} V.", "E°<sub>cell</sub> = E°<sub>reduction</sub> − E°<sub>oxidation</sub>", $"{Redox.Fixed(E(1), 2)} = E°<sub>M</sub> − (−0,74)", $"E°<sub>M</sub> = {Redox.Fixed(m.Potential, 2)} V, so M is {m.Name}." },
-                Show = Freeze(() => 0, "The E° values on the table are for standard conditions. Which concentration must you use on the graph?", () => { strength.Set(0.6); Look(0); }),
-                Prove = Freeze(() => 0, $"At 1 mol·dm⁻³ the voltmeter shows {Redox.Fixed(E(1), 2)} V. The red dot is this cell on the graph.", () => { strength.Set(1); Look(0); })
+                Show = Freeze(() => 0, "The E° values on the table are for standard conditions. Which concentration must you use on the graph?", () => { Use(0.6); Look(0); }),
+                Prove = Freeze(() => 0, $"At 1 mol·dm⁻³ the voltmeter shows {Redox.Fixed(E(1), 2)} V. The red dot is this cell on the graph.", () => { Use(1); Look(0); })
             });
             Questions.Add(new Question
             {
@@ -125,7 +128,7 @@ namespace Quest.Lab
                     new Slip { Code = "cm3-not-dm3", Value = () => need * 1000, Help = "Change cm³ to dm³ first." }
                 },
                 Working = () => new[] { $"n(Cr³⁺) = cV = (1)({Num(volume)}) = {Num(volume)} mol", $"n(Cr₂(SO₄)₃) = ½ n(Cr³⁺) = {Num(volume / 2)} mol", $"m = nM = ({Num(volume / 2)})(392) = {Num(need)} g" },
-                Show = Freeze(() => 0, "Which concentration must the Cr³⁺ ions have at the start? The salt has two chromium ions in its formula.", () => { strength.Set(1); Look(1); })
+                Show = Freeze(() => 0, "Which concentration must the Cr³⁺ ions have at the start? The salt has two chromium ions in its formula.", () => { Use(1); Look(1); })
             });
         }
     }
