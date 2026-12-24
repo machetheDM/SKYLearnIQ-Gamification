@@ -57,7 +57,7 @@ namespace Quest.Lab
 
             Pull(new NewtonBody
             {
-                Name = "Crate A", Prop = low, Middle = new V3(0, 0.6, 0), Closed = () => diagram.Closed && (!Loose || broken.Closed), NetKnown = () => friction.Closed && !Loose,
+                Name = "Crate A", Prop = low, Middle = new V3(0, 0.6, 0), Closed = () => diagram.Closed && (!Loose || broken.Closed), NetKnown = () => friction.Closed && !Loose, Quiet = () => true,
                 Touches =
                 {
                     new NewtonTouch { Name = "floor", From = new V3(-0.8, -0.04, 0), To = new V3(0.8, -0.04, 0), Label = new V3(0, -0.45, 0) },
@@ -72,7 +72,7 @@ namespace Quest.Lab
             });
             Pull(new NewtonBody
             {
-                Name = "Crate B", Prop = tall, Middle = new V3(0, 1.3, 0), Depth = 1.4, Closed = () => diagram.Closed, NetKnown = () => friction.Closed && !Loose, NetAt = new V3(2.6, -1.9, 0), Quiet = () => Loose && !broken.Closed,
+                Name = "Crate B", Prop = tall, Middle = new V3(0, 1.3, 0), Depth = 1.4, Closed = () => diagram.Closed, NetKnown = () => friction.Closed && !Loose, Quiet = () => true, NetAt = new V3(2.6, -1.9, 0),
                 Touches =
                 {
                     new NewtonTouch { Name = "floor", From = new V3(-0.85, -0.04, 0), To = new V3(0.85, -0.04, 0), Label = new V3(0, -0.45, 0) },

@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new NewtonSlopingString(),
             () => new NewtonRampPair(),
             () => new NewtonSteadySlope(),
+            () => new NewtonAngledPull(),
         };
     }
 }

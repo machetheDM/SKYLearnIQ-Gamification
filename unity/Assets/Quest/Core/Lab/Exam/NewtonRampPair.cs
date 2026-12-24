@@ -62,7 +62,7 @@ namespace Quest.Lab
 
             Pull(new NewtonBody
             {
-                Name = "Crate A", Prop = low, Middle = new V3(0, 0.6, 0), Closed = () => diagram.Closed && (Set || less.Closed), NetKnown = () => tension.Closed && Set, Slope = () => ramp.Angle, NetAt = new V3(2.4, -2.9, 0),
+                Name = "Crate A", Prop = low, Middle = new V3(0, 0.6, 0), Closed = () => diagram.Closed && (Set || less.Closed), NetKnown = () => tension.Closed && Set, Quiet = () => true, Slope = () => ramp.Angle, NetAt = new V3(2.4, -2.9, 0),
                 Touches =
                 {
                     new NewtonTouch { Name = "ramp", From = new V3(-0.8, -0.04, 0), To = new V3(0.8, -0.04, 0), Label = new V3(0.25, -0.45, 0) },
@@ -78,7 +78,7 @@ namespace Quest.Lab
             });
             Pull(new NewtonBody
             {
-                Name = "Crate B", Prop = high, Middle = new V3(0, 0.8, 0), Depth = 1.4, Closed = () => tension.Closed && Set, NetKnown = () => force.Closed && Set, Slope = () => ramp.Angle, NetAt = new V3(2.4, -2.9, 0),
+                Name = "Crate B", Prop = high, Middle = new V3(0, 0.8, 0), Depth = 1.4, Closed = () => tension.Closed && Set, NetKnown = () => force.Closed && Set, Quiet = () => true, Slope = () => ramp.Angle, NetAt = new V3(2.4, -2.9, 0),
                 Touches =
                 {
                     new NewtonTouch { Name = "ramp", From = new V3(-0.95, -0.04, 0), To = new V3(0.95, -0.04, 0), Label = new V3(0.25, -0.45, 0) },

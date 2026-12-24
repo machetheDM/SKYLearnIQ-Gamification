@@ -46,7 +46,7 @@ namespace Quest.Lab
 
             Pull(new NewtonBody
             {
-                Name = "Crate", Prop = box, Middle = new V3(0, 0.8, 0), Depth = 1.4, Closed = () => diagram.Closed, NetKnown = () => force.Closed, Slope = () => ramp.Angle, SlopeText = () => pulled || angle.Closed ? Num(Slope) + "°" : "θ", Quiet = () => !pulled, NetAt = new V3(2.4, -2.9, 0),
+                Name = "Crate", Prop = box, Middle = new V3(0, 0.8, 0), Depth = 1.4, Closed = () => diagram.Closed, NetKnown = () => force.Closed, Quiet = () => true, Slope = () => ramp.Angle, SlopeText = () => pulled || angle.Closed ? Num(Slope) + "°" : "θ", NetAt = new V3(2.4, -2.9, 0),
                 Touches =
                 {
                     new NewtonTouch { Name = "ramp", From = new V3(-0.95, -0.04, 0), To = new V3(0.95, -0.04, 0), Label = new V3(0.25, -0.45, 0) },

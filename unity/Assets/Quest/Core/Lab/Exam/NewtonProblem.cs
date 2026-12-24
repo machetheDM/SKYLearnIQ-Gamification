@@ -25,6 +25,8 @@ namespace Quest.Lab
         /// <summary>The angle in degrees between this force and the horizontal, when the problem uses one.</summary>
         public Func<double> Angle;
         public Func<string> AngleText;
+        /// <summary>Draws the arrow so that its point, not its tail, is at the place where the force acts.</summary>
+        public bool Push;
         /// <summary>Puts the name below the arrow.</summary>
         public bool Below;
 
@@ -229,9 +231,10 @@ namespace Quest.Lab
                 var newtons = f.Now(); var along = newtons * scale;
                 bool on = f.Acts() && (alone ? closed || f.Given : !any && b.Out < 0.3 && (closed && !b.Quiet() || f.Given));
                 var from = paper ? middle + (f.Below ? Way(tilt - 90) * 0.13 : V3.Zero) : b.Prop.Place(new V3(f.At.X, f.At.Y, -b.Depth / 2 - 0.12));
+                if (f.Push && !paper) from -= along;
                 bool split = parts && f.Along != "" && on;
                 f.Arrow.Show(from, along, on); f.Arrow.Shape.Alpha = split ? 0.3 : 1;
-                Name(f.Sign, f.Arrow, (f.Known() || f.Given) && !f.Unknown() ? $"{f.Name} = {Num(newtons.Length)} N" : f.Name, from, along, size, f.Below, !split, f.Arc == null);
+                Name(f.Sign, f.Arrow, (f.Known() || f.Given) && !f.Unknown() ? $"{f.Name} = {Num(newtons.Length)} N" : f.Name, from, along, size, f.Below, !split, f.Arc == null, paper ? 1 : 0.62);
                 if (f.Along != "")
                 {
                     V3 ax = Way(tilt), up = Way(tilt + 90), one = ax * V3.Dot(along, ax), two = up * V3.Dot(along, up);
@@ -243,13 +246,13 @@ namespace Quest.Lab
                 if (f.Arc != null)
                 {
                     double a = f.Angle(), level = newtons.X < 0 ? 180 : 0, end = newtons.X < 0 ? (newtons.Y < 0 ? 180 + a : 180 - a) : newtons.Y < 0 ? -a : a;
-                    if (on && (alone || f.Given) && f.Arrow.Shape.Visible) f.Arc.Show(from, level, end, alone ? 0.95 : 1.5, f.AngleText != null ? f.AngleText() : Num(a, 1) + "°", size * 0.9); else f.Arc.Hide();
+                    if (on && (alone || f.Given) && f.Arrow.Shape.Visible) f.Arc.Show(f.Push ? from + along : from, f.Push ? 180 : level, f.Push ? 180 - a : end, Math.Max(alone ? 0.95 : 1.5, along.Length + 0.12), f.AngleText != null ? f.AngleText() : Num(a, 1) + "°", size * 0.9); else f.Arc.Hide();
                 }
             }
             if (!alone) return;
             dot.Visible = paper; dot.At = middle;
             if (parts && tilt > 1) slopeArc.Show(middle, -90, -90 + tilt, 1.15, b.SlopeText != null ? b.SlopeText() : Num(tilt, 1) + "°", size * 0.9);
-            if (closed && b.NetKnown())
+            if (closed && b.NetKnown() && !paper)
             {
                 var sum = b.Net(); var at = new V3(cx, Front.Y, Front.Z - b.Depth / 2) + b.NetAt; bool none = sum.Length < 0.02;
                 net.Show(at, sum * scale, !none); netSign.Visible = true; netSign.Size = size;
@@ -258,7 +261,7 @@ namespace Quest.Lab
         }
 
         /// <summary>Puts a name beside a level arrow, or past the end of an upright one.</summary>
-        static void Name(Sign s, VectorArrow arrow, string text, V3 from, V3 along, double size, bool below, bool visible, bool past = false)
+        static void Name(Sign s, VectorArrow arrow, string text, V3 from, V3 along, double size, bool below, bool visible, bool past = false, double reach = 0.62)
         {
             s.Visible = visible && arrow.Shape.Visible; if (!s.Visible) return;
             s.Text = text; s.Size = size;
@@ -266,7 +269,7 @@ namespace Quest.Lab
             if (Math.Abs(way.X) < 0.6) { s.At = from + along + way * (size * 0.95) + new V3(way.X * way.Y < 0 ? (way.Y > 0 ? 0 : way.X * wide * 0.85) : way.X * wide * 0.5, 0, 0); return; }
             if (past && !below && Math.Abs(way.Y) > 0.3 && along.Length < wide / 2) { s.At = from + along + new V3(way.X * wide * 0.5, way.Y * size * 0.7, 0) + way * 0.15; return; }
             var up = new V3(-way.Y, way.X, 0); if (up.Y < 0) up = up * -1; if (below) up = up * -1;
-            double far = Math.Max(along.Length * 0.62, wide / 2 + 0.12);
+            double far = Math.Max(along.Length * reach, wide / 2 + 0.12);
             s.At = from + way * far + up * (size * 0.95 + Math.Abs(way.Y) * wide * 0.36);
         }
     }

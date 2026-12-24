@@ -100,5 +100,21 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("exam-newton-angled-pull: the limit of static friction for pulls and pushes", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-newton-angled-pull", seed); var box = NewtonProp(b, "NewtonCrateBig"); b.AnswerAll(); double theta = b.Q("Angle from the horizontal component").Answer(), mu = b.Q("Coefficient of static friction").Answer(), r = Math.PI / 180;
+                b.Pick("way", "Pulls").Set("tilt", Math.Round(theta)).Pick("look", "Crate alone").Pick("draw", "Components").Wait(2);
+                double w = NewtonLabel(b, "w"), n = NewtonLabel(b, "N"), f = NewtonLabel(b, "f"), level = NewtonLabel(b, "F cos θ"), up = NewtonLabel(b, "F sin θ"); Close(level, f, 0.011, "horizontal forces balance"); Close(n + up, w, 0.02, "vertical forces balance"); Close(Math.Atan2(up, level) / r, theta, 0.02, "θ"); Close(f / n, mu, 0.001, "on the point of moving");
+                double force = Math.Sqrt(level * level + up * up); b.Pick("look", "Whole scene").Wait(2); Close(NewtonAccelerationSeen(b, box, 5), 0, 1e-9, "the crate stays at rest");
+                for (int degrees = 0; degrees <= 45; degrees += 3)
+                {
+                    if (degrees == Math.Round(theta)) continue;
+                    bool slips = force * Math.Cos(degrees * r) > mu * (w - force * Math.Sin(degrees * r)); b.Set("tilt", degrees).Wait(1); Is(NewtonAccelerationSeen(b, box, 5) > 0.01 == slips || Math.Abs(force * Math.Cos(degrees * r) - mu * (w - force * Math.Sin(degrees * r))) < 0.1, "slips only past the limit, at " + degrees); Is(!slips || degrees > theta, "a lower rope never moves the crate");
+                }
+                b.Pick("way", "Pushes").Set("tilt", Math.Round(theta)).Wait(1); Close(NewtonAccelerationSeen(b, box, 5), 0, 1e-9, "a push does not move it"); b.Pick("look", "Crate alone").Wait(2); Close(NewtonLabel(b, "N"), w + up, 0.02, "the push presses the crate down"); Close(NewtonLabel(b, "f"), level, 0.02, "friction balances the push");
+            }
+        });
     }
 }
