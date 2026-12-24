@@ -7,11 +7,11 @@ namespace Quest.Lab
 {
     /// <summary>
     /// A charged sphere on a thread is attracted by a sphere on a stand. The distance between the spheres in the problem is
-    /// drawn as 2,6 units, and the thread as 4,1 units.
+    /// drawn as 2,6 units, and the thread as 3,4 units.
     /// </summary>
     public class ThreadAngle : ExamProblem
     {
-        const double Long = 4.1, First = 2.6, Top = 5.85, HookX = -0.9;
+        const double Long = 3.4, First = 2.6, Top = 5.85, HookX = -1.4;
         double fixedQ, hungQ, mass, gap;        // nC, nC (negative), kg, m
         double Weight => mass * G;
         double ForceAt(double r) => K * fixedQ * -hungQ * 1e-18 / (r * r);
@@ -45,7 +45,7 @@ namespace Quest.Lab
             // Try values until the angle is one that can be seen and that is steady when R comes closer.
             do { fixedQ = Random.Next(6, 21); hungQ = -Random.Next(4, 13); mass = 0.0001 * Random.Next(3, 10); gap = 0.01 * Random.Next(3, 7); } while (Theta < 7 || Theta > 12.5 || fixedQ == -hungQ);
             now = gap;
-            Scene.Look(0.55, 3.3, 0, 14.8, 6, 5);
+            Scene.Look(0.1, 3.3, 0, 14.8, 6, 5);
             Scene.Add("ElectrostaticsFrame"); Scene.Add("ElectrostaticsHook", HookX, Top);
             r = new ElectrostaticsBall(Scene, "R  " + Charge(fixedQ, "nC")); y = new ElectrostaticsBall(Scene, "Y", false); y.Ball.Tap = r.Ball.Tap = "place";
             thread = Scene.Shape("334155").Tube(new[] { V3.Zero, new V3(0, -Long, 0) }, 0.018, 6); upright = Scene.Shape("64748B", 1, true).Tube(new[] { V3.Zero, new V3(0, -Long * 0.85, 0) }, 0.012, 5);
@@ -53,7 +53,7 @@ namespace Quest.Lab
             arc = Scene.Shape("0F172A", 1, true); arc.At = thread.At; angleName = Scene.Label("θ", 0, 0, 0, 0.36);
             between = new ElectrostaticsSpan(Scene);
             weight = new ElectrostaticsArrow(Scene, "Fg", "B45309"); tension = new ElectrostaticsArrow(Scene, "T", "2563EB"); pull = new ElectrostaticsArrow(Scene, "FE", "047857");
-            across = new ElectrostaticsArrow(Scene, "T sin θ", "60A5FA", 0.04, 0.3); upwards = new ElectrostaticsArrow(Scene, "T cos θ", "60A5FA", 0.04, 0.3);
+            across = new ElectrostaticsArrow(Scene, "T sin θ", "0369A1", 0.04, 0.3); upwards = new ElectrostaticsArrow(Scene, "T cos θ", "0369A1", 0.04, 0.3);
             Ask();
             place = Slider("place", "Distance between the centres of R and Y", gap * 0.9, gap * 1.6, gap / 100, gap, "cm", () => { if (place.Value < gap * 0.999 && !closer.Closed) { place.Value = gap; Message = "Answer question 1.6 before you bring R closer than this."; } now = place.Value; parts = false; });
             place.Format = v => Num(v * 100, 1) + " cm";
@@ -70,7 +70,7 @@ namespace Quest.Lab
             thread.Turn = new V3(0, 0, turn); y.Put(atY, -0.6, -0.45); y.Ball.Turn = thread.Turn; r.Put(atR, 0.85);
             r.Charge((int)Math.Round(fixedQ / 2)); if (sign.Closed) y.Charge((int)Math.Round(hungQ / 2)); else y.Charge(0);
             y.Name.Text = "Y  " + (sign.Closed ? Charge(hungQ, "nC") : Num(-hungQ) + " nC?");
-            y.Name.At = atY + new V3(-1.05, -0.42, 0);
+            y.Name.At = atY + new V3(-1.1, 0, 0);
 
             if (Math.Abs(turn - drawnArc) > 0.05)
             {
@@ -78,12 +78,12 @@ namespace Quest.Lab
                 arc.Tube(bend, 0.02, 5);
             }
             angleName.At = hook + new V3(-0.32, -Long * 0.62 + 0.1, 0);
-            between.Set(new V3(atY.X, 0.45, -0.65), new V3(atR.X, 0.45, -0.65), V3.Up, Num(now * 100, 1) + " cm");
+            between.Set(new V3(atY.X, 0.3, -0.65), new V3(atR.X, 0.3, -0.65), V3.Up, Num(now * 100, 1) + " cm");
 
-            const double Scale = 1.9; bool on = body.Closed; double fe = Scale * Math.Tan(a);
-            weight.Show(atY, new V3(0, -Scale, 0), on, new V3(0.42, -0.35, 0)); pull.Show(atY + new V3(0, 0, -0.42), new V3(fe + 0.36, 0, 0), on, new V3(0.32, 0.4, 0));
-            tension.Show(atY, new V3(-Math.Sin(a), Math.Cos(a), 0) * (Scale / Math.Cos(a)), on, new V3(0.36, 0.25, 0));
-            bool split = on && parts && pullT.Closed; across.Show(atY + new V3(0, Scale, -0.02), new V3(-fe, 0, 0), split, new V3(-0.7, 0.2, 0)); upwards.Show(atY + new V3(0, 0, -0.42), new V3(0, Scale, 0), split, new V3(0.75, -0.3, 0));
+            const double Scale = 1.65; bool on = body.Closed; double fe = Scale * Math.Tan(a);
+            weight.Show(atY, new V3(0, -Scale, 0), on, new V3(-0.42, -0.25, 0)); pull.Show(atY + new V3(0, 0, -0.42), new V3(fe + 0.36, 0, 0), on, new V3(0.32, -0.42, 0));
+            tension.Show(atY, new V3(-Math.Sin(a), Math.Cos(a), 0) * (Scale / Math.Cos(a)), on, new V3(-0.36, 0.1, 0));
+            bool split = on && parts && pullT.Closed; across.Show(atY + new V3(0, Scale, -0.02), new V3(-fe, 0, 0), split, new V3(0.75, 0.25, 0)); upwards.Show(atY + new V3(0, 0, -0.42), new V3(0, Scale, 0), split, new V3(0.68, -0.1, 0));
         }
 
         Action See(double at, string say, bool split = false) => () => { now = at; place.Value = at; parts = split; Message = say; };
@@ -147,7 +147,7 @@ namespace Quest.Lab
                 Slips = { new Slip { Code = "forces-added", Value = () => (Force + Weight) * 1e3, Help = "The two forces are at right angles. Use Pythagoras or the angle." }, new Slip { Code = "component-upside-down", Value = () => Weight * Math.Cos(Theta * Math.PI / 180) * 1e3, Help = "The tension is the longest side of the triangle, so it is larger than the weight." } },
                 Working = () => new[] { "T cos θ = mg", $"T cos {Num(Theta)}° = {w}", $"T = {Num(Tension * 1e3)} × 10⁻³ N", $"Or: T² = ({f})² + ({w})²" },
                 Show = See(gap, "The electrostatic force and the weight are at right angles. The tension balances both of them."),
-                Prove = See(gap, "The light blue arrows are the two parts of T. One is as long as Fg and the other as long as FE.", true)
+                Prove = See(gap, "The thin arrows are the two parts of T. One is as long as Fg and the other as long as FE.", true)
             });
             Questions.Add(closer = new Question
             {

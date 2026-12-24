@@ -68,10 +68,25 @@ public static partial class LabTests
                     b.Set("place", d).Wait(0.05); double tan = (balls[1].At.X - hook.X) / (hook.Y - balls[1].At.Y), f = 9e9 * -q / (place.Value * place.Value);
                     Close(tan, f / (mass * 9.8), 1e-3, "the angle"); Close(balls[0].At.Y, balls[1].At.Y, 1e-9, "level"); Is(tan > last, "closer means a larger angle"); last = tan;
                     // The balance is steady: a little more swing makes the thread pull back harder than R pulls.
-                    double unit = 2.6 / gap, more = 0.01, r2 = place.Value - 4.46 * (Math.Sin(Math.Atan(tan) + more) - Math.Sin(Math.Atan(tan))) / unit; Is(mass * 9.8 * Math.Tan(Math.Atan(tan) + more) > 9e9 * -q / (r2 * r2), "steady balance");
+                    double unit = 2.6 / gap, more = 0.01, r2 = place.Value - 3.76 * (Math.Sin(Math.Atan(tan) + more) - Math.Sin(Math.Atan(tan))) / unit; Is(mass * 9.8 * Math.Tan(Math.Atan(tan) + more) > 9e9 * -q / (r2 * r2), "steady balance");
                 }
                 Close(Math.Pow(b.Q("Tension").Answer() * 1e-3, 2), Math.Pow(b.Q("Coulomb's law").Answer() * 1e-4, 2) + Math.Pow(mass * 9.8, 2), 1e-9, "triangle of forces");
                 Close(Math.Tan(b.Q("Angle of the thread").Answer() * Math.PI / 180), b.Q("Coulomb's law").Answer() * 1e-4 / (mass * 9.8), 1e-6, "angle");
+            }
+        });
+        yield return ("exam-floating-sphere: N is in balance, and the field below it is right", () =>
+        {
+            ElectrostaticsNoLeak("exam-floating-sphere", 4, b => new[] { "Charge on M", "Net field at the test charge" });
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-floating-sphere", seed); var balls = ElectrostaticsBalls(b); double M(int p, string after) => ElectrostaticsMicro(System.Text.RegularExpressions.Regex.Match(ElectrostaticsText1(b, p), @"([\d,]+) " + after).Groups[1].Value);
+                double mass = M(1, "g") / 1000, q = M(1, "nC") * 1e-9, gap = M(1, "m\\."), below = M(2, "m "), big = b.Q("Unknown charge from equilibrium").Answer() * 1e-6;
+                var force = ElectrostaticsField.At(new V3(0, -gap, 0), new[] { (V3.Zero, -big) }) * (9e9 * q); Close(force.Y, mass * 9.8, 1e-6, "M carries N");
+                var e = ElectrostaticsField.At(new V3(0, -gap - below, 0), new[] { (V3.Zero, -big), (new V3(0, -gap, 0), q) }) * 9e9; var up = b.Q("Direction of the net field");
+                Close(Math.Abs(e.Y), b.Q("Net field below N").Answer(), 1, "net field"); Is(up.Options[up.Right] == (e.Y > 0 ? "Upwards" : "Downwards"), "direction");
+                b.AnswerAll(); double y = balls[1].At.Y; b.Press("go").Wait(3); Close(balls[1].At.Y, y, 1e-9, "N floats");
+                b.Pick("start", "A little closer").Wait(0.02); double a = balls[1].At.Y; b.Press("go").Wait(1); double c = balls[1].At.Y; b.Wait(0.5); Is(c > a && balls[1].At.Y - c > (c - a) * 0.5, "N moves up faster and faster"); b.Wait(9); Is(balls[0].At.Y - balls[1].At.Y > 0.72, "the spheres don't overlap");
+                b.Pick("start", "A little farther").Wait(0.02); a = balls[1].At.Y; b.Press("go").Wait(9); Is(balls[1].At.Y < a - 0.5 && balls[1].At.Y > 0.3, "N falls to the bench");
             }
         });
         yield return ("exam-zero-field: the arrows and the forces agree with the answers", () =>
