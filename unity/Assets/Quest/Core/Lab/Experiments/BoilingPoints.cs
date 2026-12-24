@@ -23,7 +23,7 @@ namespace Quest.Lab
         };
         static readonly string[] setNames = { "Chain length: alkanes", "Chain length: alcohols", "Functional groups", "Branched chains" };
         static readonly string[] colours = { "64748B", "16A34A", "D97706", "7C3AED", "2563EB", "DC2626" };
-        const double Start = 40, Room = 22;     // cm³ in the flask, and °C
+        const double Charge = 40, Room = 22;     // cm³ in the flask, and °C
 
         double bath = Room, liquid = Room, shown = Room, front, volume, error, clock, flow;
         Compound inFlask; int loadedSet; bool recorded, warned;
@@ -66,7 +66,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0.95, 2.25, 0, 9.9, 6, 7);
+            Scene.Look(0.95, 2.3, 0, 9.9, 6, 7);
             Scene.Add("SideStand")["Clamp"].Move = new V3(0, 2.42, 0);
             plate = Scene.Add("WarmPlate"); plate.Tap = "heat";
             oil = Scene.Add("BeakerLarge", 0, 0.4, 0); oil.Liquid.Volume = 330; oil.Liquid.Colour = "E3B341"; oil.Liquid.Alpha = 0.5; oil.Tap = "heat";
@@ -76,8 +76,8 @@ namespace Quest.Lab
             var mid = condenser.Anchor("Middle");
             var back = Scene.Add("Stand", mid.X, 0, 0.12); back["Clamp"].Move = new V3(0, mid.Y - 0.02, 0);
             receiver = Scene.Add("BeakerSmall", condenser.Anchor("Drip").X, 0, 0); receiver.Liquid.Alpha = 0.55;
-            bottle = Bottle("", -2.75, -0.5, 0.12, "load"); bottleSign = Scene.Signs[0];
-            var oilName = Scene.Label("Oil bath", 0.95, 0.75, -0.6, 0.15);
+            bottle = Bottle("", 1.62, -1.15, 0.12, "load"); bottleSign = Scene.Signs[0];
+            Scene.Label("Oil bath", -0.95, 0.95, -0.6, 0.15);
             chips = Scene.Shape("F1F5F9"); chips.Set(new V3[0], new int[0]);
             var lumps = new List<V3>(); var tri = new List<int>();
             for (int i = 0; i < 9; i++)
@@ -105,7 +105,7 @@ namespace Quest.Lab
 
         void Load()
         {
-            inFlask = Chosen; loadedSet = set.Index; volume = Start; liquid = shown = Room; front = 0; recorded = warned = false; error = Wobble(0.4);
+            inFlask = Chosen; loadedSet = set.Index; volume = Charge; liquid = shown = Room; front = 0; recorded = warned = false; error = Wobble(0.4);
             heat.Value = 20; Message = $"40 cm³ of {inFlask.Name.ToLowerInvariant()} is in the flask. Turn up the oil bath.";
         }
 
@@ -139,7 +139,7 @@ namespace Quest.Lab
             else shown = Ease(shown, Room, 1.5, dt);
 
             flask.Liquid.Volume = volume; flask.Liquid.Colour = "D3E7F0"; chips.Visible = inFlask != null;
-            receiver.Liquid.Volume = inFlask == null ? 0 : Math.Max(0, Start - volume - 1.5) ; receiver.Liquid.Colour = "D3E7F0";
+            receiver.Liquid.Volume = inFlask == null ? 0 : Math.Max(0, Charge - volume - 1.5); receiver.Liquid.Colour = "D3E7F0";
             plate["Light"].Glow = heat.Value > 20 ? 1 : 0; plate["Knob"].Turn = new V3(0, 0, -(heat.Value - 20) * 1.5);
             thermometer["Thread"].Scale = new V3(1, Math.Max(0.02, shown / 200), 1);
             bubbles.At = flask.Place(new V3(0, 0.1, 0)); bubbles.Ceiling = flask.Surface.Y; bubbles.Rate = flow > 0 ? 12 + 22 * flow : 0;

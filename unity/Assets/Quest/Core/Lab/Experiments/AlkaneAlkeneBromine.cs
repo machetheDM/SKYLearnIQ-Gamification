@@ -23,7 +23,7 @@ namespace Quest.Lab
         readonly List<Tube> tubes = new List<Tube>();
         Tube now;                       // the tube being watched, or null
         bool alkene;                    // whether liquid X is an alkene
-        double shake, boxY, boxTurn, drip;
+        double shake, boxY, drip;
         bool looking;
 
         LabChoice sample, reagent, light;
@@ -59,17 +59,18 @@ namespace Quest.Lab
         protected override void Build()
         {
             alkene = Random.Next(2) == 0;
-            Scene.Look(0, 1.05, 0, 8.3, 0, 9);
+            Scene.Look(-0.25, 1.3, 0, 10.2, 0, 10);
             rack = Scene.Add("TubeRack");
             for (int i = 0; i < 6; i++)
             {
                 var g = Scene.Add("TestTube"); g.At = rack.Anchor("Tube" + (i + 1)); g.Visible = false;
-                var tag = Scene.Label("", g.At.X, 1.82, 0, 0.115); tag.Visible = false;
+                var tag = Scene.Label("", g.At.X, i % 2 == 0 ? 1.84 : 2.17, 0, 0.115); tag.Visible = false;
                 tubes.Add(new Tube { Glass = g, Top = Column(0.079, Clear, 0.7), Tag = tag });
             }
-            bottles[0] = Bottle("Hexane", -2.95, 0.3, 0.15, "sample"); bottles[1] = Bottle("Hex-1-ene", -2.25, 0.75, 0.135, "sample"); bottles[2] = Bottle("Liquid X", -2.15, -0.5, 0.15, "sample");
-            bottles[3] = Bottle("Bromine\nwater", 2.1, -0.4, 0.14, "reagent"); bottles[4] = Bottle("KMnO₄", 2.85, 0.1, 0.17, "reagent");
-            lamp = Scene.Add("SunLamp", 2.1, 0, 1.05, -28); lamp.Tap = "light";
+            bottles[0] = Bottle("Hexane", -3.15, 0, 0.14, "sample"); bottles[1] = Bottle("Hex-1-ene", -2.5, -0.1, 0.108, "sample"); bottles[2] = Bottle("Liquid X", -1.87, 0, 0.13, "sample");
+            bottles[3] = Bottle("Bromine\nwater", 1.95, -0.1, 0.125, "reagent"); bottles[4] = Bottle("KMnO₄", 2.6, 0, 0.15, "reagent");
+            foreach (var b in bottles) b.Scale = 0.82;
+            lamp = Scene.Add("SunLamp", 2.55, 0, 1.0, -22); lamp.Tap = "light";
             box = Scene.Add("DarkBox"); box.Tap = "look"; box.Visible = false; boxY = 3;
             dropper = Scene.Add("TeatPipette"); dropper.Visible = false;
             drops = Scene.Emit(new Emitter { Size = 0.035, Gravity = 9, Life = 0.6, Alpha = 1 });
@@ -103,7 +104,7 @@ namespace Quest.Lab
 
         bool Unsaturated(Tube t) => t.Sample == 1 || (t.Sample == 2 && alkene);
         /// <summary>How fast the colour goes, per second. An alkane reacts only with bromine, and only in light.</summary>
-        double Rate(Tube t) => Unsaturated(t) ? (t.Reagent == 0 ? 1.1 : 0.35) * (t.Sample == 2 ? 0.8 : 1) : t.Reagent == 0 && (t.Lamp || looking) ? Math.Log(2) / (t.Sample == 2 ? 62 : 50) : 0.00001;
+        double Rate(Tube t) => Unsaturated(t) ? (t.Reagent == 0 ? 1.1 : 0.35) * (t.Sample == 2 ? 0.8 : 1) : t.Reagent == 0 && (t.Lamp || looking) ? Math.Log(2) / (t.Sample == 2 ? 62 : 50) / (t.Lamp ? 1 : 8) : 0.00001;
 
         static string Words(Tube t)
         {
@@ -125,15 +126,15 @@ namespace Quest.Lab
             {
                 t.Top.Visible = t.Sample >= 0; if (t.Sample < 0) continue;
                 // Bromine moves into the hydrocarbon layer when it is shaken. Permanganate stays in the water.
-                double m = Smooth(t.Mixed), c = t.Colour;
-                t.Glass.Liquid.Volume = Water; t.Glass.Liquid.Alpha = 0.75;
-                if (t.Reagent == 0) { t.Glass.Liquid.Colour = Mix(Clear, Bromine, c * (1 - 0.7 * m)); t.Top.Colour = Mix("EEF3F4", "C2520F", c * m); }
-                else { t.Glass.Liquid.Colour = Mix(t.Reagent == 1 ? "F1EEF3" : "7A4520", "7E1FA0", c); t.Top.Colour = "EEF3F4"; t.Glass.Liquid.Alpha = 0.85; }
+                double m = Smooth(t.Mixed), c = Math.Pow(t.Colour, 0.6);
+                t.Glass.Liquid.Volume = Water; t.Glass.Liquid.Alpha = 0.8;
+                if (t.Reagent == 0) { t.Glass.Liquid.Colour = Mix(Clear, Bromine, c * (1 - 0.7 * m)); t.Top.Colour = Mix("EEF3F4", "C2480A", c * m); t.Top.Alpha = 0.7 + 0.28 * c * m; }
+                else { t.Glass.Liquid.Colour = Mix(t.Reagent == 1 ? "F1EEF3" : "7A4520", "7E1FA0", c); t.Top.Colour = "EEF3F4"; t.Glass.Liquid.Alpha = 0.75 + 0.22 * c; if (t.Reagent == 2) t.Glass.Liquid.Alpha = 0.95; }
                 t.Top.At = t.Glass.Surface; t.Top.Turn = t.Glass.Turn; t.Top.Scale = new V3(1, Oil / 21.6, 1);
             }
             bool dark = now != null && !now.Lamp, lit = now == null ? light.Index == 0 : now.Lamp;
-            boxY = Ease(boxY, dark && !looking && shake < 0.6 ? 0 : 2.1, 6, dt); boxTurn = Ease(boxTurn, looking ? 1 : 0, 5, dt);
-            box.Visible = dark && (boxY < 2.05 || looking || shake > 0); box.At = new V3(0, 0.02 + boxY, 0.6 * boxTurn);
+            boxY = Ease(boxY, dark && !looking && shake < 0.6 ? 0 : 2.1, 6, dt);
+            box.Visible = dark && boxY < 1.95; foreach (var t in tubes) t.Tag.Visible = t.Sample >= 0 && !(box.Visible && boxY < 1.7); box.At = new V3(0, 0.02 + boxY, 0);
             lamp["Beam"].Visible = lit; lamp["Bulb"].Glow = lit ? 1 : 0;
             dropper.Visible = drip > 0 && now != null;
             if (now != null) { dropper.At = now.Glass.At + V3.Up * 1.6; drops.At = dropper.At; drops.Colour = now.Reagent == 0 ? Bromine : "7E1FA0"; }

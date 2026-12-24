@@ -52,7 +52,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(-0.1, 1.45, 0, 9.6, 0, 9);
+            Scene.Look(0.15, 1.6, 0, 10.4, 0, 9);
             tube = Scene.Add("CrackTube", -2.2, 2.0, 0); stand = Scene.Add("CrackStand", -1.5, 0, 0); stand["Clamp"].Move = new V3(0, 2.0, 0);
             burner = Scene.Add("Burner", burnerX, 0, 0); burner.Tap = "flame"; tube["Crack"].Visible = false;
             trough = Scene.Add("GasTrough", 0.95, 0, 0); trough.Liquid.Volume = 1430; trough.Liquid.Colour = "BFE0F2"; trough.Liquid.Alpha = 0.38;
@@ -70,13 +70,13 @@ namespace Quest.Lab
             hose = Scene.Shape("7A3B22"); back = Scene.Shape("5BA9D6", 0.9); column = Column(0.078, "A9D3EA", 0.6);
             bubbles = Scene.Emit(new Emitter { Size = 0.045, Colour = "FFFFFF", Speed = new V3(0, 0.9, 0), Spread = 0.02, Wander = 0.05, Life = 2, Alpha = 0.9 });
             vapour = Scene.Emit(new Emitter { Size = 0.03, Colour = "F1F5F9", Speed = new V3(0.7, 0, 0), Spread = 0.05, Life = 1.5, Alpha = 0.4 });
-            steam = Scene.Emit(new Emitter { Size = 0.08, Grow = 0.25, Colour = "F8FAFC", Speed = new V3(0, 1.2, 0), Wander = 0.6, Spread = 0.4, Life = 1.2, Alpha = 0.6 });
+            steam = Scene.Emit(new Emitter { Size = 0.04, Grow = 0.05, Colour = "F8FAFC", Speed = new V3(0, 1.1, 0), Wander = 0.5, Spread = 0.45, Life = 1.3, Alpha = 0.6 });
 
             flame = Choice("flame", "Burner flame", new[] { "Out", "Under the catalyst", "Under the wool" }, Flame); flame.Enabled = () => !broken;
             lifting = Button("lift", "Lift the delivery tube out", () => { up = !up; Message = up ? "The end of the delivery tube is in the air. Water can't run back." : "The end of the delivery tube is under the water."; });
-            lifting.Text = () => up ? "Put the delivery tube in the water" : "Lift the delivery tube out"; lifting.Enabled = () => !broken;
-            var next = Button("next", "Close this gas tube and take the next", NextTube); next.Enabled = () => Filling != null && gas > 5 && !broken;
-            var test = Button("test", "", Test, true); test.Text = () => ToTest == null ? "Nothing to test yet" : $"Shake {(ToTest == samples[0] ? "paraffin" : "gas from tube " + Array.IndexOf(samples, ToTest))} with bromine water"; test.Enabled = () => ToTest != null && shake <= 0;
+            lifting.Text = () => up ? "Put the delivery tube in the water" : "Lift the delivery tube out"; lifting.Visible = () => !broken;
+            var next = Button("next", "Close this gas tube and take the next", NextTube); next.Visible = () => Filling != null && gas > 5 && !broken;
+            var test = Button("test", "", Test, true); test.Text = () => $"Shake {(ToTest == samples[0] ? "paraffin" : "gas from tube " + Math.Max(1, Array.IndexOf(samples, ToTest)))} with bromine water"; test.Visible = () => ToTest != null; test.Enabled = () => shake <= 0;
             var again = Button("again", "Set up new apparatus", Again, true); again.Visible = () => broken;
             Read("Catalyst", () => Num(Math.Round(catalyst / 10) * 10, 0) + " °C"); Read("Gas in this tube", () => Num(gas, 0) + " cm³");
             Table.Columns = new[] { new Column("Sample"), new Column("Catalyst", "°C", 0), new Column("Gas", "cm³", 0), new Column("Bromine water") };

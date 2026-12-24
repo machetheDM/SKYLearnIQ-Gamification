@@ -121,7 +121,7 @@ def SunLamp():
     top = Vector((-0.42, 0, 2.42))
     for name, shape, m in (("Shade", [(0, 0.1), (0.12, 0.08), (0.36, -0.36), (0.34, -0.36), (0.1, 0.04), (0, 0.04)], mat("Paint", "1D4ED8")),
                            ("Bulb", [(0, 0.0), (0.1, -0.05), (0.17, -0.2), (0.12, -0.32), (0, -0.36)], mat("Glow", "FFF2C4")),
-                           ("Beam", [(0.33, -0.36), (0.78, -2.2)], mat("Beam", "FFE9A3"))):
+                           ("Beam", [(0.33, -0.36), (1.7, -2.95)], mat("Beam", "FFE9A3"))):
         o = lathe(name, shape, m, seg=24)
         o.data.transform(turn)
         o.location = top
@@ -247,11 +247,10 @@ def SlimeBoard():
     parts = [flat(box("b", (4.5, 1.1, 0.08), (0, 0, 0), WHITE, 0.01), 2.0, 0, -0.045), flat(box("e", (4.5, 0.06, 0.16), (0, 0, 0), BLUE, 0.01), 2.0, 0.55, 0)]
     parts += [box("leg", (0.1, 0.9, 1.44), (-2.1, 0, 0.68), WOOD), box("foot", (0.1, 0.9, 0.16), (1.98, 0, 0.08), WOOD)]
     join("Board", parts)
-    marks = [flat(box("m", (0.012, 0.22 if i % 10 == 0 else 0.15 if i % 5 == 0 else 0.08, 0.006), (0, 0, 0), DARK), i * 0.1, -0.54 + (0.11 if i % 10 == 0 else 0.075 if i % 5 == 0 else 0.04), 0) for i in range(41)]
-    for i in (0, 10, 20, 30, 40):
-        o = lettering("n", str(i), 0.17, (0, 0, 0), DARK)
-        o.data.transform(Matrix.Rotation(math.radians(-90), 4, "X"))
-        marks.append(flat(o, i * 0.1 + (0.02 if i else 0.08), -0.24, 0.002))
+    # The scale is on a rail along the front edge, so that it faces the viewer.
+    flat(box("Rail", (4.5, 0.05, 0.36), (0, 0, 0), YELLOW, 0.01), 2.0, -0.58, -0.17)
+    marks = [flat(box("m", (0.014, 0.012, 0.15 if i % 10 == 0 else 0.11 if i % 5 == 0 else 0.07), (0, 0, 0), DARK), i * 0.1, -0.606, -(0.075 if i % 10 == 0 else 0.055 if i % 5 == 0 else 0.035)) for i in range(41)]
+    marks += [flat(lettering("n", str(i), 0.2, (0, 0, 0), DARK), i * 0.1, -0.61, -0.25) for i in (0, 10, 20, 30, 40)]
     join("Marks", marks)
     anchor("Zero", *at(0, 0, 0))
     anchor("Forty", *at(4, 0, 0))
@@ -389,7 +388,7 @@ def TaxiVan():
     join("Body", parts)
     wheels = []
     for x in (-3.0, 3.0):
-        for y in (-1.35, 1.35):
+        for y in (-1.42, 1.42):
             wheels += [tube("t", 0.68, 0.5, (x, y, 0.68), RUBBER, "Y", 28), tube("h", 0.36, 0.52, (x, y, 0.68), STEEL, "Y", 16)]
     join("Wheels", wheels)
     turned(tube("Pipe", 0.1, 0.8, (0, 0, 0), TIN, seg=12), "Y", 90, (-4.9, -0.9, 0.5))

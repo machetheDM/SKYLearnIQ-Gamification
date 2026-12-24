@@ -69,14 +69,14 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0.1, 1.85, 0, 9.6, 8, 9);
+            Scene.Look(-0.15, 1.85, 0, 9.9, 5, 9);
             stand = Scene.Add("SideStand");
             hot = Scene.Add("WarmPlate"); hot.Tap = "plate";
             beaker = Scene.Add("BeakerLarge", 0, 0.4, 0); beaker.Liquid.Volume = 430; beaker.Liquid.Colour = "CFE8F5"; beaker.Liquid.Alpha = 0.4; beaker.Tap = "plate";
             thermometer = Scene.Add("Thermometer", 0.3, 0.6, 0.1); thermometer.Turn = new V3(0, 0, -5); thermometer.Scale = 0.75;
             burner = Scene.Add("Burner"); burner.Visible = false;
             tube = Scene.Add("BoilingTube"); tube.Tap = "drops";
-            var a = Bottle("Alcohol", -3.05, -0.1, 0.17, "alcohol"); var b = Bottle("Acid", -2.3, -0.75, 0.17, "acid");
+            var a = Bottle("Alcohol", -3.0, -0.55, 0.17, "alcohol"); var b = Bottle("Acid", -2.24, -0.55, 0.17, "acid");
             alcoholSign = Scene.Signs.First(s => s.Parent == a); acidSign = Scene.Signs.First(s => s.Parent == b);
             sulphuric = Scene.Add("Dropper", 1.2, 0, -0.55); sulphuric.Tap = "drops"; Scene.Label("Conc. H₂SO₄", 1.2, 1.38, -0.55, 0.15);
             soda = Scene.Add("Beaker", 2.35, 0, -0.1); soda.Tap = "pour"; soda.Liquid.Volume = 120; soda.Liquid.Colour = Clear; Scene.Label("Na₂CO₃ solution", 2.35, -0.12, -0.75, 0.15);
@@ -85,10 +85,10 @@ namespace Quest.Lab
             drops = Scene.Emit(new Emitter { Size = 0.035, Colour = "E8EEF2", Gravity = 9, Life = 0.7, Alpha = 0.95 });
             stream = Scene.Emit(new Emitter { Size = 0.05, Colour = "E6EDF0", Gravity = 12, Life = 0.55, Alpha = 0.9 });
             fizz = Scene.Emit(new Emitter { Size = 0.03, Colour = "FFFFFF", Speed = new V3(0, 0.6, 0), Spread = 0.28, Life = 1 });
-            smell = Scene.Emit(new Emitter { Size = 0.05, Grow = 0.09, Speed = new V3(-0.15, 0.55, -0.5), Wander = 0.2, Spread = 0.2, Life = 2.2, Alpha = 0.45 });
+            smell = Scene.Emit(new Emitter { Size = 0.03, Grow = 0.018, Speed = new V3(-0.15, 0.5, -0.5), Wander = 0.28, Spread = 0.22, Life = 2.4, Alpha = 0.5 });
             fire = Scene.Emit(new Emitter { Size = 0.12, Colour = "FB923C", Speed = new V3(0, 1.7, 0), Wander = 0.35, Spread = 0.08, Life = 0.6, Alpha = 0.9, Bright = true });
             bubbles = Scene.Emit(new Emitter { Size = 0.022, Colour = "FFFFFF", Speed = new V3(0, 0.5, 0), Spread = 0.07, Life = 1.2, Alpha = 0.8 });
-            model = new MoleculeModel(Scene, 0.24); modelName = Scene.Label("", 1.75, 2.62, 0, 0.17);
+            model = new MoleculeModel(Scene, 0.24); modelName = Scene.Label("", 1.75, 2.5, 0, 0.17);
 
             bool At(params Stage[] s) => s.Contains(stage) && flash <= 0;
             alcohol = Choice("alcohol", "Alcohol", alcohols); alcohol.Visible = () => At(Stage.Choose);
@@ -134,7 +134,7 @@ namespace Quest.Lab
         {
             stage = Stage.Smelt; waft = 2.5;
             string s = smells[acid.Index, alcohol.Index].ToLowerInvariant();
-            if (Share >= 0.5) { var m = Product; Message = $"You waft the vapour towards your nose. It smells strongly of: {s}. You made {m.Name}."; model.Show(m); model.Visible = true; modelName.Text = m.Name + "\n" + m.Condensed; }
+            if (Share >= 0.5) { var m = Product; Message = $"You waft the vapour towards your nose. It has a strong smell: {s}. You made {m.Name}."; model.Show(m); model.Visible = true; modelSize = Math.Min(1, 1.5 / (0.24 * m.Atoms.Max(a => Math.Abs(a.at.X)))); modelName.Text = m.Name + "\n" + (m.Condensed.Length > 22 ? m.Condensed.Replace("COO", "COO\n") : m.Condensed); }
             else if (Share >= 0.12) Message = $"There is a very faint smell: {s}. Most of the alcohol and acid did not react.";
             else Message = "You smell only the alcohol. Almost no ester formed.";
         }
@@ -176,14 +176,14 @@ namespace Quest.Lab
             bool poured = pour >= 0.5; double soak = Smooth((pour - 0.4) / 0.5);
             soda.Liquid.Volume = 120 + 9 * soak; soda.Liquid.Colour = Clear;
             // Long esters float as an oily layer. The short ones mostly dissolve.
-            double oily = Share * (0.35 + 0.65 * Clamp((alcoholC[alcohol.Index] + acidC[acid.Index] - 3) / 4.0));
+            double oily = Share * (0.12 + 0.88 * Clamp((alcoholC[alcohol.Index] + acidC[acid.Index] - 3) / 4.0));
             layer.At = soda.Surface - V3.Up * 0.004; layer.Scale = new V3(1, 0.012 + 0.05 * oily, 1); layer.Visible = poured && oily > 0.05;
             fizz.At = soda.At + V3.Up * 0.1; fizz.Ceiling = soda.Surface.Y; fizz.Rate = poured && pour < 1 ? 60 : Math.Max(0, fizz.Rate - 25 * dt);
-            smell.At = soda.At + V3.Up * 0.75; smell.Rate = waft > 0.4 ? 16 : 0; smell.Colour = Share < 0.12 ? "DCE5EA" : new[] { "D9C7F0", "BFD7F5", "F7DC5B", "FBA64A" }[alcohol.Index];
-            model.Put(new V3(1.75, 3.4, 0), new V3(-10, 30 * Math.Sin(clock * 0.8), 0));
-            alcoholSign.Text = alcohols[alcohol.Index]; acidSign.Text = acids[acid.Index].Replace(" acid", "\nacid"); alcoholSign.Size = 0.12; acidSign.Size = 0.13;
+            smell.At = soda.At + V3.Up * 0.75; smell.Rate = waft > 0.4 ? 34 : 0; smell.Colour = Share < 0.12 ? "DCE5EA" : new[] { "D9C7F0", "BFD7F5", "F7DC5B", "FBA64A" }[alcohol.Index];
+            model.Put(new V3(1.75, 3.4, 0), new V3(-10, 30 * Math.Sin(clock * 0.8), 0), modelSize);
+            alcoholSign.Text = alcohols[alcohol.Index]; acidSign.Text = acids[acid.Index].Replace(" acid", "\nacid"); alcoholSign.Size = alcohol.Index > 1 ? 0.1 : 0.12; acidSign.Size = 0.13;
         }
-        double lift = 1;
+        double lift = 1, modelSize = 1;
 
         protected override Cell[] Measure()
         {

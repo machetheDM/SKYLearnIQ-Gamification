@@ -9,17 +9,17 @@ namespace Quest.Lab
     {
         static readonly (string name, string group, string general, string shape)[] facts =
         {
-            ("Alkane", "only C–C and C–H", "C<sub>n</sub>H<sub>2n+2</sub>", "109,5°, tetrahedral"), ("Alkene", "C=C", "C<sub>n</sub>H<sub>2n</sub>", "120°, trigonal planar"),
-            ("Alkyne", "C≡C", "C<sub>n</sub>H<sub>2n−2</sub>", "180°, linear"), ("Haloalkane", "C–X (here X is Cl)", "C<sub>n</sub>H<sub>2n+1</sub>X", "109,5°, tetrahedral"),
-            ("Alcohol", "–OH, hydroxyl", "C<sub>n</sub>H<sub>2n+1</sub>OH", "109,5°, tetrahedral"), ("Aldehyde", "–CHO, carbonyl at the end", "C<sub>n</sub>H<sub>2n</sub>O", "120°, trigonal planar"),
-            ("Ketone", "C–CO–C, carbonyl inside", "C<sub>n</sub>H<sub>2n</sub>O", "120°, trigonal planar"), ("Carboxylic acid", "–COOH, carboxyl", "C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub>", "120°, trigonal planar"),
-            ("Ester", "–COO–", "C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub>", "120°, trigonal planar")
+            ("Alkane", "C–C only", "C<sub>n</sub>H<sub>2n+2</sub>", "The bonds around each carbon atom are tetrahedral, about 109,5° apart."), ("Alkene", "C=C", "C<sub>n</sub>H<sub>2n</sub>", "The bonds around each carbon atom of C=C are trigonal planar, about 120° apart."),
+            ("Alkyne", "C≡C", "C<sub>n</sub>H<sub>2n−2</sub>", "The bonds around each carbon atom of C≡C are linear, 180° apart."), ("Haloalkane", "C–X (X is Cl)", "C<sub>n</sub>H<sub>2n+1</sub>X", "The bonds around each carbon atom are tetrahedral, about 109,5° apart."),
+            ("Alcohol", "–OH", "C<sub>n</sub>H<sub>2n+1</sub>OH", "The bonds around each carbon atom are tetrahedral, about 109,5° apart."), ("Aldehyde", "–CHO", "C<sub>n</sub>H<sub>2n</sub>O", "The bonds around the carbon atom of C=O are trigonal planar, about 120° apart."),
+            ("Ketone", "C=O inside", "C<sub>n</sub>H<sub>2n</sub>O", "The bonds around the carbon atom of C=O are trigonal planar, about 120° apart."), ("Carboxylic acid", "–COOH", "C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub>", "The bonds around the carbon atom of C=O are trigonal planar, about 120° apart."),
+            ("Ester", "–COO–", "C<sub>n</sub>H<sub>2n</sub>O<sub>2</sub>", "The bonds around the carbon atom of C=O are trigonal planar, about 120° apart.")
         };
 
         LabChoice series, isomer;
         LabSlider carbons, place;
         MoleculeModel one, two;
-        Sign nameOne, nameTwo, same;
+        Sign nameOne, nameTwo;
         Prop table;
         Molecule first, second;
         double angle; bool turning = true;
@@ -46,7 +46,7 @@ namespace Quest.Lab
             Scene.Look(0, 3.1, 0, 14.5, 0, 7);
             table = Scene.Add("MoleculeStand");
             one = new MoleculeModel(Scene, 0.8); two = new MoleculeModel(Scene, 0.8);
-            nameOne = Scene.Label("", 0, 0, 0, 0.42); nameTwo = Scene.Label("", 0, 0, 0, 0.42, "1D4ED8"); same = Scene.Label("", 0, 0, 0, 0.32, "475569");
+            nameOne = Scene.Label("", 0, 0, 0, 0.42); nameTwo = Scene.Label("", 0, 0, 0, 0.42, "1D4ED8");
 
             series = Choice("series", "Homologous series", facts.Select(f => f.name).ToArray(), () => { place.Set(Molecule.FirstPlace(Type)); Rebuild(); }); series.Index = 4;
             carbons = Slider("carbons", "Carbon atoms", 1, 6, 1, 3, "", Rebuild);
@@ -94,20 +94,19 @@ namespace Quest.Lab
                 else if (N < Molecule.Least(other)) said = "Add carbon atoms. The other series needs a longer chain.";
                 else { second = Molecule.Make(other, N, Molecule.FirstPlace(other)); said = "Functional isomers have the same atoms in different functional groups, so they belong to different homologous series."; }
             }
-            else if (said == "") said = $"This is {first.Name}. " + (Type == Homologous.Alkane ? "Every carbon atom has four single bonds." : "The functional group glows yellow.");
-            Message = said.Trim();
+            else if (said == "") said = $"This is {first.Name}. {facts[(int)Type].shape}";
+            Message = (said + (second != null ? $" Both molecules are {first.Formula}." : "")).Trim();
 
             one.Show(first); one.Visible = true;
             if (second != null) two.Show(second);
             two.Visible = second != null;
             nameOne.Text = first.Name + "\n" + first.Condensed; nameTwo.Text = second == null ? "" : second.Name + "\n" + second.Condensed;
-            same.Text = second == null ? "" : "Both are " + first.Formula;
             bool pair = second != null;
             // Show long molecules from a little further back.
             double reach = Math.Max(first.Atoms.Max(a => a.at.X), second?.Atoms.Max(a => a.at.X) ?? 0) * 0.8 + 0.5;
-            Scene.Look(0, pair ? 3.35 : 2.6, 0, Math.Max(pair ? 14.5 : 11, reach * 2 / 0.6), 0, 7);
-            nameOne.At = new V3(0, pair ? 6.95 : 5.0, 0); nameTwo.At = new V3(0, 0.75, -2.3); same.At = new V3(0, 3.75, 0);
-            heightOne = pair ? 5.3 : 2.75; heightTwo = 2.25;
+            Scene.Look(0, pair ? 4.0 : 2.75, 0, Math.Max(pair ? 17.8 : 11.5, reach * 2 / 0.62), 0, 7);
+            nameOne.At = pair ? new V3(0, 4.35, 0) : new V3(0, 0.75, -2.3); nameTwo.At = new V3(0, 0.3, -2.3);
+            heightOne = pair ? 6.35 : 2.95; heightTwo = 2.5;
         }
         double heightOne, heightTwo;
 
@@ -134,8 +133,8 @@ namespace Quest.Lab
                 Slips = { new Slip { Code = "missed-double-branch", Value = () => 2, Help = "Try a chain of three carbon atoms with two methyl groups." }, new Slip { Code = "same-molecule-twice", Value = () => 4, Help = "Two of your structures may be the same molecule, turned around. Name each one to check." } },
                 Working = () => new[] { "Pentane: CH₃CH₂CH₂CH₂CH₃", "2-methylbutane: CH₃CH₂CH(CH₃)CH₃", "2,2-dimethylpropane: C(CH₃)₄" }
             });
-            Ask("Shape", 1, "How are the three bonds around the carbon atom of a C=O group arranged?", "Three groups of electrons spread out as far as they can: flat, with about 120° between them.",
-                "Flat, about 120° apart", ("Like a pyramid, about 109,5° apart", "", ""), ("In a straight line", "", ""));
+            Ask("Shape", 1, "In which molecule do all the atoms lie in one straight line?", "Each carbon atom of ethyne has a triple bond and one single bond. These two point in opposite directions.",
+                "Ethyne, HC≡CH", ("Ethene, H₂C=CH₂", "", ""), ("Ethane, CH₃CH₃", "", ""), ("Methanol, CH₃OH", "", ""));
         }
     }
 }

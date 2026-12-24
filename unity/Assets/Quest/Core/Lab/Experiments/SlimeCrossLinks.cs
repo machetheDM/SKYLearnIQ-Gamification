@@ -45,7 +45,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0.25, 2.35, 0, 10.6, 0, 8);
+            Scene.Look(0.05, 2.35, 0, 11.2, 0, 10);
             var glue = Scene.Add("GlueBottle", -3.35, 0, 0.35); Scene.Display(glue, "Label", 0.26, "FFFFFF").Text = "PVA";
             cylinder = Scene.Add("Cylinder", -2.55, 0, 0.6); cylinder.Scale = 0.7; cylinder.Liquid.Colour = "E8F1F5"; cylinder.Tap = "amount"; Scene.Label("Borax", -2.55, 1.62, 0.6, 0.16);
             cup = Scene.Add("MixCup", -2.75, 0, -0.75); cup.Tap = "stir"; cup.Liquid.Alpha = 0.96;
@@ -97,11 +97,13 @@ namespace Quest.Lab
         static List<V3> Wave(int i)
         {
             var p = new List<V3>();
-            for (int k = 0; k <= 40; k++) { double x = -1.75 + 3.5 * k / 40; p.Add(new V3(x, 0.085 * Math.Sin(x * 5 + i * 1.9), 0)); }
+            double end = Reach(i); for (int k = 0; k <= 32; k++) { double x = -end + 2 * end * k / 32; p.Add(new V3(x, WaveY(i, x), 0)); }
             return p;
         }
+        /// <summary>Half the length of a chain that stays inside the glass while it slides.</summary>
+        static double Reach(int i) => Math.Sqrt(1.55 - Row(i) * Row(i)) - 0.2;
         static double WaveY(int i, double x) => 0.085 * Math.Sin(x * 5 + i * 1.9);
-        double Row(int i) => (i - 2) * 0.44;
+        static double Row(int i) => (i - 2) * 0.44;
 
         protected override void Tick(double dt)
         {
@@ -139,9 +141,8 @@ namespace Quest.Lab
             var points = new List<V3>(); var tri = new List<int>();
             for (int n = 0; n < count; n++)
             {
-                int i = n % 4; double x = -0.95 + 1.9 * ((n * 0.618 + 0.13 * i) % 1);
+                int i = n % 4; double end = Math.Min(Reach(i), Reach(i + 1)) - 0.12, x = -end + 2 * end * ((n / 4 * 0.618 + 0.23 * i + 0.3) % 1);
                 double low = Row(i) + WaveY(i, x - slide[i] * 0.6), high = Row(i + 1) + WaveY(i + 1, x - slide[i + 1] * 0.6);
-                if (x * x + Math.Pow((low + high) / 2, 2) > 1.35) continue;
                 Bar(points, tri, new V3(x, low, -0.01), new V3(x, high, -0.01), 0.026); Bar(points, tri, new V3(x, (low + high) / 2 - 0.06, -0.01), new V3(x, (low + high) / 2 + 0.06, -0.01), 0.07);
             }
             links.At = lens.At; links.Set(points, tri);
@@ -161,7 +162,7 @@ namespace Quest.Lab
             double t = testing == 1 ? Math.Min(1, test / 3) : 1, d = flowed / 10 * Math.Sqrt(Smooth(t) * 0.4 + t * 0.6);
             if (testing == 1 && test > 3.2) End();
             var from = board.Anchor("Zero"); var to = board.Anchor("Forty"); var along = (to - from).Unit;
-            double half = 0.22 + d / 2, thick = Math.Max(0.06, 0.24 / Math.Sqrt(half / 0.22));
+            double half = Math.Max(0.24, d / 2 + 0.1), thick = Math.Max(0.06, 0.24 / Math.Sqrt(half / 0.22));
             blob.Visible = true; blob.At = from + along * (d - half + 0.03) + new V3(0, 0.0, -0.02); blob.Turn = new V3(0, 0, -16); blob.Scale = new V3(half, thick, 0.32 - 0.02 * d);
             mark.Visible = true; mark.Text = Num(d * 10, 0) + " cm"; mark.At = from + along * d + new V3(0, 0.55, 0);
         }
@@ -177,11 +178,27 @@ namespace Quest.Lab
             double back = snapped ? Smooth(test / 0.5) : 0, r = Math.Min(0.16, 0.2 / Math.Sqrt(Math.Max(0.4, wide) * 2.2)), sag = 0.10 * wide * Math.Exp(-borax / 8);
             if (testing != 2) back = 1;
             mark.Visible = true; mark.Text = stretched < 1 ? "Too runny" : Num(grip, 0) + " cm"; mark.At = middle + new V3(0, 0.6, 0);
-            if (back <= 0) { strand.Visible = true; strand.Tube(Thread(pegA.At, pegB.At, sag), r, 10); return; }
+            if (back <= 0) { strand.Visible = true; Rope(strand, Thread(pegA.At, pegB.At, sag), t => r * (1 + 1.1 * Math.Pow(2 * t - 1, 4))); return; }
             // After it breaks, both ends pull back and hang down.
             strand.Visible = stump.Visible = true; double keep = 0.5 - 0.32 * back, hang = 0.35 * back;
-            strand.Tube(new[] { pegA.At, pegA.At + new V3(wide * keep * 0.5, -hang * 0.4, 0), pegA.At + new V3(wide * keep * 0.8, -hang, 0) }, r * (1 + back * 0.5), 10);
-            stump.Tube(new[] { pegB.At, pegB.At + new V3(-wide * keep * 0.5, -hang * 0.4, 0), pegB.At + new V3(-wide * keep * 0.8, -hang, 0) }, r * (1 + back * 0.5), 10);
+            Rope(strand, new[] { pegA.At, pegA.At + new V3(wide * keep * 0.5, -hang * 0.4, 0), pegA.At + new V3(wide * keep * 0.8, -hang, 0) }, t => r * (1.6 - 1.45 * t * t));
+            Rope(stump, new[] { pegB.At, pegB.At + new V3(-wide * keep * 0.5, -hang * 0.4, 0), pegB.At + new V3(-wide * keep * 0.8, -hang, 0) }, t => r * (1.6 - 1.45 * t * t));
+        }
+
+        /// <summary>A round strand whose thickness changes along its length, with closed ends.</summary>
+        static void Rope(Shape s, IList<V3> path, Func<double, double> radius)
+        {
+            var points = new List<V3>(); var tri = new List<int>(); const int sides = 10; int last = path.Count - 1;
+            for (int i = -1; i <= last + 1; i++)
+            {
+                int j = Math.Min(last, Math.Max(0, i)); var d = (path[Math.Min(j + 1, last)] - path[Math.Max(j - 1, 0)]).Unit; var up = V3.Cross(d, new V3(0, 0, 1)).Unit; double r = i < 0 || i > last ? 0 : radius((double)j / last);
+                for (int k = 0; k < sides; k++)
+                {
+                    double a = 2 * Math.PI * k / sides; points.Add(path[j] + up * (Math.Cos(a) * r) + new V3(0, 0, Math.Sin(a) * r)); if (i < 0) continue;
+                    int q = (k + 1) % sides, n = (i + 1) * sides; tri.AddRange(new[] { n + k - sides, n + k, n + q - sides, n + q - sides, n + k, n + q });
+                }
+            }
+            s.Set(points, tri);
         }
 
         static List<V3> Thread(V3 a, V3 b, double sag)

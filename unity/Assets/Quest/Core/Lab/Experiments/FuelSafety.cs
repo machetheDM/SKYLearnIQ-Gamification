@@ -60,18 +60,18 @@ namespace Quest.Lab
             Scene.Room = "";
             kitchen = Scene.Add("HomeKitchen"); garage = Scene.Add("StreetGarage");
             ring = Scene.Add("GasRing", -0.6, 0.02, 0); wick = Scene.Add("WickStove", -0.6, 0.02, 0); pot = Scene.Add("CookPot"); ring.Tap = wick.Tap = pot.Tap = "light";
-            taxi = Scene.Add("TaxiVan", 0.4, 0, 1.6); taxi.Tap = "light";
-            alarm = Scene.Add("GasAlarm"); display = Scene.Display(alarm, "Display", 0.42);
+            taxi = Scene.Add("TaxiVan", 0.9, 0, 1.6); taxi.Tap = "light";
+            alarm = Scene.Add("GasAlarm"); display = Scene.Display(alarm, "Display", 0.34);
             flames = Scene.Shape("3B82F6", 0.8, true);
-            smoke = Scene.Emit(new Emitter { Colour = "26262A", Size = 0.09, Grow = 0.1, Life = 2.6, Alpha = 0.6 });
+            smoke = Scene.Emit(new Emitter { Colour = "26262A", Size = 0.05, Grow = 0.03, Life = 2.4, Alpha = 0.75 });
             good = Scene.Emit(new Emitter { Colour = "3B82F6", Life = 3, Alpha = 1 }); waterGas = Scene.Emit(new Emitter { Colour = "F8FAFC", Life = 3, Alpha = 1 }); poison = Scene.Emit(new Emitter { Colour = "DC2626", Life = 4.5, Alpha = 1 });
-            boil = Scene.Emit(new Emitter { Colour = "F8FAFC", Size = 0.12, Grow = 0.2, Speed = new V3(0.1, 0.9, 0), Life = 1.6, Alpha = 0.3 });
-            equation = Scene.Label("", 0, 0, 0, 0.4); key1 = Scene.Label("CO₂: blue", 0, 0, 0, 0.36, "1D4ED8"); key2 = Scene.Label("CO: red", 0, 0, 0, 0.36, "B91C1C"); key3 = Scene.Label("H₂O: white", 0, 0, 0, 0.36, "475569");
+            boil = Scene.Emit(new Emitter { Colour = "F8FAFC", Size = 0.05, Grow = 0.06, Speed = new V3(0.1, 0.9, 0), Spread = 0.12, Wander = 0.22, Life = 1.7, Alpha = 0.4 });
+            equation = Scene.Label("", 0, 0, 0, 0.4); key1 = Scene.Label("CO₂: blue", 0, 0, 0, 0.33, "1D4ED8"); key2 = Scene.Label("CO: red", 0, 0, 0, 0.33, "B91C1C"); key3 = Scene.Label("H₂O: white", 0, 0, 0, 0.33, "475569");
 
             place = Choice("place", "Place and fuel", new[] { "Gas stove", "Paraffin stove", "Taxi in a garage" }, Move);
             air = Slider("air", "Window open", 0, 100, 10, 0); air.Format = v => v == 0 ? "Closed" : v == 100 ? "Wide open" : Num(v) + " %";
             Button("light", "Light the stove", Light, true).Text = () => place.Index == 2 ? (lit ? "Switch the engine off" : "Start the engine") : lit ? "Put the stove out" : "Light the stove";
-            Button("reset", "Air the room and start again", () => { Clear(); Message = "The air is clean again."; }).Enabled = () => minutes > 0;
+            Button("reset", "Air the room and start again", () => { CleanAir(); Message = "The air is clean again."; }).Enabled = () => minutes > 0;
             Read("Time", () => Num(Math.Floor(minutes), 0) + " min"); Read("Carbon monoxide", () => Num(Round(ppm), 0) + " ppm");
             Read("Fuel burnt", () => Num(burnt, 0) + " g"); Read("Energy released", () => Num(energy / 1000, 2) + " MJ");
             Move(); Message = "The window is closed. Light the stove and watch the flame.";
@@ -80,18 +80,18 @@ namespace Quest.Lab
 
         static double Round(double v) => v < 100 ? Math.Round(v) : Math.Round(v / 10) * 10;
 
-        void Clear() { lit = false; minutes = ppm = stale = burnt = energy = bad = soot = 0; foreach (var e in new[] { smoke, good, poison, waterGas, boil }) e.Clear(); }
+        void CleanAir() { lit = false; minutes = ppm = stale = burnt = energy = bad = soot = 0; foreach (var e in new[] { smoke, good, poison, waterGas, boil }) e.Clear(); }
 
         void Move()
         {
-            Clear(); bool car = place.Index == 2;
+            CleanAir(); bool car = place.Index == 2;
             air.Label = car ? "Garage door open" : "Window open";
             kitchen.Visible = !car; garage.Visible = car; ring.Visible = place.Index == 0; wick.Visible = place.Index == 1; pot.Visible = !car; taxi.Visible = car;
-            if (!car) { var s = place.Index == 0 ? ring : wick; pot.At = s.Anchor("Top"); flames.At = s.Anchor("Ring"); Scene.Look(1.1, 3.5, 0, 15.5, 4, 6); alarm.At = new V3(5.4, 7.6, 6.6); alarm.Scale = 1.35; }
-            else { Scene.Look(0.4, 2.5, 0, 16.5, -14, 9); alarm.At = new V3(5.85, 4.5, 6.2); alarm.Scale = 1.1; }
+            if (!car) { var s = place.Index == 0 ? ring : wick; pot.At = s.Anchor("Top"); flames.At = s.Anchor("Ring"); Scene.Look(1.1, 3.0, 0, 17, 4, 6); alarm.At = new V3(5.4, 7.6, 6.6); alarm.Scale = 1.35; }
+            else { Scene.Look(-0.1, 2.3, 0, 18.5, 8, 10); alarm.At = new V3(5.85, 4.5, 6.2); alarm.Scale = 1.1; }
             if (car) Flames(new[] { V3.Zero }, 0.01, 0.01); else { double r = place.Index == 0 ? 0.52 : 0.47; int n = place.Index == 0 ? 14 : 18; Flames(Enumerable.Range(0, n).Select(i => new V3(r * Math.Cos(2 * Math.PI * i / n), 0, r * Math.Sin(2 * Math.PI * i / n))).ToArray(), place.Index == 0 ? 0.075 : 0.09, 0.42); }
-            var foot = car ? new V3(0.4, -0.35, -4.4) : new V3(1.1, -0.42, -2.9);
-            equation.At = foot; key1.At = foot + new V3(-2.35, -0.62, 0); key2.At = foot + new V3(-0.25, -0.62, 0); key3.At = foot + new V3(2, -0.62, 0);
+            var foot = car ? new V3(-0.1, -0.35, -3.6) : new V3(1.1, 0.05, -2.9);
+            equation.At = foot; key1.At = foot + new V3(-2.35, -0.55, 0); key2.At = foot + new V3(-0.25, -0.55, 0); key3.At = foot + new V3(2, -0.55, 0);
             Message = car ? "An old taxi without a catalytic converter stands in a garage." : place.Index == 0 ? "A pot of water stands on a gas ring." : "A pot of water stands on a paraffin stove.";
         }
 
@@ -136,18 +136,18 @@ namespace Quest.Lab
             kitchen["Sash"].Move = new V3(0, 2.4 * open, 0); garage["Door"].Scale = new V3(1, 1 - 0.88 * open, 1);
             soot = Clamp(soot + (lit && !car ? bad * f.Stale * dt * 0.35 : 0)); pot["Soot"].Colour = Mix("B9BEC6", "1A1A1C", soot);
             double yellow = Clamp(car ? 0 : bad * (place.Index == 1 ? 1.3 : 1.1) + (place.Index == 1 ? 0.12 : 0));
-            flames.Visible = lit && !car; flames.Colour = Mix("3B82F6", "FDB022", yellow); flames.Alpha = 0.75 + 0.2 * yellow;
+            flames.Visible = lit && !car; flames.Colour = Mix("2F6FF0", "FDB022", yellow); flames.Alpha = 0.75 + 0.2 * yellow;
             flames.Scale = new V3(1, (1 + 0.55 * yellow) * (1 + (0.05 + 0.15 * yellow) * Math.Sin(clock * 13)), 1);
             wick["Wick"].Glow = lit ? 1 : 0; ring["Knob"].Turn = wick["Knob"].Turn = new V3(0, 0, lit ? 90 : 0);
-            if (car) taxi.At = new V3(0.4, lit ? 0.012 * Math.Sin(clock * 40) : 0, 1.6);
+            if (car) taxi.At = new V3(0.9, lit ? 0.012 * Math.Sin(clock * 40) : 0, 1.6);
             var from = car ? taxi.Anchor("Exhaust") : flames.At + V3.Up * 0.5;
             var push = car ? new V3(-0.6, 0.35, -0.3) : new V3(0, 1.0, 0);
             void Puff(Emitter e, double rate, double size) { e.At = from; e.Speed = push; e.Rate = lit ? rate : 0; e.Size = size; e.Spread = car ? 0.08 : 1.35; e.Wander = car ? 0.45 : 0.35; }
             // One dot is a molecule. The share of red dots is made larger than the real share, so that it can be seen.
             double seen = Math.Min(0.75, share * 4);
-            Puff(good, 9 * (1 - seen), 0.075); Puff(poison, 9 * seen, 0.075); Puff(waterGas, 10, 0.055); Puff(smoke, 26 * (car ? 0.25 + 0.3 * bad : Math.Max(0, bad - 0.25) * (place.Index == 1 ? 1 : 0.6)), 0.08);
-            smoke.Grow = car ? 0.3 : 0.12; smoke.Alpha = car ? 0.3 : 0.6;
-            boil.At = pot.Anchor("Steam"); boil.Rate = !car && energy > 600 && lit ? 12 : 0;
+            Puff(good, 9 * (1 - seen), 0.09); Puff(poison, 9 * seen, 0.1); Puff(waterGas, 10, 0.07); Puff(smoke, 50 * (car ? 0.25 + 0.3 * bad : Math.Max(0, bad - 0.25) * (place.Index == 1 ? 1 : 0.6)), 0.05);
+            smoke.Grow = car ? 0.06 : 0.03;
+            boil.At = pot.Anchor("Steam"); boil.Rate = !car && energy > 600 && lit ? 26 : 0;
             display.Text = Num(Round(ppm), 0) + " ppm"; bool danger = ppm >= 35; alarm["Light"].Glow = danger && Math.Sin(clock * 9) > 0 ? 1 : 0; alarm["Light"].Colour = danger ? "FF2A1F" : "7F1D1D";
             bool poor = lit && share > 0.045; equation.Text = !lit ? f.Name + ", " + f.Formula : poor ? "Some of it: " + f.Incomplete : f.Complete; equation.Colour = poor ? "B91C1C" : "0F172A";
             equation.Size = equation.Text.Length > 44 ? 0.31 : 0.36;
@@ -160,7 +160,7 @@ namespace Quest.Lab
             if (level == told) return;
             if (level > told) Message = level switch
             {
-                1 => "The alarm sounds: 35 ppm. Nobody can see or smell this gas.",
+                1 => "The alarm sounds at 35 ppm. Nobody can see or smell this gas.",
                 2 => "At 200 ppm people get a headache within 2 to 3 hours, and often blame flu.",
                 3 => "At 800 ppm people are dizzy and sick within 45 minutes, and may then pass out.",
                 _ => "At 1 600 ppm people die within about 2 hours. A real alarm has long since told everyone to get out."

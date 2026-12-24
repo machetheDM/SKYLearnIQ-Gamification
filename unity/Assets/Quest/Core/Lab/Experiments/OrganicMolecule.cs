@@ -192,7 +192,7 @@ namespace Quest.Lab
         }
 
         public bool Visible { set { foreach (var s in balls) s.Visible = value && s.Points.Length > 0; sticks.Visible = value; halo.Visible = value && Highlight && halo.Points.Length > 0; } }
-        public void Put(V3 at, V3 turn) { foreach (var s in balls.Concat(new[] { sticks, halo })) { s.At = at; s.Turn = turn; } }
+        public void Put(V3 at, V3 turn, double size = 1) { foreach (var s in balls.Concat(new[] { sticks, halo })) { s.At = at; s.Turn = turn; s.Scale = new V3(size, size, size); } }
 
         public void Show(Molecule m)
         {

@@ -26,7 +26,7 @@ namespace Quest.Lab
             new Model("MixCup", new[] { "Glass" }, new Dictionary<string, V3> { ["Mouth"] = new V3(0, 0.88, 0) }, new double[] { 0.27, 0.03, 0.36, 0.85 }),
             new Model("StirStick", new[] { "Stick" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("GlueBottle", new[] { "Band", "Body", "Cap" }, new Dictionary<string, V3> { ["Label"] = new V3(0, 0.49, -0.335) }, new double[] {  }),
-            new Model("SlimeBoard", new[] { "Board", "Marks" }, new Dictionary<string, V3> { ["Zero"] = new V3(-2.05, 1.42, 0), ["Forty"] = new V3(1.795, 0.3175, 0) }, new double[] {  }),
+            new Model("SlimeBoard", new[] { "Board", "Marks", "Rail" }, new Dictionary<string, V3> { ["Zero"] = new V3(-2.05, 1.42, 0), ["Forty"] = new V3(1.795, 0.3175, 0) }, new double[] {  }),
             new Model("SlimePeg", new[] { "Peg" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("DropRule", new[] { "Body", "Marks" }, new Dictionary<string, V3> { ["Zero"] = new V3(0, 0.1, 0) }, new double[] {  }),
             new Model("ZoomLens", new[] { "Glass", "Rim" }, new Dictionary<string, V3> {  }, new double[] {  }),
