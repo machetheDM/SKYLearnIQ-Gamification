@@ -4,6 +4,10 @@ namespace Quest.Lab
 {
     public static class AcidsLab
     {
-        public static readonly Func<Experiment>[] All = { () => new OxalicTitration() };
+        public static readonly Func<Experiment>[] All =
+        {
+            () => new OxalicTitration(), () => new StandardSolution(), () => new VinegarTitration(), () => new IndicatorChoice(),
+            () => new StrongWeakAcids(), () => new SaltHydrolysis(), () => new MineDrainage()
+        };
     }
 }
