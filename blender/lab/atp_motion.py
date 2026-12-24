@@ -52,3 +52,81 @@ def AtpMotionTower():
 def AtpMotionPad():
     """Soft landing mat, 2 m wide. The ground is at 0, and its top is at 0 too: the mat lies in a shallow box."""
     join("Pad", [box("mat", (2.3, 2.3, 0.06), (0, 0, 0.0), mat("Matte", "2563EB"), 0.02)] + [box("stripe", (2.31, 0.12, 0.062), (0, y, 0.001), WHITE) for y in (-0.75, 0.75)])
+
+
+# ---- a bakkie on a gravel road
+@model
+def AtpMotionBakkie():
+    """Single-cab bakkie, 5,1 m long, facing right, loaded with crates of oranges. The wheels stand on z = 0 and spin about y."""
+    w, paint, dark = 1.75, mat("Paint", "F1F5F9"), DARK
+    window = [(-0.12, 1.12), (0.98, 1.12), (0.58, 1.62), (-0.12, 1.62)]
+    cab = side_profile("cab", [(-0.34, 0.5), (2.42, 0.5), (2.55, 0.72), (2.5, 0.98), (1.38, 1.1), (0.72, 1.74), (-0.22, 1.76), (-0.34, 1.6)], w, paint, [window])
+    for v in cab.data.vertices:                     # the cab gets narrower towards the roof
+        z = v.co.z + cab.location.z
+        if z > 1.1:
+            v.co.y *= 1 - 0.13 * min(1, (z - 1.1) / 0.66)
+    tub = [box("side", (2.22, 0.07, 0.56), (-1.45, s * (w / 2 - 0.035), 0.84), paint, 0.015) for s in (-1, 1)] + [box("floor", (2.22, w - 0.08, 0.08), (-1.45, 0, 0.62), dark), box("tail", (0.07, w, 0.56), (-2.55, 0, 0.84), paint, 0.015), box("head", (0.06, w, 0.6), (-0.4, 0, 0.85), paint)]
+    join("Body", [cab, *tub])
+    trim = [side_profile("g", window, w - 0.28, GLASS, bevel=0.004), side_profile("screen", [(1.31, 1.14), (0.76, 1.68), (0.79, 1.7), (1.36, 1.13)], w - 0.42, mat("Matte", "31475C"), bevel=0.004)]
+    trim += [tube("arch", 0.46, w + 0.012, (x, 0, 0.42), dark, "Y", 26) for x in (1.58, -1.55)]
+    trim += [box("chassis", (4.6, 0.8, 0.16), (0, 0, 0.46), dark), box("bumper", (0.14, w, 0.2), (2.56, 0, 0.56), dark, 0.04), box("back", (0.12, w, 0.16), (-2.62, 0, 0.55), STEEL, 0.03), box("grille", (0.03, 0.9, 0.2), (2.545, 0, 0.8), dark), pipe("exhaust", [(-1.9, -0.55, 0.36), (-2.7, -0.55, 0.36)], 0.035, STEEL, 8)]
+    for s in (-1, 1):
+        trim += [box("lamp", (0.06, 0.32, 0.17), (2.52, s * 0.66, 0.82), LAMP, 0.02), box("tail", (0.05, 0.14, 0.3), (-2.59, s * 0.77, 0.86), mat("Glow", "D3261F")), box("mirror", (0.1, 0.18, 0.18), (1.0, s * 0.98, 1.2), dark, 0.03),
+                 box("door", (0.012, 0.012, 0.58), (-0.2, s * (w / 2 + 0.002), 0.82), dark), box("door", (0.012, 0.012, 0.5), (1.02, s * (w / 2 + 0.002), 0.86), dark), box("handle", (0.16, 0.03, 0.035), (0.02, s * (w / 2 + 0.006), 0.99), STEEL), box("stripe", (1.95, 0.01, 0.06), (-1.45, s * (w / 2 + 0.003), 0.86), mat("Paint", "EA580C"))]
+    trim += [from_bmesh("face", lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.13), mat("Matte", "7A4B2E"), at=(0.25, 0.36, 1.36), smooth=True), box("chest", (0.3, 0.42, 0.34), (0.2, 0.36, 1.08), mat("Matte", "2563EB"), 0.06)]
+    join("Trim", trim)
+    rng, crates = random.Random(6), []
+    for ix in range(4):
+        for iy in range(3):
+            x, y, z = -2.22 + ix * 0.52, -0.52 + iy * 0.52, 0.66
+            for tier in range(2 if ix < 3 else 1):
+                z0 = z + tier * 0.34
+                crates += [box("side", (0.48, 0.02, 0.3), (x, y + s * 0.23, z0 + 0.15), mat("Matte", "C99A5B")) for s in (-1, 1)] + [box("side", (0.02, 0.46, 0.3), (x + s * 0.23, y, z0 + 0.15), mat("Matte", "B88845")) for s in (-1, 1)] + [box("fill", (0.44, 0.44, 0.22), (x, y, z0 + 0.12), mat("Matte", "F08A1D"))]
+            if tier == (1 if ix < 3 else 0):
+                crates += [from_bmesh("orange", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.1), mat("Matte", rng.choice(("F9A11B", "F08A1D"))), at=(x + dx + rng.uniform(-0.02, 0.02), y + dy, z0 + 0.27), smooth=True) for dx in (-0.12, 0.1) for dy in (-0.12, 0.1)]
+    join("Load", crates)
+    n = 0
+    for x in (1.58, -1.55):
+        for s in (-1, 1):
+            n += 1
+            at = (x, s * (w / 2 - 0.08), 0.37)
+            spokes = [box("n", (0.07, 0.275, 0.07), (x + math.cos(k * math.tau / 5) * 0.15, at[1], 0.37 + math.sin(k * math.tau / 5) * 0.15), DARK) for k in range(5)]
+            join(f"Wheel{n}", [tube("t", 0.37, 0.24, at, RUBBER, "Y", 24), tube("h", 0.22, 0.26, at, STEEL, "Y", 16), *spokes], at)
+    anchor("Dust", -1.75, -0.6, 0.1)
+    anchor("Smoke", -2.72, -0.55, 0.36)
+
+
+@model
+def AtpMotionRoad():
+    """60 m of gravel road through the veld, from x = 0 to 60, with its surface at 0. Put several end to end, and tilt them for a slope.
+    The bakkie drives to the right on the left-hand side of the road, with its middle at y = 0."""
+    veld, gravel, rut, rng = mat("Matte", "B7A95A"), mat("Matte", "C9A27A"), mat("Matte", "B48E68"), random.Random(11)
+    join("Ground", [box("veld", (60.02, 84, 12), (30, 14, -6.03), veld)])
+    road = [box("road", (60.02, 8.2, 0.1), (30, -1.9, -0.04), gravel)] + [box("rut", (60.02, 0.42, 0.012), (30, y, 0.012), rut) for y in (-0.75, 0.75, -4.6, -3.1)]
+    road += [box("bank", (60.02, 0.5, 0.16), (30, y, 0.02), mat("Matte", "BC966F"), 0.05) for y in (2.4, -6.2)]
+    road += [box("stone", (s, s * 0.8, s * 0.5), (rng.uniform(0.2, 59.8), rng.uniform(-5.8, 2.2), 0.02), mat("Matte", rng.choice(("A98560", "D8B790", "8F7355")))) for s in (rng.uniform(0.06, 0.16) for _ in range(150))]
+    join("Road", road)
+    things = [box("post", (0.12, 0.12, 1.3), (2.5 + i * 5, 5.2, 0.6), mat("Matte", "6E5A40")) for i in range(12)] + [pipe("wire", [(0, 5.2, z), (60, 5.2, z)], 0.014, STEEL, 4) for z in (0.45, 0.8, 1.15)]
+    while len(things) < 90:
+        x, y, k = rng.uniform(1, 59), rng.uniform(-14, 44), rng.random()
+        if -7 < y < 6.5:
+            continue
+        if k < 0.66:
+            things.append(tube("tuft", 0.22 + rng.random() * 0.25, 0.5, (x, y, 0.2), mat("Matte", rng.choice(("9A9147", "87923F", "CDBB6C"))), seg=6, top=0.03))
+        elif k < 0.8:
+            things.append(from_bmesh("rock", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rng.uniform(0.3, 0.8)), mat("Matte", rng.choice(("8D7B68", "9C8A74"))), at=(x, y, 0.1)))
+        elif y > 9:
+            h = rng.uniform(2.6, 4.2)
+            things.append(tube("trunk", 0.12, h * 0.7, (x, y, h * 0.35), mat("Matte", "6B5138"), seg=6))
+            for dx, r in ((0, 1.0), (0.9, 0.75), (-0.9, 0.75)):
+                o = from_bmesh("leaf", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r * h * 0.36), mat("Matte", rng.choice(("6E8B3D", "5F7F38"))), at=(x + dx * h * 0.28, y, h * 0.8))
+                o.data.transform(Matrix.Scale(0.45, 4, (0, 0, 1)))
+                things.append(o)
+    join("Things", things)
+
+
+@model
+def AtpMotionPole():
+    """A road-side post with a yellow board, for the letter of a point"""
+    join("Pole", [tube("post", 0.05, 1.7, (0, 0, 0.85), STEEL, seg=10), box("board", (0.95, 0.06, 0.95), (0, -0.03, 2.1), YELLOW, 0.03), box("rim", (1.05, 0.04, 1.05), (0, 0.0, 2.1), DARK, 0.03)])
+    anchor("Letter", 0, -0.075, 2.1)

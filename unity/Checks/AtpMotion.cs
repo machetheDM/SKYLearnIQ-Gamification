@@ -53,5 +53,27 @@ public static partial class LabTests
                 Is(b.E.Total == 14, b.E.Total + " marks");
             }
         });
+        yield return ("exam-energy-constant-speed: power, net work and the speed at the same power", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-energy-constant-speed", seed); double m = EnergyGiven(b, "kg"), v = EnergyGiven(b, "m·s⁻¹"), f = EnergyGiven(b, "N"), a = AtpMotionNumbers(((ExamProblem)b.E).Problem[1])[0] * Math.PI / 180;
+                double level = EnergyQ(b, "1.2").Answer(), slope = EnergyQ(b, "1.4").Answer(), slow = EnergyQ(b, "1.7").Answer(); Is(b.E.Total == 22, "marks");
+                // In one second the engine gives the energy that friction takes and the potential energy that the bakkie gains.
+                Close(level, f * v, 1e-6, "level"); Close(slope, f * v + m * AtpMotionG * v * Math.Sin(a), 1e-6, "slope"); Close(level, (f + m * AtpMotionG * Math.Sin(a)) * slow, 1e-6, "same power"); Is(slope < 60000 && slow > 2, $"{slope} W, {slow} m/s");
+                Is(b.Read("Power of the engine") == "?", "the power is hidden"); foreach (var q in b.E.Questions) Bench.Answer(q);
+                double[] Work() => b.E.Scene.Signs.Where(s => s.Text.EndsWith(" kJ")).Select(s => AtpMotionNumber(s.Text)).ToArray();
+                double Speed() => AtpMotionNumber(b.Read("Speed"));
+                // The scene, for each way to drive: the net work since B is the change in kinetic energy.
+                foreach (string way in new[] { "The same speed", "The same power", "More power" })
+                {
+                    b.Pick("way", way).Press("play"); EnergySettle(b); var w = Work(); Is(w.Length == 4, "four bars"); double ek = m * (Speed() * Speed() - v * v) / 2000;
+                    Close(w[3], ek, 1.6 + Math.Abs(ek) * 0.01, way + ": net work"); Close(w[0] + w[1] + w[2], w[3], 1.6, way + ": sum");
+                    Is(way == "The same speed" ? w[3] == 0 : way == "The same power" ? w[3] < 0 : w[3] > 0, way); Is(w[0] > 0 && w[1] < 0 && w[2] < 0, "signs");
+                    if (way == "The same power") { Close(Speed(), slow, 0.0051, "final speed"); Close(AtpMotionNumber(b.Read("Power of the engine")) * 1000, level, 6, "power"); }
+                    if (way == "The same speed") Close(AtpMotionNumber(b.Read("Power of the engine")) * 1000, slope, 6, "power on the slope");
+                }
+            }
+        });
     }
 }

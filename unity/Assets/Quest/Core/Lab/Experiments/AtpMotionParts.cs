@@ -104,4 +104,43 @@ namespace Quest.Lab
             last.Text = end; var p = At(t, endValue); last.At = new V3(p.X + letter * 0.45 + Wide(end) / 2, p.Y, last.At.Z);
         }
     }
+
+    /// <summary>A small bar chart on a board. Bars above the line are positive and bars below it are negative.</summary>
+    class AtpMotionBars
+    {
+        readonly Shape board, line; readonly Shape[] bars; readonly Sign[] names, numbers; readonly Sign title;
+        readonly double x, y, z, step, high, text; readonly string unit; readonly int places;
+
+        /// <summary>x and y are where the zero line starts. High is the longest bar, up or down.</summary>
+        public AtpMotionBars(Scene scene, string heading, double x, double y, double z, double width, double high, double text, string unit, int places, params (string name, string colour)[] bar)
+        {
+            this.x = x; this.y = y; this.z = z; this.high = high; this.text = text; this.unit = unit; this.places = places; step = width / bar.Length;
+            double top = high + text * 3.2, bottom = high + text * 1.4;
+            board = scene.Shape("FFFFFF", 0.96, true).Panel(width + text, top + bottom); board.At = new V3(x + width / 2, y + (top - bottom) / 2, z + 0.12);
+            bars = new Shape[bar.Length]; names = new Sign[bar.Length]; numbers = new Sign[bar.Length];
+            for (int i = 0; i < bar.Length; i++)
+            {
+                double middle = x + step * (i + 0.5); bars[i] = EnergyChart.Box(scene.Shape(bar[i].colour, 1, true)); bars[i].At = new V3(middle, y, z);
+                names[i] = Write(scene, bar[i].name, middle, bar[i].colour); numbers[i] = Write(scene, "", middle, "0F172A");
+            }
+            line = EnergyChart.Box(scene.Shape("0F172A", 1, true)); line.At = new V3(x + width / 2, y - text * 0.04, z); line.Scale = new V3(width, text * 0.08, 0.1);
+            title = Write(scene, heading, x + width / 2, "0F172A"); title.At = new V3(title.At.X, y + high + text * 2.4, z - 0.1);
+        }
+        Sign Write(Scene scene, string words, double at, string colour) { var s = scene.Label(words, at, y, z - 0.12, text, colour); s.Floats = false; return s; }
+
+        /// <summary>Most is the value that gives the longest bar.</summary>
+        public void Show(bool visible, double most, params double[] values)
+        {
+            board.Visible = line.Visible = title.Visible = visible;
+            for (int i = 0; i < bars.Length; i++)
+            {
+                double v = values[i], h = Math.Max(-1, Math.Min(1, v / most)) * high; bool up = h >= 0;
+                bars[i].Visible = visible && Math.Abs(h) > 0.004; names[i].Visible = numbers[i].Visible = visible;
+                bars[i].Scale = new V3(step * 0.5, Math.Max(0.004, Math.Abs(h)), 0.12); bars[i].At = new V3(bars[i].At.X, y + Math.Min(0, h), z);
+                // The name stands on the other side of the line, and the number at the end of the bar.
+                names[i].At = new V3(names[i].At.X, y + (up ? -0.75 : 0.75) * text, names[i].At.Z);
+                numbers[i].Text = Text.Num(Math.Abs(v) < 0.5 * Math.Pow(10, -places) ? 0 : v, places) + unit; numbers[i].At = new V3(numbers[i].At.X, y + h + (up ? 0.75 : -0.75) * text, numbers[i].At.Z);
+            }
+        }
+    }
 }
