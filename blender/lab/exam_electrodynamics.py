@@ -116,3 +116,83 @@ def ElectrodynamicsBoard():
     join("Screen", [box("case", (5.7, 0.14, 2.9), (0, 0.09, 0), mat("Paint", "334155"), 0.05), box("face", (5.46, 0.02, 2.66), (0, 0.015, 0), mat("Flat", "F8FAFC"))])
     join("Legs", [box("leg", (0.14, 0.12, 5), (s * 2.1, 0.24, -2.5), STEEL, 0.02) for s in (-1, 1)])
     anchor("Screen", 0, 0, 0)
+
+
+# ---- a kitchen on 220 V. The counter's top is at height 0 and the front of the wall is at y = 2,2.
+WALL = 2.2
+
+
+def across(name, radius, length, at, m, seg):
+    """A rod from left to right."""
+    x, y, z = at
+    return pipe(name, [(x - length / 2, y, z), (x + length / 2, y, z)], radius, m, seg)
+
+
+@model
+def ElectrodynamicsKitchen():
+    """A counter against a tiled wall."""
+    tiles = [box("wall", (24, 0.3, 14), (0, WALL + 0.15, 5.4), mat("Matte", "DCE7E4"))]
+    tiles += [box("tile", (0.94, 0.03, 0.94), (-5.5 + i, WALL - 0.005, 0.5 + k), mat("Matte", "EEF4F2" if (i + k) % 2 else "E6EFEC"), 0.02) for i in range(12) for k in range(4)]
+    tiles += [box("edge", (24, 0.07, 0.12), (0, WALL - 0.02, 4.06), mat("Matte", "0F766E"))]
+    top = [box("top", (24, 5.4, 0.3), (0, -0.5, -0.15), mat("Matte", "B98A5A"), 0.05), box("front", (24, 5.1, 7), (0, -0.4, -3.8), mat("Matte", "F1EDE4"))]
+    top += [box("gap", (0.04, 0.03, 6.4), (x, -2.955, -3.9), mat("Matte", "B8AF9E")) for x in (-6, -2, 2, 6)] + [box("pull", (0.9, 0.12, 0.08), (x, -3.02, -1.0), STEEL, 0.02) for x in (-4, 0, 4)]
+    join("Room", tiles + top)
+
+
+@model
+def ElectrodynamicsKettle():
+    """A steel kettle. The part Light glows when it is on. Its cable starts at Cable, and steam leaves at Spout."""
+    steel = mat("Metal", "D3DAE2")
+    join("Base", [lathe("foot", [(0, 0), (1.02, 0), (1.02, 0.12), (0.92, 0.2), (0, 0.2)], BLACK, seg=40)])
+    parts = [lathe("body", [(0, 0.2), (0.93, 0.2), (0.96, 0.34), (0.9, 1.0), (0.74, 1.6), (0.6, 1.84), (0, 1.84)], steel, seg=48), lathe("ring", [(0.94, 0.2), (0.975, 0.2), (0.985, 0.36), (0.955, 0.36)], BLACK, seg=48)]
+    parts += [lathe("lid", [(0, 1.84), (0.58, 1.84), (0.5, 1.98), (0.2, 2.06), (0, 2.06)], BLACK, seg=36), ball("knob", 0.1, (0, 0, 2.14), BLACK)]
+    parts += [pipe("spout", bend([(-0.6, 0, 1.25), (-1.0, 0, 1.55), (-1.22, 0, 1.84)], 0.2), 0.15, steel, 16)]
+    parts += [pipe("handle", bend([(0.5, 0, 1.86), (0.85, 0, 2.2), (1.42, 0, 1.95), (1.36, 0, 0.75), (0.86, 0, 0.6)], 0.4, 6), 0.1, BLACK, 14)]
+    join("Body", parts)
+    ball("Light", 0.09, (0.52, -0.83, 0.3), RED)
+    anchor("Spout", -1.24, 0, 1.92)
+    anchor("Cable", 0.7, 0.7, 0.08)
+
+
+@model
+def ElectrodynamicsHeater():
+    """A small bar heater. The parts Bar1 and Bar2 glow. Its cable starts at Cable."""
+    case, shine = mat("Paint", "334155"), mat("Metal", "E5E9EE")
+    parts = [box("back", (3.3, 0.12, 1.9), (0, 0.42, 1.2), case, 0.05), box("top", (3.3, 0.8, 0.12), (0, 0.06, 2.12), case, 0.04), box("bottom", (3.3, 0.8, 0.12), (0, 0.06, 0.3), case, 0.04)]
+    parts += [box("side", (0.12, 0.8, 1.9), (s * 1.6, 0.06, 1.21), case, 0.04) for s in (-1, 1)] + [box("foot", (0.3, 1.3, 0.22), (s * 1.25, 0.05, 0.12), BLACK, 0.05) for s in (-1, 1)]
+    parts += [box("mirror", (3.06, 0.03, 1.7), (0, 0.34, 1.21), shine), box("tilt", (3.06, 0.3, 0.03), (0, 0.18, 0.4), shine), box("tilt", (3.06, 0.3, 0.03), (0, 0.18, 2.02), shine)]
+    parts += [across("end", 0.13, 0.16, (s * 1.46, 0.05, z), WHITE, 16) for s in (-1, 1) for z in (0.82, 1.6)]
+    parts += [pipe("grille", [(x, -0.33, 0.36), (x, -0.33, 2.06)], 0.018, STEEL, 6) for x in [-1.4 + 0.35 * i for i in range(9)]] + [pipe("rail", [(-1.55, -0.33, z), (1.55, -0.33, z)], 0.022, STEEL, 6) for z in (0.45, 1.21, 1.97)]
+    join("Case", parts)
+    for i, z in ((1, 0.82), (2, 1.6)):
+        across("Bar%d" % i, 0.085, 2.8, (0, 0.05, z), mat("Matte", "C9BDB0"), 16)
+    anchor("Cable", -1.2, 0.5, 0.3)
+
+
+@model
+def ElectrodynamicsSocket():
+    """A wall socket with a switch and a plug in it. The back is at y = 0. Turn the part Rocker about x."""
+    join("Plate", [box("plate", (0.96, 0.1, 1.3), (0, -0.05, 0), WHITE, 0.04), box("well", (0.34, 0.02, 0.4), (0, -0.105, 0.4), mat("Matte", "CBD5E1"))])
+    join("Rocker", [box("rocker", (0.28, 0.12, 0.34), (0, -0.12, 0.4), mat("Paint", "F8FAFC"), 0.03), box("mark", (0.2, 0.02, 0.08), (0, -0.185, 0.49), RED)], (0, -0.12, 0.4))
+    join("Plug", [box("plug", (0.56, 0.34, 0.56), (0, -0.27, -0.22), BLACK, 0.08), tube("neck", 0.07, 0.2, (0, -0.3, -0.58), BLACK, seg=12)])
+    anchor("Cable", 0, -0.3, -0.66)
+    anchor("Feed", 0, -0.04, 0.65)
+
+
+@model
+def ElectrodynamicsAmmeter():
+    """A digital ammeter in the cable that supplies a kitchen. The back is at y = 0."""
+    join("Case", [box("case", (1.9, 0.3, 1.15), (0, -0.15, 0), mat("Paint", "0F766E"), 0.06), box("face", (1.55, 0.03, 0.66), (0, -0.305, 0.1), mat("Flat", "0B1220")), across("in", 0.09, 0.2, (-1.0, -0.12, 0), BLACK, 12), across("out", 0.09, 0.2, (1.0, -0.12, 0), BLACK, 12)])
+    anchor("Display", 0, -0.33, 0.1)
+    anchor("In", -1.05, -0.12, 0)
+    anchor("Out", 1.05, -0.12, 0)
+
+
+@model
+def ElectrodynamicsBattery():
+    """A battery without a value on it, positive on the left."""
+    join("Case", [box("body", (1.5, 0.9, 1.0), (0, 0, 0.52), mat("Paint", "1F2937"), 0.05), box("top", (1.54, 0.94, 0.1), (0, 0, 1.03), BLACK, 0.03), box("band", (1.505, 0.905, 0.26), (0, 0, 0.3), mat("Paint", "F59E0B")),
+                  lettering("plus", "+", 0.42, (-0.48, -0.456, 0.7), WHITE), lettering("minus", "−", 0.42, (0.48, -0.456, 0.7), WHITE)])
+    join("Terminals", [tube("post", 0.09, 0.16, (x, 0, 1.14), m, seg=16) for x, m in ((-0.48, RED), (0.48, STEEL))])
+    anchor("Plus", -0.48, 0, 1.2)
+    anchor("Minus", 0.48, 0, 1.2)

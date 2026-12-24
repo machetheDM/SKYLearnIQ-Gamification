@@ -93,6 +93,39 @@ public static partial class LabTests
             }
             Is(seen.Count == 3, "all three changes come up");
         });
+        yield return ("exam-kettle-and-heater: rms values, energy and cost by another way", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-kettle-and-heater", seed); string text = string.Concat(((ExamProblem)b.E).Problem);
+                double Given(string pattern) => double.Parse(System.Text.RegularExpressions.Regex.Match(text, pattern).Groups[1].Value.Replace("\u202F", "").Replace("\u00A0", "").Replace(" ", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+                double top = Given(@"in it is ([\d,]+) A"), watts = Given(@"marked ([\d\s]+) W"); string Meter() { b.E.Step(0); return b.E.Scene.Signs.First(s => s.Text.EndsWith(" A") && s.Colour == "7CFC9A").Text; }
+                Is(Meter() == "? A", "the ammeter doesn't give the answer away"); b.Pick("heater", "On"); Is(Meter() == "? A", "nor with both on");
+                double mean = Enumerable.Range(0, 1000).Average(i => Math.Pow(top * Math.Sin(2 * Math.PI * i / 1000), 2)), rms = Math.Sqrt(mean);
+                Close(b.Q("rms current from the maximum").Answer(), rms, 1e-9, "rms"); double r = b.Q("Resistance of an appliance").Answer(); Close(r * rms, 220, 1e-9, "resistance");
+                double other = b.Q("Current from the power rating").Answer(); Close(other * 220, watts, 1e-9, "power"); double all = b.Q("Total current in parallel").Answer();
+                Close(220 / all, 1 / (1 / r + other / 220), 1e-9, "both in parallel"); var e = b.Q("Energy of an appliance"); double minutes = double.Parse(System.Text.RegularExpressions.Regex.Match(e.Ask, @"for (\d+) min").Groups[1].Value);
+                Close(e.Answer(), mean * r * minutes * 60, 1e-6 * e.Answer(), "energy as I²Rt"); var c = b.Q("Cost of electricity"); var m = System.Text.RegularExpressions.Regex.Match(c.Ask, @"for (\d+) hours.*R(\d+),(\d+) per");
+                Close(c.Answer(), watts * 3600 * double.Parse(m.Groups[1].Value) * 30 / 3.6e6 * (double.Parse(m.Groups[2].Value) + double.Parse(m.Groups[3].Value) / 100), 1e-9, "cost from joules");
+                b.AnswerAll(); b.Pick("kettle", "On"); b.Pick("heater", "On"); Is(Meter() == all.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " A", "the ammeter: " + Meter());
+                b.Pick("heater", "Off"); Is(Meter() == rms.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " A", "the kettle alone keeps its current"); b.Pick("kettle", "Off"); Is(Meter() == "0,00 A", "no current with both off");
+            }
+        });
+        yield return ("exam-same-heat-ac-dc: equal energy in both resistors at the end of a cycle", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-same-heat-ac-dc", seed); string text = string.Concat(((ExamProblem)b.E).Problem);
+                double Given(string pattern) => double.Parse(System.Text.RegularExpressions.Regex.Match(text, pattern).Groups[1].Value.Replace("\u202F", "").Replace("\u00A0", "").Replace(" ", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+                double r = Given(@"resistance of (\d+)"), joules = Given(@"transfers ([\d\s,]+) J"), time = Given(@"to P in (\d+)"), turn = Given(@"cycle in ([\d,]+) s");
+                double v = b.Q("rms voltage from energy").Answer(), top = b.Q("Maximum voltage").Answer(), f = b.Q("Frequency of the source").Answer(); Close(f * turn, 1, 1e-9, "frequency");
+                double Heat(double peak) { double sum = 0; int n = 20000; for (int i = 0; i < n; i++) { double u = peak * Math.Sin(2 * Math.PI * f * turn * 4 * i / n); sum += u * u / r / n; } return sum * time; }
+                Close(Heat(top), joules, 1e-6 * joules, "the energy of the AC source, added up"); Close(v * v / r * time, joules, 1e-6 * joules, "the battery's energy");
+                Is(ElectrodynamicsWord(b.Q("Half the maximum voltage")).StartsWith("One quarter"), "a quarter"); Close(Heat(top / 2) / joules, 0.25, 1e-6, "a quarter, added up");
+                var line = b.E.Graph().Series; Close(line[0].Points.Last().y, line[1].Points.Last().y, 1e-9, "equal at the end"); Is(Math.Abs(line[0].Points[5].y - line[1].Points[5].y) > 1e-3, "but not at every moment");
+                b.AnswerAll(); b.Pick("source", "Halved"); line = b.E.Graph().Series; Close(line[1].Points.Last().y / line[0].Points.Last().y, 0.25, 1e-9, "the columns after the change");
+            }
+        });
         yield return ("exam-unknown-pole: the poles, the currents and the graph follow v × B", () =>
         {
             var seen = new HashSet<string>();

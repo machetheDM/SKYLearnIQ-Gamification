@@ -10,6 +10,8 @@ namespace Quest.Lab
             () => new UnknownPole(),
             () => new MotorDirection(),
             () => new OneChange(),
+            () => new TwoAppliances(),
+            () => new SameHeat(),
         };
     }
 }
