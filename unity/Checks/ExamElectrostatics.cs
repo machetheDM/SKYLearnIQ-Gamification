@@ -54,6 +54,26 @@ public static partial class LabTests
                 Close(b.Q("Number of electrons").Answer() * 1e10 * 1.6e-19, q, 1e-3 * q, "the electrons carry the charge"); Close(b.Q("Electrostatic force from the angle").Answer() * 1e-4, m * 9.8 * tan, 1e-3 * m, "force");
             }
         });
+        yield return ("exam-thread-angle: the three forces are in balance at every distance", () =>
+        {
+            ElectrostaticsNoLeak("exam-thread-angle", 4, b => new[] { "Electrostatic force", "Angle θ", "Tension" });
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-thread-angle", seed); var balls = ElectrostaticsBalls(b); var place = (LabSlider)b.E.Controls.First(c => c.Id == "place"); double gap = place.Value;
+                b.Set("place", place.Min).Wait(0.05); Close(place.Value, gap, 1e-9, "R can't come closer before the last question"); b.AnswerAll();
+                double q = -ElectrostaticsMicro(ElectrostaticsName(b, "R")) * b.Q("Number of electrons").Answer() * 1e10 * 1.6e-19 * 1e-9, last = -1; var hook = b.E.Scene.Props.First(p => p.Model.Name == "ElectrostaticsHook").At;
+                double mass = ElectrostaticsMicro(System.Text.RegularExpressions.Regex.Match(ElectrostaticsText1(b, 0), @"([\d,]+) g").Groups[1].Value) / 1000;
+                for (double d = place.Max; d >= place.Min - 1e-9; d -= place.Step * 5)
+                {
+                    b.Set("place", d).Wait(0.05); double tan = (balls[1].At.X - hook.X) / (hook.Y - balls[1].At.Y), f = 9e9 * -q / (place.Value * place.Value);
+                    Close(tan, f / (mass * 9.8), 1e-3, "the angle"); Close(balls[0].At.Y, balls[1].At.Y, 1e-9, "level"); Is(tan > last, "closer means a larger angle"); last = tan;
+                    // The balance is steady: a little more swing makes the thread pull back harder than R pulls.
+                    double unit = 2.6 / gap, more = 0.01, r2 = place.Value - 4.46 * (Math.Sin(Math.Atan(tan) + more) - Math.Sin(Math.Atan(tan))) / unit; Is(mass * 9.8 * Math.Tan(Math.Atan(tan) + more) > 9e9 * -q / (r2 * r2), "steady balance");
+                }
+                Close(Math.Pow(b.Q("Tension").Answer() * 1e-3, 2), Math.Pow(b.Q("Coulomb's law").Answer() * 1e-4, 2) + Math.Pow(mass * 9.8, 2), 1e-9, "triangle of forces");
+                Close(Math.Tan(b.Q("Angle of the thread").Answer() * Math.PI / 180), b.Q("Coulomb's law").Answer() * 1e-4 / (mass * 9.8), 1e-6, "angle");
+            }
+        });
         yield return ("exam-zero-field: the arrows and the forces agree with the answers", () =>
         {
             ElectrostaticsNoLeak("exam-zero-field", 3, b => new[] { "Force on each", "Net field at X" });

@@ -34,13 +34,13 @@ namespace Quest.Lab
             $"The balls come to rest with their centres {Num(gap * 100)} cm apart. Each thread then makes an angle of {Num(angle)}° with the vertical."
         };
         public override string[] PastPapers => new[] { "NSC May/June 2024 P1, question 7", "NSC February/March 2016 P1, question 7" };
-        public override string Model => "The balls are drawn larger than they are. No charge leaks into the air, and the balls swing for a shorter time than real ones would. Each minus sign stands for very many electrons.";
+        public override string Model => "The balls are drawn larger than they are. No charge leaks into the air, and the balls swing for a shorter time than real ones would. Each minus sign stands for very many electrons. The arrow of the electrostatic force is drawn too long, so that you can see it.";
         public override string[] DataSheet => new[] { "F = kQ<sub>1</sub>Q<sub>2</sub>/r²", "F<sub>g</sub> = mg", "n = Q/e", "k = 9,0 × 10⁹ N·m²·C⁻²", "g = 9,8 m·s⁻²", "e = 1,6 × 10⁻¹⁹ C", "1 nC = 10⁻⁹ C" };
 
         protected override void Build()
         {
             mass = 0.0001 * Random.Next(3, 9); angle = Random.Next(8, 13); gap = 0.01 * Random.Next(8, 13);
-            Scene.Look(0, 3.3, 0, 15.5, 8, 5);
+            Scene.Look(0, 3.3, 0, 14.8, 8, 5);
             Scene.Add("ElectrostaticsFrame"); hookA = Scene.Add("ElectrostaticsHook", -Hooks / 2, Top - 0.15); hookB = Scene.Add("ElectrostaticsHook", Hooks / 2, Top - 0.15);
             hookA.Tap = hookB.Tap = "play";
             a = new ElectrostaticsBall(Scene, "A", false, true); b = new ElectrostaticsBall(Scene, "B", false, true); a.Ball.Tap = b.Ball.Tap = "play";
@@ -50,7 +50,7 @@ namespace Quest.Lab
             arc = Scene.Shape("0F172A", 1, true); angleName = Scene.Label(Num(angle) + "°", 0, 0, 0, 0.36);
             var bend = new V3[9]; for (int i = 0; i < 9; i++) { double t = angle * Math.PI / 180 * i / 8; bend[i] = new V3(-Math.Sin(t), -Math.Cos(t), 0) * (Long * 0.62); }
             arc.Tube(bend, 0.02, 5); arc.At = threadA.At;
-            between = new ElectrostaticsSpan(Scene, 0.36, "334155");
+            between = new ElectrostaticsSpan(Scene);
             weight = new ElectrostaticsArrow(Scene, "Fg", "B45309"); tension = new ElectrostaticsArrow(Scene, "T", "2563EB"); push = new ElectrostaticsArrow(Scene, "FE", "047857"); pushB = new ElectrostaticsArrow(Scene, "FE", "047857");
             Ask();
             Timeline(Stop, 1);
@@ -66,7 +66,7 @@ namespace Quest.Lab
             if (t < Charged) return 0;
             if (t < Meet) { double k = (t - Charged) / (Meet - Charged); return -touch * k * k * k; }
             if (t < Leave) return -touch;
-            double s = t - Leave; return angle + (-touch - angle) * Math.Exp(-1.15 * s) * (Math.Cos(3.1 * s) + 1.15 / 3.1 * Math.Sin(3.1 * s));
+            double s = t - Leave, end = Math.Pow(s / (Stop - Leave), 4); return angle + (-touch - angle) * Math.Exp(-1.15 * s) * (1 - end) * (Math.Cos(3.1 * s) + 1.15 / 3.1 * Math.Sin(3.1 * s));
         }
 
         protected override void Pose(double dt)
@@ -74,7 +74,7 @@ namespace Quest.Lab
             double t = Now, turn = Swing(t), r = turn * Math.PI / 180; bool rest = t >= Stop - 1e-6;
             var atA = threadA.At + new V3(-Math.Sin(r), -Math.Cos(r), 0) * (Long + 0.3); var atB = threadB.At + new V3(Math.Sin(r), -Math.Cos(r), 0) * (Long + 0.3);
             threadA.Turn = new V3(0, 0, -turn); threadB.Turn = new V3(0, 0, turn);
-            a.Put(atA, -0.72); b.Put(atB, -0.72); a.Ball.Turn = threadA.Turn; b.Ball.Turn = threadB.Turn;
+            a.Put(atA, -0.5, -0.5); b.Put(atB, -0.5, 0.5); a.Ball.Turn = threadA.Turn; b.Ball.Turn = threadB.Turn;
             double share = t < Meet + 0.2 ? 0 : Math.Min(1, (t - Meet - 0.2) / 1.1);
             b.Charge(t < Charged * 0.5 ? 0 : -(int)Math.Round(10 - 5 * share));
             if (t < Charged || share > 0) a.Charge(-(int)Math.Round(5 * share)); else a.Polarise(new V3(1, 0, 0));      // plus charges of A turn to B
@@ -85,7 +85,7 @@ namespace Quest.Lab
 
             const double Scale = 1.55;         // the weight is this long
             bool on = rest && forces.Closed; double fe = Scale * Math.Tan(r);
-            weight.Show(atA, new V3(0, -Scale, 0), on, new V3(-0.42, -0.35, 0)); tension.Show(atA, new V3(Math.Sin(r), Math.Cos(r), 0) * (Scale / Math.Cos(r)), on, new V3(-0.36, 0.1, 0));
+            weight.Show(atA, new V3(0, -Scale, 0), on, new V3(0.42, -0.3, 0)); tension.Show(atA, new V3(Math.Sin(r), Math.Cos(r), 0) * (Scale / Math.Cos(r)), on, new V3(-0.36, 0.1, 0));
             push.Show(atA + new V3(-0.3, 0, 0), new V3(-Math.Max(0.5, fe), 0, 0), on, new V3(-0.1, 0.4, 0)); pushB.Show(atB + new V3(0.3, 0, 0), new V3(Math.Max(0.5, fe), 0, 0), on, new V3(0.1, 0.4, 0));
 
             // Electrons cross from B to A while the balls touch.
@@ -174,7 +174,7 @@ namespace Quest.Lab
                     "After contact the balls have equal charges: F = kQ²/r²", $"{f} = (9 × 10⁹)Q²/({n})²", $"Q = {one} × 10⁻⁹ C on each ball", $"Before contact all of it was on B: 2 × {one} = {Num(2 * Each * 1e9)} nC"
                 },
                 Show = Run(() => Charged, () => Leave, "Count the minus signs on B before the contact, and on A and B after it."),
-                Prove = Run(() => Charged, () => Leave, "B had all the charge, and kept half of it. Read the charge on B in the scene.")
+                Prove = Freeze(() => Meet - 0.05, "This is just before the balls touch. Read the charge on B. Then press Carry on: B keeps half of it.")
             });
             Questions.Add(new Question
             {
