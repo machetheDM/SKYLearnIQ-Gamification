@@ -67,6 +67,45 @@ public static partial class LabTests
                 double fall = landB - wait; Close(roof, down * fall + 4.9 * fall * fall, 0.1, "B's equation"); Close(b.Q("Height of the building").Answer(), roof, 0.006, "Z"); Close(b.Q("Greatest height above the ground").Answer(), high, 0.012, "Y"); Close(high - roof, up * up / 19.6, 0.01, "A's height above the roof");
             }
         });
+        yield return ("exam-two-balls-meet: the scene agrees with the equations", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-two-balls-meet", seed); Prop A = ProjectileProp(b, "Ball"), B = ProjectileProp(b, "Ball", 1); double r = A.At.Y;
+                double up = ProjectileGiven(b, 0, " m·s⁻¹"), slow = ProjectileGiven(b, 1, " m·s⁻¹"), q = ProjectileGiven(b, 0, " m above"), last = 0, start = 0, p = 0, first = 0, low = 0, t = 0; b.Press("play");
+                for (; start == 0 || A.At.Y > B.At.Y + 1e-3; t += 0.001)
+                {
+                    Is(t < 8, "the balls meet"); b.E.Step(0.001); double y = A.At.Y - r, v = (y - last) / 0.001; last = y;
+                    if (start == 0 && B.At.Y > r + 1e-9) { start = t; p = y; low = B.At.Y; Close(-v, slow, 0.03, "the speed of A at P"); }
+                    else if (start > 0 && first == 0) first = (B.At.Y - low) / 0.001;
+                }
+                Close(b.Q("Time to P on the way down").Answer(), start, 0.003, "time to P"); Close(b.Q("Height of P").Answer(), p, 0.03, "height of P"); Close(A.At.Y - r, q, 0.03, "they meet at Q");
+                double tau = t - start; Close(b.Q("Speed of ball B").Answer(), (q + 4.9 * tau * tau) / tau, 0.12, "the speed of B"); Close(b.Q("Speed of ball B").Answer(), first, 0.3, "the first speed of B in the scene");
+            }
+        });
+        yield return ("exam-velocity-graph-bounce: the scene agrees with the equations", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-velocity-graph-bounce", seed); var ball = ProjectileProp(b, "Ball"); double roof = ProjectileProp(b, "ProjectileTower").At.Y, r = ball.At.Y - roof, mass = ProjectileGiven(b, 0, " kg");
+                double last = roof, touch = 0, high = 0, leave = 0, t = 0; b.Press("play");
+                for (; t < 4.5; t += 0.001)
+                {
+                    b.E.Step(0.001); double y = ball.At.Y - r, v = (y - last) / 0.001; last = y;
+                    if (ball["Ball"].Scale.Y < 0.9999 || Math.Abs(y) < 1e-6) { if (leave == 0) touch += 0.001; continue; }
+                    if (touch > 0) { leave = Math.Max(leave, v); high = Math.Max(high, y); }
+                }
+                Close(b.Q("Height from the graph").Answer(), roof, 0.01, "h"); Close(b.Q("Contact time").Answer(), touch, 0.004, "contact time"); Close(-b.Q("Velocity after the bounce").Answer(), Math.Sqrt(19.6 * high), 0.02, "X from the height of the bounce");
+                Close(b.Q("Kinetic energy lost in the bounce").Answer(), mass * 9.8 * (roof - high) + mass * ProjectileFirst(b) / 2, 0.03, "energy: weight times the difference in height, plus the first kinetic energy");
+                Is(b.E.Scene.Signs.Any(s => s.Text == "X"), "X is hidden"); b.AnswerAll(); b.Wait(0.1); Is(b.E.Scene.Signs.All(s => s.Text != "X"), "X is shown after its question");
+            }
+        });
+    }
+
+    /// <summary>The square of the first velocity, which is the second number on the velocity axis of the graph.</summary>
+    static double ProjectileFirst(Bench b)
+    {
+        var graph = b.E.Scene.Signs.Select(s => s.Text).SkipWhile(t => !t.StartsWith("Velocity")).ToList(); double v = double.Parse(graph[4].Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); return v * v;
     }
 
     static Prop ProjectileProp(Bench b, string model, int n = 0) => b.E.Scene.Props.Where(p => p.Model.Name == model).ElementAt(n);

@@ -50,7 +50,7 @@ namespace Quest.Lab
             velocity.Time(wait, () => Num(wait), -down, side: 1); velocity.Time(land, () => Num(land), -end, side: 1);
             velocity.Curve(Blue, t => up - G * t, 0, land, true, name: "A", nameAt: 0.72, nameUp: -0.7, nameSide: -0.8); velocity.Curve(Orange, t => -down - G * (t - wait), wait, land, true, name: "B", nameAt: 0.5, nameUp: 0.7, nameSide: 0.8);
             levelA = new ProjectileLevel(Scene, Letter, Blue); levelB = new ProjectileLevel(Scene, Letter, Orange);
-            roofName = Span(Edge - 5.35, 0, Roof, "Z", -2, "0F172A");
+            roofName = Span(Edge - 2.72, 0, Roof, "Z", -2, "0F172A");
 
             Timeline(land, known: () => time.Closed);
             kind = Choice("kind", "Graph", new[] { "Position", "Velocity" }); kind.Visible = yes;

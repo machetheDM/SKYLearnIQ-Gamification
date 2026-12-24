@@ -68,7 +68,7 @@ namespace Quest.Lab
             double y = height + radius * squash; Prop.At = new V3(X, y, 0); Prop.Turn = new V3(0, 0, squash < 1 ? 0 : turn);
             double side = X + radius + letter * 0.45, from = Math.Max(y, 0.1 - v * look);       // near the ground the arrow moves up, so that it stays above the ground
             arrow.Show(new V3(side, from, 0), new V3(0, v * look, 0), withArrow && Prop.Visible);
-            if (tag != null) { tag.Visible = Prop.Visible; tag.At = new V3(X - radius - letter * 0.75, y, 0); }
+            if (tag != null) { tag.Visible = Prop.Visible; tag.At = new V3(X - radius - letter * 0.6, y + letter * 0.6, 0); }
             name.Visible = arrow.Shape.Visible; name.At = new V3(side + letter * 1.0, from + v * look / 2, 0);
         }
     }
@@ -108,8 +108,8 @@ namespace Quest.Lab
 
         /// <summary>A value on the upright axis, with a dashed line to the curve at the time given.</summary>
         public void Value(double v, Func<string> text, double dashTo = 0, Func<bool> when = null) => Tick(At(0, v) + new V3(-letter * 1.45, 0, 0), At(0, v), At(dashTo, v), text, when);
-        /// <summary>A time on the time axis. Side is −1 to write it below the axis and 1 to write it above.</summary>
-        public void Time(double t, Func<string> text, double dashTo = 0, Func<bool> when = null, int side = -1) => Tick(At(t, 0) + new V3(0, letter * 0.95 * side, 0), At(t, 0), At(t, dashTo), text, when);
+        /// <summary>A time on the time axis. Side is −1 to write it below the axis and 1 to write it above. Slide moves the words to the right.</summary>
+        public void Time(double t, Func<string> text, double dashTo = 0, Func<bool> when = null, int side = -1, double slide = 0) => Tick(At(t, 0) + new V3(slide, 0.95 * side, 0) * letter, At(t, 0), At(t, dashTo), text, when);
 
         void Tick(V3 at, V3 from, V3 to, Func<string> text, Func<bool> when)
         {
