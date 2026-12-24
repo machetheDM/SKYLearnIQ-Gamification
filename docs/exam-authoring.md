@@ -33,7 +33,9 @@ test in `unity/Checks/ExamProjectile.cs`, which are the pattern to copy.
 - For motion, use `Timeline(end, rate, ...)`. It gives Play, slow motion and a time slider, and you place everything in `Pose`
   from `Now`. For scenes without a clock, use one to three controls that change what the learner needs to understand, such as
   a switch, the angle of a slope, the temperature or a molecule to look at.
-- `Freeze`, `Run` and your own actions move the scene for a question.
+- `Freeze`, `Run` and your own actions move the scene for a question. They call `also` last: set a control's `Value` or `Index`
+  directly there, because `Set` calls its handler, which can stop the clip or replace the message.
+- Only `<sub>` and `<sup>` work in text. `<b>` and `<i>` show as plain characters.
 
 ## The questions
 
