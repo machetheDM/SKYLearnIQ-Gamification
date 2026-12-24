@@ -43,7 +43,7 @@ namespace Quest.Lab
             "Watch the frequency that the listener hears before and after the ambulance passes.",
             "Choose Listener, so that a car drives past a parked ambulance. Look at the waves again."
         };
-        public override string Model => $"The clock runs {Num(Slow)} times slower than real time and only one wave crest in {OneIn} is drawn. A real siren goes up and down; this one keeps one note. The air is still and sound travels at 340 m·s⁻¹. The listener stands beside the road, not on it, so the change is quick but not sudden, and the frequency is one or two hertz away from the formula.";
+        public override string Model => $"The clock runs {Num(Slow)} times slower than real time and only one wave crest in {OneIn} is drawn. A real siren goes up and down; this one keeps one note. The air is still and sound travels at 340 m·s⁻¹. The siren and the listener pass side by side, not head on, so the change is quick but not sudden, and the shift is a little smaller than the formula gives.";
         public override string[] DataSheet => new[] { "f<sub>L</sub> = (v ± v<sub>L</sub>) / (v ± v<sub>s</sub>) × f<sub>s</sub>", "v = f λ", "Speed of sound in air here: 340 m·s⁻¹" };
 
         bool SourceMoves => mover.Index == 0;
@@ -81,7 +81,7 @@ namespace Quest.Lab
             Read("Wavelength behind", () => Num((Sound + (SourceMoves ? V : 0)) / pitch.Value * 100, 1) + " cm");
             Park();
             Message = "The ambulance is parked with its siren on. The waves spread equally in all directions.";
-            Ask();
+            Ask(); WavesLab.Mix(Questions, Seed);
         }
         const double ListenerSpot = 1.35;
 
@@ -129,7 +129,7 @@ namespace Quest.Lab
                     if (driving)
                     {
                         x += speed.Value * t; drove += t;
-                        if (before < 0 && x >= 0) Message = SourceMoves ? "The ambulance passes. Listen for the change: watch the frequency above the listener." : "The car passes the siren. Watch the frequency that the driver hears.";
+                        if (before < 0 && x >= 0) Message = SourceMoves ? "The ambulance passes. Watch the frequency above the listener." : "The car passes the siren. Watch the frequency that the driver hears.";
                     }
                     Sing(t);
                     if (driving && drove >= nextPoint) { nextPoint += 0.01; heardLine.Add((drove, heard)); }

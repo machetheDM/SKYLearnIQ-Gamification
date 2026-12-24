@@ -95,7 +95,7 @@ namespace Quest.Lab
             Table.Needed = 4; Table.MaxRows = 16;
             Say();
             Message = "Hydrogen glows in the tube. The grating spreads its light into separate lines. Move the pointer onto a line.";
-            Ask();
+            Ask(); WavesLab.Mix(Questions.Skip(1), Seed);  // the first question lists the gases in the order of the buttons
         }
 
         /// <summary>Text on the big screen.</summary>
@@ -104,7 +104,7 @@ namespace Quest.Lab
         void Say()
         {
             string g = source.Picked == "Unknown" ? "the unknown gas" : source.Picked.ToLowerInvariant();
-            Message = Emission ? $"The atoms of {g} are excited. They give out light at a few wavelengths only." : $"White light goes through cool {(source.Picked == "Unknown" ? "unknown gas" : g)}. The gas takes out a few wavelengths and leaves dark lines.";
+            Message = Emission ? $"The atoms of {g} are excited. They give out light at a few wavelengths only." : $"White light goes through cool {(source.Picked == "Unknown" ? "unknown gas" : g)}. Find the dark lines, and compare them with the lines of the glowing gas.";
         }
 
         (double nm, double strength)? Under

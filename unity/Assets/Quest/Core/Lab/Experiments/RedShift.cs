@@ -12,7 +12,7 @@ namespace Quest.Lab
         const double PerUnit = 2200;                                // km·s⁻¹ for each unit of distance, when 1 unit is 100 million light years
         static readonly double[] Lines = { 656.3, 486.1, 434.0, 410.2 };
         static readonly V3 Band = new V3(0, 0.55, -1.6);            // the lower left-hand edge of the spectra is at this height
-        static readonly V3 Near = new V3(-3.3, 5.5, 5), Dome = new V3(3.1, 2.55, 3);
+        static readonly V3 Near = new V3(-3.1, 5.6, 5), Dome = new V3(3.1, 2.55, 3);
         // Where the galaxies of the second view start, compared with the middle.
         static readonly V3[] Places =
         {
@@ -59,7 +59,7 @@ namespace Quest.Lab
             foreach (var p in new[] { "White", "Invisible" }) rainbow[p].Scale = new V3(1, 1.7, 1);
             telescope = Scene.Add("Telescope", Dome.X, Dome.Y, Dome.Z);
             telescope.Scale = 1.15;
-            main = Scene.Add("Galaxy", Near.X, Near.Y, Near.Z); main.Scale = 1.75; main.Tap = "speed";
+            main = Scene.Add("Galaxy", Near.X, Near.Y, Near.Z); main.Scale = 1.3; main.Tap = "speed";
             for (int i = 0; i < Places.Length; i++)
             {
                 var g = Scene.Add("Galaxy"); g.Scale = 0.62; g.Turn = new V3(0, 0, i * 47); galaxies.Add(g);
@@ -80,7 +80,7 @@ namespace Quest.Lab
             signs1.Add(Scene.Label("Hydrogen in the galaxy's light", -1.8, Band.Y - 0.6, Band.Z, 0.25));
             infrared = Scene.Label("Infrared (invisible)", 2.75, Band.Y + 1.92, Band.Z, 0.22); signs1.Add(infrared);
             signs1.Add(Scene.Label("UV (invisible)", -3.3, Band.Y + 1.92, Band.Z, 0.22));
-            moving = Scene.Label("", Near.X, Near.Y - 1.75, Near.Z, 0.3); signs1.Add(moving);
+            moving = Scene.Label("", Near.X, Near.Y - 1.35, Near.Z, 0.3); signs1.Add(moving);
             signs1.Add(Scene.Label("Telescope at Sutherland", Dome.X + 0.1, Dome.Y + 2.75, Dome.Z, 0.25));
             home = Scene.Label("We are here", 0, 0, 0, 0.26); signs2.Add(home);
 
@@ -89,15 +89,15 @@ namespace Quest.Lab
                 size = 1; growing = false; at = 0; Show();
                 Message = view.Index == 0 ? "Move the galaxy and watch its lines." : "Eleven galaxies, with us in one of them. Let space expand.";
             });
-            speed = Slider("speed", "Speed of the galaxy", -30000, 60000, 3000, 0, "", Moved);
+            speed = Slider("speed", "Speed", -30000, 60000, 3000, 0, "", Moved);
             speed.Format = v => v == 0 ? "Not moving" : Num(Math.Abs(v)) + " km·s⁻¹ " + (v > 0 ? "away" : "towards us");
             speed.Visible = () => view.Index == 0;
             var grow = Button("grow", "", () => { if (size > 1.01) { size = 1; growing = false; Message = "Back to the start."; } else { growing = true; Message = "Space expands. The galaxies move apart, but each galaxy keeps its size."; } }, true);
             grow.Text = () => size > 1.01 ? "Start again" : "Let space expand"; grow.Visible = () => view.Index == 1; grow.Enabled = () => !growing || size >= Most;
-            var stand = Button("stand", "Stand in another galaxy", () => { at = new[] { 0, 5, 7 }[(Array.IndexOf(new[] { 0, 5, 7 }, at) + 1) % 3]; Message = at == 0 ? "You are back in our galaxy." : "You are in another galaxy now. From here, all the others move away too, so no galaxy is the centre."; });
+            var stand = Button("stand", "Stand in another galaxy", () => { at = new[] { 0, 5, 7 }[(Array.IndexOf(new[] { 0, 5, 7 }, at) + 1) % 3]; Message = at == 0 ? "You are back in our galaxy." : "You are in another galaxy now. Look at the arrows on the others, ours too."; });
             stand.Visible = () => view.Index == 1;
             Message = "The galaxy is not moving, so its lines are in the same places as in the laboratory. Make it move away.";
-            Show(); Ask();
+            Show(); Ask(); WavesLab.Mix(Questions, Seed);
         }
 
         Shape Bar(string colour, double w, double h, V3 where) { var s = Scene.Shape(colour, 1, true).Panel(w, h); s.At = where; return s; }
@@ -105,7 +105,7 @@ namespace Quest.Lab
         void Show()
         {
             bool one = view.Index == 0;
-            if (one) Scene.Look(0, 3.1, 0, 13.9, 0, 7); else Scene.Look(0, Space.Y, 0, 15.6, 0, 3);
+            if (one) Scene.Look(0, 3.35, 0, 14.4, 0, 7); else Scene.Look(0, Space.Y + 0.5, 0, 16.2, 0, 3);
             rainbow.Visible = telescope.Visible = main.Visible = one;
             foreach (var g in galaxies) g.Visible = !one;
             foreach (var s in only1) s.Visible = one;
@@ -115,13 +115,13 @@ namespace Quest.Lab
             Readings.Clear();
             if (one)
             {
-                Read("Red hydrogen line in the laboratory", () => "656 nm");
-                Read("The same line in the galaxy's light", () => { double nm = Lines[0] * Stretch(speed.Value); return Num(nm, 0) + " nm, " + VisibleLight.Name(nm); });
+                Read("Laboratory: red line", () => "656 nm");
+                Read("Galaxy: the same line", () => { double nm = Lines[0] * Stretch(speed.Value); return Num(nm, 0) + " nm, " + VisibleLight.Name(nm); });
             }
             else
             {
-                Read("Nearest galaxy moves away at", () => Num(Math.Round(Far(false) * PerUnit / 100) * 100) + " km·s⁻¹");
-                Read("Furthest galaxy moves away at", () => Num(Math.Round(Far(true) * PerUnit / 100) * 100) + " km·s⁻¹");
+                Read("Nearest moves away at", () => Num(Math.Round(Far(false) * PerUnit / 100) * 100) + " km·s⁻¹");
+                Read("Furthest moves away at", () => Num(Math.Round(Far(true) * PerUnit / 100) * 100) + " km·s⁻¹");
             }
         }
         double Far(bool most) { var d = Places.Select(p => (p - Places[at]).Length).Where(v => v > 0.01); return most ? d.Max() : d.Min(); }
@@ -130,9 +130,9 @@ namespace Quest.Lab
         {
             double v = speed.Value;
             Message = v == 0 ? "Not moving, so there is no shift."
-                : v < 0 ? "Blue shift: every line moves towards the violet end. The galaxy comes towards us."
-                : v < 9000 ? "Red shift: every line moves towards the red end. The Coma galaxies move away at about 7 000 km·s⁻¹."
-                : v < 45000 ? "Red shift: every line moves towards the red end. A higher speed gives a larger shift."
+                : v < 0 ? "Every line has moved. Which end of the spectrum are they nearer to now? This is called a blue shift."
+                : v < 9000 ? "Every line has moved a little. This is called a red shift. The Coma galaxies move away at about 7 000 km·s⁻¹."
+                : v < 45000 ? "This is called a red shift. Compare the shift at different speeds."
                 : "A very large red shift. The red hydrogen line is now infrared, so an eye can't see it, but a detector can.";
         }
 
@@ -181,7 +181,7 @@ namespace Quest.Lab
 
         void ManyGalaxies(double dt)
         {
-            if (growing) { size = Math.Min(Most, size + dt * 0.09); if (size >= Most) { growing = false; Message = "Every galaxy moved away from us. The galaxies that were further away moved further in the same time, so they are faster."; } }
+            if (growing) { size = Math.Min(Most, size + dt * 0.09); if (size >= Most) { growing = false; Message = "Compare the arrows. Which galaxies moved the fastest: the near ones or the far ones? Now stand in another galaxy."; } }
             var middle = Space;
             for (int i = 0; i < galaxies.Count; i++)
             {

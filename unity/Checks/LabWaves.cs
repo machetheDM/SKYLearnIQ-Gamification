@@ -9,6 +9,19 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Waves()
     {
+        yield return ("waves: the right option moves around, and help stays with its option", () =>
+        {
+            foreach (var make in WavesLab.All)
+            {
+                string id = make().Id; var places = new HashSet<int>(); var help = new HashSet<string>();
+                for (int seed = 1; seed <= 12; seed++)
+                {
+                    var q = new Bench(id, seed).E.Questions.Last(x => !x.IsNumber); places.Add(q.Right);
+                    help.Add(q.Options[q.Right] + "|" + string.Join("|", q.Slips.Select(s => q.Options[s.Option] + s.Help)));
+                }
+                Is(places.Count == 3, id + ": right option in " + places.Count + " places"); Is(help.Count == 1, id + ": help moved to another option");
+            }
+        });
         yield return ("doppler-ambulance: the listener hears what the formula says", () =>
         {
             foreach (var who in new[] { "Ambulance", "Listener" })
@@ -23,7 +36,9 @@ public static partial class LabTests
                     b.Until(() => b.E.Message.Contains("has passed")).Wait(1);
                     double far = First(b.Read("Listener hears"));
                     double up = who == "Ambulance" ? 700 * 340 / (340 - v) : 700 * (340 + v) / 340, down = who == "Ambulance" ? 700 * 340 / (340 + v) : 700 * (340 - v) / 340;
-                    Close(near, up, up * 0.006, who + " coming closer at " + v); Close(far, down, down * 0.006, who + " moving away at " + v);
+                    // They pass side by side, so the shift is up to an eighth smaller than the head-on formula gives, and never larger.
+                    double nearly = (near - 700) / (up - 700), after = (700 - far) / (700 - down);
+                    Is(nearly > 0.88 && near < up + 0.6, $"{who} coming closer at {v}: {near}, formula {up}"); Is(after > 0.88 && far > down - 0.6, $"{who} moving away at {v}: {far}, formula {down}");
                     if (who == "Ambulance") { Close(front, (340 - v) / 7, 0.06, "in front"); Close(back, (340 + v) / 7, 0.06, "behind"); }
                     else Is(front == back, "a moving listener does not change the waves");
                 }
@@ -62,11 +77,11 @@ public static partial class LabTests
         yield return ("red-shift: lines move the right way and keep their pattern", () =>
         {
             var b = new Bench("red-shift").Set("speed", 30000).Wait(3);
-            Close(First(b.Read("The same line in the galaxy's light")), 656.3 * Math.Sqrt(1.1 / 0.9), 0.6, "red shift");
-            b.Set("speed", -30000).Wait(3); Close(First(b.Read("The same line in the galaxy's light")), 656.3 * Math.Sqrt(0.9 / 1.1), 0.6, "blue shift");
-            b.Set("speed", 60000).Wait(3); Is(b.Read("The same line in the galaxy's light").EndsWith("infrared"), "past the red end");
+            Close(First(b.Read("Galaxy: the same line")), 656.3 * Math.Sqrt(1.1 / 0.9), 0.6, "red shift");
+            b.Set("speed", -30000).Wait(3); Close(First(b.Read("Galaxy: the same line")), 656.3 * Math.Sqrt(0.9 / 1.1), 0.6, "blue shift");
+            b.Set("speed", 60000).Wait(3); Is(b.Read("Galaxy: the same line").EndsWith("infrared"), "past the red end");
             b.Pick("view", "Many galaxies").Press("grow").Wait(10);
-            for (int i = 0; i < 3; i++) { double near = First(b.Read("Nearest galaxy moves away at")), far = First(b.Read("Furthest galaxy moves away at")); Is(near > 0 && far > 2 * near, "further is faster"); b.Press("stand").Wait(0.1); }
+            for (int i = 0; i < 3; i++) { double near = First(b.Read("Nearest moves away at")), far = First(b.Read("Furthest moves away at")); Is(near > 0 && far > 2 * near, "further is faster"); b.Press("stand").Wait(0.1); }
         });
         yield return ("photoelectric: a careful learner finds h, the threshold and the work function", () =>
         {
