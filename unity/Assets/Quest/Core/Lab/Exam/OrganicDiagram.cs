@@ -56,7 +56,7 @@ namespace Quest.Lab
             if (known != ready) { stage.Visible = known; ready = known; }
             bool whole = Whole(s); double t = Now / End; if (!whole) t = Math.Min(t, Hold);
             stage.Pose(new V3(0, 6.15, 0), Rock(16, -12), t); Moment = t; Seen = known;
-            title.Text = s.Over(); wait.Text = !known ? $"Compound {s.From} = ?" : !whole && t > Hold - 0.01 ? "Where do they join?" : ""; wait.At = known ? new V3(2.8, 7.75, -0.3) : new V3(0, 6.1, -0.3); wait.Size = known ? 0.34 : 0.5;
+            title.Text = s.Over(); wait.Text = !known ? $"Compound {s.From} = ?" : !whole && t > Hold - 0.01 ? "What forms now?" : ""; wait.At = known ? new V3(2.8, 7.75, -0.3) : new V3(0, 6.1, -0.3); wait.Size = known ? 0.34 : 0.5;
             map.Light(i); foreach (var b in boxes) map.Name(b.Key, b.Value.by == null ? b.Key + ": " + b.Value.name() : Known(b.Key) ? b.Value.name() : b.Key);
         }
     }

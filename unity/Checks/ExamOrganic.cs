@@ -95,7 +95,7 @@ public static partial class LabTests
             for (int seed = 1; seed <= 20; seed++)
             {
                 var b = new Bench("exam-organic-table", seed);
-                var words = string.Join(" ", ((ExamProblem)b.E).Problem); var six = Regex.Matches(words, @"([A-F]): ([^\s\u2003]+)").Select(x => x.Groups[2].Value).ToArray(); Is(six.Length == 6, words);
+                var words = string.Join(" ", ((ExamProblem)b.E).Problem); var six = Regex.Matches(words, @"([A-F]): ([^\s;]+)").Select(x => x.Groups[2].Value).ToArray(); Is(six.Length == 6, words);
                 var made = six.Select(f => OrganicNames.Get(OrganicNames.All.First(n => OrganicNames.Condensed(n) == f))).ToArray();
                 bool Unsaturated(OrganicStructure s) => s.Bonds.Any(x => x.order > 1 && s.Atoms[x.a].El == "C" && s.Atoms[x.b].El == "C") && s.Count("O") == 0;
                 Is(made.Count(Unsaturated) == 1 && Unsaturated(made[b.Q("Find the unsaturated hydrocarbon").Right]), "the unsaturated hydrocarbon");

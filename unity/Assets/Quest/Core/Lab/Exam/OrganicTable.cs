@@ -55,8 +55,8 @@ namespace Quest.Lab
         public override string[] Problem => new[]
         {
             "The letters A to F represent six organic compounds:",
-            $"A: {all[0].M.Condensed}\u2003 B: {all[1].M.Condensed}\u2003 C: {all[2].M.Condensed}",
-            $"D: {all[3].M.Condensed}\u2003 E: {all[4].M.Condensed}\u2003 F: {all[5].M.Condensed}",
+            $"A: {all[0].M.Condensed}; B: {all[1].M.Condensed}; C: {all[2].M.Condensed}",
+            $"D: {all[3].M.Condensed}; E: {all[4].M.Condensed}; F: {all[5].M.Condensed}",
             "The scene shows each compound as a model and as a structural formula. Choose a letter to see it."
         };
         public override string[] PastPapers => new[] { "NSC May/June 2026 P2, question 2", "NSC November 2025 P2, question 2", "NSC May/June 2025 P2, question 2", "NSC November 2024 P2, question 2", "NSC May/June 2024 P2, question 2", "NSC November 2023 P2, question 2" };

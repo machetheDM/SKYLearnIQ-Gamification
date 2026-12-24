@@ -39,7 +39,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            set = sets[Random.Next(3)]; fuel = 10 + 2 * Random.Next(4); extra = 10 + 5 * Random.Next(4); burnt2 = fuel - 3 - Random.Next(3);
+            set = sets[Random.Next(3)]; fuel = 10 + 2 * Random.Next(4); extra = 10 + 5 * Random.Next(4); burnt2 = fuel - 3 - Random.Next(2);
             Scene.Room = ""; Scene.Look(0, 3.75, 0, 15.6, 0, 6); rim = Scene.Shape("94A3B8", 1, true); rim.Panel(4.7, 2.5).At = new V3(2.75, 6.35, 0.03); mat = Scene.Shape("FFFFFF", 1, true); mat.Panel(4.6, 2.4).At = new V3(2.75, 6.35, 0);
             var m = OrganicNames.Get(set.Fuel); model = new OrganicModel(Scene, 0.62).Show(m); page = new OrganicPage(Scene); page.Show(m, new V3(2.75, 6.35, -0.02), 4.4, 2.2, 0.72);
             reaction = new OrganicReaction(Scene, false) { Gap = 1.15 }; OrganicStructure[] Many(params (int n, string code)[] some) => some.SelectMany(s => Enumerable.Repeat(new OrganicStructure(s.code), s.n)).ToArray();
