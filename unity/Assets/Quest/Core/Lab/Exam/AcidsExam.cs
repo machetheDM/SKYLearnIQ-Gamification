@@ -6,7 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new ExamAcidsMixture(), () => new ExamAcidsAntacid()
+            () => new ExamAcidsMixture(), () => new ExamAcidsBarium(), () => new ExamAcidsAntacid(), () => new ExamAcidsLimestone()
         };
     }
 }

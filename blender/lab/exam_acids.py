@@ -64,8 +64,8 @@ def AcidsLimestone():
     rnd.seed(8)
     sand = []
     for i in range(26):
-        a, d, s = rnd.random() * math.tau, 0.24 * math.sqrt(rnd.random()), 0.018 + rnd.random() * 0.02
-        sand.append((d * math.cos(a), d * math.sin(a), s * 0.7, s))
+        a, d, s = rnd.random() * math.tau, 0.27 * math.sqrt(rnd.random()), 0.018 + rnd.random() * 0.02
+        sand.append((d * math.cos(a), d * math.sin(a), s * 0.7 if i % 3 else 0.12 + 0.12 * (1 - d / 0.24), s))      # some lie on the lumps
     join("Sand", [lump("grain", s, (x, y, z), mat("Matte", "8A5A2B" if i % 3 else "5B3A1C"), 40 + i) for i, (x, y, z, s) in enumerate(sand)], (0, 0, 0))
 
 

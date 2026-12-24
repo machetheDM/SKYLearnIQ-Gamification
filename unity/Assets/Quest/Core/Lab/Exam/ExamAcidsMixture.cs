@@ -25,7 +25,7 @@ namespace Quest.Lab
 
         Prop acid, alkali, beaker, bottle; Shape stream; AcidsMoles board; AcidsDrop lens; Sign meter, unknown;
         Question excess, conc, ph, water;
-        static readonly V3 AcidHome = new V3(-2.95, 0.02, -0.5), AlkaliHome = new V3(-1.75, 0.02, -0.5), BottleHome = new V3(1.15, 0, 0.55);
+        static readonly V3 AcidHome = new V3(-3.1, 0.02, -0.5), AlkaliHome = new V3(-1.65, 0.02, -0.5), BottleHome = new V3(1.15, 0, 0.55);
 
         public override string Id => "exam-acids-mixture";
         public override string Title => "Acid and base mixed: find the pH";
@@ -44,18 +44,18 @@ namespace Quest.Lab
         protected override void Build()
         {
             (va, ca, vb, cb) = sets[Random.Next(sets.Length)];
-            Scene.Look(-0.35, 2.62, 0, 10.4, 3, 7);
+            Scene.Look(-0.22, 2.62, 0, 10.7, 3, 7);
             board = new AcidsMoles(Scene, -1.25, 1.25);
             beaker = Scene.Add("Beaker", 0, 0.02, -0.4); beaker.Liquid.Alpha = 0.6; beaker.Tap = "play";
             acid = Scene.Add("BeakerSmall", AcidHome.X, AcidHome.Y, AcidHome.Z); alkali = Scene.Add("BeakerSmall", AlkaliHome.X, AlkaliHome.Y, AlkaliHome.Z);
             acid.Liquid.Colour = "F6C9C9"; alkali.Liquid.Colour = "C7D8FA"; acid.Liquid.Alpha = alkali.Liquid.Alpha = 0.7; acid.Tap = alkali.Tap = "play";
-            Scene.Label($"H₂SO₄\n{Num(va)} cm³\n{Num(ca)} mol·dm⁻³", AcidHome.X, 1.3, AcidHome.Z, 0.2, "B91C1C"); Scene.Label($"KOH\n{Num(vb)} cm³\n{Num(cb)} mol·dm⁻³", AlkaliHome.X, 1.3, AlkaliHome.Z, 0.2, "1D4ED8");
+            Scene.Label($"H₂SO₄\n{Num(va)} cm³\n{Num(ca)} mol·dm⁻³", AcidHome.X, 1.28, AcidHome.Z, 0.19, "B91C1C"); Scene.Label($"KOH\n{Num(vb)} cm³\n{Num(cb)} mol·dm⁻³", AlkaliHome.X, 1.28, AlkaliHome.Z, 0.19, "1D4ED8");
             bottle = Scene.Add("WashBottle", BottleHome.X, 0, BottleHome.Z); Scene.Display(bottle, "Label", 0.12).Text = "Distilled\nwater";
             var probe = Scene.Add("PhProbe", 0.12, 0.26, -0.6); probe.Turn = new V3(-6, 0, -10);
             var box = Scene.Add("PhMeter", 2.2, 0, -0.35, 6); meter = Scene.Display(box, "Display", 0.26);
             Scene.Cable(probe.Anchor("Cable"), box.Anchor("Socket"), "1F2937", 0.25);
             stream = Scene.Shape("F6C9C9", 0.7);
-            lens = new AcidsDrop(Scene, 2.5, 4.0, 1.0, 42, 0.95); unknown = Scene.Label("?", 2.5, 4.0, 0.9, 0.9, "1D4ED8");
+            lens = new AcidsDrop(Scene, 2.42, 4.0, 1.0, 42, 0.95); unknown = Scene.Label("?", 2.42, 4.0, 0.9, 0.9, "1D4ED8");
             Ask();
             Story((2, "Two solutions", "On the board, each pair of red beads is one H₂SO₄: it can give 2 H⁺. Press Play."),
                 (3.5, "Acid goes in", "The acid is in the beaker. The lens shows the ions in one drop of it."),
@@ -69,7 +69,7 @@ namespace Quest.Lab
             double pa = Empty(acid, AcidHome, beaker, Part(1), va, stream), pb = 0;
             if (StepNow >= 2) pb = Empty(alkali, AlkaliHome, beaker, Part(2), vb, stream); else { alkali.At = AlkaliHome; alkali.Turn = V3.Zero; alkali.Liquid.Volume = vb; }
             double w = Clamp((Part(4) - 0.3) / 0.5), lift = Part(4, 0, 0.25) - Part(4, 0.85, 1);
-            Carry(bottle, BottleHome, beaker.Anchor("Mouth") + new V3(0.55, -0.72, 0), lift, 0.3);
+            Carry(bottle, BottleHome, beaker.Anchor("Mouth") + new V3(0.66, -0.72, 0), lift, 0.3);
             if (w > 0.01 && w < 0.99) Pour(stream, true, bottle.Anchor("Tip"), beaker.Surface, "CFE6F3", 0.02);
             double volume = va * pa + vb * pb + Water * w; beaker.Liquid.Volume = volume;
             double n = 2 * Acid * pa, m = Alkali * pb;
@@ -82,7 +82,7 @@ namespace Quest.Lab
             bool real = conc.Closed; int pairs = real ? (int)Math.Round(Acid * 1000) : Basic ? 4 : 6, blue = real ? (int)Math.Round(Alkali * 1000) : Basic ? 13 : 8, slots = Math.Max(2 * pairs, blue);
             board.Begin(slots, real ? "1 red bead = 0,001 mol of H⁺     1 blue bead = 0,001 mol of OH⁻" : "The number of beads is not to scale");
             board.Top(2 * pairs, AcidsMoles.Acid, 2, "EAB308", new AcidsMoles.Team { Units = blue, Go = pb, From = beaker.At + V3.Up * 1.2 });
-            if (real) board.Span(0, 0, 2 * pairs, true, "H⁺ from H₂SO₄: " + Num(2 * Acid, 4) + " mol", AcidsMoles.Acid); else board.Span(0, 0, 2 * pairs, true, "H⁺ from H₂SO₄", AcidsMoles.Acid);
+            if (real) board.Span(0, 0, 2 * pairs, true, "H⁺ from H₂SO₄: " + Num(2 * Acid, 4) + " mol", AcidsMoles.Acid); else board.Span(0, 0, excess.Closed ? 2 * pairs : 6, true, "H⁺ from H₂SO₄", AcidsMoles.Acid);
             if (!excess.Closed) board.Cover(6, slots, "Which one\nruns out first?");
             else if (pb >= 1)
             {

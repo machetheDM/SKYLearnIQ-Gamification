@@ -90,6 +90,22 @@ namespace Quest.Lab
             Pour(stream, poured > 0.01 && poured < 0.99, small.Place(new V3(0.27, 0.69, 0)), into.Surface, small.Liquid.Colour, 0.028);
             return poured;
         }
+
+        /// <summary>
+        /// A pipette takes a sample from one place, lets it run out at another and goes back, as k goes from 0 to 1. Its
+        /// tip dips at the first point and drains at the second. Returns how much it has taken and given, from 0 to 1.
+        /// </summary>
+        protected static (double taken, double given) Pipette(Prop pipette, V3 rest, V3 dip, V3 drain, double k, double volume, string colour, double high)
+        {
+            double Eased(double a, double b) { double t = Clamp((k - a) / (b - a)); return t * t * (3 - 2 * t); }
+            double taken = Eased(0.16, 0.34), given = Eased(0.62, 0.82);
+            V3 up = new V3(dip.X, high, dip.Z), across = new V3(drain.X, high, drain.Z);
+            V3 at = k < 0.14 ? V3.Lerp(V3.Lerp(rest, up, Eased(0, 0.09)), dip, Eased(0.08, 0.14)) : V3.Lerp(dip, up, Eased(0.35, 0.44));
+            if (k > 0.44) at = V3.Lerp(V3.Lerp(up, across, Eased(0.44, 0.56)), drain, Eased(0.54, 0.62));
+            if (k > 0.83) at = V3.Lerp(V3.Lerp(drain, across, Eased(0.83, 0.9)), rest, Eased(0.88, 1));
+            pipette.At = at; pipette.Liquid.Colour = colour; pipette.Liquid.Alpha = 0.75; pipette.Liquid.Volume = Math.Max(0, volume * (taken - given));
+            return (taken, given);
+        }
     }
 
     /// <summary>

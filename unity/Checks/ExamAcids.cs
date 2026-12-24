@@ -55,5 +55,33 @@ public static partial class LabTests
             }
             Is(kinds.Count == 2, "some attempts end basic and some acidic");
         });
+        yield return ("exam-acids-barium: the mass gives back the pH", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-acids-barium", seed); var e = (ExamProblem)b.E;
+                double made = AcidsNumber(e, @"makes (\S+) cm³"), va = AcidsNumber(e, @"adds (\S+) cm³"), ca = AcidsNumber(e, @"cm³ of a (\S+) mol"), ph = AcidsNumber(e, @"beaker is (\S+) at");
+                AcidsShow(b, "Hydroxide ions in the mixture"); Is(e.Scene.Signs.Any(s => s.Text == "pH " + (Quest.Text.Num(ph) + "0").Substring(0, 5)), "the meter shows the pH of the problem"); Close(e.Scene.Props.Where(p => p.Model.Name == "Beaker").Last().Liquid.Volume, 25 + va, 0.01, "volume");
+                Close(e.Scene.Props.First(p => p.Model.Name == "Beaker").Liquid.Volume, made - 25, 0.01, "the stock loses the sample");
+                b.AnswerAll(); Is(e.Percent == 100, "all right");
+                double c = b.Q("Mass used to make the solution").Answer() / 171 / (made / 1000);       // forward again, from the mass to the pH
+                Close(AcidBase.PH(2 * c * 25 / (25 + va), va * ca / (25 + va)), ph, 0.0005, "pH worked out from the mass");
+                AcidsProve(b, "Moles of barium hydroxide in the sample"); Close((AcidsBeads(e, "2563EB") + AcidsBeads(e, AcidsMoles.Used("2563EB"))) * 0.00025, b.Q("Moles of barium hydroxide in the sample").Answer(), 3e-5, "pairs of beads"); Is(AcidsBeads(e, "DC2626") == 0, "all the acid reacted");
+            }
+        });
+        yield return ("exam-acids-limestone: the pure mass uses exactly the acid that is gone", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-acids-limestone", seed); var e = (ExamProblem)b.E;
+                double mass = AcidsNumber(e, @"sample of (\S+) g"), v = AcidsNumber(e, @"sample to (\S+) cm³"), c = AcidsNumber(e, @"cm³ of a (\S+) mol"), ph = AcidsNumber(e, @"pH is now (\S+?)\.$");
+                b.Press("play"); b.Wait(3); double early = e.Scene.Props.First(p => p.Model.Name == "AcidsLimestone")["Rock"].Scale.X; b.Wait(4); Is(e.Scene.Props.First(p => p.Model.Name == "AcidsLimestone")["Rock"].Scale.X < early, "the lumps shrink");
+                Is(e.Scene.Signs.Any(s => s.Text == "pH –"), "the meter waits");
+                b.AnswerAll(); Is(e.Percent == 100, "all right");
+                double pure = b.Q("Percentage purity").Answer() / 100 * mass, minus = c, plus = 2 * pure / 100 / (v / 1000);
+                Close(AcidBase.PH(plus, minus), ph, 0.0005, "pH worked out from the purity"); Is(pure < mass * 0.95 && pure > mass * 0.7, "a believable sample");
+                AcidsProve(b, "Percentage purity"); Close(AcidsBeads(e, AcidsMoles.Used("DC2626")) * 0.002, b.Q("Moles of acid that reacted").Answer(), 1e-4, "pale beads"); Is(!e.Scene.Props.First(p => p.Model.Name == "AcidsLimestone")["Rock"].Visible, "only the impurities are left");
+            }
+        });
     }
 }
