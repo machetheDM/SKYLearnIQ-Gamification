@@ -112,7 +112,7 @@ namespace Quest.Lab
         static double Part(double t, double from, double to) { t = Math.Min(1, Math.Max(0, (t - from) / (to - from))); return t * t * (3 - 2 * t); }
 
         /// <summary>Where atom i is on the page now, and in space.</summary>
-        public V3 Page(int i) => pageAt + atoms[i].Letter.At - pageAt;
+        public V3 Page(int i) => atoms[i].Letter.At;
         public V3 Space(int i) => atoms[i].Ball.At;
 
         /// <summary>Puts everything where it is at t: 0 is before the reaction and 1 is after it.</summary>

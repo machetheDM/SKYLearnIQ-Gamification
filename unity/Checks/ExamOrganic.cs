@@ -121,6 +121,21 @@ public static partial class LabTests
                 b.AnswerAll(); foreach (string r in new[] { "1", "2", "3", "4", "5", "6" }) { b.Pick("reaction", r); Is(b.E.Message.Contains("follow the atoms"), b.E.Message); b.Press("play").Wait(6); }
             }
         });
+        yield return ("exam-organic-major: the major products follow the rules for H atoms", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-organic-major", seed); string words = string.Join(" ", ((ExamProblem)b.E).Problem); string X = words.Contains("HBr") ? "Br" : "Cl"; string Right(string concept) { var q = b.Q(concept); return q.Options[q.Right]; }
+                var P = OrganicNames.Get(Regex.Match(words, @"the alkene (\S+),").Groups[1].Value); var Q = OrganicNames.Get(Right("Name the major haloalkane")); var S = OrganicNames.Get(OrganicNames.All.First(k => OrganicNames.Condensed(k) == Right("Structure of the major alkene")));
+                var open = P.Bonds.Single(k => k.order == 2); int most = new[] { open.a, open.b }.OrderByDescending(P.Hydrogens).First(), least = most == open.a ? open.b : open.a; Is(P.Hydrogens(most) > P.Hydrogens(least), "one C atom has more H atoms");
+                int holder = Q.Next(Q.Atoms.FindIndex(a => a.El == X)).Single().atom; Is(Q.Count("C") == P.Count("C") && Q.Count("H") == P.Count("H") + 1 && Q.Hydrogens(holder) == P.Hydrogens(least), $"{X} joins the C atom with fewer H atoms: {Q.Name}");
+                int others = Q.Next(holder).Count(k => Q.Atoms[k.atom].El == "C"); Is(b.Q("Kind of haloalkane").Right == others - 1, "primary, secondary or tertiary");
+                // The most C atoms round the double bond means that H left the C atom with fewest H atoms.
+                Is(S.Formula == P.Formula && S.Name != P.Name && S.Longest().Count == P.Longest().Count, "positional isomers"); var d = S.Bonds.Single(k => k.order == 2); Is(S.Hydrogens(d.a) + S.Hydrogens(d.b) < P.Hydrogens(open.a) + P.Hydrogens(open.b), "the major alkene has fewer H atoms at its double bond");
+                foreach (var q in b.E.Questions) Is(q.Options.Distinct().Count() == q.Options.Length, string.Join(" | ", q.Options));
+                b.AnswerAll(); foreach (string r in new[] { "1", "3", "4" }) foreach (string way in new[] { "A", "B" }) { b.Pick("reaction", r).Pick("path", way).Press("play").Wait(6); }
+            }
+        });
     }
 
     /// <summary>True if an equation such as C₂H₄ + H₂ → C₂H₆ has the same atoms on both sides. Numbers in front count.</summary>

@@ -5,13 +5,10 @@ using static Quest.Text;
 namespace Quest.Lab
 {
     /// <summary>A flow diagram from an alkane to an ester and back. The atoms of each reaction can be followed from side to side.</summary>
-    public class OrganicFlow : OrganicProblem
+    public class OrganicFlow : OrganicDiagram
     {
-        class Stage { public string From, To, On = ""; public OrganicStructure[] Before, After; public Func<string> Over; }
         static readonly string[] stems = { "", "meth", "eth", "prop", "but" };
         string x, alkane, haloalkane, alcohol, acid, ester, alkene; int n, k;
-        Stage[] steps; int shown = -1; bool ready;
-        LabChoice reaction; OrganicReaction stage; OrganicMap map; Sign title, wait;
         Question type, nameB, terms, nameD, bath, minusWater, plusHydrogen, direct;
 
         public override string Id => "exam-organic-flow";
@@ -33,49 +30,23 @@ namespace Quest.Lab
         {
             n = 3 + Random.Next(2); x = Random.Next(2) == 0 ? "Br" : "Cl"; k = 1 + Random.Next(3);
             string stem = stems[n]; alkane = stem + "ane"; haloalkane = "1-" + (x == "Br" ? "bromo" : "chloro") + alkane; alcohol = stem + "an-1-ol"; acid = stems[k] + "anoic acid"; ester = stem + "yl " + stems[k] + "anoate"; alkene = n == 3 ? "propene" : "but-1-ene";
-            string c = new string('C', n); OrganicStructure O(string name, string code = null) => OrganicNames.Get(name, code); OrganicStructure I(string code) => new OrganicStructure(code);
+            string c = new string('C', n);
             string acidCode = new string('C', k) + "(=O)O:2";
-            steps = new[]
+            stages = new[]
             {
-                new Stage { From = "A", To = "B", Before = new[] { O(alkane), I(x + x) }, After = new[] { O(haloalkane), I("H" + x) }, Over = () => type.Closed ? "Reaction 1: heat or light" : "Reaction 1" },
-                new Stage { From = "B", To = "C", Before = new[] { O(haloalkane), I("[Na+]"), I("[OH-]") }, After = new[] { O(alcohol), I("[Na+]"), I("[" + x + "-]") }, Over = () => "Reaction 2: dilute NaOH, mild heat" },
-                new Stage { From = "C", To = "D", Before = new[] { O(acid, acidCode), O(alcohol, "O" + c) }, After = new[] { O(ester), I("O:2") }, Over = () => bath.Closed ? "Reaction 3: concentrated H₂SO₄, heat" : "Reaction 3" },
-                new Stage { From = "C", To = "E", Before = new[] { O(alcohol, "O" + c) }, After = new[] { I("O"), O(alkene) }, Over = () => minusWater.Closed ? "Reaction 4: concentrated H₂SO₄, heat" : "Reaction 4" },
-                new Stage { From = "E", To = "A", Before = new[] { O(alkene), I("HH") }, After = new[] { O(alkane) }, Over = () => plusHydrogen.Closed ? "Reaction 5: Pt as catalyst" : "Reaction 5" },
-                new Stage { From = "B", To = "E", Before = new[] { I("[OH-]"), I("[Na+]"), O(haloalkane, x + c) }, After = new[] { I("O"), I("[Na+]"), I("[" + x + "-]"), O(alkene) }, Over = () => "Reaction 6: concentrated NaOH, heat" }
+                new Stage { From = "A", To = "B", Before = new[] { M(alkane), I(x + x) }, After = new[] { M(haloalkane), I("H" + x) }, Over = () => type.Closed ? "Reaction 1: heat or light" : "Reaction 1" },
+                new Stage { From = "B", To = "C", Before = new[] { M(haloalkane), I("[Na+]"), I("[OH-]") }, After = new[] { M(alcohol), I("[Na+]"), I("[" + x + "-]") }, Over = () => "Reaction 2: dilute NaOH, mild heat" },
+                new Stage { From = "C", To = "D", Before = new[] { M(acid, acidCode), M(alcohol, "O" + c) }, After = new[] { M(ester), I("O:2") }, Over = () => bath.Closed ? "Reaction 3: concentrated H₂SO₄, heat" : "Reaction 3" },
+                new Stage { From = "C", To = "E", Before = new[] { M(alcohol, "O" + c) }, After = new[] { I("O"), M(alkene) }, Over = () => minusWater.Closed ? "Reaction 4: concentrated H₂SO₄, heat" : "Reaction 4" },
+                new Stage { From = "E", To = "A", Before = new[] { M(alkene), I("HH") }, After = new[] { M(alkane) }, Over = () => plusHydrogen.Closed ? "Reaction 5: Pt as catalyst" : "Reaction 5" },
+                new Stage { From = "B", To = "E", Before = new[] { I("[OH-]"), I("[Na+]"), M(haloalkane, x + c) }, After = new[] { I("O"), I("[Na+]"), I("[" + x + "-]"), M(alkene) }, Over = () => "Reaction 6: concentrated NaOH, heat", Held = () => !direct.Closed }
             };
-            Scene.Room = ""; Scene.Look(0, 3.75, 0, 15.6, 0, 4);
             map = new OrganicMap(Scene, ("A", -3.6, 0.95, 2.5), ("B", 0, 0.95, 2.7), ("C", 3.6, 0.95, 2.3), ("E", -1.6, -0.55, 2.2), ("D", 3.0, -0.55, 3.6));
             map.Arrow("A", "B", "1", 0, 0.3); map.Arrow("B", "C", "2", 0, 0.3); map.Arrow("C", "D", "3", 0.3, 0); map.Arrow("C", "E", "4", 0.3, -0.12); map.Arrow("E", "A", "5", -0.3, -0.05); map.Arrow("B", "E", "6", -0.33, 0.02);
-            OrganicArt.Card(Scene, 0, 3.15, 0, 10.4, 2.5);
-            title = Scene.Label("", 0, 4.55, -0.3, 0.3, "1D4ED8"); wait = Scene.Label("", 0, 6.1, -0.3, 0.5, "B45309");
-            stage = new OrganicReaction(Scene);
-            reaction = Choice("reaction", "Reaction", new[] { "1", "2", "3", "4", "5", "6" }, () => Go(reaction.Index, 0, 0));
-            Timeline(5, 1, "s", 1);
+            Set_();
             Ask();
+            boxes["A"] = (() => alkane, null); boxes["B"] = (() => haloalkane, nameB); boxes["C"] = (() => alcohol, terms); boxes["D"] = (() => ester, nameD); boxes["E"] = (() => alkene, minusWater);
             Message = "Press Play to follow the atoms of reaction 1. Orange bonds break, and green bonds form.";
-        }
-
-        bool Known(string box) => box == "A" || (box == "B" ? nameB : box == "C" ? terms : box == "D" ? nameD : minusWater).Closed;
-        string Waiting(string box) => box == "B" ? nameB.Number : box == "C" ? terms.Number : box == "D" ? nameD.Number : minusWater.Number;
-
-        /// <summary>Puts a reaction on the stage, and runs it from one part of its time to another.</summary>
-        void Go(int i, double from, double to, string say = "")
-        {
-            reaction.Index = i; (to > from ? Run(() => from * End, () => to * End, say) : Freeze(() => from * End, say))();
-            if (!Known(steps[i].From)) Message = $"Compound {steps[i].From} is still unknown. Answer question {Waiting(steps[i].From)} first, and then come back.";
-            else if (say == "") Message = Known(steps[i].To) ? "Press Play to follow the atoms." : $"Press Play. The bonds that break turn orange. Answer question {Waiting(steps[i].To)} to see the rest.";
-        }
-
-        protected override void Pose(double dt)
-        {
-            clock += dt; int i = reaction.Index; var s = steps[i]; bool known = Known(s.From);
-            if (shown != i) { shown = i; ready = !known; stage.Load(s.Before, s.After, 9.6, 0.72, new V3(0, 3.1, -0.02), 9.9, 2.2, 0.66); }
-            if (known != ready) { stage.Visible = known; ready = known; }
-            double t = Now / End; bool end = Known(s.To) && (i != 5 || direct.Closed); if (!end) t = Math.Min(t, 0.27);
-            stage.Pose(new V3(0, 6.15, 0), Rock(16, -12), t);
-            title.Text = s.Over(); wait.Text = !known ? $"Compound {s.From} = ?" : !end && t > 0.26 ? "Where do they join?" : ""; wait.At = known ? new V3(2.8, 7.75, -0.3) : new V3(0, 6.1, -0.3); wait.Size = known ? 0.34 : 0.5;
-            map.Light(i); map.Name("A", "A: " + alkane); map.Name("B", Known("B") ? haloalkane : "B"); map.Name("C", Known("C") ? alcohol : "C"); map.Name("D", Known("D") ? ester : "D"); map.Name("E", Known("E") ? alkene : "E");
         }
 
         void Ask()

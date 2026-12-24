@@ -83,7 +83,7 @@ namespace Quest.Lab
     }
 
     /// <summary>A flow diagram, as papers print it. The arrow of the reaction on the stage is blue.</summary>
-    class OrganicMap
+    public class OrganicMap
     {
         const double Half = 0.36; readonly Scene scene; readonly Dictionary<string, (V3 at, double half, Sign sign)> boxes = new Dictionary<string, (V3, double, Sign)>(); readonly List<(Shape arrow, Sign number)> arrows = new List<(Shape, Sign)>();
         public OrganicMap(Scene scene, params (string name, double x, double y, double width)[] put)
