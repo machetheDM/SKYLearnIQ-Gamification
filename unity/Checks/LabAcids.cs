@@ -57,6 +57,139 @@ public static partial class LabTests
             q.Type((q.Answer() / 2).ToString(System.Globalization.CultureInfo.InvariantCulture));
             Is(q.Codes[0] == "mole-ratio" && !q.Closed, q.Codes[0]);
         });
+
+        yield return ("standard solution: careful work gives the right concentration, and mistakes show", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("standard-solution", seed);
+                double good = Prepare(b, 126, 3, 0);
+                double wanted = Num(b.Read("Concentration to make"));
+                Close(good / wanted, 1, 0.012, "careful work");
+                Close(b.Q("Concentration from the mass").Answer() / good, 1, 0.012, "the calculated concentration agrees with the real one");
+                b.Press("again");
+                Is(Prepare(b, 126, 0, 0) / wanted < 0.975, "without rinsing it is too dilute");
+                b.Press("again");
+                good = Prepare(b, 126, 3, 5); Is(good / (b.E.Table.Rows.Last()[0].Number / 126 / 0.25) < 0.988, "overfilled it is too dilute");
+                b.Press("again");
+                Close(Prepare(b, 90, 3, 0) / wanted, 90 / 126.0, 0.015, "without the crystal water in M it is far too dilute");
+                Is(b.E.Table.Rows.Select(r => r[2].Text).SequenceEqual(new[] { "To the mark", "To the mark", "Above the mark", "To the mark" }), "volumes");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
+        yield return ("standard solution: the flask holds 250 cm³ at its mark", () =>
+        {
+            var m = Kit.Get("MeasuringFlask"); Close(m.LevelFor(250), m.Anchors["Mark"].Y, 0.003, "mark");
+        });
+        yield return ("vinegar: a careful learner finds each brand's acid and judges the label", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                int brand = seed % 3; string name = ((LabChoice)new Bench("titration-vinegar", seed).E.Controls.First(c => c.Id == "vinegar")).Options[brand];
+                var b = new Bench("titration-vinegar", seed);
+                for (int run = 0; run < 3; run++)
+                {
+                    b.Pick("vinegar", name).Pick("dilute", "Dilute 10 times").Press("prepare").Wait(11);
+                    if (run > 0) { double near = b.E.Table.Rows[0][3].Number - 1.5; b.Set("tap", 9).Until(() => Titration(b).Added > near); }
+                    b.Set("tap", run == 0 ? 3 : 1).Until(() => Pinkness(b) > 0.2 && Settled(b)).Set("tap", 0).Wait(1);
+                    ReadScale(b); b.Record();
+                    if (run < 2) b.Press("fresh");
+                }
+                double p = b.Q("Percentage of acid").Answer(), label = brand == 2 ? 6 : 5;
+                Is(p > 4 && p < 6.4, name + ": " + p);
+                Is(b.Q("Check the label").Right == (p < label * 0.95 ? 1 : 0), $"{name} has {p} %, but the right answer is option {b.Q("Check the label").Right}");
+                Is(b.Q("Check the label").Ask.Contains(name), "the question is about the tested brand");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
+        yield return ("vinegar: undiluted vinegar empties the burette without an endpoint", () =>
+        {
+            var b = new Bench("titration-vinegar", 2);
+            b.Press("prepare").Wait(11).Set("tap", 10).Until(() => Titration(b).Level >= 50).Wait(1);
+            Is(Pinkness(b) < 0.2 && b.E.Message.Contains("too concentrated"), b.E.Message);
+        });
+        yield return ("indicators: ranges, colours and the volumes where they change", () =>
+        {
+            foreach (var i in Indicator.All) Is(i.Change(i.Low) < 0.12 && i.Change(i.High) > 0.88, i.Name);
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var b = new Bench("indicator-choice", seed);
+                double equal = b.Q("Read the equivalence point").Answer();
+                Cell[] Run(string pair, string indicator)
+                {
+                    b.Pick("pair", pair).Pick("indicator", indicator).Set("tap", 9).Until(() => Titration(b).Added > 38).Set("tap", 0).Wait(0.5).Record();
+                    b.Press("fresh"); return b.E.Table.Rows.Last();
+                }
+                foreach (var i in Indicator.All) { var r = Run("HCl + NaOH", i.Name); Close(r[2].Number, equal, 0.45, "HCl + NaOH, " + i.Name); Close(r[3].Number, equal, 0.16, "HCl + NaOH, " + i.Name); }
+                var good = Run("CH₃COOH + NaOH", "Phenolphthalein"); Close(good[2].Number, equal, 0.16, "right indicator"); Close(good[3].Number, equal, 0.16, "right indicator");
+                var bad = Run("CH₃COOH + NaOH", "Methyl orange"); Is(bad[3].Number < equal * 0.4, "methyl orange changes far too early");
+                good = Run("HCl + NH₃", "Methyl orange"); Close(good[3].Number, equal, 0.15, "right indicator");
+                Is(Run("HCl + NH₃", "Phenolphthalein")[3].Text != null, "phenolphthalein never finishes with ammonia");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
+        yield return ("strong and weak acids: a dilute strong acid beats a concentrated weak one", () =>
+        {
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var b = new Bench("strong-weak-acids", seed);
+                foreach (var acid in new[] { "Hydrochloric acid", "Ethanoic acid" })
+                    foreach (var c in new[] { "1,0 mol·dm⁻³", "0,1 mol·dm⁻³" }) b.Pick("acid", acid).Wait(1.5).Pick("concentration", c).Wait(1.5).Press("magnesium").Wait(14).Record();
+                var r = b.E.Table.Rows; // HCl 1,0; HCl 0,1; ethanoic 1,0; ethanoic 0,1
+                Close(r[0][3].Number, 0, 0.05, "pH"); Close(r[1][3].Number, 1, 0.05, "pH"); Close(r[2][3].Number, 2.4, 0.05, "pH"); Close(r[3][3].Number, 2.9, 0.05, "pH");
+                for (int i = 0; i < 3; i++) Is(r[i][2].Number > r[i + 1][2].Number * 1.3 && r[i][4].Number > r[i + 1][4].Number, "order of current and gas in row " + i);
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
+        yield return ("salts: every tube's colour gives the right pH and result", () =>
+        {
+            var expected = new Dictionary<string, (int, string)> { ["NaCl"] = (7, "Neutral"), ["NH₄Cl"] = (5, "Acidic"), ["CH₃COONa"] = (9, "Basic"), ["Na₂CO₃"] = (12, "Basic"), ["KNO₃"] = (7, "Neutral") };
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("hydrolysis-salts", seed);
+                foreach (var s in ((LabChoice)b.E.Controls[0]).Options)
+                {
+                    b.Pick("salt", s).Wait(1).Press("drop").Wait(4);
+                    int ph = 0; for (int k = 1; k <= 14 && ph == 0; k++) { b.Set("match", k).Wait(0.5); int n = b.E.Table.Rows.Count; b.E.Record(); if (b.E.Table.Rows.Count > n) ph = k; }
+                    var row = b.E.Table.Rows.Last();
+                    if (expected.TryGetValue(s, out var e)) { Close(ph, e.Item1, 1, s); Is(row[3].Text == e.Item2, s + " " + row[3].Text); }
+                    else Is(row[3].Text == (b.Q("The unknown salt").Right == 0 ? "Acidic" : "Basic"), "salt X");
+                }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
+        yield return ("mine water: the calculated lime makes the stream safe; half and double don't", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+                foreach (var part in new[] { 1, 0.5, 2, 1.05 })
+                {
+                    var b = new Bench("mine-drainage", seed);
+                    double volume = Num(b.Read("Water in the tank")), needed = 0.01 * volume * 1000 / 2 * 74 / 1000 * part;
+                    while (needed > 0) { double some = Math.Min(800, needed); b.Set("dose", some).Press("add").Wait(6.5); needed -= some; if (needed < 5) break; }
+                    b.Press("release").Wait(5);
+                    Is(b.E.Message.Contains("fish are fine") == (part == 1 || part == 1.05), $"{volume} m³, {part} times the lime: {b.Read("pH of the tank")} {b.E.Message}");
+                    Is(b.AnswerAll() == b.E.Total, "full marks");
+                }
+        });
+    }
+
+    static double Num(string reading) { Question.Read(new string(reading.TakeWhile(c => char.IsDigit(c) || c == ',' || c == '−' || c == '\u00a0').ToArray()), out double v); return v; }
+
+    /// <summary>Makes one solution as a learner would, and returns its real concentration.</summary>
+    static double Prepare(Bench b, double molarMass, int rinses, double extra)
+    {
+        double mass = Num(b.Read("Concentration to make")) * 0.25 * molarMass;
+        double Shown() => Num(b.Read("Balance"));
+        b.Press("zero");
+        while (Shown() < mass - 1) b.Press("scoop").Wait(1);
+        for (int i = 0; i < 60 && Math.Abs(Shown() - mass) > 0.03; i++) b.Press(Shown() < mass ? "pinch" : "less").Wait(1);
+        b.Press("tip").Wait(3).Press("rinse-boat").Wait(3).Press("dissolve").Wait(6).Press("transfer").Wait(4);
+        for (int i = 0; i < rinses; i++) b.Press("rinse").Wait(4);
+        var flask = b.E.Scene.Props.First(p => p.Model.Name == "MeasuringFlask");
+        b.Set("squeeze", 10).Until(() => flask.Liquid.Volume > 238).Set("squeeze", 3).Until(() => flask.Liquid.Volume > 249 + extra * 0.9);
+        if (extra == 0) { b.Pick("view", "Neck of the flask").Set("squeeze", 1).Until(() => flask.Surface.Y >= flask.Anchor("Mark").Y - 0.002); }
+        b.Set("squeeze", 0).Press("mix").Wait(6).Record();
+        return b.E.Table.Rows.Last()[3].Number;
     }
 
     static BuretteExperiment Titration(Bench b) => (BuretteExperiment)b.E;

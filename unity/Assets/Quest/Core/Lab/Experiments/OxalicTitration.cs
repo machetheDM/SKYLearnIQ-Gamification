@@ -55,7 +55,7 @@ namespace Quest.Lab
             var acid = Scene.Add("MeasuringFlask", -1.9, 0, 0.3);
             acid.Liquid.Volume = 175;
             BenchLabels.Add(Scene.Label("Oxalic acid\n0,1 mol·dm⁻³", -1.9, 2.25, 0.3, 0.17));
-            var pipette = Scene.Add("Pipette", -4.7, 0.14, 1.5); pipette.Turn = new V3(0, 0, -90); pipette.Tap = "fresh";
+            var pipette = Scene.Add("Pipette", -4.7, 0.24, 1.5); pipette.Turn = new V3(0, 0, -90); pipette.Tap = "fresh";
             var phenol = Scene.Add("Dropper", 1.45, 0, -0.5);
             phenol.Tap = "indicator";
             BenchLabels.Add(Scene.Label("Phenolphthalein", 1.45, 1.38, -0.5, 0.15));

@@ -19,7 +19,8 @@ namespace Quest.Lab
         readonly double[] percent = new double[3];          // the true content, in g per 100 cm³
 
         double endpoint, shownPink, clock, before;
-        bool ready, recorded, diluted; int brand;
+        bool ready, recorded, diluted; int brand, inFlask = -1;   // the brand that is already diluted in the volumetric flask
+        double thinned;                                     // its concentration, mol·dm⁻³
         Prop flask, pipette, volumetric;
         readonly Prop[] bottles = new Prop[3];
         LabChoice pick, dilute;
@@ -48,7 +49,7 @@ namespace Quest.Lab
 
         protected override V3 Landing => new V3(flask.At.X, flask.Surface.Y, flask.At.Z);
         protected override bool CanPour => ready;
-        static readonly V3 Under = new V3(0.7, 0.17, 0), Front = new V3(1.55, 0, -1.35), PipetteRest = new V3(-4.9, 0.14, 1.7);
+        static readonly V3 Under = new V3(0.7, 0.17, 0), Front = new V3(1.55, 0, -1.35), PipetteRest = new V3(-4.55, 0.24, -1.15);
         static readonly V3 Flat = new V3(0, 0, -90);
 
         protected override void Build()
@@ -66,14 +67,14 @@ namespace Quest.Lab
                 var b = bottles[i] = Scene.Add("VinegarBottle", -4.0 + i * 0.85, 0, 0.35);
                 b.Tap = "vinegar"; b.Liquid.Colour = brands[i].liquid; b.Liquid.Alpha = 0.75; b.Liquid.Volume = 410;
                 b["Band"].Colour = b["Cap"].Colour = brands[i].band;
-                Scene.Display(b, "Name", 0.11, "FFFFFF").Text = brands[i].name;
-                Scene.Display(b, "Label", 0.13).Text = "VINEGAR\n" + Num(brands[i].label) + " % acid";
+                Scene.Display(b, "Name", 0.095, "FFFFFF").Text = brands[i].name;
+                Scene.Display(b, "Label", 0.105).Text = "VINEGAR\n" + Num(brands[i].label) + " % acid";
             }
             volumetric = Scene.Add("MeasuringFlask", -0.85, 0, -0.35); volumetric["Stopper"].Move = new V3(0.5, -1.72, -0.35);
             BenchLabels.Add(Scene.Label("250 cm³", -0.85, 2.1, -0.35, 0.15));
             pipette = Scene.Add("Pipette", PipetteRest.X, PipetteRest.Y, PipetteRest.Z); pipette.Turn = Flat;
             var naoh = Scene.Add("Bottle", 2.75, 0, 0.6);
-            Scene.Display(naoh, "Label", 0.14).Text = "NaOH\n0,1\nmol·dm⁻³";
+            Scene.Display(naoh, "Label", 0.115).Text = "NaOH\n0,1\nmol·dm⁻³";
             water = Scene.Shape("CFE4F3", 0.7);
             var wash = Scene.Add("WashBottle", 3.75, 0, 0.5);
             Scene.Display(wash, "Label", 0.1, "1E3A8A").Text = "Distilled\nwater";
@@ -96,7 +97,7 @@ namespace Quest.Lab
 
         void Fresh()
         {
-            Tap.Set(0); ready = recorded = false; Added = before = 0; volumetric.Liquid.Volume = 0; flask.Liquid.Volume = 0;
+            Tap.Set(0); ready = recorded = false; Added = before = 0; flask.Liquid.Volume = 0;
             Refill(); if (View.Index != 0) View.Set(0);
             Message = $"The burette is full again. It reads {One(FirstReading)} cm³. Prepare the next flask.";
         }
@@ -106,7 +107,9 @@ namespace Quest.Lab
             if (View.Index != 0) View.Set(0);
             brand = pick.Index; diluted = dilute.Index == 1;
             // A pipette and a volumetric flask are each good to about 0,1 %.
-            double c = percent[brand] * 10 / M * (diluted ? 0.1 * (1 + Wobble(0.0015)) : 1);
+            double c = percent[brand] * 10 / M;
+            bool again = diluted && inFlask == brand && volumetric.Liquid.Volume > 2 * Sample;
+            if (diluted) { if (!again) thinned = c * 0.1 * (1 + Wobble(0.0015)); c = thinned; inFlask = brand; }
             endpoint = c * (Sample + Wobble(0.03)) / Base;
             V3 mouth = bottles[brand].Anchor("Mouth"), standing = V3.Zero;
             string raw = brands[brand].liquid, thin = Mix(raw, Indicator.Clear, 0.88);
@@ -126,9 +129,12 @@ namespace Quest.Lab
                 Carry(0.2, pipette, at + V3.Up * 0.6, standing);
             }
             Carry(0.4, flask, Front, V3.Zero, 0.3);
-            Then(() => { bottles[brand]["Cap"].Visible = false; Message = $"A pipette takes exactly 25 cm³ of {brands[brand].name}."; });
-            Draw(mouth - V3.Up * 1.3, raw, k => bottles[brand].Liquid.Volume = 410 - Sample * k);
-            if (diluted)
+            if (!again)
+            {
+                Then(() => { bottles[brand]["Cap"].Visible = false; Message = $"A pipette takes exactly 25 cm³ of {brands[brand].name}."; });
+                Draw(mouth - V3.Up * 1.3, raw, k => bottles[brand].Liquid.Volume = 410 - Sample * k);
+            }
+            if (diluted && !again)
             {
                 Then(() => { volumetric.Liquid.Colour = raw; volumetric.Liquid.Alpha = 0.7; });
                 Empty(volumetric, volumetric.Anchor("Mouth") - V3.Up * 0.6, 0);
@@ -139,8 +145,12 @@ namespace Quest.Lab
                     if (k < 0.95) Pour(water, volumetric.Anchor("Mouth") + new V3(0, 0.3, 0), new V3(volumetric.At.X, volumetric.Surface.Y, volumetric.At.Z), 0.014, "CFE4F3");
                 });
                 Then(0.8, k => volumetric.Turn = new V3(0, 0, 14 * Math.Sin(k * 20) * (1 - k)));
+            }
+            if (diluted)
+            {
+                double left = again ? volumetric.Liquid.Volume : 250;
                 Then(() => { pipette.Liquid.Colour = thin; Message = "A clean pipette moves 25 cm³ of the diluted vinegar to the flask."; });
-                Draw(volumetric.Anchor("Mouth") - V3.Up * 1.35, thin, k => volumetric.Liquid.Volume = 250 - Sample * k);
+                Draw(volumetric.Anchor("Mouth") - V3.Up * 1.35, thin, k => volumetric.Liquid.Volume = left - Sample * k);
             }
             Empty(flask, Front + new V3(0, 0.75, 0), 0);
             Carry(0.5, pipette, PipetteRest, Flat, 0.3);
@@ -192,7 +202,7 @@ namespace Quest.Lab
         double Average => Good.Count > 0 ? Good.Average() : percent[tested] * 10 / M * 0.1 * Sample / Base;
         double Moles => Base * Average / 1000;
         double Diluted => Moles / (Sample / 1000);
-        double Percent => Diluted * 10 * M / 10;
+        double Content => Diluted * 10 * M / 10;
 
         void Settle(int i)
         {
@@ -238,9 +248,9 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "Percentage of acid", Marks = 3, Unit = "%", Ask = "Calculate the percentage of ethanoic acid in the vinegar: the mass in grams in 100 cm³.",
-                Answer = () => Percent, Within = 0.02,
-                Slips = { new Slip { Code = "per-dm3", Value = () => Diluted * 10 * M, Help = "That is the mass in 1 dm³. How much is in 100 cm³?" }, new Slip { Code = "forgot-dilution", Value = () => Percent / 10, Help = "Use the concentration in the bottle, before it was diluted." } },
-                Working = () => new[] { "In 100 cm³: n = cV", $"= ({Num(Diluted * 10, 3)})(0,1) = {Num(Diluted, 4)} mol", $"m = nM = ({Num(Diluted, 4)})(60) = {Num(Percent, 2)} g", $"So the vinegar has {Num(Percent, 2)} % ethanoic acid" }
+                Answer = () => Content, Within = 0.02,
+                Slips = { new Slip { Code = "per-dm3", Value = () => Diluted * 10 * M, Help = "That is the mass in 1 dm³. How much is in 100 cm³?" }, new Slip { Code = "forgot-dilution", Value = () => Content / 10, Help = "Use the concentration in the bottle, before it was diluted." } },
+                Working = () => new[] { "In 100 cm³: n = cV", $"= ({Num(Diluted * 10, 3)})(0,1) = {Num(Diluted, 4)} mol", $"m = nM = ({Num(Diluted, 4)})(60) = {Num(Content, 2)} g", $"So the vinegar has {Num(Content, 2)} % ethanoic acid" }
             });
             Questions.Add(new Question
             {

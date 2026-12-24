@@ -48,10 +48,10 @@ namespace Quest.Lab
         public override string Model => "The crystals dissolve faster than in real life. A real check of the concentration would take a titration, which is done for you at the end.";
         public override string[] DataSheet => new[] { "c = n / V", "n = m / M", "M(H) = 1 g·mol⁻¹", "M(C) = 12 g·mol⁻¹", "M(O) = 16 g·mol⁻¹", "1 dm³ = 1 000 cm³" };
 
-        static readonly V3 WashRest = new V3(3.35, 0, 0.3), BeakerRest = new V3(0.2, 0, 0), SpatulaRest = new V3(-3.3, 0.05, -1.15), RodRest = new V3(-0.95, 0.05, -1.25), BoatAside = new V3(-0.75, 0, -0.75);
+        static readonly V3 WashRest = new V3(3.15, 0, 0.3), BeakerRest = new V3(0.2, 0, 0), SpatulaRest = new V3(-3.4, 0.05, -1.05), RodRest = new V3(-0.95, 0.05, -1.25), BoatAside = new V3(-0.75, 0, -0.75);
         V3 OnPan => balance.Anchor("Pan");
         V3 FunnelIn => flask.Anchor("Mouth");
-        static readonly V3 FunnelAside = new V3(2.75, 0.4, -0.85);
+        static readonly V3 FunnelAside = new V3(2.75, 0.38, -0.95), Upside = new V3(0, 0, 180);
 
         protected override void Build()
         {
@@ -59,11 +59,11 @@ namespace Quest.Lab
             nextWanted = Random.Next(2) == 0 ? 0.2 : 0.25;
             boatMass = Math.Round(2.2 + Random.NextDouble() * 0.6, 2);
 
-            balance = Scene.Add("Balance", -1.75, 0, 0.1); balance.Tap = "zero";
+            balance = Scene.Add("Balance", -1.6, 0, 0.1); balance.Tap = "zero";
             display = Scene.Display(balance, "Display", 0.19, "8CF5B0");
             boat = Scene.Add("WeighBoat"); pile = Scene.Add("CrystalPile");
-            tub = Scene.Add("ChemicalTub", -3.7, 0, 0.35); tub.Tap = "scoop";
-            Scene.Display(tub, "Label", 0.13).Text = "Oxalic acid\n(COOH)₂·2H₂O\ncrystals";
+            tub = Scene.Add("ChemicalTub", -3.35, 0, 0.45); tub.Tap = "scoop";
+            Scene.Display(tub, "Label", 0.105).Text = "Oxalic acid\n(COOH)₂·2H₂O\ncrystals";
             spatula = Scene.Add("Spatula", SpatulaRest.X, SpatulaRest.Y, SpatulaRest.Z); spatula.Tap = "scoop";
             beaker = Scene.Add("Beaker"); heap = Scene.Add("CrystalPile"); beaker.Tap = "rinse";
             rod = Scene.Add("GlassRod"); rod.Tap = "dissolve";
@@ -95,7 +95,7 @@ namespace Quest.Lab
             Step("again", "Start again with new crystals", Again, () => stage >= Stage.Fill);
 
             Read("Concentration to make", () => Num(wanted) + " mol·dm⁻³");
-            Read("Balance", () => Shown());
+            Read("Balance", () => stage == Stage.Weigh ? Shown() : "empty");
             Table.Columns = new[] { new Column("Mass weighed", "g", 2), new Column("Beaker rinses", "", 0), new Column("Flask filled"), new Column("Real concentration", "mol·dm⁻³", 4) };
             Table.Needed = 1; Table.MaxRows = 5;
             Again(); Look();
@@ -112,7 +112,7 @@ namespace Quest.Lab
             stage = Stage.Weigh; onBoat = stuck = inBeaker = held = inFlask = water = zero = 0; rinses = 0; tared = boatRinsed = recorded = false; funnelIn = true;
             squeeze.Set(0); view.Set(0);
             boat.At = OnPan; boat.Turn = V3.Zero; beaker.At = BeakerRest; beaker.Turn = V3.Zero; rod.At = RodRest; rod.Turn = new V3(0, 0, -90);
-            wash.At = WashRest; funnel.At = FunnelIn; flask.At = new V3(1.8, 0, 0); flask.Turn = V3.Zero;
+            wash.At = WashRest; funnel.At = FunnelIn; funnel.Turn = V3.Zero; flask.At = new V3(1.8, 0, 0); flask.Turn = V3.Zero;
             spatula.At = SpatulaRest; spatula.Turn = new V3(0, 0, -44); spatula["Load"].Visible = false; heap.Visible = false;
             Message = "A clean flask and an empty boat. The balance shows the mass of the boat.";
         }
@@ -120,7 +120,7 @@ namespace Quest.Lab
         void Look()
         {
             if (view.Index == 1) { var m = flask.Anchor("Mark"); Scene.Look(m.X, m.Y, m.Z, 0.66, 0, 0); }
-            else Scene.Look(-0.05, 1.15, 0, 10.2, 8, 13);
+            else Scene.Look(-0.1, 1.25, 0, 11.2, 7, 11);
         }
 
         // ---- weighing
@@ -203,7 +203,7 @@ namespace Quest.Lab
         {
             if (view.Index != 0) view.Set(0);
             Carry(0.5, wash, WashRest, V3.Zero, 0.4);
-            if (funnelIn) { funnelIn = false; Carry(0.5, funnel, FunnelAside, V3.Zero, 0.4); }
+            if (funnelIn) { funnelIn = false; Carry(0.5, funnel, FunnelAside, Upside, 0.6); }
             Then(() => flask["Stopper"].Move = V3.Zero);
             Then(3, k => { double a = 115 * Math.Sin(k * Math.PI * 3); a = a < 0 ? 0 : a; flask.Turn = new V3(0, 0, a); flask.At = new V3(1.8, 0.75 * Math.Min(1, Math.Min(k, 1 - k) * 8), 0) + new V3(0, 0.6, 0) - new V3(0, 0.6, 0).Turned(flask.Turn); });
             Then(() =>
@@ -224,7 +224,7 @@ namespace Quest.Lab
             double squeezed = stage == Stage.Fill && !Busy ? squeeze.Value : 0;
             if (squeezed > 0)
             {
-                if (funnelIn && inFlask > 236) { funnelIn = false; Carry(0.5, funnel, FunnelAside, V3.Zero, 0.4); }
+                if (funnelIn && inFlask > 236) { funnelIn = false; Carry(0.5, funnel, FunnelAside, Upside, 0.6); }
                 var over = FunnelIn + new V3(0.56, (funnelIn ? 0.5 : 0.12) - 1.34, 0);
                 if ((wash.At - over).Length > 0.02) wash.At = V3.Lerp(wash.At, over, 1 - Math.Exp(-9 * dt));
                 else
@@ -248,7 +248,7 @@ namespace Quest.Lab
             double top = flask.Model.LevelFor(inFlask);
             SetMeniscus(meniscus, top, top > 0.93 && stage != Stage.Mixed);
             funnel.At = funnelIn ? FunnelIn : funnel.At;
-            display.Text = Shown();
+            display.Text = stage == Stage.Weigh ? Shown() : "";
         }
 
         protected override Cell[] Measure()

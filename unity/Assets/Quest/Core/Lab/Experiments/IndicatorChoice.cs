@@ -57,21 +57,21 @@ namespace Quest.Lab
         protected override void Build()
         {
             baseC = new[] { 0.18, 0.2, 0.22, 0.25 }[Random.Next(4)];
-            BenchView = (new V3(-0.75, 3.05, 0), 13.4, 10, 7); FlaskView = (new V3(-0.75, 1.15, 0), 5.6, 8, 12);
+            BenchView = (new V3(-0.75, 3.05, 0), 13.4, 10, 7); FlaskView = (new V3(-1.0, 1.1, 0), 6.6, 8, 12);
             AddBurette(0, 1.52, "D9E9F5");
             stirrer = Scene.Add("Stirrer", 0, 0.12, -0.05);
             beaker = Scene.Add("BeakerSmall", 0, stirrer.Anchor("Plate").Y, -0.05); beaker.Tap = "indicator";
             stirrer["Flea"].Move = new V3(0, 0.01, 0);
             var meter = Scene.Add("PhMeter", -2.3, 0, -0.2);
-            display = Scene.Display(meter, "Display", 0.27);
+            display = Scene.Display(meter, "Display", 0.22);
             var probe = Scene.Add("PhProbe", -0.13, 0.62, -0.05); probe.Turn = new V3(0, 0, 9);
             Scene.Cable(probe.Anchor("Cable"), meter.Anchor("Socket"), "1F2937", 0.35);
             var arm = Scene.Shape("9AA4AF");
             var top = probe.Place(new V3(0, 1.1, 0));
             arm.Tube(new[] { new V3(0, top.Y, 0.72), new V3(top.X, top.Y, 0.3), top }, 0.028);
-            var acid = Scene.Add("Bottle", -3.75, 0, 0.6); acidName = Scene.Display(acid, "Label", 0.13);
-            var alkali = Scene.Add("Bottle", 1.75, 0, 0.4); baseName = Scene.Display(alkali, "Label", 0.13);
-            var drops = Scene.Add("Dropper", 1.35, 0, -0.75); dropper = drops; drops.Tap = "indicator";
+            var acid = Scene.Add("Bottle", -3.75, 0, 0.6); acidName = Scene.Display(acid, "Label", 0.11);
+            var alkali = Scene.Add("Bottle", 2.3, 0, 0.3); baseName = Scene.Display(alkali, "Label", 0.13);
+            var drops = Scene.Add("Dropper", 1.35, 0, -0.5); dropper = drops; drops.Tap = "indicator";
 
             pair = Choice("pair", "Acid and base", pairs, () => { Fresh(); Message = pair.Index == 0 ? "A strong acid and a strong base." : pair.Index == 1 ? "A weak acid and a strong base." : "A strong acid and a weak base."; });
             indicator = Choice("indicator", "Indicator", Indicator.All.Select(i => i.Name).ToArray(), () => { Fresh(); Message = $"{Used.Name} is in the beaker."; });

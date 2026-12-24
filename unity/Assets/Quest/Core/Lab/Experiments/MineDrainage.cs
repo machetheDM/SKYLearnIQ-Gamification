@@ -58,7 +58,7 @@ namespace Quest.Lab
         {
             volume = new[] { 500, 1000, 1500 }[Random.Next(3)]; start = 2;
             Scene.Room = "MineSite";
-            Scene.Look(0.1, 1.55, 1.2, 19.5, 5, 17);
+            Scene.Look(0.1, 2.75, 1.2, 20, 4, 11);
             tank = Scene.Add("TreatmentTank", 0, 0, 3.6); tank.Tap = "add"; tank.Liquid.Alpha = 0.93;
             var silo = Scene.Add("LimeSilo", -4.05, 0, 2.5); silo.Tap = "add";
             var sign = Scene.Add("PhBoard", 4.6, 0, 3.4); board = Scene.Display(sign, "Display", 0.62, "FFD21F");
@@ -68,13 +68,13 @@ namespace Quest.Lab
             for (int i = 0; i < 4; i++) fish[i] = Scene.Add("Fish", 0, 0, -2.2);
             powder = Scene.Emit(new Emitter { At = silo.Anchor("Spout"), Speed = new V3(0.5, -0.6, 0), Colour = "FAFAF5", Size = 0.09, Spread = 0.08, Wander = 0.25, Gravity = 5, Life = 0.55 });
             splash = Scene.Emit(new Emitter { At = new V3(0, 0.1, -1.1), Speed = new V3(0, 0.7, -0.3), Colour = "FFFFFF", Size = 0.05, Spread = 0.25, Wander = 0.4, Gravity = 3, Life = 0.5 });
-            Scene.Label("Treatment tank", 0, 3.35, 3.6, 0.34); Scene.Label("Stream", 5.2, 0.75, -2.0, 0.34);
+            Scene.Label("Treatment tank", 0.9, 3.2, 3.6, 0.34); Scene.Label("Stream", 5.2, 0.75, -2.0, 0.34);
 
             dose = Slider("dose", "Lime to add", 0, 800, 5, 0, "kg"); dose.Visible = () => !released; dose.Enabled = () => !Busy;
             var add = Button("add", "Add the lime", AddLime, true); add.Visible = () => !released; add.Enabled = () => !Busy && dose.Value > 0;
             var open = Button("release", "Open the gate to the stream", Release); open.Visible = () => !released; open.Enabled = () => !Busy;
             var again = Button("again", "Fill the tank with new mine water", Again); again.Visible = () => released || lime > 0; again.Enabled = () => !Busy;
-            Read("Water in the tank", () => Num(volume) + " m³"); Read("pH of the tank", () => Num(shownPh, 1)); Read("Lime added", () => Num(lime) + " kg");
+            Read("Water in the tank", () => Num(volume) + " m³"); Read("pH of the tank", () => One(shownPh)); Read("Lime added", () => Num(lime) + " kg");
             shownPh = start;
             Message = $"This mine water has a pH of 2. Work out how many kilograms of lime will neutralise {Num(volume)} m³.";
             Ask();
@@ -126,7 +126,7 @@ namespace Quest.Lab
             tank.Liquid.Colour = colour; tank.Liquid.Volume = tank.Model.Capacity * (0.86 - 0.16 * outflow);
             tank["Paddle"].Turn = new V3(0, clock * (Busy && !released ? 150 : 40) % 360, 0);
             powder.Rate = adding * 60; powder.Floor = tank.Surface.Y;
-            board.Text = "pH " + Num(shownPh, 1); board.Colour = shownPh < Low || shownPh > High ? "FF6B5E" : "7CF29A";
+            board.Text = "pH " + One(shownPh); board.Colour = shownPh < Low || shownPh > High ? "FF6B5E" : "7CF29A";
 
             string water = streamPh < 6 ? Mix("C46A28", "4F97A8", (streamPh - 3) / 3) : Mix("4F97A8", "DDE5DE", (streamPh - 9) / 2);
             river.Colour = water; river.Alpha = 0.6;

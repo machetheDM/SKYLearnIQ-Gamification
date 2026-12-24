@@ -112,7 +112,7 @@ namespace Quest.Lab
         }
 
         /// <summary>Always one decimal, as a burette is read: 23,0 and not 23.</summary>
-        protected static string One(double v) { string s = Num(v, 1); return s.Contains(",") ? s : s + ",0"; }
+        protected static string One(double v) { string s = Num(Math.Abs(v) < 0.05 ? 0 : v, 1); return s.Contains(",") ? s : s + ",0"; }
 
         // ---- a thin stream of liquid
         protected static void Pour(Shape stream, V3 from, V3 to, double radius, string colour)
@@ -152,9 +152,9 @@ namespace Quest.Lab
         {
             ["H₃O⁺"] = new[] { (0, 0, 0.055, O), (0, 0.068, 0.034, H), (0.06, -0.034, 0.034, H), (-0.06, -0.034, 0.034, H) },
             ["OH⁻"] = new[] { (0, 0, 0.055, O), (0.066, 0.02, 0.034, H) },
-            ["Cl⁻"] = new[] { (0, 0, 0.078, "22A652") },
-            ["Na⁺"] = new[] { (0, 0, 0.052, "9254DE") },
-            ["K⁺"] = new[] { (0, 0, 0.07, "7038B8") },
+            ["Cl⁻"] = new[] { (0.0, 0.0, 0.078, "22A652") },
+            ["Na⁺"] = new[] { (0.0, 0.0, 0.052, "9254DE") },
+            ["K⁺"] = new[] { (0.0, 0.0, 0.07, "7038B8") },
             ["NH₄⁺"] = new[] { (0, 0, 0.055, N), (0.045, 0.05, 0.032, H), (-0.045, 0.05, 0.032, H), (0.045, -0.05, 0.032, H), (-0.045, -0.05, 0.032, H) },
             ["NH₃"] = new[] { (0, 0, 0.055, N), (0, 0.068, 0.032, H), (0.06, -0.034, 0.032, H), (-0.06, -0.034, 0.032, H) },
             ["NO₃⁻"] = new[] { (0, 0, 0.045, N), (0, 0.082, 0.05, O), (0.071, -0.041, 0.05, O), (-0.071, -0.041, 0.05, O) },
@@ -173,12 +173,15 @@ namespace Quest.Lab
         string[] shown = new string[0];
         Bit pair; double until; string whole, plus, minus;
         const double Room = 0.86;
+        readonly bool beside; readonly double size;
 
-        public ParticleLens(Scene scene, double x, double y, double z, double handle = 42)
+        /// <summary>The key is a row below the lens, or a column to its right.</summary>
+        public ParticleLens(Scene scene, double x, double y, double z, double handle, bool keyBeside = false, double scale = 1)
         {
+            beside = keyBeside; size = scale;
             middle = new V3(x, y, z); dots = scene.Dots;
-            scene.Add("ZoomLens", x, y, z).Turn = new V3(0, 0, handle);
-            for (int i = 0; i < 4; i++) { var s = scene.Label("", 0, 0, 0, 0.15); key.Add(s); }
+            var glass = scene.Add("AcidLens", x, y, z); glass.Turn = new V3(0, 0, handle); glass.Scale = scale;
+            for (int i = 0; i < 4; i++) { var s = scene.Label("", 0, 0, 0, 0.17 * scale); key.Add(s); }
         }
 
         /// <summary>Puts particles in the lens: name and number. The names make the key.</summary>
@@ -197,9 +200,10 @@ namespace Quest.Lab
         void Key(string[] names)
         {
             shown = names;
-            double wide = 0.86;
-            for (int i = 0; i < key.Count; i++) { key[i].Text = i < shown.Length ? shown[i] : ""; key[i].At = middle + new V3((i - (shown.Length - 1) / 2.0) * wide, -1.62, 0); }
+            for (int i = 0; i < key.Count; i++) { key[i].Text = i < shown.Length ? shown[i] : ""; key[i].At = middle + (beside ? Spot(i) + new V3(0.6, 0, 0) : Spot(i) - V3.Up * 0.27) * size; }
         }
+
+        V3 Spot(int i) => beside ? new V3(1.45, 0.75 - 0.36 * i, 0) : new V3((i - (shown.Length - 1) / 2.0) * 0.86, -1.36, 0);
 
         /// <summary>From time to time one molecule splits into two ions, which soon join again.</summary>
         public void Splits(string molecule, string positive, string negative) { whole = molecule; plus = positive; minus = negative; Key(new[] { molecule, positive, negative }); }
@@ -234,13 +238,13 @@ namespace Quest.Lab
                 if (r > Room) { b.X *= Room / r; b.Y *= Room / r; double out_ = (b.VX * b.X + b.VY * b.Y) / (Room * Room); if (out_ > 0) { b.VX -= 2 * out_ * b.X; b.VY -= 2 * out_ * b.Y; } }
                 Draw(b.Kind, b.X, b.Y, b.Turn, i % 5 * 0.01);
             }
-            for (int i = 0; i < shown.Length; i++) Draw(shown[i], (i - (shown.Length - 1) / 2.0) * 0.86, -1.36, 0, 0);
+            for (int i = 0; i < shown.Length; i++) { var p = Spot(i); Draw(shown[i], p.X, p.Y, 0, 0); }
         }
 
         void Draw(string kind, double x, double y, double turn, double deep)
         {
             double c = Math.Cos(turn), s = Math.Sin(turn);
-            foreach (var (bx, by, r, colour) in kinds[kind]) dots.Add(new Dot { At = middle + new V3(x + bx * c - by * s, y + bx * s + by * c, deep - 0.05), Size = r, Alpha = 1, Colour = colour });
+            foreach (var (bx, by, r, colour) in kinds[kind]) dots.Add(new Dot { At = middle + new V3(x + bx * c - by * s, y + bx * s + by * c, deep - 0.05) * size, Size = r * size, Alpha = 1, Colour = colour });
         }
     }
 

@@ -221,6 +221,7 @@ def VinegarBottle():
         return build
     from_bmesh("Label", label(0.3, 1.15, 0.337), WHITE)
     from_bmesh("Band", label(0.86, 1.15, 0.339), RED)
+    anchor("Mouth", 0, 0, 2.02)
     anchor("Name", 0, -0.35, 1.0)
     anchor("Label", 0, -0.35, 0.58)
 
@@ -297,7 +298,7 @@ def MagnesiumCoil():
 
 
 @model
-def ZoomLens():
+def AcidLens():
     """A big magnifying glass that shows particles. Its middle is at the origin and it faces the viewer."""
     def turn(o):
         o.data.transform(Matrix.Rotation(math.pi / 2, 4, "X"))
@@ -331,14 +332,14 @@ def MineSite():
     """Highveld gold mine: headgear, yellow tailings dump, veld and power lines"""
     veld, dry = mat("Matte", "A9A25F"), mat("Matte", "C4B06A")
     # The ground leaves a gap for the RiverBed, which must stand at y = -2,2.
-    join("Ground", [box("back", (150, 95, 0.4), (0, 47.1, -0.2), veld), box("front", (150, 30, 0.4), (0, -19.1, -0.2), veld), box("yard", (17, 8, 0.06), (-1, 3.9, 0.0), mat("Matte", "BDA888"))])
-    dump = lathe("dump", [(17, 0), (15, 2.2), (14.2, 2.4), (12, 5), (11.2, 5.2), (9.4, 7.4), (0, 7.6)], mat("Matte", "E0C368"), at=(24, 52, 0), seg=28, smooth=False)
+    join("Ground", [box("back", (190, 130, 0.4), (0, 64.6, -0.2), veld), box("front", (150, 30, 0.4), (0, -18.92, -0.2), veld), box("yard", (17, 8, 0.06), (-1, 3.9, 0.0), mat("Matte", "BDA888"))])
+    dump = lathe("dump", [(17, 0), (15, 2.2), (14.2, 2.4), (12, 5), (11.2, 5.2), (9.4, 7.4), (0, 7.6)], mat("Matte", "E0C368"), at=(30, 80, 0), seg=28, smooth=False)
     dump.scale = (1.5, 0.8, 1)
     dump.data.transform(Matrix.Diagonal((1.5, 0.8, 1, 1)))
     dump.scale = (1, 1, 1)
-    hill = lathe("hill", [(40, 0), (28, 3.2), (12, 5.5), (0, 6)], mat("Matte", "93995E"), at=(-38, 70, 0), seg=24)
+    hill = lathe("hill", [(40, 0), (28, 3.2), (12, 5.5), (0, 6)], mat("Matte", "93995E"), at=(-38, 84, 0), seg=24)
     steel, legs = mat("Matte", "55606B"), []
-    ox, oy = -13, 34
+    ox, oy = 3, 100
     for a, b in (((-2.2, -2.2, 0), (-0.7, -0.7, 13)), ((2.2, -2.2, 0), (0.7, -0.7, 13)), ((-2.2, 2.2, 0), (-0.7, 0.7, 13)), ((2.2, 2.2, 0), (0.7, 0.7, 13)), ((9, -1.4, 0), (0.7, -0.7, 12.6)), ((9, 1.4, 0), (0.7, 0.7, 12.6))):
         legs.append(pipe("leg", [(ox + a[0], oy + a[1], a[2]), (ox + b[0], oy + b[1], b[2])], 0.2, steel, 6))
     for k in range(1, 6):

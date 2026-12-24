@@ -61,22 +61,22 @@ namespace Quest.Lab
         protected override void Build()
         {
             hidden = 1 + Random.Next(3);
-            Scene.Look(0.15, 2.0, 0, 10.6, 5, 10);
-            var rack = Scene.Add("TubeRack", -2.0, 0, 0.1); rack.Scale = 1.3;
+            Scene.Look(-0.2, 2.1, 0, 12, 4, 9);
+            var rack = Scene.Add("TubeRack", -1.8, 0, 0.1); rack.Scale = 1.2;
             for (int i = 0; i < 6; i++)
             {
                 places[i] = rack.Anchor("Tube" + (i + 1));
-                var t = tubes[i] = Scene.Add("TestTube", places[i].X, places[i].Y, places[i].Z); t.Scale = 1.3; t.Tap = "salt";
-                t.Liquid.Volume = 14; t.Liquid.Alpha = 0.85;
-                Scene.Label(Name(i), places[i].X, i % 2 == 0 ? 2.32 : 2.62, places[i].Z, 0.14);
+                var t = tubes[i] = Scene.Add("TestTube", places[i].X, places[i].Y, places[i].Z); t.Scale = 1.2; t.Tap = "salt";
+                t.Liquid.Volume = 14; 
+                Scene.Label(Name(i), places[i].X, i % 2 == 0 ? -0.08 : -0.34, places[i].Z - 0.4, 0.15);
             }
-            chart = Scene.Add("ColourChart", 2.05, 0, 0.1); chart.Tap = "match";
-            dropper = Scene.Add("Dropper", -4.3, 0, -0.3); dropper.Tap = "drop"; dropper["Contents"].Colour = "3F9B4F";
-            Scene.Label("Universal\nindicator", -4.3, 1.45, -0.3, 0.13);
+            chart = Scene.Add("ColourChart", 1.8, 0, 0.1); chart.Tap = "match";
+            dropper = Scene.Add("Dropper", -3.85, 0, 0.1); dropper.Tap = "drop"; dropper["Contents"].Colour = "3F9B4F";
+            Scene.Label("Universal\nindicator", -3.85, 1.5, 0.1, 0.14);
             pipette = Scene.Add("DropPipette"); pipette.Tap = "drop"; pipette["Contents"].Colour = "3F9B4F"; Rest();
             tears = Scene.Emit(new Emitter { Size = 0.035, Colour = "3F9B4F", Gravity = 18, Life = 0.4 });
-            lens = new ParticleLens(Scene, 1.35, 3.55, 0.5, -58);
-            equation = Scene.Label("", 1.35, 4.85, 0.5, 0.17);
+            lens = new ParticleLens(Scene, -0.55, 3.55, 0.5, -58, true);
+            equation = Scene.Label("", 1.25, 4.95, 0.5, 0.18);
 
             salt = Choice("salt", "Test tube", Enumerable.Range(0, 6).Select(Name).ToArray(), Pick);
             guess = Choice("guess", "I predict that the solution is", new[] { "Acidic", "Neutral", "Basic" }); guess.Visible = () => !done[salt.Index]; guess.Index = 1;
@@ -90,7 +90,7 @@ namespace Quest.Lab
             Ask();
         }
 
-        void Rest() { pipette.At = new V3(-3.75, 0.08, -1.2); pipette.Turn = new V3(0, 0, -90); }
+        void Rest() { pipette.At = new V3(0.7, 0.08, -1.7); pipette.Turn = new V3(0, 0, -90); }
 
         void Pick()
         {
@@ -111,7 +111,7 @@ namespace Quest.Lab
             Carry(0.45, pipette, mouth + V3.Up * 0.12, V3.Zero, 0.6);
             Then(0.8, k => { tears.At = pipette.Anchor("Tip"); tears.Rate = 4; tears.Floor = tubes[i].Surface.Y; drops[i] = k; });
             Then(() => { tears.Rate = 0; done[i] = true; match.Set(7); Show(); });
-            Then(0.4, k => { var from = mouth + V3.Up * 0.12; pipette.At = V3.Lerp(from, new V3(-3.75, 0.08, -1.2), k) + V3.Up * (1.6 * k * (1 - k)); pipette.Turn = new V3(0, 0, -90 * k); });
+            Then(0.4, k => { var from = mouth + V3.Up * 0.12; pipette.At = V3.Lerp(from, new V3(0.7, 0.08, -1.7), k) + V3.Up * (1.6 * k * (1 - k)); pipette.Turn = new V3(0, 0, -90 * k); });
             Lift();
             Then(() => Message = "Move the tube along the chart until the colours match. Then record.");
         }
@@ -132,6 +132,7 @@ namespace Quest.Lab
         {
             StepMoves(dt); lens.Step(dt);
             for (int i = 0; i < 6; i++) tubes[i].Liquid.Colour = Mix("E8F2F7", AcidBase.Universal(Of(i).PH), drops[i]);
+            for (int i = 0; i < 6; i++) tubes[i].Liquid.Alpha = 0.6 + 0.37 * drops[i];
             chart["Pointer"].Move = new V3(0.24 * (match.Value - 1), 0, 0); chart["Pointer"].Visible = done[salt.Index];
             if (!Busy && done[salt.Index]) { var t = tubes[salt.Index]; t.At = V3.Lerp(t.At, AtChart, 1 - Math.Exp(-12 * dt)); }
         }

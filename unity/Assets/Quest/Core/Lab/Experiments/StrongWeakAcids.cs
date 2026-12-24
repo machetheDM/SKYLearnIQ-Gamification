@@ -21,7 +21,7 @@ namespace Quest.Lab
         Prop beaker, flask, lamp, syringe, magnesium, bung;
         Sign ammeter, meterDisplay, watch, beakerName, flaskName;
         Emitter bubbles;
-        ParticleLens lens;
+        ParticleLens lens; Shape halo;
 
         public override string Id => "strong-weak-acids";
         public override string Title => "Strong or weak, concentrated or dilute?";
@@ -60,37 +60,39 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0.05, 2.15, 0, 13.2, 6, 9);
-            var supply = Scene.Add("PowerSupply", -4.35, 0, 1.25);
+            Scene.Look(-0.05, 2.75, 0, 15, 5, 9);
+            var supply = Scene.Add("PowerSupply", -4.15, 0, 1.35);
             Scene.Display(supply, "Display", 0.24, "8CF5B0").Text = "6 V ~";
-            lamp = Scene.Add("Lamp", -4.2, 0, -0.9); lamp.Scale = 1.25;
-            var meter = Scene.Add("Meter", -1.05, 0, 0.75); ammeter = Scene.Display(meter, "Display", 0.24);
+            lamp = Scene.Add("Lamp", -4.05, 0, -0.95); lamp.Scale = 1.25;
+            halo = Scene.Shape("FFE27A", 0.5, true).Ball(0.26); halo.At = lamp.Place(new V3(0, 0.62, 0));
+            var meter = Scene.Add("Meter", -1.2, 0, 0.75); ammeter = Scene.Display(meter, "Display", 0.19);
             beaker = Scene.Add("Beaker", -2.5, 0, -0.1); beaker.Tap = "acid";
             var rods = Scene.Add("ElectrodePair", -2.5, 0.99, -0.1);
             var probe = Scene.Add("PhProbe", -2.42, 0.24, -0.33); probe.Turn = new V3(-7, 0, -9);
-            var ph = Scene.Add("PhMeter", 0.35, 0, -0.35); meterDisplay = Scene.Display(ph, "Display", 0.27);
+            var ph = Scene.Add("PhMeter", 0.1, 0, -0.35); meterDisplay = Scene.Display(ph, "Display", 0.24);
             Scene.Cable(probe.Anchor("Cable"), ph.Anchor("Socket"), "1F2937", 0.3);
             Scene.Cable(supply.Anchor("Plus"), lamp.Anchor("A"), "DC2626", 0.2);
             Scene.Cable(lamp.Anchor("B"), rods.Anchor("A"), "DC2626", 0.3);
             Scene.Cable(rods.Anchor("B"), meter.Anchor("Plus"), "1F2937", 0.25);
             Scene.Cable(meter.Anchor("Minus"), supply.Anchor("Minus") + new V3(0, 0, 0), "1F2937", 0.7);
 
-            flask = Scene.Add("Flask", 2.15, 0, 0); flask.Tap = "magnesium";
-            bung = Scene.Add("SideBung", 2.15, 1.36, 0);
-            magnesium = Scene.Add("MagnesiumCoil", 2.7, 0.12, -1.0); magnesium.Tap = "magnesium"; magnesium.Scale = 1.3;
-            var stand = Scene.Add("Stand", 4.0, 0, 0.1); stand["Clamp"].Move = new V3(0, 2.55, 0);
-            syringe = Scene.Add("GasSyringe", 3.95, 2.55, 0.1);
+            flask = Scene.Add("Flask", 1.6, 0, 0); flask.Tap = "magnesium";
+            bung = Scene.Add("SideBung", 1.6, 1.36, 0);
+            magnesium = Scene.Add("MagnesiumCoil", 2.1, 0.12, -1.0); magnesium.Tap = "magnesium"; magnesium.Scale = 1.3;
+            var stand = Scene.Add("Stand", 3.45, 0, 0.1); stand["Clamp"].Move = new V3(0, 2.55, 0);
+            syringe = Scene.Add("GasSyringe", 3.4, 2.55, 0.1);
             var end = bung.Anchor("End"); var into = syringe.Anchor("Nozzle");
-            Scene.Shape("7C8A96").Tube(new[] { end, end + new V3(0.1, 0.02, 0), V3.Lerp(end, into, 0.5) + new V3(-0.1, 0.1, 0), into - new V3(0.1, 0.02, 0), into }, 0.034);
-            var stop = Scene.Add("Stopwatch", 3.6, 0, -0.9); watch = Scene.Display(stop, "Display", 0.17, "8CF5B0");
+            V3 p1 = end + new V3(0.65, 0, 0), p2 = into - new V3(0.65, 0, 0);
+            Scene.Shape("7C8A96").Tube(Enumerable.Range(0, 17).Select(i => i / 16.0).Select(t => V3.Lerp(V3.Lerp(V3.Lerp(end, p1, t), V3.Lerp(p1, p2, t), t), V3.Lerp(V3.Lerp(p1, p2, t), V3.Lerp(p2, into, t), t), t)).ToList(), 0.034);
+            var stop = Scene.Add("Stopwatch", 3.1, 0, -0.9); watch = Scene.Display(stop, "Display", 0.17, "8CF5B0");
             bubbles = Scene.Emit(new Emitter { Size = 0.022, Colour = "FFFFFF", Speed = new V3(0, 0.45, 0), Spread = 0.1, Wander = 0.12, Life = 2, Alpha = 0.95 });
-            beakerName = Scene.Label("", -2.5, 1.95, -0.1, 0.15); flaskName = Scene.Label("", 2.15, 2.2, 0, 0.15);
-            lens = new ParticleLens(Scene, 0.55, 3.75, 0.6, -58);
+            beakerName = Scene.Label("", -2.5, 1.98, -0.1, 0.17); flaskName = Scene.Label("", 1.45, 2.3, 0, 0.17);
+            lens = new ParticleLens(Scene, -0.5, 4.75, 0.6, -58, false, 1.25);
 
             acid = Choice("acid", "Acid", acids, Fill); amount = Choice("concentration", "Concentration", new[] { "1,0 mol·dm⁻³", "0,1 mol·dm⁻³" }, Fill);
             acid.Enabled = amount.Enabled = () => !Busy && !reacting;
             Button("magnesium", "Drop in the magnesium", Drop, true).Enabled = () => !Busy && !reacting && !tested;
-            Read("Current", () => Num(current, current < 20 ? 1 : 0) + " mA"); Read("pH", () => Num(shownPh, 1)); Read("Gas", () => Num(gas, 1) + " cm³");
+            Read("Current", () => Num(current, current < 20 ? 1 : 0) + " mA"); Read("pH", () => One(shownPh)); Read("Gas", () => One(gas) + " cm³");
             Table.Columns = new[] { new Column("Acid"), new Column("Concentration", "mol·dm⁻³", 1), new Column("Current", "mA", 1), new Column("pH", "", 1), new Column("Gas in 30 s", "cm³", 1) };
             Table.Needed = 4; Table.MaxRows = 8;
             Set(); shownPh = PHNow; current = CurrentNow();
@@ -101,7 +103,7 @@ namespace Quest.Lab
         void Set()
         {
             tested = recorded = false; gas = clock = 0; coil = 1;
-            magnesium.At = new V3(2.7, 0.12, -1.0); magnesium.Turn = V3.Zero; bung.At = flask.Anchor("Mouth");
+            magnesium.At = new V3(2.1, 0.12, -1.0); magnesium.Turn = V3.Zero; bung.At = flask.Anchor("Mouth");
             beakerName.Text = flaskName.Text = $"{formulas[acid.Index]}  {amount.Picked}";
             if (Strong) lens.Show(("H₃O⁺", amount.Index == 0 ? 20 : 2), ("Cl⁻", amount.Index == 0 ? 20 : 2));
             else { lens.Show(("CH₃COOH", amount.Index == 0 ? 20 : 2)); lens.Splits("CH₃COOH", "H₃O⁺", "CH₃COO⁻"); }
@@ -136,7 +138,7 @@ namespace Quest.Lab
             double power = current / 1000 * current / 1000 * LampOhms / (Volts * Volts / LampOhms);
             double glow = Math.Min(1, Math.Max(0, (power - 0.02) * 1.6));
             lamp["Filament"].Glow = glow * 3; lamp["Filament"].Colour = Mix("8A6A3A", "FFE9A8", Math.Min(1, glow * 1.6));
-            lamp["Bulb"].Colour = Mix("DCEBF2", "FFD75E", Math.Min(1, glow * 1.3));
+            halo.Alpha = 0.12 + 0.55 * glow; halo.Visible = glow > 0.02; double size = 0.75 + 0.6 * glow; halo.Scale = new V3(size, size, size);
 
             if (reacting)
             {
@@ -149,7 +151,7 @@ namespace Quest.Lab
             bubbles.At = magnesium.At; bubbles.Ceiling = flask.Surface.Y;
             bubbles.Rate = reacting ? Math.Min(70, 2 + RateNow * 58) : 0;
             syringe["Plunger"].Move = new V3(1.6 * gas / 100, 0, 0);
-            ammeter.Text = Num(current, current < 20 ? 1 : 0) + " mA"; meterDisplay.Text = "pH " + Num(shownPh, 1); watch.Text = Num(clock, 0) + " s";
+            ammeter.Text = Num(current, current < 20 ? 1 : 0) + " mA"; meterDisplay.Text = "pH " + One(shownPh); watch.Text = Num(clock, 0) + " s";
         }
 
         protected override Cell[] Measure()
@@ -159,7 +161,7 @@ namespace Quest.Lab
             if (recorded) { Message = "You have already recorded this solution. Choose another one."; return null; }
             recorded = true;
             Message = Table.Rows.Count < 3 ? "Now choose another solution. Change only the acid, or only the concentration." : "Compare rows that differ in only one thing.";
-            return new Cell[] { acids[acid.Index], C, Math.Round(CurrentNow() * (1 + Wobble(0.01)), 1), Math.Round(PHNow, 1), gas };
+            return new Cell[] { acids[acid.Index], C, Math.Round(CurrentNow() * (1 + Wobble(0.01)), 1), Math.Abs(Math.Round(PHNow, 1)), gas };
         }
 
         static readonly double WeakPh = Math.Round(AcidBase.PH(0, 0, new AcidBase.Weak(1, 0, AcidBase.Ethanoic)), 1);
