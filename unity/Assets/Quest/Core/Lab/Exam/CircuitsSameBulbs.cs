@@ -25,7 +25,12 @@ namespace Quest.Lab
         };
         public override string[] PastPapers => new[] { "NSC May/June 2026 P1, question 8.2", "NSC November 2025 P1, question 1.8", "NSC February/March 2017 P1, question 8.1" };
         public override string[] DataSheet => new[] { "R = V / I", "P = VI = I²R = V² / R", "R<sub>s</sub> = R₁ + R₂ + ...", "1/R<sub>p</sub> = 1/R₁ + 1/R₂ + ..." };
-        protected override bool Lit => brightest.Closed && order.Closed && (w.Open || extra.Closed) && (!zb.Open || unscrew.Closed);
+        protected override bool Lit(CircuitsPart bulb)
+        {
+            if (!brightest.Closed) return false;
+            if (bulb.Middle.X < -0.8) return w.Open || extra.Closed;                                                        // circuit A
+            return bulb.Middle.X > 1 || (bulb.Name == "X" || order.Closed) && (!zb.Open || unscrew.Closed);                 // C, and B
+        }
 
         protected override void Build()
         {
@@ -38,18 +43,18 @@ namespace Quest.Lab
             x0 = -0.5; gap = 0.62;                                                 // B: X in series with Y and Z in parallel
             Battery("", null, emf, 0, x0, low, x0, top); Bulb("X", x0 + gap, top, 0.05); Bulb("Y", x0 + gap, 0.05, low); zb = Bulb("Z", x0 + 2 * gap, 0.05, low); zb.Taken = true;
             Wire(x0, top, x0 + gap, top); Wire(x0 + gap, 0.05, x0 + 2 * gap, 0.05); Wire(x0, low, x0 + 2 * gap, low);
-            x0 = 1.25; gap = 0.64;                                                  // C: all in parallel
+            x0 = 1.22; gap = 0.63;                                                  // C: all in parallel
             Battery("", null, emf, 0, x0, low, x0, top); for (int i = 0; i < 3; i++) Bulb("XYZ".Substring(i, 1), x0 + (i + 1) * gap, top, low);
             Wire(x0, top, x0 + 3 * gap, top); Wire(x0, low, x0 + 3 * gap, low);
             Assemble(0, 10.9, 0.98);
             Heading("A", -2.08, -1.52); Heading("B", 0.12, -1.52); Heading("C", 2.21, -1.52);
-            var add = Button("w", "Bulb W", () => { w.Open = !w.Open; Change(); Message = Say(w.Open ? "Holder W is empty again." : "Bulb W is in circuit A now. Look at the charge in X."); }); add.Text = () => w.Open ? "Circuit A: put in bulb W" : "Circuit A: take out bulb W";
-            var take = Button("z", "Bulb Z", () => { zb.Open = !zb.Open; Change(); Message = Say(zb.Open ? "Bulb Z is out of circuit B. Look at the charge in X and Y." : "Bulb Z is back in circuit B."); }); take.Text = () => zb.Open ? "Circuit B: put Z back" : "Circuit B: take out bulb Z";
+            var add = Button("w", "Bulb W", () => { w.Open = !w.Open; Change(); Message = w.Open ? "Holder W is empty again." : "Bulb W is in circuit A now. Look at the charge in X." + (extra.Closed ? "" : Dark + "1.4."); }); add.Text = () => w.Open ? "Circuit A: put in bulb W" : "Circuit A: take out bulb W";
+            var take = Button("z", "Bulb Z", () => { zb.Open = !zb.Open; Change(); Message = zb.Open ? "Bulb Z is out of circuit B. Look at the charge in X and Y." + (unscrew.Closed ? "" : Dark + "1.5.") : "Bulb Z is back in circuit B."; }); take.Text = () => zb.Open ? "Circuit B: put Z back" : "Circuit B: take out bulb Z";
             w.Prop.Tap = "w"; zb.Prop.Tap = "z";
             Ask();
-            Message = "The bulbs stay dark until you have answered questions 1.1 and 1.3. Use the moving charge and the heights to predict how bright they are.";
+            Message = "The bulbs stay dark until you have answered the questions about them. Use the moving charge and the heights to predict how bright they are.";
         }
-        string Say(string s) => Lit ? s : s + " The bulbs light up after you have answered.";
+        const string Dark = " The bulbs stay dark until you have answered question ";
         protected override void Reset() { w.Open = true; zb.Open = false; }
 
         void Ask()
@@ -71,7 +76,7 @@ namespace Quest.Lab
                     new Slip { Option = 3, Code = "identical", Help = "Identical bulbs differ in brightness when their potential differences differ." }
                 },
                 Show = See("Compare how far the charge goes down in bulb X in each circuit.", true),
-                Prove = See("Now the bulbs that you have answered about light up. Compare X in the three circuits.", false)
+                Prove = See("Compare X in the three circuits now. In circuit B, Y and Z stay dark until you have answered question 1.3.", false)
             });
             Questions.Add(power = new Question
             {

@@ -118,6 +118,7 @@ public static partial class LabTests
                 var b = new Bench("exam-circuit-same-bulbs", seed); double Q(string c) => b.Q(c).Answer(); CircuitsPart Of(string n, int k) => CircuitsOf(b).Parts.Where(p => p.Name == n).ElementAt(k); double W(string n, int k) => Of(n, k).Watts;
                 void Dark(string when) => Is(!b.E.Scene.Shapes.Any(s => s.Visible && s.Alpha > 0 && s.Colour == "FDE047"), "no bulb is lit " + when);
                 b.Wait(1); Dark("at first"); Is(W("X", 2) > W("X", 1) && W("X", 1) > W("X", 0), "C, then B, then A"); Close(W("X", 0), Q("Power of a bulb in series"), 1e-6, "X in A"); Close(W("X", 1), 4 * W("Y", 1), 1e-6, "X has four times the power of Y in B");
+                var first = b.Q("Brightest bulb"); while (!first.Closed) first.Pick(first.Right); first.Prove(); b.Wait(1); Is(Of("X", 0).Bright > 0.1 && Of("X", 1).Bright > Of("X", 0).Bright && Of("X", 2).Bright > Of("X", 1).Bright, "X lights up after question 1.1"); Is(Of("Y", 1).Bright < 0.01, "Y in B stays dark until question 1.3");
                 double a = W("X", 0), x = W("X", 1), y = W("Y", 1); b.Press("w"); Close(W("X", 0), a, 1e-9, "W does not change X"); b.Press("z"); Is(W("X", 1) < x && W("Y", 1) > y, "X dims and Y becomes brighter"); b.Press("w"); b.Press("z");
                 Close(Of("X", 2).Amps + Of("Y", 2).Amps + Of("Z", 2).Amps, Q("Current in the battery"), 1e-6, "battery of C"); b.AnswerAll(); b.Wait(1); Is(b.E.Scene.Shapes.Any(s => s.Visible && s.Alpha > 0 && s.Colour == "FDE047"), "the bulbs light up after the answers");
             }

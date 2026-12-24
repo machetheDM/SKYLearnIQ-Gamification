@@ -387,8 +387,8 @@ namespace Quest.Lab
 
             string text = p.Label;
             if (p.Kind == CircuitsKind.Ammeter || p.Kind == CircuitsKind.Voltmeter) { string r = p.Kind == CircuitsKind.Ammeter ? Amp(p) : Volt(p); text = p.Name + " = " + r; if (p.Mark.Text != r) { p.Mark.Text = r; Beside(p.Mark, p, 0.25); } }
-            if (p.Kind == CircuitsKind.Voltmeter) { p.Prop.Visible = up < 0.5; if (up >= 0.5) p.Tag.At = p.Middle + V3.Up * ((ya + yb) / 2 + 0.1) + new V3(0.1, 0, -0.1); }
-            if (p.Kind == CircuitsKind.Lamp && p.Open) text = p.Name + (p.Taken ? "\nempty" : " burnt out");
+            if (p.Kind == CircuitsKind.Voltmeter) { p.Prop.Visible = up < 0.5; if (up >= 0.5) p.Tag.At = p.Middle + V3.Up * ((ya + yb) / 2 + 0.1) + new V3(p.Side > 0 ? 0.4 : 0.1, 0, -0.1); }
+            if (p.Kind == CircuitsKind.Lamp && p.Open) text = p.Name + (p.Taken ? "\nempty" : "\nburnt out");
             if (p.Kind == CircuitsKind.Lamp) { string mark = p.Open && !p.Taken ? p.Name + "\nburnt out" : p.Label; if (p.Opened != null) p.Opened.Visible = p.Open && up < 0.99; if (p.Mark.Text != mark) { p.Mark.Text = mark; Beside(p.Mark, p, 0.25); } if (p.Model == "Lamp") p.Prop["Bulb"].Visible = p.Prop["Filament"].Visible = !(p.Open && p.Taken); }
             if (p.Kind == CircuitsKind.Inner && up > 0.5) text += "\nlost volts";
             if (p.Kind == CircuitsKind.Cell && Math.Abs(p.Along.X) > 0.5 && p.Label.Length > 5) p.Tag.At += new V3(-0.18, 0, 0);
@@ -405,11 +405,11 @@ namespace Quest.Lab
             if (p.Kind == CircuitsKind.Lamp) Shine(p, k);
         }
 
-        /// <summary>Make this false while the brightness of the bulbs would answer a question.</summary>
-        protected virtual bool Lit => true;
+        /// <summary>Make this false while the brightness of a bulb would answer a question.</summary>
+        protected virtual bool Lit(CircuitsPart bulb) => true;
         void Shine(CircuitsPart p, double k)
         {
-            p.Bright = Ease(p.Bright, Lit ? Math.Min(1.7, Math.Pow(p.Watts / p.Rated, 0.85)) : 0, 9, k);
+            p.Bright = Ease(p.Bright, Lit(p) ? Math.Min(1.7, Math.Pow(p.Watts / p.Rated, 0.85)) : 0, 9, k);
             double b = Math.Round(p.Bright, 2), one = Math.Min(1, b); bool head = p.Model != "Lamp"; string part = head ? "Lens" : "Filament";
             p.Prop[part].Colour = p.Open ? "1C1917" : b < 0.03 ? null : Mix(head ? "9AA5B1" : "4A4038", b < 0.3 ? "FF9A3C" : "FFF1B8", Math.Min(1, b * 2.5)); p.Prop[part].Glow = one;
             var at = p.Prop.Place(head ? new V3(0, 0.46, -0.2) : new V3(0, 0.62, 0));

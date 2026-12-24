@@ -43,7 +43,6 @@ namespace Quest.Lab
             Wire(2.6, 0, 2.6, -1.3); Wire(-2.6, -1.3, -2.6, 0, -2.6, 1.35);
             Assemble();
             SwitchButton("s", s, () => s.Open ? "S is open. No charge flows in R₂. Compare the bulb with how it was." : "S is closed. The current splits between the bulb and R₂.");
-            Read("Ammeter A", () => Amp(a));
             Ask();
             Message = "Open and close switch S. Watch the bulb and the moving charge.";
         }
