@@ -86,6 +86,19 @@ public static partial class LabTests
                 b.AnswerAll(); b.Q("Kc and temperature").Prove(); b.Wait(30); var p1 = b.E.Graph().Series.Select(s => s.Points.Last().y).ToArray(); double hot = double.Parse(b.Q("Kc and temperature").Ask.Split("</sub> is ")[1].Split(' ')[0].TrimEnd('.').Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); Close(p1[1] * p1[1] / 2 / p1[0], hot, hot * 0.03, "Kc when hotter"); Is(hot > kc, "endothermic");
             }
         });
+        yield return ("exam-equilibrium-ammonia-yield: the constant is the same at every pressure, and falls with temperature", () =>
+        {
+            // Kc from the yield, with the volume from pV = nRT, for 1 mol of N₂ and 3 mol of H₂.
+            double Kc(double celsius, double atm) { double x = EquilibriumAmmoniaYield.Percent100(celsius, atm) / 100, v = (4 - 2 * x) * 0.08206 * (celsius + 273) / atm; return Math.Pow(2 * x / v, 2) / ((1 - x) / v * Math.Pow(3 * (1 - x) / v, 3)); }
+            foreach (int t in new[] { 300, 400, 500, 600 }) Close(Kc(t, 60), Kc(t, 390), Kc(t, 60) * 0.02, "Kc at " + t); Is(Kc(300, 100) > Kc(400, 100) && Kc(400, 100) > Kc(500, 100), "exothermic");
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-equilibrium-ammonia-yield", seed); var q = b.Q("Kc from the yield"); double t = double.Parse(q.Ask.Split("equilibrium at ")[1].Split(' ')[0]), p = double.Parse(q.Ask.Split("°C and ")[1].Split(' ')[0]);
+                Close(q.Answer(), Kc(t, p), Kc(t, p) * 0.12, "Kc from rounded data"); Is(b.Read("Yield at the red ball") == "?", "the yield is hidden");
+                b.Set("heat", t).Set("pressure", p).Wait(20); double made = 0; for (int i = 0; i < 40; i++) { b.Wait(0.3); made += (b.E.Scene.Dots.Count(d => d.Colour == "2F6FE4")) / 40.0; } Close(made - 3, 22, 1.5, "nitrogen atoms stay the same");
+                b.AnswerAll(); b.Q("Read a yield graph").Prove(); b.Wait(5); Close(double.Parse(b.Read("Yield at the red ball").TrimEnd('%')), b.Q("Read a yield graph").Answer(), 0.51, "the ball stops at the point");
+            }
+        });
     }
 
     static string RatesTools2(double v) { string s = Quest.Text.Num(v, 2); if (!s.Contains(',')) s += ","; return s.PadRight(s.IndexOf(',') + 3, '0'); }

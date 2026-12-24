@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new RatesEnergyPass(),
             () => new EquilibriumThreeChanges(),
             () => new EquilibriumCarbonFurnace(),
+            () => new EquilibriumAmmoniaYield(),
         };
     }
 }
