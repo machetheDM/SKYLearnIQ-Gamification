@@ -92,7 +92,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.2", Concept = "Acceleration after release", Marks = 2, Ask = "Give the magnitude and direction of the acceleration of stone A while it still moves upwards.",
+                Number = "1.2", Concept = "Acceleration after release", Marks = 2, Ask = "Stone A still moves upwards for a while after its release. What is its acceleration during this time?",
                 Options = new[] { "9,8 m·s⁻² downwards", "9,8 m·s⁻² upwards", "0 m·s⁻²", "It changes from 9,8 m·s⁻² upwards to 0 m·s⁻²" },
                 Why = "The only force on the stone is the gravitational force. So its acceleration is 9,8 m·s⁻² downwards, on the way up, at the highest point and on the way down.",
                 Slips =
@@ -126,7 +126,7 @@ namespace Quest.Lab
             });
             Questions.Add(apart = new Question
             {
-                Number = "1.3.3", Concept = "Distance between balloon and stone B", Marks = 6, Unit = "m", Ask = "Calculate the distance between the hot-air balloon and stone B at the moment that stone A hits the ground.",
+                Number = "1.3.3", Concept = "Distance between balloon and stone B", Marks = 6, Unit = "m", Ask = "Stone A has just reached the ground. Calculate how far stone B is below the balloon now.",
                 Answer = () => Apart,
                 Slips =
                 {

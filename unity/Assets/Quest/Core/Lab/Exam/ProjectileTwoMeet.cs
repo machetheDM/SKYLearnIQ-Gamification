@@ -88,7 +88,7 @@ namespace Quest.Lab
             });
             Questions.Add(timeP = new Question
             {
-                Number = "1.2.1", Concept = "Time to P on the way down", Marks = 3, Unit = "s", Ask = "Use equations of motion only. Calculate the time that ball A takes to reach point P on its way down.",
+                Number = "1.2.1", Concept = "Time to P on the way down", Marks = 3, Unit = "s", Ask = "Use equations of motion only. Ball A is at P for the second time when it comes down. Calculate the time from its launch to this moment.",
                 Answer = () => TP,
                 Slips =
                 {
@@ -100,7 +100,7 @@ namespace Quest.Lab
             });
             Questions.Add(heightP = new Question
             {
-                Number = "1.2.2", Concept = "Height of P", Marks = 3, Unit = "m", Ask = "Calculate the height of point P above the ground.",
+                Number = "1.2.2", Concept = "Height of P", Marks = 3, Unit = "m", Ask = "How high above the ground is P? Calculate this height.",
                 Answer = () => P,
                 Slips =
                 {

@@ -88,7 +88,7 @@ namespace Quest.Lab
         {
             Questions.Add(new Question
             {
-                Number = "1.1", Concept = "Is the balloon in free fall", Marks = 2, Ask = "Is the hot-air balloon in free fall? Choose the answer with the right reason.",
+                Number = "1.1", Concept = "Is the balloon in free fall", Marks = 2, Ask = "While the balloon sinks, is it in free fall too? Choose the answer with the right reason.",
                 Options = new[] { "No: the gravitational force is not the only force that acts on it", "Yes: it moves vertically downwards", "Yes: it moves at a constant velocity", "No: it did not start from rest" },
                 Why = "The balloon moves at a constant velocity, so the net force on it is zero. The hot air gives an upward force that balances the weight. In free fall the only force is the gravitational force.",
                 Slips =
@@ -138,7 +138,7 @@ namespace Quest.Lab
             });
             Questions.Add(low = new Question
             {
-                Number = "1.4.2", Concept = "Height of the balloon", Marks = 4, Unit = "m", Ask = "Calculate the height of the hot-air balloon above the ground at the moment that the ball hits the ground.",
+                Number = "1.4.2", Concept = "Height of the balloon", Marks = 4, Unit = "m", Ask = "How high is the balloon when the ball reaches the ground? Calculate this height.",
                 Answer = () => BalloonLow,
                 Slips = { new Slip { Code = "distance-not-height", Value = () => sink * T1, Help = "That is how far the balloon moved. How high is it now?" } },
                 Working = () => new[] { "The balloon moves at a constant velocity, so a = 0. Down is positive.", "Δy = v<sub>i</sub>Δt + ½aΔt²", $"Δy = {Num(sink)}({Num(T1)}) + 0 = {Num(sink * Rounded(T1))} m", $"Height = {Num(height)} − {Num(sink * Rounded(T1))} = {Num(BalloonLow)} m" },

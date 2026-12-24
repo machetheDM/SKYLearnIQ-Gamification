@@ -118,7 +118,7 @@ namespace Quest.Lab
             });
             Questions.Add(past = new Question
             {
-                Number = "1.2.3", Concept = "Time to pass the door", Marks = 4, Unit = "s", Ask = "Calculate the time that the ball takes to move from the top of the door to the ground.",
+                Number = "1.2.3", Concept = "Time to pass the door", Marks = 4, Unit = "s", Ask = "For how long does the ball move past the door? Calculate the time from the moment it is level with the top of the door until it hits the ground.",
                 Answer = () => Past, WithinAmount = 0.0051,
                 Slips =
                 {
