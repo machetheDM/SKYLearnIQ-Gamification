@@ -83,5 +83,56 @@ public static partial class LabTests
                 AcidsProve(b, "Percentage purity"); Close(AcidsBeads(e, AcidsMoles.Used("DC2626")) * 0.002, b.Q("Moles of acid that reacted").Answer(), 1e-4, "pale beads"); Is(!e.Scene.Props.First(p => p.Model.Name == "AcidsLimestone")["Rock"].Visible, "only the impurities are left");
             }
         });
+        yield return ("exam-acids-washing-soda: the crystals weigh what the formula says", () =>
+        {
+            for (int seed = 1; seed <= 15; seed++)
+            {
+                var b = new Bench("exam-acids-washing-soda", seed); var e = (ExamProblem)b.E;
+                double mass = AcidsNumber(e, @"dissolves (\S+) g"), c = AcidsNumber(e, @"with a (\S+) mol"), from = AcidsNumber(e, @"reading is (\S+) cm³"), to = AcidsNumber(e, @"start and (\S+) cm³");
+                AcidsShow(b, "Mass of sodium carbonate"); AcidsShow(b, "The value of x"); Is(e.Scene.Signs.Count(s => s.Visible && s.Text.Contains("?")) == 2, "both parts of the mass are hidden");
+                b.AnswerAll(); Is(e.Percent == 100, "all right");
+                double x = b.Q("The value of x").Answer(); Close(c * (to - from) / 1000 / 2 * 10 * (106 + 18 * x), mass, 0.006, "mass of the crystals"); Is(to <= 50, "the burette is long enough");
+                AcidsProve(b, "The value of x"); Is(AcidsBeads(e, "38A3DB") == (int)x, "water beads");
+                AcidsProve(b, "Moles of sodium carbonate in the sample"); Close(AcidsBeads(e, AcidsMoles.Used("DC2626")) * 0.0002, c * (to - from) / 1000, 1e-9, "red beads"); Is(AcidsBeads(e, "DC2626") == 0, "all have reacted");
+                Close(e.Scene.Props.First(p => p.Model.Name == "Flask").Liquid.Volume, 25 + to - from, 0.01, "volume in the flask"); Close(e.Scene.Props.First(p => p.Model.Name == "MeasuringFlask").Liquid.Volume, 225, 0.01, "volume left");
+            }
+        });
+        yield return ("exam-acids-cleaner: the ammonia is ten times as thin after the water", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-acids-cleaner", seed); var e = (ExamProblem)b.E;
+                double c = AcidsNumber(e, @"with a (\S+) mol"), v = AcidsNumber(e, @"end point, (\S+) cm³");
+                b.AnswerAll(); Is(e.Percent == 100, "all right");
+                // forward again: from the mass in the bottle to the volume of acid
+                Close(b.Q("Ammonia in the cleaner").Answer() / 17 * 0.025 * 20 / 250 / c * 1000, v, 1e-6, "volume of acid");
+                AcidsProve(b, "Ammonia in the cleaner"); Close(e.Scene.Props.First(p => p.Model.Name == "MeasuringFlask").Liquid.Volume, 250, 0.5, "full to the mark");
+                AcidsProve(b, "Moles of ammonia in the sample"); Close(AcidsBeads(e, AcidsMoles.Used("DC2626")) * 0.0002, c * v / 1000, 1e-9, "red beads");
+                Is(AcidBase.PH(0, c * v / (20 + v), new AcidBase.Weak(c * v / (20 + v), 1, AcidBase.Ammonium)) < 6, "the salt makes the solution acidic");
+            }
+        });
+        yield return ("exam-acids-lamps: covered until the prediction, then bright, dim and dimmer", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-acids-lamps", seed); var e = (ExamProblem)b.E; var lamps = e.Scene.Props.Where(p => p.Model.Name == "Lamp").ToArray();
+                b.Press("play"); b.Wait(9); Is(lamps.All(l => l["Filament"].Glow == 0) && e.Scene.Signs.Count(s => s.Visible && s.Text == "?") == 3, "the lamps are covered");
+                b.AnswerAll(); Is(e.Percent == 100, "all right"); AcidsProve(b, "The brightest lamp");
+                double[] glow = lamps.Select(l => l["Filament"].Glow).ToArray(); Is(glow[0] > glow[2] * 1.5 && glow[2] > glow[1] * 1.5 && glow[1] > 0.05, "A, then C, then B");
+                Close(b.Q("Ka of ethanoic acid").Answer() / AcidBase.Ethanoic, 1, 0.04, "Ka");
+            }
+        });
+        yield return ("exam-acids-water: neutral at every temperature", () =>
+        {
+            var seen = new HashSet<double>();
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-acids-water", seed); var e = (ExamProblem)b.E; double t = AcidsNumber(e, @"to (\S+) °C\."); seen.Add(t);
+                AcidsShow(b, "pH of hot water"); Is(e.Scene.Signs.Count(s => s.Visible && s.Text == "pH ?") == 2, "the pH is hidden");
+                b.AnswerAll(); Is(e.Percent == 100, "all right"); double ph = b.Q("pH of hot water").Answer(), k = t + 273.15;
+                Close(ph, (4470.99 / k - 6.0875 + 0.01706 * k) / 2, 0.01, "half of pKw"); Close(-Math.Log10(b.Q("A base in hot water").Answer()), 2 * ph + Math.Log10(0.02), 1e-6, "Kw again");
+            }
+            Is(seen.Count == 3, "three temperatures");
+        });
     }
 }

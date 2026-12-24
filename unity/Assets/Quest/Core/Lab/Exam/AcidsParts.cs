@@ -156,6 +156,21 @@ namespace Quest.Lab
             if (cover != null) cover.Visible = coverText.Visible = false;
         }
 
+        /// <summary>Shows or hides the whole board. Draw no rows while it is hidden.</summary>
+        public void Show(bool on)
+        {
+            board.Visible = key.Visible = on; if (on) return;
+            foreach (var b in brackets) b.Shape.Visible = b.Text.Visible = false;
+            if (cover != null) cover.Visible = coverText.Visible = false;
+        }
+
+        /// <summary>A row of beads of several colours in which nothing reacts.</summary>
+        public void Row(params (int count, string colour)[] beads)
+        {
+            int i = 0;
+            foreach (var (count, colour) in beads) for (int k = 0; k < count; k++) Bead(Spot(i++, 0.44), colour, Size);
+        }
+
         /// <summary>Hides some places of the row behind a card with a question on it.</summary>
         public void Cover(double from, double to, string text)
         {
@@ -346,6 +361,56 @@ namespace Quest.Lab
             stream.Visible = open >= 0.5;
             if (stream.Visible) stream.Tube(new[] { tip, V3.Lerp(tip, landing, 0.5), landing }, 0.014, 6);
             drops.At = tip; drops.Rate = open > 0 && open < 0.5 ? 6 : 0; drops.Floor = landing.Y; drops.Life = Math.Sqrt(2 * Math.Max(0.03, tip.Y - landing.Y) / 24);
+        }
+    }
+
+    /// <summary>
+    /// A solution is made up in a volumetric flask, a pipette takes a sample of it to a conical flask, and an acid runs
+    /// in from a burette. The mole board stands behind.
+    /// </summary>
+    public abstract class AcidsTitration : AcidsProblem
+    {
+        protected const double Made = 250;                      // cm³ in the volumetric flask
+        protected AcidsMoles Board; protected AcidsBurette Burette;
+        protected Prop Flask, Volumetric; Prop pipette, bottle; Shape stream;
+        protected static readonly V3 Here = new V3(0.35, 0, -0.1), Under = new V3(2.5, 0.02, 0), VolumetricAt = new V3(-1.5, 0, 0);
+        static readonly V3 bottleHome = new V3(-0.65, 0, 0.6);
+
+        protected void Rig()
+        {
+            Scene.Look(-0.4, 2.62, 0, 10.1, 3, 7);
+            Board = new AcidsMoles(Scene, -1.2, 1.25);
+            Burette = new AcidsBurette(Scene, Under.X, 1.24, 0, 0.75, "E8F1F8"); Scene.Add("Tile", Under.X, 0, 0).Scale = 0.85;
+            Flask = Scene.Add("Flask", Here.X, Here.Y, Here.Z); Flask.Scale = 0.88; Flask.Liquid.Alpha = 0.75; Flask.Tap = "play";
+            Volumetric = Scene.Add("MeasuringFlask", VolumetricAt.X, 0, VolumetricAt.Z); Volumetric.Scale = 0.85; Volumetric["Stopper"].Visible = false; Volumetric.Tap = "play"; Volumetric.Liquid.Alpha = 0.7;
+            pipette = Scene.Add("Pipette"); pipette.Scale = 0.6; pipette.Tap = "play";
+            bottle = Scene.Add("WashBottle", bottleHome.X, 0, bottleHome.Z); Scene.Display(bottle, "Label", 0.12).Text = "Distilled\nwater";
+            stream = Scene.Shape("CFE6F3", 0.7);
+        }
+
+        /// <summary>The wash bottle fills the volumetric flask as k goes from 0 to 1. Returns how much water has gone in, from 0 to 1.</summary>
+        protected double Fill(double k)
+        {
+            double Eased(double a, double b) { double t = Clamp((k - a) / (b - a)); return t * t * (3 - 2 * t); }
+            double w = Clamp((k - 0.25) / 0.55);
+            var tip = bottle.Model.Anchors["Tip"]; Carry(bottle, bottleHome, Volumetric.Anchor("Mouth") + new V3(-tip.X, 0.12 - tip.Y, 0), Eased(0, 0.2) - Eased(0.85, 1), 0.2);
+            Pour(stream, w > 0.01 && w < 0.99, bottle.Anchor("Tip"), Volumetric.Surface, "CFE6F3", 0.02);
+            return w;
+        }
+
+        /// <summary>A pipette carries liquid from one place to another. It is out of sight when it has nothing to do.</summary>
+        protected (double taken, double given) Transfer(double k, V3 dip, V3 drain, double volume, string colour)
+        {
+            pipette.Visible = k > 0 && k < 1;
+            return Pipette(pipette, new V3(dip.X, 2.3, dip.Z), dip, drain, k, volume, colour, 2.05);
+        }
+
+        /// <summary>Moves the conical flask under the burette and lets acid run in. Returns the volume that has run in.</summary>
+        protected double Titrate(double move, double run, double start, double volume)
+        {
+            Carry(Flask, Here, Under, move, 0.15);
+            Burette.Set(start + volume * run, run <= 0 || run >= 1 ? 0 : run > 0.93 ? 0.3 : 1, Flask.Surface + V3.Up * 0.02);
+            return volume * run;
         }
     }
 }
