@@ -14,14 +14,14 @@ namespace Quest.Lab
     {
         // Published enthalpies of formation (CRC), in kJ·mol⁻¹: CO −110,5; CO₂ −393,5; NO +91,1; NO₂ +34,0; O atom +249,2.
         // So the N–O bond that breaks in NO₂ takes 306, and the C–O bond that forms in CO₂ gives 532.
-        public const double OldBond = 306, NewBond = 532, Barrier = 134, Heat = OldBond - NewBond, Lowered = 60, Base = 30;
+        public const double OldBond = 306, NewBond = 532, Barrier = 134, Heat = OldBond - NewBond, Lowered = 60, Base = 60;
         // Cup A: Zn + Cu²⁺ → Zn²⁺ + Cu, −153,9 − 64,8 = −218,7. Cup B: NaHCO₃ + H⁺ → Na⁺ + H₂O + CO₂, about +32.
         const double Room = 22, WarmHeat = 0.01 * 218700, ColdHeat = -0.05 * 32000, WarmC = 51 * 4.18, ColdC = 54 * 4.18, ClockRate = 10, CupEnd = 300;
 
         LabChoice part, way, catalyst; LabButton go;
         readonly List<Prop> cupProps = new List<Prop>(), stageProps = new List<Prop>(); readonly List<Sign> cupSigns = new List<Sign>(), stageSigns = new List<Sign>(); readonly List<Shape> cupShapes = new List<Shape>(), stageShapes = new List<Shape>();
         Prop[] cups, probes, boats, heaps; Prop stage, inGauge, outGauge; Shape[] atoms, arrows; Shape bondOld, bondNew, bondC, bondN; Sign[] letters, temps; Sign inText, outText;
-        RatesEquilibriumBoard board; Shape warmLine, coldLine, plain, quick, levels, eaArrow, eaQuick, dhArrow, spot; Sign title, across, eaText, eaQuickText, dhText, complex, left, leftName, right, rightName, key, warmName, coldName, zeroT, highT, lowT; Emitter fizz, inFlow, outFlow;
+        RatesEquilibriumBoard board; Shape warmLine, coldLine, plain, quick, levels, eaArrow, eaQuick, dhArrow, spot; Sign title, across, eaText, eaQuickText, dhText, complex, left, right, rightName, key, warmName, coldName, zeroT, highT, lowT; Emitter fizz, inFlow, outFlow;
         double pour = -1, clock, warmDone, coldDone, warm = Room, cold = Room;     // the cups
         double path, target; string drawn = "";                      // the molecules: path runs from 0 to 1
         readonly List<(double t, double a, double b)> trace = new List<(double, double, double)>();
@@ -42,7 +42,7 @@ namespace Quest.Lab
         };
         public override string[] Safety => new[] { "Copper(II) sulphate is poisonous and harms water life. Wear goggles, and don't pour it down the drain.", "Baking soda and citric acid foam up. Use a large cup.", "CO, NO and NO₂ are poisonous gases. You can't do that reaction at school." };
         public override string Model => "In the cups, bonds and forces in solids, ions and water change too, so we use a simple gas reaction to look at bonds: one O atom moves. Its bond energies, heat of reaction and activation energy without a catalyst are real values. The value with a catalyst is an example. The zero of potential energy is chosen freely. Cup time runs ten times too fast.";
-        public override string[] DataSheet => new[] { "Cup A: Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s)", "Cup B: NaHCO₃(s) + H⁺(aq) → Na⁺(aq) + H₂O(ℓ) + CO₂(g)", "Gas reaction: CO(g) + NO₂(g) ⇌ CO₂(g) + NO(g)", "ΔH = E<sub>products</sub> − E<sub>reactants</sub>", "ΔH = energy absorbed to break bonds − energy released when bonds form" };
+        public override string[] DataSheet => new[] { "Cup A: Zn(s) + CuSO₄(aq) → ZnSO₄(aq) + Cu(s)", "Cup B: NaHCO₃(s) + H⁺(aq) → Na⁺(aq) + H₂O(ℓ) + CO₂(g)", "Gas reaction: CO(g) + NO₂(g) ⇌ CO₂(g) + NO(g)", "ΔH = E<sub>products</sub> − E<sub>reactants</sub>", "ΔH = energy absorbed to break bonds − energy released when bonds form", "At any place on the graph, the rise in potential energy = energy in so far − energy out so far" };
 
         bool Bonds => part.Index == 1; bool Back => way.Index == 1; bool Fast => catalyst.Index == 1;
 
@@ -59,8 +59,8 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0, 2.17, 0, 10.2, 0, 8);
-            board = new RatesEquilibriumBoard(Scene, 0, 1.98, 1.15, 1.1, "", "", left: -1.62, bottom: 0.46, right: 1.85, top: 1.98); across = board.Across;
+            Scene.Look(0, 2.12, 0, 9.3, 0, 7);
+            board = new RatesEquilibriumBoard(Scene, 0, 1.98, 1.15, 1.1, "", "", left: -1.62, bottom: 0.42, right: 1.8, top: 2.0); across = board.Across;
             foreach (int side in new[] { -1, 1 }) Scene.Shape("1E2630").Block(0.14, 2.1, 0.14).At = new V3(side * 1.95, 1.0, 1.3);
             title = board.Text("", -0.72, 2.24, 0.19);
 
@@ -73,8 +73,8 @@ namespace Quest.Lab
                 boats[i] = Scene.Add("PowderBoat", side * 2.25, 0, -0.75); boats[i].Tap = "go"; heaps[i] = Scene.Add("Powder"); heaps[i]["Heap"].Colour = i == 0 ? "8D949C" : "FAFAF5";
                 cupProps.AddRange(new[] { c, probes[i], boats[i], heaps[i] }); cupSigns.Add(temps[i]);
             }
-            foreach (var (text, x, y) in new[] { ("Cup A", -1.15, 0.12), ("zinc + copper(II) sulphate", -1.3, -0.12), ("Cup B", 1.15, 0.12), ("baking soda + citric acid", 1.3, -0.12) }) cupSigns.Add(Scene.Label(text, x, y, -1.3, y > 0 ? 0.19 : 0.165, "F8FAFC"));
-            arrows = Enumerable.Range(0, 6).Select(i => Scene.Shape(i < 3 ? "F97316" : "38BDF8", 1, true)).ToArray(); cupShapes.AddRange(arrows);
+            foreach (var (text, x, y) in new[] { ("Cup A", -1.15, 0.12), ("zinc + copper(II) sulphate", -1.3, -0.12), ("Cup B", 1.15, 0.12), ("baking soda + citric acid", 1.3, -0.12) }) cupSigns.Add(Scene.Label(text, x, y, -1.3, y > 0 ? 0.19 : 0.165));
+            arrows = Enumerable.Range(0, 4).Select(i => Scene.Shape(i < 2 ? "F97316" : "38BDF8", 1, true)).ToArray(); cupShapes.AddRange(arrows);
             fizz = Scene.Emit(new Emitter { Size = 0.022, Colour = "FFFFFF", Alpha = 0.9, Speed = new V3(0, 0.55, 0), Spread = 0.22, Wander = 0.1, Life = 1.2 });
             warmLine = board.Line("DC2626"); coldLine = board.Line("2563EB"); cupShapes.AddRange(new[] { warmLine, coldLine }); board.MaxX = CupEnd; board.MinY = 10; board.MaxY = 35;
             warmName = board.Text("Cup A", 1.35, 0, 0.19, "DC2626"); coldName = board.Text("Cup B", 1.35, 0, 0.19, "2563EB"); lowT = board.Beside("10", 10, 0.17); zeroT = board.Beside("22", 22, 0.17); highT = board.Beside("34", 34, 0.17); cupSigns.AddRange(new[] { warmName, coldName, lowT, zeroT, highT });
@@ -82,14 +82,13 @@ namespace Quest.Lab
             // ---- the molecules
             stage = Scene.Add("AtpChangeStage", 0, 0, 0); inGauge = Scene.Add("AtpChangeGauge", -2.2, 0, 0); outGauge = Scene.Add("AtpChangeGauge", 2.2, 0, 0); inGauge.Scale = outGauge.Scale = 0.92; stage.Tap = "go"; outGauge["Fill"].Colour = "16A34A"; stageProps.AddRange(new[] { stage, inGauge, outGauge });
             string[] colours = { "374151", "E53935", "E53935", "2F6FE4", "E53935" }, names = { "C", "O", "O", "N", "O" };
-            atoms = colours.Select((c, i) => { var a = Scene.Shape(c); a.Ball(i == 0 || i == 3 ? 0.235 : 0.225, 18); return a; }).ToArray(); letters = names.Select(n => Scene.Label(n, 0, 0, 0, 0.22, "FFFFFF")).ToArray();
+            atoms = colours.Select((c, i) => { var a = Scene.Shape(c); a.Ball(i == 0 || i == 3 ? 0.235 : 0.225, 18); return a; }).ToArray(); letters = names.Select(n => { var l = Scene.Label(n, 0, 0, 0, 0.24, "FFFFFF"); l.Floats = false; return l; }).ToArray();
             bondC = Scene.Shape("CBD5E1"); bondN = Scene.Shape("CBD5E1"); bondOld = Scene.Shape("CBD5E1"); bondNew = Scene.Shape("CBD5E1"); stageShapes.AddRange(atoms); stageShapes.AddRange(new[] { bondC, bondN, bondOld, bondNew }); stageSigns.AddRange(letters);
-            inText = Scene.Label("", -2.2, 1.78, -0.1, 0.2, "C2410C"); outText = Scene.Label("", 2.2, 1.78, -0.1, 0.2, "15803D"); stageSigns.AddRange(new[] { inText, outText, Scene.Label("Energy in", -2.1, -0.02, -1.0, 0.2, "FDBA74"), Scene.Label("Energy out", 2.1, -0.02, -1.0, 0.2, "86EFAC") });
-            foreach (var g in new[] { inText, outText }) g.Colour = "0F172A";
+            inText = Scene.Label("", -2.2, 1.78, -0.1, 0.2); outText = Scene.Label("", 2.2, 1.78, -0.1, 0.2); stageSigns.AddRange(new[] { inText, outText, Scene.Label("Energy in", -2.1, -0.02, -1.0, 0.2, "9A3412"), Scene.Label("Energy out", 2.1, -0.02, -1.0, 0.2, "166534") });
             inFlow = Scene.Emit(new Emitter { Size = 0.045, Colour = "FB923C", Bright = true, Life = 0.85, Spread = 0.1, Wander = 0.25, Alpha = 1 }); outFlow = Scene.Emit(new Emitter { Size = 0.045, Colour = "4ADE80", Bright = true, Life = 0.85, Spread = 0.1, Wander = 0.25, Alpha = 1 });
             levels = board.Line("94A3B8"); plain = board.Line("2563EB"); quick = board.Line("15803D"); eaArrow = board.Line("C2410C"); eaQuick = board.Line("15803D"); dhArrow = board.Line("7C3AED"); spot = board.Line("F97316"); spot.Ball(0.065); stageShapes.AddRange(new[] { levels, plain, quick, eaArrow, eaQuick, dhArrow, spot });
             Sign Word(string c, double size) { var s = board.Text("", 0, 0, size, c); stageSigns.Add(s); return s; }
-            eaText = Word("C2410C", 0.18); eaQuickText = Word("15803D", 0.18); dhText = Word("6D28D9", 0.18); complex = Word("334155", 0.17); left = Word("334155", 0.16); leftName = Word("0F172A", 0.18); right = Word("334155", 0.16); rightName = Word("0F172A", 0.18); key = Word("15803D", 0.16);
+            eaText = Word("C2410C", 0.17); eaQuickText = Word("15803D", 0.17); dhText = Word("6D28D9", 0.17); complex = Word("334155", 0.17); left = Word("0F172A", 0.16); right = Word("0F172A", 0.16); rightName = Word("0F172A", 0.16); key = Word("15803D", 0.16);
 
             // ---- controls
             part = Choice("part", "Look at", new[] { "Two cups", "Bonds and graph" }, () => { Fresh(); Tell(); });
@@ -149,16 +148,16 @@ namespace Quest.Lab
             heaps[0]["Heap"].Colour = Mix("8D949C", "8A4A2B", warmDone * 1.3); cups[0].Liquid.Colour = Mix("2F7FD6", "D5E3EC", warmDone); cups[1].Liquid.Colour = "E4EDF2";
             fizz.At = cups[1].Place(new V3(0, 0.07, 0)); fizz.Ceiling = cups[1].Surface.Y + 0.02; fizz.Rate = pour > 1 ? 90 * Math.Min(1, (1 - coldDone) * 1.6) : 0; if (fizz.Rate < 1) fizz.Rate = 0;
             // Orange arrows: energy that leaves the reaction. Blue arrows: energy that it takes in.
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 4; i++)
             {
-                double flow = pour > 1 ? i < 3 ? Math.Abs(warm - Room) / 10 : Math.Abs(cold - Room) / 7 : 0; var c = cups[i / 3].At + V3.Up * 0.38; var d = new[] { new V3(-1, 0.1, -0.2), new V3(1, 0.1, -0.2), new V3(-0.45, -0.25, -1) }[i % 3].Unit;
+                double flow = pour > 1 ? i < 2 ? Math.Abs(warm - Room) / 10 : Math.Abs(cold - Room) / 7 : 0; var c = cups[i / 2].At + V3.Up * 0.42; var d = new V3(i % 2 == 0 ? -1 : 1, 0.1, -0.2).Unit;
                 arrows[i].Visible = flow > 0.08; if (!arrows[i].Visible) continue;
-                double length = 0.18 + 0.36 * Math.Min(1, flow); V3 near = c + d * 0.42, far = c + d * (0.42 + length); if (i < 3) arrows[i].Arrow(near, far, 0.045); else arrows[i].Arrow(far, near, 0.045);
+                double length = 0.18 + 0.36 * Math.Min(1, flow); V3 near = c + d * 0.42, far = c + d * (0.42 + length); if (i < 2) arrows[i].Arrow(near, far, 0.045); else arrows[i].Arrow(far, near, 0.045);
             }
             string key = $"c{trace.Count}"; if (key == drawn) return; drawn = key;
             board.MinX = 0; board.MaxX = CupEnd; board.MinY = 10; board.MaxY = 36;
             board.Curve(warmLine, trace.Select(p => (p.t, p.a))); board.Curve(coldLine, trace.Select(p => (p.t, p.b)), 0, 0.035, 0.008); board.Guides((0, 22, CupEnd, 22));
-            warmName.At = new V3(1.4, board.At(0, 36).Y, warmName.At.Z); coldName.At = new V3(1.4, board.At(0, 12).Y, coldName.At.Z);
+            var tail = board.At(Math.Max(30, Math.Min(CupEnd - 30, clock)), 0).X; warmName.At = new V3(tail, board.At(0, warm).Y + 0.16, warmName.At.Z); coldName.At = new V3(tail, board.At(0, cold).Y - 0.16, coldName.At.Z); warmName.Text = clock > 0 ? "Cup A" : ""; coldName.Text = clock > 0 ? "Cup B" : "";
         }
 
         // ---- one oxygen atom that changes partners
@@ -168,8 +167,8 @@ namespace Quest.Lab
             if (Moving && dt > 0)
             {
                 path += Math.Sign(target - path) * Math.Min(Math.Abs(target - path), dt * 0.17);
-                if (!Moving) Message = path < 0.6 ? "This is the activated complex: the unstable transition state from reactants to products. The energy needed to get here is the activation energy."
-                    : Back ? "More energy went in than came out. The heat of reaction, ΔH, is the energy that was absorbed." : "More energy came out than went in. The heat of reaction, ΔH, is the energy that was released.";
+                if (!Moving) Message = path < 0.6 ? "This is the activated complex: the unstable transition state from reactants to products. The minimum energy needed to get here is the activation energy, Ea."
+                    : "The reaction is over. Compare the two gauges. The difference is the heat of reaction, ΔH: the energy absorbed or released in a chemical reaction.";
             }
             var now = Account(path, Back, Fast); double s = S;
             // Places of C, O of CO, the O that moves, N, and the O that stays with N.
@@ -178,7 +177,7 @@ namespace Quest.Lab
             for (int i = 0; i < 5; i++) { atoms[i].At = at[i]; letters[i].At = at[i] + new V3(0, 0, -0.27); }
             void Bond(Shape shape, V3 a, V3 e, double strength) { shape.Visible = strength > 0.06; if (shape.Visible) shape.Tube(new[] { a, e }, 0.03 + 0.055 * strength); }
             double old = 1 - Broken(s) / OldBond, fresh = Formed(s, Fast) / NewBond; Bond(bondC, c, oc, 1); Bond(bondN, n, on, 1); Bond(bondOld, n, o, old); Bond(bondNew, c, o, fresh); bondOld.Colour = Mix("F97316", "CBD5E1", old); bondNew.Colour = Mix("22C55E", "CBD5E1", fresh);
-            atoms[2].Bright = path > 0.12 && path < 0.88; stage["Catalyst"].Visible = Fast;
+            stage["Catalyst"].Visible = Fast;
 
             double inside = now.absorbed, outside = now.released; inGauge["Fill"].Scale = new V3(1, Math.Max(0.004, inside / NewBond * 1.55), 1); outGauge["Fill"].Scale = new V3(1, Math.Max(0.004, outside / NewBond * 1.55), 1); inText.Text = Num(inside, 0) + " kJ"; outText.Text = Num(outside, 0) + " kJ";
             if (dt > 0 && Moving)
@@ -194,17 +193,18 @@ namespace Quest.Lab
         /// <summary>The potential energy graph with all its labels.</summary>
         void Profile()
         {
-            board.MinX = 0; board.MaxX = 1; board.MinY = 0; board.MaxY = 420; double start = Level(0, false), end = Level(1, false), top = Level(0.5, false), low = Level(0.5, true);
+            board.MinX = 0; board.MaxX = 1; board.MinY = 0; board.MaxY = 450; double start = Level(0, false), end = Level(1, false), top = Level(0.5, false), low = Level(0.5, true);
             board.Curve(plain, Course(false)); quick.Visible = Fast; if (Fast) board.Curve(quick, Course(true), 1, 0.035, 0.008); else board.Clear(quick);
-            if (Fast) board.Guides((0, top, 0.5, top), (0, low, 0.5, low), (0.1, start, 1, start)); else board.Guides((0, top, 0.5, top), (0.1, start, 1, start));
-            void Rise(Shape a, Sign t, double x, double from, double to, string text, double beside) { V3 u = board.At(x, from, 0.012), v = board.At(x, to, 0.012); a.Arrow(u, v, 0.016); t.Text = text; t.At = new V3(u.X + beside, (u.Y + v.Y) / 2, -0.12); }
-            Rise(eaArrow, eaText, 0.235, start, top, $"Ea = {Num(top - start)}", 0.38); Rise(dhArrow, dhText, 0.94, start, end, $"ΔH = {(end > start ? "+" : "")}{Num(end - start)}", -0.46);
-            if (Fast) Rise(eaQuick, eaQuickText, 0.04, start, low, Num(low - start), 0.2); else { board.Clear(eaQuick); eaQuickText.Text = ""; }
-            if (!Back) eaText.At = new V3(eaText.At.X, eaText.At.Y - 0.04, eaText.At.Z);
-            void Put(Sign t, string text, double x, double energy, double up) { t.Text = text; t.At = new V3(board.At(x, 0).X, board.At(0, energy).Y + up, -0.11); }
-            Put(complex, "Activated complex", 0.5, top, 0.13);
-            Put(leftName, Back ? "CO₂ + NO" : "CO + NO₂", 0.13, start, Back ? -0.1 : -0.13); Put(left, "Reactants", 0.13, start, Back ? 0.13 : -0.32); if (Back) left.Text = "";
-            Put(rightName, Back ? "CO + NO₂" : "CO₂ + NO", 0.88, end, Back ? 0.13 : -0.1); Put(right, "Products", 0.88, end, Back ? 0.32 : 0.13); if (!Back) right.Text = "";
+            double from = Back ? 0 : 0.5, to = Back ? 0.5 : 1; if (Fast) board.Guides((from, top, to, top), (from, low, to, low), (0.1, start, 1, start)); else board.Guides((from, top, to, top), (0.1, start, 1, start));
+            void Rise(Shape a, double x, double y0, double y1) => a.Arrow(board.At(x, y0, 0.012), board.At(x, y1, 0.012), 0.016);
+            void Put(Sign t, string text, double x, double energy, double up = 0) { t.Text = text; t.At = new V3(board.At(x, 0).X, board.At(0, energy).Y + up, -0.12); }
+            // The arrows stand where the curve leaves room: to the right of the top for an exothermic reaction, and to the left for an endothermic one.
+            string ea = $"Ea = {Num(top - start)}", eaLow = $"Ea = {Num(low - start)}";
+            Rise(eaArrow, Back ? 0.27 : 0.7, start, top); Rise(dhArrow, 0.97, start, end); if (Fast) Rise(eaQuick, Back ? 0.035 : 0.97, start, low); else board.Clear(eaQuick);
+            Put(eaText, ea, Back ? 0.15 : 0.82, Back ? start + (top - start) * 0.75 : top - 26); Put(eaQuickText, Fast ? eaLow : "", Back ? 0.15 : 0.85, Back ? start + (low - start) * 0.5 : start + 30);
+            Put(dhText, $"ΔH = {(Back ? "+" : "")}{Num(end - start)}", 0.84, start + (end - start) * (Back ? 0.5 : 0.24));
+            Put(complex, "Activated complex", 0.5, top, 0.13); Put(left, $"Reactants: {(Back ? "CO₂ + NO" : "CO + NO₂")}", 0.23, start, -0.12);
+            Put(right, Back ? "Products:" : "Products: CO₂ + NO", Back ? 0.92 : 0.81, end, Back ? 0.36 : -0.12); Put(rightName, Back ? "CO + NO₂" : "", 0.92, end, 0.17);
             key.Text = Fast ? "- - with catalyst" : ""; key.At = new V3(1.2, 2.24, -0.11);
         }
 
@@ -216,7 +216,7 @@ namespace Quest.Lab
                 var a = new Series { Name = "Cup A", Colour = "DC2626", Line = true }; var b = new Series { Name = "Cup B", Colour = "2563EB", Line = true }; foreach (var p in trace) { a.Points.Add((p.t, p.a)); b.Points.Add((p.t, p.b)); }
                 g.Series.Add(a); g.Series.Add(b); return g;
             }
-            var e = new Graph { Title = Back ? "CO₂ + NO → CO + NO₂" : "CO + NO₂ → CO₂ + NO", X = "Course of reaction", Y = "Potential energy (kJ·mol⁻¹)", MinY = 0, MaxY = 400, MinX = 0 };
+            var e = new Graph { Title = Back ? "CO₂ + NO → CO + NO₂" : "CO + NO₂ → CO₂ + NO", X = "Course of reaction", Y = "Potential energy (kJ·mol⁻¹)", MinY = 0, MaxY = 450, MinX = 0 };
             Series Of(string name, string colour, bool fast) { var s = new Series { Name = name, Colour = colour, Line = true }; s.Points.AddRange(Course(fast).Select(p => (p.Item1 * 10, p.Item2))); return s; }
             e.Series.Add(Of("Without a catalyst", "2563EB", false)); if (Fast) e.Series.Add(Of("With a catalyst", "15803D", true)); return e;
         }

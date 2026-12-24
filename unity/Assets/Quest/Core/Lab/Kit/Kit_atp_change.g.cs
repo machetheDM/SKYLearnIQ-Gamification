@@ -14,7 +14,7 @@ namespace Quest.Lab
             new Model("AtpChangeSyringe", new[] { "Barrel", "Marks", "Plunger", "Stopper" }, new Dictionary<string, V3> { ["Zero"] = new V3(0, 0.42, 0), ["Sixty"] = new V3(0, 1.55, 0) }, new double[] {  }),
             new Model("AtpChangeRail", new[] { "Card", "Rail" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AtpChangeStrip", new[] { "Metal", "Thread" }, new Dictionary<string, V3> {  }, new double[] {  }),
-            new Model("AtpChangeFilings", new[] { "Heap" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AtpChangeWool", new[] { "Thread", "Wool" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AtpChangeFurnace", new[] { "Body", "Coils", "Door", "Window" }, new Dictionary<string, V3> { ["Display"] = new V3(-1.05, 0.18, -0.945), ["Low"] = new V3(-1.6, 0.48, -0.65), ["High"] = new V3(1.62, 2, 0.57) }, new double[] {  }),
             new Model("AtpChangeLumps", new[] { "Lump1", "Lump10", "Lump11", "Lump12", "Lump2", "Lump3", "Lump4", "Lump5", "Lump6", "Lump7", "Lump8", "Lump9" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };

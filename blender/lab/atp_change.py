@@ -27,9 +27,7 @@ def AtpChangeProbe():
 def AtpChangeStage():
     """Low stage in front of a screen, for enlarged molecules. Show the part Catalyst for a catalyst's surface."""
     join("Base", [box("foot", (3.3, 1.3, 0.1), (0, 0, 0.05), DARK, 0.03), box("top", (3.1, 1.12, 0.03), (0, 0, 0.115), mat("Matte", "22303B"), 0.01)])
-    grains = [ball("g", 0.12, (-1.3 + 0.2 * i, -0.4 + 0.2 * j, 0.13), mat("Metal", "D6DBE1")) for i in range(14) for j in range(5)]
-    for g in grains:
-        g.data.transform(Matrix.Diagonal((1, 1, 0.8, 1)))
+    grains = [lathe("g", [(0.115, 0), (0.1, 0.055), (0.06, 0.09), (0, 0.102)], mat("Metal", "D6DBE1"), at=(-1.3 + 0.2 * i, -0.4 + 0.2 * j, 0.125), seg=10) for i in range(14) for j in range(5)]
     join("Catalyst", grains)
 
 
@@ -86,14 +84,19 @@ def AtpChangeStrip():
 
 
 @model
-def AtpChangeFilings():
-    """A small heap of fine metal filings on the floor of a flask. Recolour the part Heap."""
+def AtpChangeWool():
+    """A loose ball of steel wool on a cotton thread. It hangs like an AtpChangeStrip. Recolour the part Wool."""
     r = random.Random(5)
-    parts = [lathe("cone", [(0.19, 0), (0.15, 0.018), (0.07, 0.05), (0, 0.06)], mat("Matte", "50545B"), seg=18)]
-    for _ in range(40):
-        a, d = r.random() * math.tau, 0.21 * math.sqrt(r.random())
-        parts.append(box("g", (0.03, 0.01, 0.01), (d * math.cos(a), d * math.sin(a), max(0.006, 0.066 - d * 0.3)), mat("Matte", "50545B")))
-    join("Heap", parts, (0, 0, 0))
+    wires = []
+    for _ in range(26):
+        a, tilt, size = r.random() * math.tau, r.uniform(-1.3, 1.3), r.uniform(0.05, 0.105)
+        u = Vector((math.cos(a), math.sin(a), 0))
+        v = Vector((-math.sin(a) * math.cos(tilt), math.cos(a) * math.cos(tilt), math.sin(tilt)))
+        middle = Vector((r.uniform(-0.025, 0.025), r.uniform(-0.025, 0.025), 0.125 + r.uniform(-0.02, 0.02)))
+        start = r.random() * math.tau
+        wires.append(pipe("w", [middle + (u * math.cos(start + t * 0.5) + v * math.sin(start + t * 0.5)) * size * (1 + 0.12 * math.sin(t * 1.7)) for t in range(12)], 0.0045, mat("Metal", "7C828A"), 3))
+    join("Wool", wires, (0, 0, 0))
+    tube("Thread", 0.006, 0.6, (0, 0, 0.52), THREAD, seg=6)
 
 
 # ---- the size of Kc

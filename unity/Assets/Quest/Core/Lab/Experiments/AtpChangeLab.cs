@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new EnergyProfile()
+            () => new EnergyProfile(), () => new RateMetals(), () => new KcSize()
         };
     }
 }
