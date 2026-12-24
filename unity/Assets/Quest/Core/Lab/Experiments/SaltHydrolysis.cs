@@ -85,7 +85,7 @@ namespace Quest.Lab
             salt.Enabled = guess.Enabled = add.Enabled = match.Enabled = () => !Busy;
             Read("Solution", () => Name(salt.Index)); Read("Concentration", () => "0,1 mol·dm⁻³");
             Table.Columns = new[] { new Column("Salt"), new Column("My prediction"), new Column("pH", "", 0), new Column("Result") };
-            Table.Needed = 5; Table.MaxRows = 8;
+            Table.Needed = 6; Table.MaxRows = 8;
             Pick(); Message = "Choose a test tube and make a prediction. Then add universal indicator.";
             Ask();
         }
