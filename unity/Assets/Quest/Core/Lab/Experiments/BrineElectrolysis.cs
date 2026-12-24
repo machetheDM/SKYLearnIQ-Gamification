@@ -42,7 +42,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0.15, 1.8, 0, 8.6, 16, 9);
+            Scene.Look(0.15, 2.3, 0, 9.8, 16, 9);
             cell = Scene.Add("MembraneCell");
             Scene.Add("MeterStool", 0, 0, 1.4);
             supply = Scene.Add("PowerSupply", 0, 1.5, 1.4); supply.Scale = 0.65; supply.Tap = "switch";

@@ -123,7 +123,7 @@ def RedoxRack():
     for i in range(6):
         wood.append(box("cross", (0.3, 0.36, 0.05), (-1.55 + i * 0.62, 0, 1.14), WOOD, 0.01))
     for i in range(5):
-        wood.append(lathe("dent", [(0.14, 0.101), (0.17, 0.104)], DARK, at=(-1.24 + i * 0.62, 0, 0), seg=20))
+        wood.append(lathe("dent", [(0.17, 0.104), (0.14, 0.101)], DARK, at=(-1.24 + i * 0.62, 0, 0), seg=20))
         anchor(f"Tube{i + 1}", -1.24 + i * 0.62, 0, 0.1)
     join("Rack", wood)
 
@@ -166,7 +166,8 @@ def GraphiteRod():
         for a, b in zip(rings, rings[1:]):
             for i in range(18):
                 bm.faces.new((a[i], a[(i + 1) % 18], b[(i + 1) % 18], b[i]))
-        bm.faces.new(rings[0])
+        bm.faces.new(rings[0]); bm.faces.new(rings[-1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     from_bmesh("Copper", coat, mat("Matte", "A9572E"))
     clip(0, 1.26)
 
@@ -220,20 +221,12 @@ def MetalSheet():
 def PlatingSpoon():
     """Tablespoon hanging by its handle from the origin, with its bowl turned towards the viewer"""
     def build(bm):
-        rings = []
-        for j in range(15):
-            t = j / 14
-            w, deep = 0.125 * math.sin(math.pi * (0.02 + 0.94 * t)) ** 0.55, 0.06 * math.sin(math.pi * (0.02 + 0.96 * t))
-            rings.append([bm.verts.new((w * math.cos(a), deep * math.sin(a), -1.04 + t * 0.4)) for a in [math.pi * k / 12 for k in range(13)]])
-        for a, b in zip(rings, rings[1:]):
-            for k in range(12):
-                bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+        # A ball with its near half pushed in. The edge stays closed, so the exporter can tell inside from outside.
+        bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=16, radius=1)
+        for v in bm.verts:
+            x, y, z = v.co
+            v.co = (0.125 * x * (1 - 0.18 * z), 0.06 * y if y > 0 else -0.045 * y, -0.84 + 0.2 * z)
     bowl = from_bmesh("bowl", build, STEEL, smooth=True)
-    bowl.modifiers.new("thick", "SOLIDIFY").thickness = 0.014
-    bpy.context.view_layer.update()
-    solid = bpy.data.meshes.new_from_object(bowl.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bowl.modifiers.clear()
-    bowl.data = solid
     handle = side_profile("handle", [(-0.02, -0.66), (0.02, -0.66), (0.02, -0.45), (0.05, -0.22), (0.045, -0.14), (0, -0.1), (-0.045, -0.14), (-0.05, -0.22), (-0.02, -0.45)], 0.022, STEEL, bevel=0.005)
     join("Metal", [bowl, handle], (0, 0, 0)).data.transform(Matrix.Rotation(math.radians(-35), 4, "Z"))
     hook(-0.13)

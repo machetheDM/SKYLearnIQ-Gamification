@@ -141,8 +141,8 @@ namespace Quest.Lab
             bar["Bar"].Colour = Mix("A04E26", "D8743C", Math.Min(1, onLeft / 60));
             plate["Sheet"].Colour = Silver ? "DDE1E4" : "EE8A4C"; plate["Sheet"].Scale = new V3(Math.Min(1.5, leftMass / leftStart), 1, 1);
             sheet["Sheet"].Scale = new V3(Math.Max(0.3, rightMass / rightStart), 1, 1); sheet["Sheet"].Colour = "EE8A4C";
-            // About 0,4 g covers a spoon completely.
-            double cover = Math.Min(1, onRight / 0.4), rough = onRight > 0.01 ? Math.Min(1, burnt / onRight) : 0;
+            // About 0,25 g covers a spoon completely.
+            double cover = Math.Min(1, onRight / 0.25), rough = onRight > 0.01 ? Math.Min(1, burnt / onRight) : 0;
             spoon["Metal"].Colour = Mix("8E959C", Mix(Silver ? "F2F4F5" : "EE8A4C", Silver ? "8B8C8A" : "6B3A26", rough), cover);
             spoon["Metal"].Scale = LeftIsAnode ? V3.One : new V3(1, 1, Math.Max(0.6, rightMass / rightStart));
             liquid.Colour = Silver ? "DCECF4" : Mix("1565C8", "4FA06F", Refining || LeftIsAnode ? 0 : Math.Min(0.5, dissolved / 8)); liquid.Alpha = Silver ? 0.25 : 0.34;
