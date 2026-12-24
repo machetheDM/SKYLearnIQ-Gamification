@@ -86,5 +86,39 @@ public static partial class LabTests
                 double cell = b.Q("E° of a reaction").Answer(); Close(cell, e - 0.8, 1e-9, "E° cell"); Is(cell < 0 && ElectrochemRight(b.Q("Spontaneous or not")).StartsWith("No, because E°<sub>cell</sub> is negative"), "not spontaneous");
             }
         });
+        yield return ("exam-electroplating: the terminal, the charge and the current", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-electroplating", seed); string text = ElectrochemProblem(b); string metal = text.Contains("chromium") ? "Cr" : text.Contains("nickel") ? "Ni" : "Ag"; seen.Add(metal);
+                int z = metal == "Cr" ? 3 : metal == "Ni" ? 2 : 1;
+                Is(!b.E.Scene.Signs.Any(s => s.Visible && (s.Text == "+" || s.Text.Contains("cathode"))), "the terminals are covered");
+                double minutes = ElectrochemNumber(text.Split("constant for ")[1]), mass = ElectrochemNumber(text.Split("a mass of ")[1]);
+                double atoms = mass / ElectrochemMass[metal] * 6.02e23, charge = atoms * z * 1.6e-19;       // the other route in the memo
+                Close(b.Q("Charge from mass").Answer(), charge, charge * 0.004, "charge"); Close(b.Q("Current").Answer(), charge / (minutes * 60), charge / minutes / 60 * 0.004, "current");
+                Is(b.Q("Current").Answer() > 0.5 && b.Q("Current").Answer() < 4, "a sensible current");
+                b.Press("play").Wait(3); Is(b.E.Scene.Dots.All(d => d.Colour != "FFD400"), "no electrons before the questions");
+                Is(ElectrochemRight(b.Q("Half-reaction on the trophy")).EndsWith("→ " + metal), "metal forms");
+                b.AnswerAll(); b.Q("Direction of the electrons").Prove(); b.Wait(1);
+                Is(Drift(b, "FFD400", d => d.At.X > 0.3 && d.At.X < 0.8 && d.At.Y < 1.75 && d.At.Z > 0).Y < 0, "electrons go down to the trophy");
+                b.Wait(12); Is(b.Read("Metal on the trophy") == Redox.Fixed(mass, 2) + " g", "the mass at the end"); Close(ElectrochemNumber(b.Read("Charge").Replace(" ", "").Replace("\u00a0", "")), charge, charge * 0.005, "the charge at the end");
+            }
+            Is(seen.Count == 3, "all three metals come up");
+        });
+        yield return ("exam-impure-copper: electrons balance between R and S", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-impure-copper", seed); string text = ElectrochemProblem(b);
+                double gain = ElectrochemNumber(text.Split("increases by ")[1]), hours = ElectrochemNumber(text.Split("flows for ")[1]), a = ElectrochemNumber(b.Q("Mass of copper and zinc from R").Ask.Split("changes by ")[1]);
+                double loss = b.Q("Mass of copper and zinc from R").Answer(), current = b.Q("Current from mass").Answer();
+                // R loses x mol of copper and a mol of zinc: both ends must carry the same charge.
+                double x = (loss - a * 65) / 63.5; Close(2 * x + 2 * a, 2 * gain / 63.5, 1e-9, "electrons"); Close(current * hours * 3600, 2 * gain / 63.5 * 96500, 1e-6 * 96500, "charge"); Close(gain / 63.5 - x, a, 1e-9, "the solution loses a mol of Cu²⁺");
+                b.Press("play").Wait(4); Is(b.Read("Cu²⁺ change in solution") == "?" && !b.E.Scene.Props.First(p => p.Model.Name == "Sludge").Visible, "hidden before the questions");
+                b.AnswerAll(); b.Q("Silver in the sludge").Prove(); b.Wait(12); Is(b.E.Scene.Props.First(p => p.Model.Name == "Sludge").Visible, "silver on the floor");
+                Is(b.Read("Mass gained by S") == Redox.Fixed(gain, 2) + " g" && b.Read("Cu and Zn lost by R") == Redox.Fixed(loss, 2) + " g", "both masses at the end");
+            }
+        });
     }
 }
