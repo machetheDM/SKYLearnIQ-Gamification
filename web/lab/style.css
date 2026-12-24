@@ -41,3 +41,4 @@ svg{display:block;width:100%;height:auto;margin-top:8px}svg text{fill:var(--soft
 #total{font:700 34px/1.1 "Barlow Condensed",Arial,sans-serif;color:var(--link);margin:16px 0 6px}
 sub,sup{line-height:0}
 @media(max-width:760px),(orientation:portrait){#lab{flex-direction:column}#stage{flex:none;height:42dvh}#panel{width:100%;flex:1}header h1{font-size:22px}#readings dd{font-size:16px}}
+sub,sup{font-size:.64em;line-height:0}sub{vertical-align:-.16em}sup{vertical-align:.5em}

@@ -5,7 +5,7 @@ using Quest.Lab;
 
 public static partial class LabTests
 {
-    static double First(string text) { var s = new string(text.Replace("\u00a0", "").TakeWhile(c => char.IsDigit(c) || c == ',').ToArray()); Is(Question.Read(s, out double v), "no number in " + text); return v; }
+    static double FirstWave(string text) { var s = new string(text.Replace("\u00a0", "").TakeWhile(c => char.IsDigit(c) || c == ',').ToArray()); Is(Question.Read(s, out double v), "no number in " + text); return v; }
 
     public static IEnumerable<(string, Action)> Waves()
     {
@@ -29,12 +29,12 @@ public static partial class LabTests
                 {
                     var b = new Bench("doppler-ambulance").Set("speed", v);
                     if (who == "Listener") b.Pick("who", who);
-                    b.Wait(0.5); Close(First(b.Read("Listener hears")), 700, 0.6, "parked");
+                    b.Wait(0.5); Close(FirstWave(b.Read("Listener hears")), 700, 0.6, "parked");
                     // The first new sound needs about 13 m / 340 m·s⁻¹ to arrive.
                     b.Press("drive").Wait(1);
-                    double near = First(b.Read("Listener hears")), front = First(b.Read("Wavelength in front")), back = First(b.Read("Wavelength behind"));
+                    double near = FirstWave(b.Read("Listener hears")), front = FirstWave(b.Read("Wavelength in front")), back = FirstWave(b.Read("Wavelength behind"));
                     b.Until(() => b.E.Message.Contains("has passed")).Wait(1);
-                    double far = First(b.Read("Listener hears"));
+                    double far = FirstWave(b.Read("Listener hears"));
                     double up = who == "Ambulance" ? 700 * 340 / (340 - v) : 700 * (340 + v) / 340, down = who == "Ambulance" ? 700 * 340 / (340 + v) : 700 * (340 - v) / 340;
                     // They pass side by side, so the shift is up to an eighth smaller than the head-on formula gives, and never larger.
                     double nearly = (near - 700) / (up - 700), after = (700 - far) / (700 - down);
@@ -59,7 +59,7 @@ public static partial class LabTests
                 var b = new Bench("doppler-measure", seed);
                 foreach (double v in new[] { 2.0, 3, 4, 5 })
                     b.Set("speed", v).Press("go").Until(() => b.E.Controls[1].Enabled()).Press("go").Until(() => b.E.Controls[1].Enabled()).Record();
-                double sound = 331 + 0.6 * First(b.Read("Air temperature")), found = b.Q("Calculate the speed of sound").Answer();
+                double sound = 331 + 0.6 * FirstWave(b.Read("Air temperature")), found = b.Q("Calculate the speed of sound").Answer();
                 Close(found, sound, sound * 0.02, "speed of sound, seed " + seed); all.Add(sound);
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
@@ -70,18 +70,18 @@ public static partial class LabTests
             var b = new Bench("doppler-measure"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "nothing measured yet");
             b.Set("speed", 5).Press("go").Until(() => b.E.Controls[1].Enabled()); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "one run only");
             b.Press("go").Until(() => b.E.Controls[1].Enabled()).Record();
-            var row = b.E.Table.Rows[0]; double fs = First(b.Read("Source"));
+            var row = b.E.Table.Rows[0]; double fs = FirstWave(b.Read("Source"));
             var q = b.Q("Calculate the speed of sound"); q.Type((row[0].Number * fs / (row[1].Number - fs)).ToString(System.Globalization.CultureInfo.InvariantCulture));
             Is(q.Codes[0] == "correct" || q.Codes[0] == "listener-moves", q.Codes[0]);
         });
         yield return ("red-shift: lines move the right way and keep their pattern", () =>
         {
             var b = new Bench("red-shift").Set("speed", 30000).Wait(3);
-            Close(First(b.Read("Galaxy: the same line")), 656.3 * Math.Sqrt(1.1 / 0.9), 0.6, "red shift");
-            b.Set("speed", -30000).Wait(3); Close(First(b.Read("Galaxy: the same line")), 656.3 * Math.Sqrt(0.9 / 1.1), 0.6, "blue shift");
+            Close(FirstWave(b.Read("Galaxy: the same line")), 656.3 * Math.Sqrt(1.1 / 0.9), 0.6, "red shift");
+            b.Set("speed", -30000).Wait(3); Close(FirstWave(b.Read("Galaxy: the same line")), 656.3 * Math.Sqrt(0.9 / 1.1), 0.6, "blue shift");
             b.Set("speed", 60000).Wait(3); Is(b.Read("Galaxy: the same line").EndsWith("infrared"), "past the red end");
             b.Pick("view", "Many galaxies").Press("grow").Wait(10);
-            for (int i = 0; i < 3; i++) { double near = First(b.Read("Nearest moves away at")), far = First(b.Read("Furthest moves away at")); Is(near > 0 && far > 2 * near, "further is faster"); b.Press("stand").Wait(0.1); }
+            for (int i = 0; i < 3; i++) { double near = FirstWave(b.Read("Nearest moves away at")), far = FirstWave(b.Read("Furthest moves away at")); Is(near > 0 && far > 2 * near, "further is faster"); b.Press("stand").Wait(0.1); }
         });
         yield return ("photoelectric: a careful learner finds h, the threshold and the work function", () =>
         {
@@ -92,7 +92,7 @@ public static partial class LabTests
                     for (int i = 0; i < 6; i++)
                     {
                         b.Set("voltage", 0).Set("frequency", start + i * (14 - start) / 5);
-                        double v = 0; do { v += 0.05; b.Set("voltage", v).Wait(0.6); } while (First(b.Read("Ammeter")) > 0);
+                        double v = 0; do { v += 0.05; b.Set("voltage", v).Wait(0.6); } while (FirstWave(b.Read("Ammeter")) > 0);
                         b.Record();
                     }
                     b.Wait(0.1);
@@ -106,13 +106,13 @@ public static partial class LabTests
         yield return ("photoelectric: brightness changes the current and never the stopping voltage", () =>
         {
             var b = new Bench("photoelectric").Pick("metal", "Sodium").Set("frequency", 4.4).Set("brightness", 100).Wait(3);
-            Is(First(b.Read("Ammeter")) == 0, "red light frees nothing"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "nothing to stop");
-            b.Set("frequency", 8).Set("brightness", 50).Wait(3); double half = First(b.Read("Ammeter")); b.Set("brightness", 100).Wait(3);
-            Close(First(b.Read("Ammeter")), 2 * half, 0.2, "twice the photons, twice the current");
+            Is(FirstWave(b.Read("Ammeter")) == 0, "red light frees nothing"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "nothing to stop");
+            b.Set("frequency", 8).Set("brightness", 50).Wait(3); double half = FirstWave(b.Read("Ammeter")); b.Set("brightness", 100).Wait(3);
+            Close(FirstWave(b.Read("Ammeter")), 2 * half, 0.2, "twice the photons, twice the current");
             Is(b.E.Scene.Dots.Count(d => d.Colour == "111827") > 3, "electrons are seen");
             double stop = 0.414375 * 8 - 2.36;
-            foreach (double bright in new[] { 20.0, 100 }) { b.Set("brightness", bright).Set("voltage", stop + 0.06).Wait(6); Is(First(b.Read("Ammeter")) == 0, "stopped at any brightness"); }
-            b.Set("voltage", stop - 0.15).Wait(6); Is(First(b.Read("Ammeter")) > 0, "the fastest electrons get through");
+            foreach (double bright in new[] { 20.0, 100 }) { b.Set("brightness", bright).Set("voltage", stop + 0.06).Wait(6); Is(FirstWave(b.Read("Ammeter")) == 0, "stopped at any brightness"); }
+            b.Set("voltage", stop - 0.15).Wait(6); Is(FirstWave(b.Read("Ammeter")) > 0, "the fastest electrons get through");
         });
         yield return ("photoelectric: a graph in the wrong power of ten is recognised", () =>
         {
@@ -146,7 +146,7 @@ public static partial class LabTests
             {
                 b = new Bench("night-vision").Press("power").Pick("light", light).Set("brightness", 10).Wait(5);
                 Is((Rhino(b) != dark) == sees, light); Is(b.E.Scene.Dots.Any(d => d.Colour == "FDE047") == sees, "electrons for " + light);
-                Is((First(b.Read("Energy of one photon")) > 2.1) == sees, "energies for " + light);
+                Is((FirstWave(b.Read("Energy of one photon")) > 2.1) == sees, "energies for " + light);
             }
         });
     }
