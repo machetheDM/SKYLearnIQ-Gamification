@@ -137,7 +137,7 @@ namespace Quest.Lab
         public bool ShowField = true;
         /// <summary>False names the arrow on the copper side only.</summary>
         public bool BothNames { get; set; }
-        bool slips = true;
+        bool slips = true; Action rewire = () => { };
 
         public ElectrodynamicsMachine(Scene scene, double z, bool slip)
         {
@@ -155,7 +155,7 @@ namespace Quest.Lab
             along = new[] { -1, 1 }.Select(s => { var a = scene.Shape(ElectrodynamicsDraw.Charge, 1, true).Arrow(new V3(0, 0, -0.62), new V3(0, 0, 0.62), 0.06); a.Parent = Coil; a.At = new V3(s * (Half - 0.24), 0, 0); a.Visible = false; return a; }).ToArray();
             sides = new[] { 0, 1 }.Select(_ => new VectorArrow(scene, "16A34A", 0.06)).ToArray();
             Names = new[] { 0, 1 }.Select(_ => scene.Label("", 0, 0, 0, 0.24, "166534")).ToArray();
-            fieldName = scene.Label("", 0, Axle + 1.42, z + 0.6, 0.24, "0369A1");
+            fieldName = scene.Label("", 0.75, Axle + 1.3, z + 0.6, 0.24, "0369A1");
             turn = scene.Shape("0F172A", 1, true); turn.At = new V3(0, Axle, z - 1.62); turn.Visible = false;
             Rings(slip);
         }
@@ -164,7 +164,7 @@ namespace Quest.Lab
         public void Rings(bool slip)
         {
             slips = slip; Slip.Visible = slip; Split.Visible = !slip;
-            Left.At = new V3(0, 0, z - (slip ? 2.0 : 2.2)); Right.At = new V3(0, 0, z - (slip ? 2.4 : 2.2));
+            Left.At = new V3(0, 0, z - (slip ? 2.0 : 2.2)); Right.At = new V3(0, 0, z - (slip ? 2.4 : 2.2)); rewire();
         }
 
         /// <summary>A curved arrow over the axle: 1 is clockwise, −1 is anticlockwise and 0 hides it.</summary>
@@ -242,6 +242,7 @@ namespace Quest.Lab
                 var a = brush.Anchor("Post"); double side = Math.Sign(a.X);
                 return ElectrodynamicsDraw.Bend(new[] { a, a + V3.Up * 0.24, new V3(a.X + side * 0.22, 0.5, a.Z - 0.25), new V3(a.X + side * 0.1, 0.42, end.Z - 0.1), new V3(end.X + side * 0.18, end.Y + 0.22, end.Z), end + V3.Up * 0.2, end }, 0.2);
             }
+            rewire = () => Wire(leftLead, rightLead, part, between);
             var l = Lead(Left, part.Anchor("A")); var r = Lead(Right, part.Anchor("B"));
             leftLead.Tube(l, 0.032, 7); rightLead.Tube(r, 0.032, 7);
             l.Reverse(); Connect(r.Concat(between.Select(part.Place)).Concat(l));
@@ -297,7 +298,9 @@ namespace Quest.Lab
     /// <summary>A screen with a graph, which moves in step with the scene.</summary>
     class ElectrodynamicsBoard
     {
-        const double Left = -2.05, Right = 2.4, Bottom = -0.9, Top = 0.95;
+        const double Right = 2.4, Bottom = -0.9, Top = 0.95;
+        /// <summary>Where the vertical axis is, from −2,05. Move it to the right to make room for an end view.</summary>
+        public double Left = -2.05;
         public readonly Prop Prop; readonly Scene scene; readonly Shape axes, dot; readonly List<Shape> lines = new List<Shape>(); readonly List<Sign> signs = new List<Sign>(); readonly List<string> keys = new List<string>();
         double maxX = 1, maxY = 1, minY = -1; bool visible = true, dotOn;
 
@@ -330,7 +333,7 @@ namespace Quest.Lab
             Line(Left, Bottom - 0.02, Left, Top + 0.12, 0.028); Line(Left, Y(0), Right + 0.12, Y(0), 0.028);
             foreach (var (at, text) in xs) { Line(X(at), Y(0) - 0.06, X(at), Y(0) + 0.06, 0.022); if (text != "") Put(text, X(at), Y(0) - 0.2, 0.2); }
             foreach (var (at, text) in ys) { Line(Left - 0.06, Y(at), Left + 0.06, Y(at), 0.022); if (text != "") Put(text, Left - 0.33, Y(at), 0.2); }
-            Put(title, 0.15, Top + 0.24, 0.22); Put(xName, Right - 0.25, Bottom - 0.24, 0.2);
+            Put(title, (Left + Right) / 2, Top + 0.24, 0.22); Put(xName, Right - 0.25, Bottom - 0.24, 0.2);
             ElectrodynamicsDraw.Join(axes, parts.ToArray());
         }
 
@@ -352,5 +355,43 @@ namespace Quest.Lab
         /// <summary>A name on the graph, such as a position of the coil.</summary>
         public Sign Name(string text, string colour = "1E293B", double size = 0.22) { var s = scene.Display(Prop, "Screen", size, colour); s.Text = text; s.Visible = false; return s; }
         public void Put(Sign s, double x, double y, bool on, double up = 0.17) { s.At = new V3(X(x), Y(y) + up, -0.06); s.Visible = on && visible; }
+    }
+
+    /// <summary>The machine seen from the front, as a flat drawing on the board: the coil end on, its motion and the field.</summary>
+    class ElectrodynamicsEndView
+    {
+        const double R = 0.66;
+        readonly Shape poles, field, copper, silver, motion, ghosts; readonly Sign[] letters; readonly List<Sign> marks = new List<Sign>(); readonly Scene scene; readonly ElectrodynamicsBoard board; readonly V3 at;
+        public ElectrodynamicsEndView(Scene scene, ElectrodynamicsBoard board, double x, double y)
+        {
+            this.scene = scene; this.board = board; at = new V3(x, y, 0);
+            Shape Make(string colour, double z) { var s = scene.Shape(colour, 1, true); s.Parent = board.Prop; s.At = at + new V3(0, 0, z); return s; }
+            Shape Flat(params (double x, double y)[] corners) => new Shape().Set(corners.Select(c => new V3(c.x, c.y, 0)), Enumerable.Range(1, corners.Length - 2).SelectMany(i => new[] { 0, i, i + 1 }));
+            Shape Bar(double x0, double y0, double x1, double y1, double w) => ElectrodynamicsDraw.Ribbon(new Shape(), new[] { (x0, y0), (x1, y1) }, w, 0);
+            Shape Disc(double cx, double cy, double r) => Flat(Enumerable.Range(0, 16).Select(i => (cx - r * Math.Cos(i * Math.PI / 8), cy + r * Math.Sin(i * Math.PI / 8))).ToArray());
+            poles = Make("CBD5E1", -0.012); ElectrodynamicsDraw.Join(poles, Flat((-1.24, -0.6), (-1.24, 0.6), (-0.98, 0.6), (-0.98, -0.6)), Flat((0.98, -0.6), (0.98, 0.6), (1.24, 0.6), (1.24, -0.6)));
+            field = Make("7DD3FC", -0.012); ElectrodynamicsDraw.Join(field, new[] { -0.45, -0.15, 0.15, 0.45 }.SelectMany(h => new[] { Bar(-0.96, h, 0.82, h, 0.022), Flat((0.8, h - 0.055), (0.8, h + 0.055), (0.95, h)) }).ToArray());
+            ghosts = Make("CBD5E1", -0.018); ghosts.Set(new V3[0], new int[0]);
+            copper = Make("D9731A", -0.026); ElectrodynamicsDraw.Join(copper, Bar(0, 0, -R, 0, 0.05), Disc(-R, 0, 0.085));
+            silver = Make("64748B", -0.026); ElectrodynamicsDraw.Join(silver, Bar(0, 0, R, 0, 0.05), Disc(R, 0, 0.085));
+            // For a clockwise turn the copper side moves up when it is on the left.
+            motion = Make("16A34A", -0.03); ElectrodynamicsDraw.Join(motion, Bar(-R, 0.1, -R, 0.3, 0.05), Flat((-R - 0.09, 0.28), (-R, 0.45), (-R + 0.09, 0.28)), Bar(R, -0.1, R, -0.3, 0.05), Flat((R + 0.09, -0.28), (R, -0.45), (R - 0.09, -0.28)));
+            letters = new[] { board.Name("N", "B91C1C", 0.3), board.Name("S", "1D4ED8", 0.3), board.Name("Seen from the front", "1E293B", 0.19) };
+            letters[0].At = at + new V3(-1.11, 0, -0.03); letters[1].At = at + new V3(1.11, 0, -0.03); letters[2].At = at + new V3(0, 1.2, -0.03);
+        }
+
+        /// <summary>Faint lines for the numbered positions. The angles are where the copper side is, in the machine's degrees.</summary>
+        public void Positions(IList<double> angles)
+        {
+            var parts = angles.Select(a => { double r = a * Math.PI / 180; return ElectrodynamicsDraw.Ribbon(new Shape(), new[] { (0.0, 0.0), (-R * Math.Cos(r), -R * Math.Sin(r)) }, 0.02, 0); }).ToArray(); ElectrodynamicsDraw.Join(ghosts, parts);
+            foreach (var (a, i) in angles.Select((a, i) => (a * Math.PI / 180, i))) { var s = board.Name((i + 1).ToString(), "9A3412", 0.22); s.At = at + new V3(-(R + 0.18) * Math.Cos(a), -(R + 0.24) * Math.Sin(a), -0.034); marks.Add(s); }
+        }
+
+        public void Pose(double angle, bool on, bool arrows)
+        {
+            foreach (var s in new[] { copper, silver, motion }) s.Turn = new V3(0, 0, angle % 360);
+            foreach (var s in new[] { poles, field, copper, silver, ghosts }) s.Visible = on && s.Points.Length > 0; motion.Visible = on && arrows;
+            foreach (var s in letters.Concat(marks)) s.Visible = on;
+        }
     }
 }

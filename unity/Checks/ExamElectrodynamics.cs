@@ -27,6 +27,29 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> ExamElectrodynamics()
     {
+        yield return ("exam-coil-positions: the emf is the rate of change of the flux in the scene", () =>
+        {
+            var starts = new HashSet<bool>();
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-coil-positions", seed); double turn = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "time").Max;
+                // Flux through the coil, from two points on it. The field is along x, so only the height of the coil counts.
+                double Flux(double t) { ElectrodynamicsAt(b, t); var c = ElectrodynamicsProp(b, "ElectrodynamicsCoil"); return (c.Anchor("B") - c.Anchor("A")).Y; }
+                double Emf(double t) { double d = turn / 200; return -(Flux(Math.Min(turn, t + d)) - Flux(Math.Max(0, t - d))) / (Math.Min(turn, t + d) - Math.Max(0, t - d)); }
+                double most = Enumerable.Range(0, 5).Max(i => Math.Abs(Emf(turn * i / 8)));
+                var q = b.Q("Position of maximum emf"); var right = Enumerable.Range(0, 5).Where(i => Math.Abs(Emf(turn * i / 8)) > 0.98 * most).ToArray();
+                Is(right.SequenceEqual(q.Rights), "the positions of maximum emf"); starts.Add(q.Rights.Length == 2);
+                b.AnswerAll(); var line = b.E.Graph().Series.First(s => s.Points.Count > 100).Points; double peak = line.Max(p => p.y), sign = Math.Sign(Emf(turn * 0.05) * line[6].y);
+                foreach (int i in new[] { 4, 17, 38, 52, 71, 96, 111 }) Close(line[i].y / peak, sign * Emf(line[i].x) / most, 0.02, "the graph follows the flux");
+                string sketch = string.Join("|", b.Q("emf–time graph with positions").Rights.Select(i => b.Q("emf–time graph with positions").Options[i]));
+                Is(sketch.Contains("Position 1 is " + (Math.Abs(line[0].y) < 1e-6 ? "on the time axis" : "at a peak")) && sketch.Contains("Position 3 is " + (Math.Abs(line[30].y) < 1e-6 ? "on the time axis" : "at a peak")), "the statements about the graph: " + sketch);
+                // rms from the graph itself: the square root of the mean of the squares.
+                double r = double.Parse(System.Text.RegularExpressions.Regex.Match(string.Concat(((ExamProblem)b.E).Problem), @"resistor of (\d+) Ω").Groups[1].Value);
+                Close(b.Q("rms current in the resistor").Answer(), Math.Sqrt(line.Take(120).Average(p => p.y * p.y)) / r, 1e-3, "rms current");
+                b.Q("Change AC to DC").Prove(); b.Wait(1); var dc = b.E.Graph().Series.First(s => s.Points.Count > 100).Points; Is(dc.All(p => p.y >= 0), "DC never changes sign"); Close(dc.Max(p => p.y), peak, 1e-9, "the same peak");
+            }
+            Is(starts.Count == 2, "both starting positions come up");
+        });
         yield return ("exam-unknown-pole: the poles, the currents and the graph follow v × B", () =>
         {
             var seen = new HashSet<string>();
