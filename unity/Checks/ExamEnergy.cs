@@ -125,5 +125,17 @@ public static partial class LabTests
                 EnergyQ(b, "7.1").Show(); b.Wait(1); Is(ball.At.Y < low + h * 0.5, "the crane lifts it slowly"); b.Wait(4); Close(ball.At.Y - low, h, 1e-9, "up to R");
             }
         });
+        yield return ("exam-energy-carpet-test: the learner's own runs give the answers", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-energy-carpet-test", seed); var block = EnergyProp(b, "EnergyBlock"); double f = EnergyQ(b, "8.5").Answer(); Is(b.E.Graph() == null, "no graph before a run");
+                foreach (double e in new[] { 0.5, 1.5, 3 }) { b.Set("dial", e); b.Wait(0.02); Is(block.At.X <= 0, "back at the launcher"); b.Press("play"); EnergySettle(b); Close(block.At.X / 10, e / f, 1e-6, "distance"); }
+                var points = b.E.Graph().Series[0].Points; Is(points.Count == 3, "three points"); var (gradient, zero) = Graph.BestFit(points); Close(1 / gradient, f, 1e-6, "friction from the gradient"); Close(zero, 0, 1e-9, "through the origin");
+                EnergyQ(b, "8.7").Show(); b.Wait(0.05); EnergyClose(b, "8.7").Prove(); EnergySettle(b); Close(block.At.X / 10, 4 * 0.5 / f, 1e-6, "four times as far");
+                EnergyClose(b, "8.8").Prove(); EnergySettle(b); Close(block.At.X / 10, 2 / f / 1.5, 1e-6, "shorter on the rougher carpet"); Close(b.E.Graph().Series[0].Points.First(p => p.x == 2).y, 2 / f, 1e-9, "the first graph keeps its points");
+                b.Set("dial", 1); b.Press("play"); EnergySettle(b); Close(block.At.X / 10, 1 / f, 1e-6, "the first carpet is back");
+            }
+        });
     }
 }
