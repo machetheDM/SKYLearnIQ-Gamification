@@ -60,7 +60,7 @@ namespace Quest.Lab
             { var middle = new V3(3.4, Lift + 0.06, 2.2); Scene.Shape("475569", 1, true).Arrow(middle, middle + way, 0.04); var at = middle + way * 1.45; Scene.Label(name, at.X, at.Y, at.Z, 0.36); }
             forceP = new ElectrostaticsArrow(Scene, "F by P", OfP); forceS = new ElectrostaticsArrow(Scene, "F by S", OfS); given = new ElectrostaticsArrow(Scene, "net F = " + Num(net) + " N", "0F172A", 0.075); sum = new ElectrostaticsArrow(Scene, "F by P and S", "0891B2", 0.045);
             spanP = new ElectrostaticsSpan(Scene, 0.36, "334155"); spanS = new ElectrostaticsSpan(Scene, 0.36, "334155");
-            double aside = -side * 1.5; spanP.Set(atP + new V3(aside, low.Y, 0), Corner + new V3(aside, low.Y, 0), new V3(1, 0, 0), Num(north) + " m", new V3(0, 0, 0.55)); spanS.Set(Corner + new V3(0, low.Y, -1.25), atS + new V3(0, low.Y, -1.25), new V3(0, 0, 1), Num(east) + " m", new V3(0.7, 0, 0));
+            double aside = -side * 1.8; spanP.Set(atP + new V3(aside, low.Y, 0), Corner + new V3(aside, low.Y, 0), new V3(1, 0, 0), Num(north) + " m", new V3(0, 0, 0.55)); spanS.Set(Corner + new V3(0, low.Y, -1.25), atS + new V3(0, low.Y, -1.25), new V3(0, 0, 1), Num(east) + " m", new V3(0.7, 0, 0));
             Ask();
             tryS = Slider("try", "Try a charge on S", -10, 10, 0.5, 0, "µC", () => { trial = tryS.Value; showParts = true; Message = trial == 0 ? "S is neutral, so only P pulls T." : "The purple arrow is the force of S on T for this charge. Can you make the blue arrow the same as the black one?"; });
             tryS.Format = v => v == 0 ? "neutral" : v > 0 ? "positive" : "negative"; tryS.Enabled = () => first.Closed;

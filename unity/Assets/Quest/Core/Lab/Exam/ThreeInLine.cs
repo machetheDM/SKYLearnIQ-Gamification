@@ -11,7 +11,7 @@ namespace Quest.Lab
     /// </summary>
     public class ThreeInLine : ExamProblem
     {
-        const double Wide = 7, Go = 1.4, Hold = 3.4, Back = 4.8; const string OfY = "EA580C", OfZ = "7C3AED";
+        const double Wide = 7, Go = 1.4, Hold = 4.4, Back = 5.8; const string OfY = "EA580C", OfZ = "7C3AED";
         double qx, qy, qz, left, right, given;  // µC (X positive, Y and Z negative), m from X to Y and to Z, N·C⁻¹ of X at Y
         double Left => Math.Sqrt(K * qx * 1e-6 / given);
         double ByY(double x, double y, double r) => K * Math.Abs(x * y) * 1e-12 / (r * r);
@@ -49,7 +49,7 @@ namespace Quest.Lab
                 if ((a + b) % 2 != 0 || a == b) left = 0;       // the shared charge must be easy to write, and not zero
             } while (left == 0 || left == right || Net < 0.1 || Net > 1.2 || Math.Min(FromY, FromZ) / Math.Max(FromY, FromZ) < 0.25);
             given = Round(K * qx * 1e-6 / (left * left), 3); at = left;
-            Scene.Look(0, 1.15, 0, 13.6, 6, 14);
+            Scene.Look(0, 0.75, 0, 13.6, 4, 28);
             Scene.Add("ElectrostaticsMat");
             y = new ElectrostaticsBall(Scene, "", false); x = new ElectrostaticsBall(Scene, "", false); z = new ElectrostaticsBall(Scene, "", false);
             pullY = new ElectrostaticsArrow(Scene, "F by Y", OfY); pullZ = new ElectrostaticsArrow(Scene, "F by Z", OfZ); net = new ElectrostaticsArrow(Scene, "net F", "0F172A", 0.075); rub = new ElectrostaticsArrow(Scene, "friction", "B45309", 0.075);
@@ -61,9 +61,9 @@ namespace Quest.Lab
             place.Format = v => Math.Abs(v - left) < 1e-9 ? "at A" : v < left ? "closer to Y" : "closer to Z"; place.Enabled = () => !Busy && !touched;
             var back = Button("back", "Put X at A, with the first charges", () => { First(); Message = "X is at A, and the spheres have their first charges."; });
             back.Enabled = () => !Busy && (touched || Math.Abs(at - left) > 1e-9);
-            var touch = Button("touch", "Let Y touch X", () => { First(); clock = 1e-6; Message = "Y moves to X, touches it and goes back."; }); touch.Enabled = () => friction.Closed && !Busy;
-            ReadAfter(sum, "Force by Y", () => touched ? force.Closed ? Num(ByY(Shared, Shared, left)) + " N" : "?" : Num(ByY(qx, qy, at)) + " N"); ReadAfter(sum, "Force by Z", () => touched ? "–" : Num(ByY(qx, qz, left + right - at)) + " N");
-            ReadAfter(friction, "Friction on X", () => touched || Math.Abs(at - left) > 1e-9 ? "–" : Num(Net) + " N");
+            var touch = Button("touch", "Let Y touch X", () => { First(); clock = 1e-6; Message = "Y moves to X, touches it and goes back."; }); touch.Enabled = () => share.Closed && !Busy;
+            ReadAfter(sum, "Force by Y", () => Busy ? "–" : touched ? force.Closed ? Num(ByY(Shared, Shared, left)) + " N" : "?" : Num(ByY(qx, qy, at)) + " N"); ReadAfter(sum, "Force by Z", () => Busy || touched ? "–" : Num(ByY(qx, qz, left + right - at)) + " N");
+            ReadAfter(friction, "Friction on X", () => Busy || touched || Math.Abs(at - left) > 1e-9 ? "–" : Num(Net) + " N");
             Message = "X is at rest at A. Which spheres pull it, and in which directions?";
         }
 
@@ -76,16 +76,16 @@ namespace Quest.Lab
             double u = Wide / (left + right), level = 0.06 + x.Radius, near = !Busy ? 0 : clock < Go ? clock / Go : clock < Hold ? 1 : (Back - clock) / (Back - Hold); near = near * near * (3 - 2 * near);
             var atX = new V3(-Wide / 2 + at * u, level, 0); var home = new V3(-Wide / 2, level, 0); var atY = V3.Lerp(home, atX - new V3(2 * x.Radius, 0, 0), near); var atZ = new V3(Wide / 2, level, 0);
             double mixed = touched ? 1 : !Busy ? 0 : Math.Min(1, Math.Max(0, (clock - Go - 0.3) / 1.4)); bool still = !Busy, home1 = still && Math.Abs(at - left) < 1e-9;
-            y.Put(atY, 0.75, -0.35 * near); x.Put(atX, 0.75, 0.35 * near); z.Put(atZ, 0.75);
+            y.Put(atY, 0.95, -0.7 * near); x.Put(atX, 0.95, 0.6 * near); z.Put(atZ, 0.95);
             int Tenths(double q) => (int)Math.Round(q * 10); x.Charge(Tenths(qx + (Shared - qx) * mixed)); y.Charge(Tenths(qy + (Shared - qy) * mixed)); z.Charge(Tenths(qz));
-            string now = share.Closed ? Charge(Shared, "µC") : "?"; y.Name.Text = "Y  " + (touched ? now : Charge(qy, "µC")); x.Name.Text = "X  " + (touched ? now : Charge(qx, "µC")); z.Name.Text = "Z  " + Charge(qz, "µC");
+            string now = share.Closed ? Charge(Shared, "µC") : "?"; y.Name.Text = "Y  " + (mixed >= 1 ? now : Charge(qy, "µC")); x.Name.Text = "X  " + (mixed >= 1 ? now : Charge(qx, "µC")); z.Name.Text = "Z  " + Charge(qz, "µC");
 
             spanY.Visible = spanZ.Visible = home1; double low = 0.12;
             spanY.Set(new V3(-Wide / 2, low, -1.35), new V3(atX.X, low, -1.35), V3.Up, distance.Closed ? Num(left) + " m" : "r = ?"); spanZ.Set(new V3(atX.X, low, -1.35), new V3(Wide / 2, low, -1.35), V3.Up, Num(right) + " m");
 
             double k = 1.75 / Math.Max(FromY, FromZ), fy = Math.Min(2.6, ByY(qx, qy, at) * k), fz = Math.Min(2.6, ByY(qx, qz, left + right - at) * k); bool forces = still && !touched && directions.Closed;
-            pullY.Show(atX + new V3(-0.3, 0, -0.1), new V3(-fy, 0, 0), forces, new V3(-0.15, 0.4, 0)); pullZ.Show(atX + new V3(0.3, 0, -0.1), new V3(fz, 0, 0), forces, new V3(0.15, 0.4, 0));
-            net.Show(atX + new V3(0, 1.35, 0), new V3(fz - fy, 0, 0), forces && sum.Closed, new V3(0, 0.42, 0));
+            pullY.Show(atX + new V3(-0.3, 0, -0.1), new V3(-fy, 0, 0), forces, new V3(-0.3, 0.36, 0)); pullZ.Show(atX + new V3(0.3, 0, -0.1), new V3(fz, 0, 0), forces, new V3(0.3, 0.36, 0));
+            net.Show(atX + new V3(0, 1.65, 0), new V3(fz - fy, 0, 0), forces && sum.Closed, new V3(0, 0.42, 0));
             rub.Show(atX + new V3(0, -level + 0.1, -0.45), new V3(fy - fz, 0, 0), forces && home1 && friction.Closed, new V3((fy - fz) * 0.5 + Math.Sign(fy - fz) * 0.65, 0, 0));
 
             Scene.Dots.Clear(); seen += dt;
@@ -97,7 +97,8 @@ namespace Quest.Lab
         }
 
         Action See(string say) => () => { First(); Message = say; };
-        Action Touch(string say) => () => { First(); clock = 1e-6; Message = say; };
+        // The spheres show their new signs after the contact, so it is not played before question 1.5 is answered.
+        Action Touch(string say) => () => { First(); if (share.Closed) clock = 1e-6; Message = share.Closed ? say : "Answer question 1.5 first. Then you can see the spheres touch here."; };
 
         void Ask()
         {
@@ -153,7 +154,7 @@ namespace Quest.Lab
                 Answer = () => Shared,
                 Slips = { new Slip { Code = "sign-of-shared-charge", Value = () => -Shared, Help = "Check the sign. Which of the two charges was larger?" }, new Slip { Code = "signs-ignored", Value = () => (qx - qy) / 2, Help = "Add the charges with their signs." }, new Slip { Code = "not-divided", Value = () => qx + qy, Help = "This is the total charge. Two identical spheres share it." } },
                 Working = () => new[] { "Q = (Q<sub>1</sub> + Q<sub>2</sub>)/2", $"Q = ({Charge(qx, "").Trim()} + ({Num(qy)}))/2", $"Q = {Charge(Shared, "µC")}" },
-                Show = Touch("Count the signs before the contact. Plus and minus charges cancel, and the spheres share what is left."), Prove = Touch("The two spheres have the same sign and the same number of signs when Y is back.")
+                Show = See("Count the signs on X and Y. Plus and minus charges cancel, and the spheres share what is left."), Prove = Touch("The two spheres have the same sign and the same number of signs when Y is back.")
             });
             Questions.Add(count = new Question
             {

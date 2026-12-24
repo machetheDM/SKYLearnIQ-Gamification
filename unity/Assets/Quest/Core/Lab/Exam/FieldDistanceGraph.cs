@@ -37,7 +37,7 @@ namespace Quest.Lab
             a = 10 * Random.Next(2, 5); b = Random.Next(2) == 0 ? a * 2 : a / 2; if (b == 10) b = 50;
             Scene.Look(0.1, 1.9, 0, 14, 8, 12);
             Scene.Add("ElectrostaticsTrack", At0); sphere = new ElectrostaticsBall(Scene, "A") { Floor = 0.1 }; meter = Scene.Add("ElectrostaticsMeter", 0, 0.1); meter.Tap = "place";
-            display = Scene.Display(meter, "Display", 0.42); arrow = new ElectrostaticsArrow(Scene, "E", "EA580C", 0.06); span = new ElectrostaticsSpan(Scene, 0.36);
+            display = Scene.Display(meter, "Display", 0.33); arrow = new ElectrostaticsArrow(Scene, "E", "EA580C", 0.035); span = new ElectrostaticsSpan(Scene, 0.36);
             front = Scene.Shape("0F766E", 1, true); around = Scene.Shape("0D9488", 0.4, true);
             Ask();
             ball = Choice("ball", "Sphere on the stand", new[] { "Sphere A", "Sphere B" });
@@ -53,10 +53,10 @@ namespace Quest.Lab
             drawn = drawn == 0 ? r : Ease(drawn, r, 10, dt); meter.At = new V3(At0 + drawn * 10, 0.1, 0);
             display.Text = Num(Field(r), 0) + " N/C";
             // The arrow is as long as the field is strong, on one scale for both spheres.
-            arrow.Show(meter.Anchor("Tip"), new V3(Slope(Charge) / (drawn * drawn) / (Slope(Math.Max(a, b)) / (Near * Near)) * 3.6, 0, 0), true, new V3(0, 0.42, 0));
+            arrow.Show(meter.Anchor("Tip"), new V3(Slope(Charge) / (drawn * drawn) / (Slope(Math.Max(a, b)) / (Near * Near)) * 4.4, 0, 0), true, new V3(0, 0.42, 0));
             span.Set(new V3(At0, 0.28, -1.7), new V3(At0 + drawn * 10, 0.28, -1.7), V3.Up, "r = " + Num(r) + " m");
             front.Visible = around.Visible = pattern.Closed; int lines = Charge > Math.Min(a, b) ? 7 : 4;
-            if (front.Visible && shown != lines) { shown = lines; Lines(front, around, new[] { (middle, 1.0) }, new V3(1, 0, 0), sphere.Radius, lines, 1.9, 0.15); }
+            if (front.Visible && shown != lines) { shown = lines; Lines(front, around, new[] { (middle, 1.0) }, new V3(1, 0, 0), sphere.Radius, lines, 1.6, 0.15); }
         }
 
         public override Graph Graph()
