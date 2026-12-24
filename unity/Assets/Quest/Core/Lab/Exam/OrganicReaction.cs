@@ -16,6 +16,8 @@ namespace Quest.Lab
         readonly Scene scene; readonly bool paper; readonly List<Shape> balls = new List<Shape>(), letters = new List<Shape>(), rods = new List<Shape>(), lines = new List<Shape>();
         readonly List<Follow> atoms = new List<Follow>(); readonly List<Link> links = new List<Link>(); readonly List<(Shape s, V3 at, bool left)> pluses = new List<(Shape, V3, bool)>();
         readonly Shape[] plus;
+        /// <summary>The space between molecules in the row, in ångström.</summary>
+        public double Gap = 1.9;
         double scale, page; V3 pageAt; bool visible = true;
 
         public OrganicReaction(Scene scene, bool paper = true) { this.scene = scene; this.paper = paper; plus = Enumerable.Range(0, paper ? 4 : 0).Select(_ => scene.Shape("111827", 1, true)).ToArray(); }
@@ -28,9 +30,9 @@ namespace Quest.Lab
         static Shape Take(List<Shape> pool, int i, Func<Shape> make) { while (pool.Count <= i) pool.Add(make()); return pool[i]; }
 
         /// <summary>Lines up the molecules of one side in a row. Gives each atom its place.</summary>
-        static (List<(OrganicStructure.Atom atom, V3 at, V3 page, int up)> atoms, List<(int a, int b, int order)> bonds, double width, double pageWidth, List<double> gaps) Row(OrganicStructure[] side)
+        static (List<(OrganicStructure.Atom atom, V3 at, V3 page, int up)> atoms, List<(int a, int b, int order)> bonds, double width, double pageWidth, List<double> gaps) Row(OrganicStructure[] side, double Gap)
         {
-            const double Gap = 1.9, PageGap = 1.7;
+            const double PageGap = 1.7;
             double width = side.Sum(m => m.Long) + Gap * (side.Length - 1), wide = side.Sum(m => m.Width) + PageGap * (side.Length - 1), x = -width / 2, px = -wide / 2;
             var all = new List<(OrganicStructure.Atom, V3, V3, int)>(); var bonds = new List<(int, int, int)>(); var gaps = new List<double>();
             foreach (var m in side)
@@ -46,7 +48,7 @@ namespace Quest.Lab
 
         public void Load(OrganicStructure[] before, OrganicStructure[] after, double width, double mostScale, V3 pageAt = default, double pageWidth = 0, double pageHeight = 0, double mostPage = 0.8)
         {
-            var (l, lb, lw, lpw, lg) = Row(before); var (r, rb, rw, rpw, rg) = Row(after);
+            var (l, lb, lw, lpw, lg) = Row(before, Gap); var (r, rb, rw, rpw, rg) = Row(after, Gap);
             if (l.Count != r.Count) throw new ArgumentException($"{string.Join(" + ", before.Select(m => m.Code))}: {l.Count} atoms, but {string.Join(" + ", after.Select(m => m.Code))} has {r.Count}");
             scale = Math.Min(mostScale, width / (Math.Max(lw, rw) + 1)); this.pageAt = pageAt;
             if (paper) page = Math.Min(mostPage, Math.Min(pageWidth / (Math.Max(lpw, rpw) + 0.9), pageHeight / (before.Concat(after).Max(m => m.Height) + 0.9)));

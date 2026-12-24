@@ -164,6 +164,55 @@ public static partial class LabTests
                 b.AnswerAll();
             }
         });
+        yield return ("exam-organic-forces: stronger forces and longer chains give higher boiling points", () =>
+        {
+            for (int k = 0; k < 3; k++) for (int n = 0; n < 5; n++)
+            {
+                var m = OrganicNames.Get(OrganicForces.Compounds[k][n]); Is(m.Count("C") == n + 1, m.Name); if (n > 0) Is(OrganicForces.Boiling[k][n] > OrganicForces.Boiling[k][n - 1], m.Name); if (k > 0) Is(OrganicForces.Boiling[k][n] > OrganicForces.Boiling[k - 1][n], m.Name);
+            }
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-organic-forces", seed); var g = b.E.Graph(); var q = b.Q("Match a curve to a series"); Is(q.Options[q.Right] == g.Series.Where(s => s.Line).OrderByDescending(s => s.Points[0].y).First().Name, "the acids are the highest curve");
+                var find = b.Q("Name a compound from its boiling point"); double t = double.Parse(Regex.Match(find.Ask, @"at (\d+) °C").Groups[1].Value); var middle = g.Series.Where(s => s.Line).OrderBy(s => s.Points[0].y).ElementAt(1); Is(OrganicNames.Get(find.Options[find.Right]).Count("C") == middle.Points.First(p => p.y == t).x, "the graph gives the name");
+                foreach (var x in b.E.Questions) Is(x.Options.Distinct().Count() == x.Options.Length, string.Join(" | ", x.Options));
+                Is(b.Read("Boiling point") == "?", "hidden"); b.AnswerAll(); Is(b.Read("Boiling point") != "?", "shown"); b.Pick("series", "Acids").Set("carbons", 5).Wait(0.5).Press("pull").Wait(4);
+            }
+        });
+        yield return ("exam-organic-bottles: the composition gives the formula, and the names fit it", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-organic-bottles", seed); var words = ((ExamProblem)b.E).Problem; double Value(string pattern) => double.Parse(Regex.Match(string.Join(" ", words), pattern).Groups[1].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+                double c = Value(@"([\d,]+)% carbon") / 12, h = Value(@"([\d,]+)% hydrogen"), o = Value(@"([\d,]+)% oxygen") / 16, M = Value(@"molar mass of ([\d,]+)"); string Right(string concept) { var q = b.Q(concept); return q.Options[q.Right]; }
+                Is(Math.Abs(12 * c + h + 16 * o - 100) < 0.02, "the percentages add up"); var ratio = OrganicCount(Right("Empirical formula")); Is(Math.Abs(c / o - (double)ratio["C"] / ratio["O"]) < 0.01 && Math.Abs(h / o - (double)ratio["H"] / ratio["O"]) < 0.01, "empirical formula");
+                var whole = OrganicCount(Right("Molecular formula")); Is(12 * whole["C"] + whole["H"] + 16 * whole["O"] == M && whole["C"] * ratio["H"] == whole["H"] * ratio["C"], "molecular formula"); var ester = OrganicNames.Get(Right("Name the ester")); Is(ester.Formula == Right("Molecular formula") && ester.Name.StartsWith("methyl "), ester.Name);
+                double p = Value(@"are ([\d,]+) kPa for P"), q2 = Value(@"and ([\d,]+) kPa for Q"); Is(Right("Use vapour pressure to identify a compound").StartsWith(p < q2 ? "P" : "Q"), "the acid has the lower vapour pressure"); Is(Math.Abs(b.Q("Amount of an element in a compound").Answer() - c) < 0.01, "amount of carbon");
+                foreach (var x in b.E.Questions) Is(x.Options.Distinct().Count() == x.Options.Length, string.Join(" | ", x.Options)); b.Pick("look", "The molecules").Wait(1); b.AnswerAll(); b.Wait(1);
+            }
+        });
+        yield return ("exam-organic-cracking: no atom is lost, and the equations balance", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-organic-cracking", seed); string words = string.Join(" ", ((ExamProblem)b.E).Problem); string Right(string concept) { var q = b.Q(concept); return q.Options[q.Right]; }
+                string z = Regex.Match(words, @"molecule of (\w+), compound Z").Groups[1].Value; var A = OrganicNames.Get(Regex.Match(words, @"Compound A is (\w+)").Groups[1].Value); var Z = OrganicNames.Get(z); OrganicBalanced($"{A.Formula} → 2{Right("Formula of the alkene")} + {Z.Formula}");
+                var Y = OrganicNames.Get(Right("Name the dibromoalkane")); OrganicBalanced($"{Right("Formula of the alkene")} + Br₂ → {Y.Condensed}");
+                var burn = b.Q("Equation for complete combustion"); OrganicBalanced(burn.Options[burn.Right]); Is(burn.Options[burn.Right].Contains(Z.Formula) && !burn.Options[burn.Right].Contains("CO +"), "complete combustion of Z"); Is(burn.Options.Where((o, k) => k != burn.Right).All(o => !OrganicIsBalanced(o) || o.Contains("CO +") || o.EndsWith("H₂")), "the others are wrong");
+                foreach (var x in b.E.Questions) Is(x.Options.Distinct().Count() == x.Options.Length, string.Join(" | ", x.Options)); b.AnswerAll(); foreach (string r in new[] { "1", "2" }) b.Pick("reaction", r).Press("play").Wait(6); b.Press("shake").Wait(3);
+            }
+        });
+        yield return ("exam-organic-piston: gas volumes follow the balanced equation", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-organic-piston", seed); string words = string.Join(" ", ((ExamProblem)b.E).Problem); var v = Regex.Matches(words, @"(\d+) cm³").Select(m => double.Parse(m.Groups[1].Value)).ToArray(); double fuel = v[0], first = v[1], second = v[3];
+                var q = b.Q("Balanced equation for combustion"); string eq = q.Options[q.Right]; OrganicBalanced(eq); int N(string f) { var m = Regex.Match(eq, "([0-9]*)" + f + "( |$)"); return m.Groups[1].Value == "" ? 1 : int.Parse(m.Groups[1].Value); }
+                Is(first > fuel * N("O₂") && second < fuel * N("O₂") && second > 0, "excess first, and too little later"); Is(OrganicNames.Get(Regex.Match(words, @"the gas (\S+),").Groups[1].Value).Formula == eq.Split(' ')[0], "the fuel");
+                Is(b.Q("Volume of oxygen that reacts").Answer() == fuel * N("O₂"), "oxygen"); double total = fuel * (N("CO₂") + N("H₂O")) + first - fuel * N("O₂"); Is(b.Q("Total volume of gas after a reaction").Answer() == total, $"total {total}"); Is(Math.Abs(b.Q("Volume of fuel that is left").Answer() - (fuel - second / N("O₂"))) < 1e-9, "fuel left");
+                Is(b.Q("Volume of fuel that is left").Answer() > 0 && b.Q("Volume of fuel that is left").Answer() != second / N("O₂"), "left and burnt are different numbers");
+                b.AnswerAll(); b.Pick("oxygen", ((LabChoice)b.E.Controls.First(c => c.Id == "oxygen")).Options[0]).Press("play").Wait(6); Is(b.E.Scene.Dots.Count == total, $"{b.E.Scene.Dots.Count} dots for {total} cm³");
+            }
+        });
     }
 
     /// <summary>True if an equation such as C₂H₄ + H₂ → C₂H₆ has the same atoms on both sides. Numbers in front count.</summary>

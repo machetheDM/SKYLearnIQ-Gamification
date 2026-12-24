@@ -91,6 +91,8 @@ namespace Quest.Lab
                     }
                 }
                 Lines.Add((twice, c, Dipole)); Lines.Add((c, twice, Dipole));
+                // Turn the pair about its long axis until both groups lie in the page, so that the lines can be seen.
+                var gap = b[c] + b[twice] - a[c] - a[twice]; var lie = new V3(-Math.Atan2(gap.Z, gap.Y) * 180 / Math.PI, 0, 0); for (int i = 0; i < a.Length; i++) { a[i] = a[i].Turned(lie); b[i] = b[i].Turned(lie); }
             }
             apart = (Middle(b) - Middle(a)).Unit; if (h >= 0) { var level = new V3(0, 0, -Math.Atan2(apart.Y, apart.X) * 180 / Math.PI); for (int i = 0; i < a.Length; i++) { a[i] = a[i].Turned(level); b[i] = b[i].Turned(level); } apart = apart.Turned(level); }
             return Ready(m);
