@@ -131,5 +131,20 @@ public static partial class LabTests
                 b.Q("Weight on a planet with other mass and radius").Prove(); b.Wait(2); Close(Seen(), w / 2, 0.51, "half the weight on planet Z");
             }
         });
+        yield return ("exam-newton-ceiling-pulley: the fall, the masses and the flight of block A", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-newton-ceiling-pulley", seed); var a = NewtonProp(b, "NewtonBlock"); var heavy = NewtonProp(b, "NewtonCrate"); double drop = heavy.At.Y / 3; b.AnswerAll();
+                double g = 9.8, acc = b.Q("Acceleration from an equation of motion").Answer(), m = b.Q("Mass of a block on a pulley").Answer(), high = b.Q("Maximum height after the string is loose").Answer();
+                b.Pick("look", "Whole scene").Set("time", 0).Wait(2); var time = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "time"); double lands = 0, most = 0, topA = 0;
+                for (int i = 0; i <= 200; i++) { b.Set("time", time.Step * i).Wait(0.02); if (heavy.At.Y > 1e-6) lands = time.Step * i; if (a.At.Y > most) { most = a.At.Y; topA = time.Step * i; } Is(a.At.Y + 1.29 < 9, "A stays below the pulley"); }
+                Close(most / 3, high, 0.001, "the highest point"); Close(lands, Math.Sqrt(2 * drop / acc), time.Step * 1.1, "time of the fall"); Is(topA > lands, "A rises after B lands");
+                // both blocks together give the same acceleration, and energy gives the same height
+                b.Set("time", time.Step * 60).Pick("look", "Block B alone").Wait(2); double mb = NewtonLabel(b, "w") / g, t = NewtonLabel(b, "T"); Close((mb - m) * g / (mb + m), acc, 0.01, "acceleration of the two blocks"); Close((mb - m) * g * drop / (mb + m) / g, high - drop, 0.005, "energy");
+                b.Pick("look", "Block A alone").Wait(2); Close(NewtonLabel(b, "T"), t, 0.001, "one tension"); Close(t - NewtonLabel(b, "w"), m * acc, 0.02, "second law for A");
+                b.Pick("look", "Whole scene").Set("time", time.Max * 0.98).Pick("look", "Block A alone").Wait(1); Is(!b.E.Scene.Signs.Any(s => s.Visible && s.Text.StartsWith("T")), "a loose string does not pull");
+            }
+        });
     }
 }

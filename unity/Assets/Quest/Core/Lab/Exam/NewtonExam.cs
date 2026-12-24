@@ -13,6 +13,7 @@ namespace Quest.Lab
             () => new NewtonSteadySlope(),
             () => new NewtonAngledPull(),
             () => new NewtonGravitation(),
+            () => new NewtonCeilingPulley(),
         };
     }
 }
