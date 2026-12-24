@@ -46,7 +46,7 @@ namespace Quest.Lab
             reaction.Load(new[] { m }.Concat(Many((set.O2, "O=O"))).ToArray(), Many((set.CO2, "C(=O)=O"), (set.H2O, "O")), 9.6, 0.5);
             var glass = Scene.Shape("BFDBFE", 0.28); glass.Spin(new[] { (0.0, 0.0), (Radius, 0.0), (Radius, 4.75) }, 36).At = new V3(Left, Floor - 0.05, 0); piston = Scene.Shape("64748B"); piston.Spin(new[] { (0.0, 0.0), (Radius - 0.04, 0.0), (Radius - 0.04, 0.28), (0.0, 0.28) }, 36); rod = Scene.Shape("94A3B8"); rod.Spin(new[] { (0.12, 0.0), (0.12, 1.1), (0.45, 1.1), (0.45, 1.22), (0.0, 1.22) }, 20);
             glow = Scene.Shape("FDBA74", 0.55, true); glow.Ball(1, 18);
-            volumes = Enumerable.Range(0, 4).Select(i => Scene.Label("", 2.75, 3.6 - 0.72 * i, -0.3, 0.32, new[] { FuelColour, "B91C1C", "475569", "0369A1" }[i])).ToArray(); sum = Scene.Label("", 2.75, 0.55, -0.3, 0.36); caption = Scene.Label("", 0, 5.3, -0.3, 0.27, "1D4ED8");
+            volumes = Enumerable.Range(0, 4).Select(i => Scene.Label("", 2.75, 3.6 - 0.72 * i, -0.3, 0.38, new[] { FuelColour, "B91C1C", "475569", "0369A1" }[i])).ToArray(); sum = Scene.Label("", 2.75, 0.55, -0.3, 0.42); caption = Scene.Label("", 0, 5.3, -0.3, 0.32, "1D4ED8");
             oxygen = Choice("oxygen", "Oxygen", new[] { $"{Num(fuel * set.O2 + extra)} cm³", $"{Num(burnt2 * set.O2)} cm³" }, () => { Freeze(() => 0, oxygen.Index == 0 || left.Closed ? "Press Play to let the gas burn." : $"Press Play to let the gas burn. Answer question {left.Number} to see the end.")(); });
             Timeline(5, 1, "s", 1); Ask(); Message = "Each dot is 1 cm³ of gas. Press Play to let the gas burn, and watch the piston.";
         }

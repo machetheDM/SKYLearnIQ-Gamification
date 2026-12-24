@@ -104,7 +104,8 @@ public static partial class LabTests
                 var alcohol = made[4]; int o = alcohol.Atoms.FindIndex(a => a.El == "O"), holder = alcohol.Next(o).First(n => alcohol.Atoms[n.atom].El == "C").atom, others = alcohol.Next(holder).Count(n => alcohol.Atoms[n.atom].El == "C");
                 Is(b.Q("Kind of alcohol").Right == others - 1 || others == 0, "primary, secondary or tertiary");
                 var moved = b.Q("Positional isomer"); var isomer = OrganicNames.Get(moved.Options[moved.Right]); Is(isomer.Formula == alcohol.Formula && isomer.Name != alcohol.Name && isomer.Longest().Count == alcohol.Longest().Count, isomer.Name);
-                Is(b.E.Readings.Any(r => r.Value() == "?"), "names are hidden"); b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Readings.All(r => r.Value() != "?"), "names appear");
+                bool Hidden() { b.Wait(0.05); return b.E.Scene.Signs.Any(s => s.Text.EndsWith("IUPAC name: ?")); }
+                foreach (string letter in new[] { "A", "B", "C", "D", "E", "F" }) { b.Pick("compound", letter); Is(Hidden(), letter + " has a name too early"); } b.AnswerAll(); Is(b.E.Percent == 100, "all right"); foreach (string letter in new[] { "A", "B", "C", "D", "E", "F" }) { b.Pick("compound", letter); Is(!Hidden(), letter + " has no name"); }
             }
         });
         yield return ("exam-organic-flow: the reactions keep every atom, and each answer follows from them", () =>

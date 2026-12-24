@@ -44,7 +44,7 @@ namespace Quest.Lab
         static readonly string[] letters = { "A", "B", "C", "D", "E", "F" };
         Entry[] all; Entry other; int kind;
         LabChoice compound;
-        OrganicModel one, two; OrganicPage pageOne, pageTwo; Sign nameOne, nameTwo; readonly Sign[] numbers = new Sign[8];
+        OrganicModel one, two; OrganicPage pageOne, pageTwo; Sign nameOne, nameTwo, info; readonly Sign[] numbers = new Sign[8];
         int pair = -1;                      // what stands on the right: a compound, 9 for the other alcohol, or -1 for nothing
         int[] chain = new int[0]; bool counting, settled, lit; double tour = -1; int[] glow = new int[0];
         readonly Question[] named = new Question[6]; Question isomers, moved;
@@ -72,15 +72,15 @@ namespace Quest.Lab
             OrganicArt.Card(Scene, 0, 1.75, 0, 10, 4.1);
             one = new OrganicModel(Scene, 0.8); two = new OrganicModel(Scene, 0.6); pageOne = new OrganicPage(Scene); pageTwo = new OrganicPage(Scene);
             nameOne = Scene.Label("", 0, 0, 0, 0.34); nameTwo = Scene.Label("", 0, 0, 0, 0.34);
+            info = Scene.Label("", 0, -0.42, -0.4, 0.3, "334155");
             for (int i = 0; i < numbers.Length; i++) { numbers[i] = Scene.Label("", 0, 0, 0, 0.26, "1D4ED8"); numbers[i].Visible = false; }
             compound = Choice("compound", "Compound", letters, () => { pair = -1; Plain(); Draw(); });
-            Read("Atoms in the model", () => string.Join(", ", new[] { "C", "H", "O", "Cl", "Br" }.Where(x => all[compound.Index].M.Count(x) > 0).Select(x => all[compound.Index].M.Count(x) + " " + x)));
             Ask();
-            Read("IUPAC name", () => named[compound.Index] != null && !named[compound.Index].Closed ? "?" : compound.Index == 4 && !moved.Closed || (compound.Index == 2 || compound.Index == 3) && !isomers.Closed ? "?" : all[compound.Index].M.Name);
             Message = "Choose a letter. The model and the structural formula show the same molecule.";
             Draw();
         }
 
+        string Known() => named[compound.Index] != null && !named[compound.Index].Closed ? "?" : compound.Index == 4 && !moved.Closed || (compound.Index == 2 || compound.Index == 3) && !isomers.Closed ? "?" : all[compound.Index].M.Name;
         void Plain() { counting = settled = lit = false; tour = -1; glow = new int[0]; }
 
         void Draw()
@@ -103,6 +103,7 @@ namespace Quest.Lab
             
             double Fit(OrganicStructure s, double scale) => Math.Min((both ? 4.3 : 7.8) / (s.Long + 0.9), 3.1 / (s.Tall + 0.4)) / scale; one.Put(new V3(both ? -2.5 : 0, 5.9, 0), turn, Math.Min(1, Fit(m, one.Scale)));
             if (both) { var n = pair == 9 ? other.M : all[pair].M; two.Put(new V3(2.5, 5.9, 0), turn, Math.Min(1, Fit(n, two.Scale))); }
+            info.Text = string.Join(", ", new[] { "C", "H", "O", "Cl", "Br" }.Where(x => m.Count(x) > 0).Select(x => m.Count(x) + " " + x)) + ". IUPAC name: " + Known();
             bool right = settled ? all[compound.Index].FromRight : clock % 6 > 3;
             for (int i = 0; i < numbers.Length; i++)
             {
