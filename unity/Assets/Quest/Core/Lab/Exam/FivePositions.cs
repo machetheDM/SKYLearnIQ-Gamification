@@ -24,7 +24,7 @@ namespace Quest.Lab
         };
         public override string[] PastPapers => new[] { "NSC May/June 2026 P1, question 9", "NSC November 2022 P1, question 9.1", "NSC May/June 2019 P1, question 9", "NSC November 2017 P1, question 10.1" };
         public override string Model => "The coil has one thick turn, and the picture runs much more slowly than the real generator. The field lines show the direction of the field. A real field fills the whole space between the poles.";
-        public override string[] DataSheet => new[] { "ε = −N ΔΦ / Δt", "Φ = BA cos θ", AcSheet[0], AcSheet[1], "R = V / I" };
+        public override string[] DataSheet => new[] { "emf = −N ΔΦ / Δt", "Φ = BA cos θ", AcSheet[0], AcSheet[1], "R = V / I" };
 
         double First => flat ? 0 : 90;
         double At(int i) => turn * i / 8;       // the time at position i + 1
