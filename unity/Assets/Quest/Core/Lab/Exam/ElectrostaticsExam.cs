@@ -6,7 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new FieldPatternPair(), () => new ZeroFieldPoint(), () => new HangingBallsShare(), () => new ThreadAngle(), () => new FloatingSphere(),
+            () => new FieldPatternPair(), () => new ZeroFieldPoint(), () => new HangingBallsShare(), () => new ThreadAngle(), () => new FloatingSphere(), () => new CornerCharges(),
         };
     }
 }

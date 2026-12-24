@@ -89,6 +89,19 @@ public static partial class LabTests
                 b.Pick("start", "A little farther").Wait(0.02); a = balls[1].At.Y; b.Press("go").Wait(9); Is(balls[1].At.Y < a - 0.5 && balls[1].At.Y > 0.3, "N falls to the bench");
             }
         });
+        yield return ("exam-corner-charges: the unknown charge gives the net force that is drawn", () =>
+        {
+            ElectrostaticsNoLeak("exam-corner-charges", 4, b => new[] { "Force of P on T", "Force of S on T", "Charge on S" });
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-corner-charges", seed); var balls = ElectrostaticsBalls(b); double M(int p, string find) => ElectrostaticsMicro(System.Text.RegularExpressions.Regex.Match(ElectrostaticsText1(b, p), find).Groups[1].Value);
+                double north = M(0, @"([\d,]+) m north"), east = M(0, @"([\d,]+) m east"), p = M(1, @"P carries a charge of \+([\d,]+)"), t = M(1, @"T carries a charge of −([\d,]+)"), net = M(2, @"magnitude of ([\d,]+) N");
+                var arrow = ElectrostaticsTip(ElectrostaticsArrowOf(b, "net F = " + Quest.Text.Num(net) + " N")); b.AnswerAll(); var sign = b.Q("Sign from the direction of the net force"); double s = b.Q("Charge from a net force at a right angle").Answer() * (sign.Options[sign.Right] == "Positive" ? 1 : -1);
+                var e = ElectrostaticsField.At(V3.Zero, new[] { (new V3(0, 0, north), p), (new V3(east, 0, 0), s) }); var f = e * (-t * 9e9 * 1e-12); Close(f.Length, net, 0.002 * net, "size of the net force"); Is(V3.Dot(f.Unit, arrow.Unit) > 0.9999, "direction of the net force");
+                Close((balls[0].At - balls[1].At).Length / (balls[2].At - balls[1].At).Length, north / east, 1e-6, "to scale"); Close(e.Length * 9e9 * 1e-6 / 1e6, b.Q("Field from force").Answer(), 0.01 * net, "field");
+                b.Set("try", 4).Wait(0.05); Is(b.E.Scene.Shapes.Count(x => x.Visible && x.Bright) > 3, "a trial charge shows its force");
+            }
+        });
         yield return ("exam-zero-field: the arrows and the forces agree with the answers", () =>
         {
             ElectrostaticsNoLeak("exam-zero-field", 3, b => new[] { "Force on each", "Net field at X" });

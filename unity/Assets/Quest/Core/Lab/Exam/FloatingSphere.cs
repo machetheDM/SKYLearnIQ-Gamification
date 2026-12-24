@@ -42,13 +42,13 @@ namespace Quest.Lab
         protected override void Build()
         {
             do { mass = 0.0005 * Random.Next(3, 9); small = 10 * Random.Next(5, 13); gap = 0.05 * Random.Next(4, 8); below = 0.05 * Random.Next(1, 4); }
-            while (below >= gap * 0.65 || below < gap * 0.28 || Big > 4e-6 || Big < 0.8e-6 || Math.Abs(FromM / FromN - 1) < 0.3);
+            while (below >= gap * 0.65 || below < gap * 0.28 || Big > 4e-6 || Big < 0.8e-6 || Math.Abs(FromM / FromN - 1) < 0.3 || FromM > 3 * FromN || FromN > 3 * FromM);
             r = gap; x = below;
             Scene.Look(0.3, 3.05, 0, 14.8, 8, 4);
             Scene.Add("ElectrostaticsFrame"); Scene.Add("ElectrostaticsHook", 0, 5.85);
             m = new ElectrostaticsBall(Scene, "M", false); n = new ElectrostaticsBall(Scene, "N  " + Charge(small, "nC"), false);
             thread = Scene.Shape("334155").Tube(new[] { new V3(0, 5.85, 0), new V3(0, HighM + 0.36, 0) }, 0.02, 6);
-            probe = Scene.Add("ElectrostaticsProbe"); nameX = Scene.Label("X", 0, 0, 0, 0.4);
+            probe = Scene.Add("ElectrostaticsProbe"); probe.Turn = new V3(0, 0, -75); nameX = Scene.Label("X", 0, 0, 0, 0.4);
             between = new ElectrostaticsSpan(Scene, 0.36, "334155"); under = new ElectrostaticsSpan(Scene, 0.36, "64748B");
             weight = new ElectrostaticsArrow(Scene, "Fg", "B45309"); pull = new ElectrostaticsArrow(Scene, "FE", "047857"); back = new ElectrostaticsArrow(Scene, "FE", "047857");
             fieldM = new ElectrostaticsArrow(Scene, "E from M", "7C3AED"); fieldN = new ElectrostaticsArrow(Scene, "E from N", "EA580C"); net = new ElectrostaticsArrow(Scene, "net E", "0F172A", 0.075);
@@ -85,11 +85,11 @@ namespace Quest.Lab
             probe.Visible = nameX.Visible = there; probe.At = new V3(0, y, 0); nameX.At = probe.At + new V3(-0.42, -0.1, 0); nameX.Text = Math.Abs(x - below) < 1e-6 ? "X" : "";
 
             const double Scale = 1.15; bool forces = body.Closed && !probing; double pulls = Math.Min(2.2, Scale * gap * gap / (r * r));
-            weight.Show(atN + new V3(0, 0, -0.4), new V3(0, -Scale, 0), forces, new V3(0.5, 0, 0)); pull.Show(atN + new V3(0, 0, -0.4), new V3(0, pulls, 0), forces, new V3(0.5, 0.05, 0));
-            back.Show(atM + new V3(0, 0, -0.4), new V3(0, -pulls, 0), forces && pair.Closed && !free, new V3(-0.5, 0.1, 0));
+            weight.Show(atN + new V3(0, 0, -0.4), new V3(0, -Scale, 0), forces, new V3(0.5, 0, 0)); pull.Show(atN + new V3(0.05, 0, -0.4), new V3(0, pulls, 0), forces, new V3(0.5, 0.05, 0));
+            back.Show(atM + new V3(-0.2, 0, -0.4), new V3(0, -pulls, 0), forces && pair.Closed && !free, new V3(-0.5, 0.1, 0));
             bool e = probing && there && sign.Closed; double big = K * Big / ((gap + x) * (gap + x)), low = K * small * 1e-9 / (x * x), k = 1.35 / Math.Max(FromM, FromN);
-            fieldM.Show(probe.At + new V3(-0.07, 0, -0.1), new V3(0, Math.Min(1.6, big * k), 0), e, new V3(-0.95, 0, 0)); fieldN.Show(probe.At + new V3(0.07, 0, -0.1), new V3(0, -Math.Min(1.6, low * k), 0), e, new V3(0.95, -0.1, 0));
-            net.Show(probe.At + new V3(-2.2, 0, 0), new V3(0, Math.Max(-1.6, Math.Min(1.6, (big - low) * k)), 0), e && field.Closed, new V3(-0.65, 0, 0));
+            fieldM.Show(probe.At + new V3(-0.09, 0, -0.45), new V3(0, Math.Min(1.6, big * k), 0), e, new V3(-0.95, 0.1, 0)); fieldN.Show(probe.At + new V3(0.09, 0, -0.45), new V3(0, -Math.Min(1.6, low * k), 0), e, new V3(0.95, -0.1, 0));
+            net.Show(probe.At + new V3(-2.75, 0, 0), new V3(0, Math.Max(-1.6, Math.Min(1.6, (big - low) * k)), 0), e && field.Closed, new V3(-0.65, 0, 0));
         }
 
         Action See(string say, bool probe = false) => () => { start.Index = 0; x = below; place.Value = below; probing = probe; Reset(gap); Message = say; };
