@@ -75,5 +75,52 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("field-lines: the field, the force and the lines agree with Coulomb's law", () =>
+        {
+            var b = new Bench("field-lines", 3); double q = AtpMotionNumbers(b.E.DataSheet[3])[0]; Is(q >= 4 && q <= 8, "charge");
+            string[] names = { "One +", "One −", "+ and −", "+ and +", "− and −", "Charged sphere" }; int sets = 0;
+            foreach (string name in names)
+            {
+                // The charges in cm and nC, and the field in N/C from E = kQ/r².
+                var set = name[0] == '+' || name[0] == '−' ? new[] { (x: -18.0, q: name[0] == '+' ? q : -q), (x: 18.0, q: name.EndsWith("+") ? q : -q) } : new[] { (x: 0.0, q: name == "One −" ? -q : q) };
+                (double x, double y) E(double x, double y) { double ex = 0, ey = 0; foreach (var c in set) { double dx = x - c.x, dy = y, r = Math.Sqrt(dx * dx + dy * dy); double e = 9e9 * c.q * 1e-9 / (r * r * 1e-4); ex += e * dx / r; ey += e * dy / r; } return (ex, ey); }
+                b.Pick("what", name); double radius = name == "Charged sphere" ? 10 : 3.6;
+                foreach (var (x, y) in new[] { (16.0, 12.0), (-30.0, 8.0), (4.0, -14.0), (40.0, 20.0), (2.0, 16.0) })
+                {
+                    b.Set("across", x).Set("up", y).Wait(0.1); var e = E(x, y); double size = Math.Sqrt(e.x * e.x + e.y * e.y);
+                    Close(AtpMotionNumber(b.Read("Field strength here")), size, 0.51, $"{name}: field at {x}, {y}"); Close(AtpMotionNumber(b.Read("Force on the test charge")), size * 1e-4, 0.0051, "F = qE");
+                    b.Press("draw").Wait(1.5);
+                    if (b.E.Controls.OfType<LabButton>().First(c => c.Id == "draw").Enabled() == false) throw new Exception("too few lines allowed");
+                }
+                // The first line that the learner drew: a tube of six points a ring. Its middle must follow the field everywhere.
+                var p = b.E.Scene.Shapes.First(s => s.Colour == "DB2777").Points; var line = new List<(double x, double y)>();
+                for (int k = 0; k + 17 < p.Length; k += 18) { double x = 0, y = 0; for (int j = 0; j < 6; j++) { x += p[k + 3 * j] / 6; y += p[k + 3 * j + 1] / 6; } if (line.Count > 0 && Math.Abs(x * 10 - line[^1].x) + Math.Abs((y - 3.35) * 10 - line[^1].y) > 4) break; line.Add((x * 10, (y - 3.35) * 10)); }
+                Is(line.Count > 15, name + ": a line"); double Reach((double x, double y) at) => set.Min(c => Math.Sqrt((at.x - c.x) * (at.x - c.x) + at.y * at.y));
+                for (int k = 1; k + 1 < line.Count - 2; k++)
+                {
+                    double tx = line[k + 1].x - line[k - 1].x, ty = line[k + 1].y - line[k - 1].y; var e = E(line[k].x, line[k].y); double cos = (tx * e.x + ty * e.y) / Math.Sqrt((tx * tx + ty * ty) * (e.x * e.x + e.y * e.y));
+                    Is(cos > 0.99, $"{name}: the line leaves the field, cos = {cos}"); Is(Reach(line[k]) > radius - 0.01, "a line inside a charge");
+                }
+                bool starts = Math.Abs(Reach(line[0]) - radius) < 0.05; if (name == "+ and −") Is(!starts && Math.Abs(Reach(line[^1]) - radius) < 0.05, "this line comes in from far away and ends on the negative charge"); else if (name != "One −" && name != "− and −") Is(starts, name + ": the line starts on a positive charge"); else Is(!starts, "a line can't start on a negative charge");
+                sets++;
+            }
+            Is(sets == 6, "six sets"); b.Pick("what", "Charged sphere").Set("up", 0); foreach (double x in new[] { 0.0, 4, 8 }) { b.Set("across", x).Wait(0.1); Is(b.Read("Field strength here").StartsWith("0 ") && b.Read("Force on the test charge").StartsWith("0 "), "a field inside the hollow sphere"); }
+            b.Set("across", 20); double near = AtpMotionNumber(b.Read("Field strength here")); b.Set("across", 40); Close(near / 4, AtpMotionNumber(b.Read("Field strength here")), 0.6, "outside, as if from the centre");
+            foreach (string same in new[] { "+ and +", "− and −" }) { b.Pick("what", same).Set("across", 0).Set("up", 0); Is(b.Read("Field strength here").StartsWith("0 "), "the point halfway"); Is(!b.E.Controls.OfType<LabButton>().First(c => c.Id == "draw").Enabled(), "no line where there is no field"); }
+        });
+        yield return ("field-lines: the right drawing is the two positive charges with outward lines", () =>
+        {
+            var places = new HashSet<int>();
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("field-lines", seed); var q = b.Q("Find the correct drawing"); places.Add(q.Right); b.Pick("view", "Check drawings"); Is(b.E.Total == 11, "marks");
+                for (int i = 0; i < 4; i++)
+                {
+                    b.Pick("sheet", "ABCD"[i].ToString()).Wait(0.1); string words = b.E.Scene.Signs.First(s => s.Visible && s.Text.StartsWith("Drawing")).Text;
+                    Is(words.EndsWith("two positive charges") == (i == q.Right), $"{seed}: {words}"); if (words.Contains("a positive and a negative")) Is(b.Q("Why lines never cross").Ask.Contains("drawing " + "ABCD"[i]), "the crossed drawing");
+                }
+            }
+            Is(places.Count == 4, "the right drawing is always in the same place");
+        });
     }
 }

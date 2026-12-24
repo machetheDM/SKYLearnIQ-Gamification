@@ -130,3 +130,47 @@ def AtpMotionPole():
     """A road-side post with a yellow board, for the letter of a point"""
     join("Pole", [tube("post", 0.05, 1.7, (0, 0, 0.85), STEEL, seg=10), box("board", (0.95, 0.06, 0.95), (0, -0.03, 2.1), YELLOW, 0.03), box("rim", (1.05, 0.04, 1.05), (0, 0.0, 2.1), DARK, 0.03)])
     anchor("Letter", 0, -0.075, 2.1)
+
+
+# ---- electric fields
+@model
+def AtpMotionDome():
+    """Hollow metal sphere of radius 1, cut open at the front so that the learner sees that nothing is inside. Its middle is
+    at (0, 0, 3.35), on an insulating stand."""
+    shell, inside, cut, r, mid = mat("Metal", "C9CED6"), mat("Matte", "8E97A3"), mat("Paint", "E5484D"), 1.0, 3.35
+
+    def half(bm):
+        # The part behind y = -0.12, as an outer skin, an inner skin and a cut edge.
+        seg, first = 40, math.asin(0.12)
+        rings = []
+        for radius in (r, r - 0.07):
+            rows = []
+            for i in range(13):
+                a = -first + (math.pi / 2 + first) * i / 12
+                rows.append([bm.verts.new((radius * math.cos(a) * math.cos(k * math.tau / seg), radius * math.sin(a), radius * math.cos(a) * math.sin(k * math.tau / seg))) for k in range(seg)] if i < 12 else [bm.verts.new((0, radius, 0))] * seg)
+            rings.append(rows)
+        for which, rows in enumerate(rings):
+            for p, q in zip(rows, rows[1:]):
+                for k in range(seg):
+                    f = bm.faces.new(list(dict.fromkeys((p[k], p[(k + 1) % seg], q[(k + 1) % seg], q[k]))))
+                    f.material_index, f.smooth = which, True
+        for k in range(seg):
+            f = bm.faces.new((rings[0][0][k], rings[0][0][(k + 1) % seg], rings[1][0][(k + 1) % seg], rings[1][0][k]))
+            f.material_index = 2
+    from_bmesh("Shell", half, shell, inside, cut, at=(0, 0, mid))
+    join("Stand", [tube("rod", 0.08, mid - r - 0.05, (0, 0.2, (mid - r + 0.05) / 2), IVORY, seg=16), tube("foot", 0.62, 0.1, (0, 0.2, 0.05), DARK, seg=28), tube("cup", 0.2, 0.12, (0, 0.2, mid - r), DARK, seg=20)])
+
+
+@model
+def AtpMotionPage():
+    """A drawing board with a sheet of paper, 10,4 by 6,6. The middle of the paper is at (0, 0, 3.35) and it faces the viewer."""
+    wood, z = mat("Matte", "A9794A"), 3.35
+    parts = [box("board", (11.0, 0.16, 7.1), (0, 0.12, z), wood, 0.04), box("ledge", (11.0, 0.5, 0.12), (0, -0.1, z - 3.5), wood, 0.02)] + [box("leg", (0.3, 0.6, 0.3), (x, 0.2, 0.0), wood, 0.03) for x in (-4.6, 4.6)]
+    parts += [box("clip", (0.9, 0.1, 0.3), (x, 0.0, z + 3.36), DARK, 0.03) for x in (-3.6, 3.6)] + [pipe("ring", [(x - 0.25, -0.02, z + 3.45), (x - 0.12, -0.05, z + 3.72), (x + 0.12, -0.05, z + 3.72), (x + 0.25, -0.02, z + 3.45)], 0.03, STEEL, 6) for x in (-3.6, 3.6)]
+    pencil = [tube("wood", 0.06, 1.7, (0, 0, 0), YELLOW, seg=6), tube("tip", 0.06, 0.2, (0, 0, 0.95), mat("Matte", "E7C79B"), seg=6, top=0.012), tube("end", 0.062, 0.14, (0, 0, -0.9), RED, seg=8)]
+    for o in pencil:
+        o.data.transform(Matrix.Translation(o.location))
+        o.data.transform(Matrix.Rotation(math.pi / 2, 4, "Y"))
+        o.location = (2.9, -0.2, z - 3.38)
+    join("Board", parts + pencil)
+    box("Paper", (10.4, 0.02, 6.6), (0, 0.03, z), mat("Flat", "FDFDF8"))
