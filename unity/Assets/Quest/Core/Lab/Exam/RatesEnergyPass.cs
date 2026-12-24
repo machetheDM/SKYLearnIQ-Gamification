@@ -211,7 +211,7 @@ namespace Quest.Lab
             Questions.Add(hotter = new Question
             {
                 Number = "3.7", Concept = "Maxwell–Boltzmann: higher temperature", Marks = 3, Ask = "The temperature is increased from T₁ to T₂. Copy the distribution curve on paper, and sketch the curve for T₂ on the same axes. Then choose EVERY statement that is true of the curve for T₂.",
-                Options = new[] { "Its peak is lower than that of T₁", "Its peak is to the right of that of T₁", "The area under it to the right of Eₐ is larger", "Its peak is higher than that of T₁", "It starts above the origin" },
+                Options = new[] { "Its peak is lower than that of T₁", "Its peak is to the right of that of T₁", "The area under it for energies above the activation energy is larger", "Its peak is higher than that of T₁", "It starts above the origin" },
                 Rights = new[] { 0, 1, 2 },
                 Why = "At a higher temperature the average kinetic energy is higher, so the curve moves to the right. The number of molecules, which is the total area, stays the same, so the peak must be lower. More molecules have at least the activation energy.",
                 Slips = { new Slip { Option = 3, Code = "hot-curve-higher", Help = "The total area stays the same. If the curve gets wider, what must happen to its peak?" }, new Slip { Option = 4, Code = "curve-not-at-origin", Help = "How many molecules have no kinetic energy at all?" } },
