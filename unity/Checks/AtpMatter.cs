@@ -103,6 +103,31 @@ public static partial class LabTests
                 foreach (var (a, b) in m.Lines) Is((m.A[a] - m.B[b]).Length < 4.6, n + ": a line of " + (m.A[a] - m.B[b]).Length);
             }
         });
+        // ---- heating-curve
+        yield return ("heating-curve: the temperature stops at the melting and boiling points, and the record gives real values", () =>
+        {
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var b = new Bench("heating-curve", seed);
+                foreach (var (name, melts, boils, p) in new[] { ("Pentane", -129.7, 36.1, 68.4), ("Butanal", -96.9, 74.8, 15.0), ("Heptane", -90.6, 98.4, 6.1), ("Butan-1-ol", -88.6, 117.6, 0.9), ("Propanoic acid", -20.5, 141.1, 0.5) })
+                {
+                    b.Pick("part", "Heating curve").Pick("pick", name).Press("go").Until(() => b.E.Message.StartsWith("It melts"), 40).Wait(0.1); Close(AtpMatterRead(b.Read("Temperature")), melts, 0.01, name + " melts"); Is(b.E.Scene.Signs.Any(s => s.Text == "Solid and liquid"), "the phases");
+                    b.Until(() => b.E.Message.StartsWith("It boils"), 40).Wait(0.5); Close(AtpMatterRead(b.Read("Temperature")), boils, 0.01, name + " boils"); b.E.Record(); int before = b.E.Table.Rows.Count;
+                    b.Until(() => b.E.Message.StartsWith("The curve is complete"), 40); b.E.Record(); Is(b.E.Table.Rows.Count == before, "recorded without the vapour pressure");
+                    b.Pick("part", "Closed flask at 25 °C").Press("go").Until(() => b.E.Message.StartsWith("The pressure stays"), 15); Close(AtpMatterRead(b.Read("Pressure in flask")), p, 1e-9, name + " vapour pressure"); b.Record(); b.E.Record();
+                }
+                var t = b.E.Table.Rows; Is(t.Count == 5, "five rows, not " + t.Count);
+                for (int i = 1; i < 5; i++) Is(t[i][2].Number > t[i - 1][2].Number && t[i][3].Number > t[i - 1][3].Number && t[i][4].Number < t[i - 1][4].Number, t[i][0].Text + " fits the pattern");
+                Is(b.AnswerAll() == b.E.Total && b.E.Total == 12, "marks: " + b.E.Total);
+            }
+        });
+        yield return ("heating-curve: twice the power halves every time and keeps the temperatures", () =>
+        {
+            var b = new Bench("heating-curve").Pick("pick", "Heptane"); foreach (string w in new[] { "100 W", "50 W" }) b.Pick("power", w).Press("go").Until(() => b.E.Message.StartsWith("The curve"), 60);
+            var fast = b.E.Graph().Series[0].Points; var slow = b.E.Graph().Series[1].Points; Close(slow.Last().Item1, 2 * fast.Last().Item1, 0.001, "time"); Is(slow.Last().Item1 < 18, "the curve fits on the axis");
+            double Flat(List<(double, double)> p, double at) { var q = p.Where(x => Math.Abs(x.Item2 - at) < 1e-6).ToList(); return q.Last().Item1 - q.First().Item1; }
+            Close(Flat(slow, 98.4), 2 * Flat(fast, 98.4), 0.001, "boiling"); Close(Flat(fast, 98.4), 0.5 * 31770 / 100 / 60, 0.001, "energy to boil"); Close(Flat(slow, -90.6), 2 * Flat(fast, -90.6), 0.001, "melting");
+        });
     }
     static double AtpMatterRead(string reading) => Question.Read(reading.Split(' ')[0], out double v) ? v : throw new Exception("not a number: " + reading);
     static double AtpMatterAtomsLeft(Bench b) => double.Parse(b.E.Scene.Signs.First(s => s.Text.StartsWith("C: ")).Text.Substring(3).Split('\n')[0]);
