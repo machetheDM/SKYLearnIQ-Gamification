@@ -46,6 +46,8 @@ namespace Quest.Lab
         public double Mass => Atoms.Sum(a => a.El == "C" ? 12 : a.El == "H" ? 1 : a.El == "O" ? 16 : a.El == "Cl" ? 35.5 : a.El == "Br" ? 80 : 23);
         public double Width => Atoms.Max(a => a.X) - Atoms.Min(a => a.X);
         public double Height => Atoms.Max(a => a.Y) - Atoms.Min(a => a.Y);
+        /// <summary>The largest height of the model when it turns about its long axis, and its length, in ångström.</summary>
+        public double Tall => 2 * Atoms.Max(a => Math.Sqrt(a.At.Y * a.At.Y + a.At.Z * a.At.Z));
         public double Long => Atoms.Max(a => a.At.X) - Atoms.Min(a => a.At.X);
         public IEnumerable<(int atom, int order)> Next(int i) => Bonds.Where(b => b.a == i || b.b == i).Select(b => (b.a == i ? b.b : b.a, b.order));
         public int Hydrogens(int i) => Next(i).Count(n => Atoms[n.atom].El == "H");
@@ -192,6 +194,9 @@ namespace Quest.Lab
                 var rest = root.Kids.Skip(1).ToArray(); var fan = Fan(root, first * -1, new V3(0, 1, 0), rest, Atoms[root.Kids[0]].Order);
                 for (int k = 0; k < rest.Length; k++) Join(0, rest[k], fan[k], first);
             }
+            // Turn the whole molecule in the plane of the page, so that the chain runs level from its first atom to its last.
+            var row = Atoms.Where(a => a.Main && a.El != "H").ToList();
+            if (row.Count > 1) { var run = row[row.Count - 1].At - row[0].At; double tilt = -Math.Atan2(run.Y, run.X) * 180 / Math.PI; foreach (var a in Atoms) a.At = a.At.Turned(new V3(0, 0, tilt)); }
             double Mid(Func<V3, double> f) => (Atoms.Min(a => f(a.At)) + Atoms.Max(a => f(a.At))) / 2;
             var middle = new V3(Mid(p => p.X), Mid(p => p.Y), Mid(p => p.Z));
             foreach (var a in Atoms) a.At = a.At - middle;

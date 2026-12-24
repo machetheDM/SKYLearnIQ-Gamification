@@ -82,6 +82,33 @@ namespace Quest.Lab
         }
     }
 
+    /// <summary>A flow diagram, as papers print it. The arrow of the reaction on the stage is blue.</summary>
+    class OrganicMap
+    {
+        const double Half = 0.36; readonly Scene scene; readonly Dictionary<string, (V3 at, double half, Sign sign)> boxes = new Dictionary<string, (V3, double, Sign)>(); readonly List<(Shape arrow, Sign number)> arrows = new List<(Shape, Sign)>();
+        public OrganicMap(Scene scene, params (string name, double x, double y, double width)[] put)
+        {
+            this.scene = scene; List<V3> rim = new List<V3>(), card = new List<V3>(); List<int> a = new List<int>(), b = new List<int>();
+            foreach (var (name, x, y, width) in put)
+            {
+                OrganicArt.Line(rim, a, new V3(x - width / 2 - 0.05, y, 0), new V3(x + width / 2 + 0.05, y, 0), Half + 0.05); OrganicArt.Line(card, b, new V3(x - width / 2, y, 0), new V3(x + width / 2, y, 0), Half);
+                boxes[name] = (new V3(x, y, 0), width / 2, scene.Label(name, x, y, -0.12, 0.27));
+            }
+            scene.Shape("64748B", 1, true).Set(rim, a).At = new V3(0, 0, 0.03); scene.Shape("FFFFFF", 1, true).Set(card, b);
+        }
+        /// <summary>Adds an arrow between two boxes. Its number stands at the middle, moved by dx and dy.</summary>
+        public void Arrow(string from, string to, string number, double dx, double dy, double shift = 0)
+        {
+            var (p, w, _) = boxes[from]; var (q, v, _) = boxes[to]; p = p + new V3(shift, 0, 0); q = q + new V3(shift, 0, 0); var d = (q - p).Unit;
+            V3 Edge(V3 at, double half, V3 way) => at + way * Math.Min(Math.Abs(way.X) < 1e-6 ? 99 : half / Math.Abs(way.X), Math.Abs(way.Y) < 1e-6 ? 99 : Half / Math.Abs(way.Y));
+            var a = Edge(p, w, d) + d * 0.08; var b = Edge(q, v, d * -1) - d * 0.1; var points = new List<V3>(); var tri = new List<int>(); var n = new V3(-d.Y, d.X, 0);
+            OrganicArt.Line(points, tri, a, b - d * 0.2, 0.035); points.AddRange(new[] { b, b - d * 0.28 + n * 0.14, b - d * 0.28 - n * 0.14 }); tri.AddRange(new[] { points.Count - 3, points.Count - 2, points.Count - 1 });
+            var mid = (a + b) * 0.5; arrows.Add((scene.Shape("475569", 1, true).Set(points, tri), scene.Label(number, mid.X + dx, mid.Y + dy, -0.12, 0.25, "475569")));
+        }
+        public void Name(string box, string text) => boxes[box].sign.Text = text;
+        public void Light(int arrow) { for (int i = 0; i < arrows.Count; i++) { arrows[i].arrow.Colour = i == arrow ? "2563EB" : "475569"; arrows[i].number.Colour = i == arrow ? "1D4ED8" : "475569"; } }
+    }
+
     /// <summary>One molecule, or a few that move together, as a ball-and-stick model.</summary>
     class OrganicModel
     {

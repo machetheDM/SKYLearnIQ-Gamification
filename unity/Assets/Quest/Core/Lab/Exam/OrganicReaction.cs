@@ -135,7 +135,7 @@ namespace Quest.Lab
                 {
                     if (i >= most) break;
                     // The first rods are the bond that stays. The others break or form.
-                    bool stays = i < Math.Min(k.Before, k.After), breaks = !stays && i < k.Before; double size = stays ? 1 : breaks ? 1 - Part(t, 0.12, 0.34) : Part(t, 0.72, 0.92);
+                    bool stays = i < Math.Min(k.Before, k.After), breaks = !stays && i < k.Before; double size = stays ? 1 : breaks ? 1 - 0.45 * Part(t, 0.12, 0.27) - 0.55 * Part(t, 0.27, 0.4) : Part(t, 0.72, 0.92);
                     string colour = stays ? "94A3B8" : breaks ? (t > 0.02 ? "F97316" : "94A3B8") : t < 0.99 ? "22C55E" : "94A3B8";
                     var rod = k.Rods[i]; double thick = (now > 1 ? 0.065 : 0.09) * scale * (stays ? 1 : 1.35 * size - 0.35 * size * (t < 0.02 || t > 0.98 ? 1 : 0));
                     rod.Visible = size > 0.02; rod.Colour = colour; rod.At = places[k.A] + side; rod.Turn = OrganicArt.Along(d); rod.Scale = new V3(thick, d.Length, thick);

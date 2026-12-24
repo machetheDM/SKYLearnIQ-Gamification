@@ -63,7 +63,7 @@ public static partial class LabTests
             {
                 if (s[i] == '(') { i++; var inner = Part(); i++; int k = Number(); foreach (var x in inner) Add(x.Key, x.Value * k); continue; }
                 if (!char.IsLetter(s[i])) { i++; continue; }
-                string el = Regex.Match(s.Substring(i), "^(Br|Cl|[A-Z])").Value; i += el.Length; Add(el, Number());
+                string el = Regex.Match(s.Substring(i), "^(Br|Cl|Na|[A-Z])").Value; i += el.Length; Add(el, Number());
             }
             return n;
         }
@@ -107,5 +107,32 @@ public static partial class LabTests
                 Is(b.E.Readings.Any(r => r.Value() == "?"), "names are hidden"); b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Readings.All(r => r.Value() != "?"), "names appear");
             }
         });
+        yield return ("exam-organic-flow: the reactions keep every atom, and each answer follows from them", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-organic-flow", seed); string words = string.Join(" ", ((ExamProblem)b.E).Problem);
+                var alkane = OrganicNames.Get(Regex.Match(words, @"Compound A is (\w+)").Groups[1].Value); int n = alkane.Count("C"); string X = words.Contains("bromine") ? "Br" : "Cl";
+                var acid = OrganicNames.Get(Regex.Match(words, @"\w+ acid").Value); string Right(string concept) { var q = b.Q(concept); return q.Options[q.Right]; }
+                var B = OrganicNames.Get(Right("Name the haloalkane")); Is(B.Count("C") == n && B.Count(X) == 1 && B.Hydrogens(B.Next(B.Atoms.FindIndex(a => a.El == X)).First().atom) == 2, "a primary haloalkane");
+                var D = OrganicNames.Get(Right("Name the ester")); Is(D.Count("C") == n + acid.Count("C") && D.Mass == 14 * n + 18 + acid.Mass - 18, "the ester is the alcohol and the acid without water: " + D.Name);
+                Is(OrganicName(D).EndsWith(acid.Name.Replace("ic acid", "ate")), D.Name); OrganicBalanced(Right("Balanced equation for an elimination"));
+                foreach (var q in b.E.Questions) Is(q.Options.Distinct().Count() == q.Options.Length, string.Join(" | ", q.Options));
+                b.AnswerAll(); foreach (string r in new[] { "1", "2", "3", "4", "5", "6" }) { b.Pick("reaction", r); Is(b.E.Message.Contains("follow the atoms"), b.E.Message); b.Press("play").Wait(6); }
+            }
+        });
     }
+
+    /// <summary>True if an equation such as C₂H₄ + H₂ → C₂H₆ has the same atoms on both sides. Numbers in front count.</summary>
+    static bool OrganicIsBalanced(string equation)
+    {
+        var sides = equation.Split('→').Select(side =>
+        {
+            var n = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (string term in side.Split('+')) { var m = Regex.Match(term.Trim(), @"^([0-9]*)(.*)$"); int k = m.Groups[1].Value == "" ? 1 : int.Parse(m.Groups[1].Value); foreach (var x in OrganicCount(m.Groups[2].Value)) n[x.Key] = n.GetValueOrDefault(x.Key) + k * x.Value; }
+            return string.Join(" ", n.Select(x => x.Key + x.Value));
+        }).ToArray();
+        return sides.Length == 2 && sides[0] == sides[1];
+    }
+    static void OrganicBalanced(string equation) => Is(OrganicIsBalanced(equation), "not balanced: " + equation);
 }

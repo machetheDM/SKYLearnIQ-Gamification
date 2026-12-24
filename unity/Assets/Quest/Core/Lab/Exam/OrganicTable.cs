@@ -68,9 +68,9 @@ namespace Quest.Lab
             int a = Random.Next(3), b = Random.Next(3), c = Random.Next(3), e = Random.Next(3), f = Random.Next(3);
             kind = Alcohols[e].Item3; other = Alcohols[e].Item2;
             all = new[] { Haloalkanes[a], Alkynes[b], Pairs[c].Item1, Pairs[c].Item2, Alcohols[e].Item1, Esters[f] };
-            Scene.Room = ""; Scene.Look(0, 3.55, 0, 15, 0, 4);
+            Scene.Room = ""; Scene.Look(0, 3.65, 0, 15, 0, 4);
             OrganicArt.Card(Scene, 0, 1.75, 0, 10, 4.1);
-            one = new OrganicModel(Scene, 0.8); two = new OrganicModel(Scene, 0.5); pageOne = new OrganicPage(Scene); pageTwo = new OrganicPage(Scene);
+            one = new OrganicModel(Scene, 0.8); two = new OrganicModel(Scene, 0.6); pageOne = new OrganicPage(Scene); pageTwo = new OrganicPage(Scene);
             nameOne = Scene.Label("", 0, 0, 0, 0.34); nameTwo = Scene.Label("", 0, 0, 0, 0.34);
             for (int i = 0; i < numbers.Length; i++) { numbers[i] = Scene.Label("", 0, 0, 0, 0.26, "1D4ED8"); numbers[i].Visible = false; }
             compound = Choice("compound", "Compound", letters, () => { pair = -1; Plain(); Draw(); });
@@ -100,8 +100,9 @@ namespace Quest.Lab
             clock += dt;
             if (tour >= 0) { tour += dt; int i = Math.Min(5, (int)(tour / 2.2)); if (i != compound.Index) { compound.Index = i; pair = -1; Draw(); } if (tour > 13) tour = -1; }
             bool both = pair >= 0; var m = all[compound.Index].M; var turn = Rock(28, -14);
-            double fit = Math.Min(1, (both ? 4.3 : 8.2) / ((m.Long + 0.9) * one.Scale)); one.Put(new V3(both ? -2.5 : 0, 5.9, 0), turn, fit);
-            if (both) { var n = pair == 9 ? other.M : all[pair].M; two.Put(new V3(2.5, 5.9, 0), turn, 4.3 / Math.Max(4.3, (n.Long + 0.9) * two.Scale)); }
+            
+            double Fit(OrganicStructure s, double scale) => Math.Min((both ? 4.3 : 7.8) / (s.Long + 0.9), 3.1 / (s.Tall + 0.4)) / scale; one.Put(new V3(both ? -2.5 : 0, 5.9, 0), turn, Math.Min(1, Fit(m, one.Scale)));
+            if (both) { var n = pair == 9 ? other.M : all[pair].M; two.Put(new V3(2.5, 5.9, 0), turn, Math.Min(1, Fit(n, two.Scale))); }
             bool right = settled ? all[compound.Index].FromRight : clock % 6 > 3;
             for (int i = 0; i < numbers.Length; i++)
             {
