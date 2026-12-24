@@ -6,7 +6,8 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new SirenDrivesPast(), () => new DriveTowardsSiren(), () => new TrainHooterEcho(), () => new StarSpectraShift()
+            () => new SirenDrivesPast(), () => new DriveTowardsSiren(), () => new TrainHooterEcho(), () => new StarSpectraShift(),
+            () => new PhotocellThreeColours(), () => new PhotonEnergyGraph(), () => new ElectroscopeUltraviolet()
         };
     }
 }

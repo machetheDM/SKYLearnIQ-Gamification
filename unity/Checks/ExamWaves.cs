@@ -78,6 +78,51 @@ public static partial class LabTests
                 var white = b.E.Scene.Shapes.Where(s => s.Colour == "FFFFFF").ToList(); for (int i = 0; i < 4; i++) Close(white[(Longer(1) ? 0 : 4) + i].At.X, dark[(Longer(1) ? 4 : 8) + i].At.X, 0.02, "the copy fits");
             }
         });
+        yield return ("exam-photocell-three-colours: energies, speed and photons from full constants, and only red ejects nothing", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-photocell-three-colours", seed); var p = ((ExamProblem)b.E).Problem; var f = WavesNumbers(p[2].Replace("10¹⁴", "")); double fg = f[0] * 1e14, fb = f[1] * 1e14;
+                double ek = WavesNumbers(p[1].Substring(p[1].IndexOf("one is")))[0] * 1e-20, w = VisibleLight.H * fg - ek;
+                WavesNear(b.Q("Work function of the metal").Answer() * 1e-19, w, 1e-6, "work function"); Is(Math.Abs(w - 3.68e-19) < 0.01e-19 || Math.Abs(w - 3.78e-19) < 0.01e-19, "a known metal: " + w); Is(VisibleLight.H * 4.5e14 < w, "red is below the threshold");
+                double v = Math.Sqrt(2 * (VisibleLight.H * fb - w) / 9.11e-31); WavesNear(b.Q("Speed with blue light").Answer() * 1e5, v, 1e-6, "speed"); Is(v < 1e6, "far below the speed of light");
+                foreach (double hz in new[] { 4.5e14, fg, fb }) Is(VisibleLight.Seen(3e8 / hz * 1e9), "a colour that can be seen");
+                double amp = WavesNumbers(b.Q("Number of photons").Ask).First(x => x < 10); WavesNear(b.Q("Number of photons").Answer() * 1e14 * 1.6e-19 / 10, amp * 1e-6, 0.002, "photons give the current");
+                int Black() => b.E.Scene.Dots.Count(d => d.Colour == "111827");
+                b.Pick("lamp", "Red"); Is(b.Read("Ammeter") == "?", "red is hidden"); b.Pick("bright", "High").Wait(5); Is(Black() == 0, "red ejects nothing");
+                b.Pick("lamp", "Green"); b.Pick("bright", "Normal").Wait(5); int few = Black(); Is(few > 0, "green ejects electrons"); Close(WavesNumber(b.Read("Ammeter")), amp, 0.006, "current");
+                b.Pick("bright", "High").Wait(5); Is(Black() > few, "brighter light gives more electrons"); Is(b.Read("Ammeter") == "?", "the effect of intensity is hidden");
+                b.AnswerAll(); Is(b.E.Percent == 100, "all right"); b.Pick("lamp", "Red"); Is(WavesNumber(b.Read("Ammeter")) == 0, "no current");
+            }
+        });
+        yield return ("exam-photon-energy-graph: both points lie on one line with gradient 2/m", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-photon-energy-graph", seed); var n = WavesNumbers(((ExamProblem)b.E).Problem[1].Replace("× 10⁻¹⁹", "").Replace("× 10¹¹", "").Replace("v²", "").Replace("m²", "")); double high = n[0], sq = n[1], low = n[2];
+                double w = b.Q("Work function from the graph").Answer(), x = b.Q("Value of X").Answer();
+                WavesNear((high - w) * 1e-19, 0.5 * 9.11e-31 * sq * 1e11, 1e-6, "energy at the first point"); WavesNear((sq - x) * 1e11 / ((high - low) * 1e-19), 2 / 9.11e-31, 1e-6, "gradient"); Is(x > 0.5, "X is above zero");
+                var m = b.Q("Name the metal"); Close(WavesNumber(m.Options[m.Right]), w, 0.006, "the metal");
+                Is(b.E.Graph().Series.Sum(s => s.Points.Count) == 1, "only the given point is shown");
+                b.Set("energy", w + 0.05).Wait(0.1); Is(!System.Text.RegularExpressions.Regex.IsMatch(b.E.Controls.OfType<LabSlider>().First(c => c.Id == "energy").Text, "^[0-9,]+$") || Math.Abs(w + 0.05 - high) < 0.06, "the work function is not on the slider"); Is(b.Read("v²<sub>max</sub> (× 10¹¹ m²·s⁻²)") == "?" || Math.Abs(w + 0.05 - high) < 0.05, "v² is hidden");
+                b.Set("energy", 3.2).Wait(4); Is(b.E.Scene.Dots.All(d => d.Colour != "111827"), "too little energy ejects nothing");
+                b.AnswerAll(); Is(b.E.Percent == 100, "all right"); b.Set("energy", low).Wait(0.1); Close(WavesNumber(b.Read("v²<sub>max</sub> (× 10¹¹ m²·s⁻²)")), x, 0.006, "X in the scene");
+                var g = b.E.Graph(); double Grad(int i) => (g.Series[i].Points[1].y - g.Series[i].Points[0].y) / (g.Series[i].Points[1].x - g.Series[i].Points[0].x);
+                WavesNear(Grad(0), 0.663, 0.001, "gradient h"); WavesNear(Grad(1), 0.663, 0.001, "gradient h for zinc"); Is(g.Series[1].Points[0].x > g.Series[0].Points[0].x, "zinc starts further right");
+            }
+        });
+        yield return ("exam-electroscope-ultraviolet: only ultraviolet light lets the foil fall", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-electroscope-ultraviolet", seed); var foil = b.E.Scene.Props.Find(p => p.Model.Name == "WavesElectroscope")["Foil"]; var n = WavesNumbers(((ExamProblem)b.E).Problem[1]);
+                double q = Math.Abs(n[0]), nm = n[1], f = 3e8 / (nm * 1e-9), f0 = b.Q("Threshold frequency of zinc").Answer() * 1e15;
+                WavesNear(f0 * VisibleLight.H, 6.88e-19, 1e-6, "threshold"); Is(f > f0 && 3e8 / 530e-9 < f0, "ultraviolet is above it and green is below");
+                WavesNear(b.Q("Kinetic energy with ultraviolet light").Answer() * 1e-19, VisibleLight.H * (f - f0), 1e-6, "kinetic energy"); WavesNear(b.Q("Number of photons").Answer() * 1e10 * 1.6e-19, q * 1e-9, 1e-6, "charge");
+                double full = foil.Turn.Z; Is(full > 30, "the foil stands out"); b.Pick("light", "Green"); b.Pick("bright", "High").Wait(8); Close(foil.Turn.Z, full, 0.5, "green does nothing");
+                b.Pick("light", "Ultraviolet").Wait(12); Close(foil.Turn.Z, 0, 0.5, "the foil hangs down"); b.Press("charge").Wait(0.1); b.AnswerAll(); Is(b.E.Percent == 100, "all right");
+            }
+        });
     }
     static bool VisibleWavesNm(double nm) => nm > 380 && nm < 750;
 }
