@@ -39,5 +39,22 @@ public static partial class LabTests
                 EnergyQ(b, "1.5").Show(); EnergySettle(b); Close(parcel.At.X - -1.6, d, 1e-6, "Show goes back to the first run");
             }
         });
+        yield return ("exam-energy-rope-breaks: the motion obeys Newton's second law", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-energy-rope-breaks", seed); double m = EnergyGiven(b, "kg"), T = EnergyGiven(b, "N"), f = EnergyGiven(b, "N", 1), d = EnergyGiven(b, "m");
+                double angle = double.Parse(System.Text.RegularExpressions.Regex.Match(string.Join(" ", ((ExamProblem)b.E).Problem), @"(\d+)°").Groups[1].Value), slope = EnergyG * Math.Sin(angle * Math.PI / 180);
+                double a = (T - f) / m - slope, v = EnergyQ(b, "2.3").Answer(); Close(v, a * Math.Sqrt(2 * d / a), 1e-6, "speed from the acceleration"); Close(EnergyQ(b, "2.4").Answer(), T * d / Math.Sqrt(2 * d / a), 1e-6, "power from work and time");
+                Is(m * slope > f * 1.5, "the crate can slide back"); Is(!b.E.Controls.First(c => c.Id == "look").Visible(), "the forces wait for question 2.2");
+                EnergyClose(b, "2.2"); EnergyClose(b, "2.3"); EnergyQ(b, "2.3").Prove(); b.Wait(0.1); Close(EnergyRead(b, "Speed"), v, 0.006, "speed at C"); Close(EnergyRead(b, "Distance from A"), d, 0.006, "C");
+                // Step through the motion and measure the acceleration in each part from where the crate is.
+                b.Press("play"); var crate = EnergyProp(b, "EnergyCrate"); double cos = Math.Cos(angle * Math.PI / 180), Place() => crate.At.X / cos; var s = new List<double>();
+                for (int i = 0; i < 400; i++) { s.Add(Place()); b.E.Step(0.01); }
+                int top = s.IndexOf(s.Max()); double Bend(int i) => (s[i + 4] - 2 * s[i + 2] + s[i]) / 0.0004;
+                Close(Bend(top / 2), -(slope + f / m), 0.02, "acceleration from C to D"); Close(Bend(top + 40), -(slope - f / m), 0.02, "acceleration down the ramp"); Is(top > 20 && top + 60 < s.Count, "it turns at D");
+                EnergySettle(b); Is(b.E.Graph() == null, "the graph waits for its question"); EnergyClose(b, "2.6"); Is(b.E.Graph() != null, "graph"); Is(EnergyRead(b, "Distance from A") < 2.2, "it passes B");
+            }
+        });
     }
 }

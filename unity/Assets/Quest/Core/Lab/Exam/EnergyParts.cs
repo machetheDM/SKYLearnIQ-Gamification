@@ -102,12 +102,21 @@ namespace Quest.Lab
     /// </summary>
     class EnergyForces
     {
-        readonly Shape dot; readonly EnergyArrow[] arrows; readonly double scale;
+        readonly Shape dot; readonly EnergyArrow[] arrows; readonly double scale, size; readonly Scene scene;
+        Shape board; Sign title; V3 home;
         public EnergyForces(Scene scene, double scale, double radius, double size, params (string name, string colour)[] force)
         {
-            this.scale = scale; dot = scene.Shape("0F172A", 1, true).Ball(radius * 2.6, 12); arrows = new EnergyArrow[force.Length];
+            this.scene = scene; this.size = size; this.scale = scale; dot = scene.Shape("0F172A", 1, true).Ball(radius * 2.6, 12); arrows = new EnergyArrow[force.Length];
             for (int i = 0; i < force.Length; i++) arrows[i] = new EnergyArrow(scene, force[i].name, force[i].colour, radius, size);
         }
+        /// <summary>Puts a white board behind the diagram, so that it stays in one place. The board's middle is at the point.</summary>
+        public EnergyForces OnBoard(string heading, V3 middle, double width, double high)
+        {
+            home = middle; board = scene.Shape("FFFFFF", 0.95, true).Panel(width, high); board.At = middle + new V3(0, size * 0.6, 0.4);
+            title = scene.Label(heading, middle.X, middle.Y + size * 0.6 + high / 2 - size * 0.8, middle.Z, size);
+            return this;
+        }
+        public void Show(bool visible, params V3[] forces) { board.Visible = title.Visible = visible; Show(home, visible, forces); }
         /// <summary>The forces in newton, in the same order as their names.</summary>
         public void Show(V3 at, bool visible, params V3[] forces)
         { dot.Visible = visible; dot.At = at; for (int i = 0; i < arrows.Length; i++) arrows[i].Show(at, forces[i] * scale, visible); }
@@ -151,6 +160,14 @@ namespace Quest.Lab
             var d = (b - a).Unit; var tick = new V3(-d.Y, d.X, 0) * 0.13;
             foreach (var (p, q) in new[] { (a, b), (a - tick, a + tick), (b - tick, b + tick) }) scene.Shape(colour, 1, true).Tube(new[] { p, q }, 0.02, 5);
             var m = V3.Lerp(a, b, 0.5) + aside; return scene.Label(text, m.X, m.Y, m.Z, size);
+        }
+
+        /// <summary>A straight rope that code can stretch between two points without making it again.</summary>
+        public static Shape Rope(this Scene scene, double radius = 0.025, string colour = "3B2F20") => scene.Shape(colour).Tube(new[] { V3.Zero, new V3(1, 0, 0) }, radius, 6);
+        public static void Stretch(this Shape rope, V3 a, V3 b)
+        {
+            var d = b - a; rope.At = a; rope.Scale = new V3(Math.Max(0.001, d.Length), 1, 1);
+            rope.Turn = new V3(0, Math.Atan2(-d.Z, d.X) * 180 / Math.PI * (Math.Abs(d.Z) < 1e-9 ? 0 : 1), Math.Atan2(d.Y, d.X) * 180 / Math.PI);
         }
 
         /// <summary>The letter of a point.</summary>
