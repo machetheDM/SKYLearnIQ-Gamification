@@ -59,7 +59,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0, 2.12, 0, 9.3, 0, 7);
+            Scene.Look(0, 2.07, 0, 9.4, 0, 7);
             board = new RatesEquilibriumBoard(Scene, 0, 1.98, 1.15, 1.1, "", "", left: -1.62, bottom: 0.42, right: 1.8, top: 2.0); across = board.Across;
             foreach (int side in new[] { -1, 1 }) Scene.Shape("1E2630").Block(0.14, 2.1, 0.14).At = new V3(side * 1.95, 1.0, 1.3);
             title = board.Text("", -0.72, 2.24, 0.19);
