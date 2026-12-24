@@ -43,7 +43,7 @@ namespace Quest.Lab
         public override string[] Method => new[]
         {
             "Choose an event. Add mass pieces to the trolleys.",
-            "Press Go. Watch which trolley passes which light gate, and in which direction.",
+            "Push trolley A, or release the spring. Watch which trolley passes which light gate, and in which direction.",
             "Each gate shows how long a 10 cm card blocks its beam. Record the times.",
             "Do all three events, then change a mass or the push and repeat.",
             "Calculate velocities and momentum. Right is positive."
