@@ -49,11 +49,26 @@ public static partial class LabTests
                 Is(m * slope > f * 1.5, "the crate can slide back"); Is(!b.E.Controls.First(c => c.Id == "look").Visible(), "the forces wait for question 2.2");
                 EnergyClose(b, "2.2"); EnergyClose(b, "2.3"); EnergyQ(b, "2.3").Prove(); b.Wait(0.1); Close(EnergyRead(b, "Speed"), v, 0.006, "speed at C"); Close(EnergyRead(b, "Distance from A"), d, 0.006, "C");
                 // Step through the motion and measure the acceleration in each part from where the crate is.
-                b.Press("play"); var crate = EnergyProp(b, "EnergyCrate"); double cos = Math.Cos(angle * Math.PI / 180), Place() => crate.At.X / cos; var s = new List<double>();
+                b.Press("play"); var crate = EnergyProp(b, "EnergyCrate"); double cos = Math.Cos(angle * Math.PI / 180); double Place() => crate.At.X / cos; var s = new List<double>();
                 for (int i = 0; i < 400; i++) { s.Add(Place()); b.E.Step(0.01); }
                 int top = s.IndexOf(s.Max()); double Bend(int i) => (s[i + 4] - 2 * s[i + 2] + s[i]) / 0.0004;
                 Close(Bend(top / 2), -(slope + f / m), 0.02, "acceleration from C to D"); Close(Bend(top + 40), -(slope - f / m), 0.02, "acceleration down the ramp"); Is(top > 20 && top + 60 < s.Count, "it turns at D");
                 EnergySettle(b); Is(b.E.Graph() == null, "the graph waits for its question"); EnergyClose(b, "2.6"); Is(b.E.Graph() != null, "graph"); Is(EnergyRead(b, "Distance from A") < 2.2, "it passes B");
+            }
+        });
+        yield return ("exam-energy-floor-pull: the pull gives the speed in the problem", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-energy-floor-pull", seed); double m = EnergyGiven(b, "kg"), f = EnergyGiven(b, "N"), d = EnergyGiven(b, "m"), v = EnergyGiven(b, "m·s⁻¹");
+                double angle = double.Parse(System.Text.RegularExpressions.Regex.Match(string.Join(" ", ((ExamProblem)b.E).Problem), @"(\d+)°").Groups[1].Value) * Math.PI / 180, F = EnergyQ(b, "3.5").Answer();
+                Close((F * Math.Cos(angle) - f) / m, v * v / (2 * d), 1e-9, "acceleration two ways"); double mu = f / (m * EnergyG - F * Math.Sin(angle)); Is(mu > 0.15 && mu < 0.3, "a sensible floor: " + mu);
+                var crate = EnergyProp(b, "EnergyCrate"); double start = crate.At.X; b.Press("play"); double before = 0; for (int i = 0; i < 3000 && crate.At.X - start < d - 1e-9; i++) { before = crate.At.X; b.E.Step(0.002); }
+                Close(crate.At.X - start, d, 1e-6, "B"); b.E.Step(0); EnergyClose(b, "3.5"); Close(EnergyRead(b, "Work done by F"), F * Math.Cos(angle) * d, 0.06, "work by F");
+                // The rope must point along F.
+                var man = EnergyProp(b, "Learner"); var hook = crate.Anchor("Hook"); var rope = b.E.Scene.Shapes.First(s => s.Colour == "3B2F20"); Close(rope.Turn.Z * Math.PI / 180, angle, 1e-9, "angle of the rope"); Is(man.At.X - hook.X > 0.6, "room for the feet");
+                EnergyClose(b, "3.6").Prove(); double t = 0; b.E.Step(0.01); while (crate.At.X - start < d - 1e-9) { b.E.Step(0.01); t += 0.01; Is(t < 12, "the loaded crate still moves"); }
+                Close(EnergyRead(b, "Work done by F"), F * Math.Cos(angle) * d, 0.06, "the same work with the bag"); Is(t > 2 * d / v, "but it takes longer");
             }
         });
     }

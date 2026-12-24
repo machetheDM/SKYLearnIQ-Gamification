@@ -63,7 +63,7 @@ namespace Quest.Lab
             Scene.Label(Num(angle) + "°", Foot + 0.2, 0.42, -1.0, 0.4);
             up = new EnergyRide(On(0)).To(On(reach), Speed * Speed).To(On(reach + Coast), 0); down = new EnergyRide(On(reach + Coast)).To(On(b - 0.8), 2 * Back * (reach + Coast - b + 0.8));
             chart = new EnergyChart(Scene, "Energy of the crate", -6.8, 4.3, 0.6, 5.2, 1.75, mass * Speed * Speed / 2 + Along * reach, 0, 0.36, ("kinetic", "047857"), ("potential", "1D4ED8"), ("total", "334155"));
-            forces = new EnergyForces(Scene, 1.9 / (mass * G), 0.042, 0.4, ("w", "6D28D9"), ("N", "1D4ED8"), ("f", "B91C1C"), ("T", "047857")).OnBoard("Forces on the crate", new V3(-4.1, 5.0, 0), 5.6, 4.3);
+            forces = new EnergyForces(Scene, 1.65 / (mass * G), 0.04, 0.4, ("w", "6D28D9"), ("N", "1D4ED8"), ("f", "B91C1C"), ("T", "047857")).OnBoard("Forces on the crate", new V3(-4.1, 5.05, 0), 5.4, 5.1);
             Ask();
             Timeline(AtB + 0.2, 1);
             look = Choice("look", "Show", new[] { "Energy", "Forces" }); look.Visible = () => free.Closed;
