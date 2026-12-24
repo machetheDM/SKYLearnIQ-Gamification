@@ -63,7 +63,7 @@ namespace Quest.Lab
             map.Add("Alkene", "Haloalkane", 0.54, 0.62); map.Add("Alkene", "Haloalkane", 0.16, 0.5); map.Add("Alkene", "Alcohol", -0.02, 0.4); map.Add("Alkene", "Alkane", 0.6);
             map.Add("Haloalkane", "Alkene", 0.22, 0.62); map.Add("Alcohol", "Alkene", 0.25, 0.4); map.Add("Alkane", "Alkene", -0.14); map.Add("Haloalkane", "Alcohol", 0.6);
             map.Add("Alcohol", "Haloalkane", -0.14); map.Add("Alkane", "Haloalkane", 0.2); map.Add("Alcohol", "Ester", 0, 0.35); map.Add("Alkane", "CO₂ + H₂O", 0, 0.35);
-            int k = 0; foreach (string kind in new[] { Addition, Elimination, Substitution }) Scene.Label(kind, -4.6, 0.9 - 0.42 * k++, -0.12, 0.22, colours[kind]);
+            int k = 0; foreach (string kind in new[] { Addition, Elimination, Substitution, Combustion }) Scene.Label(kind == Combustion ? "Other" : kind, -4.6, 0.9 - 0.42 * k++, -0.12, 0.22, colours[kind]);
             Scene.Label("Colour of an open road:", -4.35, 1.35, -0.12, 0.17, "475569");
 
             OrganicArt.Card(Scene, 0, 4.2, 0, 11.1, 2.35);

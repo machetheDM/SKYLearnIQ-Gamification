@@ -146,6 +146,33 @@ public static partial class LabTests
             }
             Is(tried.Count == 12, "every question was tried: " + tried.Count);
         });
+        // ---- aldehydes and ketones
+        yield return ("exam-organic-carbonyl: the answers follow from the table in the scene", () =>
+        {
+            var ketones = new HashSet<string>(); var places = new HashSet<int>();
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-organic-carbonyl", seed); var signs = b.E.Scene.Signs; Question No(string n) => b.E.Questions.First(q => q.Number == n);
+                // Read the table as a learner does, and work the answers out again.
+                var rows = new[] { "A", "B", "C", "D" }.Select(letter => { var first = signs.First(s => s.Text == letter); var line = signs.Where(s => Math.Abs(s.At.Y - first.At.Y) < 0.01 && s != first).OrderBy(s => s.At.X).Select(s => s.Text).ToArray(); return (letter, formula: line[0], m: double.Parse(line[1]), boils: double.Parse(line[2])); }).ToArray();
+                Is(rows.Max(r => r.m) - rows.Min(r => r.m) <= 2, "about the same molar mass"); foreach (var r in rows) { var n = OrganicCount(r.formula); Close(12 * n["C"] + n["H"] + 16 * n.GetValueOrDefault("O"), r.m, 0.01, r.formula); }
+                var ald = rows.Single(r => r.formula.EndsWith("CHO")); var ket = rows.Single(r => r.formula.Contains("CO") && !r.formula.EndsWith("O") && !r.formula.Contains("OH")); var ol = rows.Single(r => r.formula.EndsWith("OH")); var an = rows.Single(r => !r.formula.Contains("O"));
+                Is(an.boils < ald.boils && an.boils < ket.boils && ald.boils < ol.boils && ket.boils < ol.boils, "the C=O compounds are in the middle"); Is(No("1.2").Ask.Contains("compound " + ald.letter) && AtpOrganicRight(No("1.2")) == "Formyl group", "1.2");
+                Is(AtpOrganicRight(No("1.3")) == ket.letter, "1.3"); places.Add(ket.letter[0]); int c = OrganicCount(ket.formula)["C"]; string name = Molecule.Stem[c] + "an-2-one"; Is(AtpOrganicRight(No("1.4")) == name, name); ketones.Add(name); Is(OrganicName(new OrganicStructure("CC(=O)" + new string('C', c - 2))) == name, name);
+                string pair = string.CompareOrdinal(ald.letter, ket.letter) < 0 ? $"{ald.letter} and {ket.letter}:" : $"{ket.letter} and {ald.letter}:"; string iso = AtpOrganicRight(No("1.5")); Is(iso.StartsWith(pair) && iso.EndsWith("different functional groups"), iso); var x = OrganicCount(ald.formula); var y = OrganicCount(ket.formula); Is(x["C"] == y["C"] && x["H"] == y["H"] && x["O"] == y["O"], "isomers");
+                Is(No("1.7").Ask.Contains($"{ket.letter} ({ket.boils} °C) is higher than the boiling point of {an.letter} ({an.boils} °C)") && No("1.8").Ask.Contains($"{ket.letter} ({ket.boils} °C) is lower than the boiling point of {ol.letter} ({ol.boils} °C)"), "1.7 and 1.8"); Is(AtpOrganicRight(No("1.10")).StartsWith(ket.letter + ":"), "1.10");
+                foreach (var q in b.E.Questions) Is(q.Options.Distinct().Count() == q.Options.Length, q.Number);
+                // The flasks keep their secret until the question is closed. Then the dots have the ratio of the vapour pressures.
+                b.Pick("look", "Closed flasks").Wait(0.1); Is(signs.Count(s => s.Text == "Vapour pressure: ?") == 2 && b.E.Scene.Dots.Count == 0, "still secret"); b.AnswerAll(); b.Wait(0.1); Is(b.E.Percent == 100, "all right");
+                var p = signs.Where(s => s.Text.StartsWith("Vapour pressure")).OrderBy(s => s.At.X).Select(s => double.Parse(Regex.Match(s.Text, @"[\d,]+").Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture)).ToArray(); int left = b.E.Scene.Dots.Count(d => d.At.X < 0), right = b.E.Scene.Dots.Count(d => d.At.X > 0); Is(p[0] > 8 * p[1] && left == 60, "the ketone has the higher vapour pressure"); Close(right, 60 * p[1] / p[0], 0.51, "dots");
+            }
+            Is(ketones.Count == 3 && places.Count == 4, "every set and every letter");
+        });
+        yield return ("exam-organic-carbonyl: only the alcohol has hydrogen bonds, and only the alkane has nothing but London forces", () =>
+        {
+            foreach (var (code, colour) in new[] { ("CCCC(=O)", OrganicPair.Dipole), ("CC(=O)CC", OrganicPair.Dipole), ("CCCCO", OrganicPair.Hydrogen), ("CCCCCC(=O)", OrganicPair.Dipole), ("CC(=O)CCCC", OrganicPair.Dipole) }) { var pair = new OrganicPair(new Scene(), 0.6, 30).Groups(new OrganicStructure(code)); Is(pair.Lines.Count > 0 && pair.Lines.All(l => l.colour == colour), code); }
+            Is(new OrganicPair(new Scene(), 0.6, 30).Chains(new OrganicStructure("CCCCCCC")).Lines.Count is int n && n > 5 && n <= 30, "lines of heptane");
+        });
     }
     /// <summary>No two atoms of a structural formula may lie on top of each other.</summary>
     static void AtpOrganicApart(OrganicStructure m)
