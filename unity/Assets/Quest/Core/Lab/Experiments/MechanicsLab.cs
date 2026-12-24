@@ -4,6 +4,10 @@ namespace Quest.Lab
 {
     public static class MechanicsLab
     {
-        public static readonly Func<Experiment>[] All = { };
+        public static readonly Func<Experiment>[] All =
+        {
+            () => new MomentumTrolleys(), () => new NewtonsCradle(), () => new FreeFall(), () => new BallThrownUp(),
+            () => new WorkEnergyIncline(), () => new PowerStairs(), () => new EscapeRoad()
+        };
     }
 }
