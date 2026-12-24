@@ -241,7 +241,7 @@ namespace Quest.Lab
 
         public static Question FieldAtPoint(string number, Action show) => new Question
         {
-            Number = number, Concept = "Electric field at a point", Marks = 2, Ask = "What is the <i>electric field at a point</i>?",
+            Number = number, Concept = "Electric field at a point", Marks = 2, Ask = "What is the electric field at a point?",
             Options = new[]
             {
                 "The electrostatic force experienced per unit positive charge placed at that point",
@@ -261,7 +261,7 @@ namespace Quest.Lab
 
         public static Question Field(string number, Action show) => new Question
         {
-            Number = number, Concept = "Electric field", Marks = 2, Ask = "Describe an <i>electric field</i>.",
+            Number = number, Concept = "Electric field", Marks = 2, Ask = "Describe an electric field.",
             Options = new[]
             {
                 "A region of space in which an electric charge experiences a force",

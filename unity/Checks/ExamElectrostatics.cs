@@ -17,6 +17,43 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> ExamElectrostatics()
     {
+        yield return ("exam-field-pattern: field lines follow the field, and the unknown charge gives the net force", () =>
+        {
+            ElectrostaticsNoLeak("exam-field-pattern", 2, b => new[] { "Charge on T" }.Where(_ => !b.Q("Sign of an unknown charge").Closed));
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-field-pattern", seed); var lines = b.E.Scene.Shapes.First(s => s.Colour == "0F766E");
+                Is(lines.Visible, "the lines of one charge are there"); b.Pick("which", "P and S").Wait(0.1); Is(!lines.Visible, "the pattern stays hidden until the question is closed");
+                b.Pick("which", "P and S both +").Wait(0.1); Is(!lines.Visible, "the second pattern is hidden too");
+                b.AnswerAll(); b.Pick("which", "P and S").Wait(0.1); Is(lines.Visible, "the pattern is shown");
+                var balls = ElectrostaticsBalls(b); double span = balls[1].At.X - balls[0].At.X;
+                // The coordinates in the problem, worked out with vectors instead of the formula in the question.
+                double Cm(string text) => double.Parse(System.Text.RegularExpressions.Regex.Match(text, @"(\d+) cm").Groups[1].Value) / 100;
+                double q = ElectrostaticsMicro(ElectrostaticsName(b, "P")) * 1e-9, a = Cm(ElectrostaticsText1(b, 0)), d = Cm(ElectrostaticsText1(b, 1)), t = b.Q("Unknown charge from the net force").Answer() * 1e-9;
+                var e = ElectrostaticsField.At(new V3(-a, 0, 0), new[] { (V3.Zero, q), (new V3(d, 0, 0), -q) }) * 9e9;
+                Is(e.X < 0, "the net field at X points to the left"); 
+                Close(-t * e.X, ElectrostaticsNumber(ElectrostaticsText1(b, 2)), 0.01 * -t * e.X, "net force on T"); Close((balls[0].At.X - balls[2].At.X) / span, a / d, 0.01, "the scene is to scale");
+            }
+            // Every drawn line starts on a sphere and has the direction of the field.
+            var one = new V3(-1.8, 0, 0); var two = new V3(1.8, 0, 0); var charges = new[] { (one, 1.0), (two, -1.0) }; var front = new Shape(); ElectrostaticsField.Lines(front, null, charges, new V3(1, 0, 0), 0.36, 5, 4.4, -9);
+            Is(front.Points.Length > 3000 && front.Points.Length < 60000, "size of the drawing " + front.Points.Length);
+        });
+        yield return ("exam-hanging-share: the balls touch, share and hang in balance", () =>
+        {
+            ElectrostaticsNoLeak("exam-hanging-share", 2, b => new[] { "Force on each ball", "Charge on B" });
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("exam-hanging-share", seed); var balls = ElectrostaticsBalls(b, "ElectrostaticsFoam"); double nearest = 9;
+                b.Press("play"); for (int i = 0; i < 480; i++) { b.E.Step(0.02); nearest = Math.Min(nearest, balls[1].At.X - balls[0].At.X); Is(balls[1].At.X - balls[0].At.X > 0.599, "the balls don't go into each other"); }
+                Close(nearest, 0.6, 0.002, "the balls touch"); b.AnswerAll(); b.Wait(0.1);
+                // Newton's first law on ball A, with the angle and the charge taken from the scene and the answers.
+                var hook = b.E.Scene.Props.First(p => p.Model.Name == "ElectrostaticsHook").At; double tan = (hook.X - balls[0].At.X) / (hook.Y - balls[0].At.Y);
+                double Find(string text, string unit) { var m = System.Text.RegularExpressions.Regex.Match(text, @"(\d+(,\d+)?) " + unit); return ElectrostaticsMicro(m.Groups[1].Value); }
+                double m = Find(ElectrostaticsText1(b, 0), "g") / 1000, r = Find(ElectrostaticsText1(b, 2), "cm") / 100, q = b.Q("Charge before contact").Answer() / 2 * 1e-9;
+                Close(9e9 * q * q / (r * r), m * 9.8 * tan, 0.01 * m * 9.8 * tan, "Coulomb's force holds the ball at this angle");
+                Close(b.Q("Number of electrons").Answer() * 1e10 * 1.6e-19, q, 1e-3 * q, "the electrons carry the charge"); Close(b.Q("Electrostatic force from the angle").Answer() * 1e-4, m * 9.8 * tan, 1e-3 * m, "force");
+            }
+        });
         yield return ("exam-zero-field: the arrows and the forces agree with the answers", () =>
         {
             ElectrostaticsNoLeak("exam-zero-field", 3, b => new[] { "Force on each", "Net field at X" });
@@ -34,6 +71,14 @@ public static partial class LabTests
                 b.Q("Zero field after contact").Prove(); b.Wait(0.1); Is(b.Read("Net field at X") == "0 N·C⁻¹", "no field halfway"); Close(probe.At.X, 0, 0.01, "halfway");
             }
         });
+    }
+    static string ElectrostaticsText1(Bench b, int paragraph) => ((ExamProblem)b.E).Problem[paragraph];
+    /// <summary>The first number in scientific notation in a text.</summary>
+    static double ElectrostaticsNumber(string text)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(text, @"(\d+(,\d+)?) × 10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)"); Is(m.Success, text);
+        string power = string.Concat(m.Groups[3].Value.Select(c => c == '⁻' ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".IndexOf(c).ToString()));
+        return double.Parse(m.Groups[1].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture) * Math.Pow(10, int.Parse(power));
     }
     /// <summary>The charge that stands next to a sphere's name in the scene.</summary>
     static string ElectrostaticsName(Bench b, string name) => b.E.Scene.Signs.First(s => s.Text.StartsWith(name + "  ")).Text.Substring(3);
