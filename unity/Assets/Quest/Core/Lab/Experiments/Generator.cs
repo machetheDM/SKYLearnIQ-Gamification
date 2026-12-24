@@ -68,7 +68,7 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            speed = frozen ? 0 : Ease(speed, hand.Value, 5, dt); if (hand.Value == 0 && speed < 0.01) speed = 0;
+            if (!frozen) speed = Ease(speed, hand.Value, 5, dt); if (hand.Value == 0 && speed < 0.01) speed = 0;
             double real = frozen ? 0 : dt;
             turned += 360 * speed * real; if (turned > 3600) turned -= 3600;
             Angle = 90 - turned;                    // the crank turns clockwise, seen from the front

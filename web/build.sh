@@ -8,6 +8,7 @@ rm -rf dist host/bin/Release/net8.0/publish
 dotnet publish host -c Release -v q -o host/bin/out
 mkdir -p dist
 cp -r lab/. dist/
+mkdir -p dist/fonts && cp ../unity/Assets/Quest/Resources/Quest/Fonts/*.ttf ../unity/Assets/Quest/Resources/Quest/Fonts/OFL.txt dist/fonts/
 cp -r host/bin/out/wwwroot/_framework dist/
 find dist/_framework -name '*.br' -delete -o -name '*.gz' -delete -o -name '*.pdb' -delete
 du -sh dist

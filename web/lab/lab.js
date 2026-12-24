@@ -121,6 +121,7 @@ try {
   const { getAssemblyExports, getConfig } = await dotnet.create();
   lab = (await getAssemblyExports(getConfig().mainAssemblyName)).Host;
   all = JSON.parse(lab.List()); view = createLabView($("scene")); view.onTap = id => { if (tab !== "do") show("do"); act("tap", id, "0"); };
+  await Promise.all(["500 16px Barlow", "700 16px Barlow", "700 16px \"Barlow Condensed\""].map(f => document.fonts.load(f))).catch(() => {});       // labels in the 3D view are painted once
   $("wait").hidden = true; addEventListener("hashchange", route); route(); requestAnimationFrame(frame);
   // For tests: open(id, seed) gives the same unknown values every time.
   window.labTest = { open, show, act, orbit: o => Object.assign(view.orbit, o), state: () => JSON.parse(lab.State()), run: seconds => { view.draw(JSON.parse(lab.Frame(seconds)), 1); panel(); }, busy: () => busy };
