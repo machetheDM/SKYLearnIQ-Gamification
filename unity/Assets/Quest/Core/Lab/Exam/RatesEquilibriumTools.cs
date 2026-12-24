@@ -10,6 +10,8 @@ namespace Quest.Lab
     {
         readonly Scene scene; readonly V3 low, high; readonly Shape axes, marks;
         public readonly Prop Screen;
+        /// <summary>The name of the time axis.</summary>
+        public readonly Sign Across;
         public double MinX { get; set; }
         public double MinY { get; set; }
         public double MaxX = 1, MaxY = 1;
@@ -22,7 +24,7 @@ namespace Quest.Lab
             Screen = scene.Add("WallScreen", x, y, z); Screen.Scale = scale; Screen["Axes"].Visible = false;
             axes = Line("334155"); marks = Line("94A3B8");
             Strips(axes, new[] { new[] { new V3(left, top + 0.06, Face - 0.002), new V3(left, bottom, Face - 0.002), new V3(right + 0.08, bottom, Face - 0.002) } }, 0.025);
-            Text(title, 0, 2.24, 0.19); Text(across, (left + right) / 2, 0.2, 0.17);
+            Text(title, 0, 2.24, 0.19); Across = Text(across, (left + right) / 2, 0.2, 0.17);
         }
 
         public Shape Line(string colour, double alpha = 1) { var s = scene.Shape(colour, alpha, true); s.Parent = Screen; return s; }
@@ -253,14 +255,16 @@ namespace Quest.Lab
             Draw(dt);
         }
 
+        /// <summary>Draws one molecule, for example as a key. Call it after Step.</summary>
+        public void One(int kind, V3 at, V3 axis, double big)
+        {
+            var side = V3.Cross(axis, Math.Abs(axis.Y) < 0.9 ? V3.Up : new V3(1, 0, 0)).Unit; var up = V3.Cross(axis, side);
+            foreach (var (colour, size, p) in Shapes[kinds[kind]]) scene.Dots.Add(new Dot { At = at + (axis * p.X + side * p.Y + up * p.Z) * big, Size = big * size, Alpha = 1, Colour = colour });
+        }
+
         void Draw(double dt)
         {
-            foreach (var m in all)
-            {
-                var side = V3.Cross(m.Axis, Math.Abs(m.Axis.Y) < 0.9 ? V3.Up : new V3(1, 0, 0)).Unit; var up = V3.Cross(m.Axis, side);
-                foreach (var (colour, size, at) in Shapes[kinds[m.Kind]])
-                    scene.Dots.Add(new Dot { At = m.At + (m.Axis * at.X + side * at.Y + up * at.Z) * Size, Size = Size * size, Alpha = 1, Colour = colour });
-            }
+            foreach (var m in all) One(m.Kind, m.At, m.Axis, Size);
             for (int i = rings.Count - 1; i >= 0; i--)
             {
                 var (at, age, forward) = rings[i]; age += dt; if (age > 0.5) { rings.RemoveAt(i); continue; }

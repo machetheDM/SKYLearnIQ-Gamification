@@ -55,6 +55,24 @@ public static partial class LabTests
             double Over(string catalyst, string heat) { var b = new Bench("exam-rates-energy-pass", 3); b.Pick("catalyst", catalyst).Pick("heat", heat); double orange = 0, all = 0; for (int i = 0; i < 300; i++) { b.Wait(0.2); orange += b.E.Scene.Dots.Count(d => d.Colour == "F97316") / 10.0; all += b.E.Scene.Dots.Count(d => d.Colour == "7C3AED") / 2.0; } return orange / all; }
             double none = Over("Without", "T₁"), with = Over("With", "T₁"), hot = Over("Without", "Higher (T₂)"); Is(none > 0.03 && with > none * 1.3 && hot > none * 1.3, $"{none} {with} {hot}");
         });
+        yield return ("exam-equilibrium-three-changes: the curves obey Kc and Le Chatelier, and tests agree with the exam graph", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("exam-equilibrium-three-changes", seed);
+                double[] Ends(string change) { b.Pick("change", change).Press("make").Wait(12); return b.E.Graph().Series.Select(s => s.Points.Last().y).ToArray(); }
+                double Kc(double[] c) => c[2] * c[2] / (c[0] * c[0] * c[1]);
+                double T(double k) => 1 / (1 / 1000.0 - Math.Log(k / 280) * 8.31 / -198000);      // van 't Hoff, solved for T
+                Close(T(Kc(b.E.Graph().Series.Select(s => s.Points[0].y).ToArray())), 1180, 1, "Kc at the start");
+                var zero = b.E.Graph().Series.Select(s => s.Points[0].y).ToArray(); var o = Ends("Add O₂"); Close(T(Kc(o)), 1180, 2.5, "adding a gas keeps Kc"); Is(o[0] < zero[0] && o[1] > zero[1] && o[2] > zero[2], "add O₂");
+                var small = Ends("Push the piston in"); Close(T(Kc(small)), 1180, 2.5, "volume keeps Kc"); Is(small[2] / small[0] > zero[2] / zero[0], "a smaller volume favours SO₃"); var large = Ends("Pull the piston out"); Is(large[2] / large[0] < zero[2] / zero[0], "a larger volume favours SO₂");
+                var hot = Ends("Heat"); Close(T(Kc(hot)), 1290, 3, "Kc when hot"); Is(hot[2] < zero[2], "heat favours the reverse reaction"); var cold = Ends("Cool"); Close(T(Kc(cold)), 1090, 6, "Kc when cold"); Is(cold[2] > zero[2], "cooling favours the forward reaction");
+                // What the learner sees in the container at the end of a test agrees with the graph.
+                int sulphur = b.E.Scene.Dots.Count(d => d.Colour == "F5C518") - 2; Close(sulphur * 0.055, 2 * (cold[0] + cold[2]), 0.25, "molecules with sulphur");
+                b.AnswerAll(); b.Q("Le Chatelier: temperature").Prove(); b.Wait(10); string right = RatesEquilibriumRight(b.Q("Le Chatelier: temperature")); string display = b.E.Scene.Signs.First(s => s.Text.Contains(" K")).Text; Is(right.StartsWith("INCREASED") == display.Contains("290"), right + " " + display);
+                b.Q("Pressure change from the graph").Prove(); b.Wait(5); double v = b.E.Scene.Props.Find(p => p.Model.Name == "PistonVessel")["Piston"].Move.Y / 0.75; Is(RatesEquilibriumRight(b.Q("Pressure change from the graph")).StartsWith("INCREASED") == v < 2, "the piston");
+            }
+        });
     }
 
     static string RatesTools2(double v) { string s = Quest.Text.Num(v, 2); if (!s.Contains(',')) s += ","; return s.PadRight(s.IndexOf(',') + 3, '0'); }
