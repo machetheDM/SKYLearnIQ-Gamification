@@ -32,7 +32,12 @@ function createLabView(host) {
 
   // ---- models
   const loader = new T.GLTFLoader(), loaded = {};
-  const load = name => loaded[name] = loaded[name] || new Promise((ok, no) => loader.load(`models/${name}.glb`, g => ok(g.scene), undefined, no));
+// web/pack.js puts the models of a topic in one file; index.json says which file has a model.
+  const files = {}, file = name => files[name] = files[name] || fetch(`models/${name}.json`).then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); }).catch(e => { delete files[name]; throw e; });
+  const load = name => loaded[name] = loaded[name] || (async () => {
+    const pack = await file((await file("index"))[name]), bytes = Uint8Array.from(atob(pack[name]), c => c.charCodeAt(0));
+    return new Promise((ok, no) => loader.parse(bytes.buffer, "", g => ok(g.scene), no));
+  })().catch(e => { delete loaded[name]; throw e; });
   const place = (o, at, turn) => { o.position.set(at[0], at[1], -at[2]); o.rotation.set(-turn[0] * D, -turn[1] * D, turn[2] * D, "YXZ"); };
 
   let props = {}, shapes = {}, signs = {}, dots = null, cam = null, room = null, count = 0;
