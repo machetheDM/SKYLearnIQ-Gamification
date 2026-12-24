@@ -160,7 +160,7 @@ namespace Quest.Lab
             {
                 Concept = "Metals and hydrogen ions", Marks = 2, Ask = "Copper made no gas at all. Use the standard reduction potentials to explain why.",
                 Options = new[] { "Copper is a weaker reducing agent than hydrogen, so it cannot reduce H⁺ ions", "Copper is a stronger reducing agent than hydrogen, so it cannot reduce H⁺ ions", "Copper reacts too slowly, and it would make gas after a longer time", "Copper needs a higher concentration of H⁺ ions to start" },
-                Why = "Copper lies above hydrogen in the table (+0,34 V and 0,00 V), so it does not give its electrons to H⁺ ions. Magnesium, zinc and iron have negative values, and they do.",
+                Why = "The reduction potential of copper (+0,34 V) is higher than that of hydrogen (0,00 V), so copper does not give its electrons to H⁺ ions. Magnesium, zinc and iron have negative values, and they do.",
                 Slips = { new Slip { Option = 1, Code = "agent-swapped", Help = "Which way round? A strong reducing agent gives electrons away easily." }, new Slip { Option = 2, Code = "slow-not-impossible", Help = "Iron is slow. Is copper slow too, or is this reaction not spontaneous at all?" }, new Slip { Option = 3, Code = "slow-not-impossible", Help = "Find Cu and H₂ in the list of potentials. Which one gives electrons away more easily?" } }
             });
             Questions.Add(new Question
