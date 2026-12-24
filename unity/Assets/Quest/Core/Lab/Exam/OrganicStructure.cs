@@ -194,6 +194,14 @@ namespace Quest.Lab
                 var rest = root.Kids.Skip(1).ToArray(); var fan = Fan(root, first * -1, new V3(0, 1, 0), rest, Atoms[root.Kids[0]].Order);
                 for (int k = 0; k < rest.Length; k++) Join(0, rest[k], fan[k], first);
             }
+            // In an acid group, the H atom of –OH is on the same side as the C=O bond.
+            for (int o = 0; o < Atoms.Count; o++)
+            {
+                int c = Atoms[o].Up; if (Atoms[o].El != "O" || c < 0 || Atoms[c].El != "C" || Atoms[o].Kids.Count != 1 || Atoms[Atoms[o].Kids[0]].El != "H") continue;
+                int twice = Atoms[c].Kids.Where(k => Atoms[k].El == "O" && Atoms[k].Order == 2).DefaultIfEmpty(-1).First(); if (twice < 0) continue;
+                var h = Atoms[Atoms[o].Kids[0]]; var d = (Atoms[o].At - Atoms[c].At).Unit; V3 Across(V3 p) => p - d * V3.Dot(p, d);
+                double far = Across(h.At - Atoms[o].At).Length; h.At = Atoms[o].At + d * V3.Dot(h.At - Atoms[o].At, d) + Across(Atoms[twice].At - Atoms[c].At).Unit * far;
+            }
             // Turn the whole molecule in the plane of the page, so that the chain runs level from its first atom to its last.
             var row = Atoms.Where(a => a.Main && a.El != "H").ToList();
             if (row.Count > 1) { var run = row[row.Count - 1].At - row[0].At; double tilt = -Math.Atan2(run.Y, run.X) * 180 / Math.PI; foreach (var a in Atoms) a.At = a.At.Turned(new V3(0, 0, tilt)); }

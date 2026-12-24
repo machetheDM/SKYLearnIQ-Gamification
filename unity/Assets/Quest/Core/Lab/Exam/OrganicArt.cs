@@ -196,7 +196,7 @@ namespace Quest.Lab
             line.Set(points, tri); line.Visible = false;
         }
         public string Colour { set => line.Colour = value; }
-        public void Show(V3 from, V3 to, double strength = 1) { var d = to - from; line.Visible = strength > 0.02 && d.Length > 0.02; line.At = from; line.Turn = OrganicArt.Along(d); double r = thick * strength; line.Scale = new V3(r, d.Length, r); }
+        public void Show(V3 from, V3 to, double strength = 1) { var d = to - from; line.Visible = thick * strength > 0.002 && d.Length > 0.02; line.At = from; line.Turn = OrganicArt.Along(d); double r = thick * strength; line.Scale = new V3(r, d.Length, r); }
         public void Hide() => line.Visible = false;
     }
 }

@@ -6,7 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new OrganicTable(), () => new OrganicFlow(), () => new OrganicMajor()
+            () => new OrganicTable(), () => new OrganicFlow(), () => new OrganicMajor(), () => new OrganicBranch()
         };
     }
 }

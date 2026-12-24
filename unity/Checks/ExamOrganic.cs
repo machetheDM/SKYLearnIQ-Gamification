@@ -136,6 +136,34 @@ public static partial class LabTests
                 b.AnswerAll(); foreach (string r in new[] { "1", "3", "4" }) foreach (string way in new[] { "A", "B" }) { b.Pick("reaction", r).Pick("path", way).Press("play").Wait(6); }
             }
         });
+        yield return ("exam-organic: molecules lie beside each other at real distances", () =>
+        {
+            var scene = new Scene(); var pair = new OrganicPair(scene, 1, 24); int Lines(string name) => pair.Chains(OrganicNames.Get(name)).Lines.Count;
+            foreach (var set in new[] { new[] { "pentane", "2-methylbutane", "2,2-dimethylpropane" }, new[] { "hexane", "2-methylpentane", "2,2-dimethylbutane" } })
+            { var n = set.Select(Lines).ToArray(); Is(n[0] > n[1] && n[1] > n[2] && n[2] > 0 && n[0] <= 24, $"places where {set[0]} and its isomers touch: {string.Join(" ", n)}"); }
+            foreach (var set in new[] { new[] { "methanal", "ethanal", "propanal", "butanal", "pentanal" }, new[] { "methanol", "ethanol", "propan-1-ol", "butan-1-ol", "pentan-1-ol" }, new[] { "methanoic acid", "ethanoic acid", "propanoic acid", "butanoic acid", "pentanoic acid" } })
+            {
+                var n = set.Select(Lines).ToArray(); for (int i = 1; i < 5; i++) Is(n[i] >= n[i - 1], $"a longer chain touches at more places: {set[i]} {string.Join(" ", n)}"); Is(n[4] > n[1], "and in the end at more");
+                foreach (string name in set)
+                {
+                    var m = OrganicNames.Get(name); pair.Groups(m); bool acid = name.EndsWith("acid"), alcohol = name.EndsWith("ol"); Is(pair.Lines.Count == (alcohol ? 1 : 2), name);
+                    foreach (var (a, b, colour) in pair.Lines) { double d = pair.Between(a, b); if (acid || alcohol) Is(Math.Abs(d - 1.8) < 0.05 && colour == OrganicPair.Hydrogen, $"{name}: hydrogen bond {d} Å"); else Is(d > 3 && d < 4.6, $"{name}: C and O are {d} Å apart"); }
+                    for (int i = 0; i < m.Atoms.Count; i++) for (int j = 0; j < m.Atoms.Count; j++) Is(pair.Between(i, j) > (m.Atoms[i].El == "H" || m.Atoms[j].El == "H" ? 1.7 : 2.6), $"{name}: atoms of two molecules are {pair.Between(i, j)} Å apart");
+                }
+            }
+        });
+        yield return ("exam-organic-branch: boiling points and vapour pressures agree with data books", () =>
+        {
+            foreach (var (name, t) in new[] { ("pentane", 36.1), ("2-methylbutane", 27.8), ("2,2-dimethylpropane", 9.5), ("hexane", 68.7), ("2-methylpentane", 60.3), ("2,2-dimethylbutane", 49.7) }) Is(Math.Abs(OrganicBranch.Boils(name, 101.3) - t) < 0.4, $"{name} boils at {OrganicBranch.Boils(name, 101.3)}");
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-organic-branch", seed); var g = b.E.Graph(); double At(string curve, double t) => g.Series.First(s => s.Name == curve).Points.First(p => p.x == t).y;
+                double start = g.MinX.Value; var q = b.Q("Match a curve to a compound"); string top = new[] { "X", "Y", "Z" }.OrderByDescending(c => At(c, start)).First(); Is(q.Options[q.Right] == top, "the most branched compound has the highest curve");
+                // The learner can check the reading: the flask of B boils just above the answer, and not just below it.
+                var read = b.Q("Read a boiling point"); double t = read.Answer(); bool Boils() => b.E.Scene.Signs[3].Text == "It boils"; b.Pick("lid", "Open"); b.Set("temperature", Math.Ceiling(t)).Wait(0.1); Is(Boils(), "B boils"); b.Set("temperature", Math.Floor(t) - 1).Wait(0.1); Is(!Boils(), "B does not boil yet");
+                b.AnswerAll();
+            }
+        });
     }
 
     /// <summary>True if an equation such as C₂H₄ + H₂ → C₂H₆ has the same atoms on both sides. Numbers in front count.</summary>

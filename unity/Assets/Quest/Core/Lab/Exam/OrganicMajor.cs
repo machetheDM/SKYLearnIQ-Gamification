@@ -61,7 +61,7 @@ namespace Quest.Lab
         }
         void Put(Sign s, OrganicStructure m, int atom, int number)
         {
-            int h = m.Hydrogens(atom); s.Text = $"C{number}: {(h == 0 ? "no" : h.ToString())} H"; s.Size = 0.23; var at = stage.Page(atom); s.At = new V3(at.X, 2.12, -0.2);
+            int h = m.Hydrogens(atom); s.Text = $"C{number}: {(h == 0 ? "no" : h.ToString())} H"; s.Size = 0.23; var at = stage.Page(atom); s.At = new V3(at.X + (reaction.Index > 0 ? 0 : atom == 0 ? -0.42 : 0.42), 2.12, -0.2);
         }
 
         void Ask()
