@@ -79,7 +79,7 @@ namespace Quest.Lab
             bool parts = first.Closed && (showParts || known);
             var black = new V3(real * k, 0, ByP * k); given.Show(from, black, true, black * 0.5 + new V3(side * 0.6, 0, 0.5));      // past the tip, clear of S
             forceP.Show(from, north1, parts, new V3(-side * 0.7, 0, 0.1)); forceS.Show(from, east1, parts && q != 0, new V3(Math.Sign(q) * 0.55, 0, -0.42));
-            sum.Show(from + new V3(0, 0.05, 0), north1 + east1, parts && !known && q != 0, (north1 + east1) * 0.5 + new V3(Math.Sign(q) * 0.75, 0, 0.25));
+            sum.Show(from + new V3(0, 0.05, 0), north1 + east1, parts && !known && q != 0, (north1 + east1) * 0.5 + new V3(Math.Sign(q) * 0.6, 0, 1));
         }
 
         Action See(double at, string say, bool parts = false) => () => { trial = at; tryS.Value = at; showParts = parts; Message = say; };
