@@ -69,7 +69,7 @@ function createLabView(host) {
       const all = Object.fromEntries(await Promise.all(names.map(async n => [n, await load(n)])));
       if (me !== count) return;
       api.models = all;
-      if (info.room) { room = build(null, all[info.room]).g; }
+      if (info.room) { room = build(null, all[info.room]).g; room.traverse(o => { o.castShadow = false; }); }
       dots = new T.InstancedMesh(speck, new T.MeshLambertMaterial({ transparent: true, opacity: 0.85 }), MAX); dots.setColorAt(0, C.set(0xffffff)); dots.count = 0; dots.frustumCulled = false; dots.renderOrder = 4; stage.add(dots);
     },
     draw(f, dt) {
