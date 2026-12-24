@@ -8,7 +8,7 @@ namespace Quest.Lab
         {
             () => new BalconyBounce(), () => new ProjectileBalloonDrop(), () => new ProjectileBalloonRise(),
             () => new ProjectileTwoFromRoof(), () => new ProjectileTwoMeet(),
-            () => new ProjectileGraphBounce()
+            () => new ProjectileGraphBounce(), () => new ProjectileDropPast(), () => new ProjectilePastDoor()
         };
     }
 }

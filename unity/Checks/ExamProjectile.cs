@@ -100,6 +100,28 @@ public static partial class LabTests
                 Is(b.E.Scene.Signs.Any(s => s.Text == "X"), "X is hidden"); b.AnswerAll(); b.Wait(0.1); Is(b.E.Scene.Signs.All(s => s.Text != "X"), "X is shown after its question");
             }
         });
+        yield return ("exam-drop-past-point: the scene agrees with the equations", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-drop-past-point", seed); var ball = ProjectileProp(b, "Ball"); double roof = ProjectileProp(b, "ProjectileTower").At.Y, r = ball.At.Y - roof, times = ProjectileGiven(b, 0, "h metres"), second = ProjectileGiven(b, 0, " s to fall");
+                double place = roof * times / (times + 1), atB = 0, t = 0, last = roof, v = 0; b.Press("play");
+                for (; ball.At.Y - r > 1e-6; t += 0.001) { Is(t < 5, "it lands"); b.E.Step(0.001); double y = ball.At.Y - r; v = Math.Max(v, (last - y) / 0.001); last = y; if (atB == 0 && y <= place) atB = t; }
+                Close(t - atB, second, 0.004, "from B to C"); Close(b.Q("Time for the first part").Answer(), atB, 0.004, "from A to B"); Close(b.Q("Speed at the ground").Answer(), v, 0.03, "speed"); Close(b.Q("Height of A").Answer(), roof, 1e-6, "height of A"); Close(b.Q("Height of B").Answer(), place, 0.011, "height of B");
+            }
+        });
+        yield return ("exam-thrown-past-door: the scene agrees with the equations", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("exam-thrown-past-door", seed); var ball = ProjectileProp(b, "Ball"); double roof = ProjectileProp(b, "ProjectileTower").At.Y, r = ball.At.Y - roof, up = ProjectileGiven(b, 0, " m·s⁻¹"), door = ProjectileGiven(b, 1, " m high");
+                Close(ProjectileProp(b, "ProjectileDoor").Scale * 2, door, 1e-9, "the door is as high as the problem says"); Close(ProjectileGiven(b, 0, " m high"), roof, 1e-9, "the building too");
+                double high = roof, top = 0, atDoor = 0, t = 0; b.Press("play");
+                for (; ball.At.Y - r > 1e-6; t += 0.0005) { Is(t < 8, "it lands"); b.E.Step(0.0005); double y = ball.At.Y - r; if (y > high) { high = y; top = t; } if (atDoor == 0 && y <= door) atDoor = t; }
+                Close(b.Q("Time to the highest point").Answer(), top, 0.003, "time to the top"); Close(b.Q("Velocity at the ground").Answer(), Math.Sqrt(19.6 * high), 0.01, "speed from the greatest height"); Close(b.Q("Time to pass the door").Answer(), t - atDoor, 0.003, "time past the door");
+                b.Q("Time to pass the door").Show(); b.Wait(2); Is(b.E.Scene.Distance < 15, "the camera is near the door"); b.Q("Net force on the way up").Show(); b.Wait(0.2); Is(b.E.Scene.Distance > 40, "and far away again");
+            }
+        });
     }
 
     /// <summary>The square of the first velocity, which is the second number on the velocity axis of the graph.</summary>
