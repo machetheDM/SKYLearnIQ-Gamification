@@ -50,13 +50,14 @@ namespace Quest.Lab
     class ProjectileBall
     {
         public readonly Prop Prop;
-        readonly VectorArrow arrow; readonly Sign name; readonly double radius, look, letter; readonly string colour;
+        readonly VectorArrow arrow; readonly Sign name, tag; readonly double radius, look, letter; readonly string colour;
         public double X;
-        public ProjectileBall(Scene scene, double x, double letter, double look, string colour, string arrowName = "v")
+        public ProjectileBall(Scene scene, double x, double letter, double look, string colour, string tag = "")
         {
             X = x; this.look = look; this.letter = letter; this.colour = colour;
             Prop = scene.Add("Ball"); Prop.Scale = letter * 0.4 / 0.18; radius = letter * 0.4; Prop.Tap = "play";
-            arrow = new VectorArrow(scene, "059669", letter * 0.11); name = scene.Label(arrowName, 0, 0, 0, letter, "047857");
+            arrow = new VectorArrow(scene, "059669", letter * 0.11); name = scene.Label("v", 0, 0, 0, letter, "047857");
+            if (tag != "") this.tag = scene.Label(tag, 0, 0, 0, letter, colour);
         }
 
         /// <summary>Squash is 1 for a round ball, and less while the ground pushes it.</summary>
@@ -67,6 +68,7 @@ namespace Quest.Lab
             double y = height + radius * squash; Prop.At = new V3(X, y, 0); Prop.Turn = new V3(0, 0, squash < 1 ? 0 : turn);
             double side = X + radius + letter * 0.45, from = Math.Max(y, 0.1 - v * look);       // near the ground the arrow moves up, so that it stays above the ground
             arrow.Show(new V3(side, from, 0), new V3(0, v * look, 0), withArrow && Prop.Visible);
+            if (tag != null) { tag.Visible = Prop.Visible; tag.At = new V3(X - radius - letter * 0.75, y, 0); }
             name.Visible = arrow.Shape.Visible; name.At = new V3(side + letter * 1.0, from + v * look / 2, 0);
         }
     }
@@ -138,6 +140,9 @@ namespace Quest.Lab
             Add(scene.Shape(colour, 0.45, true).Set(at, new[] { 0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2 }), when);
         }
 
+        /// <summary>Asks the learner to draw first. The curves come later.</summary>
+        public void Blank(Func<bool> until, string text = "Draw your graph on paper.\nYou will see it here later.") => Text(text, new V3((left + right) / 2, (low + high) / 2, Z), "64748B", () => !until());
+
         /// <summary>Call this in Pose. Shows what may be seen now, and moves the dots.</summary>
         public void Show(double now)
         {
@@ -157,6 +162,15 @@ namespace Quest.Lab
         readonly Shape line;
         public ProjectileLevel(Scene scene, double letter, string colour) { line = scene.Shape(colour, 0.6, true).Lines(new[] { (V3.Zero, new V3(1, 0, 0)) }, letter * 0.045); }
         public void Show(bool visible, double x, V3 to) { line.Visible = visible && to.X > x; line.At = new V3(x, to.Y, to.Z - 0.05); line.Scale = new V3(Math.Max(0.01, to.X - x), 1, 1); }
+    }
+
+    /// <summary>A bar between two heights that can change, with a label.</summary>
+    class ProjectileGap
+    {
+        readonly Shape line; readonly Sign name; readonly double letter;
+        public ProjectileGap(Scene scene, double letter, string colour) { this.letter = letter; line = scene.Shape(colour, 1, true).Lines(new[] { (V3.Zero, V3.Up) }, letter * 0.06); name = scene.Label("", 0, 0, 0, letter, colour); }
+        public void Show(bool visible, double x, double from, double to, string text)
+        { line.Visible = name.Visible = visible; line.At = new V3(x, from, -0.4); line.Scale = new V3(1, Math.Max(0.01, to - from), 1); name.Text = text; name.At = new V3(x, (from + to) / 2, -0.5); }
     }
 
     static class ProjectileShapes

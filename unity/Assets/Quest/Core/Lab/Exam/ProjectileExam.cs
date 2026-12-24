@@ -6,7 +6,8 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new BalconyBounce(), () => new ProjectileBalloonDrop()
+            () => new BalconyBounce(), () => new ProjectileBalloonDrop(), () => new ProjectileBalloonRise(),
+            () => new ProjectileTwoFromRoof()
         };
     }
 }
