@@ -4,6 +4,10 @@ namespace Quest.Lab
 {
     public static class ElectrochemLab
     {
-        public static readonly Func<Experiment>[] All = { };
+        public static readonly Func<Experiment>[] All =
+        {
+            () => new GalvanicCell(), () => new MetalDisplacement(), () => new HalogenDisplacement(), () => new CopperChlorideElectrolysis(),
+            () => new CopperRefining(), () => new BrineElectrolysis(), () => new AluminiumSmelter(), () => new RustingProtection()
+        };
     }
 }
