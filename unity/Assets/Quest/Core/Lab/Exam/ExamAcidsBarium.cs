@@ -50,7 +50,7 @@ namespace Quest.Lab
             acid = Scene.Add("BeakerSmall", AcidHome.X, AcidHome.Y, AcidHome.Z); acid.Tap = "play";
             beaker = Scene.Add("Beaker", 0.25, 0.02, -0.4); beaker.Tap = "play";
             stock.Liquid.Colour = "C7D8FA"; acid.Liquid.Colour = "F6C9C9"; beaker.Liquid.Colour = "C7D8FA"; stock.Liquid.Alpha = acid.Liquid.Alpha = beaker.Liquid.Alpha = 0.7;
-            Scene.Label($"Ba(OH)₂\n{Num(made)} cm³", StockHome.X + 0.1, 0.05, -1.5, 0.2, "1D4ED8"); Scene.Label($"HCl\n{Num(va)} cm³\n{Num(ca)} mol·dm⁻³", AcidHome.X, 1.25, AcidHome.Z, 0.2, "B91C1C");
+            Scene.Label($"Ba(OH)₂\n{Num(made)} cm³", -2.17, 0.42, -0.6, 0.2, "1D4ED8"); Scene.Label($"HCl\n{Num(va)} cm³\n{Num(ca)} mol·dm⁻³", AcidHome.X, 1.25, AcidHome.Z, 0.2, "B91C1C");
             var probe = Scene.Add("PhProbe", 0.37, 0.12, -0.6); probe.Turn = new V3(-6, 0, -10);
             var box = Scene.Add("PhMeter", 2.25, 0, -0.35, 6); meter = Scene.Display(box, "Display", 0.26);
             Scene.Cable(probe.Anchor("Cable"), box.Anchor("Socket"), "1F2937", 0.25);

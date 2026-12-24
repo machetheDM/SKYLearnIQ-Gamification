@@ -54,8 +54,8 @@ namespace Quest.Lab
             gas = Scene.Emit(new Emitter { Size = 0.026, Colour = "FFFFFF", Speed = new V3(0, 0.55, 0), Spread = 0.17, Wander = 0.1, Life = 1.6, Alpha = 0.95 });
             lens = new AcidsDrop(Scene, 2.42, 4.0, 1.0, 42, 0.95);
             Ask();
-            Story((2, "Weigh the sample", "White lumps are CaCO₃. The brown grains are impurities. The red beads are the HCl in the beaker. Press Play."),
-                (7, "Limestone reacts", "Each CaCO₃ takes 2 HCl. Bubbles of CO₂ leave the beaker."),
+            Story((2, "Weigh the sample", "The white lumps are CaCO₃. The brown grains are impurities. The red beads are the HCl in the beaker. Press Play."),
+                (7, "Limestone reacts", "Each CaCO₃ (a grey lump on the board) takes 2 HCl. Bubbles of CO₂ leave the beaker."),
                 (3, "Bubbles stop", "All the CaCO₃ is gone, but some acid is left. The brown grains did not react."));
         }
 
@@ -76,9 +76,9 @@ namespace Quest.Lab
             Scene.Dots.Clear();
             bool real = used.Closed; int total = real ? (int)Math.Round(Added * 500) : 20, over2 = real ? rest / 2 : 6, lumps = (total - over2) / 2;
             board.Begin(total, real ? "1 red bead = 0,002 mol of HCl     1 lump = 0,002 mol of CaCO₃" : "The number of beads is not to scale");
-            board.Top(total, AcidsMoles.Acid, 1, null, new AcidsMoles.Team { Units = lumps, Links = 2, Lump = true, Colour = "B45309", Go = eaten, From = beaker.At + V3.Up * 0.8 });
+            board.Top(total, AcidsMoles.Acid, 1, null, new AcidsMoles.Team { Units = lumps, Links = 2, Lump = true, Colour = "475569", Go = eaten, From = beaker.At + V3.Up * 0.8 });
             board.Span(0, 0, total, true, "HCl added: " + (used.Closed ? Num(Added, 4) : "?") + " mol", AcidsMoles.Ink);
-            if (StepNow == 2) { board.Span(1, 0, total - over2, false, "used by CaCO₃\n" + (used.Closed ? Num(Used, 4) : "?") + " mol", "B45309"); board.Span(2, total - over2, total, false, "left over\n" + (used.Closed ? Num(Added - Used, 4) : "?") + " mol", AcidsMoles.Acid); }
+            if (StepNow == 2) { board.Span(1, 0, total - over2, false, "used by CaCO₃\n" + (used.Closed ? Num(Used, 4) : "?") + " mol", "475569"); board.Span(2, total - over2, total, false, "left over\n" + (used.Closed ? Num(Added - Used, 4) : "?") + " mol", AcidsMoles.Acid); }
             int gone = (int)Math.Round(eaten * 10);
             lens.Set(("H₃O⁺", 14 - gone), ("Cl⁻", 14)); lens.Step(dt); Tell();
         }
