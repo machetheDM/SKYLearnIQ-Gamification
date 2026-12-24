@@ -8,7 +8,7 @@ namespace Quest.Lab
     /// <summary>A train drives towards a cliff and its driver hears the echo of the hooter. 1 unit is 2 m.</summary>
     public class TrainHooterEcho : ExamProblem
     {
-        const double Sound = 340, Metres = 2, Length = 0.45, Cliff = 9, Home = -5.6;     // m·s⁻¹, metres in a unit, s, units, units
+        const double Sound = 340, Metres = 2, Length = 0.36, Cliff = 9, Home = -3.6;     // m·s⁻¹, metres in a unit, s, units, units
         double fs, vs;                                          // Hz, m·s⁻¹
         double AtCliff => fs * Sound / (Sound - vs);
         double Echo => AtCliff * (Sound + vs) / Sound;
@@ -37,12 +37,12 @@ namespace Quest.Lab
         protected override void Build()
         {
             fs = 320 + 10 * Random.Next(0, 17); vs = 22 + 2 * Random.Next(0, 7);
-            Scene.Room = "WavesValley"; Scene.Look(0.6, 2.0, 0, 20.5, -9, 9);
+            Scene.Room = "WavesValley"; Scene.Look(2.4, 3.0, 0, 24, -10, 7);
             wagon = Scene.Add("WavesWagon"); train = Scene.Add("WavesTrain"); train.Tap = "play"; train.Scale = wagon.Scale = 1 / Metres;
-            sent = new WavesArcs(Scene, 12, "1D4ED8", 0, 26); back = new WavesArcs(Scene, 13, "C2410C", 180, 26);
+            sent = new WavesArcs(Scene, 12, "1D4ED8", 0, 26); back = new WavesArcs(Scene, 13, "C2410C", 180, 17);
             sentGap = Scene.Shape("1D4ED8", 1, true); backGap = Scene.Shape("C2410C", 1, true);
             sentName = Scene.Label("", 0, 0, 0, 0.3, "1D4ED8"); backName = Scene.Label("", 0, 0, 0, 0.3, "9A3412");
-            driver = Scene.Label("", 0, 0, 0, 0.3); wall = Scene.Label("", 8.0, 4.6, -1.0, 0.3);
+            driver = Scene.Label("", 0, 0, 0, 0.32); wall = Scene.Label("", 9.4, 6.6, -2.6, 0.32);
             Ask();
             Timeline(Length, 1 / 20.0);
             waves = Choice("waves", "Show the waves", new[] { "All", "Sent out", "Reflected" }, () => { gaps = false; });
@@ -71,7 +71,7 @@ namespace Quest.Lab
             bool a = gaps && out1.Count > 2 && waves.Index != 2, b = gaps && back1.Count > 2 && waves.Index != 1;
             sentGap.Visible = sentName.Visible = a; backGap.Visible = backName.Visible = b;
             if (a) Gap(sentGap, sentName, out1[out1.Count - 1].From.X + out1[out1.Count - 1].Radius, out1[out1.Count - 2].From.X + out1[out1.Count - 2].Radius, height + 0.55, height + 1.05);
-            if (b) Gap(backGap, backName, back1[back1.Count - 1].From.X - back1[back1.Count - 1].Radius, back1[back1.Count - 2].From.X - back1[back1.Count - 2].Radius, height - 0.55, height - 1.0);
+            if (b) Gap(backGap, backName, back1[0].From.X - back1[0].Radius, back1[1].From.X - back1[1].Radius, height - 0.55, height - 1.0);
             driver.Text = echo.Closed ? "Echo: " + Num(Echo) + " Hz" : "Driver"; driver.At = new V3(Hooter(Now) - 0.5, 2.75, 0);
             wall.Text = cliff.Closed ? "At the cliff: " + Num(AtCliff) + " Hz" : "Cliff";
         }
@@ -114,7 +114,7 @@ namespace Quest.Lab
                     new Slip { Option = 2, Code = "hooter-frequency-only", Help = "The hooter sends out a front at equal times. But where is the train each time?" },
                     new Slip { Option = 3, Code = "speed-of-sound-changes", Help = "The speed of sound depends on the air only." }
                 },
-                Show = With(1, Run(() => 0, () => 0.16, "Watch where the hooter is each time that a new wave front starts."))
+                Show = With(1, Run(() => 0, () => 0.13, "Watch where the hooter is each time that a new wave front starts."))
             });
             Questions.Add(cliff = new Question
             {
@@ -126,8 +126,8 @@ namespace Quest.Lab
                     new Slip { Code = "source-as-listener", Value = () => fs * (Sound + vs) / Sound, Help = "For this step the train is the source and the cliff is the listener. Where does the speed of the source belong?" }
                 },
                 Working = () => new[] { "The cliff is the listener and it stands still. The train is the source.", "f<sub>L</sub> = v / (v − v<sub>s</sub>) × f<sub>s</sub>", $"= 340 / (340 − {Num(vs)}) × {Num(fs)}", $"= {Num(AtCliff)} Hz" },
-                Show = With(1, Run(() => 0, () => 0.16, "Only the blue waves are shown. Which one moves here: the source or the listener?")),
-                Prove = With(1, Freeze(() => 0.12, "The blue waves reach the cliff closer together than when the train stands still. The scene shows the frequency there."))
+                Show = With(1, Run(() => 0, () => 0.13, "Only the blue waves are shown. Which one moves here: the source or the listener?")),
+                Prove = With(1, Freeze(() => 0.13, "The blue waves reach the cliff closer together than when the train stands still. The scene shows the frequency there."))
             });
             Questions.Add(new Question
             {
@@ -143,7 +143,7 @@ namespace Quest.Lab
                     new Slip { Option = 1, Code = "forgot-second-shift", Help = "That is true at the cliff. But the driver doesn't stand still." }, new Slip { Option = 2, Code = "distance-changes-frequency", Help = "A sound gets softer with distance. Its frequency doesn't change." },
                     new Slip { Option = 3, Code = "against-means-lower", Help = "Does the driver meet more waves each second, or fewer?" }
                 },
-                Show = With(2, Run(() => 0.16, () => Length, "Only the orange waves are shown. Watch the driver meet them."))
+                Show = With(2, Run(() => 0.12, () => Length, "Only the orange waves are shown. Watch the driver meet them."))
             });
             Questions.Add(echo = new Question
             {
@@ -155,7 +155,7 @@ namespace Quest.Lab
                     new Slip { Code = "same-formula-twice", Value = () => AtCliff * Sound / (Sound - vs), Help = "In this step the train is the listener, not the source. Where does the speed of the listener belong?" }
                 },
                 Working = () => new[] { "Now the cliff is the source and it stands still. The driver is the listener.", "f<sub>L</sub> = (v + v<sub>L</sub>) / v × f<sub>s</sub>", $"= (340 + {Num(vs)}) / 340 × {Num(AtCliff)}", $"= {Num(Echo)} Hz" },
-                Show = With(2, Run(() => 0.16, () => Length, "The cliff is the source of the orange waves. Which one moves now: the source or the listener?")),
+                Show = With(2, Run(() => 0.12, () => Length, "The cliff is the source of the orange waves. Which one moves now: the source or the listener?")),
                 Prove = With(0, Freeze(() => 0.3, "The reflected waves have the same short wavelength as the waves that reach the cliff. The driver also moves towards them, so the frequency goes up a second time."), true)
             });
             Questions.Add(new Question
@@ -173,7 +173,7 @@ namespace Quest.Lab
                     new Slip { Option = 2, Code = "moving-means-lower", Help = "Compare the velocity of the driver with the velocity of the hooter." },
                     new Slip { Option = 3, Code = "constant-velocity-reason", Help = "The cliff also gets sound from a train with a constant velocity, and there the frequency is higher. What is different for the driver?" }
                 },
-                Show = With(1, Run(() => 0, () => 0.16, "Look at the distance between the driver and the hooter while the train moves."))
+                Show = With(1, Run(() => 0, () => 0.13, "Look at the distance between the driver and the hooter while the train moves."))
             });
         }
     }

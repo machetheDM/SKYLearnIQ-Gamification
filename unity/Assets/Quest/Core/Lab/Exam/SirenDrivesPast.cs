@@ -37,7 +37,7 @@ namespace Quest.Lab
         {
             double vs = 22 + 2 * Random.Next(0, 7), fs = 520 + 20 * Random.Next(0, 18);
             near = Math.Round(fs * Sound / (Sound - vs)); away = Math.Round(fs * Sound / (Sound + vs));
-            Scene.Room = "Street"; Scene.Look(0, 1.5, 0.6, 19, 5, 15);
+            Scene.Room = "Street"; Scene.Look(0, 1.5, 0.6, 22, 4, 14);
             ambulance = Scene.Add("Ambulance"); ambulance.Scale = 1 / Metres; ambulance.Tap = "play";
             var person = Scene.Add("Listener", 0, 0.075, 1.35); person.Scale = 1.15 / Metres;
             ear = Scene.Label("", 0, 1.5, 1.35, 0.3);

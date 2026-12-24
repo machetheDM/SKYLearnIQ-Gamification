@@ -8,7 +8,7 @@ namespace Quest.Lab
     /// <summary>A learner in a car drives towards a town siren at different speeds and records the frequency. 1 unit is 2 m.</summary>
     public class DriveTowardsSiren : ExamProblem
     {
-        const double Metres = 2, Length = 0.8, SirenX = 5.4;    // metres in a unit, s, units
+        const double Metres = 2, Length = 0.6, SirenX = 4.4;    // metres in a unit, s, units
         const int Slow = 10, Fast = 20, Third = 30;             // m·s⁻¹
         double at10, at20;                                      // Hz, the readings, to one decimal
         double Source => 2 * at10 - at20;                       // Hz, where the line meets the vertical axis
@@ -47,7 +47,7 @@ namespace Quest.Lab
         {
             double v = 334 + 3 * Random.Next(0, 5), f = 600 + 20 * Random.Next(0, 16);
             at10 = Math.Round(f * (v + Slow) / v, 1); at20 = Math.Round(f * (v + Fast) / v, 1);
-            Scene.Room = "Street"; Scene.Look(-1.2, 1.4, 0.6, 19.5, 4, 15);
+            Scene.Room = "Street"; Scene.Look(-1.3, 1.6, 0.6, 20.5, 3, 14);
             pole = Scene.Add("WavesSirenPole", SirenX, 0.05, 1.5);
             car = Scene.Add("FamilyCar"); car.Scale = 1 / Metres; car.Tap = "play";
             rings = new WavesRings(Scene, 15);
@@ -68,7 +68,7 @@ namespace Quest.Lab
         protected override void Pose(double dt)
         {
             blink += dt;
-            double x = Away ? 3.4 - Speed * Now / Metres : -9 + Speed * Now / Metres;
+            double x = Away ? 2.6 - Speed * Now / Metres : -7 + Speed * Now / Metres;
             WavesShapes.Drive(car, x, Away ? -1.7 : 0, Metres, blink, Away);
             pole["Light"].Glow = blink % 0.8 < 0.4 ? 1 : 0.15;
             double v = Sound; int oneIn = (int)Math.Round(3.2 * Source / v); double gap = oneIn / Source;

@@ -47,8 +47,8 @@ public static partial class LabTests
                 double fs = b.Q("Frequency of the siren from the graph").Answer(), v = b.Q("Speed of sound").Answer();
                 Is(v > 325 && v < 356, "the speed of sound is possible: " + v); WavesNear((v + 10) / v * fs, f10, 0.0002, "10 m/s"); WavesNear((v + 20) / v * fs, f20, 0.0002, "20 m/s");
                 WavesNear((v + 30) / v * b.Q("A new siren and a faster car").Answer(), f10, 1e-6, "the new siren");
-                b.AnswerAll(); b.Q("Speed of sound").Prove(); b.Wait(14);
-                Close(WavesNumber(b.Read("Waves sent out")) / 0.8, fs, 1.3, "waves from the siren"); Close(WavesNumber(b.Read("Waves that reached the car")) / 0.8, f10, 1.3, "waves at the car");
+                b.AnswerAll(); b.Q("Speed of sound").Prove(); b.Wait(10);
+                Close(WavesNumber(b.Read("Waves sent out")) / 0.6, fs, 1.7, "waves from the siren"); Close(WavesNumber(b.Read("Waves that reached the car")) / 0.6, f10, 1.7, "waves at the car");
                 b.Q("Graph for driving away").Prove(); b.Wait(1); WavesNear(WavesNumber(b.Read("App in the car")), (v - 30) / v * fs, 0.001, "driving away");
             }
         });
@@ -60,9 +60,9 @@ public static partial class LabTests
                 var n = WavesNumbers(((ExamProblem)b.E).Problem[0]); double vs = n[0], fs = n.Last(), echo = b.Q("Frequency of the echo").Answer(), wall = b.Q("Frequency at the cliff").Answer();
                 WavesNear(echo, fs * (340 + vs) / (340 - vs), 1e-9, "both shifts"); WavesNear(wall * (340 - vs), fs * 340, 1e-9, "one shift"); Is(b.Read("Frequency at the cliff") == "?", "hidden");
                 // At one moment, find how far apart the reflected fronts are, and how fast the train closes on them.
-                b.Set("time", 0.3).Wait(0.02); var fronts = WavesVisible(b, "C2410C").Select(s => (s.At.X - s.Scale.X) * 2).OrderBy(x => x).ToList(); Is(fronts.Count >= 3, "fronts are visible");
+                b.Set("time", 0.27).Wait(0.02); var fronts = WavesVisible(b, "C2410C").Select(s => (s.At.X - s.Scale.X) * 2).OrderBy(x => x).ToList(); Is(fronts.Count >= 3, "fronts are visible");
                 double gap = fronts[2] - fronts[1]; int each = (int)Math.Round(gap / (340 / wall)); WavesNear(gap / each, 340 / wall, 0.001, "wavelength of the reflected sound"); WavesNear((340 + vs) / (gap / each), echo, 0.001, "waves met each second");
-                double x = train.At.X; b.Set("time", 0.4).Wait(0.02); WavesNear((train.At.X - x) * 2 / 0.1, vs, 0.03, "speed of the train");
+                double x = train.At.X; b.Set("time", 0.36).Wait(0.02); WavesNear((train.At.X - x) * 2 / 0.09, vs, 0.03, "speed of the train");
                 Is(train.At.X < 8, "the train stops before the cliff"); b.AnswerAll(); Is(b.E.Percent == 100, "all right");
             }
         });

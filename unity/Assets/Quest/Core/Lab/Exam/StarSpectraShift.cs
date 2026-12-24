@@ -15,7 +15,7 @@ namespace Quest.Lab
         double Seen => Math.Round(486 * (1 + red));             // nm, the 486 nm line in the light of the galaxy that moves away
 
         readonly Prop[] galaxies = new Prop[2];
-        readonly Shape[] arrows = new Shape[2]; readonly Sign[] motions = new Sign[2];
+        readonly Shape[] arrows = new Shape[2]; readonly Sign[] names = new Sign[2];
         readonly List<Shape> copies = new List<Shape>();
         LabSlider slide;
         Question which;
@@ -57,8 +57,8 @@ namespace Quest.Lab
             {
                 double x = i == 0 ? -2.3 : 2.3;
                 galaxies[i] = Scene.Add("Galaxy", x, 5.75, 4); galaxies[i].Scale = 1.05; galaxies[i].Turn = new V3(0, 0, i * 50); galaxies[i].Tap = "copy";
-                Scene.Label("Galaxy " + "YZ"[i], x, 4.72, 2, 0.28);
-                arrows[i] = Scene.Shape("FDE047", 1, true); motions[i] = Scene.Label("", x, 6.95, 2, 0.26);
+                names[i] = Scene.Label("Galaxy " + "YZ"[i], x, 4.72, 2, 0.28);
+                arrows[i] = Scene.Shape("FDE047", 1, true); arrows[i].Visible = false;
             }
             Ask();
             Button("copy", "Put the copy on spectrum X again", () => slide.Set(0));
@@ -82,11 +82,10 @@ namespace Quest.Lab
                 bool away = i + 1 == moving; double t = which.Closed ? clock % 5 / 5 : 0, x = i == 0 ? -2.3 : 2.3;
                 var way = new V3(x > 0 ? 0.45 : -0.45, 0.16, 0.9) * (away ? 1 : -1);
                 galaxies[i].At = new V3(x, 5.75, 4) + way * (which.Closed ? (t - (away ? 0 : 1)) * 3.2 + (away ? 0 : 3.2 * 0.6) : 0);
-                arrows[i].Visible = which.Closed; motions[i].Visible = which.Closed;
-                if (!which.Closed || motions[i].Text != "") continue;
-                motions[i].Text = away ? "moves away" : "moves towards the Earth";
-                var tail = new V3(x + (x > 0 ? 0.75 : -0.75), 5.55, 1); var tip = way.Unit; var flat = new V3(tip.X * 2.2, tip.Y * 2.2, tip.Z * 1.2);
-                arrows[i].Arrow(tail - flat * 0.25, tail + flat * 0.45, 0.06);
+                if (!which.Closed || arrows[i].Visible) continue;
+                names[i].Text = "YZ"[i] + (away ? " moves away" : " moves closer");
+                double side = x > 0 ? 1 : -1; var far = new V3(x + 1.6 * side, 6.5, 2.5); var close = new V3(x + 0.55 * side, 5.75, 1);
+                arrows[i].Visible = true; if (away) arrows[i].Arrow(close, far, 0.06); else arrows[i].Arrow(far, close, 0.06);
             }
         }
 
