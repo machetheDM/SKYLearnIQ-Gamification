@@ -68,9 +68,11 @@ public static partial class LabTests
                 Close(good / wanted, 1, 0.012, "careful work");
                 Close(b.Q("Concentration from the mass").Answer() / good, 1, 0.012, "the calculated concentration agrees with the real one");
                 b.Press("again");
-                Is(Prepare(b, 126, 0, 0) / wanted < 0.975, "without rinsing it is too dilute");
+                // Compared with the mass weighed, so that a small weighing error cannot hide the loss.
+                double Weighed() => b.E.Table.Rows.Last()[0].Number / 126 / 0.25;
+                good = Prepare(b, 126, 0, 0); Is(good / Weighed() < 0.978, $"without rinsing it is too dilute: {good / Weighed()}");
                 b.Press("again");
-                good = Prepare(b, 126, 3, 5); Is(good / (b.E.Table.Rows.Last()[0].Number / 126 / 0.25) < 0.988, "overfilled it is too dilute");
+                good = Prepare(b, 126, 3, 5); Is(good / Weighed() < 0.988, "overfilled it is too dilute");
                 b.Press("again");
                 Close(Prepare(b, 90, 3, 0) / wanted, 90 / 126.0, 0.015, "without the crystal water in M it is far too dilute");
                 Is(b.E.Table.Rows.Select(r => r[2].Text).SequenceEqual(new[] { "To the mark", "To the mark", "Above the mark", "To the mark" }), "volumes");
@@ -137,6 +139,7 @@ public static partial class LabTests
                     foreach (var c in new[] { "1,0 mol·dm⁻³", "0,1 mol·dm⁻³" }) b.Pick("acid", acid).Wait(1.5).Pick("concentration", c).Wait(1.5).Press("magnesium").Wait(14).Record();
                 var r = b.E.Table.Rows; // HCl 1,0; HCl 0,1; ethanoic 1,0; ethanoic 0,1
                 Close(r[0][3].Number, 0, 0.05, "pH"); Close(r[1][3].Number, 1, 0.05, "pH"); Close(r[2][3].Number, 2.4, 0.05, "pH"); Close(r[3][3].Number, 2.9, 0.05, "pH");
+                Is(r.All(row => row[4].Number > 0), "every acid makes some gas");
                 for (int i = 0; i < 3; i++) Is(r[i][2].Number > r[i + 1][2].Number * 1.3 && r[i][4].Number > r[i + 1][4].Number, "order of current and gas in row " + i);
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }

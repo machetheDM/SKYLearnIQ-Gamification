@@ -65,7 +65,7 @@ namespace Quest.Lab
             for (int i = 0; i < 3; i++)
             {
                 var b = bottles[i] = Scene.Add("VinegarBottle", -4.0 + i * 0.85, 0, 0.35);
-                b.Tap = "vinegar"; b.Liquid.Colour = brands[i].liquid; b.Liquid.Alpha = 0.75; b.Liquid.Volume = 410;
+                Face(b, 2, -13.4); b.Tap = "vinegar"; b.Liquid.Colour = brands[i].liquid; b.Liquid.Alpha = 0.75; b.Liquid.Volume = 410;
                 b["Band"].Colour = b["Cap"].Colour = brands[i].band;
                 Scene.Display(b, "Name", 0.095, "FFFFFF").Text = brands[i].name;
                 Scene.Display(b, "Label", 0.105).Text = "VINEGAR\n" + Num(brands[i].label) + " % acid";

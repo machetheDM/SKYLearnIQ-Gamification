@@ -62,7 +62,7 @@ namespace Quest.Lab
             balance = Scene.Add("Balance", -1.6, 0, 0.1); balance.Tap = "zero";
             display = Scene.Display(balance, "Display", 0.19, "8CF5B0");
             boat = Scene.Add("WeighBoat"); pile = Scene.Add("CrystalPile");
-            tub = Scene.Add("ChemicalTub", -3.35, 0, 0.45); tub.Tap = "scoop";
+            tub = Scene.Add("ChemicalTub", -3.35, 0, 0.45); Face(tub, 1.3, -10.9); tub.Tap = "scoop";
             Scene.Display(tub, "Label", 0.105).Text = "Oxalic acid\n(COOH)₂·2H₂O\ncrystals";
             spatula = Scene.Add("Spatula", SpatulaRest.X, SpatulaRest.Y, SpatulaRest.Z); spatula.Tap = "scoop";
             beaker = Scene.Add("Beaker"); heap = Scene.Add("CrystalPile"); beaker.Tap = "rinse";
@@ -99,7 +99,7 @@ namespace Quest.Lab
             Table.Columns = new[] { new Column("Mass weighed", "g", 2), new Column("Beaker rinses", "", 0), new Column("Flask filled"), new Column("Real concentration", "mol·dm⁻³", 4) };
             Table.Needed = 1; Table.MaxRows = 5;
             Again(); Look();
-            Message = $"Make 250 cm³ of a {Num(wanted)} mol·dm⁻³ solution. First work out the mass of crystals you need.";
+            Message = $"Make 250 cm³ of a {Num(wanted)} mol·dm⁻³ solution. The crystals are (COOH)₂·2H₂O. First work out the mass you need.";
             Ask();
         }
 

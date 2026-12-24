@@ -112,6 +112,9 @@ namespace Quest.Lab
         }
 
         /// <summary>Always one decimal, as a burette is read: 23,0 and not 23.</summary>
+        /// <summary>Turns something with a label towards the camera of a view, so that the label looks centred.</summary>
+        protected static void Face(Prop p, double cameraX, double cameraZ) => p.Turn = new V3(0, -Math.Atan2(cameraX - p.At.X, p.At.Z - cameraZ) * 180 / Math.PI, 0);
+
         protected static string One(double v) { string s = Num(Math.Abs(v) < 0.05 ? 0 : v, 1); return s.Contains(",") ? s : s + ",0"; }
 
         // ---- a thin stream of liquid
@@ -181,7 +184,7 @@ namespace Quest.Lab
             beside = keyBeside; size = scale;
             middle = new V3(x, y, z); dots = scene.Dots;
             var glass = scene.Add("AcidLens", x, y, z); glass.Turn = new V3(0, 0, handle); glass.Scale = scale;
-            for (int i = 0; i < 4; i++) { var s = scene.Label("", 0, 0, 0, 0.17 * scale); key.Add(s); }
+            for (int i = 0; i < 4; i++) { var s = scene.Label("", 0, 0, 0, 0.21 * scale); key.Add(s); }
         }
 
         /// <summary>Puts particles in the lens: name and number. The names make the key.</summary>
@@ -200,10 +203,10 @@ namespace Quest.Lab
         void Key(string[] names)
         {
             shown = names;
-            for (int i = 0; i < key.Count; i++) { key[i].Text = i < shown.Length ? shown[i] : ""; key[i].At = middle + (beside ? Spot(i) + new V3(0.6, 0, 0) : Spot(i) - V3.Up * 0.27) * size; }
+            for (int i = 0; i < key.Count; i++) { key[i].Text = i < shown.Length ? shown[i] : ""; key[i].At = middle + (beside ? Spot(i) + new V3(0.6, 0, 0) : Spot(i) - V3.Up * 0.29) * size; }
         }
 
-        V3 Spot(int i) => beside ? new V3(1.45, 0.75 - 0.36 * i, 0) : new V3((i - (shown.Length - 1) / 2.0) * 0.86, -1.36, 0);
+        V3 Spot(int i) => beside ? new V3(1.45, 0.75 - 0.36 * i, 0) : new V3((i - (shown.Length - 1) / 2.0) * 1.12, -1.36, 0);
 
         /// <summary>From time to time one molecule splits into two ions, which soon join again.</summary>
         public void Splits(string molecule, string positive, string negative) { whole = molecule; plus = positive; minus = negative; Key(new[] { molecule, positive, negative }); }

@@ -86,8 +86,8 @@ namespace Quest.Lab
             Scene.Shape("7C8A96").Tube(Enumerable.Range(0, 17).Select(i => i / 16.0).Select(t => V3.Lerp(V3.Lerp(V3.Lerp(end, p1, t), V3.Lerp(p1, p2, t), t), V3.Lerp(V3.Lerp(p1, p2, t), V3.Lerp(p2, into, t), t), t)).ToList(), 0.034);
             var stop = Scene.Add("Stopwatch", 3.1, 0, -0.9); watch = Scene.Display(stop, "Display", 0.17, "8CF5B0");
             bubbles = Scene.Emit(new Emitter { Size = 0.022, Colour = "FFFFFF", Speed = new V3(0, 0.45, 0), Spread = 0.1, Wander = 0.12, Life = 2, Alpha = 0.95 });
-            beakerName = Scene.Label("", -2.5, 1.98, -0.1, 0.17); flaskName = Scene.Label("", 1.45, 2.3, 0, 0.17);
-            lens = new ParticleLens(Scene, -0.5, 4.75, 0.6, -58, false, 1.25);
+            beakerName = Scene.Label("", -2.5, 2.2, -0.1, 0.2); flaskName = Scene.Label("", 0.7, 1.95, 0, 0.2);
+            lens = new ParticleLens(Scene, 1.3, 4.7, 0.6, -58, false, 1.1);
 
             acid = Choice("acid", "Acid", acids, Fill); amount = Choice("concentration", "Concentration", new[] { "1,0 mol·dm⁻³", "0,1 mol·dm⁻³" }, Fill);
             acid.Enabled = amount.Enabled = () => !Busy && !reacting;
@@ -104,7 +104,7 @@ namespace Quest.Lab
         {
             tested = recorded = false; gas = clock = 0; coil = 1;
             magnesium.At = new V3(2.1, 0.12, -1.0); magnesium.Turn = V3.Zero; bung.At = flask.Anchor("Mouth");
-            beakerName.Text = flaskName.Text = $"{formulas[acid.Index]}  {amount.Picked}";
+            beakerName.Text = flaskName.Text = $"{formulas[acid.Index]}\n{amount.Picked}";
             if (Strong) lens.Show(("H₃O⁺", amount.Index == 0 ? 20 : 2), ("Cl⁻", amount.Index == 0 ? 20 : 2));
             else { lens.Show(("CH₃COOH", amount.Index == 0 ? 20 : 2)); lens.Splits("CH₃COOH", "H₃O⁺", "CH₃COO⁻"); }
         }
@@ -145,7 +145,8 @@ namespace Quest.Lab
                 clock = Math.Min(Limit, clock + dt * 3);
                 // The coil loses mass: 100 cm³ of hydrogen would use up all of it.
                 gas = RateNow * clock; coil = Math.Pow(1 - gas / 110, 0.5);
-                if (clock >= Limit) { reacting = false; tested = true; gas = Math.Max(0, Math.Round((gas + Wobble(0.25)) * 2) / 2); Message = "30 s are over. Record the results for this solution."; }
+                if (clock >= Limit) { reacting = false; tested = true; gas = Math.Max(0.5, Math.Round((gas + Wobble(0.25)) * 2) / 2);   // every acid makes some gas, so a small error never hides it
+                    Message = "30 s are over. Record the results for this solution."; }
             }
             magnesium["Ribbon"].Scale = new V3(coil, coil, coil);
             bubbles.At = magnesium.At; bubbles.Ceiling = flask.Surface.Y;

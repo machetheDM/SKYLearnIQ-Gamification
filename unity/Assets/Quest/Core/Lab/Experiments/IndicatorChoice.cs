@@ -62,14 +62,14 @@ namespace Quest.Lab
             stirrer = Scene.Add("Stirrer", 0, 0.12, -0.05);
             beaker = Scene.Add("BeakerSmall", 0, stirrer.Anchor("Plate").Y, -0.05); beaker.Tap = "indicator";
             stirrer["Flea"].Move = new V3(0, 0.01, 0);
-            var meter = Scene.Add("PhMeter", -2.3, 0, -0.2);
+            var meter = Scene.Add("PhMeter", -2.3, 0, -0.2); Face(meter, 1.6, -13.1);
             display = Scene.Display(meter, "Display", 0.22);
             var probe = Scene.Add("PhProbe", -0.13, 0.62, -0.05); probe.Turn = new V3(0, 0, 9);
             Scene.Cable(probe.Anchor("Cable"), meter.Anchor("Socket"), "1F2937", 0.35);
             var arm = Scene.Shape("9AA4AF");
             var top = probe.Place(new V3(0, 1.1, 0));
             arm.Tube(new[] { new V3(0, top.Y, 0.72), new V3(top.X, top.Y, 0.3), top }, 0.028);
-            var acid = Scene.Add("Bottle", -3.75, 0, 0.6); acidName = Scene.Display(acid, "Label", 0.11);
+            var acid = Scene.Add("Bottle", -3.75, 0, 0.6); Face(acid, 1.6, -13.1); acidName = Scene.Display(acid, "Label", 0.11);
             var alkali = Scene.Add("Bottle", 2.3, 0, 0.3); baseName = Scene.Display(alkali, "Label", 0.13);
             var drops = Scene.Add("Dropper", 1.35, 0, -0.5); dropper = drops; drops.Tap = "indicator";
 

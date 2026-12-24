@@ -18,11 +18,11 @@ namespace Quest.Lab
         }
         static readonly Salt[] known =
         {
-            new Salt { Formula = "NaCl", Positive = "Na⁺", Negative = "Cl⁻", PH = 7, Equation = "Na⁺ and Cl⁻ do not react with water." },
+            new Salt { Formula = "NaCl", Positive = "Na⁺", Negative = "Cl⁻", PH = 7, Equation = "Na⁺ and Cl⁻ do not\nreact with water." },
             new Salt { Formula = "NH₄Cl", Positive = "NH₄⁺", Negative = "Cl⁻", Product = "NH₃", Extra = "H₃O⁺", Kind = -1, PH = AcidBase.PH(0, C, new AcidBase.Weak(C, 1, AcidBase.Ammonium)), Equation = "NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺" },
             new Salt { Formula = "CH₃COONa", Positive = "Na⁺", Negative = "CH₃COO⁻", Product = "CH₃COOH", Extra = "OH⁻", Kind = 1, PH = AcidBase.PH(C, 0, new AcidBase.Weak(C, 0, AcidBase.Ethanoic)), Equation = "CH₃COO⁻ + H₂O ⇌ CH₃COOH + OH⁻" },
             new Salt { Formula = "Na₂CO₃", Positive = "Na⁺", Negative = "CO₃²⁻", Product = "HCO₃⁻", Extra = "OH⁻", Kind = 1, PH = AcidBase.PH(2 * C, 0, new AcidBase.Weak(C, 0, AcidBase.Carbonic1, AcidBase.Carbonic2)), Equation = "CO₃²⁻ + H₂O ⇌ HCO₃⁻ + OH⁻" },
-            new Salt { Formula = "KNO₃", Positive = "K⁺", Negative = "NO₃⁻", PH = 7, Equation = "K⁺ and NO₃⁻ do not react with water." },
+            new Salt { Formula = "KNO₃", Positive = "K⁺", Negative = "NO₃⁻", PH = 7, Equation = "K⁺ and NO₃⁻ do not\nreact with water." },
         };
         static readonly string[] guesses = { "Acidic", "Neutral", "Basic" };
 
@@ -67,16 +67,16 @@ namespace Quest.Lab
             {
                 places[i] = rack.Anchor("Tube" + (i + 1));
                 var t = tubes[i] = Scene.Add("TestTube", places[i].X, places[i].Y, places[i].Z); t.Scale = 1.2; t.Tap = "salt";
-                t.Liquid.Volume = 14; 
-                Scene.Label(Name(i), places[i].X, i % 2 == 0 ? -0.08 : -0.34, places[i].Z - 0.4, 0.15);
+                t.Liquid.Volume = 14;
+                Scene.Label(Name(i), places[i].X, i % 2 == 0 ? -0.08 : -0.34, places[i].Z - 0.4, 0.17);
             }
             chart = Scene.Add("ColourChart", 1.8, 0, 0.1); chart.Tap = "match";
             dropper = Scene.Add("Dropper", -3.85, 0, 0.1); dropper.Tap = "drop"; dropper["Contents"].Colour = "3F9B4F";
             Scene.Label("Universal\nindicator", -3.85, 1.5, 0.1, 0.14);
             pipette = Scene.Add("DropPipette"); pipette.Tap = "drop"; pipette["Contents"].Colour = "3F9B4F"; Rest();
             tears = Scene.Emit(new Emitter { Size = 0.035, Colour = "3F9B4F", Gravity = 18, Life = 0.4 });
-            lens = new ParticleLens(Scene, -0.55, 3.55, 0.5, -58, true);
-            equation = Scene.Label("", 1.25, 4.95, 0.5, 0.18);
+            lens = new ParticleLens(Scene, 0.85, 3.9, 0.5, -58, true);
+            equation = Scene.Label("", -2.5, 3.35, 0.5, 0.21);
 
             salt = Choice("salt", "Test tube", Enumerable.Range(0, 6).Select(Name).ToArray(), Pick);
             guess = Choice("guess", "I predict that the solution is", new[] { "Acidic", "Neutral", "Basic" }); guess.Visible = () => !done[salt.Index]; guess.Index = 1;

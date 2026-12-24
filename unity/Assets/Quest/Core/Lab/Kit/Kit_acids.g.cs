@@ -18,7 +18,7 @@ namespace Quest.Lab
             new Model("GlassRod", new[] { "Rod" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("DropPipette", new[] { "Bulb", "Contents", "Glass" }, new Dictionary<string, V3> { ["Tip"] = new V3(0, 0, 0) }, new double[] {  }),
             new Model("VinegarBottle", new[] { "Band", "Cap", "Glass", "Label" }, new Dictionary<string, V3> { ["Mouth"] = new V3(0, 2.02, 0), ["Name"] = new V3(0, 1, -0.35), ["Label"] = new V3(0, 0.58, -0.35) }, new double[] { 0.001, 0.03, 0.29, 0.035, 0.32, 0.08, 0.32, 1.25, 0.28, 1.4, 0.13, 1.68, 0.11, 1.76, 0.11, 2 }),
-            new Model("PhMeter", new[] { "Case" }, new Dictionary<string, V3> { ["Socket"] = new V3(0.45, 0.62, 0.45), ["Display"] = new V3(-0.12, 0.47, -0.26) }, new double[] {  }),
+            new Model("PhMeter", new[] { "Case" }, new Dictionary<string, V3> { ["Socket"] = new V3(0.45, 0.62, 0.45), ["Display"] = new V3(-0.12, 0.505, -0.26) }, new double[] {  }),
             new Model("PhProbe", new[] { "Bulb", "Shaft" }, new Dictionary<string, V3> { ["Cable"] = new V3(0, 1.37, 0) }, new double[] {  }),
             new Model("Stirrer", new[] { "Body", "Flea" }, new Dictionary<string, V3> { ["Plate"] = new V3(0, 0.415, 0) }, new double[] {  }),
             new Model("ElectrodePair", new[] { "Holder", "Rods" }, new Dictionary<string, V3> { ["A"] = new V3(-0.16, 0.22, 0), ["B"] = new V3(0.16, 0.22, 0) }, new double[] {  }),

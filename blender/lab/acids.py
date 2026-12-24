@@ -244,7 +244,7 @@ def PhMeter():
     join("Case", [body, *parts, tube("socket", 0.05, 0.1, (0.45, 0.45, 0.56), DARK, seg=12)])
     anchor("Socket", 0.45, 0.45, 0.62)
     # A sign always stands upright, so it goes just in front of the sloping window.
-    anchor("Display", -0.12, -0.26, 0.47)
+    anchor("Display", -0.12, -0.26, 0.505)
 
 
 @model
