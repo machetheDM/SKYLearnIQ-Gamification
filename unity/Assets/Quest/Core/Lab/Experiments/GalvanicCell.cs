@@ -72,7 +72,7 @@ namespace Quest.Lab
             var (potential, solution) = new[] { (-0.40, "DCECF4"), (-0.27, "7CC79B"), (-0.14, "DCECF4") }[Random.Next(3)];
             unknown = new Metal { Name = "X", Symbol = "X", Ion = "X²⁺", Charge = 2, Potential = potential, MolarMass = 60, Colour = "B7B3AA", Solution = solution };
 
-            Scene.Look(0, 1.5, 0, 9.6, 8, 11);
+            Scene.Look(0, 1.5, -0.2, 8.5, 8, 11);
             left = Make(-1); right = Make(1);
             tube = Scene.Add("SaltBridge"); tube.Tap = "bridge";
             Scene.Add("MeterStool", 0, 0, 1.05);
@@ -84,7 +84,7 @@ namespace Quest.Lab
             motorIn = new Lead(Scene, "64748B", 0.1); motorOut = new Lead(Scene, "64748B", 0.1);
             salt = Scene.Label("", 0, 1.17, -0.1, 0.13);
             ions = Scene.Label("", 0, 0.96, -0.1, 0.13, "334155");
-            electrons = Scene.Label("", 0, 0.62, -1.3, 0.14, "8A5A00");
+            electrons = Scene.Label("", 0, -0.1, -1.6, 0.14, "8A5A00");
 
             leftMetal = Choice("left", "Metal on the left", Names, Fresh); leftMetal.Index = 1; leftMetal.Visible = () => more;
             rightMetal = Choice("right", "Metal on the right", Names, Fresh); rightMetal.Index = 4; rightMetal.Visible = () => more;
@@ -106,12 +106,11 @@ namespace Quest.Lab
             motor.Text = () => running ? "Stop the motor" : "Run the motor";
             motor.Enabled = () => Complete && left.Metal.Symbol == "Zn" && right.Metal.Symbol == "Cu" && right.Concentration > 0.06;
             motor.Visible = () => !more;
-            var next = Button("more", "Try other metals", () => { more = true; Fresh(); Message = "Fresh beakers. Choose a metal for each side."; }, true);
+            var next = Button("more", "Try other metals", () => { more = true; fan.Visible = false; Fresh(); Message = "Fresh beakers. Choose a metal for each side."; }, true);
             next.Visible = () => !more; next.Enabled = () => Table.Rows.Count > 0;
 
-            Read("Voltmeter", () => Num(shown, 2) + " V");
-            Read("Time with the motor", () => Num(days, 1) + " days");
-            Readings.Last().Name = "Motor has run for";
+            Read("Voltmeter", () => Redox.Fixed(shown, 2) + " V");
+            Read("Motor has run for", () => Num(days, 1) + " days");
             Table.Columns = new[] { new Column("Left"), new Column("Right"), new Column("Bridge"), new Column("Red lead"), new Column("Reading", "V") };
             Table.Needed = 4; Table.MaxRows = 10;
             Fresh();
@@ -178,7 +177,7 @@ namespace Quest.Lab
             rest += dt;
             double target = !Complete || left.Metal == right.Metal ? 0 : (Emf + error) * (running ? 0.6 : 1);
             shown = Ease(shown, target, 5, dt); if (Math.Abs(shown) < 0.004) shown = 0;
-            display.Text = shown.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',').Replace('-', '−');
+            display.Text = Redox.Fixed(shown, 2);
             Draw(dt, current);
         }
 
@@ -220,7 +219,7 @@ namespace Quest.Lab
             {
                 h.Pole.Text = running ? h == Anode ? "− anode" : "+ cathode" : "";
                 h.Jar.Liquid.Colour = Mix(Mix("DCECF4", h.Metal.Solution, h.Metal.Symbol == "Zn" ? 1 : Math.Pow(h.Concentration, 0.8)), "F8FAFC", h.Cloud * 0.55);
-                h.Jar.Liquid.Alpha = 0.5 + h.Cloud * 0.3 + (h.Metal.Symbol == "Cu" ? 0.12 * h.Concentration : 0);
+                h.Jar.Liquid.Alpha = 0.3 + h.Cloud * 0.45 + (h.Metal.Symbol == "Cu" ? 0.38 * Math.Min(1, h.Concentration) : h.Metal.Solution != "DCECF4" ? 0.18 : 0);
                 // The dipped part of the strip holds about 0,9 mol of zinc.
                 double kept = Math.Sqrt(Math.Max(0.05, 1 - h.Strip / 0.6));
                 h.Electrode["Dipped"].Scale = new V3(0.35 + 0.65 * kept, 1, kept);

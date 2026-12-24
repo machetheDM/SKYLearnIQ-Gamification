@@ -49,7 +49,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0, 1.35, 0, 8.6, 6, 11);
+            Scene.Look(0, 1.15, -0.2, 6.6, 0, 10);
             var rack = Scene.Add("RedoxRack");
             for (int i = 0; i < 3; i++)
             {
@@ -59,10 +59,10 @@ namespace Quest.Lab
                 t.Bung = Scene.Add("RedoxBung"); t.Bung.Visible = false;
                 t.Layer = Scene.Shape("FFFFFF", 0.8); t.Layer.Parent = t.Glass;
                 Scene.Label(Salts[i], at.X, 0.1, -0.42, 0.16);
-                beakers[i] = Scene.Add("BeakerSmall", -2.35, 0, 0.35); beakers[i].Liquid.Volume = 95; beakers[i].Liquid.Colour = Halogens[i].Water; beakers[i].Liquid.Alpha = 0.75;
+                beakers[i] = Scene.Add("BeakerSmall", -1.4, 0, -0.75); beakers[i].Liquid.Volume = 95; beakers[i].Liquid.Colour = Halogens[i].Water; beakers[i].Liquid.Alpha = 0.75;
             }
-            bottleName = Scene.Label("", -2.35, 0.1, -0.12, 0.14);
-            solvent = Scene.Add("Bottle", 2.35, 0, 0.35); Scene.Label("cyclohexane", 2.35, 0.1, -0.12, 0.14);
+            bottleName = Scene.Label("", -1.4, 0.02, -1.15, 0.13);
+            solvent = Scene.Add("Bottle", 1.45, 0, -0.8); Scene.Label("cyclohexane", 1.4, 0.02, -1.2, 0.13);
             pipette = Scene.Add("RedoxPipette");
             drops = Scene.Emit(new Emitter { Size = 0.028, Gravity = 20, Life = 0.35, Alpha = 1, Wander = 0.02, Speed = new V3(0, -0.5, 0) });
 
@@ -108,7 +108,7 @@ namespace Quest.Lab
         {
             time += dt;
             var free = pipette.At; bool pouring = false; string fill = Halogens[halogen.Index].Water;
-            var home = halogen.Index < 0 ? free : new V3(-2.25, 0.35, 0.3);
+            var home = halogen.Index < 0 ? free : new V3(-1.34, 0.32, -0.75);
             V3 target = home, lean = new V3(0, 0, -8);
             for (int i = 0; i < 3; i++)
             {
@@ -118,8 +118,8 @@ namespace Quest.Lab
                 if (t.Stage == Adding)
                 {
                     target = mouth; lean = V3.Zero;
-                    if (t.Clock > 1.0) { pouring = true; t.Drops = Math.Min(15, t.Drops + dt * 12); drops.Colour = fill; }
-                    if (t.Drops >= 15) { t.Stage = Added; t.Clock = 0; Message = "Halogen water added. Now add cyclohexane to see which halogen is in the tube."; }
+                    if (t.Clock > 1.0) { pouring = true; t.Drops = Math.Min(12, t.Drops + dt * 10); drops.Colour = fill; }
+                    if (t.Drops >= 12) { t.Stage = Added; t.Clock = 0; Message = "Halogen water added. Now add cyclohexane to see which halogen is in the tube."; }
                 }
                 else if (t.Stage == Shaking)
                 {
@@ -141,16 +141,16 @@ namespace Quest.Lab
         void Draw(Tube t, int i, double shake)
         {
             var g = t.Glass; var free = Free(i); var added = Halogens[halogen.Index];
-            double mixed = t.Drops / 15;
+            double mixed = t.Drops / 12;
             double upper = t.Stage == Shaking ? Math.Min(14, Math.Max(0, t.Clock - 0.8) * 13) : t.Stage == Done ? 14 : 0;
             double split = t.Stage == Done ? 1 : t.Stage == Shaking ? Math.Min(1, Math.Max(0, (t.Clock - 4) / 1.5)) : 0;
             bool cloudy = t.Stage == Shaking && t.Clock > 1.9 && split < 0.15;
             // The colour changes as the drops mix in.
             string water = Mix("DCECF4", mixed < 1 ? Mix(added.Mixed, free.Mixed, mixed) : free.Mixed, Math.Min(1, mixed * 1.6));
-            g.Liquid.Volume = 22 + t.Drops + (cloudy ? upper : 0);
+            g.Liquid.Volume = 16 + t.Drops + (cloudy ? upper : 0);
             g.Liquid.Colour = cloudy ? Mix(free.Mixed, free.Layer, 0.55) : Mix(water, free.Faded, split);
             g.Liquid.Alpha = cloudy ? 0.92 : 0.5 + 0.25 * Math.Min(1, mixed) * (1 - split * 0.6);
-            double low = g.Model.LevelFor(22 + t.Drops) + 0.004, high = g.Model.LevelFor(22 + t.Drops + Math.Max(0.1, upper));
+            double low = g.Model.LevelFor(16 + t.Drops) + 0.004, high = g.Model.LevelFor(16 + t.Drops + Math.Max(0.1, upper));
             t.Layer.Visible = upper > 0.3 && !cloudy;
             if (t.Layer.Visible && Math.Abs(high - layerTop[i]) > 0.004) { t.Layer.Spin(new[] { (0.0, low), (0.122, low), (0.122, high), (0.0, high) }, 24); layerTop[i] = high; }
             t.Layer.Colour = t.Stage == Shaking && t.Clock < 4 ? "E4ECEF" : free.Layer;

@@ -11,15 +11,15 @@ namespace Quest.Lab
     /// </summary>
     public class CopperChlorideElectrolysis : Experiment
     {
-        const double Volume = 0.25, Start = 0.5, Speed = 2;       // dm³, mol·dm⁻³, minutes of the experiment in one second
-        double minutes, deposited, rod, phase, weighing = -1, wet, bleached, shownMass, smell;
+        const double Volume = 0.25, Strength = 0.5, Speed = 2;       // dm³, mol·dm⁻³, minutes of the experiment in one second
+        double minutes, deposited, rod, phase, weighing = -1, wet, bleached, shownMass, weighed, smell;
         bool on, recorded;
         Prop beaker, supply, balance, anode, cathode, paper;
         LabSlider current;
         LabChoice litmus;
         Lead red, black;
         Emitter chlorine, gas;
-        Sign amps, scale;
+        Sign amps, scale, ions;
 
         public override string Id => "electrolysis-copper-chloride";
         public override string Title => "Electrolysis of copper(II) chloride solution";
@@ -40,7 +40,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             rod = 17.6 + 0.1 * Random.Next(0, 12) + 0.01 * Random.Next(0, 10);
-            Scene.Look(0.75, 1.3, 0, 8.4, 10, 11);
+            Scene.Look(0.68, 1.2, 0, 6.7, 8, 11);
             beaker = Scene.Add("CellBeaker"); beaker.Liquid.Volume = 330;
             Scene.Add("RodHolder");
             anode = Scene.Add("GraphiteRod", -0.2, 0.1, 0); cathode = Scene.Add("GraphiteRod", 0.2, 0.1, 0);
@@ -49,10 +49,10 @@ namespace Quest.Lab
             supply = Scene.Add("PowerSupply", 0, 1.5, 1.15); supply.Scale = 0.65; supply.Tap = "switch";
             amps = Scene.Display(supply, "Display", 0.2, "7CF29A");
             Terminal("+", "Plus", "B91C1C"); Terminal("−", "Minus", "111827");
-            balance = Scene.Add("Balance", 2.15, 0, 0.1);
+            balance = Scene.Add("Balance", 1.55, 0, 0.15);
             scale = Scene.Display(balance, "Display", 0.17, "7CF29A");
             paper = Scene.Add("RedoxLitmus"); paper.Tap = "litmus";
-            Scene.Label("CuCl₂ solution", 0, 0.1, -0.62, 0.14);
+            Scene.Label("CuCl₂ solution", 0, 0.03, -0.7, 0.12); ions = Scene.Label("", 0, -0.14, -0.7, 0.12, "1550A8");
             red = new Lead(Scene, Redox.Red, 0.12); black = new Lead(Scene, Redox.Black, 0.12);
             chlorine = Scene.Emit(new Emitter { Size = 0.017, Colour = "E4EC9C", Life = 1.6, Spread = 0.06, Wander = 0.04, Speed = new V3(0, 0.32, 0), Ceiling = 0.62, Alpha = 0.9 });
             gas = Scene.Emit(new Emitter { Size = 0.035, Grow = 0.05, Colour = "D3DE7A", Life = 1.8, Spread = 0.1, Wander = 0.06, Speed = new V3(-0.05, 0.16, 0), Alpha = 0.22 });
@@ -66,7 +66,7 @@ namespace Quest.Lab
             sw.Text = () => on ? "Switch off" : "Switch on"; sw.Enabled = () => weighing < 0 && minutes < 120;
             litmus = Choice("litmus", "Damp blue litmus paper", new[] { "Away", "Left rod", "Right rod" }, () => { wet = bleached = 0; Message = litmus.Index == 0 ? "The litmus paper is away." : on || smell > 0.3 ? "Watch the paper." : "Switch on, so that there is something to test."; });
             var again = Button("fresh", "Start again with clean rods", Fresh); again.Enabled = () => minutes > 0 && Table.Rows.Count == 0 || Table.Rows.Count > 0 && CanDelete && !on && weighing < 0;
-            Read("Current", () => Num(on ? current.Value : 0, 1) + " A");
+            Read("Current", () => amps.Text);
             Read("Time", () => Num(minutes, 0) + " min");
             Table.Columns = new[] { new Column("Time", "min", 0), new Column("Mass of rod", "g", 2), new Column("Mass of copper", "g", 2) };
             Table.Needed = 4; Table.MaxRows = 8;
@@ -99,12 +99,12 @@ namespace Quest.Lab
         void Draw(double dt)
         {
             // Blue copper(II) ions are used up at the cathode.
-            double left = Start - deposited / 63.5 / Volume;
-            beaker.Liquid.Colour = Mix("D5ECF2", "1E8FC4", Math.Pow(left / Start, 1.6)); beaker.Liquid.Alpha = 0.42 + 0.2 * left / Start;
+            double left = Strength - deposited / 63.5 / Volume;
+            beaker.Liquid.Colour = Mix("D5ECF2", "1488C8", Math.Pow(left / Strength, 1.6)); beaker.Liquid.Alpha = 0.2 + 0.12 * left / Strength;
             double thick = Math.Min(1, deposited / 1.6);
             cathode["Copper"].Visible = deposited > 0.004;
-            cathode["Copper"].Scale = new V3(0.9 + 0.55 * thick, 1, 0.9 + 0.55 * thick);
-            cathode["Copper"].Colour = Mix("7A4630", "B5592E", Math.Min(1, deposited / 0.15));
+            cathode["Copper"].Scale = new V3(0.95 + 0.8 * thick, 1, 0.95 + 0.8 * thick);
+            cathode["Copper"].Colour = Mix("8A4A2A", "DB6A2E", Math.Min(1, deposited / 0.15));
 
             var home = new V3(0.2, 0.1, 0);
             if (weighing >= 0)
@@ -114,11 +114,11 @@ namespace Quest.Lab
                 double go = Math.Min(1, weighing / 1.2), back = Math.Min(1, Math.Max(0, (weighing - 2.6) / 1.2)), k = Smooth(go) - Smooth(back);
                 var pan = balance.Anchor("Pan") + new V3(0.65, 0.09, 0);
                 cathode.At = V3.Lerp(home, pan, k) + V3.Up * (1.35 * Math.Sin(Math.PI * Math.Min(1, Math.Max(0, k)))); cathode.Turn = new V3(0, 0, 90 * k);
-                shownMass = k > 0.97 ? rod + deposited : 0;
+                shownMass = k > 0.97 ? weighed : 0;
                 if (weighing > 3.8) { weighing = -1; cathode.At = home; cathode.Turn = V3.Zero; shownMass = 0; }
             }
-            scale.Text = Num(shownMass) + " g"; if (shownMass == 0) scale.Text = "0,00 g";
-            amps.Text = Num(on ? current.Value : 0, 1) + (on && current.Value == 1 ? ",0" : "") + " A";
+            scale.Text = Redox.Fixed(shownMass, 2) + " g";
+            amps.Text = Redox.Fixed(on ? current.Value : 0, 1) + " A";
             supply["Knob"].Turn = new V3(0, 0, -200 * (current.Value - 0.4) / 0.6);
 
             red.Join(supply.Anchor("Plus"), anode.Anchor("Clip"));
@@ -126,11 +126,11 @@ namespace Quest.Lab
             chlorine.At = new V3(-0.2, 0.14, 0); chlorine.Rate = on ? 30 * current.Value : 0;
             gas.At = new V3(-0.24, 0.64, 0); gas.Rate = on ? 16 * current.Value : 0;
 
-            Scene.Dots.Clear();
+            Scene.Dots.Clear(); ions.Text = on ? "← Cl⁻   Cu²⁺ →" : "";
             if (on)
             {
                 phase += dt * (0.8 + current.Value);
-                red.Carry(Scene.Dots, phase, false); black.Carry(Scene.Dots, phase, true);     // from the anode to +, and from − to the cathode
+                red.Carry(Scene.Dots, phase, false, 4, 0.036); black.Carry(Scene.Dots, phase, true, 4, 0.036);     // from the anode to +, and from − to the cathode
                 for (int i = 0; i < 8; i++)
                 {
                     double t = (phase * 0.22 + i / 8.0) % 1, y = 0.17 + 0.05 * i, wave = 0.05 * Math.Sin(i * 5 + t * 6);
@@ -141,7 +141,7 @@ namespace Quest.Lab
 
             // The paper is held inside the beaker, just above the solution.
             paper.Visible = true;
-            var hold = litmus.Index == 0 ? new V3(-1.35, 0.02, -0.7) : new V3(litmus.Index == 1 ? -0.26 : 0.26, 0.66, -0.13);
+            var hold = litmus.Index == 0 ? new V3(-0.95, 0.02, -0.75) : new V3(litmus.Index == 1 ? -0.26 : 0.26, 0.66, -0.13);
             paper.At = hold; paper.Turn = litmus.Index == 0 ? new V3(84, 0, 0) : new V3(0, litmus.Index == 1 ? 180 : 0, 0);
             string colour = "4B6FC4";
             if (litmus.Index == 1) colour = bleached > 0 ? Mix("D9455F", "F6F1EC", bleached) : Mix(colour, "D9455F", Math.Min(1, wet));
@@ -155,7 +155,7 @@ namespace Quest.Lab
             if (on) { Message = "Switch off before you take out the rod."; return null; }
             if (weighing >= 0 || recorded) { Message = "You have already weighed the rod at this time. Switch on again for longer."; return null; }
             recorded = true; weighing = 0;
-            double mass = Math.Round(rod + deposited + Wobble(0.012), 2);
+            double mass = weighed = Math.Round(rod + deposited + Wobble(0.012), 2);
             Message = Table.Rows.Count < 3 ? "The dry rod is weighed. Switch on again for longer." : "Weighed. You can answer the questions, or take more readings.";
             return new Cell[] { Math.Round(minutes), mass, mass - rod };
         }

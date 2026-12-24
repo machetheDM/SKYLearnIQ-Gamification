@@ -43,7 +43,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0, 1.5, 0, 8.6, 6, 9);
+            Scene.Look(0, 1.35, 0, 6.6, 6, 9);
             var rack = Scene.Add("RedoxRack");
             for (int i = 0; i < 5; i++)
             {
@@ -52,7 +52,7 @@ namespace Quest.Lab
                 t.Glass = Scene.Add("RedoxTube", at.X, at.Y, at.Z); t.Glass.Liquid.Volume = 45;
                 t.Strip = Scene.Add("RedoxStrip", at.X, 2, at.Z, 18); t.Strip.Tap = "dip";
                 Scene.Label(Salts[i], at.X, 0.12, -0.42, 0.15);
-                t.Mark = Scene.Label("", at.X, -0.16, -0.42, 0.13, "166534");
+                t.Mark = Scene.Label("", at.X, -0.1, -0.42, 0.11, "166534");
                 t.Bubbles = Scene.Emit(new Emitter { At = new V3(at.X, 0.25, at.Z), Size = 0.013, Life = 2.4, Spread = 0.08, Speed = new V3(0, 0.4, 0), Ceiling = 0.97, Alpha = 0.8 });
                 t.Bits = Scene.Emit(new Emitter { At = new V3(at.X, 0.5, at.Z), Size = 0.014, Life = 3, Spread = 0.1, Speed = new V3(0, -0.15, 0), Floor = 0.17, Alpha = 1 });
             }
@@ -105,7 +105,7 @@ namespace Quest.Lab
             var strip = t.Strip; Metal m = Strip, ion = t.Ion; bool reacts = Reacts(m, ion) && t.Dipped;
             strip.Visible = t.Dipped || here;
             double down = t.Sunk * t.Sunk * (3 - 2 * t.Sunk);
-            strip.At = new V3(t.Glass.At.X, 1.72 - 1.6 * down, t.Glass.At.Z);
+            strip.At = new V3(t.Glass.At.X, 1.14 - 1.02 * down, t.Glass.At.Z);
             strip["Metal"].Colour = m.Colour;
             // The deposit shows at once and then thickens.
             double p = reacts ? t.Done : 0, cover = 1 - Math.Exp(-p * 7);
@@ -118,7 +118,9 @@ namespace Quest.Lab
             strip["Needles"].Scale = new V3(0.8 + 0.45 * p, 1, 0.6 + 1.9 * p); strip["Needles"].Colour = "CED4D9";
             // Its own ions take the place of the ones that are reduced.
             t.Glass.Liquid.Colour = Mix(ion.Solution, m.Symbol == "Cu" ? "7FC0EC" : m.Symbol == "Fe" ? "D3E6CB" : "DCECF4", 1 - Math.Exp(-p * 2.6));
-            t.Glass.Liquid.Alpha = 0.55; t.Glass.Liquid.Volume = 45 + 5 * down;
+            // Colourless solutions are clearer than coloured ones.
+            double strong = ion.Symbol == "Cu" ? 0.62 : ion.Symbol == "Fe" ? 0.45 : 0.26, later = m.Symbol == "Cu" && reacts ? 0.5 : m.Symbol == "Fe" && reacts ? 0.36 : 0.26;
+            t.Glass.Liquid.Alpha = strong + (later - strong) * (1 - Math.Exp(-p * 2.6)); t.Glass.Liquid.Volume = 45 + 5 * down;
             t.Bubbles.Rate = m.Symbol == "Mg" && t.Dipped && t.Sunk >= 1 ? 14 * (1 - 0.6 * t.Done) : 0;
             t.Bits.Colour = deposit; t.Bits.Rate = reacts && ion.Symbol != "Ag" && t.Done > 0.25 && t.Done < 1 ? 5 : 0;
         }
@@ -144,7 +146,7 @@ namespace Quest.Lab
             if (t.Recorded || Table.Rows.Any(r => r[0].Text == Strip.Name && r[1].Text == solution.Picked)) { Message = "You have already recorded this pair."; return null; }
             t.Recorded = true;
             bool reacts = Reacts(Strip, t.Ion), good = reacts == (t.Guess == "Yes");
-            t.Mark.Text = reacts ? "reaction" : "no reaction"; t.Mark.Colour = reacts ? "166534" : "475569";
+            t.Mark.Text = reacts ? "reaction" : "no change"; t.Mark.Colour = reacts ? "166534" : "475569";
             Message = good ? "Your prediction was right. Choose the next pair." : "That was not what you predicted. Look for a pattern before the next one.";
             return new Cell[] { Strip.Name, solution.Picked, t.Guess, Seen(Strip, t.Ion) };
         }

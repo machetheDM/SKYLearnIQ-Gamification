@@ -14,7 +14,7 @@ namespace Quest.Lab
         const double Speed = 30, Full = 96, TubeHeight = 1.62;    // s of the experiment in one second; cm³; units for 100 cm³
         static readonly string[] Tests = { "None", "Litmus, left tap", "Litmus, right tap", "Flame, right tap" };
         double seconds, hydrogen, madeChlorine, chlorine, hydroxide, phase, pink, test, flash;
-        bool on, indicator, recorded;
+        bool on, indicator;
         Prop cell, supply, paper, splint, dropper, pipette;
         LabSlider current;
         LabChoice tests;
@@ -42,7 +42,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Look(0, 1.75, 0, 9.2, 16, 9);
+            Scene.Look(0.15, 1.8, 0, 8.6, 16, 9);
             cell = Scene.Add("MembraneCell");
             Scene.Add("MeterStool", 0, 0, 1.4);
             supply = Scene.Add("PowerSupply", 0, 1.5, 1.4); supply.Scale = 0.65; supply.Tap = "switch";
@@ -55,13 +55,13 @@ namespace Quest.Lab
             rightLiquid = Scene.Block("DCECF4", 0.4); rightLiquid.At = new V3(0.635, 0.15, 0); rightLiquid.Scale = new V3(1.22, 1.03, 0.8);
             Shape Column(string colour, double alpha) => Scene.Shape(colour, alpha).Spin(new[] { (0.0, 0.0), (0.134, 0.0), (0.134, 1.0), (0.0, 1.0) }, 22);
             leftColumn = Column("DCECF4", 0.5); rightColumn = Column("DCECF4", 0.5); chlorineGas = Column("C6D65C", 0.35);
-            Scene.Label("chlorine side", -0.92, -0.14, -0.7, 0.13); Scene.Label("hydroxide side", 0.92, -0.14, -0.7, 0.13);
+            Scene.Label("salt water", -0.92, -0.14, -0.7, 0.13); Scene.Label("water", 0.92, -0.14, -0.7, 0.13);
             Scene.Label("anode +", -0.5, 0.86, -0.46, 0.12, "B91C1C"); Scene.Label("cathode −", 0.52, 0.86, -0.46, 0.12);
             Scene.Label("membrane", 0, 0.3, -0.46, 0.11, "8A5A00");
             sodium = Scene.Label("", 0, 0.58, -0.46, 0.13, "6D28D9");
             bubblesLeft = Scene.Emit(new Emitter { Colour = "E7EFA6", Size = 0.016, Life = 2.2, Spread = 0.05, Wander = 0.05, Speed = new V3(-0.2, 0.42, 0), Ceiling = 1.17, Alpha = 0.95 });
             bubblesRight = Scene.Emit(new Emitter { Colour = "FFFFFF", Size = 0.016, Life = 2.2, Spread = 0.05, Wander = 0.05, Speed = new V3(0.2, 0.42, 0), Ceiling = 1.17, Alpha = 0.95 });
-            leak = Scene.Emit(new Emitter { Size = 0.04, Grow = 0.12, Life = 1.1, Spread = 0.01, Wander = 0.06, Alpha = 0.3 });
+            leak = Scene.Emit(new Emitter { Size = 0.022, Grow = 0.05, Life = 0.9, Spread = 0.012, Wander = 0.07, Alpha = 0.3 });
             paper = Scene.Add("RedoxLitmus"); paper.Visible = false;
             splint = Scene.Add("RedoxSplint"); splint.Visible = false;
             dropper = Scene.Add("Dropper", 2.15, 0, -0.3); dropper.Tap = "indicator"; Scene.Label("phenolphthalein", 2.15, -0.14, -0.7, 0.12);
@@ -131,7 +131,7 @@ namespace Quest.Lab
             rightLiquid.Alpha = 0.4 + 0.25 * pink; rightColumn.Alpha = 0.5 + 0.2 * pink;
 
             red.Join(supply.Anchor("Plus"), cell.Anchor("Plus")); black.Join(supply.Anchor("Minus"), cell.Anchor("Minus"));
-            string a = Num(on ? current.Value : 0, 1); amps.Text = (a.Contains(",") ? a : a + ",0") + " A";
+            amps.Text = Redox.Fixed(on ? current.Value : 0, 1) + " A";
             supply["Knob"].Turn = new V3(0, 0, -200 * (current.Value - 0.5) / 1.5);
             bubblesLeft.At = new V3(-0.47, 0.3, bubble); bubblesRight.At = new V3(0.47, 0.3, bubble); bubble = bubble > 0.28 ? -0.28 : bubble + 0.13;
             bubblesLeft.Rate = bubblesRight.Rate = on ? 22 + 14 * current.Value : 0;
@@ -153,10 +153,10 @@ namespace Quest.Lab
 
             bool litmus = tests.Index == 1 || tests.Index == 2; double side = tests.Index == 1 ? -1 : 1;
             V3 tap = cell.Anchor(tests.Index == 1 ? "TapLeft" : "TapRight");
-            paper.Visible = litmus; paper.At = tap + V3.Up * 0.1; paper.Turn = new V3(0, tests.Index == 1 ? 0 : 180, 0);
+            paper.Visible = litmus; paper.At = tap + V3.Up * 0.1; paper.Turn = new V3(0, 0, -52);
             paper["Paper"].Colour = tests.Index != 1 ? "4B6FC4" : test < 1.4 ? Mix("4B6FC4", "D9455F", test / 1.2) : Mix("D9455F", "F6F1EC", (test - 1.6) / 2.4);
             splint.Visible = tests.Index == 3; splint.At = tap + new V3(0.03, 0.12, 0); splint["Flame"].Scale = V3.One * (1 + 2.6 * flash); splint["Flame"].Visible = true;
-            leak.At = tap; leak.Rate = tests.Index > 0 && test < 5 ? 10 : 0; leak.Colour = side < 0 ? "D3DE7A" : flash > 0 ? "FFB02E" : "FFFFFF"; leak.Speed = new V3(0, 0.35, 0); leak.Alpha = side < 0 ? 0.35 : 0.2;
+            leak.At = tap; leak.Rate = tests.Index > 0 && test < 5 ? 16 : 0; leak.Colour = side < 0 ? "D3DE7A" : flash > 0 ? "FFB02E" : "FFFFFF"; leak.Speed = new V3(0, 0.35, 0); leak.Alpha = side < 0 ? 0.35 : 0.2;
 
             if (dripping >= 0)
             {
@@ -217,7 +217,7 @@ namespace Quest.Lab
                 Slips =
                 {
                     new Slip { Code = "mole-ratio", Value = () => Largest / 22400, Help = "That is the amount of hydrogen. How many OH⁻ ions form with each H₂?" },
-                    new Slip { Code = "cm3-not-dm3", Value = () => Largest / 22.4 * 2, Help = "Change cm³ to dm³ first: divide by 1 000." }, new Slip { Code = "ratio-upside-down", Value = () => Largest / 44800, Help = "The ratio is the other way round." }
+                    new Slip { Code = "cm3-not-dm3", Value = () => Largest / 22.4 * 2, Help = "Change cm³ to dm³ first: divide by 1\u00a0000." }, new Slip { Code = "ratio-upside-down", Value = () => Largest / 44800, Help = "The ratio is the other way round." }
                 },
                 Working = () => new[] { $"n(H₂) = V / 22,4 = {Num(Largest / 1000, 3)} ÷ 22,4 = {Sci(Largest / 22400)} mol", "2H₂O + 2e⁻ → H₂ + 2OH⁻, so n(NaOH) = 2 × n(H₂)", $"= {Sci(Largest / 11200)} mol" }
             });

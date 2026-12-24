@@ -43,26 +43,26 @@ namespace Quest.Lab
             ship = Scene.Add("ShipStern"); ship.Tap = "time";
             sea = Scene.Block("2F86A8", 0.3); sea.At = new V3(-1, 0.02, 2.6); sea.Scale = new V3(40, 2.98, 11.6);
             ions = Scene.Emit(new Emitter { Size = 0.045, Life = 2.2, Speed = new V3(0, -0.06, -0.4), Wander = 0.12, Alpha = 0.95 });
-            brown = Scene.Emit(new Emitter { Size = 0.05, Grow = 0.05, Life = 2.6, Speed = new V3(0, -0.22, -0.1), Wander = 0.1, Colour = "9A5A2A", Alpha = 0.5 });
+            brown = Scene.Emit(new Emitter { Size = 0.03, Grow = 0.02, Life = 2.6, Speed = new V3(0, -0.22, -0.1), Wander = 0.1, Colour = "9A5A2A", Alpha = 0.5 });
             flow = Scene.Label("", 0, 0, 0, 0.22, "8A5A00"); dissolving = Scene.Label("", 0, 0, 0, 0.22);
 
-            kind = Choice("kind", "Protection", Kinds, () => { NewHull(); Message = Start; });
+            kind = Choice("kind", "Protection", Kinds, () => { NewHull(); Message = First; });
             var time = Button("time", "Let time pass", () => { sailing = !sailing; if (sailing) Message = "Watch the hull below the water."; }, true);
             time.Text = () => sailing ? "Pause" : years == 0 ? "Let time pass" : "Let more time pass"; time.Enabled = () => years < 15;
             Button("scrape", "Scrape the hull", () => { scraped = true; Message = "The coat is gone along the scrape, and bare steel touches the sea water."; }).Enabled = () => !scraped && (kind.Index == Paint || kind.Index == Both || kind.Index == Galvanised);
             var fit = Button("fit", "Fit new zinc blocks", () => { zinc = 1; Message = "New zinc blocks are bolted to the steel."; }); fit.Visible = () => HasBlocks; fit.Enabled = () => zinc < 0.5;
-            Read("Time in the sea", () => Num(years, 1) + " years");
-            Read("Steel lost at the worst place", () => Num(lost, 1) + " mm");
+            Read("Time in the sea", () => Redox.Fixed(years, 1) + " years");
+            Read("Steel lost at the worst place", () => Redox.Fixed(lost, 1) + " mm");
             Read("Zinc left", () => HasBlocks ? Num(zinc * 100, 0) + "%" : kind.Index == Galvanised ? Num(coat * 100, 0) + "%" : "no zinc");
             Table.Columns = new[] { new Column("Protection"), new Column("Scraped"), new Column("Time", "years", 1), new Column("Steel lost", "mm", 1) };
             Table.Needed = 0; Table.MaxRows = 12;
             NewHull();
-            Message = Start;
+            Message = First;
             Ask(); Questions.Shuffle(Random);
         }
 
         bool HasBlocks => kind.Index == Blocks || kind.Index == Both;
-        string Start => new[]
+        string First => new[]
         {
             "Bare steel in sea water. Let time pass.", "Paint keeps water and oxygen away from the steel.", "The steel has a thin coat of zinc. This is called galvanising.",
             "Four blocks of zinc are bolted to the bare steel.", "Most real ships use both paint and zinc blocks.", "Someone has bolted a copper plate to the bare steel."
@@ -110,9 +110,9 @@ namespace Quest.Lab
                 double k = size[i] * Math.Sqrt(rust[i]) * (kind.Index == Copper && (i == 2 || i == 3) ? 1.25 : 1); p.Scale = new V3(k, k, 1);
             }
             ship["Scrape"].Visible = scraped; ship["Scrape"].Colour = Mix("C9CED6", "A5632F", Math.Min(1, creep * 5));
-            ship["Creep"].Visible = creep > 0.01; ship["Creep"].Scale = new V3(0.75 + 0.35 * creep, 0.3 + 1.1 * creep, 1);
+            ship["Creep"].Visible = creep > 0.01; ship["Creep"].Colour = "C4622C"; ship["Creep"].Scale = new V3(0.75 + 0.35 * creep, 0.3 + 1.1 * creep, 1);
             for (int i = 1; i <= 4; i++) { var z = ship["Zinc" + i]; z.Visible = HasBlocks && zinc > 0.02; double k = 0.35 + 0.65 * zinc; z.Scale = new V3(k, k, 0.4 + 0.6 * zinc); z.Colour = Mix("8F989E", "C3CAD0", zinc); }
-            ship["Copper"].Visible = kind.Index == Copper;
+            ship["Copper"].Visible = kind.Index == Copper; ship["Copper"].Colour = "F5924E";
 
             Scene.Dots.Clear(); flow.Text = dissolving.Text = ""; ions.Rate = brown.Rate = 0;
             bool active = sailing && (Sacrifice && (Bare || scraped || HasBlocks) || Bare || scraped);

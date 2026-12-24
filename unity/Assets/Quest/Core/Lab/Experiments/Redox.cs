@@ -22,7 +22,7 @@ namespace Quest.Lab
             new Metal { Name = "Zinc", Symbol = "Zn", Ion = "Zn²⁺", Charge = 2, Potential = -0.76, MolarMass = 65, Colour = "9FA9B1", Solution = "DCECF4" },
             new Metal { Name = "Iron", Symbol = "Fe", Ion = "Fe²⁺", Charge = 2, Potential = -0.44, MolarMass = 56, Colour = "6A6E73", Solution = "BFDDB4" },
             new Metal { Name = "Lead", Symbol = "Pb", Ion = "Pb²⁺", Charge = 2, Potential = -0.13, MolarMass = 207, Colour = "5B626B", Solution = "DCECF4" },
-            new Metal { Name = "Copper", Symbol = "Cu", Ion = "Cu²⁺", Charge = 2, Potential = 0.34, MolarMass = 63.5, Colour = "C9743F", Solution = "2A86D9" },
+            new Metal { Name = "Copper", Symbol = "Cu", Ion = "Cu²⁺", Charge = 2, Potential = 0.34, MolarMass = 63.5, Colour = "C9743F", Solution = "1565C8" },
             new Metal { Name = "Silver", Symbol = "Ag", Ion = "Ag⁺", Charge = 1, Potential = 0.80, MolarMass = 108, Colour = "DDE1E4", Solution = "DCECF4" }
         };
         public static Metal Get(string symbol) => Metals.First(m => m.Symbol == symbol);
@@ -40,6 +40,14 @@ namespace Quest.Lab
                 double length = (path[i] - path[i - 1]).Length;
                 dots.Add(new Dot { At = length < 1e-9 ? path[i] : V3.Lerp(path[i - 1], path[i], Math.Min(1, left / length)), Colour = colour, Size = size, Alpha = 1, Bright = bright });
             }
+        }
+
+        /// <summary>A number as an instrument shows it, always with the same number of decimals: 0,60.</summary>
+        public static string Fixed(double n, int places)
+        {
+            string s = Text.Num(n, places); int comma = s.IndexOf(',');
+            if (comma < 0) { comma = s.Length; s += ","; }
+            return s.PadRight(comma + 1 + places, '0');
         }
 
         /// <summary>Puts the options of the choice questions in a random order, so that the right one isn't always first.</summary>

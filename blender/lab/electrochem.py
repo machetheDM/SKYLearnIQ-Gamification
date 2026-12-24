@@ -448,10 +448,7 @@ def HarbourView():
     join("Quay", quay)
     # Table Mountain: Devil's Peak, the flat top, and Lion's Head.
     top = [(-34, 0), (-28, 2.2), (-23, 7.4), (-20.5, 9.2), (-18, 7.2), (-16, 8.0), (-14.5, 10.6), (3, 10.8), (5, 9.4), (8, 5.4), (11, 4.2), (13.5, 7.2), (14.6, 7.5), (16.5, 4.6), (22, 2.6), (32, 0)]
-    def ridge(bm):
-        a = [bm.verts.new((x, 40, 3 + z)) for x, z in top]
-        bm.faces.new(a)
-    join("Mountain", [from_bmesh("ridge", ridge, mat("Flat", "8FA6B8")), box("sky", (140, 0.1, 70), (0, 44, 14), mat("Flat", "CDE6F5"))])
+    join("Mountain", [side_profile("ridge", [(x, 3 + z) for x, z in top], 0.6, mat("Flat", "8FA6B8"), at=(0, 40, 0), bevel=0.01), box("sky", (140, 0.1, 70), (0, 44, 14), mat("Flat", "CDE6F5"))])
 
 
 @model

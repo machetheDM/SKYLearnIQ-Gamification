@@ -49,7 +49,7 @@ namespace Quest.Lab
         {
             Scene.Look(0, 1.35, 0, 7.2, 24, 13);
             Scene.Add("PlateTank");
-            liquid = Scene.Block("2A86D9", 0.5); liquid.At = new V3(0, 0.045, 0); liquid.Scale = new V3(1.99, 1.02, 0.79);
+            liquid = Scene.Block("1565C8", 0.5); liquid.At = new V3(0, 0.045, 0); liquid.Scale = new V3(1.99, 1.02, 0.79);
             bar = Scene.Add("ImpureBar", -0.55, 1.24, 0); plate = Scene.Add("MetalSheet", -0.55, 1.24, 0);
             sheet = Scene.Add("MetalSheet", 0.55, 1.24, 0); spoon = Scene.Add("PlatingSpoon", 0.55, 1.24, 0);
             heap = Scene.Add("Sludge", -0.55, 0.045, 0);
@@ -73,8 +73,8 @@ namespace Quest.Lab
             sw.Text = () => on ? "Switch off" : "Switch on"; sw.Enabled = () => on || !Worn;
             Button("fresh", "Fresh electrodes and solution", Fresh).Enabled = () => !on && hours > 0;
             Read("Time", () => Clock);
-            Read("Left electrode", () => Num(leftMass, Refining ? 0 : 2) + " g");
-            Read("Right electrode", () => Num(rightMass, Refining ? 0 : 2) + " g");
+            Read("Left electrode", () => Redox.Fixed(leftMass, 2) + " g");
+            Read("Right electrode", () => Redox.Fixed(rightMass, 2) + " g");
             Table.Columns = new[] { new Column("Job"), new Column("Time", "h", 1), new Column("Mass at +", "g", 2), new Column("Mass at −", "g", 2) };
             Table.Needed = 4; Table.MaxRows = 12;
             Fresh();
@@ -138,14 +138,14 @@ namespace Quest.Lab
             leftName.Text = Refining ? "impure copper" : Silver ? "pure silver" : "pure copper"; rightName.Text = Refining ? "pure copper" : "steel spoon";
             double thin = Math.Min(1.35, leftMass / leftStart);
             bar["Bar"].Scale = new V3(thin, 0.86 + 0.14 * Math.Min(1, thin), 0.86 + 0.14 * Math.Min(1, thin));
-            bar["Bar"].Colour = Mix("85482A", "C2683A", Math.Min(1, onLeft / 60));
-            plate["Sheet"].Colour = Silver ? "DDE1E4" : "C9743F"; plate["Sheet"].Scale = new V3(Math.Min(1.5, leftMass / leftStart), 1, 1);
-            sheet["Sheet"].Scale = new V3(Math.Max(0.3, rightMass / rightStart), 1, 1); sheet["Sheet"].Colour = "D07A45";
+            bar["Bar"].Colour = Mix("A04E26", "D8743C", Math.Min(1, onLeft / 60));
+            plate["Sheet"].Colour = Silver ? "DDE1E4" : "EE8A4C"; plate["Sheet"].Scale = new V3(Math.Min(1.5, leftMass / leftStart), 1, 1);
+            sheet["Sheet"].Scale = new V3(Math.Max(0.3, rightMass / rightStart), 1, 1); sheet["Sheet"].Colour = "EE8A4C";
             // About 0,4 g covers a spoon completely.
             double cover = Math.Min(1, onRight / 0.4), rough = onRight > 0.01 ? Math.Min(1, burnt / onRight) : 0;
-            spoon["Metal"].Colour = Mix("8E959C", Mix(Silver ? "F2F4F5" : "D27B45", Silver ? "8B8C8A" : "6B3A26", rough), cover);
+            spoon["Metal"].Colour = Mix("8E959C", Mix(Silver ? "F2F4F5" : "EE8A4C", Silver ? "8B8C8A" : "6B3A26", rough), cover);
             spoon["Metal"].Scale = LeftIsAnode ? V3.One : new V3(1, 1, Math.Max(0.6, rightMass / rightStart));
-            liquid.Colour = Silver ? "DCECF4" : Mix("2A86D9", "4FA06F", Refining || LeftIsAnode ? 0 : Math.Min(0.5, dissolved / 8)); liquid.Alpha = Silver ? 0.35 : 0.5;
+            liquid.Colour = Silver ? "DCECF4" : Mix("1565C8", "4FA06F", Refining || LeftIsAnode ? 0 : Math.Min(0.5, dissolved / 8)); liquid.Alpha = Silver ? 0.25 : 0.34;
             heap.Visible = mud > 0.05; double size = Math.Pow(Math.Min(1, mud / 14), 0.4);
             heap.Scale = 1; heap["Heap"].Scale = new V3(0.35 + 0.65 * size, 0.2 + 1.1 * size, 0.35 + 0.65 * size);
             mudName.Text = mud > 2 ? "sludge" : "";
@@ -154,7 +154,7 @@ namespace Quest.Lab
             V3 left = new V3(-0.55, 1.24, 0.6), right = new V3(0.55, 1.24, 0.6), plus = supply.Anchor("Plus"), minus = supply.Anchor("Minus");
             red.Join(plus, LeftIsAnode ? left : right); black.Join(minus, LeftIsAnode ? right : left);
             leftPole.Text = on ? LeftIsAnode ? "+ anode" : "− cathode" : ""; rightPole.Text = on ? LeftIsAnode ? "− cathode" : "+ anode" : "";
-            string a = Num(on ? Current : 0, 1); amps.Text = (a.Contains(",") ? a : a + ",0") + " A";
+            amps.Text = Redox.Fixed(on ? Current : 0, 1) + " A";
             supply["Knob"].Turn = new V3(0, 0, -200 * (Refining ? (refine.Value - 2) / 8 : (coat.Value - 0.1) / 0.9));
 
             Scene.Dots.Clear();

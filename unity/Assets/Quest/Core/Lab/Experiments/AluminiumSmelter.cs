@@ -11,7 +11,7 @@ namespace Quest.Lab
     /// </summary>
     public class AluminiumSmelter : Experiment
     {
-        const double Current = 325, Efficiency = 0.94, Heel = 0.16, BathTop = 1.74, Gap = 0.14;     // kA, fraction, m
+        const double Current = 325, Efficiency = 0.94, Heel = 0.22, BathTop = 1.74, Gap = 0.14;     // kA, fraction, m
         double hours, made, inCell, energy, carbonDioxide, alumina, temperature, anodes, volts, phase, tapping = -1, changing = -1, flicker;
         bool power, feeding, frozen, warned;
         Prop pot, ladle;
@@ -32,13 +32,13 @@ namespace Quest.Lab
             "Stop the feeder, or switch off the power for some hours. See why a smelter can't simply stop."
         };
         public override string[] Safety => new[] { "The liquid in the cell is at about 960 °C. Splashes of water or metal cause explosions and severe burns.", "Fluoride gases are poisonous, so the cells are covered and the gas is cleaned. The cover is left off here so that you can see inside." };
-        public override string Model => "One second is one hour. The amounts of metal, energy and carbon are close to those of a real cell at 325 000 A. The metal rises faster here than in a real cell, which is about 15 m long. The front is cut away.";
-        public override string[] DataSheet => new[] { "Al³⁺ + 3e⁻ ⇌ Al", "2Al₂O₃ → 4Al + 3O₂, and C + O₂ → CO₂", "M(Al) = 27 g·mol⁻¹", "Alumina melts at about 2 050 °C. In molten cryolite (Na₃AlF₆) it dissolves at about 960 °C." };
+        public override string Model => "One second is one hour. The amounts of metal, energy and carbon are close to those of a real cell at 325\u00a0000 A. The metal rises faster here than in a real cell, which is about 15 m long. The front is cut away.";
+        public override string[] DataSheet => new[] { "Al³⁺ + 3e⁻ ⇌ Al", "2Al₂O₃ → 4Al + 3O₂, and C + O₂ → CO₂", "M(Al) = 27 g·mol⁻¹", "Alumina melts at about 2\u00a0050 °C. In molten cryolite (Na₃AlF₆) it dissolves at about 960 °C." };
 
         protected override void Build()
         {
             Scene.Room = "SmelterHall";
-            Scene.Look(0.35, 2.15, 0, 15.5, 6, 8);
+            Scene.Look(0.7, 2.3, 0, 14.8, 6, 8);
             pot = Scene.Add("SmelterPot"); pot.Tap = "anodes";
             ladle = Scene.Add("TapLadle", 2.03, 1.07, -1.15); ladle.Tap = "tap"; ladle.Visible = false;
             V3 a = pot.Anchor("Plus"), b = pot.Anchor("Minus");
@@ -50,7 +50,7 @@ namespace Quest.Lab
             metalName = Scene.Label("molten aluminium", 0, 1.1, -1.6, 0.2); bathName = Scene.Label("cryolite and alumina", -1.02, 1.62, -1.6, 0.18);
             aluminiumIons = Scene.Label("", 1.62, 1.44, -1.6, 0.18, "1E3A8A"); oxideIons = Scene.Label("", 0.42, 1.44, -1.6, 0.18, "991B1B");
             bubbles = Scene.Emit(new Emitter { Colour = "FFF1DC", Size = 0.03, Life = 1.3, Speed = new V3(0, 0.45, 0), Wander = 0.12, Ceiling = 1.78, Alpha = 0.95 });
-            fumes = Scene.Emit(new Emitter { Colour = "C9CDD0", Size = 0.07, Grow = 0.2, Life = 2.4, Speed = new V3(-0.1, 0.55, 0.3), Wander = 0.15, Alpha = 0.16 });
+            fumes = Scene.Emit(new Emitter { Colour = "C9CDD0", Size = 0.05, Grow = 0.09, Life = 2.4, Speed = new V3(-0.1, 0.55, 0.3), Wander = 0.15, Alpha = 0.16 });
             powder = Scene.Emit(new Emitter { Colour = "FFFFFF", Size = 0.028, Life = 0.6, Spread = 0.04, Speed = new V3(0, -0.8, 0), Gravity = 4, Floor = 1.76, Alpha = 1 });
 
             var on = Button("power", "Switch on the current", Power, true);
@@ -65,7 +65,7 @@ namespace Quest.Lab
             Read("Energy used", () => Num(energy, 0) + " kWh");
             Read("CO₂ from the anodes", () => Num(carbonDioxide, 0) + " kg");
             NewCell();
-            Message = "The cell is hot and ready. Switch on the current: 325 000 A at only about 4 V.";
+            Message = "The cell is hot and ready. Switch on the current: 325\u00a0000 A at only about 4 V.";
             Ask(); Questions.Shuffle(Random);
         }
 
@@ -96,7 +96,7 @@ namespace Quest.Lab
                 temperature = Ease(temperature, AnodeEffect ? 985 : 960, 0.3, dt);
                 if (AnodeEffect && !warned) { warned = true; Message = "Anode effect! There is too little alumina, so the voltage jumps and energy is wasted. The cryolite also breaks down and gives CF₄, a strong greenhouse gas. Start the feeder."; }
                 if (!AnodeEffect && warned) { warned = false; Message = "The voltage is back to normal."; }
-                if (inCell > 3300 && inCell - kg <= 3300) Message = "There is plenty of metal in the cell. Tap the aluminium.";
+                if (tapping < 0 && inCell > 3300 && inCell - kg <= 3300) Message = "There is plenty of metal in the cell. Tap the aluminium.";
                 if (anodes < 0.27 && anodes + dt / 600 >= 0.27) Message = "The anodes have almost burnt away. Fit new ones.";
             }
             else if (!frozen && hours > 0)
@@ -114,7 +114,7 @@ namespace Quest.Lab
 
         void Draw(double dt)
         {
-            double metal = Heel + 0.3 * Math.Min(1, inCell / 5000), top = 1 + metal, hot = Math.Min(1, Math.Max(0, (temperature - 850) / 110));
+            double metal = Heel + 0.24 * Math.Min(1, inCell / 5000), top = 1 + metal, hot = Math.Min(1, Math.Max(0, (temperature - 850) / 110));
             pot["Metal"].Scale = new V3(1, metal, 1); pot["Metal"].Colour = Mix("8E9397", "E9DCD2", hot); pot["Metal"].Glow = 0.15 + 0.25 * hot;
             pot["Bath"].Move = new V3(0, metal, 0); pot["Bath"].Scale = new V3(1, BathTop - top, 1);
             pot["Bath"].Colour = frozen ? "A9A49C" : AnodeEffect ? Mix("FF8427", "FFC36B", 0.5 + 0.5 * Math.Sin(flicker * 23)) : Mix("8A4A24", "FF8427", hot); pot["Bath"].Glow = frozen ? 0.05 : 0.1 + 0.35 * hot;
@@ -122,7 +122,7 @@ namespace Quest.Lab
             double height = 0.8 * anodes, lift = changing >= 0 ? Math.Sin(Math.PI * Math.Min(1, changing / 2.4)) * 1.1 : 0, down = top + Gap + height - 2.2 + lift;
             pot["Carbon"].Move = pot["Rods"].Move = new V3(0, down, 0); pot["Carbon"].Scale = new V3(1, anodes, 1);
             pot["Carbon"].Colour = "33363B";
-            metalName.At = new V3(0, 1 + metal * 0.5, -1.6); bathName.At = new V3(-1.02, 2.1 + down + lift * 0 - height - 0.02 < 1.5 ? 1.62 : 1.62, -1.6);
+            metalName.At = new V3(0, 1 + metal * 0.5, -1.6); metalName.Text = frozen ? "solid aluminium" : "molten aluminium"; bathName.Text = frozen ? "solid cryolite" : "cryolite and alumina";
 
             ladle.Visible = tapping >= 0;
             if (tapping >= 0) { double slide = Math.Min(1, tapping / 0.8) * Math.Min(1, (6 - tapping) / 0.8); ladle.At = new V3(2.03, 1.07 + (1 - Math.Max(0, slide)) * 1.6, -1.15); ladle["Pipe"].Colour = tapping > 1 && tapping < 5 ? "FF9A45" : "8B939A"; ladle["Pipe"].Glow = tapping > 1 && tapping < 5 ? 0.5 : 0; }
@@ -130,7 +130,7 @@ namespace Quest.Lab
             // Bubbles of carbon dioxide leave the lower faces of the front anodes.
             bubbles.At = new V3(side * 1.02 + 0.75 * Math.Sin(flicker * 9.7), top + Gap, -1.47); side = -side;
             bubbles.Rate = power ? 26 : 0;
-            fumes.At = new V3(side * 0.9, 2.3, 0.2); fumes.Rate = power ? AnodeEffect ? 26 : 8 : 0; fumes.Colour = AnodeEffect ? "E8B98A" : "C9CDD0";
+            fumes.At = new V3(side * 0.9, 2.3, 0.2); fumes.Rate = power ? AnodeEffect ? 50 : 18 : 0; fumes.Colour = AnodeEffect ? "E8B98A" : "C9CDD0";
             powder.At = pot.Anchor("Spout"); powder.Rate = feeding && !frozen ? 45 : 0;
 
             Scene.Dots.Clear();
@@ -163,7 +163,7 @@ namespace Quest.Lab
             {
                 Concept = "Why cryolite is used", Marks = 2, Ask = "Why is the alumina dissolved in molten cryolite?",
                 Options = new[] { "The mixture is liquid at a much lower temperature than pure alumina, which saves energy", "Cryolite supplies the oxygen", "Cryolite stops the aluminium ions from moving", "Alumina would explode without it" }, Right = 0,
-                Why = "Pure alumina melts at about 2 050 °C. The mixture works at about 960 °C. Its ions can move, so it conducts.",
+                Why = "Pure alumina melts at about 2\u00a0050 °C. The mixture works at about 960 °C. Its ions can move, so it conducts.",
                 Slips = { new Slip { Option = 2, Code = "ions-must-move", Help = "If ions could not move, no current would flow." } }
             });
             Questions.Add(new Question
@@ -175,7 +175,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Electrons for aluminium", Marks = 4, Unit = "mol", Within = 0.02, Ask = $"A cell makes {Num(tonnes, 1)} t of aluminium (1 t = 1 000 kg). Calculate the amount, in mol, of electrons needed.",
+                Concept = "Electrons for aluminium", Marks = 4, Unit = "mol", Within = 0.02, Ask = $"A cell makes {Num(tonnes, 1)} t of aluminium (1 t = 1\u00a0000 kg). Calculate the amount, in mol, of electrons needed.",
                 Answer = () => 3 * mol,
                 Slips =
                 {
