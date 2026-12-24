@@ -25,6 +25,7 @@ namespace Quest.Lab
             $"When switch S is closed, the reading on the ammeter is {Num(Shut)} A. When switch S is open, the reading is {Num(Open)} A.",
             "The switch, the ammeter and the connecting wires have negligible resistance."
         };
+        protected override string Try => "Use the switch and the wire. Watch the meters and the moving charge.";
         public override string[] PastPapers => new[] { "NSC May/June 2024 P1, question 8", "NSC May/June 2022 P1, question 8", "NSC November 2021 P1, question 8" };
         public override string Model => base.Model + " The current in a short circuit is much larger than the dots can show. A real battery would soon be damaged.";
         public override string[] Safety => new[] { "Never connect a wire across a battery. The battery and the wire can burn you, and the battery can burst." };

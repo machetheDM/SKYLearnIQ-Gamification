@@ -27,6 +27,7 @@ namespace Quest.Lab
             $"When only switch S₁ is closed, the power dissipated by each headlight is {Num(watts)} W.",
             "The ammeters and the connecting wires have negligible resistance. The voltmeter V has a very high resistance. Both switches are open at first."
         };
+        protected override string Try => "Use the two switches. Watch the meters, the headlights and the moving charge.";
         public override string[] PastPapers => new[] { "NSC November 2025 P1, question 8", "NSC May/June 2023 P1, question 8", "NSC May/June 2021 P1, question 8" };
         public override string Model => base.Model + " Here the dots show the difference between the two currents much smaller than it is, so that you can see both. A real starter motor needs its largest current only while it begins to turn.";
         protected override double Speed(double amps) => 0.42 * Math.Pow(amps, 0.32);

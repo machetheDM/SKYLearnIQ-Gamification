@@ -26,6 +26,7 @@ namespace Quest.Lab
             "Voltmeter V₁ is connected across the battery. Voltmeter V₂ is connected across switch S. Both voltmeters have a very high resistance.",
             $"Switch S is closed at first, and the reading on the ammeter is {Num(I)} A. The ammeter, the switch and the connecting wires have negligible resistance."
         };
+        protected override string Try => "Use the switch. Watch the meters and the moving charge.";
         public override string[] PastPapers => new[] { "NSC November 2022 P1, question 8", "NSC May/June 2025 P1, question 8", "NSC November 2023 P1, question 1.8", "NSC November 2021 P1, question 8" };
 
         protected override void Build()

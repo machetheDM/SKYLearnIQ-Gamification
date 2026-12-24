@@ -23,6 +23,7 @@ namespace Quest.Lab
             $"Each battery has an emf of {Num(emf)} V and negligible internal resistance. The resistance of each bulb is {Num(ohm)} Ω, and it stays constant.",
             "Circuit A also has an empty holder, W, for a fourth bulb of the same kind."
         };
+        protected override string Try => "Put bulb W in and take bulb Z out. Watch the moving charge.";
         public override string[] PastPapers => new[] { "NSC May/June 2026 P1, question 8.2", "NSC November 2025 P1, question 1.8", "NSC February/March 2017 P1, question 8.1" };
         public override string[] DataSheet => new[] { "R = V / I", "P = VI = I²R = V² / R", "R<sub>s</sub> = R₁ + R₂ + ...", "1/R<sub>p</sub> = 1/R₁ + 1/R₂ + ..." };
         protected override bool Lit(CircuitsPart bulb)

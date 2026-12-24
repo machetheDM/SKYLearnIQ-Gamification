@@ -14,10 +14,12 @@ namespace Quest.Lab
     {
         public override string Topic => "Electric circuits";
         public override string Subject => "Physics";
+        /// <summary>What the learner can change in this problem.</summary>
+        protected virtual string Try => "Use the switch. Watch the meters, the bulbs and the moving charge.";
         public override string[] Method => new[]
         {
             "Read the problem. Find each part on the bench and on the diagram behind it.",
-            "Use the switches. Watch the meters, the bulbs and the moving charge.",
+            Try,
             "Choose Potential as height. The battery lifts the charge, and each resistor lets it down again.",
             "Answer the questions. Press Show me to see what a question is about."
         };

@@ -25,6 +25,7 @@ namespace Quest.Lab
             "They change the resistance of the rheostat and record the readings on all the meters. Then they draw two graphs of potential difference against current, X and Y. The graphs are on the Scene tab.",
             $"Graph X passes through the points ({Num(Low)} A; {Num(V1(Low))} V) and ({Num(High)} A; {Num(V1(High))} V). Graph Y passes through the origin and the point ({Num(High)} A; {Num(High * fixed_)} V)."
         };
+        protected override string Try => "Move the slider of the rheostat. Watch the meters, the moving charge and the graphs.";
         public override string[] PastPapers => new[] { "NSC May/June 2025 P1, question 1.8", "NSC November 2018 P1, question 9", "NSC May/June 2017 P1, question 9.1", "NSC November 2014 P1, question 8.1" };
         public override string Model => "Red wires are at a high potential and blue wires at a low one. " + DotsShow + " The points of a real experiment lie close to the line, not exactly on it.";
 

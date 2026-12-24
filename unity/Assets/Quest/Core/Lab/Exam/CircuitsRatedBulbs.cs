@@ -31,6 +31,7 @@ namespace Quest.Lab
             $"They are connected to a battery with an internal resistance of {Num(r)} Ω, as shown. Resistor R₁ is chosen so that both bulbs work exactly as rated. The resistance of R₂ is {Num(rs)} Ω.",
             "The ammeters and the connecting wires have negligible resistance. The resistance of each bulb stays constant."
         };
+        protected override string Try => "Press the button to let L₁ burn out. Watch the meters, the bulbs and the moving charge.";
         public override string[] PastPapers => new[] { "NSC November 2024 P1, question 8", "NSC May/June 2019 P1, question 8", "NSC May/June 2016 P1, question 9" };
 
         protected override void Build()

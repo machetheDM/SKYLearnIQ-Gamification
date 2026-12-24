@@ -28,6 +28,7 @@ namespace Quest.Lab
             $"When switch S is closed, the reading on ammeter A₂ is {Num(Ib)} A and the power dissipated by R₁ is {Num(P)} W.",
             "The ammeters and the connecting wires have negligible resistance."
         };
+        protected override string Try => "Use the switch. Watch the meters and the moving charge.";
         public override string[] PastPapers => new[] { "NSC May/June 2026 P1, question 8.1", "NSC November 2022 P1, question 8", "NSC November 2015 P1, question 9" };
 
         protected override void Build()
