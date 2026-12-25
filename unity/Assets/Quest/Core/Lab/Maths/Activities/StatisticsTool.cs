@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+
+namespace Quest.Lab
+{
+    /// <summary>What all the activities of the topic Statistics need: the numbers, the view, and two kinds of answers.</summary>
+    static class StatisticsTool
+    {
+        // ---- the numbers, as the information sheet and the usual school calculators give them
+        /// <summary>The population standard deviation, σ.</summary>
+        public static double Sd(IReadOnlyCollection<double> x) { double m = x.Average(); return Math.Sqrt(x.Sum(v => (v - m) * (v - m)) / x.Count); }
+        /// <summary>The standard deviation of a sample, s, which divides by n − 1. Learners read it by mistake.</summary>
+        public static double SampleSd(IReadOnlyCollection<double> x) => Sd(x) * Math.Sqrt(x.Count / (x.Count - 1.0));
+        public static double Median(IEnumerable<double> x) { var s = x.OrderBy(v => v).ToArray(); int n = s.Length; return n % 2 == 1 ? s[n / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+        /// <summary>Minimum, lower quartile, median, upper quartile and maximum. The median is left out of both halves when n is odd.</summary>
+        public static double[] Five(IEnumerable<double> x) { var s = x.OrderBy(v => v).ToArray(); int half = s.Length / 2; return new[] { s[0], Median(s.Take(half)), Median(s), Median(s.Skip(s.Length - half)), s[s.Length - 1] }; }
+        /// <summary>The least squares line y = a + bx, and the correlation coefficient r.</summary>
+        public static (double a, double b, double r) Line(IReadOnlyList<(double x, double y)> p)
+        {
+            double mx = p.Average(q => q.x), my = p.Average(q => q.y), xx = p.Sum(q => (q.x - mx) * (q.x - mx)), yy = p.Sum(q => (q.y - my) * (q.y - my)), xy = p.Sum(q => (q.x - mx) * (q.y - my));
+            double b = xx < 1e-12 ? 0 : xy / xx; return (my - b * mx, b, xx < 1e-12 || yy < 1e-12 ? 0 : xy / Math.Sqrt(xx * yy));
+        }
+        /// <summary>a + bx as calculators write it, with two decimals: 1,77 + 0,22x.</summary>
+        public static string Straight(double a, double b, int places = 2) => $"{Exact.Fixed(a, places)} {(b < 0 ? "-" : "+")} {Exact.Fixed(Math.Abs(b), places)}x";
+        /// <summary>A list of data as the papers print it: 4 ; 7 ; 9.</summary>
+        public static string List(IEnumerable<double> x) => string.Join("\u00a0; ", x.Select(v => Quest.Text.Num(v)));
+
+        /// <summary>
+        /// Faces a part of the scene from (x0 ; y0) to (x1 ; y1) at a depth z, and steps back just far enough to see all of it on this
+        /// screen. The space at the top is for the readings and at the bottom for the formula, in points of the screen.
+        /// </summary>
+        public static void Frame(Scene scene, double x0, double x1, double y0, double y1, double z = 0, double top = 64, double bottom = 62, double side = 16, double pitch = 6, double yaw = 0)
+        {
+            double w = scene.ScreenWide, h = scene.ScreenHigh, unit = Math.Max((x1 - x0) / Math.Max(60, w - 2 * side), (y1 - y0) / Math.Max(60, h - top - bottom));
+            scene.Look((x0 + x1) / 2, (y0 + y1) / 2 + (top - bottom) / 2 * unit, z, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), yaw, pitch); scene.LowPitch = 0;
+        }
+
+        /// <summary>The equation of a least squares line. Its two numbers may be rounded to two decimals, or have more.</summary>
+        public static Reply LineReply(Func<(double a, double b)> line) => new StatisticsLineReply(line);
+        /// <summary>A number read from a graph. Every value that is near enough is right.</summary>
+        public static Reply About(double right, double within, int places = 1) => new StatisticsAboutReply(right, within, places);
+    }
+
+    class StatisticsLineReply : Reply
+    {
+        public StatisticsLineReply(Func<(double a, double b)> line) { right = () => { var (a, b) = line(); return "y = " + StatisticsTool.Straight(a, b); }; Hint = "y = a + bx"; Keys = new[] { "y", "=", "x", "+", "−", "," }; }
+        static (double a, double b) Read(string s)
+        {
+            var sides = Regex.Replace(s, @"ŷ|y\s*\^|hat\(y\)", "y").Split('=');
+            if (sides.Length > 2 || sides.Length == 2 && sides[0].Trim() != "y") throw new MathError("Write the line as y = a + bx, with your two numbers");
+            var e = Expr.Read(sides[sides.Length - 1]); if (e.Vars().Any(n => n != "x")) throw new MathError("Write numbers in the place of a and b, and keep the x");
+            double a = e.At(_ => 0), one = e.At(_ => 1), two = e.At(_ => 2); if (!Expr.Real(a) || !Expr.Real(one) || Math.Abs(two - 2 * one + a) > 1e-7 * Math.Max(1, Math.Abs(two))) throw new MathError("The equation of a straight line is asked, such as y = 2,5 + 1,3x");
+            return (a, one - a);
+        }
+        protected override Verdict Compare(string typed, string right)
+        {
+            var (a, b) = Read(typed); var (c, d) = Read(right); bool Near(double u, double v) => Math.Abs(u - v) <= 0.01 + 1e-9;         // both may be rounded in their own way
+            if (Near(a, c) && Near(b, d)) return Verdict.Right();
+            if (Near(a, d) && Near(b, c)) return Verdict.Wrong("a-and-b-swapped", "Your two numbers are right, but they changed places. On the calculator, a is the constant and b is the gradient, in front of x.", 0.6);
+            return Near(a, c) ? Verdict.Wrong("gradient-wrong", "Your constant a is right. Check the gradient b.", 0.4) : Near(b, d) ? Verdict.Wrong("constant-wrong", "Your gradient b is right. Check the constant a.", 0.4) : Verdict.Wrong("line-wrong", "Check the values in your calculator, x first and then y, and read a and b again.");
+        }
+    }
+
+    class StatisticsAboutReply : Reply
+    {
+        readonly double within;
+        public StatisticsAboutReply(double value, double within, int places) { this.within = within; right = () => Lab.Exact.Num(value, places); Hint = "a number from the graph"; Keys = new[] { ",", "−" }; }
+        protected override Verdict Compare(string typed, string right)
+        {
+            double v = Value(typed), r = Value(right); double off = Math.Abs(v - r);
+            return off <= within + 1e-9 ? Verdict.Right() : off <= within * 2 + 1e-9 ? Verdict.Wrong("read-roughly", "You are close. Read the graph again, more carefully.", 0.5) : Verdict.Wrong();
+        }
+    }
+}
