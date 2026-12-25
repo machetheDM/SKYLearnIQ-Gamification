@@ -123,7 +123,7 @@ public static partial class LabTests
                 var b = new Bench("factor-theorem-box", seed); var e = b.E;
                 for (int crate = 0; crate < 3; crate++)
                 {
-                    var f = Side(Notation.Split(b.Read("The blocks"))[1]); int good = 0;
+                    var f = Side(Notation.Split(b.Read("Blocks"))[1]); int good = 0;
                     for (int k = (int)((LabSlider)e.Controls[0]).Max; k >= 1; k--)
                     {
                         b.Set("k", k).Wait(0.05); double left = f.At(_ => -k); if (crate < 2 || k > 2) { b.Record(); var row = e.Table.Rows.Last(); Close(row[2].Number, left, 1e-9, "f(−k)"); Close(row[3].Number, left, 1e-9, "blocks left over"); }
@@ -154,7 +154,7 @@ public static partial class LabTests
                 q = b.Q("The sides of a box"); t = Notation.Split(q.Ask); var v = Side(t[1]); double side = Expr.Read(q.Reply.Model).At(_ => 0), height = Expr.Read(t[3]).At(_ => 0), other = v.At(_ => 0) / side / height; Is(side > other, at + "the longest side"); foreach (double x in new[] { 1.5, 6 }) Close((x + side) * (x + height) * (x + other), v.At(_ => x), 1e-9, at + "volume of the crate");
             }
         });
-        foreach (var more in new[] { MathsCalculusCoaster(), MathsCalculusDrone() }) foreach (var x in more) yield return x;
+        foreach (var more in new[] { MathsCalculusCoaster(), MathsCalculusDrone(), MathsCalculusBoxAndCone() }) foreach (var x in more) yield return x;
     }
 
     // ---- cubic-coaster
@@ -222,7 +222,7 @@ public static partial class LabTests
             {
                 var b = new Bench("three-graphs", seed); string at = $"seed {seed}: "; var q = b.Q("Velocity at one time"); var parts = Notation.Split(q.Ask); var s = Side(parts[1]); double S(double t) => s.At(_ => t); const double h = 1e-3; double V(double t) => (S(t + h) - S(t - h)) / (2 * h); double A(double t) => (S(t + h) + S(t - h) - 2 * S(t)) / h / h;
                 double when = Side(parts[7]).Value; Close(Expr.Read(q.Reply.Model).Value, V(when), 1e-4, at + "velocity"); Close(Expr.Read(b.Q("Acceleration at one time").Reply.Model).Value, A(when), 1e-4, at + "acceleration"); for (double t = 0; t <= 4; t += 0.1) Is(S(t) > 0, at + "the drone stays above the ground");
-                var down = NumberLine.Read(b.Q("When does the drone go down").Reply.Model); for (double t = 0.03; t < 4; t += 0.11) Is(down.Has(t) == S(t + 0.01) < S(t - 0.01), $"{at}down at {t}"); double least = Enumerable.Range(0, 401).OrderBy(i => V(i / 100.0)).First() / 100.0; Close(Expr.Read(b.Q("When is the velocity least").Reply.Model).Value, least, 0.011, at + "least velocity");
+                var down = NumberLine.Read(b.Q("When does the drone go down").Reply.Model); for (double t = 0.035; t < 4; t += 0.11) Is(down.Has(t) == S(t + 0.01) < S(t - 0.01), $"{at}down at {t}"); double least = Enumerable.Range(0, 401).OrderBy(i => V(i / 100.0)).First() / 100.0; Close(Expr.Read(b.Q("When is the velocity least").Reply.Model).Value, least, 0.011, at + "least velocity");
                 // Add up the graph of f′ that is in the scene to find f, and look for its maximum.
                 q = b.Q("Read a turning point from the graph of f′"); q.Show(); b.Wait(0.1); var curve = b.E.Scene.Planes[1].Seen(); double F(double x) { double sum = 0; for (int i = 0; i < 400; i++) sum += curve(x * (i + 0.5) / 400) * x / 400; return sum; }
                 double top = Expr.Read(q.Reply.Model).Value; Is(F(top) > F(top - 0.1) && F(top) > F(top + 0.1), at + "a local maximum"); var other = b.Q("Where f increases or decreases"); bool up = other.Ask.Contains("INCREASE"); var where = NumberLine.Read(other.Reply.Model); for (double x = -0.95; x < 5; x += 0.3) Is(where.Has(x) == (up ? F(x + 0.01) > F(x - 0.01) : F(x + 0.01) < F(x - 0.01)), $"{at}f at {x}");
@@ -232,6 +232,61 @@ public static partial class LabTests
     }
     /// <summary>The graph that the plane shows now.</summary>
     static Func<double, double> Seen(this Plane p) { var d = (List<Drawn>)typeof(Plane).GetField("things", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(p); return d.OfType<Curve>().Single(c => c.Visible).F; }
+
+    // ---- fold-a-box and filling-cone
+    static IEnumerable<(string, Action)> MathsCalculusBoxAndCone()
+    {
+        yield return ("fold-a-box: the table shows the best cut, and the box in the scene has the volume that it gives", () =>
+        {
+            foreach (int side in new[] { 12, 18, 24, 30 })
+            {
+                var b = new Bench("fold-a-box", side); var e = b.E; b.Pick("sheet", side + " cm").Wait(0.1); e.Record(); Is(e.Table.Rows.Count == 0, "a flat sheet can't be measured"); for (double x = side / 6.0 - 1; x <= side / 6.0 + 1; x += 0.5) b.Set("x", x).Press("fold").Wait(0.1).Record();
+                var best = e.Table.Rows.OrderByDescending(r => r[3].Number).First(); Close(best[1].Number, side / 6.0, 1e-9, "the best cut"); Is(e.Graph() != null, "the graph");
+                // Fold it, and measure the metal: as wide as the floor with its walls, and as high as the cut.
+                b.Set("x", side / 6.0).Press("fold").Wait(3); var metal = e.Scene.Shapes[0]; double Span(int k) { var v = metal.Points.Where((_, i) => i % 3 == k).ToArray(); return (v.Max() - v.Min()) / 0.2; } Close(Span(0), side * 2 / 3.0, 0.02, "width"); Close(Span(1), side / 6.0, 0.02, "height");
+                b.Press("fold").Wait(3); Close(Span(0), side, 0.02, "the flat sheet"); b.Set("x", 1.5).Press("fold").Wait(0.1).Record(); b.AnswerAll(); Is(e.Percent == 100, "100%");
+            }
+        });
+        yield return ("fold-a-box: the answers are right by trying all cuts", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("fold-a-box", seed); string at = $"seed {seed}: "; double Best(double l, double w) => Enumerable.Range(1, (int)(w * 50) - 1).Select(i => i / 100.0).OrderByDescending(x => x * (l - 2 * x) * (w - 2 * x)).First();
+                var rule = Expr.Read(b.Q("Conjecture for the best cut").Reply.Model); foreach (double s in new[] { 12.0, 21, 30 }) Close(rule.At(_ => s), Best(s, s), 0.011, at + "the rule");
+                var q = b.Q("Volume in terms of x"); double side = NumbersIn(q.Ask).x; var v = Expr.Read(q.Reply.Model); foreach (double x in new[] { 1, 4.5 }) Close(v.At(_ => x), x * Math.Pow(side - x - x, 2), 1e-9, at + "volume");
+                q = b.Q("The best cut for a rectangle"); var n = NumbersList(q.Ask); double cut = Expr.Read(q.Reply.Model).Value; Close(cut, Best(n[0], n[1]), 0.011, at + "the best cut"); Close(Expr.Read(b.Q("The largest volume").Reply.Model).Value, cut * (n[0] - 2 * cut) * (n[1] - 2 * cut), 1e-9, at + "the largest volume"); var given = Side(Notation.Split(q.Ask)[1]); Close(given.At(_ => 1.3), 1.3 * (n[0] - 2.6) * (n[1] - 2.6), 1e-6, at + "the formula in the question");
+                var proof = b.Q("Prove the conjecture").Steps; double V(int line, double x, double s) => Side(proof.Lines[line]).At(m => m == "s" ? s : x); foreach (var (x, s) in new[] { (1.2, 9.0), (3, 17) }) { double V0(double k) => k * (s - 2 * k) * (s - 2 * k); Close(V(1, x, s), V0(x), 1e-9, "V"); Close(V(2, x, s), (V0(x + 1e-4) - V0(x - 1e-4)) / 2e-4, 1e-4, "V′"); Is(Math.Abs(Side(proof.Extra[0]).At(m => m == "s" ? s : x) - V(2, x, s)) > 0.1 && Math.Abs(Side(proof.Extra[1]).At(m => m == "s" ? s : x) - V0(x)) > 0.1, "the extra lines are wrong"); Close((6 * x - s) * (2 * x - s), V(2, x, s), 1e-9, "factors"); }
+            }
+            var w = new Bench("fold-a-box", 7); var one = w.Q("The best cut for a rectangle"); var two = w.Q("The largest volume"); var size = NumbersList(one.Ask); one.Type("1"); one.Type("1"); two.Type(Exact.Num((size[0] - 2) * (size[1] - 2))); Is(one.Got == 0 && two.Got == 2, "the volume follows from a wrong cut");
+        });
+        yield return ("filling-cone: a learner can stop the tap at the marks, and the gradient is the area of the surface", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("filling-cone", seed); var e = b.E; b.Press("tap").Wait(0.1).Press("tap"); Is(e.Message.StartsWith("Too early"), e.Message);
+                for (int i = 0; i < 3; i++)
+                {
+                    double mark = NumbersIn(e.Scene.Signs.First(s => s.Visible && s.Text.StartsWith("stop at")).Text).x; b.Press("tap").Until(() => NumbersIn(b.Read("Depth")).x >= mark, 60).Wait(0.12).Press("tap"); Is(e.Message.StartsWith("Well stopped"), $"seed {seed}: {e.Message}"); b.Wait(1).Record(); var row = e.Table.Rows.Last(); double h = row[0].Number, v = row[1].Number; Close(h, mark, 1e-9, "the depth");
+                    // The water in the scene is a cone: its surface has this area, and V = 1/3 of area times depth.
+                    var water = e.Scene.Shapes.First(s => s.Colour == "3B9BD9"); double r = water.Points.Where((_, k) => k % 3 == 0).Max() / 0.995 / 0.85; Close(Math.PI * r * r, row[2].Number, 0.05, "the area of the surface"); Close(v, Math.PI * r * r * h / 3, 0.05, "the volume"); b.Set("h", h < 5.5 ? h + 0.5 : h - 0.5); double more = NumbersIn(b.Read("Volume")).x; Is(more != v, "the slider changes the depth"); Close(row[3].Number, 3 * v / h, 0.05, "dV/dh of a cone is 3V/h");
+                    if (i < 2) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(e.Percent == 100, "100%");
+            }
+        });
+        yield return ("filling-cone: the rates are right by numbers", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("filling-cone", seed); string at = $"seed {seed}: "; var q = b.Q("The radius in terms of the depth"); var n = NumbersList(q.Ask); var r = Expr.Read(q.Reply.Model); Close(r.At(_ => n[0]), n[1], 1e-9, at + "a full tank"); Close(r.At(_ => 0), 0, 1e-9, at + "an empty tank");
+                var v = Expr.Read(b.Q("The volume in terms of the depth").Reply.Model); foreach (double h in new[] { 1.5, 4 }) { double sum = 0; for (int i = 0; i < 2000; i++) { double x = r.At(_ => h * (i + 0.5) / 2000); sum += Math.PI * x * x * h / 2000; } Close(v.At(_ => h), sum, 1e-4, at + "the volume as thin layers"); }
+                q = b.Q("Rate of change of the volume"); double deep = NumbersIn(q.Ask.Split(new[] { "water is" }, StringSplitOptions.None)[1]).x, rate = Expr.Read(q.Reply.Model).Value; Close(rate, (v.At(_ => deep + 0.001) - v.At(_ => deep - 0.001)) / 0.002, 1e-4, at + "dV/dh"); Is(q.Reply.Judge(Exact.Num(rate, 3)).Is == Judged.Wrong, "a decimal number is not in terms of π");
+                q = b.Q("Average rate"); var dam = Side(Notation.Split(q.Ask)[1]); double D(double t) => dam.At(_ => t); Close(Expr.Read(q.Reply.Model).Value, (D(2) - D(0)) / 2, 1e-9, at + "average"); q = b.Q("Rate at one moment"); double when = Side(Notation.Split(q.Ask)[1]).Value; Close(Expr.Read(q.Reply.Model).Value, (D(when + 0.01) - D(when - 0.01)) / 0.02, 1e-6, at + "rate at one moment");
+                double most = Enumerable.Range(0, 601).OrderByDescending(i => D(i / 100.0)).First() / 100.0; Close(Expr.Read(b.Q("When is the dam fullest").Reply.Model).Value, most, 1e-9, at + "fullest"); var sign = b.Q("A negative rate"); Close(NumbersList(sign.Ask.Replace("V'(6)", "")).First(), (D(6) - D(5.999)) / 0.001, 0.01, at + "V′(6)");
+            }
+            var c = new Bench("filling-cone", 2); var own = c.Q("The volume in terms of the depth"); var next = c.Q("Rate of change of the volume"); own.Type("5h^3"); own.Type("5h^3"); double d = NumbersIn(next.Ask.Split(new[] { "water is" }, StringSplitOptions.None)[1]).x; next.Type(Exact.Num(15 * d * d)); Is(next.Got == 3, "the rate follows from a wrong formula");
+        });
+    }
 
     /// <summary>The volume of a set of boxes in block units, with the seams between them closed again.</summary>
     static double Volume(Shape s, double unit, double seam)

@@ -48,7 +48,7 @@ namespace Quest.Lab
             Button("back", "Back to my crate", Ready, true).Visible = () => free;
 
             Formula = () => blind ? $"`f(x) = {Cubic(now)}`" : Full ? $"`f(x) = col({InkK} ; (x + {K}))(x + {A})(x + {M - A})`" : $"`f(x) = col({InkK} ; (x + {K}))({Poly("x", 1, M, N)}){(Left == 0 ? "" : $" {(Left < 0 ? "-" : "+")} col({InkR} ; {Math.Abs(Left)})")}`";
-            Read("The blocks", () => $"`f(x) = {Cubic(now)}`"); Read("Remainder", () => blind ? "?" : $"`f({-K}) = {Left}`"); Read("Small blocks", () => blind ? "?" : Left == 0 ? "none left over" : Left > 0 ? $"{Left} left over" : $"{-Left} missing");
+            Read("Blocks", () => $"`f(x) = {Cubic(now)}`"); Read("Remainder", () => blind ? "?" : $"`f({-K}) = {Left}`"); Read("Left over", () => blind ? "?" : Left == 0 ? "0" : Left > 0 ? $"{Left}" : $"{-Left} missing");
             Table.Columns = new[] { new Column("Crate", "", 0), new Column("Divide by"), new Column("`f(-k)`", "", 0), new Column("Small blocks left over", "", 0) }; Table.Needed = 4; Table.MaxRows = 14;
             Ready(); Ask();
         }
@@ -85,7 +85,7 @@ namespace Quest.Lab
             for (int i = 0; i < 4; i++) blocks[i].At = new V3(0, drop * 0.25 * (i + 1), 0);
             high.At = o + new V3(-0.15, h / 2 * Unit, -d * Unit); high.Text = $"`x + {K}`"; wide.At = o + new V3(w / 2 * Unit, 0.05, -d * Unit - 0.3); wide.Text = $"`x + {A}`"; deep.At = o + new V3(w * Unit + 0.25, 0.05, -d * 0.6 * Unit); deep.Text = $"`x + {b}`";
             wide.Visible = deep.Visible = Left == 0 && A > 0 && !blind; high.Visible = !blind || Left == 0; spare.Visible = Left > 0 && !blind; spare.Text = $"{Left} left over"; spare.At = o + new V3(-2.2 * Unit, 1.6 * Unit + (Left - 1) / 8 * Unit, -1.8 * Unit);
-            double far = Math.Max(h * 1.15, (all + (Left > 0 ? 3.5 : 0)) * 0.8 + d * 0.35) * Unit; Scene.Look(Left > 0 ? -0.8 : 0, h * Unit * 0.42, 0, (4.2 + far * 2.05) * Scene.Back(), 24, 28);
+            double far = Math.Max(h * 1.15, (all + (Left > 0 ? 3.5 : 0)) * 0.8 + d * 0.35) * Unit; Scene.Look(Left > 0 ? -0.8 : 0, h * Unit * 0.42, 0, (3.4 + far * 1.95) * Scene.Back(), 24, 28);
         }
 
         protected override Cell[] Measure()
