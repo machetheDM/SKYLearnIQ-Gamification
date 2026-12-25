@@ -143,8 +143,8 @@ only its own section.
 | --- | --- |
 | Line from the centre to a chord, and its converse (examinable proofs) | `chord-and-centre`, `exam-euclid-chord-lengths`\* |
 | Angle at the centre (examinable proof); angles in a semicircle and in the same segment | `angle-at-centre`, `exam-euclid-centre-proof`\*, `exam-euclid-circle-angles`\* |
-| Cyclic quadrilaterals (examinable proof), exterior angle, converses | `cyclic-quad-hinges`\*, `exam-euclid-cyclic-proof`\*, `exam-euclid-prove-cyclic`\* |
-| Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`\*, `exam-euclid-tangent-chord`\*, `exam-euclid-prove-tangent`\* |
+| Cyclic quadrilaterals (examinable proof), exterior angle, converses | `cyclic-quad-hinges`, `exam-euclid-cyclic-proof`\*, `exam-euclid-prove-cyclic`\* |
+| Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`, `exam-euclid-tangent-chord`\*, `exam-euclid-prove-tangent`\* |
 | Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`\*, `exam-euclid-proportion`\*, `exam-euclid-proportion-proof`\* |
 | Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`\*, `exam-euclid-similar-circle`\*, `exam-euclid-similar-proof`\* |
 | Pythagoras by similar triangles; areas of triangles with the same height or base | `pythagoras-similar`\*, `exam-euclid-proportion`\* |

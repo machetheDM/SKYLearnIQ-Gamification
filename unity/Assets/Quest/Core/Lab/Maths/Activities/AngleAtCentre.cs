@@ -38,7 +38,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             Scene.Room = "EuclidHarbour"; Scene.Add("EuclidWheel"); Choose();
-            board = new EuclidBoard(Scene, -6.1, 6.1, -5.75, 5.9) { Top = 58, Bottom = 56 }; var rim = board.Circle("475569", 0, 0, 5); rim.Line.Pixels = 2;
+            board = new EuclidBoard(Scene, -6.1, 6.1, -5.75, 6.15) { Top = 60, Bottom = 56 }; var rim = board.Circle("475569", 0, 0, 5); rim.Line.Pixels = 2;
             a = Slider("a", "Cabin A", 0, 350, 10, 210, "°"); b = Slider("b", "Cabin B", 0, 350, 10, 320, "°"); p = Slider("p", "Cabin P, with the lamp", 0, 350, 10, 60 + 10 * Random.Next(6), "°");
             a.Changed = () => Free(a, b, p); b.Changed = () => Free(b, a, p); p.Changed = () => Free(p, a, b); a.Visible = b.Visible = p.Visible = () => view == View.Free;
             Button("back", "Back to the wheel", () => { view = View.Free; Say(); }, true).Visible = () => view != View.Free;
@@ -104,7 +104,7 @@ namespace Quest.Lab
             if (chords) { C.Turn = A.Turn - 40 - 2 * u; D.Turn = A.Turn - 40; }
             foreach (var q in new[] { A, B, P }) q.Place(); var away = rim.Rim(P.Turn + 180); Q.To(away.x * 0.72, away.y * 0.72); Q.Visible = line.Visible = proof;
             C.Visible = D.Visible = ab.Visible = cd.Visible = oc.Visible = od.Visible = atCOD.Visible = e1.Visible = e2.Visible = chords; r1.Visible = r2.Visible = r3.Visible = proof;
-            oa.Visible = ob.Visible = !chords; atO.Visible = !proof && !chords; atO.Reflex = Reflex; atO.Text = free && !Known ? () => "?" : shorty ? () => $"{wide}°" : (Func<string>)null; if (shorty) atO.Reflex = false;
+            oa.Visible = ob.Visible = !chords; atO.Visible = !proof && !chords; atO.Reflex = Reflex; atO.Square = Known; atO.Text = free && !Known ? () => "?" : shorty ? () => $"{wide}°" : (Func<string>)null; if (shorty) atO.Reflex = false;
             atP.Visible = !proof; atP.Text = shorty ? () => "?" : (Func<string>)null; p1.Visible = p2.Visible = o1.Visible = o2.Visible = proof; a1.Visible = view == View.Proof;
             beam.Visible = !proof; beam.Pins = new[] { P, A, B };
             board.Update();
@@ -114,7 +114,7 @@ namespace Quest.Lab
         // ---- the questions
         void Choose()
         {
-            wide = 100 + 20 * Random.Next(4); u = 25 + 5 * Random.Next(5); if (2 * u == wide) u += 5;
+            wide = new[] { 100, 140, 160 }[Random.Next(3)]; u = 25 + 5 * Random.Next(5); if (2 * u == wide) u += 5;
             do { half = 25 + 5 * Random.Next(10); plusP = 5 * (Random.Next(9) - 4); x = half - plusP; plusO = 2 * half - 3 * (int)x.Top; } while (plusP == 0 || plusO == 0 || x.Top < 15 || Math.Abs(plusO) > 60 || x.Top == half);
             small = 180 - wide / 2;
         }
@@ -165,7 +165,7 @@ namespace Quest.Lab
                 Concept = "A beam of 90°", Marks = 2, Level = 2, Uses = new[] { "b", "p" }, Ask = "Press Show me first. Leave A where it is. Move B so that the beam from P is exactly 90° wide. Then check your drawing.",
                 Check = () => ArcAB == 180 ? Verdict.Right() : Verdict.Wrong(Math.Abs(ArcAB - 180) <= 20 ? "nearly-diameter" : "not-diameter", $"The beam is {Num(ArcAB / 2, 0)}° wide. The angle at the centre must be twice 90°. What kind of angle is that?"),
                 Solve = () => { b.Value = (a.Value + 180) % 360; Free(p, a, b); }, Why = $"The angle at the centre is 180°, so AB is a diameter. The reason is \"{R.SemiCircle}\". It works for every place of P.",
-                Show = () => { Look(View.Free, "Move cabin B. How large must the angle at the centre be?", fixedA % 360, (fixedA + 90) % 360, lamp % 360)(); Free(p, a, b); },
+                Show = () => { Look(View.Free, "Move cabin B. How large must the angle at the centre be?", fixedA % 360, (fixedA + 90) % 360, lamp % 360)(); string say = Message; Free(p, a, b); Message = say; },
                 Prove = () => { view = View.Free; b.Value = (a.Value + 180) % 360; Free(p, a, b); open.Add(Setting); Message = "AB is a diameter. Move P: the beam stays 90° wide."; }
             });
             Questions.Add(new Question

@@ -155,8 +155,8 @@ def EuclidWheel():
 def EuclidWorkshop():
     """Room: a metal workshop with a board of tools on the wall and a bench top at a height of -5.5."""
     wall, line = mat("Matte", "D9E2E1"), mat("Matte", "C5D1D0")
-    join("Wall", [box("wall", (90, 0.3, 60), (0, 3.4, 6), wall)] + [box("line", (90, 0.04, 0.05), (0, 3.23, z), line) for z in (-2, 1.5, 5, 8.5)])
-    join("Board", [box("frame", (13.4, 0.2, 11.6), (0, 3.1, 0.3), mat("Matte", "8D6A46"), 0.04), box("board", (13.0, 0.2, 11.2), (0, 3.0, 0.3), mat("Matte", "F1EBDD"))])
+    back = [join("Wall", [box("wall", (90, 0.3, 60), (0, 3.4, 6), wall)] + [box("line", (90, 0.04, 0.05), (0, 3.23, z), line) for z in (-2, 1.5, 5, 8.5)])]
+    back.append(join("Board", [box("frame", (13.4, 0.2, 11.6), (0, 3.1, 0.3), mat("Matte", "8D6A46"), 0.04), box("board", (13.0, 0.2, 11.2), (0, 3.0, 0.3), mat("Matte", "F1EBDD"))]))
     bench = [box("top", (70, 5, 0.4), (0, 1.2, -5.72), mat("Matte", "A97C50"), 0.04), box("edge", (70, 0.1, 0.5), (0, -1.32, -5.75), mat("Matte", "86603C"))]
     join("Bench", bench)
     tools, grey, red = [], mat("Metal", "9AA5B1"), mat("Paint", "C2410C")
@@ -166,7 +166,8 @@ def EuclidWorkshop():
         tools += [box("spanner", (0.22, 0.1, h), (x, 3.05, 2.4), grey, 0.03), tube("end", 0.3, 0.1, (x, 3.05, 2.4 + h / 2), grey, axis="Y", seg=6), tube("end", 0.24, 0.1, (x, 3.05, 2.4 - h / 2), grey, axis="Y", seg=6)]
     tools += [box("handle", (0.24, 0.16, 2.6), (9.4, 3.05, 1.8), WOOD, 0.03), box("head", (1.1, 0.3, 0.42), (9.4, 3.0, 3.1), mat("Paint", "475569"), 0.05)]
     tools += [box("handle", (0.4, 0.2, 1.0), (11.2, 3.0, 1.0), red, 0.08), tube("driver", 0.07, 1.7, (11.2, 3.0, 2.3), grey, seg=8)]
-    join("Tools", tools)
+    for o in back + [join("Tools", tools)]:      # close behind the rods, so that their shadows stay near them
+        o.location.y -= 2.3
     things = [tube("tin", 0.7, 1.3, (-8.6, 1.6, -4.9), mat("Paint", "2E86AB"), seg=24), tube("lid", 0.74, 0.12, (-8.6, 1.6, -4.2), STEEL, seg=24), box("box", (2.2, 1.4, 0.9), (9.2, 1.6, -5.07), red, 0.06), box("grip", (1.0, 0.2, 0.14), (9.2, 1.6, -4.4), DARK, 0.04)]
     join("Things", things)
 
@@ -181,3 +182,47 @@ def EuclidRod():
 def EuclidBolt():
     """The round end of two rods with the bolt that holds them together. It faces the viewer."""
     join("Bolt", [tube("end", 0.32, 0.12, (0, 0.09, 0), mat("Metal", "98A4B1"), axis="Y", seg=28), tube("washer", 0.2, 0.03, (0, 0.025, 0), mat("Metal", "D7DEE6"), axis="Y", seg=24), tube("nut", 0.13, 0.02, (0, 0.012, 0), mat("Metal", "8390A0"), axis="Y", seg=6)])
+
+
+@model
+def EuclidClassroom():
+    """Room: a classroom wall with a window, a poster and a low cupboard. The cupboard's top is at a height of -6."""
+    wall = mat("Matte", "E3E8DC")
+    join("Wall", [box("wall", (90, 0.3, 60), (0, 1.5, 6), wall), box("rail", (90, 0.12, 0.3), (0, 1.3, -4.2), mat("Matte", "C9D1BE"))])
+    pane, frame = mat("Flat", "CFE8F6"), mat("Matte", "FFFFFF")
+    window = [box("pane", (4.6, 0.1, 6.2), (-9.9, 1.32, 1.6), pane)]
+    for x in (-12.2, -9.9, -7.6):
+        window.append(box("bar", (0.18, 0.16, 6.4), (x, 1.24, 1.6), frame, 0.02))
+    window += [box("bar", (4.8, 0.16, 0.18), (-9.9, 1.24, z), frame, 0.02) for z in (-1.5, 1.6, 4.7)]
+    join("Window", window)
+    poster = [box("paper", (3.6, 0.05, 4.8), (9.7, 1.3, 1.6), mat("Matte", "FDF6E3"))]
+    for z, w, c in ((3.2, 2.6, "1D4ED8"), (2.4, 2.0, "94A3B8"), (1.9, 2.4, "94A3B8")):
+        poster.append(box("line", (w, 0.03, 0.22), (9.7, 1.26, z), mat("Matte", c)))
+    poster += [tube("circle", 1.0, 0.03, (9.7, 1.26, 0.4), mat("Matte", "F2B134"), axis="Y", seg=28), tube("circle", 0.86, 0.04, (9.7, 1.25, 0.4), mat("Matte", "FDF6E3"), axis="Y", seg=28)]
+    join("Poster", poster)
+    join("Cupboard", [box("top", (70, 3, 0.3), (0, 0.2, -6.2), mat("Matte", "B98B56"), 0.04), box("front", (70, 2.6, 4), (0, 0.4, -8.3), mat("Matte", "D8B98A"))])
+    books, x = [], -10.6
+    for w, h, c in ((0.5, 1.7, "DC2626"), (0.4, 1.9, "1D4ED8"), (0.6, 1.6, "047857"), (0.45, 1.8, "F2B134"), (0.5, 1.5, "7C3AED")):
+        books.append(box("book", (w, 1.2, h), (x, 0.3, -6.05 + h / 2), mat("Matte", c), 0.02))
+        x += w + 0.04
+    join("Books", books + [lathe("pot", [(0, 0), (0.55, 0), (0.75, 1.0), (0.6, 1.0), (0.5, 0.8), (0, 0.8)], mat("Matte", "C2653A"), at=(9.6, 0.3, -6.05), seg=20)] + [ball("leaf", r, (9.6 + dx, 0.3, z), mat("Matte", "5C8C3F")) for dx, z, r in ((0, -4.4, 0.55), (-0.5, -4.7, 0.4), (0.5, -4.65, 0.42))])
+
+
+@model
+def EuclidPinBoard():
+    """A round wooden board that faces the viewer. Its painted circle has a radius of 5, and the origin is its middle."""
+    wood, face, mark = mat("Matte", "B98B56"), mat("Matte", "F7F0E0"), mat("Matte", "C9B48F")
+    parts = [tube("back", 5.75, 0.3, (0, 0.32, 0), wood, axis="Y", seg=72), tube("face", 5.45, 0.06, (0, 0.16, 0), face, axis="Y", seg=72), tube("hook", 0.12, 0.5, (0, 0.3, 5.5), BRASS, axis="Y", seg=10)]
+    for i in range(36):
+        c, s = math.cos(math.radians(10 * i)), math.sin(math.radians(10 * i))
+        parts.append(tube("hole", 0.055, 0.03, (5.22 * c, 0.125, 5.22 * s), mark, axis="Y", seg=8))
+    join("Board", parts)
+
+
+@model
+def EuclidRuler():
+    """A brass ruler that faces the viewer. Its upper edge is the x-axis, from -8 to 8. Turn it about the origin."""
+    parts = [box("ruler", (16, 0.05, 0.5), (0, 0.045, -0.25), mat("Metal", "D9B65C"), 0.01)]
+    for i in range(-31, 32):
+        parts.append(box("mark", (0.025, 0.01, 0.24 if i % 2 == 0 else 0.13), (i / 4, 0.015, -0.12 if i % 2 == 0 else -0.065), mat("Matte", "6B4E16")))
+    join("Ruler", parts)

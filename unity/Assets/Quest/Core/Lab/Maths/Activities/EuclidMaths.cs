@@ -9,6 +9,8 @@ namespace Quest.Lab
         {
             () => new ChordAndCentre(),
             () => new AngleAtCentre(),
+            () => new CyclicQuadHinges(),
+            () => new TangentChordSwing(),
         };
     }
 }

@@ -39,7 +39,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             Scene.Room = "EuclidWorkshop"; for (int i = 0; i < 4; i++) rods[i] = Scene.Add("EuclidRod"); for (int i = 0; i < 4; i++) bolts[i] = Scene.Add("EuclidBolt");
-            Choose(); board = new EuclidBoard(Scene, -6.1, 6.1, -5.1, 5.4) { Top = 60, Bottom = 58 };
+            Choose(); board = new EuclidBoard(Scene, -6.1, 6.1, -5.1, 5.4) { Top = 66, Bottom = 58 };
             hoop = board.Circle(EuclidBoard.Purple, 0, 0, Radius); hoop.Line.Pixels = 5; turn = board.Circle("FFFFFF", 0, 0, 1); turn.Visible = false;
             t = Slider("t", "Push the frame: angle A", 40, 140, 1, 90, "°"); t.Visible = () => view == View.Frame || view == View.Hidden;
             Button("next", "Next frame", () => { now++; Take(); }, true).Visible = () => view == View.Frame && now < 2 && done.Contains(now);
