@@ -90,7 +90,7 @@ namespace Quest.Lab
                 }
             }
             double y = Now.At(time); bool grows = Now.B.Value > 1; var at = grows ? new V3(2.05, 6.15, -0.5) : new V3(8.6, 6.0, -0.5);
-            pond.Visible = photo.Visible = AtDam; pond.At = at; photo.At = at + new V3(0, -1.72, -0.3);
+            pond.Visible = AtDam; photo.Visible = AtDam && Scene.ScreenHigh > 450; pond.At = at; photo.At = at + new V3(0, -1.72, -0.3);
             for (int i = 0; i < Full; i++) { double part = Math.Max(0, Math.Min(1, y - i)); var pad = pond["Pad" + (i + 1)]; pad.Visible = part > 0.02; pad.Scale = V3.One * Math.Max(0.02, Math.Sqrt(part)); }
             path.Visible = AtDam && time > 2; path.From = 0; path.To = time; own.Visible = !AtDam;
             for (int i = 0; i < weeks.Length; i++) { if (AtDam && i <= Math.Max(2, time) + 1e-9 && Now.At(i) <= 17) weeks[i].To(i, Now.At(i)); else Away(weeks[i]); if (i == 0 && !AtDam && mark is (double, double) m) weeks[0].To(m.x, m.y); weeks[i].Colour = i == Now.Ask ? "B91C1C" : Night; }
@@ -113,47 +113,51 @@ namespace Quest.Lab
         // ---- the questions
         void Ask()
         {
-            int ga = One(1, 2, 3, -1, -2), gb = One(3, 4), gq = -Side() * One(2, 3, 4, 5); while (ga + gq == 0) gq = -Side() * One(2, 3, 4, 5); if (ga + gq < -6) gq = -gq;
-            string g = $"g(x) = {Exponential(ga, Bases[gb], 0, gq)}"; int B(int i) => (int)Bases[i].Value;
-            void Graph() => Set(ga, gb, 0, gq);
+            int ga = 1, gb = 3, gq = 1; string g = ""; var seen = new System.Collections.Generic.HashSet<int>(); int B(int i) => (int)Bases[i].Value;
+            // Each question gets its own function, because the graph that proves one answer would give the next one away.
+            Action Graph() { int x = ga, y = gb, z = gq; return () => Set(x, y, 0, z); }
+            void New() { do { ga = One(1, 2, 3, -1, -2); gb = One(3, 4); gq = Side() * One(2, 3, 4, 5); } while (ga + gq == 0 || Math.Abs(ga + gq) > 6 || !seen.Add(gq)); g = $"g(x) = {Exponential(ga, Bases[gb], 0, gq)}"; }
+            New(); int aa = ga, ab = gb, aq = gq;
             Questions.Add(new Question
             {
                 Concept = "Asymptote", Marks = 1, Level = 1, Ask = $"Write down the equation of the asymptote of `{g}`.", Uses = new[] { "q" },
-                Reply = Hinted(Reply.Equation($"y = {gq}"), "an equation, such as y = 7"), Slips = { new Slip { Code = "vertical-line", Typed = () => $"x = {gq}", Help = "The asymptote of an exponential graph is horizontal." }, new Slip { Code = "sign-of-q", Typed = () => $"y = {-gq}", Help = "`q` keeps the sign that you see." } },
-                Working = () => new[] { $"`{Exponential(ga, Bases[gb], 0, 0)}` comes near 0, but is never 0", $"`y = {gq}`" },
-                Show = Look("This is another graph. Move `q`. What does the green line do?", () => Set(1, 3, 0, 1)), Prove = Look("The graph comes nearer and nearer to the green line on the left.", Graph)
+                Reply = Hinted(Reply.Equation($"y = {aq}"), "an equation, such as y = 7"), Slips = { new Slip { Code = "vertical-line", Typed = () => $"x = {aq}", Help = "The asymptote of an exponential graph is horizontal." }, new Slip { Code = "sign-of-q", Typed = () => $"y = {-aq}", Help = "`q` keeps the sign that you see." } },
+                Working = () => new[] { $"`{Exponential(aa, Bases[ab], 0, 0)}` comes near 0, but is never 0", $"`y = {aq}`" },
+                Show = Look("This is another graph. Move `q`. What does the green line do?", () => Set(1, 3, 0, 1)), Prove = Look("The graph comes nearer and nearer to the green line on the left.", Graph())
             });
+            New(); int ia = ga, ib = gb, iq = gq;
             Questions.Add(new Question
             {
                 Concept = "y-intercept", Marks = 2, Level = 2, Ask = $"Calculate the coordinates of the `y`-intercept of `{g}`.",
-                Reply = Reply.Point($"(0 ; {ga + gq})"), Slips = { new Slip { Code = "power-zero-is-zero", Typed = () => $"(0 ; {gq})", Help = "`b^0` is not 0. Which number is it?" }, new Slip { Code = "power-zero-is-b", Typed = () => $"(0 ; {ga * B(gb) + gq})", Help = "You used `b^0 = b`. What is `b^0`?" } },
-                Working = () => new[] { $"`g(0) = {Exponential(ga, Bases[gb], 0, gq).Replace("^x", "^0")}`", $"`g(0) = {ga}{Plus(gq)} = {ga + gq}`", $"`(0 ; {ga + gq})`" },
-                Prove = Look("The red point is the `y`-intercept.", Graph)
+                Reply = Reply.Point($"(0 ; {ia + iq})"), Slips = { new Slip { Code = "power-zero-is-zero", Typed = () => $"(0 ; {iq})", Help = "`b^0` is not 0. Which number is it?" }, new Slip { Code = "power-zero-is-b", Typed = () => $"(0 ; {ia * B(ib) + iq})", Help = "You used `b^0 = b`. What is `b^0`?" } },
+                Working = () => new[] { $"`g(0) = {Exponential(ia, Bases[ib], 0, iq).Replace("^x", "^0")}`", $"`g(0) = {ia}{Plus(iq)} = {ia + iq}`", $"`(0 ; {ia + iq})`" },
+                Prove = Look("The red point is the `y`-intercept.", Graph())
             });
+            New(); int ra = ga, rb = gb, rq = gq;
             Questions.Add(new Question
             {
                 Concept = "Range", Marks = 1, Level = 2, Ask = $"Write down the range of `{g}`.",
-                Reply = Hinted(Reply.Interval(ga > 0 ? $"y > {gq}" : $"y < {gq}"), "such as y > 7"), Slips = { new Slip { Code = "other-side", Typed = () => ga > 0 ? $"y < {gq}" : $"y > {gq}", Help = "Look at the sign of `a`. Is the graph above or below its asymptote?" }, new Slip { Code = "asymptote-included", Typed = () => ga > 0 ? $"y >= {gq}" : $"y <= {gq}", Help = "Does the graph ever reach its asymptote?" } },
-                Working = () => new[] { $"`{B(gb)}^x > 0` for all `x`, and `a = {ga}` is {(ga > 0 ? "positive" : "negative")}", ga > 0 ? $"`y > {gq}`" : $"`y < {gq}`" },
-                Show = Look("Move `a` below 0 and back. On which side of the green line is the graph?", () => Set(2, 3, 0, 1)), Prove = Look(ga > 0 ? "The whole graph is above the green line." : "The whole graph is below the green line.", Graph)
+                Reply = Hinted(Reply.Interval(ra > 0 ? $"y > {rq}" : $"y < {rq}"), "such as y > 7"), Slips = { new Slip { Code = "other-side", Typed = () => ra > 0 ? $"y < {rq}" : $"y > {rq}", Help = "Look at the sign of `a`. Is the graph above or below its asymptote?" }, new Slip { Code = "asymptote-included", Typed = () => ra > 0 ? $"y >= {rq}" : $"y <= {rq}", Help = "Does the graph ever reach its asymptote?" } },
+                Working = () => new[] { $"`{B(rb)}^x > 0` for all `x`, and `a = {ra}` is {(ra > 0 ? "positive" : "negative")}", ra > 0 ? $"`y > {rq}`" : $"`y < {rq}`" },
+                Show = Look("Move `a` below 0 and back. On which side of the green line is the graph?", () => Set(2, 3, 0, 1)), Prove = Look(ra > 0 ? "The whole graph is above the green line." : "The whole graph is below the green line.", Graph())
             });
             int d = One(2, 3, 4), e = One(2, 3, 5);
             Questions.Add(new Question
             {
-                Concept = "Which graphs decrease", Marks = 2, Level = 2, Ask = "Which of these functions decrease for all values of `x`? Choose all of them.",
-                Options = new[] { $"`y = {d} * ((1/3))^x`", $"`y = {e}^(-x)`", $"`y = -{d}^x + {e}`", $"`y = {e}^x - {d}`", $"`y = {d + 1}^(x - 2)`" }, Rights = new[] { 0, 1, 2 },
-                Why = $"`y` falls when the base is between 0 and 1 and `a > 0`. `{e}^(-x)` is the same as `((1/{e}))^x`. A minus sign in front turns a rising graph over.",
+                Concept = "Which graphs decrease", Marks = 2, Level = 2, Ask = "Which of these functions always decrease from left to right? Choose all of them.",
+                Options = new[] { $"`y = {d} * (1/3)^x`", $"`y = {e}^(-x)`", $"`y = -{d}^x + {e}`", $"`y = {e}^x - {d}`", $"`y = {d + 1}^(x - 2)`" }, Rights = new[] { 0, 1, 2 },
+                Why = $"`y` falls when the base is between 0 and 1 and `a > 0`. `{e}^(-x)` is the same as `(1/{e})^x`. A minus sign in front turns a rising graph over.",
                 Slips = { new Slip { Option = 3, Code = "minus-q-falls", Help = "Taking a number away moves the graph down, but it still rises." }, new Slip { Option = 4, Code = "minus-p-falls", Help = "The minus sign with `x - 2` moves the graph to the right. It still rises." } },
                 Show = Look("Try a base smaller than 1. Then try a negative `a` with a base larger than 1.", () => Set(2, 3, 0, 0))
             });
             int ha = One(2, 3, 4), hb = One(1, 2, 3, 4), hq = -One(1, 2, 3), at = One(1, 2); Fraction hf = Bases[hb]; Fraction Pow(int n) => n == 1 ? hf : hf * hf;
-            while (!(Pow(at) * ha).IsWhole || (Pow(at) * ha + hq).Value > 12 || hb == gb && ha == ga) { ha = One(2, 3, 4); hb = One(1, 2, 3, 4); at = One(1, 2); hf = Bases[hb]; }
+            while (!(Pow(at) * ha).IsWhole || (Pow(at) * ha + hq).Value > 12) { ha = One(2, 3, 4); hb = One(1, 2, 3, 4); at = One(1, 2); hf = Bases[hb]; }
             Fraction hy = Pow(at) * ha + hq; string h = Exponential(ha, hf, 0, hq);
             Questions.Add(new Question
             {
                 Concept = "Find the equation", Marks = 4, Level = 3, Ask = $"The graph of `h(x) = a * b^x + q` has the asymptote `y = {hq}`. It goes through `(0 ; {ha + hq})` and `({at} ; {hy})`. Determine the equation of `h`.",
                 Reply = Reply.Equation($"y = {h}"), Slips = { new Slip { Code = "a-is-intercept", Typed = () => $"y = {Exponential(ha + hq == 0 ? 1 : ha + hq, hf, 0, hq)}", Help = "`a` is not the `y`-intercept itself. Substitute `(0 ; …)`, and don't forget `q`." }, new Slip { Code = "forgot-q", Typed = () => $"y = {Exponential(ha, hf, 0, 0)}", Help = "Your `a` and `b` are right. Where is the asymptote in your equation?" } },
-                Working = () => new[] { $"`q = {hq}`", $"`{ha + hq} = a * b^0 {(hq < 0 ? "-" : "+")} {Math.Abs(hq)}`, so `a = {ha}`", $"`{hy} = {ha}b^{at} {(hq < 0 ? "-" : "+")} {Math.Abs(hq)}`", at == 1 ? $"`b = {hf}`" : $"`b^2 = {Pow(2)}`, and `b > 0`, so `b = {hf}`", $"`y = {h}`" },
+                Working = () => new[] { $"`q = {hq}`", $"`{ha + hq} = a * b^0 {(hq < 0 ? "-" : "+")} {Math.Abs(hq)}`, so `a = {ha}`", $"`{hy} = {ha}b{(at == 1 ? "" : "^2")} {(hq < 0 ? "-" : "+")} {Math.Abs(hq)}`", at == 1 ? $"`b = {hf}`" : $"`b^2 = {Pow(2)}`, and `b > 0`, so `b = {hf}`", $"`y = {h}`" },
                 Prove = Look("The graph with your equation goes through both points.", () => { Set(ha, hb, 0, hq); mark = (at, hy.Value); })
             });
             int kb = One(2, 3), kp = One(1, 2) * Side(), n = kb == 2 ? One(2, 3) : 2; int kq = (int)Math.Pow(kb, n), root = kp + n; string k = $"k(x) = {kb}^({Moved(kp)}) - {kq}";
