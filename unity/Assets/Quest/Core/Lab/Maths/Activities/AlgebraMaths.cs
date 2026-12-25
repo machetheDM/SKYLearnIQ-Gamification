@@ -7,6 +7,13 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
+            () => new AlgebraTiles(),
+            () => new RootsAndWaterLevel(),
+            () => new TunnelInequality(),
+            () => new PowerBlocks(),
+            () => new SurdSquares(),
+            () => new SquaringTrap(),
+            () => new PathsThatMeet(),
         };
     }
 }
