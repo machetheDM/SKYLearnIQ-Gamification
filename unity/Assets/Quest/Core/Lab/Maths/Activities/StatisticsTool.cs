@@ -46,7 +46,7 @@ namespace Quest.Lab
     class StatisticsLineReply : Reply
     {
         public StatisticsLineReply(Func<(double a, double b)> line) { right = () => { var (a, b) = line(); return "y = " + StatisticsTool.Straight(a, b); }; Hint = "y = a + bx"; Keys = new[] { "y", "=", "x", "+", "−", "," }; }
-        static (double a, double b) Read(string s)
+        internal static (double a, double b) Read(string s)
         {
             var sides = Regex.Replace(s, @"ŷ|y\s*\^|hat\(y\)", "y").Split('=');
             if (sides.Length > 2 || sides.Length == 2 && sides[0].Trim() != "y") throw new MathError("Write the line as y = a + bx, with your two numbers");

@@ -129,6 +129,37 @@ public static partial class LabTests
                 double cut = NumbersList(Q("Percentage above a value").Ask)[1]; Close(A("Percentage above a value"), 100.0 * all.Count(v => v > cut) / 50, 1e-9, "percentage");
             }
         });
+        yield return ("regression-line: no other line has a smaller sum, and the table shows the point M", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("regression-line", seed); double Sum() => NumbersList(b.Read("Sum of the squares"))[0]; b.E.Step(0.02);
+                // Look for the smallest sum as a patient learner does: one grip and then the other, down to one step.
+                double l = 60, r = 60, best = Sum(); b.Record(); foreach (int step in new[] { 20, 8, 3, 1 }) for (int turn = 0; turn < 12; turn++) foreach (var (dl, dr) in new[] { (step, 0), (-step, 0), (0, step), (0, -step), (step, step), (-step, -step), (step, -step), (-step, step) }) { b.Set("left", l + dl).Set("right", r + dr); double now = Sum(); if (now < best) { best = now; l = Math.Max(0, Math.Min(120, l + dl)); r = Math.Max(0, Math.Min(120, r + dr)); } }
+                b.Set("left", l).Set("right", r).Wait(0.1).Record(); b.Set("left", l > 60 ? l - 9 : l + 9).Wait(0.1).Record(); b.Press("least").Wait(0.1).Record(); var rows = b.E.Table.Rows;
+                Is(rows[3][3].Number <= best + 0.51 && rows.Take(3).All(q => q[3].Number > rows[3][3].Number - 1e-9), $"seed {seed}: {best} by searching, {rows[3][3].Number} from the formula"); Is(best < rows[3][3].Number * 1.03 + 6, "searching comes close"); Close(rows[3][4].Number, 0, 1e-6, "through M"); Close(rows[1][1].Number + 19 * rows[1][2].Number, l, 1e-6, "a and b belong to the grips");
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("regression-line: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("regression-line", seed); Question Q(string c) => b.Q(c); var lines = Q("The mean point").Ask.Split('\n'); var x = NumbersList(lines[1].Substring(4)); var y = NumbersList(lines[2].Substring(4)); Is(x.Count == 10 && y.Count == 10, "ten pairs");
+                // The normal equations, solved with Cramer's rule, and r from the two gradients.
+                double sx = x.Sum(), sy = y.Sum(), sxx = x.Sum(v => v * v), syy = y.Sum(v => v * v), sxy = x.Zip(y, (u, v) => u * v).Sum(), det = 10 * sxx - sx * sx, a = (sy * sxx - sx * sxy) / det, g = (10 * sxy - sx * sy) / det, other = (10 * sxy - sx * sy) / (10 * syy - sy * sy), r = Math.Sign(g) * Math.Sqrt(g * other);
+                var m = NumbersIn(Q("The mean point").Reply.Model); Close(m.x, sx / 10, 1e-9, "mean x"); Close(m.y, sy / 10, 1e-9, "mean y"); Close(a + g * m.x, m.y, 1e-9, "the line passes through M");
+                var own = Q("Equation of the least squares line").Reply; string D(double v, int n) => v.ToString("F" + n, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ','); Is(own.Judge($"y = {D(a, 2)} - {D(-g, 2)}x").Is == Judged.Right && own.Judge($"ŷ = {D(g, 4)}x + {D(a, 4)}").Is == Judged.Right && own.Judge($"{D(a, 2)}{D(g, 2)}x").Is == Judged.Right, $"seed {seed}: {own.Model}"); Is(own.Judge($"y = {D(a, 2)} + {D(-g, 2)}x").Is == Judged.Wrong && own.Judge($"y = {D(g, 2)} + {D(a, 2)}x").Code == "a-and-b-swapped", "wrong lines"); Is(own.Judge("y = a + bx").Is == Judged.Unread, "letters");
+                Close(Expr.Read(Q("Correlation coefficient").Reply.Model).Value, r, 0.005 + 1e-9, "r"); double at = NumbersList(Q("Predicting with the line").Ask)[0]; Is(at > x.Min() && at < x.Max() && !x.Contains(at), "inside the data"); var guess = Q("Predicting with the line").Reply; foreach (double v in new[] { a + g * at, Math.Round(a, 2) + Math.Round(g, 2) * at }) Is(guess.Judge(D(v, 2)).Is == Judged.Right, "prediction");
+                Is(Q("Strength and direction").Options[Q("Strength and direction").Right].StartsWith("Strong and negative") && r < -0.85, "words"); Is(Q("What the gradient means").Options[Q("What the gradient means").Right].Contains(D(-g, 1)) || Math.Abs(g - Math.Round(g)) < 0.051, "gradient");
+            }
+        });
+        yield return ("regression-line: points can be dragged, and a wrong line still earns the marks for the prediction", () =>
+        {
+            var b = new Bench("regression-line", 3); foreach (int h in new[] { 40, 50, 70 }) b.Set("left", h).Record(); b.Press("least").Wait(0.1).Record(); b.Press("points").Wait(0.1); var s = b.E.Scene; var plane = s.Planes[0];
+            for (int i = 1; i <= 8; i++) b.Set("day", i).Set("sold", 100 - 9 * i); double before = NumbersList(b.Read("`r`"))[0]; var grip = s.Handles.First(h => h.Id == "day1"); b.Wait(0.1); var eye = grip.At + new V3(0, 0, -30); s.Drag("day1", eye, plane.At(20, 111, 9) - eye); b.Wait(0.1); Is(s.Handles.First(h => h.Id == "day1").At.Y > plane.At(0, 110).Y, "dragged");
+            var q = b.Q("Equation of the least squares line"); q.Type("y = 90 - 1,5x"); q.Type("y = 90 - 1,5x"); Is(q.Closed && q.Got == 0, "a wrong line"); var p = b.Q("Predicting with the line"); double at = NumbersList(p.Ask)[0]; p.Type((90 - 1.5 * at).ToString(System.Globalization.CultureInfo.InvariantCulture)); Is(p.Got == 2, "consistent accuracy");
+        });
     }
 
     static double StatisticsMedian(IEnumerable<double> x) { var s = x.ToList(); while (s.Count > 2) { s.Remove(s.Max()); s.Remove(s.Min()); } return s.Average(); }
