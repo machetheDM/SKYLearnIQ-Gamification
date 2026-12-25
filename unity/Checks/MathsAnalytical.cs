@@ -99,6 +99,44 @@ public static partial class LabTests
                 Close(Between(1, line.At(_ => 1) - line.At(_ => 0), Math.Cos(sum / good * Math.PI / 180), Math.Sin(sum / good * Math.PI / 180)), 90, 0.6, at + "perpendicular");
             }
         });
+        yield return ("shape-prover: Show and Prove keep every name readable, and don't give the answer", () => ShowsAndProves("shape-prover", 40));
+        yield return ("shape-prover: a camp counts only when it has the shape and the measurement proves it", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("shape-prover", seed); var s = b.E.Scene; string at = $"seed {seed}: "; (double x, double y) P(char name) => NumbersIn(s.Signs.First(q => q.Visible && q.Text.StartsWith($"`{name}(")).Text.Substring(2));
+                double D((double x, double y) p, (double x, double y) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)); double Angle((double x, double y) p, (double x, double y) q, (double x, double y) r) => Math.Acos((Math.Pow(D(q, p), 2) + Math.Pow(D(q, r), 2) - Math.Pow(D(p, r), 2)) / (2 * D(q, p) * D(q, r))) * 180 / Math.PI;
+                var enough = new[] { "Sides Gradients Diagonals", "Gradients Diagonals", "Sides Diagonals", "Diagonals" };
+                for (int round = 0; round < 4; round++)
+                {
+                    b.Wait(0.05); b.E.Record(); Is(b.E.Table.Rows.Count == round, at + "the start must not count"); var (A, B) = (P('A'), P('B')); (double x, double y) found = default, c = P('C'); bool any = false;
+                    for (int dx = -7; dx <= 7 && !any; dx++) for (int dy = -4; dy <= 5 && !any; dy++)
+                    {   // measure angles and lengths, as with a tape and a protractor
+                        (double x, double y) d = (dx, dy); if (round > 0) c = (B.x + dx - A.x, B.y + dy - A.y); if (Math.Abs(c.x) > 7 || c.y < -4 || c.y > 5 || (B.x - A.x) * (d.y - A.y) - (B.y - A.y) * (d.x - A.x) < 8) continue;
+                        bool para = Math.Abs(D(A, B) - D(d, c)) < 1e-9 && Math.Abs(D(A, d) - D(B, c)) < 1e-9 && Math.Abs(Angle(A, B, c) + Angle(B, c, d) - 180) < 1e-4, right = Math.Abs(Angle(A, B, c) - 90) < 1e-6, same = Math.Abs(D(A, B) - D(B, c)) < 1e-9;
+                        if (para && (round == 0 || round == 1 && right || round == 2 && same && !right || round == 3 && same && right)) { any = true; found = d; }
+                    }
+                    Is(any, $"{at}camp {round + 1} has a solution"); if (round > 0) { if (round == 1 || round == 3) c = (B.x + found.x - A.x, B.y + found.y - A.y); else c = (B.x + found.x - A.x, B.y + found.y - A.y); b.Set("cx", c.x).Set("cy", c.y); }
+                    b.Set("dx", found.x).Set("dy", found.y).Wait(0.05);
+                    foreach (var tool in new[] { "Sides", "Gradients", "Diagonals" }) { b.Pick("tool", tool).Wait(0.05); NamesApart(b.E, at + tool); if (enough[round].Contains(tool)) continue; b.E.Record(); Is(b.E.Table.Rows.Count == round, $"{at}{tool} does not prove camp {round + 1}"); }
+                    b.Pick("tool", enough[round].Split(' ')[seed % enough[round].Split(' ').Length]).Record().Wait(0.05); if (round < 3) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, at + "100%");
+            }
+        });
+        yield return ("shape-prover: the answers are right by another method", () =>
+        {
+            double D(double x, double y, double u, double v) => Math.Sqrt((x - u) * (x - u) + (y - v) * (y - v));
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("shape-prover", seed); string at = $"seed {seed}: ";
+                var n = NumbersList(b.Q("Fourth corner of a parallelogram").Ask); var S = NumbersIn(b.Q("Fourth corner of a parallelogram").Reply.Model); Close(D(n[0], n[1], n[2], n[3]), D(n[4], n[5], S.x, S.y), 1e-9, at + "PQ = SR"); Close(D(n[2], n[3], n[4], n[5]), D(n[0], n[1], S.x, S.y), 1e-9, at + "QR = PS"); Close((n[2] - n[0]) * (n[5] - S.y) - (n[3] - n[1]) * (n[4] - S.x), 0, 1e-9, at + "PQ and SR are parallel"); Is((n[2] - n[0]) * (n[4] - S.x) + (n[3] - n[1]) * (n[5] - S.y) > 0, at + "in that order");
+                n = NumbersList(b.Q("Prove that a camp is a rectangle").Ask); Close(Math.Pow(D(n[0], n[1], n[2], n[3]), 2) + Math.Pow(D(n[2], n[3], n[4], n[5]), 2), Math.Pow(D(n[0], n[1], n[4], n[5]), 2), 1e-9, at + "Pythagoras at L"); var gap = b.Q("Prove that a camp is a rectangle").Gaps.All[0]; Close(Expr.Read(gap.Options[gap.Right].Trim('`')).Value, (n[3] - n[1]) / (n[2] - n[0]), 1e-9, at + "gradient of KL");
+                n = NumbersList(b.Q("A right angle gives an unknown").Ask); double k = Expr.Read(b.Q("A right angle gives an unknown").Reply.Model).Value; Close(Math.Pow(D(n[0], n[1], n[2], n[3]), 2) + Math.Pow(D(n[2], n[3], k, n[4]), 2), Math.Pow(D(n[0], n[1], k, n[4]), 2), 1e-9, at + "Pythagoras at B");
+                n = NumbersList(b.Q("Area of a rectangle").Ask); double twice = Math.Abs(n[0] * (n[3] - n[5]) + n[2] * (n[5] - n[1]) + n[4] * (n[1] - n[3])); Close(Expr.Read(b.Q("Area of a rectangle").Reply.Model).Value, twice, 1e-9, at + "twice the triangle, from the coordinates"); Close(Math.Pow(D(n[0], n[1], n[2], n[3]), 2) + Math.Pow(D(n[2], n[3], n[4], n[5]), 2), Math.Pow(D(n[0], n[1], n[4], n[5]), 2), 1e-9, at + "it is a rectangle");
+                var q = b.Q("Build a kite"); n = NumbersList(q.Ask); q.Show(); b.Wait(0.05); int good = 0; for (int x = -7; x <= 7; x++) for (int y = -4; y <= 5; y++) { b.Set("dx", x).Set("dy", y); bool kite = Math.Abs(D(n[0], n[1], x, y) - D(n[0], n[1], n[2], n[3])) < 1e-9 && Math.Abs(D(n[4], n[5], x, y) - D(n[4], n[5], n[2], n[3])) < 1e-9 && (x, y) != (n[2], n[3]); Is(kite == (q.Check().Is == Judged.Right), $"{at}kite at ({x} ; {y})"); if (kite) good++; } Is(good == 1, at + "one kite");
+            }
+        });
         //NEXT
     }
 

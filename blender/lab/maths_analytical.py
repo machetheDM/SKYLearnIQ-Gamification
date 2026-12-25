@@ -177,3 +177,158 @@ def AnalyticalLamp():
     join("Glass", [box("glass", (0.5, 0.26, 0.08), (0, 0.12, 0.05), mat("Glow", "8B95A3"), 0.03)], (0, 0, 0))
     join("Pole", [tube("pole", 0.07, 1.0, (0, 0.9, -0.5), grey, seg=10)], (0, 0, 0))
     join("Foot", [tube("foot", 0.18, 0.3, (0, 0.9, 0.15), grey, seg=12)], (0, 0, 0))
+
+
+# ---- shape-prover: a farm in the Karoo, 1 unit is 10 m ------------------------------------------------------------------
+@model
+def AnalyticalKaroo():
+    """Room: dry Karoo veld as a map in 3D. It is flat and pale from -9 to 9 and -6 to 7. Flat-topped hills stand at the back."""
+    rnd = random.Random(21)
+    parts = [box("veld", (130, 130, 0.2), (0, 6, -0.17), mat("Matte", "E2CDA2"))]
+    for _ in range(46):
+        parts.append(tube("patch", rnd.uniform(0.6, 1.9), 0.02, (rnd.uniform(-17, 17), rnd.uniform(-11, 15), -0.063 + rnd.uniform(0, 0.012)), mat("Matte", rnd.choice(("E9D8B3", "DAC395", "D9CC9E", "E6D2A6"))), seg=14))
+    parts.append(box("track", (60, 0.9, 0.02), (0, 9.6, -0.045), mat("Matte", "CDB384")))
+    join("Ground", parts)
+    shrubs = []
+    for _ in range(90):
+        x, y = rnd.uniform(-20, 20), rnd.uniform(-13, 17)
+        near = abs(x) < 8.6 and -5.6 < y < 6.8
+        shrubs.append(bush(x, y, rnd.uniform(0.05, 0.1) if near else rnd.uniform(0.12, 0.26), mat("Matte", rnd.choice(("9AA56B", "8A9860", "A9AE79"))), 0.4))
+    join("Shrubs", shrubs)
+    hills = [lathe("hill", [(r, -0.2), (r * 0.62, h * 0.62), (r * 0.5, h * 0.68), (r * 0.48, h), (0, h * 1.02)], mat("Matte", c), at=(x, y, 0), seg=18) for x, y, r, h, c in ((-22, 30, 9, 4, "B98F63"), (-6, 35, 7, 3, "C39A6C"), (10, 32, 10, 4.4, "B58A5E"), (27, 34, 8, 3.4, "C09468"))]
+    join("Hills", hills)
+    join("Dam", [tube("water", 1.25, 0.06, (-6.6, 8.2, 0.0), mat("Paint", "7DBAD6"), seg=28), lathe("wall", [(1.25, -0.06), (1.42, -0.06), (1.42, 0.16), (1.25, 0.16)], mat("Matte", "A79C88"), at=(-6.6, 8.2, 0), seg=28)])
+
+
+@model
+def AnalyticalPost():
+    """A wooden corner post at the origin."""
+    join("Post", [tube("post", 0.08, 0.52, (0, 0, 0.23), mat("Matte", "7A5230"), seg=10), tube("cap", 0.095, 0.05, (0, 0, 0.5), mat("Matte", "F1E9DA"), seg=10)])
+
+
+@model
+def AnalyticalFence():
+    """A fence from the origin along x, 1 unit long. Stretch the part Rails along x."""
+    wood = mat("Matte", "9A6B3F")
+    join("Rails", [box("rail", (1, 0.045, 0.06), (0.5, 0, z), wood) for z in (0.14, 0.32)] + [box("stake", (0.02, 0.06, 0.42), (x, 0, 0.19), wood) for x in (0.25, 0.5, 0.75)], (0, 0, 0))
+
+
+@model
+def AnalyticalSheep():
+    """A sheep that looks along x, much larger than on the map."""
+    wool, face = mat("Matte", "F7F3E9"), mat("Matte", "3B322B")
+    join("Sheep", [from_bmesh("body", lambda bm: (bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.15), bmesh.ops.scale(bm, vec=(1.35, 1, 0.95), verts=bm.verts)), wool, at=(0, 0, 0.2)), from_bmesh("head", lambda bm: (bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.075), bmesh.ops.scale(bm, vec=(1.3, 0.9, 1), verts=bm.verts)), face, at=(0.22, 0, 0.27))]
+         + [tube("leg", 0.02, 0.12, (a * 0.11, b * 0.07, 0.06), face, seg=6) for a in (-1, 1) for b in (-1, 1)])
+
+
+@model
+def AnalyticalWindpump():
+    """A windpump for water, 2 units high. Turn the part Wheel about z."""
+    steel, blade = mat("Metal", "B8BFC8"), mat("Paint", "E5E9EE")
+    legs = [pipe("leg", [(a * 0.34, b * 0.34, 0), (a * 0.05, b * 0.05, 1.8)], 0.025, steel, 6) for a in (-1, 1) for b in (-1, 1)]
+    for z in (0.5, 1.0, 1.4):
+        r = 0.34 - 0.29 * z / 1.8
+        legs += [pipe("bar", [(a * r, b * r, z), (c * r, d * r, z)], 0.014, steel, 5) for a, b, c, d in ((1, 1, 1, -1), (1, -1, -1, -1), (-1, -1, -1, 1), (-1, 1, 1, 1))]
+    join("Tower", legs + [box("tail", (0.03, 0.6, 0.22), (0, 0.5, 1.86), mat("Paint", "B4553A")), pipe("axle", [(0, -0.14, 1.86), (0, 0.3, 1.86)], 0.03, steel, 6)])
+    def fan(bm):
+        for i in range(12):
+            a, b = i * math.tau / 12, i * math.tau / 12 + 0.36
+            pts = [(r * math.cos(t), (0.03 if t == b else -0.03) - 0.14, 1.86 + r * math.sin(t)) for r, t in ((0.12, a), (0.5, a), (0.5, b), (0.12, b))]
+            bm.faces.new([bm.verts.new(p) for p in pts])
+            bm.faces.new([bm.verts.new((x, y + 0.012, z)) for x, y, z in reversed(pts)])
+    join("Wheel", [from_bmesh("fan", fan, blade), tube("hub", 0.08, 0.08, (0, -0.14, 1.86), steel, axis="Y", seg=12)], (0, 0, 1.86))
+
+
+# ---- circle-equation: a pivot that waters a round field, 1 unit is 100 m ---------------------------------------------------
+@model
+def AnalyticalFields():
+    """Room: dry land next to a river, with round green fields that other pivots water. The middle is flat and bare from -9 to 9 and -6 to 7."""
+    rnd = random.Random(31)
+    parts = [box("veld", (130, 130, 0.2), (0, 6, -0.17), mat("Matte", "D9C39A"))]
+    for i in range(-5, 5):
+        parts.append(box("strip", (1.96, 13, 0.02), (i * 2 + 1, 0.5, -0.06), mat("Matte", ("E3D0AA", "DCC79F")[i % 2])))
+    for x, y, r, c in ((-13.6, 2.4, 3.6, "7FA650"), (-14.0, -6.4, 3.8, "93B05E"), (13.4, -4.6, 3.6, "86AB52"), (13.8, 4.4, 3.7, "A3B866"), (-20.6, -1.4, 3.2, "A3B866"), (20.6, 0.4, 3.2, "7FA650"), (1.5, -11, 3.9, "8FAE5A"), (-6.6, -11.4, 3.2, "B9BE6E"), (9.4, -12, 3.4, "7FA650")):
+        parts += [tube("field", r, 0.03, (x, y, -0.05), mat("Matte", c), seg=40)] + [lathe("ring", [(r * k, -0.03), (r * k + 0.05, -0.03)], mat("Matte", "C9D08C"), at=(x, y, 0.002), seg=40) for k in (0.35, 0.68)]
+    join("Ground", parts)
+    water = pipe("river", bend([(-30, 10.6, -0.07), (-15, 9.2, -0.07), (-5, 10.2, -0.07), (5, 9.1, -0.07), (14, 10.4, -0.07), (30, 9.4, -0.07)], 3, 8), 0.7, mat("Paint", "6FAFD0"), 10)
+    water.scale = (1, 1, 0.12)
+    join("River", [water])
+    trees = [bush(x + rnd.uniform(-0.3, 0.3), 9.9 + rnd.choice((-1.35, 1.35)) + 0.5 * math.sin(x * 0.33) + rnd.uniform(-0.15, 0.25), rnd.uniform(0.16, 0.34), mat("Matte", rnd.choice(("6B8F4B", "5E7F3C", "7E9C56")))) for x in range(-24, 25)]
+    join("Trees", trees)
+    hills = [lathe("hill", [(r, -0.2), (r * 0.7, r * 0.18), (r * 0.36, r * 0.3), (0, r * 0.34)], mat("Matte", c), at=(x, y, 0), seg=16) for x, y, r, c in ((-23, 31, 9, "B3A877"), (-6, 35, 9, "A9A06F"), (11, 32, 9, "B8AC7C"), (27, 34, 9, "ADA473"))]
+    join("Hills", hills)
+
+
+@model
+def AnalyticalPivot():
+    """The tower in the middle of the field. The long arm turns about it."""
+    steel = mat("Metal", "C9CED6")
+    legs = [pipe("leg", [(a * 0.2, b * 0.2, 0), (a * 0.05, b * 0.05, 0.62)], 0.022, steel, 6) for a in (-1, 1) for b in (-1, 1)]
+    join("Pivot", [tube("base", 0.32, 0.06, (0, 0, 0.02), mat("Matte", "BFB8AA"), seg=20), tube("pipe", 0.04, 0.66, (0, 0, 0.34), mat("Paint", "2563EB"), seg=10), ball("top", 0.08, (0, 0, 0.66), mat("Paint", "2563EB"))] + legs)
+
+
+@model
+def AnalyticalSpan():
+    """One part of the arm, from the origin 1 unit along x, with wheels at the end. Stretch the part Truss along x."""
+    steel, blue = mat("Metal", "D5DAE1"), mat("Paint", "2563EB")
+    arch = [(i / 8, 0, 0.56 + 0.1 * math.sin(math.pi * i / 8)) for i in range(9)]
+    parts = [pipe("pipe", arch, 0.028, steel, 6), pipe("wire", [(0, 0, 0.56), (0.25, 0, 0.44), (0.75, 0, 0.44), (1, 0, 0.56)], 0.01, steel, 5)]
+    parts += [pipe("strut", [(x, 0, 0.44), (x, 0, 0.63)], 0.01, steel, 5) for x in (0.25, 0.5, 0.75)]
+    join("Truss", parts, (0, 0, 0))
+    join("Wheels", [pipe("a", [(0, -0.17, 0.07), (0, 0, 0.56), (0, 0.17, 0.07)], 0.02, steel, 6)] + [tube("tyre", 0.085, 0.05, (0, y, 0.07), RUBBER, axis="Y", seg=14) for y in (-0.19, 0.19)] + [box("box", (0.09, 0.09, 0.07), (0, 0, 0.6), blue)], (0, 0, 0))
+
+
+# ---- tangent-course: a ship and an island, 1 unit is 1 km -----------------------------------------------------------------
+@model
+def AnalyticalSea():
+    """Room: the sea near the coast of the Western Cape as a map in 3D. The water is flat at z = -0.03, and the coast stands at the back."""
+    rnd = random.Random(17)
+    parts = [box("sea", (150, 130, 0.2), (0, 0, -0.16), mat("Matte", "6FB4D3"))]
+    for _ in range(70):
+        x, y = rnd.uniform(-20, 20), rnd.uniform(-14, 9.5)
+        parts.append(tube("tone", rnd.uniform(0.8, 2.6), 0.01, (x, y, -0.058 + rnd.uniform(0, 0.012)), mat("Matte", rnd.choice(("78BBD8", "67ADCD", "80C1DC", "72B7D5"))), seg=16))
+    join("Water", parts)
+    waves = []
+    for _ in range(90):
+        x, y, w = rnd.uniform(-19, 19), rnd.uniform(-13, 9), rnd.uniform(0.25, 0.6)
+        waves.append(pipe("wave", [(x - w, y, -0.04), (x - w * 0.5, y + 0.06, -0.04), (x, y, -0.04), (x + w * 0.5, y + 0.06, -0.04), (x + w, y, -0.04)], 0.014, mat("Matte", "C6E4F0"), 4))
+    join("Waves", waves)
+    beach = [box("sand", (150, 5, 0.1), (0, 12.6, -0.05), mat("Matte", "EAD9B0")), box("land", (150, 40, 0.14), (0, 34, -0.05), mat("Matte", "A9B878"))]
+    for x in range(-24, 25, 2):
+        if rnd.random() < 0.7:
+            beach += home(x + rnd.uniform(-0.4, 0.4), 15.4 + rnd.uniform(-0.6, 1.6), 0.9, 0.6, 0.4, rnd.choice(("B4553A", "7C8A97", "9C6B4A")), "F8F4EA")
+    join("Coast", beach)
+    join("Mountain", [side_profile("table", [(-13, 0), (-10.5, 2.6), (-8.4, 4.3), (-7.6, 4.6), (6.4, 4.7), (7.6, 4.2), (9.6, 2.0), (12, 0)], 8, mat("Matte", "8D9A86"), at=(2, 34, 0), bevel=0.2), lathe("peak", [(5, 0), (2.6, 2.2), (0.8, 3.8), (0, 4.0)], mat("Matte", "97A48F"), at=(-14.5, 33, 0), seg=14), lathe("head", [(4.4, 0), (2.8, 1.8), (1.6, 3.2), (0, 3.6)], mat("Matte", "849179"), at=(19, 32, 0), seg=14)])
+
+
+@model
+def AnalyticalIsland():
+    """A small rocky island with a red and white lighthouse at the origin. Turn the part Beam about y."""
+    rnd = random.Random(3)
+    rocks = [from_bmesh("rock", lambda bm, r=r: (bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), bmesh.ops.scale(bm, vec=(1.2, 1, 0.55), verts=bm.verts)), mat("Matte", rnd.choice(("8C8577", "9B9484", "7D7669"))), at=(d * math.cos(a), d * math.sin(a), 0.0)) for d, a, r in [(rnd.uniform(0.15, 0.62), i * 0.75, rnd.uniform(0.16, 0.3)) for i in range(9)]]
+    red, white = mat("Paint", "DC2626"), mat("Paint", "F8FAFC")
+    tower = [tube("ring", 0.15 - 0.012 * i, 0.16, (0, 0, 0.2 + 0.16 * i), red if i % 2 else white, seg=16, top=0.15 - 0.012 * (i + 1)) for i in range(5)]
+    join("Island", rocks + [tube("top", 0.34, 0.08, (0, 0, 0.1), mat("Matte", "A9B878"), seg=12)] + tower + [tube("deck", 0.15, 0.03, (0, 0, 0.94), mat("Matte", "2A3642"), seg=16), tube("lamp", 0.07, 0.14, (0, 0, 1.02), mat("Glow", "FDE68A"), seg=12), lathe("cap", [(0.1, 0), (0.05, 0.07), (0, 0.09)], red, at=(0, 0, 1.09), seg=14)])
+
+
+@model
+def AnalyticalShip():
+    """A small cargo ship that sails along x. It floats at z = 0 with its middle at the origin."""
+    def hull(bm):
+        rows = []
+        for z, k, w in ((-0.06, 0.86, 0.1), (0.1, 1.0, 0.15)):
+            pts = [(-0.5 * k, -w), (0.22 * k, -w), (0.42 * k, -w * 0.55), (0.55 * k, 0), (0.42 * k, w * 0.55), (0.22 * k, w), (-0.5 * k, w)]
+            rows.append([bm.verts.new((x, y, z)) for x, y in pts])
+        n = len(rows[0])
+        for i in range(n):
+            bm.faces.new((rows[0][i], rows[0][(i + 1) % n], rows[1][(i + 1) % n], rows[1][i]))
+        bm.faces.new(rows[0]), bm.faces.new(rows[1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    boxes = [box("load", (0.13, 0.11, 0.09), (-0.1 + 0.15 * i, y, 0.15), mat("Paint", c)) for i, y, c in ((0, -0.06, "F59E0B"), (1, -0.06, "10B981"), (2, -0.06, "DC2626"), (0, 0.06, "2563EB"), (1, 0.06, "F59E0B"), (2, 0.06, "7C3AED"))]
+    join("Ship", [from_bmesh("hull", hull, mat("Paint", "B91C1C")), box("house", (0.16, 0.22, 0.2), (-0.36, 0, 0.2), mat("Paint", "F8FAFC"), 0.01), box("glass", (0.165, 0.19, 0.05), (-0.355, 0, 0.25), mat("Matte", "2A3642")), tube("funnel", 0.035, 0.12, (-0.42, 0, 0.35), mat("Paint", "2563EB"), seg=10)] + boxes)
+
+
+@model
+def AnalyticalBuoy():
+    """A yellow buoy that marks the danger circle."""
+    join("Buoy", [lathe("body", [(0, -0.04), (0.09, -0.02), (0.1, 0.05), (0.04, 0.09), (0.025, 0.2), (0, 0.2)], mat("Paint", "FACC15"), seg=12), ball("light", 0.032, (0, 0, 0.22), mat("Glow", "EF4444"))])
