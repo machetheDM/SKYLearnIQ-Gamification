@@ -10,11 +10,59 @@ def blend(a, b, t):
     return "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}" for i in (0, 2, 4))
 
 
+def parts_of(bm):
+    """The faces of each letter, as sets."""
+    left, out = set(bm.faces), []
+    while left:
+        part, new = set(), [left.pop()]
+        while new:
+            f = new.pop()
+            part.add(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g in left:
+                        left.discard(g)
+                        new.append(g)
+        out.append(part)
+    return out
+
+
+def loops_of(edges):
+    """Edges sorted into closed loops."""
+    left, out = set(edges), []
+    while left:
+        loop, new = [], [left.pop()]
+        while new:
+            e = new.pop()
+            loop.append(e)
+            for v in e.verts:
+                for f in v.link_edges:
+                    if f in left:
+                        left.discard(f)
+                        new.append(f)
+        out.append(loop)
+    return out
+
+
 def painted(name, text, size, at, m, align="CENTER"):
     """Painted letters with no thickness, which use few triangles."""
     c = bpy.data.curves.new("t", "FONT")
     c.body, c.font, c.size, c.resolution_u, c.align_x, c.align_y = text, FONT, size, 1, align, "CENTER"
-    return to_mesh(name, c, m, at=at, turn=(math.pi / 2, 0, 0))
+    o = to_mesh(name, c, m, at=at, turn=(math.pi / 2, 0, 0))
+    # The export turns faces outwards, and a flat shape has no outside. So the outer edge of each letter gets a very
+    # thin side.
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    for part in parts_of(bm):
+        rim = [e for e in bm.edges if e.is_boundary and e.link_faces[0] in part]
+        rim = max(loops_of(rim), key=lambda loop: max(v.co.x for e in loop for v in e.verts) - min(v.co.x for e in loop for v in e.verts))
+        back = {v: bm.verts.new((v.co.x, v.co.y + 0.003, v.co.z)) for v in {v for e in rim for v in e.verts}}
+        for e in rim:
+            p, q = e.verts
+            bm.faces.new((p, q, back[q], back[p]))
+    bm.to_mesh(o.data)
+    bm.free()
+    return o
 
 
 def sheet(bm, outline, y):

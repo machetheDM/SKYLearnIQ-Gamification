@@ -15,16 +15,17 @@ namespace Quest.Lab
         {
             public string Formula, Name, Anion, Salt, Half; public int H; public bool Strong; public double[] Ka;
             public (double x, double y)[] Seats;        // where its protons sit, beside the ion of AtpIonsAtoms
+            public double Lift;                         // moves the name above the highest atom
         }
         class ABase { public string Formula, Name, Metal, Ion, Taker, Made; public int Takes, Ions; public bool Strong; public (double x, double y)[] Seats; public bool Gas => Made == "H₂CO₃"; }
 
         static readonly AnAcid[] acids =
         {
             new AnAcid { Formula = "HCl", Name = "hydrochloric acid", Anion = "Cl⁻", Salt = "chloride", H = 1, Strong = true, Seats = new[] { (0.34, 0.0) } },
-            new AnAcid { Formula = "HNO₃", Name = "nitric acid", Anion = "NO₃⁻", Salt = "nitrate", H = 1, Strong = true, Seats = new[] { (0.5, -0.2) } },
-            new AnAcid { Formula = "H₂SO₄", Name = "sulphuric acid", Anion = "SO₄²⁻", Salt = "sulphate", H = 2, Strong = true, Seats = new[] { (0.44, 0.3), (0.44, -0.3) } },
-            new AnAcid { Formula = "CH₃COOH", Name = "ethanoic acid", Anion = "CH₃COO⁻", Salt = "ethanoate", H = 1, Ka = new[] { AcidBase.Ethanoic }, Half = "CH₃COO⁻", Seats = new[] { (0.4, -0.23) } },
-            new AnAcid { Formula = "(COOH)₂", Name = "oxalic acid", Anion = "(COO)₂²⁻", Salt = "oxalate", H = 2, Ka = new[] { 6.0e-2, 6.1e-5 }, Half = "H(COO)₂⁻", Seats = new[] { (0.46, 0.34), (0.46, -0.34) } },
+            new AnAcid { Formula = "HNO₃", Name = "nitric acid", Anion = "NO₃⁻", Salt = "nitrate", H = 1, Strong = true, Seats = new[] { (0.5, -0.2) }, Lift = 0.09 },
+            new AnAcid { Formula = "H₂SO₄", Name = "sulphuric acid", Anion = "SO₄²⁻", Salt = "sulphate", H = 2, Strong = true, Seats = new[] { (0.44, 0.3), (0.44, -0.3) }, Lift = 0.1 },
+            new AnAcid { Formula = "CH₃COOH", Name = "ethanoic acid", Anion = "CH₃COO⁻", Salt = "ethanoate", H = 1, Ka = new[] { AcidBase.Ethanoic }, Half = "CH₃COO⁻", Seats = new[] { (0.4, -0.23) }, Lift = 0.09 },
+            new AnAcid { Formula = "(COOH)₂", Name = "oxalic acid", Anion = "(COO)₂²⁻", Salt = "oxalate", H = 2, Ka = new[] { 6.0e-2, 6.1e-5 }, Half = "H(COO)₂⁻", Seats = new[] { (0.46, 0.34), (0.46, -0.34) }, Lift = 0.13 },
         };
         static readonly ABase[] bases =
         {
@@ -160,7 +161,7 @@ namespace Quest.Lab
             for (int i = 0; i < AcidCount; i++)
             {
                 double v = Row(i, AcidCount); board.Molecule(AcidU, v, A.Anion, Big);
-                Name(anionNames[i], AcidU, v, stage == 0 || !strong && stage == 1 || k < 0.5 && (strong ? stage == 1 : stage == 2) ? A.Formula : A.Anion);
+                Name(anionNames[i], AcidU, v + A.Lift, stage == 0 || !strong && stage == 1 || k < 0.5 && (strong ? stage == 1 : stage == 2) ? A.Formula : A.Anion);
             }
             for (int i = 0; i < BaseCount * B.Ions; i++)
             {
@@ -188,7 +189,7 @@ namespace Quest.Lab
                 else
                 {
                     board.Molecule(BaseU, v, B.Taker, Big);
-                    Name(baseNames[i], BaseU, v, stage == 0 ? B.Formula : stage > 2 || stage == 2 && k > 0.6 ? B.Made : B.Taker);
+                    Name(baseNames[i], BaseU, v + (!B.Gas ? 0 : BaseCount == 1 ? 0.13 : 0.08), stage == 0 ? B.Formula : stage > 2 || stage == 2 && k > 0.6 ? B.Made : B.Taker);
                 }
             }
             // The protons, always orange.
@@ -217,6 +218,7 @@ namespace Quest.Lab
                 line2.Text = $"Conjugate pairs: {(strong ? "H₃O⁺ / H₂O" : $"{A.Formula} / {A.Half}")} and {(B.Takes == 2 ? "HCO₃⁻" : B.Made)} / {B.Taker}";
             }
             else { line1.Text = B.Gas ? "H₂CO₃ → H₂O + CO₂" : B.Made == "H₂O" ? "The protons are now part of water" : "NH₃ took the protons and became NH₄⁺"; line2.Text = $"The salt: {B.Ion} and {A.Anion} ions in water"; }
+            line1.Size = head.Size * (line1.Text.Length > 38 ? 0.86 : 1); line2.Size = head.Size * (line2.Text.Length > 46 ? 0.76 : 0.9);
         }
         static double Smooth(double t) { t = Math.Min(1, Math.Max(0, t)); return t * t * (3 - 2 * t); }
 

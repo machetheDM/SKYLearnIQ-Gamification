@@ -176,7 +176,7 @@ namespace Quest.Lab
             var p = V3.Lerp(from, to, over);
             scene.Dots.Add(new Dot { At = At(p.X, p.Y, 0.2), Size = 0.13 * Large * size, Colour = AtpIonsAtoms.Proton, Alpha = 1 });
             giver.Text = over < 0.5 ? g : left; taker.Text = over < 0.5 ? t : made;
-            giver.At = At(-near - 0.02, 0.36, 0.2); taker.At = At(near + 0.02, 0.36, 0.2);
+            giver.At = At(-near - (giver.Text.Length > 5 ? 0.14 : 0.02), 0.36, 0.2); taker.At = At(near + (taker.Text.Length > 5 ? 0.14 : 0.02), 0.36, 0.2);
         }
     }
 }

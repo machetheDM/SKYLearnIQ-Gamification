@@ -18,7 +18,7 @@ namespace Quest.Lab
         static readonly ElectrochemMetal Zinc = ElectrochemMetal.Get("Zn"), Copper = ElectrochemMetal.Get("Cu");
 
         class Side { public Prop Jar, Strip; public Sign Label, Pole; public ElectrochemLens Lens; public double X; }
-        Side zinc, copper; Prop lamp, supply, meter, tube; Lead red, black, inA, inB; Sign display, salt, ions, electrons, plus, minus, amps;
+        Side zinc, copper; Prop lamp, supply, meter, tube; Lead red, black, inA, inB; (Shape wire, List<V3> path) backA, backB; Sign display, salt, ions, electrons, plus, minus, amps;
         LabChoice cu, zn, size, view;
         double moved, days, phase, shown, sampled; bool running, charging, flat, half;
         readonly List<(double t, double v, double cu, double zn)> history = new List<(double, double, double, double)>();
@@ -57,13 +57,13 @@ namespace Quest.Lab
         protected override void Build()
         {
             zinc = Make(-1, Zinc); copper = Make(1, Copper);
-            tube = Scene.Add("SaltBridge"); Scene.Add("MeterStool", 0, 0, 1.05); meter = Scene.Add("Meter", 0, 1.5, 1.05); display = Scene.Display(meter, "Display", 0.21);
+            tube = Scene.Add("SaltBridge"); Scene.Add("MeterStool", 0, 0, 1.05); meter = Scene.Add("Meter", 0, 1.5, 1.05); display = Scene.Display(meter, "Display", 0.18);
             Scene.Signs.Add(new Sign { Id = "volt", Text = "V", Floats = true, Size = 0.16, Parent = meter, At = new V3(0.42, 0.72, -0.2) });
-            lamp = Scene.Add("Lamp", 0, 0, -1.3); lamp.Scale = 1.1; lamp.Tap = "run";
+            lamp = Scene.Add("Lamp", 0, 0, -1.3); lamp.Scale = 1.1; lamp.Turn = new V3(0, 180, 0); lamp.Tap = "run";
             supply = Scene.Add("PowerSupply", 0, 0, -1.2); supply.Scale = 0.62; supply.Tap = "recharge"; amps = Scene.Display(supply, "Display", 0.22, "7CF29A");
             plus = new Sign { Id = "p1", Text = "+", Parent = supply, At = new V3(-0.6, 0.55, -0.64), Size = 0.2, Colour = "B91C1C" }; minus = new Sign { Id = "p2", Text = "−", Parent = supply, At = new V3(-0.2, 0.55, -0.64), Size = 0.2, Colour = "111827" }; Scene.Signs.Add(plus); Scene.Signs.Add(minus);
-            red = new Lead(Scene, Redox.Red, 0.3); black = new Lead(Scene, Redox.Black, 0.3); inA = new Lead(Scene, "64748B", 0.12); inB = new Lead(Scene, "64748B", 0.12);
-            salt = Scene.Label("salt bridge (KNO₃)", 0, 1.17, -0.1, 0.14); ions = Scene.Label("", 0, 0.92, -0.1, 0.155, "334155"); electrons = Scene.Label("", 0, -0.32, -1.75, 0.16, "8A5A00");
+            red = new Lead(Scene, Redox.Red, 0.3); black = new Lead(Scene, Redox.Black, 0.3); inA = new Lead(Scene, "64748B", 0.12); inB = new Lead(Scene, "64748B", 0.12); backA = Over("Minus", zinc); backB = Over("Plus", copper);
+            salt = Scene.Label("salt bridge (KNO₃)", 0, 1.17, -0.1, 0.14); ions = Scene.Label("", 0, 0.92, -0.1, 0.155, "334155"); electrons = Scene.Label("", 0, 0.03, -1.74, 0.155, "8A5A00");
 
             cu = Choice("copper", "Cu²⁺ at the start (mol·dm⁻³)", new[] { "0,5", "1", "2" }, Compare); cu.Index = 1;
             zn = Choice("zinc", "Zn²⁺ at the start (mol·dm⁻³)", new[] { "0,5", "1", "2" }, Compare); zn.Index = 1;
@@ -95,6 +95,21 @@ namespace Quest.Lab
             s.Label = Scene.Label("", x * 1.52, -0.14, -0.7, 0.16); s.Pole = Scene.Label("", x * 1.66, 1.27, 0, 0.16);
             s.Lens = new ElectrochemLens(Scene, new V3(x * 1.82, 2.4, -0.1), new V3(x * 1.12, 0.42, -0.05), x, 0.95, "view") { Metal = m.Colour, Electrons = true };
             return s;
+        }
+
+        /// <summary>A lead from a strip, over the power supply, to a terminal at its front.</summary>
+        (Shape, List<V3>) Over(string terminal, Side s)
+        {
+            V3 from = s.Strip.Anchor("Clip"), to = supply.Anchor(terminal);
+            var p = new[] { from, V3.Lerp(from, new V3(to.X, 1.0, -0.9), 0.5) + V3.Up * 0.1, new V3(to.X, 1.0, -0.95), new V3(to.X, 0.85, -1.72), new V3(to.X, 0.5, to.Z - 0.22), to };
+            var path = new List<V3>();
+            for (int i = 0; i < p.Length - 1; i++) for (int k = 0; k < 6; k++)
+                {
+                    V3 a = p[Math.Max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.Min(p.Length - 1, i + 2)]; double t = k / 6.0;
+                    path.Add((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * (t * t) + (b * 3 - a - c * 3 + d) * (t * t * t)) * 0.5);
+                }
+            path.Add(to);
+            return (Scene.Shape("64748B").Tube(path, 0.024, 7), path);
         }
 
         void See()
@@ -150,13 +165,15 @@ namespace Quest.Lab
         {
             bool whole = view.Index == 0, supplyIn = charging, live = running || charging; double pace = running ? Math.Min(1, Current / 0.05) : charging ? 1 : 0;
             phase += dt * 1.6 * pace; Scene.Dots.Clear();
-            display.Text = Redox.Fixed(shown, 2); amps.Text = "ON";
+            display.Text = Redox.Fixed(shown, 3); amps.Text = "ON";
             lamp.Visible = !supplyIn; supply.Visible = amps.Visible = plus.Visible = minus.Visible = supplyIn;
             double bright = Math.Min(1, Math.Pow(Current / 0.05, 2)); lamp["Filament"].Colour = Mix("4A4038", bright < 0.4 ? "FF9A3C" : "FFF1B8", Math.Min(1, bright * 2.5)); lamp["Filament"].Glow = bright;
             V3 l = zinc.Strip.Anchor("Clip"), r = copper.Strip.Anchor("Clip");
             red.Join(meter.Anchor("Plus"), r); black.Join(meter.Anchor("Minus"), l);
-            if (supplyIn) { inA.Join(l, supply.Anchor("Minus")); inB.Join(supply.Anchor("Plus"), r); } else { inA.Join(l, lamp.Anchor("A")); inB.Join(lamp.Anchor("B"), r); }
-            if (live) { inA.Carry(Scene.Dots, phase, !charging, 8); inB.Carry(Scene.Dots, phase, !charging, 8); }
+            inA.Join(l, lamp.Anchor("B")); inB.Join(lamp.Anchor("A"), r); inA.Visible = inB.Visible = !supplyIn; backA.wire.Visible = backB.wire.Visible = supplyIn;
+            if (running) { inA.Carry(Scene.Dots, phase, true, 8); inB.Carry(Scene.Dots, phase, true, 8); }
+            // The supply takes electrons from the copper strip and pushes them to the zinc strip.
+            if (charging) { Redox.Along(Scene.Dots, backB.path, phase, 10, Redox.Electron, 0.042, true); Redox.Along(Scene.Dots, backA.path, -phase, 10, Redox.Electron, 0.042, true); }
             electrons.Text = live ? charging ? "← electrons" : "electrons →" : "";
             if (live)
             {
@@ -171,8 +188,8 @@ namespace Quest.Lab
                 s.Label.Text = $"[{(isZinc ? "Zn²⁺" : "Cu²⁺")}] {(c < 0.005 && moved > 0 ? "almost 0" : Redox.Fixed(c, 2))}\nstrip {Redox.Fixed(isZinc ? ZnMass : CuMass, 1)} g";
                 bool anode = isZinc != charging; s.Pole.Text = live ? $"{(isZinc ? "−" : "+")} {(anode ? "anode" : "cathode")}" : "";
                 double wide = size.Index == 0 ? 1 : 1.5, kept = isZinc ? 1 - 0.75 * Math.Sqrt(gone) * (size.Index == 0 ? 1 : 0.75) : 1, grown = isZinc ? 0 : Math.Sqrt(gone) / Math.Sqrt(Area);
-                s.Strip["Top"].Scale = new V3(1, 1, wide); s.Strip["Dipped"].Scale = new V3(0.25 + 0.75 * kept, 1, wide * kept);
-                s.Strip["Coat"].Visible = grown > 0.01; s.Strip["Coat"].Scale = new V3(0.95 + 0.4 * grown, 1, wide * (0.8 + 0.75 * grown));
+                s.Strip["Top"].Scale = new V3(wide, 1, 1); s.Strip["Dipped"].Scale = new V3(wide * (0.25 + 0.75 * kept), 1, kept);
+                s.Strip["Coat"].Visible = grown > 0.01; s.Strip["Coat"].Scale = new V3(wide * (0.95 + 0.4 * grown), 1, 0.8 + 0.75 * grown);
                 s.Jar.Liquid.Colour = isZinc ? "DCECF4" : Mix("DCECF4", "1565C8", Math.Pow(Math.Min(1, c), 0.7)); s.Jar.Liquid.Alpha = isZinc ? 0.3 : 0.3 + 0.36 * Math.Min(1, c) + 0.12 * Math.Max(0, c - 1);
                 var lens = s.Lens; lens.Moving = live; lens.Waiting.Clear(); lens.Waiting.Add(((isZinc ? Zinc : Copper).Dot, 0.075, (int)Math.Round(Math.Min(12, 4 * c))));
                 lens.Changes = new[] { isZinc ? charging ? zincJoins : zincLeaves : charging ? copperLeaves : copperJoins };
