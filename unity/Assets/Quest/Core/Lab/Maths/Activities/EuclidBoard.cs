@@ -252,7 +252,7 @@ namespace Quest.Lab
                 if (p.Spot.Name != null) p.Spot.Name.Side = p.Side ?? Away(p);
             }
             foreach (var b in Bands) if (b.Visible) b.Line.Points = Stretch(b);
-            foreach (var a in Angles) Draw(a);
+            written.Clear(); foreach (var a in Angles) Draw(a);
             foreach (var m in marks) Draw(m);
             foreach (var l in lengths)
             {
@@ -278,6 +278,7 @@ namespace Quest.Lab
             var first = Past(at[1], at[0], b.Before); var last = Past(at[n - 2], at[n - 1], b.After); at[0] = first; at[n - 1] = last; return at;
         }
 
+        readonly List<(double x, double y, double w, double h)> written = new List<(double, double, double, double)>();
         void Draw(EuclidAngle g)
         {
             double size = g.Size, px = Plane.UnitX / Plane.Pixel, one = Length(g.V.At, g.A.At) * px, two = Length(g.V.At, g.C.At) * px; bool seen = g.Visible && size > 0.3 && Math.Min(one, two) > 6;
@@ -288,9 +289,17 @@ namespace Quest.Lab
             double reach = Math.Min(g.Reach, Math.Min(one, two) * 0.7), half = Math.Abs(turn) / 2, middle = from + turn / 2;
             g.Arc.Colour = g.Wedge.Colour = g.Colour; g.Wedge.Alpha = g.Alpha; g.Label.Colour = g.Colour; g.Label.Text = text;
             // the name stands outside the arc, and far enough from the pin to lie between the arms
-            var box = Notation.Has(text) ? Notation.Line(text, true).Width : Widths.Of(text, true); double w = box * g.Label.Pixels / 2 + 2, h = g.Label.Pixels * 0.55, c = Math.Abs(Math.Cos(middle)), s = Math.Abs(Math.Sin(middle));
-            double off = reach + (g.Arcs - 1) * 4 + 3 + c * w + s * h; if (half < Math.PI / 2) off = Math.Max(off, Math.Min(reach + 46, (s * w + c * h) / Math.Max(0.05, Math.Sin(half))));
-            g.Label.To(g.V.X + Math.Cos(middle) * off / px, g.V.Y + Math.Sin(middle) * off / px);
+            var box = Notation.Has(text) ? Notation.Line(text, true).Width : Widths.Of(text, true); double w = box * g.Label.Pixels / 2 + 2, h = g.Label.Pixels * 0.55;
+            // Try the middle of the corner first, and then places beside it and further out, until the name covers no other angle and no pin.
+            double best = double.MaxValue, bx = 0, by = 0, vx = g.V.X * px, vy = g.V.Y * px;
+            foreach (double lean in half > 0.6 ? new[] { 0, 0.3, -0.3, 0.55, -0.55 } : new[] { 0.0 }) foreach (double extra in new[] { 0, 10, 20 })
+            {
+                double at = middle + lean * half, c = Math.Abs(Math.Cos(at)), s = Math.Abs(Math.Sin(at)), off = reach + (g.Arcs - 1) * 4 + 3 + c * w + s * h; if (half < Math.PI / 2) off = Math.Max(off, Math.Min(reach + 46, (s * w + c * h) / Math.Max(0.05, Math.Sin(half))));
+                double x = vx + Math.Cos(at) * (off + extra), y = vy + Math.Sin(at) * (off + extra), cost = Math.Abs(lean) * 12 + extra * 0.4;
+                foreach (var (ox, oy, ow, oh) in written) cost += 3 * Math.Max(0, w + ow - Math.Abs(x - ox)) * Math.Max(0, h + oh - Math.Abs(y - oy)); foreach (var q in Pins) if (q.Visible && q != g.V) cost += Math.Max(0, w + 7 - Math.Abs(x - q.X * px)) * Math.Max(0, h + 7 - Math.Abs(y - q.Y * px));
+                if (cost < best - 1e-9) { best = cost; bx = x; by = y; }
+            }
+            if (text != "") written.Add((bx, by, w, h)); g.Label.To(bx / px, by / px);
             string key = $"{g.V.X:0.####} {g.V.Y:0.####} {from:0.####} {turn:0.####} {reach:0.#} {Plane.Pixel:R} {g.Arcs} {square}"; if (key == g.Key) return; g.Key = key;
             V3 P(double a, double r, double lift) => Plane.At(g.V.X + Math.Cos(a) * r / px, g.V.Y + Math.Sin(a) * r / px, lift);
             var lines = new List<(V3, V3)>(); var corner = new List<V3> { P(0, 0, 1.5) };

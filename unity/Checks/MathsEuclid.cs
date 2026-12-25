@@ -29,7 +29,7 @@ public static partial class LabTests
                 foreach (var q in e.Questions)
                 {
                     if (q.Gaps != null && q.Gaps.Heads.Last() == "Reason") foreach (var g in q.Gaps.All.Where((g, i) => q.Gaps.Rows.Any(row => Gaps.Columns(row).Last() == $"[{i}]"))) foreach (var o in g.Options) Is(EuclidReason.Accepted(o), $"{e.Id}: '{o}' isn't an accepted reason");
-                    q.Show?.Invoke(); for (int i = 0; i < 80; i++) e.Step(0.05); Whole(e, "after Show"); NamesApart(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept); Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 80; i++) e.Step(0.05); Whole(e, "after Prove"); NamesApart(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
+                    q.Show?.Invoke(); for (int i = 0; i < 80; i++) e.Step(0.05); Whole(e, "after Show"); Apart(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept); Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 80; i++) e.Step(0.05); Whole(e, "after Prove"); Apart(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
                 }
                 Is(e.Total >= 8 && e.Total <= 16 && e.Questions.Count >= 4 && e.Questions.Count <= 8, $"{e.Id}: {e.Questions.Count} questions for {e.Total} marks");
             }
@@ -58,6 +58,15 @@ public static partial class LabTests
     {
         var plane = b.E.Scene.Planes[0]; var all = new Dictionary<string, (double, double, double)>(); var things = (List<Drawn>)typeof(Plane).GetField("things", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(plane);
         foreach (var s in things.OfType<Spot>()) if (s.Name != null && s.Name.Text != "" && (s.Visible || !all.ContainsKey(s.Name.Text))) all[s.Name.Text] = (s.X, s.Y, Math.Sqrt(s.X * s.X + s.Y * s.Y)); return all;
+    }
+    /// <summary>The names that cover each other, for the message of a test.</summary>
+    static void Apart(Experiment e, string when)
+    {
+        foreach (var (w, h) in new[] { (390.0, 328.0), (680.0, 584.0) })
+        {
+            e.Scene.View(w, h); e.Step(0.02); double px = e.Scene.Pixel; var s = e.Scene.Signs.Where(x => x.Visible && x.Text != "" && x.Pixels > 0).ToArray();
+            for (int i = 0; i < s.Length; i++) for (int j = 0; j < i; j++) { double u = (s[i].Wide + s[j].Wide) / 2 / px - Math.Abs(s[i].At.X - s[j].At.X) / px, v = (s[i].Pixels + s[j].Pixels) * 0.45 - Math.Abs(s[i].At.Y - s[j].At.Y) / px; Is(u < 3 || v < 3, $"{e.Id} seed {e.Seed} {when}, {w} wide: '{s[i].Text}' covers '{s[j].Text}' by {u:0} by {v:0}"); }
+        }
     }
     static double Far((double x, double y, double) p, (double x, double y, double) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
 

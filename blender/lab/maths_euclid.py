@@ -95,3 +95,89 @@ def EuclidMuseum():
         shelf.append(box("foot", (0.35, 0.5, 0.5), (x, 0.25, -5.2), mat("Matte", "7E5430"), 0.03))
     join("Shelf", shelf)
     join("Pots", pot(-9.3, 1.2, 3.4, 1.35, mat("Matte", "B4623C"), mat("Matte", "5E3A28")) + pot(9.4, 1.2, 2.6, 1.5, mat("Matte", "C98B4F"), mat("Matte", "F0DDBF")) + pot(-12.6, 1.3, 2.2, 1.1, mat("Matte", "8A5A3C"), mat("Matte", "D9A678")) + pot(12.7, 1.3, 3.8, 1.2, mat("Matte", "9A4F30"), mat("Matte", "E8C48F")))
+
+
+@model
+def EuclidHarbour():
+    """Room: a harbour with a flat mountain behind the water. The quay is at a height of -6.4 and the sea lies behind it."""
+    join("Sky", [box("sky", (320, 0.1, 190), (0, 90, 40), mat("Flat", "CDE7F7"))])
+    outline = [(-62, 0), (-54, 5), (-43, 8), (-36, 15), (-33, 16.6), (-20, 17.4), (0, 17.0), (19, 17.6), (31, 16.8), (34, 14), (40, 10), (47, 12.5), (51, 8), (60, 4), (66, 0)]
+    mountain = side_profile("mountain", outline, 8, mat("Matte", "A9BCCB"), bevel=0.3)
+    mountain.location = (0, 80, -7)
+    slope = side_profile("slope", [(-62, 0), (-46, 4), (-30, 7), (-14, 5.6), (4, 8), (22, 6), (40, 6.6), (56, 3), (64, 0)], 4, mat("Matte", "9DB69C"), bevel=0.3)
+    slope.location = (0, 74, -7)
+    join("Mountain", [mountain, slope])
+    join("Sea", [box("sea", (220, 72, 0.3), (0, 38, -7.0), mat("Paint", "7FB6D0"))])
+    rnd, town = random.Random(4), []
+    for i in range(26):
+        w, h = rnd.uniform(1.6, 3.2), rnd.uniform(1.2, 3.4)
+        town.append(box("house", (w, 2, h), (-44 + i * 3.5 + rnd.uniform(-0.6, 0.6), 66, -6.8 + h / 2), mat("Matte", rnd.choice(("F3E9DA", "E6D3BC", "DDE3E8", "EFD9C7"))), 0.04))
+    join("Town", town)
+    boats = []
+    for x, y, c in ((-13, 20, "DC2626"), (12.5, 24, "1D4ED8")):
+        hull = side_profile("hull", [(-1.6, 0.55), (-1.2, 0), (1.2, 0), (1.8, 0.6)], 0.8, mat("Paint", c), bevel=0.04)
+        hull.location = (x, y, -6.85)
+        sail = side_profile("sail", [(-0.1, 0.9), (1.4, 0.9), (-0.1, 4.2)], 0.06, mat("Matte", "FFFFFF"), bevel=0.01)
+        sail.location = (x, y, -6.85)
+        boats += [hull, sail, tube("mast", 0.05, 4, (x - 0.15, y, -4.6), WOOD, seg=6)]
+    join("Boats", boats)
+    quay = [box("quay", (90, 9, 0.4), (0, -0.5, -6.62), mat("Matte", "CFC6B8")), box("edge", (90, 0.3, 0.25), (0, 3.9, -6.4), mat("Matte", "A79C8B"))]
+    for i in range(23):
+        quay.append(tube("post", 0.07, 0.9, (-22 + i * 2, 3.7, -5.95), mat("Paint", "475569"), seg=8))
+    quay.append(box("rail", (46, 0.08, 0.08), (0, 3.7, -5.5), mat("Paint", "475569")))
+    join("Quay", quay)
+
+
+@model
+def EuclidWheel():
+    """A big wheel that faces the viewer, with 36 cabins, one at every 10°. The rim has a radius of 5 and the hub is the origin."""
+    white, steel = mat("Paint", "F1F5F9"), mat("Paint", "B6C2CF")
+    parts = [tube("hub", 0.34, 0.5, (0, 0.32, 0), steel, axis="Y", seg=24)]
+    for r, thick in ((5.0, 0.055), (4.55, 0.035)):
+        parts.append(pipe("rim", [(r * math.cos(math.radians(5 * i)), 0.16, r * math.sin(math.radians(5 * i))) for i in range(73)], thick, white, 5))
+    for i in range(36):
+        c, s = math.cos(math.radians(10 * i)), math.sin(math.radians(10 * i))
+        parts.append(pipe("spoke", [(0.3 * c, 0.26, 0.3 * s), (4.55 * c, 0.18, 4.55 * s)], 0.014, white, 4))
+        d, t = math.cos(math.radians(10 * i + 10)), math.sin(math.radians(10 * i + 10))
+        parts.append(pipe("brace", [(4.55 * c, 0.17, 4.55 * s), (5 * d, 0.17, 5 * t)], 0.014, white, 3))
+    join("Wheel", parts)
+    legs = [pipe("leg", [(0, y, 0), (s * 2.7, y * 1.5, -6.4)], 0.13, steel, 10) for s in (-1, 1) for y in (0.75,)] + [box("foot", (6.4, 1.6, 0.3), (0, 1.1, -6.35), mat("Matte", "94A3B8"), 0.04)]
+    join("Legs", legs)
+    for k, colour in enumerate(("E4572E", "2E86AB", "F2B134")):
+        cabins = []
+        for i in range(k, 36, 3):
+            x, z = 5.36 * math.cos(math.radians(10 * i)), 5.36 * math.sin(math.radians(10 * i))
+            cabins += [tube("cabin", 0.29, 0.42, (x, 0.18, z), mat("Paint", colour), axis="Y", seg=14), box("window", (0.34, 0.03, 0.2), (x, -0.04, z + 0.05), mat("Matte", "DCEBF5"), 0)]
+        join("Cabins" + "ABC"[k], cabins)
+
+
+@model
+def EuclidWorkshop():
+    """Room: a metal workshop with a board of tools on the wall and a bench top at a height of -5.5."""
+    wall, line = mat("Matte", "D9E2E1"), mat("Matte", "C5D1D0")
+    join("Wall", [box("wall", (90, 0.3, 60), (0, 3.4, 6), wall)] + [box("line", (90, 0.04, 0.05), (0, 3.23, z), line) for z in (-2, 1.5, 5, 8.5)])
+    join("Board", [box("frame", (13.4, 0.2, 11.6), (0, 3.1, 0.3), mat("Matte", "8D6A46"), 0.04), box("board", (13.0, 0.2, 11.2), (0, 3.0, 0.3), mat("Matte", "F1EBDD"))])
+    bench = [box("top", (70, 5, 0.4), (0, 1.2, -5.72), mat("Matte", "A97C50"), 0.04), box("edge", (70, 0.1, 0.5), (0, -1.32, -5.75), mat("Matte", "86603C"))]
+    join("Bench", bench)
+    tools, grey, red = [], mat("Metal", "9AA5B1"), mat("Paint", "C2410C")
+    for x in (-10.2, 10.2):
+        tools += [box("board", (4.6, 0.12, 6.4), (x, 3.2, 1.6), mat("Matte", "B9C7C5"), 0.03)]
+    for x, h in ((-11.5, 2.6), (-10.6, 2.2), (-9.8, 1.8)):
+        tools += [box("spanner", (0.22, 0.1, h), (x, 3.05, 2.4), grey, 0.03), tube("end", 0.3, 0.1, (x, 3.05, 2.4 + h / 2), grey, axis="Y", seg=6), tube("end", 0.24, 0.1, (x, 3.05, 2.4 - h / 2), grey, axis="Y", seg=6)]
+    tools += [box("handle", (0.24, 0.16, 2.6), (9.4, 3.05, 1.8), WOOD, 0.03), box("head", (1.1, 0.3, 0.42), (9.4, 3.0, 3.1), mat("Paint", "475569"), 0.05)]
+    tools += [box("handle", (0.4, 0.2, 1.0), (11.2, 3.0, 1.0), red, 0.08), tube("driver", 0.07, 1.7, (11.2, 3.0, 2.3), grey, seg=8)]
+    join("Tools", tools)
+    things = [tube("tin", 0.7, 1.3, (-8.6, 1.6, -4.9), mat("Paint", "2E86AB"), seg=24), tube("lid", 0.74, 0.12, (-8.6, 1.6, -4.2), STEEL, seg=24), box("box", (2.2, 1.4, 0.9), (9.2, 1.6, -5.07), red, 0.06), box("grip", (1.0, 0.2, 0.14), (9.2, 1.6, -4.4), DARK, 0.04)]
+    join("Things", things)
+
+
+@model
+def EuclidRod():
+    """A flat steel rod from the origin to (1, 0, 0). Stretch the part Rod along x to make it longer. Its front is just behind y = 0."""
+    join("Rod", [box("rod", (1, 0.09, 0.42), (0.5, 0.09, 0), mat("Metal", "A9B4C0")), box("shine", (1, 0.02, 0.07), (0.5, 0.044, 0.1), mat("Metal", "D7DEE6"))], (0, 0, 0))
+
+
+@model
+def EuclidBolt():
+    """The round end of two rods with the bolt that holds them together. It faces the viewer."""
+    join("Bolt", [tube("end", 0.32, 0.12, (0, 0.09, 0), mat("Metal", "98A4B1"), axis="Y", seg=28), tube("washer", 0.2, 0.03, (0, 0.025, 0), mat("Metal", "D7DEE6"), axis="Y", seg=24), tube("nut", 0.13, 0.02, (0, 0.012, 0), mat("Metal", "8390A0"), axis="Y", seg=6)])
