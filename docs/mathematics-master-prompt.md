@@ -160,3 +160,23 @@ Full checks before each push: all tests, the Momentum comparison, `tools/unity-c
 
 Update the online page after each finished stage, so that the owner can follow and play. Don't open a pull request unless the
 owner asks for one. Don't change the Physical Sciences items, except where the engine step needs it. Report in plain, short words.
+
+## 7. Added by the owner on 25 December 2026: from covering a topic to mastering it
+
+The owner's goal: a learner who goes through the lab understands every topic, whatever the exam asks. Build these three **after the
+exam problems (step 4) and the line-by-line check (step 5)**, before the final page. The rules live in the C# core with tests, and
+the browser and Unity draw them, like everything else.
+
+1. **Mock papers.** A full Paper 1 and a full Paper 2 of 150 marks each, put together from the exam problems with new numbers every time.
+   - The marks for each topic are those in section 2, and the four levels are close to 20 %, 35 %, 30 % and 15 %.
+   - The learner works against a clock of 3 hours, and can stop and carry on later. No hints, no `Show`, no `Prove` and one try for each answer until
+     the paper is handed in. Then the memo opens, with the marks for each question.
+   - Say on the page that it is practice and not a paper of the Department.
+2. **Mastery stars.** A learner earns the star of a topic by scoring 80 % or more on its problems twice, with different numbers. A star
+   shows on the list page. Answers after a hint or on a second try count as they are marked.
+3. **Weak-topics report.** It uses the `Concept`, the `Level` and the mistake codes (`Slip`) of every answer. It names the concepts that the learner
+   gets wrong most, says in plain words what the mistake is, and opens the activity or problem that teaches it, using the coverage table.
+   The learner can copy it for a teacher or parent.
+
+Results stay on the learner's own device, and the page says so. It must still work when the device can't keep them. A learner can clear them. The page never claims
+that a learner will pass or get a certain mark.
