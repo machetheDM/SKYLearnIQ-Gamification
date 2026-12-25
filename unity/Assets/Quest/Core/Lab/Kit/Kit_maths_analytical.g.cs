@@ -7,7 +7,19 @@ namespace Quest.Lab
     {
         public static readonly Model[] All =
         {
-
+            new Model("AnalyticalTown", new[] { "Ground", "Hills", "Houses", "River", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalHomes", new[] { "Homes" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalSchool", new[] { "School" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalClinic", new[] { "Clinic" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalMarket", new[] { "Market" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalTank", new[] { "Tank" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalTap", new[] { "Basin", "Water" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalRank", new[] { "Shelter", "Taxi" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalStreet", new[] { "Ground", "Shops", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalTruck", new[] { "Truck" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalBoom", new[] { "Base", "Mid", "Tip" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalBasket", new[] { "Basket", "Worker" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalLamp", new[] { "Foot", "Glass", "Head", "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
