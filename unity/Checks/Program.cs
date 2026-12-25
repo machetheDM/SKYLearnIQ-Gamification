@@ -1,6 +1,7 @@
 // Tests the game rules without Unity.
 //   dotnet run --project unity/Checks            run the tests
 //   dotnet run --project unity/Checks -- dump    print every judgement as JSON, for compare.js
+//   dotnet run --project unity/Checks -- part 1/4   run every fourth lab test, starting at the first. tools/test.sh runs all the parts together
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -135,14 +136,15 @@ Test("the report names every concept and mistake", () =>
 });
 
 // ---- the virtual lab. Add words to run only matching lab tests: dotnet run --project unity/Checks -- titration
-string root = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../.."));
+string root = Environment.GetEnvironmentVariable("SKYLEARN_ROOT") ?? System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../.."));
 Test("every lab model has its files", () => LabTests.ModelsExist(root));
 var labs = Quest.Lab.Catalogue.All.Select(make => ("contract: " + make().Id, (Action)(() => LabTests.Contract(make))))
     .Concat(LabTests.Common()).Concat(LabTests.Mechanics()).Concat(LabTests.Waves()).Concat(LabTests.Electricity())
     .Concat(LabTests.Organic()).Concat(LabTests.RatesEquilibrium()).Concat(LabTests.Acids()).Concat(LabTests.Electrochem())
     .Concat(LabTests.AtpForces()).Concat(LabTests.AtpMotion()).Concat(LabTests.AtpMatter()).Concat(LabTests.AtpOrganic()).Concat(LabTests.AtpChange()).Concat(LabTests.AtpIons()).Concat(LabTests.AtpCoverage())
     .Concat(LabTests.ExamNewton()).Concat(LabTests.ExamProjectile()).Concat(LabTests.ExamMomentum()).Concat(LabTests.ExamEnergy()).Concat(LabTests.ExamWaves()).Concat(LabTests.ExamElectrostatics()).Concat(LabTests.ExamCircuits()).Concat(LabTests.ExamElectrodynamics()).Concat(LabTests.ExamOrganic()).Concat(LabTests.ExamRatesEquilibrium()).Concat(LabTests.ExamAcids()).Concat(LabTests.ExamElectrochem());
-foreach (var (name, body) in labs) if (args.Length == 0 || args.Any(name.Contains)) Test(name, body);
+int[] part = args.Length == 2 && args[0] == "part" ? args[1].Split('/').Select(int.Parse).ToArray() : null; int at = 0;
+foreach (var (name, body) in labs) if (part != null ? at++ % part[1] == part[0] - 1 : args.Length == 0 || args.Any(name.Contains)) Test(name, body);
 
 Console.WriteLine(failed == 0 ? "All tests passed." : $"{failed} failed.");
 return failed == 0 ? 0 : 1;

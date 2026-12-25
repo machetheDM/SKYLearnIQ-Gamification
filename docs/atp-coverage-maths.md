@@ -1,0 +1,156 @@
+# What the Mathematics ATP asks, and where the lab covers it
+
+Grade 12 Mathematics. Checked in December 2026 against the Department of Basic Education's
+
+- 2023/24 Annual Teaching Plan for Grade 12 Mathematics (Circular S19 of 2025 kept it for 2026, and we found no newer one for this subject)
+- Mathematics Examination Guidelines, Grade 12, 2021, which also list the Grade 10 and 11 work that the final papers ask
+- CAPS Mathematics, Grades 10 to 12.
+
+The words in the first column are ours, not the Department's. Ids that start with `exam-` are exam problems. The others are
+investigations, concept activities and demonstrations. **An id with a star, such as `example`\*, is planned and not built yet.**
+A test checks that every id without a star exists, and that nothing that exists is missing here. Each topic thread changes
+only its own section.
+
+## Paper 1
+
+### Algebra, equations and inequalities (25 marks)
+
+| Concept | Where |
+| --- | --- |
+| Quadratic equations by factors; the product that is zero | `algebra-tiles`\*, `exam-algebra-garden-path`\* |
+| The quadratic formula, with rounding to a number of decimal places | `roots-and-water-level`\*, `exam-algebra-picture-frame`\* |
+| Nature of roots: real, equal, rational, non-real; values of k | `roots-and-water-level`\*, `exam-algebra-drone-net`\* |
+| Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`\*, `exam-algebra-safe-depth`\* |
+| Substitution (the k-method) and equations with exponents | `power-blocks`\*, `exam-algebra-hidden-quadratic`\* |
+| Exponential laws; surds; simplifying without a calculator | `power-blocks`\*, `surd-squares`\*, `exam-algebra-surd-tiles`\* |
+| Equations with surds: square both sides and test the roots | `squaring-trap`\*, `exam-algebra-ladder-surd`\* |
+| Simultaneous equations, one linear and one quadratic | `paths-that-meet`\*, `exam-algebra-two-paths`\* |
+| Problem solving with number facts and equations | `exam-algebra-digits-and-powers`\* |
+
+### Patterns, sequences and series (25 marks)
+
+| Concept | Where |
+| --- | --- |
+| Arithmetic sequences: T<sub>n</sub>, d, finding n | `stadium-rows`\*, `exam-patterns-stadium-block`\* |
+| Quadratic patterns: second difference, T<sub>n</sub>, largest or smallest term, first differences as an arithmetic sequence | `tile-pattern`\*, `exam-patterns-tile-border`\*, `exam-patterns-diver-depth`\* |
+| Geometric sequences: T<sub>n</sub>, r, finding n | `bouncing-ball-series`\*, `exam-patterns-savings-chain`\* |
+| Sigma notation: reading it, writing it, counting the terms | `sigma-conveyor`\*, `exam-patterns-sigma-shelves`\* |
+| Sum of an arithmetic series: proof and use | `stadium-rows`\*, `exam-patterns-stadium-block`\*, `exam-patterns-sigma-shelves`\* |
+| Sum of a geometric series: proof and use | `geometric-strips`\*, `exam-patterns-savings-chain`\* |
+| Convergence, the values of x for which a series converges, the sum to infinity, recurring decimals | `bouncing-ball-series`\*, `exam-patterns-bounce-forever`\*, `exam-patterns-converge-x`\* |
+| Mixed patterns: an arithmetic and a geometric sequence together | `exam-patterns-two-in-one`\* |
+
+### Functions and graphs (35 marks)
+
+| Concept | Where |
+| --- | --- |
+| Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`\*, `exam-functions-mirror-parabola`\* |
+| Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`\*, `exam-functions-bridge-cable`\*, `exam-functions-line-parabola`\* |
+| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`\*, `exam-functions-hyperbola`\*, `exam-functions-hyperbola-line`\* |
+| Exponential graph: asymptote, increasing and decreasing | `exponential-pond`\*, `exam-functions-exponential-parabola`\* |
+| Transformations: f(x) + q, f(x + p), −f(x), f(−x), af(x) | `graph-shifter`\*, `exam-functions-shift-reflect`\* |
+| Average gradient; where a graph increases or decreases | `average-gradient-road`\*, `exam-functions-bridge-cable`\* |
+| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`\*, `exam-functions-line-parabola`\*, `exam-functions-exponential-parabola`\* |
+| Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`\*, `exam-functions-mirror-parabola`\*, `exam-functions-inverse-line`\* |
+| Definition of a logarithm; graph of y = log<sub>b</sub> x for b > 1 and 0 < b < 1 | `log-ladder`\*, `exam-functions-log-graph`\*, `exam-functions-log-inverse`\* |
+
+### Finance, growth and decay (15 marks)
+
+| Concept | Where |
+| --- | --- |
+| Simple and compound growth; inflation; finding i or P | `simple-or-compound`\*, `exam-finance-price-rise`\* |
+| Straight-line and reducing-balance depreciation | `taxi-loses-value`\*, `exam-finance-tractor`\* |
+| Nominal and effective interest rates | `effective-rate`\*, `exam-finance-two-banks`\* |
+| Timelines with changes in the rate, deposits and withdrawals | `effective-rate`\*, `exam-finance-changing-rate`\* |
+| Future value annuities and sinking funds | `savings-jar`\*, `exam-finance-sinking-fund`\* |
+| Present value annuities: instalment, loan, outstanding balance, final payment, missed payments | `house-loan`\*, `exam-finance-home-loan`\*, `exam-finance-late-start`\* |
+| Finding n with logarithms | `house-loan`\*, `exam-finance-tractor`\*, `exam-finance-how-long`\* |
+| Comparing loans and investments; pyramid schemes (taught, not examined) | `loan-offers`\*, `pyramid-scheme`\* |
+
+### Differential calculus (35 marks)
+
+| Concept | Where |
+| --- | --- |
+| The limit idea; average gradient that becomes the gradient at a point | `secant-to-tangent`\*, `exam-calculus-first-principles`\* |
+| The derivative from first principles for ax² + bx + c, ax³, a/x and c | `secant-to-tangent`\*, `exam-calculus-first-principles`\* |
+| The rules and the notations f′(x), D<sub>x</sub>, dy/dx, y′ | `growing-square`\*, `exam-calculus-rules`\* |
+| Equations of tangents to graphs | `headlight-tangent`\*, `exam-calculus-tangent-road`\* |
+| Second derivative, concavity and points of inflection | `three-graphs`\*, `exam-calculus-cubic-concave`\* |
+| Remainder and factor theorems; factorising cubics | `factor-theorem-box`\*, `exam-calculus-cubic-graph`\* |
+| Cubic graphs: intercepts, turning points, nature of roots, finding the equation, transformations | `cubic-coaster`\*, `exam-calculus-cubic-graph`\*, `exam-calculus-find-cubic`\*, `exam-calculus-cubic-concave`\* |
+| Drawing and reading the graph of f′ | `three-graphs`\*, `exam-calculus-derivative-graph`\* |
+| Optimisation: area, volume, distance, cost | `fold-a-box`\*, `exam-calculus-water-tank`\*, `exam-calculus-rectangle-under-curve`\* |
+| Rates of change; motion: velocity and acceleration | `filling-cone`\*, `three-graphs`\*, `exam-calculus-motion`\*, `exam-calculus-filling-dam`\* |
+
+### Counting and probability (15 marks)
+
+| Concept | Where |
+| --- | --- |
+| Venn diagrams for two and three events; P(A or B); complementary events | `venn-field`\*, `exam-probability-venn-sports`\* |
+| Mutually exclusive and independent events: the difference | `venn-field`\*, `two-way-table`\*, `exam-probability-events`\* |
+| Tree diagrams, with and without putting back | `tree-roads`\*, `exam-probability-bag-tree`\*, `exam-probability-rain-traffic`\* |
+| Contingency tables and testing for independence | `two-way-table`\*, `exam-probability-table`\* |
+| Relative frequency in many tries comes close to the probability | `many-tries`\* |
+| Counting principle: codes, number plates, with and without repeats | `number-plates`\*, `exam-probability-pin-codes`\* |
+| Arrangements: letters, things that stay together, first and last places; probability from counting | `seats-in-a-row`\*, `exam-probability-seating`\*, `exam-probability-word-letters`\* |
+
+## Paper 2
+
+### Statistics and regression (20 marks)
+
+| Concept | Where |
+| --- | --- |
+| Mean, median, quartiles, range, interquartile range | `move-the-mean`\*, `exam-statistics-box-plots`\* |
+| Standard deviation, and data within one standard deviation of the mean | `move-the-mean`\*, `exam-statistics-deviation`\* |
+| Five-number summary, box and whisker, outliers, skewness | `box-and-whisker`\*, `exam-statistics-box-plots`\* |
+| Histograms, frequency polygons and ogives; reading a median and quartiles from an ogive | `histogram-to-ogive`\*, `exam-statistics-ogive`\*, `exam-statistics-histogram`\* |
+| Scatter plots, the least squares line through the mean point | `regression-line`\*, `exam-statistics-regression`\* |
+| The correlation coefficient, strength and direction | `regression-line`\*, `exam-statistics-regression`\*, `exam-statistics-outlier-line`\* |
+| Interpolation and extrapolation; outliers in a scatter plot | `predict-or-not`\*, `exam-statistics-outlier-line`\* |
+| Changing every value; finding missing values from a mean | `move-the-mean`\*, `exam-statistics-missing-values`\* |
+
+### Analytical geometry (40 marks)
+
+| Concept | Where |
+| --- | --- |
+| Distance, midpoint, gradient; collinear points | `town-map`\*, `exam-analytical-triangle-farm`\* |
+| Equations of lines; parallel and perpendicular lines | `town-map`\*, `exam-analytical-triangle-farm`\*, `exam-analytical-parallelogram-roof`\* |
+| Inclination of a line, and angles between lines | `inclination-ramp`\*, `exam-analytical-inclination`\* |
+| Properties of triangles and quadrilaterals by calculation; area | `shape-prover`\*, `exam-analytical-parallelogram-roof`\*, `exam-analytical-kite`\* |
+| Circle with any centre; from the expanded form to centre and radius | `circle-equation`\*, `exam-analytical-circle-expanded`\*, `exam-mast-and-road`\* |
+| Equation of a tangent; tangent ⊥ radius | `tangent-road`\*, `exam-mast-and-road`\*, `exam-analytical-circle-triangle`\* |
+| Length of a tangent from an outside point | `tangent-road`\*, `exam-analytical-tangent-length`\* |
+| Position of two circles; lines that cut, touch or miss a circle | `two-circles`\*, `exam-analytical-two-circles`\*, `exam-mast-and-road`\* |
+| Euclidean geometry inside analytical problems | `exam-analytical-circle-triangle`\*, `exam-analytical-semicircle`\* |
+
+### Trigonometry (50 marks)
+
+| Concept | Where |
+| --- | --- |
+| Definitions in all quadrants; ratios from a diagram without a calculator | `unit-circle-wheel`\*, `exam-trig-terminal-arm`\* |
+| Special angles; reduction formulae; negative angles; co-functions | `reduction-mirrors`\*, `exam-trig-reduction`\* |
+| Identities: tan = sin/cos, square identity; proving identities and when they are undefined | `double-angle-strips`\*, `exam-trig-prove-identity`\* |
+| Compound angles: deriving and using them | `compound-angle-ladder`\*, `exam-trig-compound`\* |
+| Double angles | `double-angle-strips`\*, `exam-trig-double-in-terms`\* |
+| General solutions, and solutions in an interval | `general-solution-wheel`\*, `exam-trig-general-solution`\* |
+| Graphs of sin, cos and tan: amplitude, period, shifts; reading and solving with graphs | `wave-changer`\*, `exam-trig-graphs-cross`\*, `exam-trig-graph-shift`\* |
+| Sine, cosine and area rules: proofs and use in two dimensions | `triangle-rules`\*, `twelve-matches`\*, `exam-trig-rule-proof`\*, `exam-trig-two-dimensions`\* |
+| Problems in three dimensions, with numbers and with letters | `tower-two-observers`\*, `exam-trig-tower-letters`\*, `exam-trig-net-stage`\* |
+
+### Euclidean geometry (40 marks)
+
+| Concept | Where |
+| --- | --- |
+| Line from the centre to a chord, and its converse (examinable proofs) | `chord-and-centre`\*, `exam-euclid-chord-lengths`\* |
+| Angle at the centre (examinable proof); angles in a semicircle and in the same segment | `angle-at-centre`\*, `exam-euclid-centre-proof`\*, `exam-euclid-circle-angles`\* |
+| Cyclic quadrilaterals (examinable proof), exterior angle, converses | `cyclic-quad-hinges`\*, `exam-euclid-cyclic-proof`\*, `exam-euclid-prove-cyclic`\* |
+| Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`\*, `exam-euclid-tangent-chord`\*, `exam-euclid-prove-tangent`\* |
+| Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`\*, `exam-euclid-proportion`\*, `exam-euclid-proportion-proof`\* |
+| Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`\*, `exam-euclid-similar-circle`\*, `exam-euclid-similar-proof`\* |
+| Pythagoras by similar triangles; areas of triangles with the same height or base | `pythagoras-similar`\*, `exam-euclid-proportion`\* |
+| The accepted reasons | `chord-and-centre`\*, `angle-at-centre`\*, `exam-euclid-circle-angles`\*, `exam-euclid-prove-cyclic`\* |
+
+## Not examined, so not built as exam problems
+
+Completing the square to solve equations, pyramid schemes, recursive patterns, conditional probability, combinations,
+arrangements in a circle, concurrency, the normal distribution, and finding *i* in the annuity formulae.
