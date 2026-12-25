@@ -8,6 +8,8 @@ namespace Quest.Lab
     {
         public string Id = "", Label = "";
         public Func<bool> Enabled = () => true, Visible = () => true;
+        /// <summary>The learner works it by tapping something in the scene, so the panel doesn't show it.</summary>
+        public bool InScene;
     }
 
     public class LabSlider : LabControl

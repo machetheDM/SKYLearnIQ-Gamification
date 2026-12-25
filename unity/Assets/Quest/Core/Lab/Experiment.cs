@@ -15,7 +15,7 @@ namespace Quest.Lab
         public abstract string Id { get; }
         public abstract string Title { get; }
         public abstract string Topic { get; }
-        public abstract string Subject { get; }          // "Physics" or "Chemistry"
+        public abstract string Subject { get; }          // "Physics", "Chemistry" or "Mathematics"
         public abstract Kind Kind { get; }
         public abstract string Aim { get; }
         /// <summary>Short steps, in order.</summary>
@@ -36,6 +36,12 @@ namespace Quest.Lab
         public readonly List<Question> Questions = new List<Question>();
         /// <summary>A short message about what just happened or what to do next.</summary>
         public string Message = "";
+        /// <summary>The equation that the scene shows now, in mathematics between ` signs. It stands large at the foot of the scene.</summary>
+        public Func<string> Formula;
+        /// <summary>The Mathematics paper that asks this topic, or 0.</summary>
+        public virtual int PaperNumber => 0;
+        /// <summary>What a learner calls this kind of activity.</summary>
+        public string KindName => Kind == Kind.Exam ? "Exam problem" : Subject == "Mathematics" ? (Kind == Kind.Formal ? "Investigation" : Kind == Kind.Informal ? "Concept activity" : "Demonstration") : Kind == Kind.Formal ? "Formal experiment" : Kind == Kind.Informal ? "Informal experiment" : "Demonstration";
         /// <summary>Different for each learner's attempt: use it to choose unknown values.</summary>
         public int Seed { get; private set; }
         protected Random Random { get; private set; }

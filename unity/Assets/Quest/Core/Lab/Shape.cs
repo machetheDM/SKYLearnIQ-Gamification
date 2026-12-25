@@ -13,6 +13,8 @@ namespace Quest.Lab
         public bool Bright;
         public bool Visible = true;
         public Prop Parent;         // moves with this prop, or null for the bench
+        /// <summary>The id of the control that a tap on this surface works, such as one part of a Venn diagram.</summary>
+        public string Tap = "";
         public V3 At, Turn, Scale = V3.One;
         public double[] Points { get; private set; } = new double[0];
         public int[] Triangles { get; private set; } = new int[0];
@@ -49,6 +51,63 @@ namespace Quest.Lab
                 }
             }
             return Set(points, tri);
+        }
+
+        /// <summary>Several round lines in one surface, such as the parts of a graph with a gap.</summary>
+        public Shape Tubes(IEnumerable<IList<V3>> paths, double radius, int sides = 6)
+        {
+            var points = new List<V3>(); var tri = new List<int>(); var one = new Shape();
+            foreach (var path in paths)
+            {
+                if (path.Count < 2) continue;
+                one.Tube(path, radius, sides); int n = points.Count;
+                for (int i = 0; i < one.Points.Length; i += 3) points.Add(new V3(one.Points[i], one.Points[i + 1], one.Points[i + 2]));
+                tri.AddRange(one.Triangles.Select(t => t + n));
+            }
+            return Set(points, tri);
+        }
+
+        /// <summary>Flat straight lines in one surface, for a grid or a dashed line. Face is the direction from which they are seen.</summary>
+        public Shape Strips(IEnumerable<(V3 from, V3 to)> lines, double width, V3 face)
+        {
+            var points = new List<V3>(); var tri = new List<int>();
+            foreach (var (a, b) in lines)
+            {
+                var side = V3.Cross(face, b - a); if (side.Length < 1e-12) continue; side = side.Unit * (width / 2);
+                int n = points.Count; points.AddRange(new[] { a - side, a + side, b + side, b - side }); tri.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
+            }
+            return Set(points, tri);
+        }
+
+        /// <summary>A flat shape with these corners. It may have dents, but its edges may not cross.</summary>
+        public Shape Fill(IList<V3> corners, V3 face)
+        {
+            var left = Enumerable.Range(0, corners.Count).ToList(); var tri = new List<int>();
+            double Turn(int a, int b, int c) => V3.Dot(V3.Cross(corners[b] - corners[a], corners[c] - corners[b]), face);
+            double all = 0; for (int i = 1; i + 1 < corners.Count; i++) all += V3.Dot(V3.Cross(corners[i] - corners[0], corners[i + 1] - corners[0]), face);
+            if (all < 0) left.Reverse();
+            for (int guard = 0; left.Count > 2 && guard < 4000; guard++)
+            {
+                int n = left.Count, i = guard % n, a = left[(i + n - 1) % n], b = left[i], c = left[(i + 1) % n];
+                if (Turn(a, b, c) <= 1e-12 && guard < 2000) { if (Math.Abs(Turn(a, b, c)) <= 1e-12) left.RemoveAt(i); continue; }
+                if (guard < 2000 && left.Any(p => p != a && p != b && p != c && Turn(a, b, p) >= -1e-12 && Turn(b, c, p) >= -1e-12 && Turn(c, a, p) >= -1e-12)) continue;
+                tri.AddRange(new[] { a, b, c }); left.RemoveAt(i);
+            }
+            return Set(corners, tri);
+        }
+
+        /// <summary>Where a ray first meets this surface, as a distance along it, or infinity.</summary>
+        internal double Meets(V3 eye, V3 way)
+        {
+            double near = double.PositiveInfinity;
+            V3 P(int i) { var p = new V3(Points[i * 3] * Scale.X, Points[i * 3 + 1] * Scale.Y, Points[i * 3 + 2] * Scale.Z).Turned(Turn) + At; return Parent == null ? p : Parent.Place(p); }
+            for (int i = 0; i < Triangles.Length; i += 3)
+            {
+                V3 a = P(Triangles[i]), u = P(Triangles[i + 1]) - a, v = P(Triangles[i + 2]) - a, h = V3.Cross(way, v); double d = V3.Dot(u, h); if (Math.Abs(d) < 1e-12) continue;
+                V3 s = eye - a, q = V3.Cross(s, u); double x = V3.Dot(s, h) / d, y = V3.Dot(way, q) / d, t = V3.Dot(v, q) / d;
+                if (x >= -1e-9 && y >= -1e-9 && x + y <= 1 + 1e-9 && t > 1e-6 && t < near) near = t;
+            }
+            return near;
         }
 
         /// <summary>A hanging lead between two points.</summary>

@@ -15,13 +15,13 @@ public static partial class Host
     public static void Main() { }
 
     [JSExport]
-    public static string List() => Arr(Catalogue.All.Select(make => { var x = make(); return Obj(("id", S(x.Id)), ("title", S(x.Title)), ("topic", S(x.Topic)), ("subject", S(x.Subject)), ("kind", S(x.Kind.ToString())), ("aim", S(x.Aim))); }));
+    public static string List() => Arr(Catalogue.All.Select(make => { var x = make(); return Obj(("id", S(x.Id)), ("title", S(x.Title)), ("topic", S(x.Topic)), ("subject", S(x.Subject)), ("kind", S(x.Kind.ToString())), ("aim", S(x.Aim)), ("paper", N(x.PaperNumber)), ("name", S(x.KindName))); }));
 
     [JSExport]
     public static string Open(string id, int seed)
     {
         e = Catalogue.Open(id, seed); sent.Clear();
-        return Obj(("id", S(e.Id)), ("title", S(e.Title)), ("topic", S(e.Topic)), ("subject", S(e.Subject)), ("kind", S(e.Kind.ToString())), ("aim", S(e.Aim)),
+        return Obj(("id", S(e.Id)), ("title", S(e.Title)), ("topic", S(e.Topic)), ("subject", S(e.Subject)), ("kind", S(e.Kind.ToString())), ("aim", S(e.Aim)), ("paper", N(e.PaperNumber)), ("name", S(e.KindName)),
             ("method", Arr(e.Method.Select(S))), ("safety", Arr(e.Safety.Select(S))), ("model", S(e.Model)), ("sheet", Arr(e.DataSheet.Select(S))), ("problem", Arr(((e as ExamProblem)?.Problem ?? new string[0]).Select(S))), ("past", Arr(((e as ExamProblem)?.PastPapers ?? new string[0]).Select(S))),
             ("variables", Arr(e.Variables.Select(v => Arr(new[] { S(v.name), S(v.value) })))), ("room", S(e.Scene.Room)),
             ("models", Arr(e.Scene.Props.Select(p => p.Model.Name).Distinct().Select(S))), ("columns", Arr(e.Table.Columns.Select(c => S(c.Heading)))));
@@ -38,8 +38,12 @@ public static partial class Host
             if (!e.QuestionsOpen) return;
             if (kind == "show") q.Show?.Invoke();
             else if (kind == "prove") { if (q.Closed) q.Prove?.Invoke(); }
+            else if (q.Reply != null) q.Type(value);
+            else if (q.Steps != null) q.Place(Numbers(value));
+            else if (q.Gaps != null) q.Fill(Numbers(value));
+            else if (q.Check != null) q.CheckDrawing();
             else if (q.IsNumber) q.Type(value);
-            else if (q.IsMany) q.Choose(value.Split(',').Where(x => x != "").Select(int.Parse));
+            else if (q.IsMany) q.Choose(Numbers(value));
             else q.Pick(int.Parse(value));
             return;
         }
@@ -48,6 +52,40 @@ public static partial class Host
         if (c is LabSlider s) { if (kind == "nudge") s.Set(s.Value + s.Step * double.Parse(value, CultureInfo.InvariantCulture)); else s.Set(double.Parse(value, CultureInfo.InvariantCulture)); }
         else if (c is LabChoice h) h.Set(kind == "tap" ? (h.Index + 1) % h.Options.Length : int.Parse(value));
         else if (c is LabButton b) b.Press();
+    }
+
+    static IEnumerable<int> Numbers(string list) => list.Split(',').Where(x => x != "").Select(int.Parse);
+
+    /// <summary>The size of the 3D view in points, so that letters and grips can stay large enough.</summary>
+    [JSExport]
+    public static void View(double wide, double high) => e?.Scene.View(wide, high);
+    /// <summary>What a finger touches. The ray goes from the eye through the finger, in the lab's own directions.</summary>
+    [JSExport]
+    public static string Pick(double ex, double ey, double ez, double x, double y, double z, double reach) => e == null ? "" : e.Scene.Pick(new V3(ex, ey, ez), new V3(x, y, z), reach);
+    [JSExport]
+    public static void Drag(string id, double ex, double ey, double ez, double x, double y, double z) => e?.Scene.Drag(id, new V3(ex, ey, ez), new V3(x, y, z));
+
+    /// <summary>Mathematics as small drawings (SVG) that flow with the text. A line may break between them.</summary>
+    [JSExport]
+    public static string Maths(string line)
+    {
+        string F(double v) => (v * 100).ToString("0.##", CultureInfo.InvariantCulture); string E(string t) => t.Replace("&", "&amp;").Replace("<", "&lt;").Replace("\"", "&quot;");
+        var all = Notation.Lay(line).Select(b =>
+        {
+            double up = b.Up + 0.06, down = b.Down + 0.06, w = b.Width + 0.04;
+            var s = new StringBuilder($"<svg viewBox=\"-2 {F(-up)} {F(w)} {F(up + down)}\" style=\"width:{F(w / 100)}em;height:{F((up + down) / 100)}em;vertical-align:{F(-down / 100)}em\" aria-hidden=\"true\">");
+            foreach (var r in b.Runs) { string look = "font-size:" + F(r.Size) + "px" + (r.Italic ? ";font-style:italic" : "") + (r.Colour != null ? ";fill:#" + r.Colour : ""); s.Append($"<text x=\"{F(r.X)}\" y=\"{F(-r.Y)}\" style=\"{look}\">{E(r.Text)}</text>"); }
+            foreach (var l in b.Strokes) { string look = "stroke-width:" + F(l.Thick) + (l.Colour != null ? ";stroke:#" + l.Colour : ""), line2 = string.Join(" ", l.Points.Select(p => F(p.x) + "," + F(-p.y))); s.Append($"<polyline points=\"{line2}\" style=\"{look}\"/>"); }
+            return s.Append("</svg>").ToString();
+        });
+        return $"<span class=\"maths\" role=\"img\" aria-label=\"{E(Notation.Say(line))}\">" + string.Join(" ", all) + "</span>";
+    }
+
+    /// <summary>A label in the scene that has mathematics in it: where each letter and line goes, in letter heights.</summary>
+    static string Label(string text)
+    {
+        var b = Notation.Line(text, true);
+        return Obj(("w", N(b.Width)), ("up", N(b.Up)), ("down", N(b.Down)), ("runs", Arr(b.Runs.Select(r => Arr(new[] { S(r.Text), N(r.X), N(r.Y), N(r.Size), B(r.Italic), S(r.Colour ?? "") })))), ("lines", Arr(b.Strokes.Select(l => Arr(new[] { N(l.Thick), S(l.Colour ?? "") }.Concat(l.Points.SelectMany(p => new[] { N(p.x), N(p.y) })))))));
     }
 
     /// <summary>The panel: controls, readings, table, graph and questions.</summary>
@@ -63,14 +101,21 @@ public static partial class Host
             graph = Obj(("title", S(d.Title)), ("x", S(d.X)), ("y", S(d.Y)), ("xt", Arr(d.XTicks.Select(t => Arr(new[] { N(t.at), S(t.text) })))), ("yt", Arr(d.YTicks.Select(t => Arr(new[] { N(t.at), S(t.text) })))),
                 ("lines", Arr(d.Lines.Select(Path))), ("marks", Arr(d.Marks.Select(Path))), ("keys", Arr(d.Keys.Select(k => Arr(new[] { S(k.colour), S(k.name) })))));
         }
-        return Obj(("message", S(e.Message)), ("controls", Arr(e.Controls.Where(c => c.Visible()).Select(Control))),
+        return Obj(("message", S(e.Message)), ("controls", Arr(e.Controls.Where(c => c.Visible() && !c.InScene).Select(Control))),
             ("readings", Arr(e.Readings.Select(r => Arr(new[] { S(r.Name), S(r.Value()) })))),
             ("rows", Arr(e.Table.Rows.Select((r, i) => Arr(r.Select((_, j) => S(e.Table.Show(i, j))))))), ("canDelete", B(e.CanDelete)), ("full", B(e.Table.Rows.Count >= e.Table.MaxRows)),
-            ("open", B(e.QuestionsOpen)), ("needed", N(e.Table.Needed)), ("got", N(e.Got)), ("total", N(e.Total)), ("percent", N(e.Percent)), ("finished", B(e.Finished)), ("report", S(e.Report())), ("graph", graph),
+            ("open", B(e.QuestionsOpen)), ("needed", N(e.Table.Needed)), ("got", N(e.Got)), ("total", N(e.Total)), ("percent", N(e.Percent)), ("finished", B(e.Finished)), ("report", S(e.Report())), ("graph", graph), ("formula", S(e.Formula?.Invoke() ?? "")),
             ("questions", Arr(e.Questions.Select(q => Obj(("concept", S(q.Concept)), ("ask", S(q.Ask)), ("marks", N(q.Marks)), ("unit", S(q.Unit)), ("number", B(q.IsNumber)), ("options", Arr(q.Options.Select(S))),
-                ("closed", B(q.Closed)), ("got", N(q.Got)), ("feedback", S(q.Feedback)), ("picked", N(q.Picked)), ("right", N(q.Closed ? q.Right : -1)), ("typed", S(q.Typed)), ("left", N(q.Tries - q.Codes.Count)), ("at", S(q.Number)), ("many", B(q.IsMany)), ("chosen", Arr(q.Chosen.Select(x => N(x)))), ("rights", Arr((q.Closed && q.IsMany ? q.Rights : new int[0]).Select(x => N(x)))), ("show", B(q.Show != null)), ("prove", B(q.Closed && q.Prove != null)),
+                ("closed", B(q.Closed)), ("got", N(q.Got)), ("feedback", S(q.Feedback)), ("picked", N(q.Picked)), ("right", N(q.Closed ? q.Right : -1)), ("typed", S(q.Typed)), ("left", N(q.Tries - q.Codes.Count)), ("at", S(q.Number)), ("many", B(q.IsMany)), ("chosen", Arr(q.Chosen.Select(x => N(x)))), ("rights", Arr((q.Closed && q.IsMany ? q.Rights : new int[0]).Select(x => N(x)))), ("show", B(q.Show != null)), ("prove", B(q.Closed && q.Prove != null)), ("solution", B(q.IsSolution)), ("kind", S(q.Reply != null ? "reply" : q.Steps != null ? "steps" : q.Gaps != null ? "gaps" : q.Check != null ? "draw" : "")),
+                ("hint", S(q.Reply?.Hint ?? "")), ("keys", Arr((q.Reply?.Keys ?? new string[0]).Select(S))), ("model", S(q.Closed && q.Reply != null ? q.Reply.Model : "")), ("placed", Arr(q.Placed.Select(x => N(x)))),
+                ("lines", Arr((q.Steps?.Shown ?? new string[0]).Select(S))), ("order", Arr((q.Closed && q.Steps != null ? q.Steps.Model : new int[0]).Select(x => N(x)))),
+                ("gaps", q.Gaps == null ? "null" : Obj(("heads", Arr(q.Gaps.Heads.Select(S))), ("rows", Arr(q.Gaps.Rows.Select(r => Arr(Gaps.Columns(r).Select(S))))), ("options", Arr(q.Gaps.All.Select(g => Arr(g.Options.Select(S))))), ("picks", Arr(q.Gaps.Picks.Select(x => N(x)))), ("marks", Arr(q.Gaps.Marks.Select(x => N(x)))), ("rights", Arr((q.Closed ? q.Gaps.All.Select(g => g.Right) : new int[0]).Select(x => N(x))))),
                 ("working", Arr(q.Closed ? q.Working().Select(S) : new string[0])))))));
     }
+
+    /// <summary>Labels with mathematics are laid out once and then kept by the page.</summary>
+    [JSExport]
+    public static string Written(string text) => Label(text);
 
     static string Control(LabControl c)
     {
@@ -87,7 +132,7 @@ public static partial class Host
     {
         for (double left = dt; left > 1e-9; left -= 0.05) e.Step(Math.Min(left, 0.05));
         var c = e.Scene;
-        return Obj(("camera", Arr(new[] { c.Target.X, c.Target.Y, c.Target.Z, c.Distance, c.Yaw, c.Pitch }.Select(N))),
+        return Obj(("low", N(c.LowPitch)), ("high", N(c.HighPitch)), ("camera", Arr(new[] { c.Target.X, c.Target.Y, c.Target.Z, c.Distance, c.Yaw, c.Pitch }.Select(N))),
             ("props", Arr(c.Props.Select(p => Obj(("id", S(p.Id)), ("m", S(p.Model.Name)), ("at", P(p.At)), ("turn", P(p.Turn)), ("s", N(p.Scale)), ("v", B(p.Visible)), ("tap", S(p.Tap)),
                 ("parts", "{" + string.Join(",", p.Parts.Select(x => S(x.Key) + ":" + Arr(new[] { P(x.Value.Move), P(x.Value.Turn), P(x.Value.Scale), B(x.Value.Visible), x.Value.Colour == null ? "null" : S(x.Value.Colour), N(x.Value.Glow) }))) + "}"))))),
             ("shapes", Arr(c.Shapes.Select(s =>
@@ -96,9 +141,22 @@ public static partial class Host
                 return Obj(("id", S(s.Id)), ("c", S(s.Colour)), ("a", N(s.Alpha)), ("b", B(s.Bright)), ("v", B(s.Visible && (s.Parent == null || s.Parent.Visible))), ("in", s.Parent == null ? "null" : S(s.Parent.Id)), ("at", P(s.At)), ("turn", P(s.Turn)), ("s", P(s.Scale)),
                     ("p", news ? Arr(s.Points.Select(N)) : "null"), ("t", news ? Arr(s.Triangles.Select(t => t.ToString())) : "null"));
             }))),
-            ("signs", Arr(c.Signs.Select(s => Obj(("id", S(s.Id)), ("text", S(s.Text)), ("c", S(s.Colour)), ("at", P(s.At)), ("size", N(s.Size)), ("f", B(s.Floats)), ("v", B(s.Visible && (s.Parent == null || s.Parent.Visible))), ("in", s.Parent == null ? "null" : S(s.Parent.Id)))))),
+            ("signs", Arr(c.Signs.Select(s => Obj(("id", S(s.Id)), ("text", S(s.Text)), ("c", S(s.Colour)), ("at", P(s.At)), ("size", N(s.Size)), ("f", B(s.Floats)), ("k", B(s.Card)), ("v", B(s.Visible && (s.Parent == null || s.Parent.Visible))), ("in", s.Parent == null ? "null" : S(s.Parent.Id)))))),
             ("dots", Arr(c.AllDots.SelectMany(d => new[] { N(d.At.X), N(d.At.Y), N(d.At.Z), N(d.Size), N(d.Alpha), Convert.ToInt32(d.Colour, 16).ToString(), B(d.Bright) }))));
     }
+
+#if LABTEST
+    /// <summary>For pictures and tests only: gives the right answer. The page for learners is built without it.</summary>
+    [JSExport]
+    public static void Solve(int i)
+    {
+        var q = e.Questions[i]; if (q.Closed || !e.QuestionsOpen) return;
+        if (q.Reply != null) q.Type(q.Reply.Model); else if (q.Steps != null) q.Place(q.Steps.Model); else if (q.Gaps != null) q.Fill(q.Gaps.All.Select(g => g.Right)); else if (q.Check != null) { q.Solve(); q.CheckDrawing(); }
+        else if (q.IsNumber) q.Type(q.Answer().ToString("R", CultureInfo.InvariantCulture)); else if (q.IsMany) q.Choose(q.Rights); else q.Pick(q.Right);
+    }
+    [JSExport]
+    public static void Unlock() => e.Table.Needed = 0;
+#endif
 
     // ---- JSON
     static string N(double v) => Math.Round(v, 5).ToString("R", CultureInfo.InvariantCulture);

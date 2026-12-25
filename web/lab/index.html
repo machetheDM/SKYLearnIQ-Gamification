@@ -9,16 +9,16 @@
 </head>
 <body>
 <header>
-  <h1>SKYLearnIQ virtual lab</h1>
+  <h1 id="name">SKYLearnIQ virtual lab</h1>
   <button type="button" id="back" hidden>All experiments</button>
 </header>
 <p id="wait" role="status">Opening the laboratory…</p>
 <main id="home" hidden>
-  <nav id="subjects" aria-label="Choose"><div id="sorts"></div><div id="papers"></div></nav>
+  <nav id="subjects" aria-label="Choose"><div id="fields"></div><div id="sorts"></div><div id="papers"></div></nav>
   <div id="topics"></div>
 </main>
 <main id="lab" hidden>
-  <div id="stage"><div id="scene" role="img" aria-label="Laboratory bench"></div><dl id="readings"></dl></div>
+  <div id="stage"><div id="scene" role="img" aria-label="Laboratory bench"></div><dl id="readings"></dl><div id="formula" hidden></div><button type="button" id="straight" hidden>Straighten</button></div>
   <section id="panel">
     <h2 id="title"></h2>
     <p id="topic"></p>
