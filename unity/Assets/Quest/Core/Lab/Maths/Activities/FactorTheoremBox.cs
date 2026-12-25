@@ -84,7 +84,7 @@ namespace Quest.Lab
             }
             for (int i = 0; i < 4; i++) blocks[i].At = new V3(0, drop * 0.25 * (i + 1), 0);
             high.At = o + new V3(-0.15, h / 2 * Unit, -d * Unit); high.Text = $"`x + {K}`"; wide.At = o + new V3(w / 2 * Unit, 0.05, -d * Unit - 0.3); wide.Text = $"`x + {A}`"; deep.At = o + new V3(w * Unit + 0.25, 0.05, -d * 0.6 * Unit); deep.Text = $"`x + {b}`";
-            wide.Visible = deep.Visible = Left == 0 && A > 0 && !blind; high.Visible = !blind || Left == 0; spare.Visible = Left > 0 && !blind; spare.Text = $"{Left} left over"; spare.At = o + new V3((Math.Min(4, Left) * 1.2 + 1.9) * Unit, 0.5 * Unit, -(d + 1.4) * Unit);
+            wide.Visible = deep.Visible = Left == 0 && A > 0 && !blind; high.Visible = !blind || Left == 0; spare.Visible = Left > 0 && !blind; spare.Text = $"{Left} left over"; spare.At = o + new V3((Math.Min(4, Left) * 1.2 + 2.9) * Unit, 0.5 * Unit, -(d + 1.4) * Unit);
             double far = Math.Max(h * 1.15, all * 0.8 + d * 0.35) * Unit; Scene.Look(0, h * Unit * 0.42, Left > 0 ? -0.5 : 0, (3.4 + far * 1.95) * Scene.Back(), 24, 28);
         }
 

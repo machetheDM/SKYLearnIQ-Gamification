@@ -105,6 +105,7 @@ public static partial class LabTests
                 var b = new Bench("headlight-tangent", seed); const double h = 1e-4; string at = $"seed {seed}: "; double Slope(Expr f, double x) => (f.At(_ => x + h) - f.At(_ => x - h)) / (2 * h);
                 var q = b.Q("Equation of a tangent"); var t = Notation.Split(q.Ask); var f1 = Side(t[1]); double a = NumbersIn(t[3].Substring(3)).x; var line = Side(q.Reply.Model); double Off(double x) => f1.At(_ => x) - line.At(_ => x);
                 Close(Off(a), 0, 1e-9, at + "touches"); Close((Off(a + h) - Off(a - h)) / (2 * h), 0, 1e-6, at + "same gradient");
+                q = b.Q("f(a) and f′(a) from a tangent"); t = Notation.Split(q.Ask); var ray = Side(t[1]); double spot = Side(t[5]).Value; string Got(int i) => q.Gaps.All[i].Options[q.Gaps.All[i].Right].Replace("`", ""); Close(Expr.Read(Got(0)).Value, ray.At(_ => spot), 1e-9, at + "f(a)"); Close(Expr.Read(Got(1)).Value, ray.At(_ => 1) - ray.At(_ => 0), 1e-9, at + "f′(a)");
                 q = b.Q("Where the tangent is horizontal"); var f2 = Side(Notation.Split(q.Ask)[1]); var roots = NumbersList(q.Reply.Model.Replace("x = ", "")); Is(roots.Count == 2 && roots[0] != roots[1], at + "two places");
                 for (int x = -12; x <= 12; x++) Is(Math.Abs(Slope(f2, x)) < 1e-5 == roots.Contains(x), $"{at}level at {x}");
                 q = b.Q("Tangent with a given gradient"); t = Notation.Split(q.Ask); var g = Side(t[1]); double m = Slope(Side(t[3]), 0); var p = NumbersIn(q.Reply.Model); Close(g.At(_ => p.x), p.y, 1e-9, at + "on the graph"); Close(Slope(g, p.x), m, 1e-5, at + "parallel");
@@ -191,6 +192,7 @@ public static partial class LabTests
                 double mid = Expr.Read(b.Q("Point of inflection").Reply.Model).Value; double Bow(double x) => F(x + 0.1) + F(x - 0.1) - 2 * F(x); Close(Bow(mid), 0, 1e-9, at + "inflection"); var cup = NumberLine.Read(b.Q("Where a graph is concave up").Reply.Model); for (double x = -7.03; x < 7; x += 0.31) Is(cup.Has(x) == Bow(x) > 0, $"{at}concave up at {x}");
                 // Count the roots of f(x) = k by the changes of sign.
                 var three = NumberLine.Read(b.Q("Values of k for three roots").Reply.Model); for (int k = -40; k <= 40; k++) { int cuts = 0; for (double x = -12.013; x < 12; x += 0.05) if (F(x) - k > 0 != F(x + 0.05) - k > 0) cuts++; bool end = three.Pieces.Any(p => p.Low == k || p.High == k); if (end) Is(!three.Has(k), at + "end points"); else Is(three.Has(k) == (cuts == 3), $"{at}k = {k} gives {cuts}"); }
+                var level = b.Q("A level point of inflection"); var g3 = Side(Notation.Split(level.Ask)[1]); double z = Side(Notation.Split(level.Ask)[7]).Value; double L(double x) => g3.At(_ => x); Close((L(z + 0.001) - L(z - 0.001)) / 0.002, 0, 1e-5, at + "level"); Is(L(z + 0.1) > L(z) && L(z - 0.1) < L(z), at + "it does not turn"); Is(level.Options[level.Right].StartsWith("A point of inflection"), "the option");
                 var q = b.Q("Equation of a cubic graph"); var g = Side(q.Reply.Model); var points = NumbersList(q.Ask); for (int i = 0; i < 8; i += 2) Close(g.At(_ => points[i]), points[i + 1], 1e-9, at + "the graph goes through the points");
             }
             var c = new Bench("cubic-coaster", 4); var one = c.Q("Point of inflection"); var two = c.Q("Where a graph is concave up"); one.Type("7"); one.Type("7"); two.Type("x > 7"); Is(two.Got == 2, "concavity follows from a wrong point of inflection");
@@ -258,6 +260,27 @@ public static partial class LabTests
                 var proof = b.Q("Prove the conjecture").Steps; double V(int line, double x, double s) => Side(proof.Lines[line]).At(m => m == "s" ? s : x); foreach (var (x, s) in new[] { (1.2, 9.0), (3, 17) }) { double V0(double k) => k * (s - 2 * k) * (s - 2 * k); Close(V(1, x, s), V0(x), 1e-9, "V"); Close(V(2, x, s), (V0(x + 1e-4) - V0(x - 1e-4)) / 2e-4, 1e-4, "V′"); Is(Math.Abs(Side(proof.Extra[0]).At(m => m == "s" ? s : x) - V(2, x, s)) > 0.1 && Math.Abs(Side(proof.Extra[1]).At(m => m == "s" ? s : x) - V0(x)) > 0.1, "the extra lines are wrong"); Close((6 * x - s) * (2 * x - s), V(2, x, s), 1e-9, "factors"); }
             }
             var w = new Bench("fold-a-box", 7); var one = w.Q("The best cut for a rectangle"); var two = w.Q("The largest volume"); var size = NumbersList(one.Ask); one.Type("1"); one.Type("1"); two.Type(Exact.Num((size[0] - 2) * (size[1] - 2))); Is(one.Got == 0 && two.Got == 2, "the volume follows from a wrong cut");
+        });
+        yield return ("least-metal-can: the best cans are as high as they are wide, and the unrolled metal has the area that the table gives", () =>
+        {
+            foreach (int volume in new[] { 200, 340, 500 })
+            {
+                var b = new Bench("least-metal-can", volume); var e = b.E; b.Pick("can", volume + " cm³"); for (double r = 2.6; r <= 5.05; r += 0.1) { if (e.Table.Rows.Count == 20) e.DeleteRow(0); b.Set("r", r).Record(); }
+                var best = e.Table.Rows.OrderBy(r => r[3].Number).First(); Close(best[2].Number / best[1].Number, 2, 0.12, "h = 2r"); Close(Math.PI * best[1].Number * best[1].Number * best[2].Number, volume, 1e-6, "the volume stays the same");
+                b.Set("r", best[1].Number).Press("roll").Wait(4); double Area(Shape s) { double sum = 0; V3 P(int i) => new V3(s.Points[i * 3], s.Points[i * 3 + 1], s.Points[i * 3 + 2]); for (int i = 0; i < s.Triangles.Length; i += 3) sum += V3.Cross(P(s.Triangles[i + 1]) - P(s.Triangles[i]), P(s.Triangles[i + 2]) - P(s.Triangles[i])).Length / 2; return sum / 0.36 / 0.36; }
+                Close(Area(e.Scene.Shapes[0]) + Area(e.Scene.Shapes[1]), best[3].Number, 2, "the metal in the scene"); b.Press("roll").Wait(4); Close(Area(e.Scene.Shapes[0]) + Area(e.Scene.Shapes[1]), best[3].Number, 2, "and rolled up"); b.Pick("view", "The graph").Wait(0.1); b.AnswerAll(); Is(e.Percent == 100, "100%");
+            }
+        });
+        yield return ("least-metal-can: the answers are right by trying all sizes", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("least-metal-can", seed); string at = $"seed {seed}: "; double v = NumbersIn(b.Q("Height in terms of r").Ask).x; var h = Expr.Read(b.Q("Height in terms of r").Reply.Model); var s = Expr.Read(b.Q("Surface area in terms of r").Reply.Model);
+                foreach (double r in new[] { 2.2, 5 }) { double high = h.At(_ => r); Close(Math.PI * r * r * high, v, 1e-6, at + "volume"); Close(s.At(_ => r), 2 * Math.PI * r * r + 2 * Math.PI * r * high, 1e-6, at + "area"); }
+                double least = Enumerable.Range(100, 1000).Select(i => i / 100.0).OrderBy(r => s.At(_ => r)).First(); Close(Expr.Read(b.Q("The radius with the least metal").Reply.Model).Value, least, 0.011, at + "the best radius");
+                double hold = NumbersIn(b.Q("An open tank with a square floor").Ask).x; double Metal(double x) => x * x + 4 * x * (hold / x / x); double wide = Enumerable.Range(50, 1000).Select(i => i / 100.0).OrderBy(Metal).First(); Close(Expr.Read(b.Q("An open tank with a square floor").Reply.Model).Value, wide, 0.011, at + "the open tank");
+                var cost = b.Q("The cost of the metal"); Close(NumbersIn(cost.Reply.Model.Replace("R", "")).x, Metal(wide) * NumbersIn(cost.Ask.Split('R')[1]).x, 0.5, at + "cost");
+            }
         });
         yield return ("filling-cone: a learner can stop the tap at the marks, and the gradient is the area of the surface", () =>
         {

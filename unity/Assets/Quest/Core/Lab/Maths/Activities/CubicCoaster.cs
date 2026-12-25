@@ -67,7 +67,7 @@ namespace Quest.Lab
             int n = 0; foreach (var s in new[] { p, q, r }) { var one = s; grips[n] = plane.Grip("g" + n, "an x-intercept of the track", 0, 0, (x, y) => one.Set(Math.Max(-4.5, Math.Min(4.5, x))), 0.5, Blue); n++; }
 
             Formula = () => hide ? "`y = ?`" : free ? $"`f(x) = {Write(c)}`" : $"`y = {Front(Fronts[(int)a.Value], true)}{Factors(Roots, true)}`";
-            Read("Without brackets", () => hide ? "?" : $"`y = {Write(c)}`"); Read("Turning points", () => hide || !free && look.Index == 0 || free && Turns.Any(x => Math.Abs(F(x) - Math.Round(F(x))) > 1e-6) ? "?" : Turns.Length == 0 ? "none" : string.Join(" and ", Turns.Select(x => $"`{Point(x, F(x))}`")));
+            Read("Without brackets", () => hide ? "?" : $"`y = {Write(c)}`"); Read("Turning points", () => hide || !free && look.Index == 0 || free && Turns.Any(x => Math.Abs(F(x) - Math.Round(F(x))) > 1e-6) ? "?" : Turns.Length == 0 ? (Math.Abs(D(Bend)) < 1e-9 ? $"none, but level at `x = {Num(Bend, 2)}`" : "none") : string.Join(" and ", Turns.Select(x => $"`{Point(x, F(x))}`")));
             Table.Columns = new[] { new Column("Track", "", 0), new Column("`a`"), new Column("`x`-intercepts"), new Column("Turning points") };
             MakeRounds(); Ready(); Ask();
         }
@@ -155,7 +155,7 @@ namespace Quest.Lab
             f = new double[] { 1, b, m, d }; int times = new[] { 1, 2, 4 }.First(k => Math.Max(Math.Abs(Y(s)), Math.Abs(Y(t))) <= 8.6 * k); string text = Poly("x", 1, b, m, d); int hi = (int)Y(s), lo = (int)Y(t); var middle = new Fraction(-b, 3); Question bendAt;
             Questions.Add(new Question
             {
-                Concept = "Local minimum", Marks = 4, Level = 2, Ask = $"Given `f(x) = {text}`. Calculate the coordinates of the local MINIMUM turning point.",
+                Concept = "Local minimum", Marks = 3, Level = 2, Ask = $"Given `f(x) = {text}`. Calculate the coordinates of the local MINIMUM turning point.",
                 Reply = Reply.Point(t, lo),
                 Slips = { new Slip { Code = "maximum-for-minimum", Typed = () => Point(s, hi), Help = "That is a turning point, but it is the local maximum. Calculate the other `y`-value too, and compare." }, new Slip { Code = "derivative-as-y", Typed = () => lo == 0 ? Point(t, 1) : Point(t, 0), Help = "Your `x` is right. Substitute it into `f(x)`, not into `f'(x)`, to find `y`." } },
                 Working = () => new[] { $"`f'(x) = {Poly("x", 3, 2 * b, m)} = 0`", $"`{Factor("x", s)}{Factor("x", t)} = 0`, so `x = {s}` or `x = {t}`", $"`f({s}) = {hi}` and `f({t}) = {lo}`", $"The local minimum is `{Point(t, lo)}`" },
@@ -190,18 +190,30 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Values of k for three roots", Marks = 3, Level = 3, Uses = new[] { "k" }, Ask = $"Use `f(x) = {text}` again. For which values of `k` does `f(x) = k` have three different real roots?",
+                Concept = "Values of k for three roots", Marks = 2, Level = 3, Uses = new[] { "k" }, Ask = $"Use `f(x) = {text}` again. For which values of `k` does `f(x) = k` have three different real roots?",
                 Reply = Reply.Interval($"{lo} < k < {hi}"), Slips = { new Slip { Code = "end-points-included", Typed = () => $"{lo} <= k <= {hi}", Help = "Your numbers are right. How many different roots are there when the line touches a turning point?" }, new Slip { Code = "used-x-values", Typed = () => $"{s} < k < {t}", Help = "Those are the `x`-values of the turning points. The line `y = k` is a height, so you need the `y`-values." } },
                 Working = () => new[] { $"The roots are where the line `y = k` cuts the graph.", $"The turning points are `{Point(s, hi)}` and `{Point(t, lo)}`.", $"The line must lie between them: `{lo} < k < {hi}`" },
                 Show = Look(f, times, "Move the line up and down with the slider. Count how often it cuts the graph.", true, null, false, true), Prove = Look(f, times, "Between the two turning points the line cuts the graph three times.", false, new[] { ((double)s, (double)hi, $"`{Point(s, hi)}`"), (t, lo, $"`{Point(t, lo)}`") }, false, true)
             });
-            int u = 1 + Random.Next(4);
+            Level(); int u = 1 + Random.Next(4);
             Questions.Add(new Question
             {
                 Concept = "A graph that touches the axis", Marks = 1, Level = 1, Ask = $"A cubic graph touches the `x`-axis at `x = {u}` and turns back. It cuts the axis at one other place. Which factor must its equation have?",
                 Options = new[] { $"`(x - {u})^2`", $"`(x - {u})`, only once", $"`(x + {u})^2`", $"`(x - {u})^3`" }, Why = $"Two of the three `x`-intercepts are the same: `x = {u}` counts twice. So `{u}` is a root of `f'(x) = 0` too.",
                 Slips = { new Slip { Option = 1, Code = "single-root", Help = "With this factor only once, the graph would cut the axis there." }, new Slip { Option = 3, Code = "triple-root", Help = "Then there would be no other `x`-intercept." } },
                 Show = Look(Expand(0.5, new double[] { 2, 2, -2 }), 1, "This track also touches the line at one place. Think of track 2.")
+            });
+        }
+        void Level()
+        {
+            int z = 1 + Random.Next(3), up = 1 + Random.Next(5); var k = Expand(1, new double[] { z, z, z }); k[3] += up; string of = $"(x - {z})^3 + {up}";
+            Questions.Add(new Question
+            {
+                Concept = "A level point of inflection", Marks = 2, Level = 3, Ask = $"For `g(x) = {of}`, `g'(x) = 3(x - {z})^2` and `g''(x) = 6(x - {z})`. What does the graph have at `x = {z}`?",
+                Options = new[] { "A point of inflection where the tangent is horizontal", "A local maximum, because the gradient is 0 there", "A local minimum, because the gradient is 0 there", "Nothing special, because the graph only goes up" },
+                Why = $"`g'({z}) = 0`, so the tangent is horizontal. But `g'(x)` is positive on both sides, so the graph does not turn. `g''(x)` changes its sign at `x = {z}`, so it is a point of inflection.",
+                Slips = { new Slip { Option = 1, Code = "stationary-is-turning", Help = $"A graph turns only if `g'(x)` changes its sign. Is `(x - {z})^2` ever negative?" }, new Slip { Option = 2, Code = "stationary-is-turning", Help = $"A graph turns only if `g'(x)` changes its sign. Is `(x - {z})^2` ever negative?" } },
+                Show = Look(k, 1, "Follow the cart. Does the track turn back at the level place?"), Prove = Look(k, 1, "The track is level here, and the concavity changes. But it goes up on both sides.", false, new[] { ((double)z, (double)up, $"`{Point(z, up)}`") }, true)
             });
         }
         static double Expand0(double[] k, double x) => ((k[0] * x + k[1]) * x + k[2]) * x + k[3];
