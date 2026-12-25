@@ -11,7 +11,7 @@ namespace Quest
         class Thing { public Model Model; public Dictionary<string, Joint> Joints = new Dictionary<string, Joint>(); }
         class Joint { public Transform T; public Vector3 Home; public Renderer[] Skins; public string Colour; public double Glow = -1; }
         class Surface { public GameObject Object; public Mesh Mesh; public Material Paint; public int Version = -1; public string Look; public bool Bright; }
-        class Words { public TextMesh Mesh; public Material Ink; public Transform Card; public string Key; }
+        class Words { public TextMesh Mesh; public Material Ink; public Transform Card, Maths; public string Key; public List<UnityEngine.Object> Own = new List<UnityEngine.Object>(); }
 
         Camera cam;
         Transform stage;
@@ -84,7 +84,7 @@ namespace Quest
         {
             if (stage) Destroy(stage.gameObject);
             foreach (var s in surfaces.Values) { Destroy(s.Mesh); Destroy(s.Paint); }
-            foreach (var w in words.Values) Destroy(w.Ink);
+            foreach (var w in words.Values) { Destroy(w.Ink); foreach (var o in w.Own) Destroy(o); }
             things.Clear(); surfaces.Clear(); words.Clear(); dots.Clear();
             scene = next; look = null; yaw = pitch = 0; zoom = 1;
             stage = new GameObject("Stage").transform;
@@ -105,10 +105,23 @@ namespace Quest
         }
         public void Zoom(float by) => zoom = Mathf.Clamp(zoom * by, 0.35f, 1.8f);
 
+        // ---- grips and tapping in a mathematical scene. The lab's own code decides what a finger touches.
+        (Lab.V3 eye, Lab.V3 way) Ray(Vector2 at) { var r = cam.ViewportPointToRay(at); return (new Lab.V3(r.origin.x, r.origin.y, r.origin.z), new Lab.V3(r.direction.x, r.direction.y, r.direction.z)); }
+        /// <summary>"drag grip", "tap control" or "". Points is how far beside it a finger may be.</summary>
+        public string Pick(Vector2 at, float points)
+        {
+            if (scene == null) return "";
+            var (eye, way) = Ray(at); return scene.Pick(eye, way, points * 2 * Math.Tan(16 * Math.PI / 180) / Math.Max(1, scene.ScreenHigh));
+        }
+        public void Drag(string id, Vector2 at) { if (scene == null) return; var (eye, way) = Ray(at); scene.Drag(id, eye, way); }
+        public bool Turned => Mathf.Abs(yaw) + Mathf.Abs(pitch) > 2 || Mathf.Abs(zoom - 1) > 0.05f;
+        public void Straighten() { yaw = pitch = 0; zoom = 1; }
+
         /// <summary>The control worked by the apparatus at a point of the view (0 to 1 from the bottom left), or null.</summary>
         public string Find(Vector2 at)
         {
             if (scene == null) return null;
+            string touched = Pick(at, 24); if (touched.StartsWith("tap ")) return touched.Substring(4);
             var ray = cam.ViewportPointToRay(at);
             string found = null; float nearest = float.MaxValue;
             foreach (var t in things)
@@ -223,7 +236,7 @@ namespace Quest
             for (int i = 0; i < 6; i++) look[i] += (want[i] - look[i]) * k;
             // An upright phone sees less to the sides, so step back.
             float far = (float)look[3] * zoom * Mathf.Max(1, 1.25f / Mathf.Max(0.1f, cam.aspect));
-            var turn = Quaternion.Euler(Mathf.Clamp((float)look[5] + pitch, 2, 80), -(float)look[4] + yaw, 0);
+            var turn = Quaternion.Euler(Mathf.Clamp((float)look[5] + pitch, (float)scene.LowPitch, (float)scene.HighPitch), -(float)look[4] + yaw, 0);
             cam.transform.localRotation = turn;
             cam.transform.localPosition = new Vector3((float)look[0], (float)look[1], (float)look[2]) - turn * Vector3.forward * far;
         }
@@ -260,10 +273,13 @@ namespace Quest
             if (w.Key != key)
             {
                 w.Key = key;
+                if (Lab.Notation.Has(s.Text)) { Mathematics(s, w); w.Mesh.text = ""; if (s.Floats) t.rotation = cam.transform.rotation; return; }
+                if (w.Maths) { Destroy(w.Maths.gameObject); w.Maths = null; }
                 w.Mesh.text = s.Text;
                 w.Mesh.characterSize = (float)s.Size * 10 / 64;
                 w.Ink.SetColor("_Color", Tone(s.Colour));
-                if (w.Card)
+                if (w.Card) w.Card.gameObject.SetActive(s.Card);
+                if (w.Card && s.Card)
                 {
                     t.rotation = Quaternion.identity;
                     var size = w.Mesh.GetComponent<MeshRenderer>().bounds.size;
@@ -271,6 +287,37 @@ namespace Quest
                 }
             }
             if (s.Floats) t.rotation = cam.transform.rotation;
+        }
+
+        /// <summary>A label with mathematics: the core says where every letter and line goes, in letter heights.</summary>
+        void Mathematics(Lab.Sign s, Words w)
+        {
+            if (w.Maths) Destroy(w.Maths.gameObject);
+            foreach (var o in w.Own) Destroy(o); w.Own.Clear();
+            var b = Lab.Notation.Line(s.Text, true); float k = (float)s.Size, up = Mathf.Max((float)b.Up, 0.8f), down = Mathf.Max((float)b.Down, 0.22f), left = -(float)b.Width / 2, line = -(up - down) / 2;
+            w.Maths = new GameObject("Mathematics").transform; w.Maths.SetParent(w.Mesh.transform, false); w.Maths.localScale = Vector3.one * k;
+            float ascent = font.fontSize > 0 ? (float)font.ascent / font.fontSize : 1;
+            Material Ink(string colour, int queue)
+            { var m = new Material(w.Ink); m.SetColor("_Color", Tone(colour ?? s.Colour)); m.mainTexture = font.material.mainTexture; m.renderQueue = queue; w.Own.Add(m); return m; }
+            foreach (var r in b.Runs)
+            {
+                var t = new GameObject(r.Text).AddComponent<TextMesh>(); t.transform.SetParent(w.Maths, false);
+                t.font = font; t.fontSize = 64; t.characterSize = (float)r.Size * 10 / 64; t.anchor = TextAnchor.UpperLeft; t.text = r.Text; if (r.Italic) t.fontStyle = FontStyle.Italic;
+                t.transform.localPosition = new Vector3(left + (float)r.X, line + (float)r.Y + ascent * (float)r.Size, 0); t.GetComponent<MeshRenderer>().sharedMaterial = Ink(r.Colour, 3501);
+            }
+            foreach (var l in b.Strokes)
+            {
+                var points = new List<Vector3>(); var tri = new List<int>();
+                for (int i = 1; i < l.Points.Length; i++)
+                {
+                    Vector3 p = new Vector3(left + (float)l.Points[i - 1].x, line + (float)l.Points[i - 1].y), q = new Vector3(left + (float)l.Points[i].x, line + (float)l.Points[i].y), d = (q - p).normalized * (float)l.Thick * 0.62f, side = new Vector3(-d.y, d.x); int n = points.Count;
+                    points.AddRange(new[] { p - d - side, p - d + side, q + d + side, q + d - side }); tri.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
+                }
+                var mesh = new Mesh { name = "Lines" }; mesh.SetVertices(points); mesh.SetTriangles(tri, 0); mesh.RecalculateBounds(); w.Own.Add(mesh);
+                var paint = Paints.Sheet(Tone(l.Colour ?? s.Colour), true); paint.SetFloat("_ZTest", (float)CompareFunction.Always); paint.renderQueue = 3502; w.Own.Add(paint);
+                var o = new GameObject("Lines"); o.transform.SetParent(w.Maths, false); o.AddComponent<MeshFilter>().sharedMesh = mesh; o.AddComponent<MeshRenderer>().sharedMaterial = paint;
+            }
+            if (w.Card) { w.Card.gameObject.SetActive(s.Card); w.Card.localScale = new Vector3(((float)b.Width + 0.6f) * k, (up + down + 0.25f) * k, 1); }
         }
 
         static Mesh square;
@@ -284,7 +331,7 @@ namespace Quest
 
         void NewLetters(Font f)
         {
-            if (f == font) foreach (var w in words.Values) w.Ink.mainTexture = font.material.mainTexture;
+            if (f == font) foreach (var w in words.Values) { w.Ink.mainTexture = font.material.mainTexture; foreach (var o in w.Own) if (o is Material m && m.HasProperty("_MainTex") && m.shader == w.Ink.shader) m.mainTexture = font.material.mainTexture; }
         }
 
         void DrawDots()

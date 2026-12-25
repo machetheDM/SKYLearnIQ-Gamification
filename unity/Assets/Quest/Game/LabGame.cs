@@ -31,6 +31,9 @@ namespace Quest
             screen.Turned += view.Turn;
             screen.Zoomed += view.Zoom;
             screen.Tapped += Tap;
+            screen.Held = at => { string got = view.Pick(at, 30); return got.StartsWith("drag ") ? got.Substring(5) : null; };
+            screen.Dragged += (id, at) => { view.Drag(id, at); screen.Refresh(); };
+            screen.Straightened += view.Straighten;
             screen.Opened += Open;
             screen.Again += () => Open(experiment.Id);
             screen.Left += Home;
@@ -59,7 +62,7 @@ namespace Quest
             if (c is Lab.LabSlider s) s.Set(s.Value + s.Step);
             else if (c is Lab.LabChoice h) h.Set((h.Index + 1) % h.Options.Length);
             else if (c is Lab.LabButton b) b.Press();
-            screen.Tab("do");
+            if (experiment.Subject != "Mathematics") screen.Tab("do");      // a drawing is checked on the questions tab
             screen.Refresh();
         }
 
@@ -67,6 +70,7 @@ namespace Quest
         {
             screen.Fit(panel);
             if (experiment == null) return;
+            var stage = screen.StageSize; experiment.Scene.View(stage.x, stage.y); screen.ShowStraighten(experiment.Subject == "Mathematics" && view.Turned);
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             for (float left = dt; left > 1e-5f; left -= 0.05f) experiment.Step(Mathf.Min(left, 0.05f));
             view.Draw(dt);
