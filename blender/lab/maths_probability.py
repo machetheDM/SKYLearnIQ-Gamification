@@ -146,3 +146,27 @@ def ProbabilityGate():
     wood = mat("Matte", "7A5636")
     join("Posts", [box("post", (0.2, 0.2, 1.7), (0, s * 1.3, 0.85), wood, 0.03) for s in (-1, 1)] + [box("cap", (0.28, 0.28, 0.1), (0, s * 1.3, 1.72), WHITE, 0.02) for s in (-1, 1)])
     join("Boom", [box("boom", (0.12, 2.6, 0.16), (0, 0, 0.95), WHITE, 0.02)] + [box("mark", (0.13, 0.3, 0.17), (0, y, 0.95), RED, 0.02) for y in (-0.9, -0.3, 0.3, 0.9)], (0, 1.3, 0.95))
+
+
+@model
+def ProbabilityYard():
+    """Room: a paved school yard in metres. The paving is at z = 0. The middle, x -12 to 12 and y -7 to 7, is clear. A road runs behind the wall at y 13."""
+    pave, joint, brick = mat("Matte", "CDBFA8"), mat("Matte", "BBAC93"), mat("Matte", "B5653F")
+    parts = [box("land", (170, 130, 0.2), (0, 30, -0.16), mat("Matte", "86A85C")), box("yard", (44, 26, 0.1), (0, -2, -0.055), pave)]
+    parts += [box("joint", (0.06, 26, 0.02), (x * 2, -2, -0.012), joint) for x in range(-10, 11)] + [box("joint", (44, 0.06, 0.02), (0, y * 2, -0.012), joint) for y in range(-7, 6)]
+    parts += [box("road", (170, 6, 0.06), (0, 16.4, -0.03), mat("Matte", "4A4F57")), box("kerb", (170, 0.3, 0.16), (0, 13.2, 0.0), mat("Matte", "B8B2A6"))] + [box("dash", (2, 0.16, 0.02), (x * 5, 16.4, 0.006), WHITE) for x in range(-10, 11)]
+    join("Ground", parts)
+    wall = [box("wall", (w, 0.35, 1.0), (x, 11.2, 0.5), brick, 0.02) for x, w in ((-13.2, 17.5), (13.2, 17.5))] + [box("cap", (w, 0.5, 0.12), (x, 11.2, 1.05), mat("Matte", "E5DDCB"), 0.02) for x, w in ((-13.2, 17.7), (13.2, 17.7))]
+    wall += [box("pillar", (0.7, 0.7, 1.7), (s * 4.3, 11.2, 0.85), brick, 0.03) for s in (-1, 1)] + [box("top", (0.9, 0.9, 0.14), (s * 4.3, 11.2, 1.75), mat("Matte", "E5DDCB"), 0.02) for s in (-1, 1)]
+    join("Wall", wall)
+    rnd, trees = random.Random(6), []
+    for i, x in enumerate((-24, -17, -10.5, 11, 18, 25)):
+        trees += shrub(x, 23 + rnd.uniform(-1, 3), rnd.uniform(5, 7), mat("Matte", ("4E7F3A", "5C8C3F", "44743A")[i % 3]), mat("Matte", "6B4A2F"))
+    join("Trees", trees)
+    join("Sky", [box("sky", (320, 0.1, 190), (0, 84, 40), mat("Flat", "C6E4F6"))])
+
+
+@model
+def ProbabilityPost():
+    """A wooden fence post, 1.1 high, with a white top."""
+    join("Post", [tube("post", 0.09, 1.0, (0, 0, 0.5), mat("Matte", "7A5636"), seg=10), bud("top", 0.12, (0, 0, 1.04), WHITE, u=10, v=6), lathe("foot", [(0, 0), (0.2, 0), (0.16, 0.08), (0, 0.08)], DARK, seg=12)])
