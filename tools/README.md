@@ -9,6 +9,7 @@ Everything goes into a work folder outside the repository: `$SKYLEARN_WORK`, or 
 | `python3 tools/papers.py "Mathematics"` | Downloads the national NSC papers and marking guidelines of a subject from the Department's site, with their text. They are copyright: keep them out of the repository |
 | `node tools/exam-shots.js . <folder> 1100x640 "<id pattern>" [part/parts]` | Pictures of an exam problem: the problem, the scene, and every Show and Prove. It also reports page errors |
 | `node tools/gallery.js . <folder> 1100x640 "<id pattern>"` | Pictures of experiments and demonstrations at the start and in the middle |
+| `node tools/tour.js . <folder> 1100x640 "<id pattern>" [most]` | Walks through every option of an experiment and takes a picture of each |
 | `tools/sheets.sh <folder>` | One contact sheet for each problem, made from the pictures of `exam-shots.js` |
 | `python3 tools/sheet.py out.png <columns> <width> <pictures>` | A contact sheet of any pictures |
 | `python3 tools/glyphs.py` | Lists characters in the texts that the lab's fonts don't have |
