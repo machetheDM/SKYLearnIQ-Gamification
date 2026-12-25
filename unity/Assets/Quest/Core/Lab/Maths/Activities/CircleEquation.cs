@@ -40,6 +40,7 @@ namespace Quest.Lab
         {
             Scene.Room = "AnalyticalFields"; plane = new Plane(Scene, -8, 8, -5, 6, ground: true) { StepX = 1, StepY = 1 };
             field = plane.Circle(Green, 0, 0, 3, "6BAA3F"); field.Alpha = 0.6; field.Pixels = 4; wet = plane.Polygon(Green, "2F7A35"); wet.Pixels = 0; wet.Alpha = 0.4; radius = plane.Line(Blue); radius.Dashed = true; radius.Pixels = 3; box = plane.Line("B45309"); box.Dashed = true; box.Pixels = 2.5;
+            corner = plane.Line(Red); corner.Pixels = 2.5; edge3 = plane.Spot("0F172A", 0, 0, "`R`", 90);
             r = plane.Name("`r`", 0, 0, 90, Blue); r.Pixels = 18; centre = plane.Spot(Red, 0, 0, "C", 250); p = plane.Spot("0F172A", 0, 0, "P", 200); q = plane.Spot("0F172A", 0, 0, "Q", 20);
             pivot = Scene.Add("AnalyticalPivot"); for (int i = 0; i < Parts; i++) spans[i] = Scene.Add("AnalyticalSpan"); tap = Scene.Add("AnalyticalTap"); farm = Scene.Add("AnalyticalFarm"); for (int i = 0; i < 2; i++) posts[i] = Scene.Add("AnalyticalPost");
 
@@ -72,7 +73,8 @@ namespace Quest.Lab
         bool example;
         /// <summary>Another circle, with its equation and its numbers, for the learner to compare.</summary>
         void Example(int x, int y, int other) { Field(x == 2 ? 3 : 2, -1, 9, false, "C"); form.Index = other; example = true; }
-        void Clear() { shown = free = example = false; tap.Visible = farm.Visible = posts[0].Visible = posts[1].Visible = p.Visible = q.Visible = box.Visible = false; centre.Name.Text = ""; }
+        (double x, double y)? third; bool square; Outline corner; Spot edge3;
+        void Clear() { shown = free = example = square = false; third = null; tap.Visible = farm.Visible = posts[0].Visible = posts[1].Visible = p.Visible = q.Visible = box.Visible = false; centre.Name.Text = ""; }
         void Field(int x, int y, int k, bool canMove, string name = "") { shown = true; free = canMove; a.Value = x; b.Value = y; r2.Value = k; centre.Name.Text = name; }
         void Mark(Spot s, string name, int x, int y) { s.Visible = true; s.To(x, y); s.Name.Text = $"`{name}{P(x, y)}`"; s.Name.Side = Math.Atan2(y - b.Value, x - a.Value) * 180 / Math.PI; }
         void Stand(Prop o, double x, double y) { o.Visible = true; o.At = new V3(x, 0, y); }
@@ -94,6 +96,7 @@ namespace Quest.Lab
             for (int k = 0; k < 16 && !plane.Inside(x + R * Math.Cos(turn * Math.PI / 180), y + R * Math.Sin(turn * Math.PI / 180)); k++) turn += 22.5;
             double ex = x + R * Math.Cos(turn * Math.PI / 180), ey = y + R * Math.Sin(turn * Math.PI / 180); field.Points = Plane.Round(x, y, R); wet.Points = new[] { (x, y) }.Concat(Plane.Round(x, y, R, arm - 75, arm)).ToArray();
             radius.To((x, y), (ex, ey)); r.To((x + ex) / 2, (y + ey) / 2); r.Side = turn + 90; centre.To(x, y); plane.Put(middle, x, y); plane.Put(edge, ex, ey); pivot.At = new V3(x, 0, y);
+            edge3.Visible = third != null; corner.Visible = third != null && square; if (third != null) { var h = third.Value; edge3.To(h.x, h.y); edge3.Name.Side = Math.Atan2(h.y - y, h.x - x) * 180 / Math.PI; corner.Points = Corner(h.x, h.y, p.X - h.x, p.Y - h.y, q.X - h.x, q.Y - h.y, 0.4); radius.Visible = r.Visible = centre.Visible = false; }
             // The arm has as many spans as it needs. Drops fall from it on the crops.
             int n = Math.Max(1, Math.Min(Parts, (int)Math.Ceiling(R / 1.6))); double one = R / n, c = Math.Cos(arm * Math.PI / 180), s = Math.Sin(arm * Math.PI / 180);
             for (int i = 0; i < Parts; i++) { spans[i].Visible = shown && i < n; spans[i].At = new V3(x + c * one * i, 0, y + s * one * i); spans[i].Turn = new V3(0, -arm, 0); spans[i]["Truss"].Scale = new V3(one, 1, 1); spans[i]["Wheels"].Move = new V3(one, 0, 0); }
@@ -167,6 +170,17 @@ namespace Quest.Lab
                 Slips = { new Slip { Option = 1, Code = "square-with-root", Help = "Compare the same kind of number: `CF^2` with `r^2`, or CF with `r`." }, new Slip { Option = 2, Code = "wrong-way", Help = "The comparison is right. If F is that far from the centre, on which side of the edge does it stand?" } },
                 Show = Look("How far is the farmhouse from the centre of the circle? Compare it with the radius.", () => Farm(false)), Prove = Look(inside ? "The arm passes over the house." : "The water stops before the house.", () => Farm(true))
             });
+
+            // The angle in a semicircle: PQ is a diameter, and R is another point on the circle.
+            int oa, ob, u1, u2, v1, v2; do { oa = Pick(-4, 4); ob = Pick(-2, 3); (u1, u2, v1, v2) = new[] { (1, 3, 3, 1), (1, 3, 3, -1), (3, 1, -1, 3), (4, 2, 2, 4), (4, 2, 2, -4), (2, 4, 4, -2), (3, 2, 2, 3), (3, 2, -2, 3), (1, 4, 4, 1), (4, 1, 1, -4) }[Random.Next(10)]; if (Random.Next(2) == 0) { u1 = -u1; v1 = -v1; } if (Random.Next(2) == 0) { v1 = -v1; v2 = -v2; } } while (u1 == v1 || u1 == -v1 || u2 == v2 || u2 == -v2 || !Fits(oa, ob, u1 * u1 + u2 * u2) || oa == 0 || ob == 0);
+            var mp = new Fraction(v2 + u2, v1 + u1); int o2 = u1 * u1 + u2 * u2;                        // P = O - u, Q = O + u, R = O + v
+            void Half(bool all) { Field(oa, ob, o2, false); free = false; Mark(p, "P", oa - u1, ob - u2); Mark(q, "Q", oa + u1, ob + u2); Stand(posts[0], p.X, p.Y); Stand(posts[1], q.X, q.Y); Stand(tap, oa + v1, ob + v2); centre.Visible = false; box.To((p.X, p.Y), (oa + v1, ob + v2), (q.X, q.Y), (p.X, p.Y)); box.Visible = true; third = (oa + v1, ob + v2); square = all; }
+            Questions.Add(new Question
+            {
+                Concept = "Angle in a semicircle", Marks = 2, Level = 3, Ask = $"PQ is a diameter of a round field. A tap R stands on the edge of the field. The gradient of PR is `{mp}`. Use Euclidean geometry to write down the gradient of QR.",
+                Reply = Reply.Exact(-1 / mp), Working = () => new[] { "`P hat(R) Q = 90°` (∠ in semi circle)", $"`m_PR * m_QR = -1`, so `m_QR = {-1 / mp}`" },
+                Show = Look("PQ goes through the centre. What do you know about the angle at R?", () => Half(false)), Prove = Look("The angle at R is 90°, wherever R stands on the circle.", () => Half(true))
+            }.Known("parallel", mp.ToString(), "Then PR and QR would be parallel, but they meet at R.").Known("only-turned-over", (1 / mp).ToString(), "You turned the gradient over, but its sign must change too.").Known("only-sign", (-mp).ToString(), "You changed the sign, but the fraction must be turned over too."));
 
             int side = Random.Next(2) * 2 - 1, up = Random.Next(2) * 2 - 1, size = up > 0 ? Pick(2, 3) : 2; bool ready = false; string where = side > 0 ? (up > 0 ? "first" : "fourth") : up > 0 ? "second" : "third"; string signs = $"`x {(side > 0 ? ">" : "<")} 0` and `y {(up > 0 ? ">" : "<")} 0`";
             Questions.Add(new Question

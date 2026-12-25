@@ -50,8 +50,6 @@ namespace Quest.Lab
             Button("next", "Next task", () => { round = Math.Min(2, round + 1); Work(); }, true).Visible = () => atRounds && round < 2 && kept.Contains(round);
             Button("back", "Back to the ship", Work, true).Visible = () => !atRounds;
             aim = plane.Grip("aim", "course of the ship", 0, 0, (x, y) => { double way = Math.Atan2(y - ay, x - ax) * 180 / Math.PI - To; while (way > 180) way -= 360; while (way < -180) way += 360; if (Far(x, y, ax, ay) > 0.4) { double near = Touching(way, 1.5); turn.Set(near != 0 ? near * Best : way); } }, 0, Course);
-            Read("From M to the course", () => atSea ? $"{Fixed(Gap, 2)} km" : "?"); Read("Radius `r`", () => atSea ? $"{Fixed(rr, 2)} km" : "?");
-            Read("The course", () => !atSea ? "?" : Just ? "touches the circle" : Gap < rr ? "cuts the circle" : "misses the circle");
             Formula = () => !atSea ? "`m_(\"radius\") * m_(\"tangent\") = -1`" : stepping ? $"`m_(\"course\") = {(int)up.Value}/{(int)across.Value}`" + (Gcd((int)up.Value, (int)across.Value) > 1 && up.Value != 0 ? $" `= {new Fraction((int)up.Value, (int)across.Value)}`" : "") : Just ? $"`m_MT = {Mr}`{Apart}`m_PT = {-1 / Mr}`" : "`m_PT = ?`";
             Table.Columns = new[] { new Column("Task", "", 0), new Column("Touches at"), new Column("`m` of the radius"), new Column("`m` of the course"), new Column("Product"), new Column("PT") };
             Choose(); Ask(); Work();
@@ -80,19 +78,19 @@ namespace Quest.Lab
             {
                 var (u, v, k) = Kinds[Random.Next(Kinds.Length)]; int fx = Random.Next(2) * 2 - 1, fy = Random.Next(2) * 2 - 1, w = Random.Next(2) * 2 - 1; u *= fx; v *= fy; mx = Pick(-4, 4); my = Pick(-2, 3); r2 = u * u + v * v;
                 tx = mx + u; ty = my + v; px = tx - w * k * v; py = ty + w * k * u; long d2 = (px - mx) * (px - mx) + (py - my) * (py - my); var c = new Fraction(2 * r2, d2); sx = mx + c * (px - mx) - u; sy = my + c * (py - my) - v;
-            } while (!In(px, py) || !In(mx + 2.4, my + 2.4) || !In(mx - 2.4, my - 2.4) || sx == mx || sy == my || mx == 0 && my == 0 || Math.Abs(px - mx) < 3);
+            } while (!In(px, py) || !In(mx + 2.4, my + 2.4) || !In(mx - 2.4, my - 2.4) || sx == mx || sy == my || py == my || mx == 0 && my == 0 || Math.Abs(px - mx) < 3);
             do { (qu, qv) = new[] { (1, 2), (2, 1), (1, 3), (3, 1), (2, 3), (3, 2) }[Random.Next(6)]; qu *= Random.Next(2) * 2 - 1; qv *= Random.Next(2) * 2 - 1; qx = Pick(-4, 4); qy = Pick(-1, 2); } while (!In(qx + 3.7, qy + 3.2) || !In(qx - 3.7, qy - 3.2) || qx == 0 || qx + qu == qy + qv || new Fraction(qv, qu) == new Fraction(ty - my, tx - mx));
         }
 
         // ---- the scene
-        void Clear() { turning = stepping = atSea = false; foreach (var l in new[] { line, radius, corner, other, second }) l.Visible = false; foreach (var q in new[] { m, p, t, s, cuts[0], cuts[1] }) q.Visible = false; t.Name.Text = "`T`"; s.Name.Text = "`S`"; ship.Visible = aim.Visible = false; line.Colour = Course; sailing = crashed = false; sailed = 0; }
+        void Clear() { Readings.Clear(); turning = stepping = atSea = false; foreach (var l in new[] { line, radius, corner, other, second }) l.Visible = false; foreach (var q in new[] { m, p, t, s, cuts[0], cuts[1] }) q.Visible = false; t.Name.Text = "`T`"; s.Name.Text = "`S`"; ship.Visible = aim.Visible = false; line.Colour = Course; sailing = crashed = false; sailed = 0; }
         void Island(double x, double y, double r) { cx = x; cy = y; rr = r; circle.Points = Plane.Round(x, y, r); m.Visible = true; m.To(x, y); }
         void Mark(Spot q, string name, double x, double y, string text = null) { q.Visible = true; q.To(x, y); q.Name.Text = $"`{name}{text}`"; q.Name.Side = Math.Atan2(y - cy, x - cx) * 180 / Math.PI; }
         void Fresh() { if (atRounds && !passed.Contains(round)) { sailing = crashed = false; sailed = 0; } }
 
         void Work()
         {
-            Clear(); atRounds = atSea = true; bool done = passed.Contains(round);
+            Clear(); atRounds = atSea = true; Read("From M to the course", () => $"{Fixed(Gap, 2)} km"); Read("Radius `r`", () => $"{Fixed(rr, 2)} km"); Read("The course", () => Just ? "touches the circle" : Gap < rr ? "cuts the circle" : "misses the circle"); bool done = passed.Contains(round);
             if (round < 2)
             {
                 Island(mx, my, Math.Sqrt(r2)); ax = px; ay = py; turning = aim.Visible = true; Mark(p, "P", px, py, P(px, py)); m.Name.Text = $"`M{P(mx, my)}`"; turn.Value = done ? Math.Round(sides[round] * Best * 2) / 2 : round == 0 ? 0 : sides[0] * Math.Round(Best);

@@ -115,13 +115,16 @@ only its own section.
 | --- | --- |
 | Distance, midpoint, gradient; collinear points | `town-map`, `exam-analytical-triangle-farm`\* |
 | Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`\*, `exam-analytical-parallelogram-roof`\* |
+| Median, altitude and perpendicular bisector of a side of a triangle, as equations | `triangle-lines`, `town-map` |
+| Horizontal and vertical lines: gradient 0 or not defined, inclination 0° or 90° | `triangle-lines`, `inclination-boom` |
 | Inclination of a line, and angles between lines | `inclination-boom`, `exam-analytical-inclination`\* |
 | Properties of triangles and quadrilaterals by calculation; area | `shape-prover`, `exam-analytical-parallelogram-roof`\*, `exam-analytical-kite`\* |
 | Circle with any centre; from the expanded form to centre and radius | `circle-equation`, `exam-analytical-circle-expanded`\*, `exam-mast-and-road` |
 | Equation of a tangent; tangent ⊥ radius | `tangent-course`, `exam-mast-and-road`, `exam-analytical-circle-triangle`\* |
 | Length of a tangent from an outside point | `tangent-course`, `exam-analytical-tangent-length`\* |
-| Position of two circles; lines that cut, touch or miss a circle | `two-circles`\*, `exam-analytical-two-circles`\*, `exam-mast-and-road` |
-| Euclidean geometry inside analytical problems | `exam-analytical-circle-triangle`\*, `exam-analytical-semicircle`\* |
+| Position of two circles; lines that cut, touch or miss a circle | `two-circles`, `exam-analytical-two-circles`\*, `exam-mast-and-road` |
+| Points where a line cuts a circle; equal roots mean a tangent | `two-circles`, `tangent-course` |
+| Euclidean geometry inside analytical problems: angle in a semicircle, tan ⊥ radius, tans from same pt | `circle-equation`, `tangent-course`, `exam-analytical-circle-triangle`\*, `exam-analytical-semicircle`\* |
 
 ### Trigonometry (50 marks)
 

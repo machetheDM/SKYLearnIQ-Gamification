@@ -172,6 +172,7 @@ public static partial class LabTests
                 // Find the mistake: the first line that is not true for the points of the circle.
                 q = b.Q("Find the mistake"); c = Measure(Notation.Split(q.Ask)[1]); int first = -1; for (int i = 0; i < 3 && first < 0; i++) { var line = Measure(q.Options[i].Trim('`')); if (Math.Abs(line.x - c.x) + Math.Abs(line.y - c.y) + Math.Abs(line.r - c.r) > 1e-6) first = i; } Is(q.Right == (first < 0 ? 3 : first), at + "the first mistake"); if (first < 0) { var last = NumbersIn(Notation.Split(q.Options[3])[1]); Is(last.x == -c.x && last.y == -c.y, at + "the last line is wrong"); }
                 q = b.Q("Inside or outside a circle"); c = Measure(Notation.Split(q.Ask)[1]); var farm = NumbersIn(Notation.Split(q.Ask)[3].Substring(1)); bool inside = Math.Sqrt(Math.Pow(farm.x - c.x, 2) + Math.Pow(farm.y - c.y, 2)) < c.r; Is(q.Options[q.Right].StartsWith(inside ? "Yes" : "No"), at + "inside or outside");
+                q = b.Q("Angle in a semicircle"); q.Show(); b.Wait(0.05); { (double x, double y) At(string name) { var spot = b.E.Scene.Signs.First(z => z.Visible && z.Text.StartsWith($"`{name}(")); return NumbersIn(spot.Text.Substring(2)); } var (P, Q) = (At("P"), At("Q")); var tap = b.E.Scene.Props.First(z => z.Model.Name == "AnalyticalTap").At; Close(Expr.Read(Notation.Split(q.Ask)[1]).Value, (tap.Z - P.y) / (tap.X - P.x), 1e-9, at + "PR"); Close(Expr.Read(q.Reply.Model).Value, (tap.Z - Q.y) / (tap.X - Q.x), 1e-9, at + "QR"); }
                 q = b.Q("A circle that touches both axes"); q.Show(); b.Wait(0.05); int good = 0; double size = NumbersList(q.Ask)[0]; for (int x = -6; x <= 6; x++) for (int y = -4; y <= 5; y++) for (int k = 1; k <= 36; k += 1) { b.Set("a", x).Set("b", y).Set("r2", k); if (q.Check().Is == Judged.Right) { good++; Is(Math.Abs(x) == size && Math.Abs(y) == size && k == size * size && (x > 0) == q.Ask.Contains("x >") && (y > 0) == q.Ask.Contains("y >"), at + "touches both axes"); } } Is(good == 1, at + "one circle");
             }
         });
@@ -210,6 +211,72 @@ public static partial class LabTests
         yield return ("tangent-course: a wrong length still earns the marks that follow from it", () =>
         {
             var b = new Bench("tangent-course", 5); var q = b.Q("Length of a tangent"); q.Type("7"); q.Type("7"); Is(q.Closed && q.Got == 0, "wrong"); var ps = b.Q("Two tangents from one point"); ps.Type("7"); Is(ps.Got == 1 && ps.Codes[0] == "follow-through", ps.Feedback);
+        });
+        yield return ("two-circles: Show and Prove keep every name readable, and don't give the answer", () => ShowsAndProves("two-circles", 40));
+        yield return ("two-circles: the blue wheel turns only when the circles have one common point", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("two-circles", seed); string at = $"seed {seed}: "; var wheels = b.E.Scene.Props.Where(p => p.Model.Name == "AnalyticalWheel").ToArray(); var (red, blue) = (wheels[0], wheels[1]);
+                for (int round = 0; round < 3; round++)
+                {
+                    b.Wait(0.05); b.E.Record(); Is(b.E.Table.Rows.Count == round, at + "the start must not count"); string id = round < 2 ? "radius" : "place"; var good = new List<double>();
+                    for (double v = round < 2 ? 0.5 : -7; v <= 7; v += 0.5)
+                    {   // walk around the blue circle: how far is each point from M, compared with R?
+                        b.Set(id, v).Wait(0.02); double least = 99, most = -99; for (int i = 0; i < 720; i++) { double w = i * Math.PI / 360, x = blue.At.X + blue.Scale * Math.Cos(w) - red.At.X, y = blue.At.Y + blue.Scale * Math.Sin(w) - red.At.Y, off = Math.Sqrt(x * x + y * y) - red.Scale; least = Math.Min(least, off); most = Math.Max(most, off); }
+                        bool touches = round == 1 ? Math.Abs(most) < 1e-3 && least < 0 : Math.Abs(least) < 1e-3 && most > 0 && Math.Sqrt(Math.Pow(blue.At.X - red.At.X, 2) + Math.Pow(blue.At.Y - red.At.Y, 2)) > blue.Scale; double before = blue.Turn.Z; b.Press("start").Wait(0.5); bool turns = Math.Abs(blue.Turn.Z - before) > 3; Is(touches == turns, $"{at}task {round + 1}, {id} {v}: {b.E.Message}");
+                        if (turns) good.Add(v); else Is(b.E.Message.Contains((round == 1 ? most > 0 : least < 0 || Math.Sqrt(Math.Pow(blue.At.X - red.At.X, 2) + Math.Pow(blue.At.Y - red.At.Y, 2)) < blue.Scale) ? "jam" : "gap"), $"{at}{b.E.Message}"); b.Press("start");
+                    }
+                    Is(good.Count >= 1 && good.Count <= 2, $"{at}task {round + 1} has {good.Count} answers"); b.Set(id, good[0]).Press("start").Wait(0.1).Record(); if (round < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, at + "100%");
+            }
+        });
+        yield return ("two-circles: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("two-circles", seed); string at = $"seed {seed}: "; double Value(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                (double x, double y, double r) Measure(string equation) { var e = equation.Split('='); Expr l = Expr.Read(e[0]), r = Expr.Read(e[1]); double F(double x, double y) => l.At(n => n == "x" ? x : y) - r.At(_ => 0); double cx = -(F(1, 0) - F(-1, 0)) / 4, cy = -(F(0, 1) - F(0, -1)) / 4; return (cx, cy, Math.Sqrt(-F(cx, cy))); }
+                // How far the points of the second circle lie outside the first one.
+                (double least, double most) Walk((double x, double y, double r) a, (double x, double y, double r) c) { double least = 99, most = -99; for (int i = 0; i < 3600; i++) { double w = i * Math.PI / 1800, off = Math.Sqrt(Math.Pow(c.x + c.r * Math.Cos(w) - a.x, 2) + Math.Pow(c.y + c.r * Math.Sin(w) - a.y, 2)) - a.r; least = Math.Min(least, off); most = Math.Max(most, off); } return (least, most); }
+                var parts = Notation.Split(b.Q("Distance between the centres").Ask); var (A, B) = (Measure(parts[1]), Measure(parts[3])); Close(Value("Distance between the centres"), Math.Sqrt(Math.Pow(A.x - B.x, 2) + Math.Pow(A.y - B.y, 2)), 1e-9, at + "MN");
+                var (least, most) = Walk(A, B); int kind = Math.Abs(least) < 1e-3 ? 0 : Math.Abs(most) < 1e-3 ? 1 : least < 0 && most > 0 ? 2 : 3; Is(b.Q("Position of two circles").Right == kind, $"{at}{least} {most}");
+                var q = b.Q("Radius of a circle that touches"); parts = Notation.Split(q.Ask); A = Measure(parts[1]); var N = NumbersIn(parts[3].Substring(1)); (least, most) = Walk(A, (N.x, N.y, Value(q.Concept))); Close(q.Ask.Contains("INSIDE") ? most : least, 0, 1e-3, at + "touches"); Is(q.Ask.Contains("INSIDE") ? least < 0 : most > 0, at + "from the right side");
+                q = b.Q("Values of r for which circles cut"); var n = NumbersList(q.Ask); var line = NumberLine.Read(q.Reply.Model); for (double r = 0.13; r < 11; r += 0.31) { (least, most) = Walk((n[0], n[1], n[2]), (n[3], n[4], r)); Is(line.Has(r) == (least < 0 && most > 0), $"{at}r = {r}"); }
+                q = b.Q("Where a line cuts a circle"); parts = Notation.Split(q.Ask); var belt = Expr.Read(parts[1].Split('=')[1]); A = Measure(parts[3]); var xs = NumbersList(q.Reply.Model); Is(Math.Abs(xs[0] - xs[1]) > 0.5, at + "two points"); foreach (double x in xs) Close(Math.Pow(x - A.x, 2) + Math.Pow(belt.At(_ => x) - A.y, 2), A.r * A.r, 1e-9, at + "on the circle and on the belt");
+            }
+        });
+        yield return ("triangle-lines: Show and Prove keep every name readable, and don't give the answer", () => ShowsAndProves("triangle-lines", 40));
+        yield return ("triangle-lines: each task has one place for D, found by measuring", () =>
+        {
+            for (int seed = 1; seed <= 80; seed++)
+            {
+                var b = new Bench("triangle-lines", seed); var s = b.E.Scene; string at = $"seed {seed}: "; (double x, double y) P(string name) => NumbersIn(s.Signs.First(q => q.Visible && q.Text.StartsWith($"`{name}(")).Text.Substring(2)); var plane = s.Planes[0];
+                for (int task = 0; task < 3; task++)
+                {
+                    b.Wait(0.05); b.E.Record(); Is(b.E.Table.Rows.Count == task, at + "the start must not count"); var (A, B, C) = (P("A"), P("B"), P("C")); var slide = (LabSlider)b.E.Controls.First(c => c.Id == "slide"); double best = 9e9, place = -1;
+                    for (double v = 0; v <= slide.Max; v++)
+                    {
+                        b.Set("slide", v).Wait(0.02); var d = plane.Of(s.Handles[0].At); double off = task == 0 ? Math.Abs(Tri(A, B, d) - Tri(A, d, C)) : task == 1 ? Math.Sqrt(Math.Pow(A.x - d.x, 2) + Math.Pow(A.y - d.y, 2)) : Math.Abs(NumbersIn(b.Read("From E to B")).x - NumbersIn(b.Read("From E to C")).x); if (off < best - 1e-9) { best = off; place = v; }
+                    }
+                    b.Set("slide", place == 0 ? 1 : place - 1); b.E.Record(); Is(b.E.Table.Rows.Count == task, at + "one step away is wrong"); b.Set("slide", place).Wait(0.02).Record(); if (task == 1) Is(b.Read("Angle at D") == "90°", at + b.Read("Angle at D"));
+                    var row = b.E.Table.Rows[task]; var D = NumbersIn(row[1].Text); var line = Expr.Read(row[2].Text.Trim('`').Split('=')[1]); if (row[2].Text.Contains("y =")) { Close(line.At(_ => D.x), D.y, 1e-9, at + "D is on the line"); if (task < 2) Close(line.At(_ => A.x), A.y, 1e-9, at + "A is on the line"); } if (task < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, at + "100%");
+            }
+            double Tri((double x, double y) p, (double x, double y) q, (double x, double y) r) => Math.Abs((q.x - p.x) * (r.y - p.y) - (r.x - p.x) * (q.y - p.y)) / 2;
+        });
+        yield return ("triangle-lines: the equations are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("triangle-lines", seed); string at = $"seed {seed}: "; var n = NumbersList(b.Q("Equation of a median").Ask); Func<double, double> Line(string c) { var e = Expr.Read(b.Q(c).Reply.Model.Split('=')[1]); return x => e.At(_ => x); } double D(double x, double y, double u, double v) => Math.Sqrt((x - u) * (x - u) + (y - v) * (y - v));
+                var median = Line("Equation of a median"); Close(median(n[0]), n[1], 1e-9, at + "P is on the median"); Close(median((n[2] + n[4]) / 2), (n[3] + n[5]) / 2, 1e-9, at + "so is the midpoint");
+                var altitude = Line("Equation of an altitude"); Close(altitude(n[0]), n[1], 1e-9, at + "P is on the altitude"); double best = 9e9, bx = 0, by = 0; for (int i = 0; i <= 20000; i++) { double t = i / 20000.0, x = n[2] + (n[4] - n[2]) * t, y = n[3] + (n[5] - n[3]) * t, d = D(x, y, n[0], n[1]); if (d < best) { best = d; bx = x; by = y; } } Close(altitude(bx), by, 0.02, at + "the altitude goes through the nearest point of QR");
+                var bisector = Line("Equation of a perpendicular bisector"); foreach (double x in new[] { -4, 0.3, 5 }) Close(D(x, bisector(x), n[2], n[3]), D(x, bisector(x), n[4], n[5]), 1e-9, at + "equally far from Q and R");
+                var q = b.Q("Level and upright lines"); var m = NumbersList(q.Ask); var gap = q.Gaps.All[1]; Is(gap.Options[gap.Right] == $"`y = {Exact.Num(m[1])}`" && m[1] == m[3], at + "the level line");
+            }
         });
         //NEXT
     }
