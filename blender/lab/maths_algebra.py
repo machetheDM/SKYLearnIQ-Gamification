@@ -227,3 +227,122 @@ def AlgebraGirl():
     join("Body", parts, (0, 0, 0))
     for name, y in (("LegA", -0.032), ("LegB", 0.032)):
         join(name, [pipe("leg", [(-0.06, y, 0.32), (-0.06, y, 0.04)], 0.019, skin, seg=7), box("sock", (0.044, 0.044, 0.09), (-0.06, y, 0.08), shirt, 0.01), box("shoe", (0.085, 0.045, 0.04), (-0.045, y, 0.02), shoe, 0.012)], (-0.06, y, 0.32))
+
+
+# ---- the hall with the crates ---------------------------------------------------------------------------------------------
+@model
+def AlgebraHall():
+    """Room: the packing hall of a fresh produce market. The floor is at z = 0 and the back wall is 14 units away. 1 unit is 50 cm."""
+    rnd = random.Random(8)
+    floor, stripe, wall, steel = mat("Matte", "BFC4C9"), mat("Matte", "F2C230"), mat("Matte", "DDE6EC"), mat("Matte", "8A98A5")
+    join("Floor", [box("floor", (120, 60, 0.2), (0, 0, -0.1), floor)] + [box("stripe", (0.16, 40, 0.01), (x, -6, 0.004), stripe) for x in (-13, 13)] + [box("stripe", (26.2, 0.16, 0.01), (0, 11, 0.004), stripe)])
+    parts = [box("wall", (120, 0.4, 24), (0, 14.4, 12), wall), box("skirt", (120, 0.5, 2.2), (0, 14.3, 1.1), mat("Matte", "5E7F95"))] + [box("post", (0.5, 0.6, 24), (x, 14.1, 12), steel) for x in range(-36, 37, 9)]
+    for x in (-13.5, 13.5):
+        parts += [box("frame", (6.4, 0.3, 8.2), (x, 14.0, 4.1), mat("Matte", "44525E"))] + [box("slat", (5.8, 0.2, 0.62), (x, 13.85, 0.4 + 0.68 * i), mat("Matte", "A9B7C2")) for i in range(11)]
+    join("Hall", parts)
+    goods = []
+    for x, y, n, c in ((-6.5, 12.4, 3, "6BA84F"), (-3.6, 12.6, 4, "C0392B"), (4.2, 12.5, 3, "E08A2C"), (7.0, 12.3, 5, "8E5BA6"), (-20, 11, 4, "D9A93A"), (20, 11, 4, "6BA84F")):
+        goods.append(box("pallet", (2.4, 2.0, 0.3), (x, y, 0.15), WOOD))
+        for i in range(n):
+            goods += [box("crate", (1.1, 1.8, 0.62), (x + s * 0.58, y, 0.62 + i * 0.66), mat("Matte", ("3F6E8C", "2F5870")[i % 2]), 0.03) for s in (-1, 1)]
+        for _ in range(16):
+            goods.append(from_bmesh("fruit", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.22), mat("Matte", c), at=(x + rnd.uniform(-0.9, 0.9), y + rnd.uniform(-0.7, 0.7), 0.66 * n + 0.38), smooth=True))
+    join("Goods", goods)
+
+
+@model
+def AlgebraPallet():
+    """A wooden pallet, 1 by 1. Stretch the part Wood. Its top is at z = 0.24."""
+    join("Wood", [box("board", (0.13, 1.0, 0.05), (-0.435 + 0.174 * i, 0, 0.215), WOOD, 0.006) for i in range(6)] + [box("beam", (1.0, 0.09, 0.14), (0, y, 0.12), mat("Matte", "9A7244")) for y in (-0.44, 0, 0.44)] + [box("foot", (1.0, 0.09, 0.05), (0, y, 0.025), WOOD) for y in (-0.44, 0, 0.44)], (0, 0, 0))
+
+
+# ---- the sewing room ------------------------------------------------------------------------------------------------------
+@model
+def AlgebraSewing():
+    """Room: a wall in a sewing room, on which cloths of about 5 to 14 units wide hang from the origin. 1 unit is 10 cm."""
+    rnd = random.Random(5)
+    wall, rail, wood = mat("Matte", "EFE7DA"), mat("Matte", "D9CDB8"), WOOD
+    join("Wall", [box("wall", (120, 0.4, 70), (5, 0.6, 5), wall)] + [box("plank", (120, 0.05, 0.05), (5, 0.38, z), rail) for z in range(-26, 40, 3)])
+    shelf = []
+    for x0 in (-15.5, 19.5):
+        shelf += [box("shelf", (9, 2.2, 0.25), (x0, -0.6, z), wood, 0.03) for z in (1, 6.5, 12)]
+        for z in (1.12, 6.62, 12.12):
+            for i in range(5):
+                c, h = mat("Matte", rnd.choice(("1E3A8A", "8C2F39", "2F7A5B", "C98A2B", "6B3FA0", "C2553A"))), rnd.uniform(3.2, 4.2)
+                shelf += [tube("roll", 0.62, h, (x0 - 3.4 + 1.7 * i, -0.6, z + h / 2), c, seg=14), tube("core", 0.16, h + 0.3, (x0 - 3.4 + 1.7 * i, -0.6, z + h / 2 + 0.05), mat("Matte", "E9DFC8"), seg=8)]
+    join("Shelves", shelf)
+    join("Table", [box("top", (90, 7, 0.4), (5, -3, -4.6), wood, 0.05), box("under", (90, 6.6, 24), (5, -2.6, -16.8), mat("Matte", "9A7244"))])
+
+
+# ---- the balance with weights and balloons ----------------------------------------------------------------------------------
+@model
+def AlgebraBalance():
+    """A shop balance with its pans on top. The beam turns about y at (0, 0, 2.2), and its ends are 3 units from the middle."""
+    body, dark = mat("Paint", "1F6F6B"), mat("Matte", "23262B")
+    join("Base", [box("foot", (4.2, 1.8, 0.35), (0, 0, 0.18), body, 0.08), lathe("post", [(0, 0.3), (0.62, 0.3), (0.34, 1.2), (0.26, 2.2), (0, 2.3)], body, seg=20), box("plate", (1.5, 0.08, 0.7), (0, -0.92, 0.18), mat("Matte", "0F4744"), 0.0)] + [tube("rubber", 0.2, 0.08, (x, y, 0.02), dark, seg=10) for x in (-1.8, 1.8) for y in (-0.6, 0.6)])
+    join("Beam", [box("beam", (6.1, 0.26, 0.24), (0, 0, 2.2), BRASS, 0.05), tube("axle", 0.26, 0.6, (0, 0, 2.2), STEEL, axis="Y", seg=18)] + [tube("pin", 0.13, 0.5, (x, 0, 2.2), STEEL, axis="Y", seg=12) for x in (-3, 3)], (0, 0, 2.2))
+
+
+@model
+def AlgebraPan():
+    """A pan of the balance. The pin of the beam is the origin, and the pan's top is at z = 0.62."""
+    join("Pan", [tube("stem", 0.08, 0.6, (0, 0, 0.3), STEEL, seg=10), lathe("pan", [(0, 0.54), (1.15, 0.54), (1.3, 0.72), (1.24, 0.74), (1.1, 0.62), (0, 0.62)], STEEL, seg=32)], (0, 0, 0))
+
+
+@model
+def AlgebraBalloon():
+    """A balloon on a string that lifts exactly as much as one weight pulls down. The string's foot is the origin and it is 2 units long."""
+    red = mat("Paint", "E11D48")
+    skin = lathe("skin", [(0, 1.98), (0.06, 2.0), (0.05, 2.06), (0.22, 2.24), (0.4, 2.55), (0.43, 2.8), (0.34, 3.05), (0.18, 3.17), (0, 3.2)], red, seg=20)
+    join("Balloon", [skin, ball("shine", 0.05, (-0.2, -0.32, 2.9), WHITE)], (0, 0, 2))
+    join("String", [tube("string", 0.012, 2.0, (0, 0, 1.0), mat("Matte", "475569"), seg=5)], (0, 0, 0))
+
+
+# ---- roads that meet --------------------------------------------------------------------------------------------------------
+@model
+def AlgebraMap():
+    """Room: farmland seen from a hill, 1 unit is 1 km. The middle, 9 units each way, stays clear for the roads."""
+    rnd = random.Random(31)
+    ground = [box("land", (160, 120, 0.4), (0, 14, -0.24), mat("Matte", "A9BE77"))]
+    fields = ("B9C77F", "9DB56A", "C6C184", "93AD62", "B2BF74")
+    for i in range(-5, 6):
+        for j in range(-3, 6):
+            ground.append(box("field", (6.6, 5.6, 0.02), (i * 7 + rnd.uniform(-0.2, 0.2), j * 6 + 1, -0.035), mat("Matte", rnd.choice(fields))))
+    join("Ground", ground)
+    trees, homes = [], []
+    for _ in range(70):
+        x, y = rnd.uniform(-26, 26), rnd.uniform(-11, 30)
+        if abs(x) < 9.6 and -8 < y < 9.6:
+            continue
+        h = rnd.uniform(0.7, 1.3)
+        trees += [tube("trunk", 0.05, h * 0.5, (x, y, h * 0.25), mat("Matte", "5F4A34"), seg=5), from_bmesh("leaf", lambda bm, h=h: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=h * 0.4), mat("Matte", rnd.choice(("4E7F3A", "5C8C3F", "6A9145"))), at=(x, y, h * 0.7))]
+    for x, y in ((-12, 11), (-10.6, 12.4), (-13.4, 12.6), (11.5, 11.4), (13, 12.6), (12.4, -4), (-12.6, -2), (-13.9, -0.6), (3, 13), (4.6, 13.8), (1.6, 14)):
+        roof = side_profile("roof", [(-0.62, 0), (0.62, 0), (0, 0.42)], 1.1, mat("Matte", rnd.choice(("9A4B33", "7D8A95", "A65A3C"))), bevel=0.01)
+        roof.location = (x, y, 0.55)
+        homes += [box("house", (1.05, 0.95, 0.55), (x, y, 0.27), mat("Matte", rnd.choice(("EFE6D6", "E7D9C2", "DDE4E8")))), roof]
+    join("Trees", trees)
+    join("Homes", homes)
+    join("Hills", [algebra_koppie(x, y, w, h, mat("Matte", c), rnd) for x, y, w, h, c in ((-38, 58, 18, 9, "8FA06A"), (0, 66, 24, 8, "9CAA78"), (36, 60, 19, 10, "87996A"))] + [box("sky", (300, 0.1, 170), (0, 84, 30), mat("Flat", "CDE7F6"))])
+
+
+@model
+def AlgebraTaxi():
+    """A white minibus taxi, about 1.2 units long. Its nose points to +X and its middle is the origin."""
+    white, glass, dark, yellow = mat("Paint", "F8FAFC"), mat("Matte", "22303F"), mat("Matte", "1B1E22"), mat("Paint", "F5B81C")
+    parts = [side_profile("body", [(-0.6, 0.1), (0.58, 0.1), (0.6, 0.3), (0.46, 0.36), (0.32, 0.58), (-0.58, 0.58), (-0.6, 0.5)], 0.5, white, bevel=0.03)]
+    parts += [box("side", (0.24, 0.512, 0.16), (x, 0, 0.46), glass, 0.0) for x in (-0.42, -0.14, 0.13)] + [box("band", (1.16, 0.512, 0.05), (-0.01, 0, 0.27), yellow)]
+    screen = box("screen", (0.02, 0.42, 0.24), (0, 0, 0), glass)
+    screen.rotation_euler = (0, math.radians(-32), 0)
+    screen.location = (0.4, 0, 0.47)
+    bpy.context.view_layer.update()
+    screen.data.transform(screen.rotation_euler.to_matrix().to_4x4())
+    screen.rotation_euler = (0, 0, 0)
+    parts += [screen] + [tube("wheel", 0.11, 0.08, (x, y, 0.11), dark, axis="Y", seg=12) for x in (-0.36, 0.36) for y in (-0.22, 0.22)] + [ball("lamp", 0.035, (0.59, y, 0.24), LAMP) for y in (-0.17, 0.17)]
+    join("Taxi", parts, (0, 0, 0))
+
+
+@model
+def AlgebraFlag():
+    """A flag that marks a place on the map. Its foot is the origin, and it is 1.7 units high."""
+    join("Pole", [tube("pole", 0.035, 1.7, (0, 0, 0.85), STEEL, seg=8), lathe("foot", [(0, 0), (0.18, 0), (0.18, 0.05), (0.05, 0.09), (0, 0.09)], mat("Matte", "334155"), seg=14)], (0, 0, 0))
+    join("Cloth", [side_profile("cloth", [(0.03, 1.15), (0.85, 1.4), (0.03, 1.68)], 0.03, mat("Paint", "E11D48"), bevel=0.005)], (0, 0, 0))

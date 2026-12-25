@@ -20,11 +20,11 @@ only its own section.
 | Quadratic equations by factors; the product that is zero | `algebra-tiles`, `exam-algebra-garden-path`\* |
 | The quadratic formula, with rounding to a number of decimal places | `roots-and-water-level`, `exam-algebra-picture-frame`\* |
 | Nature of roots: real, equal, rational, non-real; values of k | `roots-and-water-level`, `exam-algebra-drone-net`\* |
-| Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`\*, `exam-algebra-safe-depth`\* |
-| Substitution (the k-method) and equations with exponents | `power-blocks`\*, `exam-algebra-hidden-quadratic`\* |
-| Exponential laws; surds; simplifying without a calculator | `power-blocks`\*, `surd-squares`\*, `exam-algebra-surd-tiles`\* |
-| Equations with surds: square both sides and test the roots | `squaring-trap`\*, `exam-algebra-ladder-surd`\* |
-| Simultaneous equations, one linear and one quadratic | `paths-that-meet`\*, `exam-algebra-two-paths`\* |
+| Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`, `exam-algebra-safe-depth`\* |
+| Substitution (the k-method) and equations with exponents | `power-blocks`, `exam-algebra-hidden-quadratic`\* |
+| Exponential laws; surds; simplifying without a calculator | `power-blocks`, `surd-squares`, `exam-algebra-surd-tiles`\* |
+| Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd`\* |
+| Simultaneous equations, one linear and one quadratic | `paths-that-meet`, `exam-algebra-two-paths`\* |
 | Problem solving with number facts and equations | `exam-algebra-digits-and-powers`\* |
 
 ### Patterns, sequences and series (25 marks)

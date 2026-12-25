@@ -9,6 +9,11 @@ namespace Quest.Lab
         {
             () => new AlgebraTiles(),
             () => new RootsAndWaterLevel(),
+            () => new TunnelInequality(),
+            () => new PowerBlocks(),
+            () => new SurdSquares(),
+            () => new SquaringTrap(),
+            () => new PathsThatMeet(),
         };
     }
 }

@@ -13,7 +13,7 @@ namespace Quest.Lab
     public class RootsAndWaterLevel : MathsActivity
     {
         class Valley { public int A = 1, B, C; public double At(double x) => A * x * x + B * x + C; public double Low => C - B * B / (4.0 * A); public double Middle => -B / (2.0 * A); public string Text => Poly("x", A, B, C); }
-        const string InkD = "FBBF24", Water = "2F8FCF"; const double Tall = 0.5, Rim = 10;
+        const string InkD = "FBBF24", Water = "1668B0"; const double Tall = 0.5, Rim = 10;
         static readonly string[] Kinds = { "Real, unequal and rational", "Real, unequal and irrational", "Real and equal", "Not real" }, Short = { "real, unequal, rational", "real, unequal, irrational", "real, equal", "not real" };
         Valley own, now; LabSlider k; LabChoice say; Plane plane; Curve ground; Outline level, width; Region wet; Spot left, right; Name between; Handle pull; Shape soil, grass, lake; Prop hippo; Prop[] reeds; double time; bool guest, secret; readonly bool[] kept = new bool[4];
 
@@ -35,7 +35,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             var some = new[] { (-4, 1), (-3, -1), (-2, -2), (-1, -3), (1, -3), (2, -1), (3, -1), (-2, -1), (-3, 0), (2, -2) }[Random.Next(10)]; own = now = new Valley { B = some.Item1, C = some.Item2 };
-            Scene.Room = "AlgebraKloof"; soil = Scene.Shape("9C7447"); grass = Scene.Shape("A9A34C"); lake = Scene.Shape(Water, 0.6, true);
+            Scene.Room = "AlgebraKloof"; soil = Scene.Shape("9C7447"); grass = Scene.Shape("93A04A"); lake = Scene.Shape(Water, 0.85, true);
             reeds = Enumerable.Range(0, 6).Select(_ => Scene.Add("AlgebraReeds")).ToArray(); hippo = Scene.Add("AlgebraHippo");
             plane = new Plane(Scene, -6, 6, -6.5, 10.5, 1, Tall) { StepX = 1, StepY = 2, BoardAlpha = 0.42, NameX = "`x` (m)", NameY = "`y` (m)" };
             wet = plane.Region(Water, x => Math.Min(k.Value, now.At(x)), -6, 6, 0.3); wet.Under = _ => -6.5;
@@ -45,11 +45,11 @@ namespace Quest.Lab
             k = Slider("k", "Water level `k`", -6, 9, 0.25, 0, "m", Moved);
             say = Choice("say", "The roots are", Kinds); say.Visible = () => !guest;
             Button("back", "Back to the valley", () => { guest = secret = false; now = own; k.Set(Start()); Moved(); }, true).Visible = () => guest;
-            pull = plane.Grip("pull", "water level", 5.4, 0, (x, y) => k.Set(y), 0.25, "2563EB");
+            pull = plane.Grip("pull", "water level", -5.4, 0, (x, y) => k.Set(y), 0.25, "2563EB");
 
-            Formula = () => D < 0 ? $"`x = ({Num(-now.B)} +- sqrt(col({InkD} ; {Num(D)})))/{2 * now.A}`" : $"`x = ({Num(-now.B)} +- sqrt(col({InkD} ; {Num(D)})))/{2 * now.A}{(D == 0 ? $" = {Num(now.Middle)}" : IsSquare((long)D) && !secret ? $" = {Num(X1, 2)}` or `{Num(X2, 2)}" : "")}`";
+            Formula = () => secret ? $"`x = (-b +- sqrt(col({InkD} ; Delta)))/(2a)`" : D < 0 ? $"`x = ({Num(-now.B)} +- sqrt(col({InkD} ; {Num(D)})))/{2 * now.A}`" : $"`x = ({Num(-now.B)} +- sqrt(col({InkD} ; {Num(D)})))/{2 * now.A}{(D == 0 ? $" = {Num(now.Middle)}" : IsSquare((long)D) && !secret ? $" = {Num(X1, 2)}` or `{Num(X2, 2)}" : "")}`";
             Read("Equation", () => $"`{Quadratic(now.A, now.B, now.C - k.Value)} = 0`");
-            Read("`Delta = b^2 - 4ac`", () => $"`{Num(D)}`");
+            Read("`Delta = b^2 - 4ac`", () => secret ? "?" : $"`{Num(D)}`");
             Table.Columns = new[] { new Column("`k`"), new Column("`Delta`", "", 0), new Column("Shores", "", 0), new Column("Roots") }; Table.Needed = 4; Table.MaxRows = 4;
             k.Value = Start(); Message = "Two shores mean two roots. Move the water level and watch `Delta`."; Ask();
         }
@@ -76,8 +76,8 @@ namespace Quest.Lab
             }
             bool two = D > 0, one = D == 0; lake.Visible = two;
             if (two && Math.Abs(filled - (k.Value * 100 + now.A * 7919 + now.B * 31 + now.C)) > 1e-9) { filled = k.Value * 100 + now.A * 7919 + now.B * 31 + now.C; lake.Between(x => Math.Min(lv, now.At(x) * Tall), _ => lv, 0, 0, 0.02, 16, Places(X1, X2, 40)); }
-            level.Points = new[] { (-6.0, k.Value), (6.0, k.Value) }; plane.Put(pull, 5.4, k.Value);
-            left.Visible = two || one; right.Visible = two; width.Visible = between.Visible = two && now.A == 1; width.Points = two ? new[] { (X1, k.Value), (X2, k.Value) } : new (double, double)[0];
+            level.Points = new[] { (-6.0, k.Value), (6.0, k.Value) }; plane.Put(pull, -5.4, k.Value);
+            left.Visible = two || one; right.Visible = two; width.Visible = between.Visible = two && now.A == 1 && !secret; width.Points = two ? new[] { (X1, k.Value), (X2, k.Value) } : new (double, double)[0];
             if (two || one)
             {
                 left.To(two ? X1 : now.Middle, k.Value); left.Name.Side = two ? 165 : 270; left.Name.Text = secret ? "`x = ?`" : $"`x = {Num(left.X, 2)}`"; if (two) { right.To(X2, k.Value); right.Name.Text = secret ? "`x = ?`" : $"`x = {Num(X2, 2)}`"; }
@@ -86,7 +86,7 @@ namespace Quest.Lab
             hippo.Visible = two && X2 - X1 > 3 && (k.Value - now.Low) > 1.5; hippo.At = new V3(now.Middle + 0.4 * Math.Sin(time * 0.3), lv + 0.02 * Math.Sin(time * 1.7), 3.2); hippo.Scale = 0.75;
             for (int i = 0; i < 6; i++) { var r = reeds[i]; r.Visible = two; double z = 1.1 + i / 2 * 2.6 + (i % 2) * 1.2; r.At = new V3(i % 2 == 0 ? (two ? X1 : 0) + 0.08 : (two ? X2 : 0) - 0.08, lv, z); r.Scale = 0.9; r.Turn = new V3(0, i * 70, 0); }
         }
-        string drawn = ""; double filled = double.NaN;
+        string drawn = ""; double filled = -1e9;
 
         protected override Cell[] Measure()
         {

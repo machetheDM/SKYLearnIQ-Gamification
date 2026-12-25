@@ -96,8 +96,156 @@ public static partial class LabTests
         });
         yield return ("roots-and-water-level: the water stands in the scene where the numbers say", () =>
         {
-            var b = new Bench("roots-and-water-level", 5); var s = b.E.Scene; var plane = s.Planes[0]; var eye = plane.At(0, 2) + new V3(0, 0, -20); s.Drag("pull", eye, plane.At(5.4, 4.1, 8) - eye); b.Wait(0.2); Close(((LabSlider)b.E.Controls[0]).Value, 4, 1e-9, "the grip");
+            var b = new Bench("roots-and-water-level", 5); var s = b.E.Scene; var plane = s.Planes[0]; var eye = plane.At(0, 2) + new V3(0, 0, -20); s.Drag("pull", eye, plane.At(-5.4, 4.1, 8) - eye); b.Wait(0.2); Close(((LabSlider)b.E.Controls[0]).Value, 4, 1e-9, "the grip");
             var roots = AlgebraZeros(AlgebraSides(b.Read("Equation").Trim('`'))); var names = s.Signs.Where(x => x.Visible && x.Text.StartsWith("`x =")).Select(x => NumbersIn(x.Text).x).OrderBy(x => x).ToArray(); Is(names.Length == 2, "two shores"); for (int i = 0; i < 2; i++) Close(names[i], roots[i], 0.006, "shore");
+        });
+        yield return ("tunnel-inequality: a wrong colour stops the test at a place that proves it, and the right one passes", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("tunnel-inequality", seed); var part = (LabChoice)b.E.Controls.First(c => c.Id == "part"); var ends = (LabChoice)b.E.Controls.First(c => c.Id == "ends");
+                for (int round = 0; round < 3; round++)
+                {
+                    string text = b.Read("Where is this true?").Trim('`'), op = text.Contains("<=") ? "<=" : ">"; var sides = text.Split(new[] { op }, StringSplitOptions.None); var f = Expr.Read(sides[0]); double h = Expr.Read(sides[1]).Value;
+                    bool True(double x) { double v = f.At(_ => x); return op == ">" ? v > h + 1e-9 : v <= h + 1e-9; }
+                    var edges = new List<double>(); for (double x = -6.5; x <= 6.5; x += 0.5) if (Math.Abs(f.At(_ => x) - h) < 1e-9) edges.Add(x); Is(edges.Count == 2, $"seed {seed}: {text}"); bool between = True((edges[0] + edges[1]) / 2), full = True(edges[0]);
+                    for (double x = -7; x <= 7; x += 0.25) if (True(x)) Is(f.At(_ => x) > 0.3, $"seed {seed}: the height is {f.At(_ => x)} at {x} in {text}");
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round, "not tested yet"); b.Set("q", edges[1]).Set("p", edges[0]); 
+                    if (seed <= 12) foreach (var (i, j) in new[] { (between ? 1 : 0, full ? 1 : 0), (between ? 0 : 1, full ? 0 : 1) })
+                    {
+                        b.Pick("part", part.Options[i]).Pick("ends", ends.Options[j]).Press("test").Wait(7); string say = b.E.Message; b.E.Record(); Is(b.E.Table.Rows.Count == round, "a wrong answer was recorded");
+                        double x = NumbersIn(say.Split('`')[1]).x, v = f.At(_ => x); Is(NumbersList(say).Any(n => Math.Abs(n - v) < 0.001), $"seed {seed}: the height at {x} is {v}, but: {say}");
+                        bool painted = Math.Abs(x - edges[0]) < 1e-9 || Math.Abs(x - edges[1]) < 1e-9 ? j == 1 : (x > edges[0] && x < edges[1]) == (i == 0); Is(painted != True(x), $"seed {seed}: {x} is not a reason: {say}");
+                    }
+                    b.Pick("part", part.Options[between ? 0 : 1]).Pick("ends", ends.Options[full ? 1 : 0]).Press("test").Wait(6.5).Record(); var line = NumberLine.Read(AlgebraIn(b.E.Table.Rows[round][1].Text).Aggregate((x, y) => x + " or " + y)); var set = NumberLine.Read("x ∈ " + b.E.Table.Rows[round][2].Text.Trim('`').Replace("oo", "∞").Replace("∪ ", "or x ∈ "));
+                    for (double x = -9; x <= 9; x += 0.25) Is(line.Has(x) == True(x) && set.Has(x) == True(x), $"seed {seed}: the table at {x}"); if (round < 2) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("tunnel-inequality: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("tunnel-inequality", seed);
+                foreach (var c in new[] { "On or under the x-axis", "A square on one side", "Don't divide an inequality by x", "A negative number in front", "Colour the number line" })
+                {
+                    var q = b.Q(c); string text = AlgebraIn(q.Ask).First(t => t.Contains('<') || t.Contains('>')), op = new[] { "<=", ">=", "<", ">" }.First(o => text.Contains(o)); var s = text.Split(new[] { op }, StringSplitOptions.None); Expr l = Expr.Read(s[0]), r = Expr.Read(s[1]); if (q.Check != null) q.Solve();
+                    var set = NumberLine.Read(q.Reply?.Model ?? AlgebraIn(b.E.Formula()).Aggregate((x, y) => x + " or " + y));
+                    for (int i = -40; i <= 40; i++) { double x = i / 4.0, d = l.At(_ => x) - r.At(_ => x); bool yes = op == "<=" ? d <= 0 : op == ">=" ? d >= 0 : op == "<" ? d < 0 : d > 0; Is(set.Has(x) == yes, $"seed {seed}: {text} at {x}"); }
+                }
+                var pick = b.Q("Interval notation"); var want = NumberLine.Read(AlgebraIn(pick.Ask).Aggregate((x, y) => x + " or " + y)); var got = NumberLine.Read("x ∈ " + pick.Options[pick.Right].Trim('`').Replace("oo", "∞").Replace("∪ ", "or x ∈ ")); for (int i = -20; i <= 20; i++) Is(want.Has(i / 2.0) == got.Has(i / 2.0), "interval notation");
+            }
+        });
+        yield return ("power-blocks: the boxes in the scene are the powers in the formula, and every order has one answer", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("power-blocks", seed);
+                var order = NumbersList(System.Text.RegularExpressions.Regex.Replace(b.E.Message.Substring(8), @"2\^", " ")); int n = (int)order[0], row = (int)order[1], layers = (int)order[2]; Is(n - row - layers >= 1 && n - row - layers <= 3, "a depth that the slider has"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "too early");
+                b.Set("a", row).Set("c", layers).Set("b", n - row - layers).Wait(0.1); Is(b.Read("Boxes") == Exact.Num(Math.Pow(2, n)), $"seed {seed}: {b.Read("Boxes")} boxes"); b.Record();
+                for (int round = 1; round < 3; round++)
+                {
+                    b.Press("next").Wait(0.1); string eq = AlgebraIn(b.Read("Order"))[0]; string f = round == 1 ? eq : eq.Replace("k", "(2^x)"); var g = AlgebraSides(f); int right = -1;
+                    for (int x = 0; x <= 4; x++) { b.Set("x", x).Wait(0.1); double less = g(x); if (Math.Abs(less) < 1e-9) { Is(right < 0, "two answers"); right = x; } else { b.E.Record(); Is(b.E.Table.Rows.Count == round, $"seed {seed}: x = {x} is wrong for {f}"); } }
+                    Is(right > 0, $"seed {seed}: no answer for {f}"); b.Set("x", right).Wait(0.1).Record(); Is(b.E.Table.Rows[round][2].Text == $"`x = {right}`", "the table"); var how = AlgebraIn(b.E.Table.Rows[round][1].Text)[0]; if (round == 1) Close(AlgebraSides(how)(right), 0, 1e-9, how);
+                    // Count the boxes that are drawn: 24 corners for one box.
+                    if (seed <= 10) { var s = b.E.Scene.Shapes; int All(string c) => s.Where(q => q.Visible && q.Colour == c).Sum(q => q.Points.Length / 72); int seen = All("E9963A") + All("F4C04E"), sold = All("DC2626"); Is(seen == int.Parse(b.Read("Boxes")), $"{seen} boxes are drawn, not {b.Read("Boxes")}"); if (round == 2) Is(seen + sold == (int)Math.Pow(4, right), "the square"); }
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("power-blocks: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("power-blocks", seed);
+                foreach (var c in new[] { "Laws of exponents", "Take out a common factor" }) { var e = Expr.Read(AlgebraIn(b.Q(c).Ask).Last()); double v = Expr.Read(b.Q(c).Reply.Model).Value; foreach (double n in new[] { 0, 1, 2.5, -1.3 }) Close(e.At(_ => n), v, 1e-9, $"seed {seed} {c}"); }
+                foreach (var c in new[] { "Equation with a common factor", "The k-method", "An exponent that is a fraction" }) { string e = AlgebraIn(b.Q(c).Ask).Last(); double x = Expr.Read(b.Q(c).Reply.Model.Split('=')[1]).Value; var f = AlgebraSides(e); Close(f(x), 0, 1e-9, $"seed {seed}: {e}"); int turns = 0; for (double t = c.StartsWith("An") ? 0.05 : -9; t < 30; t += 0.1) if (f(t) > 0 != f(t + 0.1) > 0) turns++; Is(turns == 1, $"seed {seed}: {e} has {turns} roots"); }
+            }
+        });
+        yield return ("surd-squares: every cloth has one simplest cut, and the patches have the area in the text", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("surd-squares", seed);
+                for (int round = 0; round < 3; round++)
+                {
+                    string at = $"seed {seed}, cloth {round + 1}"; b.E.Record(); Is(b.E.Table.Rows.Count == round, at + ": too early"); var first = AlgebraIn(b.E.Formula())[0]; double whole = Expr.Read(first.Split('=')[0]).Value; var good = new List<(int, int)>();
+                    for (int n = 1; n <= 8; n++) for (int m = 1; m <= (round == 1 ? 8 : 1); m++)
+                    {
+                        b.Set("n", n); if (round == 1) b.Set("m", m); foreach (var side in AlgebraIn(b.E.Formula())[0].Split('=')) if (!side.Contains(',')) Close(Expr.Read(side.Replace("col(F87171 ; ", "(")).Value, whole, 1e-9, $"{at}: {b.E.Formula()}");
+                        b.E.Record(); if (b.E.Table.Rows.Count > round) { good.Add((n, m)); break; }
+                    }
+                    Is(good.Count > 0, at + ": no cut can be recorded"); var form = Expr.Read(b.E.Table.Rows[round][2].Text.Trim('`')); Close(form.Value, whole, 1e-9, at); Is(form.IsSimplest(), at + ": " + b.E.Table.Rows[round][2].Text);
+                    b.Wait(0.1); if (round < 2) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("surd-squares: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("surd-squares", seed); foreach (var c in new[] { "Simplest form of a surd", "Add and subtract surds", "Multiply surds" }) { var right = Expr.Read(b.Q(c).Reply.Model); Close(right.Value, Expr.Read(AlgebraIn(b.Q(c).Ask)[0]).Value, 1e-9, $"seed {seed} {c}"); Is(right.IsSimplest(), "simplest form"); }
+                var line = AlgebraIn(b.Q("No surd under the line").Ask)[0].Split('='); double a = Expr.Read(b.Q("No surd under the line").Reply.Model).Value; Close(Expr.Read(line[0]).Value, Expr.Read(line[1]).At(_ => a), 1e-9, "a");
+                var two = AlgebraIn(b.Q("Compare surds").Ask).Select(t => Expr.Read(t).Value).ToArray(); Close(Expr.Read(b.Q("Compare surds").Reply.Model).Value, two.Max(), 1e-9, "the larger surd"); Is(two[0] != two[1], "different");
+                var sum = b.Q("The root of a sum"); var s = AlgebraIn(sum.Ask)[0]; double both = Expr.Read(s).Value, one = Expr.Read(AlgebraIn(sum.Options[sum.Right])[0]).Value; Is(one < both && NumbersIn(sum.Options[sum.Right]).x == both, "root of a sum");
+            }
+        });
+        yield return ("squaring-trap: the balance finds the candidates, and only true solutions are recorded", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("squaring-trap", seed); var views = ((LabChoice)b.E.Controls.First(c => c.Id == "view")).Options; var keeps = ((LabChoice)b.E.Controls.First(c => c.Id == "keep")).Options; var kinds = new HashSet<int>();
+                for (int round = 0; round < 3; round++)
+                {
+                    string text = b.Read("Equation").Trim('`'); var f = AlgebraSides(text); var s = text.Split('='); Expr l = Expr.Read(s[0]), r = Expr.Read(s[1]); var both = new List<double>(); var real = new List<double>();
+                    for (double x = -6; x <= 6; x += 0.5) { double u = l.At(_ => x), v = r.At(_ => x); if (Expr.Real(u) && Math.Abs(u * u - v * v) < 1e-9) both.Add(x); if (Expr.Real(u) && Math.Abs(u - v) < 1e-9) real.Add(x); }
+                    Is(both.Count == 2 && real.Count >= 1, $"seed {seed}: {text} has {both.Count} candidates"); AlgebraSameRoots(text, real, string.Join(" or ", AlgebraZeros(f, -12, 12, 9600).Select(z => $"x = {Exact.Num(z, 6)}"))); int right = real.Count == 2 ? 2 : real[0] == both[0] ? 0 : 1; kinds.Add(right);
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round, "too early"); b.Pick("view", views[1]); foreach (double x in both) { b.Set("x", x == 0 ? 1 : 0).Set("x", x).Wait(1.2); Is(Math.Abs(b.E.Scene.Props[0]["Beam"].Turn.Z) < 0.2, "level after squaring"); }
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round, "not tested"); b.Pick("view", views[0]); foreach (double x in both) { b.Set("x", x == 0 ? 1 : 0).Set("x", x).Wait(1.2); Is(Math.Abs(b.E.Scene.Props[0]["Beam"].Turn.Z) < 0.2 == real.Contains(x), $"seed {seed}: level at {x} in {text}"); }
+                    b.Pick("keep", keeps[(right + 1) % 3]); b.E.Record(); Is(b.E.Table.Rows.Count == round, "a wrong choice was recorded"); b.Pick("keep", keeps[right]).Record(); AlgebraSameRoots("the table", real, string.Join(" or ", AlgebraIn(b.E.Table.Rows[round][2].Text))); if (round < 2) b.Press("next").Wait(0.1);
+                }
+                Is(kinds.Count == 3, "the three equations end in three ways"); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("squaring-trap: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("squaring-trap", seed); foreach (var c in new[] { "Equation with a surd", "A hidden quadratic equation" }) { string e = AlgebraIn(b.Q(c).Ask).Last(); AlgebraSameRoots($"seed {seed} {e}", AlgebraZeros(AlgebraSides(e), -12, 40, 20800), b.Q(c).Reply.Model); }
+                // Every line of the solution holds at the solution, and the wrong line of Thandi does not.
+                var q = b.Q("The steps in order"); double x = Expr.Read(AlgebraIn(q.Steps.Lines[5])[0].Split('=')[1]).Value; foreach (var line in q.Steps.Lines.Take(4)) Close(AlgebraSides(AlgebraIn(line)[0])(x), 0, 1e-9, $"seed {seed}: {line} at {x}"); AlgebraSameRoots("two values", AlgebraZeros(AlgebraSides(AlgebraIn(q.Steps.Lines[2])[0])), string.Join(" or ", AlgebraIn(q.Steps.Lines[4]))); Close(AlgebraSides(AlgebraIn(q.Ask)[0])(x), 0, 1e-9, "the solution"); double no = Expr.Read(AlgebraIn(q.Steps.Extra[0])[0].Split('=')[1]).Value; Is(Math.Abs(AlgebraSides(AlgebraIn(q.Ask)[0])(no)) > 0.5, "the other value fails");
+                var bad = b.Q("Square a bracket"); Is(Math.Abs(AlgebraSides(AlgebraIn(bad.Options[1])[0])(x)) > 0.5, "the wrong line is wrong");
+                var none = AlgebraIn(b.Q("A root is never negative").Ask)[0]; Is(AlgebraZeros(AlgebraSides(none)).Count == 0, none);
+            }
+        });
+        yield return ("paths-that-meet: flags only stand where both equations are true", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("paths-that-meet", seed);
+                for (int round = 0; round < 3; round++)
+                {
+                    string road = b.Read("Road").Trim('`'), curve = b.Read("Curve").Trim('`'); var line = Expr.Read(road.Split('=')[1]); var c = curve.Split('='); Expr l = Expr.Read(c[0]), r = Expr.Read(c[1]); double Gap(double x) { double y = line.At(_ => x); double V(string n) => n == "x" ? x : y; return l.At(V) - r.At(V); }
+                    var put = new List<double>(); for (double x = -8; x <= 8; x += 0.5) { b.Set("x", x); if (Math.Abs(Gap(x)) < 1e-9) put.Add(x); if (!b.E.Controls.First(k => k.Id == "flag").Visible()) continue; b.Press("flag"); }
+                    b.Wait(0.1); Is(put.Count == 2 && AlgebraZeros(Gap, -12, 12, 9600).Count == 2, $"seed {seed}: {road} and {curve} meet {put.Count} times"); Is(b.E.Scene.Props.Count(p => p.Visible && p.Model.Name == "AlgebraFlag") == 2, "two flags"); b.Record(); var row = b.E.Table.Rows[round]; AlgebraSameRoots(row[1].Text, put, string.Join(" or ", AlgebraZeros(AlgebraSides(row[1].Text.Trim('`')), -12, 12, 9600).Select(z => $"x = {Exact.Num(z, 6)}")));
+                    var at = AlgebraIn(row[2].Text).Select(NumbersIn).ToArray(); for (int i = 0; i < 2; i++) { Close(at[i].x, put[i], 1e-9, "x"); Close(at[i].y, line.At(_ => put[i]), 1e-9, "y"); Is(Math.Abs(at[i].x) <= 6.5 && at[i].y > -6 && at[i].y < 7, "on the map"); } if (round < 2) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("paths-that-meet: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("paths-that-meet", seed); string at = "seed " + seed; var m = AlgebraIn(b.Q("Substitute").Ask); Expr path = Expr.Read(m[0].Split('=')[1]), road = Expr.Read(m[1].Split('=')[1]); var meet = AlgebraZeros(x => path.At(_ => x) - road.At(_ => x));
+                AlgebraSameRoots(at, meet, b.Q("Values of x").Reply.Model); AlgebraSameRoots(at, meet, string.Join(" or ", AlgebraZeros(AlgebraSides(b.Q("Substitute").Reply.Model)).Select(z => $"x = {Exact.Num(z, 6)}"))); var p = NumbersIn(b.Q("Both coordinates").Reply.Model); Close(p.x, meet[1], 1e-6, at); Close(p.y, path.At(_ => meet[1]), 1e-5, at);
+                var two = AlgebraIn(b.Q("A river xy = k").Ask); var q = NumbersIn(b.Q("A river xy = k").Reply.Model); foreach (var e in two.Take(2)) { var s = e.Split('='); Close(Expr.Read(s[0]).At(n => n == "x" ? q.x : q.y), Expr.Read(s[1]).Value, 1e-9, $"{at}: {e}"); } Is(q.x < 0, "negative x");
+                var touch = AlgebraIn(b.Q("A road that only touches").Ask); double k = Expr.Read(b.Q("A road that only touches").Reply.Model.Split('=')[1]).Value; Expr line = Expr.Read(touch[1].Split('=')[1]), bend = Expr.Read(touch[2].Split('=')[1]); double least = double.MaxValue; for (int i = -8000; i <= 8000; i++) least = Math.Min(least, bend.At(_ => i / 1000.0) - line.At(n => n == "k" ? k : i / 1000.0)); Close(least, 0, 1e-6, at + ": it touches");
+                var wrong = b.Q("Find the mistake"); var first = AlgebraZeros(AlgebraSides(AlgebraIn(wrong.Options[1])[0])); var third = AlgebraSides(AlgebraIn(wrong.Options[2])[0]); Is(first.Count == 2 && first.Any(x => Math.Abs(third(x)) > 0.1), at + ": the wrong line");
+            }
         });
     }
 }
