@@ -332,3 +332,73 @@ def AnalyticalShip():
 def AnalyticalBuoy():
     """A yellow buoy that marks the danger circle."""
     join("Buoy", [lathe("body", [(0, -0.04), (0.09, -0.02), (0.1, 0.05), (0.04, 0.09), (0.025, 0.2), (0, 0.2)], mat("Paint", "FACC15"), seg=12), ball("light", 0.032, (0, 0, 0.22), mat("Glow", "EF4444"))])
+
+
+# ---- two-circles: wheels in a workshop, 1 unit is 10 cm. The plane of the wheels stands upright at y = 0 -------------------
+@model
+def AnalyticalWorkshop():
+    """Room: the pale wall and the floor of a workshop. The floor is at z = -6.4 and the wall at y = 2.4."""
+    rnd = random.Random(9)
+    parts = [box("wall", (70, 0.3, 34), (0, 2.6, 6), mat("Matte", "E6EBEF")), box("skirt", (70, 0.12, 0.5), (0, 2.4, -6.2), mat("Matte", "94A3B8")), box("floor", (70, 30, 0.3), (0, -8, -6.55), mat("Matte", "A9A295"))]
+    parts += [box("band", (70, 0.02, 0.28), (0, 2.44, -4.9), mat("Matte", "F59E0B"))] + [box("joint", (0.04, 0.02, 28), (x * 5.2, 2.44, 8), mat("Matte", "D5DDE4")) for x in range(-6, 7)]
+    join("Wall", parts)
+    tools = []
+    for s in (-1, 1):
+        x0 = s * 13.2
+        tools += [box("board", (7.2, 0.1, 6), (x0, 2.38, 1.6), mat("Matte", "C9A877"), 0.04)]
+        for i in range(5):
+            x = x0 - 2.6 + i * 1.3
+            tools += [box("shaft", (0.2, 0.08, 1.8 + 0.25 * i), (x, 2.28, 2.6 - 0.12 * i), mat("Metal", "B8BFC8"), 0.03), tube("head", 0.3 + 0.03 * i, 0.1, (x, 2.28, 3.7), mat("Metal", "9AA3AE"), axis="Y", seg=6)]
+        for i in range(4):
+            tools.append(box("tin", (0.8, 0.5, 0.9), (x0 - 2 + i * 1.3, 2.1, -0.4), mat("Paint", ("DC2626", "2563EB", "10B981", "F59E0B")[i]), 0.05))
+        tools += [box("bench", (8, 3, 0.3), (x0, 1.0, -3.9), WOOD, 0.04)] + [box("leg", (0.3, 0.3, 2.4), (x0 + a * 3.5, 0.2, -5.2), mat("Matte", "6B4A2F")) for a in (-1, 1)] + [box("crate", (rnd.uniform(1.2, 1.8), 1.2, rnd.uniform(0.8, 1.2)), (x0 + s * 0.9 * k, 1.0, -3.2), mat("Matte", c), 0.03) for k, c in ((-2, "B98B56"), (1, "7C8A97"))]
+    join("Tools", tools)
+
+
+def _disc(name, r0, r1, depth, m, seg=56, at=0.0):
+    """A flat ring or disc that stands up and faces -y."""
+    prof = [(r0, -depth / 2), (r1, -depth / 2), (r1, depth / 2), (r0, depth / 2), (r0, -depth / 2)] if r0 else [(0, -depth / 2), (r1, -depth / 2), (r1, depth / 2), (0, depth / 2)]
+    o = lathe(name, prof, m, seg=seg, smooth=False)
+    o.data.transform(Matrix.Rotation(math.pi / 2, 4, "X"))
+    o.location = (0, at, 0)
+    return o
+
+
+@model
+def AnalyticalWheel():
+    """A wheel with a rubber edge. Its radius is 1 and its middle is the origin. It turns about z in the lab."""
+    paint = mat("Paint", "94A3B8")
+    join("Tyre", [_disc("tyre", 0.9, 1.0, 0.3, RUBBER, 72)], (0, 0, 0))
+    join("Body", [_disc("rim", 0.8, 0.9, 0.24, paint, 56), _disc("hub", 0, 0.2, 0.3, paint, 28)] + [_spoke(i * math.tau / 5, paint) for i in range(5)], (0, 0, 0))
+    join("Mark", [_disc("dot", 0, 0.07, 0.06, mat("Paint", "FACC15"), 18, -0.12)], (0, 0, 0))
+    bpy.data.objects["Mark"].data.transform(Matrix.Translation((0.0, 0, 0.85)))
+
+
+def _spoke(a, m):
+    o = box("spoke", (0.66, 0.14, 0.14), (0, 0, 0), m)
+    o.data.transform(Matrix.Rotation(-a, 4, "Y") @ Matrix.Translation((0.5, 0, 0)))
+    return o
+
+
+@model
+def AnalyticalHoop():
+    """A large ring that other wheels roll inside. Its inner radius is 1."""
+    join("Hoop", [_disc("rubber", 1.0, 1.03, 0.34, RUBBER, 80), _disc("steel", 1.03, 1.1, 0.3, mat("Paint", "94A3B8"), 80)] + [_mark(i * math.tau / 10) for i in range(10)], (0, 0, 0))
+
+
+def _mark(a):
+    o = _disc("bolt", 0, 0.022, 0.05, mat("Paint", "FACC15"), 10, 0)
+    o.data.transform(Matrix.Translation((1.065 * math.cos(a), -0.16, 1.065 * math.sin(a))))
+    return o
+
+
+@model
+def AnalyticalMotor():
+    """An electric motor behind the wheel. Its shaft is the origin and points to the viewer."""
+    join("Motor", [tube("case", 0.62, 1.1, (0, 1.15, 0), mat("Paint", "047857"), axis="Y", seg=24), tube("shaft", 0.1, 1.2, (0, 0.4, 0), STEEL, axis="Y", seg=14), box("box", (0.5, 0.5, 0.3), (0, 1.1, 0.68), mat("Matte", "2A3642"), 0.03), tube("nut", 0.13, 0.1, (0, -0.2, 0), STEEL, axis="Y", seg=6)])
+
+
+@model
+def AnalyticalAxle():
+    """An axle that holds a wheel on the wall. It is at the origin and points to the viewer."""
+    join("Axle", [tube("shaft", 0.09, 2.6, (0, 1.1, 0), STEEL, axis="Y", seg=14), tube("plate", 0.45, 0.12, (0, 2.3, 0), mat("Matte", "64748B"), axis="Y", seg=20), tube("nut", 0.13, 0.1, (0, -0.2, 0), STEEL, axis="Y", seg=6)])

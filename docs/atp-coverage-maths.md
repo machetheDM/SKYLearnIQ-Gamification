@@ -117,7 +117,7 @@ only its own section.
 | Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`\*, `exam-analytical-parallelogram-roof`\* |
 | Inclination of a line, and angles between lines | `inclination-boom`, `exam-analytical-inclination`\* |
 | Properties of triangles and quadrilaterals by calculation; area | `shape-prover`, `exam-analytical-parallelogram-roof`\*, `exam-analytical-kite`\* |
-| Circle with any centre; from the expanded form to centre and radius | `circle-equation`\*, `exam-analytical-circle-expanded`\*, `exam-mast-and-road` |
+| Circle with any centre; from the expanded form to centre and radius | `circle-equation`, `exam-analytical-circle-expanded`\*, `exam-mast-and-road` |
 | Equation of a tangent; tangent ⊥ radius | `tangent-road`\*, `exam-mast-and-road`, `exam-analytical-circle-triangle`\* |
 | Length of a tangent from an outside point | `tangent-road`\*, `exam-analytical-tangent-length`\* |
 | Position of two circles; lines that cut, touch or miss a circle | `two-circles`\*, `exam-analytical-two-circles`\*, `exam-mast-and-road` |

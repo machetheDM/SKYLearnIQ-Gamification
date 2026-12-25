@@ -137,6 +137,44 @@ public static partial class LabTests
                 var q = b.Q("Build a kite"); n = NumbersList(q.Ask); q.Show(); b.Wait(0.05); int good = 0; for (int x = -7; x <= 7; x++) for (int y = -4; y <= 5; y++) { b.Set("dx", x).Set("dy", y); bool kite = Math.Abs(D(n[0], n[1], x, y) - D(n[0], n[1], n[2], n[3])) < 1e-9 && Math.Abs(D(n[4], n[5], x, y) - D(n[4], n[5], n[2], n[3])) < 1e-9 && (x, y) != (n[2], n[3]); Is(kite == (q.Check().Is == Judged.Right), $"{at}kite at ({x} ; {y})"); if (kite) good++; } Is(good == 1, at + "one kite");
             }
         });
+        yield return ("circle-equation: Show and Prove keep every name readable, and don't give the answer", () => ShowsAndProves("circle-equation", 40));
+        yield return ("circle-equation: the task, the field in the scene and both equations agree", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("circle-equation", seed); var s = b.E.Scene; string at = $"seed {seed}: "; (double x, double y) P(string name) => NumbersIn(s.Signs.First(q => q.Visible && q.Text.StartsWith($"`{name}(")).Text.Substring(2));
+                Func<double, double, double> Left(string equation) { var e = equation.Split('='); Expr l = Expr.Read(e[0]), r = Expr.Read(e[1]); return (x, y) => l.At(n => n == "x" ? x : y) - r.At(_ => 0); }
+                for (int round = 0; round < 4; round++)
+                {
+                    b.Wait(0.05); b.E.Record(); Is(b.E.Table.Rows.Count == round, at + "the start must not count"); Func<int, int, int, bool> ok;
+                    var twin = new Bench("circle-equation", seed); for (int i = 0; i < round; i++) { Solve(twin, b.E.Table.Rows[i]); twin.Record().Press("next"); } string task = twin.E.Message;
+                    if (round == 0 || round == 3) { var f = Left(Notation.Split(task)[1]); ok = (x, y, k) => Enumerable.Range(0, 7).All(i => Math.Abs(f(x + Math.Sqrt(k) * Math.Cos(i), y + Math.Sqrt(k) * Math.Sin(i))) < 1e-9); }
+                    else if (round == 1) { var c = NumbersIn(Notation.Split(task)[1].Substring(1)); var T = P("T"); ok = (x, y, k) => (x, y) == c && Math.Abs((T.x - x) * (T.x - x) + (T.y - y) * (T.y - y) - k) < 1e-9; }
+                    else { var (p, q) = (P("P"), P("Q")); double wide = Math.Pow(p.x - q.x, 2) + Math.Pow(p.y - q.y, 2); ok = (x, y, k) => Math.Abs(4 * k - wide) < 1e-9 && Math.Abs(Math.Pow(p.x - x, 2) + Math.Pow(p.y - y, 2) - k) < 1e-9 && Math.Abs(Math.Pow(q.x - x, 2) + Math.Pow(q.y - y, 2) - k) < 1e-9; }
+                    var good = new List<(int x, int y, int k)>(); for (int x = -6; x <= 6; x++) for (int y = -4; y <= 5; y++) for (int k = 1; k <= 36; k++) if (ok(x, y, k)) good.Add((x, y, k)); Is(good.Count == 1, $"{at}field {round + 1} has {good.Count} answers"); var (gx, gy, gk) = good[0];
+                    b.Set("a", gx).Set("b", gy).Set("r2", gk == 36 ? 35 : gk + 1); b.E.Record(); Is(b.E.Table.Rows.Count == round, at + "a wrong radius"); if (round == 3) Is(b.E.Formula().Contains("?"), at + "the last equation is hidden");
+                    b.Set("r2", gk).Record().Wait(0.05); if (round < 3) { foreach (var form in new[] { "Centre form", "Expanded form" }) { b.Pick("form", form); var f = Left(System.Text.RegularExpressions.Regex.Replace(b.E.Formula().Trim('`'), @"col\(\w+ ; (\d+)\)", "$1")); for (int i = 0; i < 6; i++) Close(f(gx + Math.Sqrt(gk) * Math.Cos(i), gy + Math.Sqrt(gk) * Math.Sin(i)), 0, 1e-9, at + form); } b.Press("next"); }
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, at + "100%");
+            }
+            void Solve(Bench b, Cell[] row) { var c = NumbersIn(row[1].Text); double r = Expr.Read(row[2].Text.Trim('`')).Value; b.Set("a", c.x).Set("b", c.y).Set("r2", Math.Round(r * r)); }
+        });
+        yield return ("circle-equation: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("circle-equation", seed); string at = $"seed {seed}: ";
+                // The highest and lowest x and y of points with left - right = 0 give the centre and the radius: look along rows and columns.
+                (double x, double y, double r) Measure(string equation) { var e = equation.Split('='); Expr l = Expr.Read(e[0]), r = Expr.Read(e[1]); double F(double x, double y) => l.At(n => n == "x" ? x : y) - r.At(n => n == "x" ? x : y); double cx = -(F(1, 0) - F(-1, 0)) / 4, cy = -(F(0, 1) - F(0, -1)) / 4; return (cx, cy, Math.Sqrt(-F(cx, cy))); }
+                var c = Measure(Notation.Split(b.Q("Centre from the equation").Ask)[1]); var m = NumbersIn(b.Q("Centre from the equation").Reply.Model); Close(c.x, m.x, 1e-9, at + "a"); Close(c.y, m.y, 1e-9, at + "b"); Close(Expr.Read(b.Q("Radius from the equation").Reply.Model).Value, c.r, 1e-9, at + "r");
+                var q = b.Q("Equation from the centre and a point"); var n = NumbersList(q.Ask.Substring(0, q.Ask.IndexOf("Determine"))); c = Measure(q.Reply.Model); Close(c.x, n[0], 1e-9, at + "centre x"); Close(c.y, n[1], 1e-9, at + "centre y"); Close(c.r, Math.Sqrt(Math.Pow(n[2] - n[0], 2) + Math.Pow(n[3] - n[1], 2)), 1e-9, at + "through T");
+                c = Measure(Notation.Split(b.Q("Radius from the expanded form").Ask)[1]); Close(Expr.Read(b.Q("Radius from the expanded form").Reply.Model).Value, c.r, 1e-9, at + "radius from the expanded form");
+                // Find the mistake: the first line that is not true for the points of the circle.
+                q = b.Q("Find the mistake"); c = Measure(Notation.Split(q.Ask)[1]); int first = -1; for (int i = 0; i < 3 && first < 0; i++) { var line = Measure(q.Options[i].Trim('`')); if (Math.Abs(line.x - c.x) + Math.Abs(line.y - c.y) + Math.Abs(line.r - c.r) > 1e-6) first = i; } Is(q.Right == (first < 0 ? 3 : first), at + "the first mistake"); if (first < 0) { var last = NumbersIn(Notation.Split(q.Options[3])[1]); Is(last.x == -c.x && last.y == -c.y, at + "the last line is wrong"); }
+                q = b.Q("Inside or outside a circle"); c = Measure(Notation.Split(q.Ask)[1]); var farm = NumbersIn(Notation.Split(q.Ask)[3].Substring(1)); bool inside = Math.Sqrt(Math.Pow(farm.x - c.x, 2) + Math.Pow(farm.y - c.y, 2)) < c.r; Is(q.Options[q.Right].StartsWith(inside ? "Yes" : "No"), at + "inside or outside");
+                q = b.Q("A circle that touches both axes"); q.Show(); b.Wait(0.05); int good = 0; double size = NumbersList(q.Ask)[0]; for (int x = -6; x <= 6; x++) for (int y = -4; y <= 5; y++) for (int k = 1; k <= 36; k += 1) { b.Set("a", x).Set("b", y).Set("r2", k); if (q.Check().Is == Judged.Right) { good++; Is(Math.Abs(x) == size && Math.Abs(y) == size && k == size * size && (x > 0) == q.Ask.Contains("x >") && (y > 0) == q.Ask.Contains("y >"), at + "touches both axes"); } } Is(good == 1, at + "one circle");
+            }
+        });
         //NEXT
     }
 
