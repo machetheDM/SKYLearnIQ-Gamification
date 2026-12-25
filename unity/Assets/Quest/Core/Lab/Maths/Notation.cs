@@ -130,6 +130,7 @@ namespace Quest.Lab
             if (left.Gap == Gap.Function && wide == 0) wide = right is Fence ? 0.03 : 0.16;
             else if (right.Gap == Gap.Function && wide == 0) wide = 0.14;
             if (wide == 0 && left is Fence && right is Fence) wide = 0.07;
+            if (wide == 0 && (left is Sym a && a.Text == "·" && right.Tall || right is Sym b && b.Text == "·" && left.Tall)) wide = 0.1;
             return wide * p.Size * (p.Depth > 0 && wide < 0.3 ? 0.62 : 1);
         }
 
