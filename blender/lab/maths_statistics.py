@@ -65,3 +65,44 @@ def StatisticsNetball():
         o.data.transform(Matrix.Rotation(math.radians(turn + 12), 4, axis))
         seams.append(o)
     join("Seams", seams, (0, 0, 0))
+
+
+# ---- a taxi rank on top of a painted wall. 1 unit is about 1 m
+@model
+def StatisticsRank():
+    """Room: a street at z = 0 in front of a long wall. The face of the wall is at y = 0, and its flat top at z = 5,2 is the taxi rank."""
+    top = 5.2
+    street = [box("street", (400, 60, 0.2), (0, -31, -0.1), mat("Matte", "6B7280")), box("walk", (400, 3.2, 0.24), (0, -1.6, 0.02), mat("Matte", "C9C2B4")), box("kerb", (400, 0.3, 0.3), (0, -3.3, 0.02), mat("Matte", "9CA3AF"))]
+    join("Street", street + [box("dash", (2.6, 0.22, 0.02), (x * 7 - 70, -11, 0.012), WHITE) for x in range(21)])
+    wall = [box("wall", (400, 50, top - 0.02), (0, 25, top / 2 - 0.01), mat("Matte", "C98F6B")), box("panel", (25, 0.06, 4.72), (0, -0.02, 2.5), mat("Matte", "FBF7EC"), 0.02), box("cap", (400, 0.5, 0.26), (0, 0.1, top - 0.1), mat("Matte", "7C4A34"), 0.03), box("tar", (400, 49.4, 0.04), (0, 25.3, top), mat("Matte", "8A8F98"))]
+    wall += [box("pier", (0.9, 0.3, top - 0.1), (s * x, -0.05, top / 2 - 0.05), mat("Matte", "A8704E"), 0.03) for x in (13.2, 21, 29, 37, 45) for s in (-1, 1)]
+    wall += [box("bay", (0.1, 5.6, 0.02), (x * 2 - 11, 3.4, top + 0.03), WHITE) for x in range(12)]
+    join("Wall", wall)
+    shelter = [box("roof", (31, 5.4, 0.22), (0, 11.4, top + 4.6), mat("Paint", "0F766E"), 0.04), box("edge", (31.1, 0.12, 0.42), (0, 8.7, top + 4.6), mat("Paint", "F5B301"))]
+    shelter += [tube("post", 0.13, 4.6, (x, 9.4, top + 2.3), mat("Metal", "9AA3AE"), seg=10) for x in (-14, -7, 0, 7, 14)] + [box("seat", (4.6, 0.7, 0.14), (x, 12, top + 0.8), WOOD, 0.03) for x in (-10.5, -3.5, 3.5, 10.5)]
+    shelter += [box("back", (31, 0.2, 3.0), (0, 14, top + 1.5), mat("Matte", "E3D5BC"))]
+    join("Shelter", shelter)
+    town, rnd = [], random.Random(9)
+    for x, w, h, c in ((-52, 16, 17, "D8C6AE"), (-34, 14, 25, "BFC7CF"), (-17, 15, 19, "E3CDB0"), (2, 16, 29, "C9D3DB"), (21, 14, 21, "D9BFA6"), (38, 16, 26, "CBD0C4"), (56, 15, 18, "E1D2BB")):
+        town.append(box("block", (w, 10, h), (x, 46, top + h / 2), mat("Matte", c), 0.05))
+        for k in range(int(h / 4)):
+            town.append(box("windows", (w * 0.8, 0.1, 1.5), (x, 40.95, top + 2.6 + k * 4), mat("Matte", "6E8CA3")))
+        town += [box("pillar", (0.5, 0.14, h - 1), (x + d * w * 0.2, 40.92, top + h / 2), mat("Matte", c)) for d in (-1, 0, 1)]
+    join("Town", town)
+    join("Sky", [box("sky", (560, 0.1, 280), (0, 90, 60), mat("Flat", "CDE7F7"))])
+
+
+@model
+def StatisticsTaxi():
+    """A minibus taxi seen from the front, 1,66 wide. Its nose is at the origin, on the ground, and it reaches away from the viewer. The part Stripe can change its colour."""
+    white, screen = mat("Paint", "F8FAFC"), mat("Matte", "2B4257")
+    body = side_profile("body", [(0.05, 0.28), (4.2, 0.28), (4.25, 1.9), (4.0, 2.02), (1.25, 2.02), (0.55, 1.22), (0.02, 1.0)], 1.66, white, bevel=0.06)
+    body.data.transform(Matrix.Rotation(math.pi / 2, 4, "Z"))
+    glass = from_bmesh("screen", lambda bm: bm.faces.new([bm.verts.new(p) for p in ((-0.68, 0.51, 1.26), (0.68, 0.51, 1.26), (0.6, 1.13, 1.93), (-0.6, 1.13, 1.93))]), screen)
+    parts = [body, glass, box("grille", (0.78, 0.05, 0.2), (0, 0.0, 0.78), DARK, 0.02), box("bumper", (1.68, 0.14, 0.24), (0, -0.02, 0.42), DARK, 0.04), box("plate", (0.5, 0.02, 0.13), (0, -0.1, 0.43), YELLOW)]
+    for s in (-1, 1):
+        parts += [box("lamp", (0.28, 0.05, 0.18), (s * 0.59, 0.0, 0.8), LAMP, 0.03), box("mirror", (0.14, 0.1, 0.22), (s * 0.9, 0.75, 1.36), DARK, 0.02), tube("tyre", 0.3, 0.22, (s * 0.68, 0.75, 0.3), RUBBER, "Y", 16)]
+        parts[-1].data.transform(Matrix.Rotation(math.pi / 2, 4, "Z"))
+    parts += [pipe("wiper", [(-0.3, 0.52, 1.29), (0.12, 0.72, 1.52)], 0.015, DARK, 5)]
+    join("Body", parts, (0, 0, 0))
+    join("Stripe", [box("stripe", (1.5, 0.05, 0.1), (0, 0.0, 0.62), mat("Paint", "F5B301"), 0.01), box("sign", (0.9, 0.12, 0.26), (0, 1.5, 2.15), mat("Paint", "F5B301"), 0.03)], (0, 0, 0))
