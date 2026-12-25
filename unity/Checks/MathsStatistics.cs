@@ -90,6 +90,44 @@ public static partial class LabTests
             for (int i = 0; i < 11; i++) { var now = Row(); double least = now.OrderBy(v => v).ElementAt(i); var sign = s.Signs.First(t => t.Visible && t.Text == $"{least}" && t.At.Y > 7); var grip = s.Handles.OrderBy(h => Math.Abs(h.At.X - sign.At.X)).First(); var eye = new V3(0, 6, -35); if (!grip.Enabled()) break; s.Drag(grip.Id, eye, new V3(i * 2 - 10, 6.4, -0.2) - eye); b.Wait(2); }
             Is(Row().SequenceEqual(Row().OrderBy(v => v)), "in order after dragging"); foreach (int bay in new[] { 5, 2, 8 }) { var taxi = s.Props.Where(p => p.Tap != "").OrderBy(p => p.At.X).ElementAt(bay); ((LabButton)b.E.Controls.First(c => c.Id == taxi.Tap)).Press(); } b.Record();
         });
+        yield return ("histogram-to-ogive: the ogive can be built from the bars, and read", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("histogram-to-ogive", seed); var plane = b.E.Scene.Planes[0];
+                var bars = b.E.Scene.Signs.Where(s => s.Visible && s.At.Y > 8 && s.Text != "" && s.Text.All(char.IsDigit) && s.Colour == "1D4ED8").OrderBy(s => s.At.X).Select(s => int.Parse(s.Text)).ToArray(); Is(bars.Length == 5 && bars.Sum() == 60, $"seed {seed}: {string.Join(",", bars)}");
+                b.E.Record(); Is(b.E.Table.Rows.Count == 0, "nothing to read yet"); int so = bars[0];
+                for (int k = 1; k < 5; k++)
+                {
+                    foreach (var (t, n) in new[] { (17.5 + 5 * k, so + bars[k]), (20.0 + 5 * k, bars[k]), (15.0 + 5 * k, so) }) { string task = b.E.Message; b.Set("time", t).Set("count", n).Press("plot"); Is(b.E.Message != task && !b.E.Message.StartsWith("Next") && !b.E.Message.StartsWith("All 60"), $"seed {seed}: a wrong point ({t} ; {n}) must not count"); }
+                    so += bars[k]; b.Set("time", 20 + 5 * k).Set("count", so).Press("plot"); Is(b.E.Message.StartsWith(k < 4 ? "Next point" : "All 60"), b.E.Message); b.Wait(3);
+                    Is(b.Read("Finished") == $"{so} of 60", $"seed {seed}: the runners who crossed the line: {b.Read("Finished")}");
+                }
+                b.Set("time", 15).Set("count", 0).Press("plot"); double before = 0;
+                foreach (int n in new[] { 15, 30, 45 })
+                {
+                    b.Set("runner", n - 3); b.E.Record(); b.Set("runner", n).Wait(4).Record(); double time = b.E.Table.Rows[b.E.Table.Rows.Count - 1][2].Number; Is(time > before, "later"); before = time;
+                    Is(b.Read("Finished") == $"{n} of 60", $"seed {seed}: at that time {n} runners are in, not {b.Read("Finished")}"); int at = Enumerable.Range(1, 5).First(i => bars.Take(i).Sum() >= n) - 1; Is(time >= 15 + 5 * at - 1e-6 && time <= 20 + 5 * at + 1e-6, "in the right class");
+                }
+                Is(b.E.Table.Rows.Count == 3, "three rows"); var eye = plane.At(30, 30) + new V3(0, 0, -30); b.E.Scene.Drag("point", eye, plane.At(10, 21, 8) - eye); Is(b.E.Controls.OfType<LabSlider>().First(c => c.Id == "runner").Value == 21, "the grip on the axis moves the reader"); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("histogram-to-ogive: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("histogram-to-ogive", seed); Question Q(string c) => b.Q(c); double A(string c) => Expr.Read(Q(c).Reply.Model).Value;
+                var gaps = Q("Cumulative frequency").Gaps; var f = gaps.Rows.Select(r => int.Parse(Gaps.Columns(r)[1])).ToArray(); Is(f.Sum() == 50, "fifty runners"); for (int i = 0; i < 3; i++) Is(gaps.All[i].Options[gaps.All[i].Right] == $"{50 - f.Skip(i + 2).Sum()}", "counted from the end");
+                var all = f.SelectMany((n, i) => Enumerable.Repeat(17.5 + 5 * i, n)).ToList(); Is(all.Count == 50, "one time for each runner"); Close(A("Estimated mean"), all.Average(), 0.005 + 1e-9, "mean");
+                // Straight lines between the points of the ogive are another good reading: they must be marked right too.
+                double Straight(double n) { int i = 0; double sum = 0; while (sum + f[i] < n) sum += f[i++]; return 15 + 5 * i + 5 * (n - sum) / f[i]; }
+                Is(Q("Median from an ogive").Reply.Judge(Quest.Text.Num(Straight(25), 1)).Is == Judged.Right, $"seed {seed}: median {Straight(25)} against {A("Median from an ogive")}"); double iqr = Straight(37.5) - Straight(12.5); Is(Q("Interquartile range from an ogive").Reply.Judge(Quest.Text.Num(iqr, 1)).Is == Judged.Right, $"seed {seed}: IQR {iqr} against {A("Interquartile range from an ogive")}");
+                var modal = NumberLine.Read(Q("Modal class").Reply.Model); int most = all.GroupBy(v => v).OrderByDescending(g => g.Count()).First().Count(); foreach (var g in all.GroupBy(v => v)) Is(modal.Has(g.Key) == (g.Count() == most), "modal class");
+                var asked = NumbersList(Notation.Split(Q("Point on the ogive").Ask)[1]); var p = NumbersIn(Q("Point on the ogive").Reply.Model); Close(p.x, asked[1], 1e-9, "the end of the class"); Close(p.y, all.Count(v => v < asked[1]), 1e-9, "everybody so far");
+                var top = NumbersIn(Q("Frequency polygon").Reply.Model); Close(top.y, all.Count(v => v == top.x), 1e-9, "polygon"); Close(top.y, most, 1e-9, "its highest point");
+                double cut = NumbersList(Q("Percentage above a value").Ask)[1]; Close(A("Percentage above a value"), 100.0 * all.Count(v => v > cut) / 50, 1e-9, "percentage");
+            }
+        });
     }
 
     static double StatisticsMedian(IEnumerable<double> x) { var s = x.ToList(); while (s.Count > 2) { s.Remove(s.Max()); s.Remove(s.Min()); } return s.Average(); }

@@ -144,3 +144,33 @@ def StatisticsRunner():
     join("Shirt", [from_bmesh("shirt", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.33, radius2=0.42, depth=0.95), mat("Matte", "2563EB"), at=(0.04, 0, 2.36))], (0, 0, 0))
     for name, y in (("LegA", -0.17), ("LegB", 0.17)):
         join(name, [pipe("leg", [(0, y, 1.7), (0.12, y, 0.95), (-0.02, y, 0.16)], 0.13, skin, 6), box("shoe", (0.46, 0.2, 0.16), (0.1, y, 0.08), mat("Matte", "F97316"))], (0, y, 1.7))
+
+
+# ---- the beach front, for the least squares line
+@model
+def StatisticsBeach():
+    """Room: sand at z = 0, the sea behind it, and a large white board from z = 7 to 36 behind an ice-cream cart. 1 unit is about 50 cm."""
+    sand, wet, sea, foam = mat("Matte", "EBD6A4"), mat("Matte", "D3BA86"), mat("Matte", "2E8FB5"), mat("Matte", "EAF6FA")
+    join("Ground", [box("sand", (700, 90, 0.2), (0, 0, -0.1), sand), box("wet", (700, 14, 0.2), (0, 50, -0.14), wet), box("sea", (900, 200, 0.2), (0, 155, -0.3), sea)] + [box("foam", (700, 1.6, 0.1), (0, y, -0.12), foam) for y in (57, 66, 80)])
+    frame = mat("Paint", "0F766E")
+    join("Board", [box("panel", (47, 0.5, 30), (-1.6, 1.3, 21.4), mat("Flat", "FBFCFE"))] + [box("frame", (48.2, 0.8, 0.6), (-1.6, 1.3, z), frame, 0.05) for z in (6.2, 36.6)] + [box("frame", (0.6, 0.8, 31), (x, 1.3, 21.4), frame, 0.05) for x in (-25.4, 22.2)]
+         + [box("leg", (0.9, 0.9, 6.2), (x, 1.5, 3.1), frame, 0.05) for x in (-22, 19)])
+    cart = [box("body", (5.0, 2.4, 2.4), (-11, -2.4, 2.1), mat("Paint", "F9A8D4"), 0.15), box("top", (5.3, 2.7, 0.25), (-11, -2.4, 3.4), WHITE, 0.05), box("stripe", (5.02, 2.42, 0.4), (-11, -2.4, 1.5), WHITE)]
+    cart += [tube("wheel", 0.75, 0.25, (x, -3.7, 0.75), DARK, "Y", 20) for x in (-12.7, -9.3)] + [tube("hub", 0.3, 0.3, (x, -3.72, 0.75), STEEL, "Y", 12) for x in (-12.7, -9.3)] + [tube("pole", 0.08, 3.4, (-11, -2.4, 4.9), STEEL, seg=8)]
+    cart += [lathe("shade", [(0, 0.9), (1.6, 0.55), (3.1, 0), (3.0, -0.05), (0, 0.6)], mat("Paint", "EF4444"), at=(-11, -2.4, 5.75), seg=16, smooth=False)]
+    for i, c in enumerate(("FDE68A", "F9A8D4", "A7F3D0")):
+        x = -12.2 + i * 1.2
+        cart += [lathe("cone", [(0, -0.75), (0.24, 0.0), (0, 0.0)], mat("Matte", "D9A05B"), at=(x, -3.75, 2.75), seg=12), ball("scoop", 0.27, (x, -3.75, 2.9), mat("Matte", c))]
+    join("Cart", cart)
+    shades = []
+    for x, y, c in ((9, -1, "2563EB"), (17, 6, "F59E0B"), (-30, 8, "10B981"), (33, 10, "DC2626"), (-46, 16, "8B5CF6"), (50, 18, "2563EB")):
+        shades += [tube("pole", 0.09, 5, (x, y, 2.5), WHITE, seg=8), lathe("shade", [(0, 0.9), (1.8, 0.55), (3.3, 0), (3.2, -0.05), (0, 0.6)], mat("Paint", c), at=(x, y, 4.6), seg=16, smooth=False), box("towel", (3.8, 1.8, 0.06), (x + 0.6, y - 2.4, 0.03), mat("Matte", "F8FAFC")), box("band", (0.6, 1.82, 0.07), (x + 1.4, y - 2.4, 0.035), mat("Paint", c))]
+    join("Shades", shades)
+    palms = []
+    for x, y, h in ((-37, 4, 24), (30, 3, 26), (43, 8, 21)):
+        palms += [pipe("trunk", [(x, y, 0), (x + 0.7, y, h * 0.5), (x + 0.2, y, h)], 0.45, mat("Matte", "8A6A45"), 8)]
+        for k in range(9):
+            a = k * math.tau / 9
+            palms += [pipe("leaf", [(x + 0.2, y, h), (x + 0.2 + math.cos(a) * 3, y + math.sin(a) * 3, h + 1.1), (x + 0.2 + math.cos(a) * 6, y + math.sin(a) * 6, h - 1.4)], 0.42, mat("Matte", "4B8B3B"), 5)]
+    join("Palms", palms)
+    join("Sky", [box("sky", (900, 0.1, 460), (0, 250, 100), mat("Flat", "C4E7FA")), tube("sun", 11, 0.2, (-70, 240, 90), mat("Flat", "FFF1B8"), "Y", 32)])

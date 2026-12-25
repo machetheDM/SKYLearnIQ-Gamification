@@ -16,7 +16,7 @@ namespace Quest.Lab
         static readonly string[] Shirts = { "2563EB", "F59E0B", "10B981", "DB2777", "8B5CF6" };
         int[] f = new int[K]; int total, built; double[] knots = new double[K + 1];                  // the frequency of each class, all runners, how many points of the ogive are plotted, and its slopes
         int[] mine; double[] finish; double clock, toClock; bool playing = true, grounded, reading, stacked, polygon, bars = true, counts = true; int target; readonly HashSet<int> kept = new HashSet<int>();
-        Plane plane; readonly Outline[] bar = new Outline[K], heap = new Outline[K]; readonly Name[] count = new Name[K]; readonly Spot[] dots = new Spot[K + 1]; Outline poly, reader; Curve ogive; Handle point; Name pointName, readName; Sign clockSign, finishSign;
+        Plane plane; readonly Outline[] bar = new Outline[K], heap = new Outline[K]; readonly Name[] count = new Name[K]; readonly Spot[] dots = new Spot[K + 1]; Outline poly, reader; Curve ogive; Handle point; Name pointName, readName; Sign finishSign;
         LabSlider atTime, atCount, runner; LabChoice view; readonly Prop[] runners = new Prop[60];
 
         public override string Id => "histogram-to-ogive";
@@ -59,17 +59,17 @@ namespace Quest.Lab
             for (int i = 0; i < K; i++) { heap[i] = plane.Polygon("3B82F6", Heap); heap[i].Alpha = 0.35; heap[i].Pixels = 1.5; bar[i] = plane.Polygon("1D4ED8", Bar); bar[i].Alpha = 0.55; bar[i].Pixels = 1.5; count[i] = plane.Name("", 0, 0, 90, "1D4ED8"); count[i].Pixels = 14; }
             poly = plane.Line(Poly); poly.Pixels = 3.5; reader = plane.Line(Reader); reader.Dashed = true; reader.Pixels = 3; ogive = plane.Curve(Ogive, InBy); ogive.From = First; ogive.To = Edge(K); ogive.Pixels = 4;
             for (int i = 0; i <= K; i++) dots[i] = plane.Spot(Ogive, Edge(i), 0); pointName = plane.Name("", 0, 0, 135, Ogive); readName = plane.Name("", 0, 0, 20, Reader);
-            clockSign = Scene.Label("", 5, 8.0, -0.6, 0.5, "FFFFFF"); finishSign = Scene.Label("FINISH", 5, 6.3, -0.2, 0.5, "B91C1C"); clockSign.Colour = "0F172A";
+            finishSign = Scene.Label("FINISH", 5, 6.3, -0.2, 0.5, "B91C1C");
             for (int i = 0; i < runners.Length; i++) runners[i] = Scene.Add("StatisticsRunner");
 
-            atTime = Slider("time", "`t` of the point", 10, 45, 2.5, 22.5, "min"); atCount = Slider("count", "Number who have finished", 0, 60, 2, 20); atTime.Visible = atCount.Visible = () => Plotting;
+            atTime = Slider("time", "`t` of the point", 10, 45, 2.5, 20, "min"); atCount = Slider("count", "Number who have finished", 0, 60, 2, 30); atTime.Visible = atCount.Visible = () => Plotting;
             Button("plot", "Plot this point", Plot, true).Visible = () => Plotting;
             runner = Slider("runner", "Runner on the vertical axis", 0, 60, 1, 10, "", () => { if (reading) toClock = When(runner.Value); }); runner.Visible = () => reading;
             view = Choice("view", "Show", new[] { "Ogive", "Histogram", "Frequency polygon" }, () => { polygon = view.Index == 2; }); view.Visible = () => playing && grounded;
             Button("back", "Back to the fun run", Resume, true).Visible = () => !playing;
-            point = plane.Grip("point", "next point of the ogive", 20, 10, (x, y) => { atTime.Set(Math.Round(x / 2.5) * 2.5); atCount.Set(Math.Round(y / 2) * 2); }, 0, Ogive); point.Enabled = () => Plotting;
-            Read("On the clock", () => Text(clock) + " min"); Read("Finished", () => reading && !playing ? "?" : $"{finish.Count(t => t <= clock)} of {total}");
-            Formula = () => !playing || !Plotting ? "" : grounded || built < K ? $"Finished before `t = {Edge(built)}`: `{string.Join(" + ", f.Take(built))} = {Sum(built)}`" : "";
+            point = plane.Grip("point", "next point of the ogive", 20, 10, (x, y) => { if (!Plotting) { runner.Set(Math.Min(60, y)); return; } atTime.Set(Math.Round(x / 2.5) * 2.5); atCount.Set(Math.Round(y / 2) * 2); }, 0, Ogive); point.Enabled = () => Plotting || playing && reading && view.Index == 0;
+            Read("On the clock", () => Text(clock) + " min"); Read("Finished", () => !playing ? "?" : $"{finish.Count(t => t <= clock)} of {total}");
+            Formula = () => !playing || !Plotting ? "" : grounded || built < K ? $"Finished before `t = {Edge(built)}`: `{(built == 1 ? "" : string.Join(" + ", f.Take(built)) + " = ")}{Sum(built)}`" : "";
             Table.Columns = new[] { new Column("What"), new Column("Runner", "", 0), new Column("Time", "min", 1) };
 
             do { var some = new[] { 6, 8, 10, 12, 14, 16, 18, 20 }.OrderBy(_ => Random.Next()).Take(K).ToArray(); mine = some.OrderBy(v => v).ToArray(); mine = Random.Next(2) == 0 ? new[] { mine[1], mine[4], mine[3], mine[2], mine[0] } : new[] { mine[0], mine[3], mine[4], mine[2], mine[1] }; } while (mine.Sum() != 60);
@@ -111,7 +111,7 @@ namespace Quest.Lab
         // ---- the scene
         protected override void Tick(double dt)
         {
-            StatisticsTool.Frame(Scene, -21.2, 18.6, -0.4, 32.2, 0, 60, Plotting ? 48 : 14, 6, 4);
+            StatisticsTool.Frame(Scene, -21.2, 18.6, -0.4, 32.2, 0, 76, Plotting ? 48 : 14, 6, 4);
             clock = dt == 0 ? toClock : clock + Math.Max(-9 * dt, Math.Min(9 * dt, toClock - clock));
             for (int i = 0; i < K; i++)
             {
@@ -120,7 +120,8 @@ namespace Quest.Lab
                 heap[i].Visible = playing ? !grounded ? i < built && i > 0 : view.Index == 0 : stacked; Set(heap[i], low, low + f[i]); heap[i].Inside = Shirts[i]; heap[i].Alpha = 0.22;
                 count[i].Visible = counts && bar[i].Visible; count[i].Text = $"{f[i]}"; count[i].To(Edge(i) + Width / 2, f[i]);
             }
-            for (int i = 0; i <= K; i++) { dots[i].Visible = playing ? !grounded ? i > 0 && i <= built : view.Index == 0 : curveOn; dots[i].To(Edge(i), Sum(i)); }
+            // A Spot gets its shape only when it is seen in the first step, so show them all then.
+            for (int i = 0; i <= K; i++) { dots[i].Visible = dt == 0 || (playing ? !grounded ? i > 0 && i <= built : view.Index == 0 : curveOn); dots[i].To(Edge(i), Sum(i)); }
             ogive.Visible = playing ? grounded && view.Index == 0 : curveOn;
             poly.Visible = polygon; if (polygon) poly.To(new[] { (First - Width / 2, 0.0) }.Concat(Enumerable.Range(0, K).Select(i => (Edge(i) + Width / 2, (double)f[i]))).Concat(new[] { (Edge(K) + Width / 2, 0.0) }).ToArray());
             point.Visible = Plotting || reading && ogive.Visible && playing; pointName.Visible = Plotting; pointName.Text = $"`({Num(atTime.Value)} ; {Num(atCount.Value)})`"; pointName.To(atTime.Value, atCount.Value);
@@ -133,7 +134,7 @@ namespace Quest.Lab
         /// <summary>A runner is as far from the line as the time that is left: 2 units for a minute. So the crowd on the road is as dense as the bars are high.</summary>
         void Runners()
         {
-            clockSign.Text = $"{Text(clock)} min"; clockSign.Pixels = finishSign.Pixels = 13; double px = Scene.Pixel; finishSign.At = new V3(Finish, 5.0 + 9 * px, -0.7); clockSign.At = new V3(Finish + (finishSign.Wide / 2 + clockSign.Wide / 2) + 8 * px, 5.0 + 9 * px, -0.7);
+            finishSign.Pixels = 12.5; finishSign.At = new V3(Finish, 4.4, -0.7);
             for (int i = 0; i < runners.Length; i++)
             {
                 var r = runners[i]; r.Visible = i < total; if (i >= total) continue; double x = Finish + 2.2 * (clock - finish[i]); r.Visible = x > -26 && x < 24; if (!r.Visible) continue;
@@ -199,7 +200,7 @@ namespace Quest.Lab
                 Concept = "Frequency polygon", Marks = 2, Level = 2, Ask = "A frequency polygon is drawn for the times in question 1. Write down the coordinates of its highest point.",
                 Reply = Reply.Point(Point(Edge(top) + 2.5, q[top])), Slips = { new Slip { Code = "polygon-at-end", Typed = () => Point(Edge(top + 1), q[top]), Help = "The end of a class is for an ogive. Where in the class does a frequency polygon have its point?" }, new Slip { Code = "polygon-cumulative", Typed = () => Point(Edge(top) + 2.5, c[top]), Help = "The time is right. A frequency polygon uses the frequency, not the cumulative frequency." } },
                 Working = () => new[] { $"The highest bar has the frequency {q[top]}.", $"The middle of its class is `({Edge(top)} + {Edge(top + 1)})/2 = {Num(Edge(top) + 2.5)}`", $"`{Point(Edge(top) + 2.5, q[top])}`" },
-                Show = Look("The polygon has one point in the middle of the top of each bar.", () => { Run(Edge(K)); bars = counts = true; }), Prove = Look("The green line is the frequency polygon. It also starts and ends on the axis.", () => { Run(Edge(K)); bars = polygon = true; })
+                Show = Look("Which bar is the highest? And at which place of a class does a frequency polygon have its point?", () => { Run(Edge(K)); bars = counts = true; }), Prove = Look("The green line is the frequency polygon. It also starts and ends on the axis.", () => { Run(Edge(K)); bars = polygon = true; })
             });
             int cut = 2 + Random.Next(2);
             Questions.Add(new Question
