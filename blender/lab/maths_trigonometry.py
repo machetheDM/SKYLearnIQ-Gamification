@@ -24,14 +24,6 @@ def rod(a, b, radius, m, seg=8):
     return pipe("rod", [a, b], radius, m, seg)
 
 
-def leafy(x, y, h, leaf, bark):
-    """A round garden tree."""
-    parts = [tube("trunk", h * 0.045, h * 0.5, (x, y, h * 0.25), bark, seg=7, top=h * 0.03)]
-    for dx, dy, dz, r in ((0, 0, 0.72, 0.27), (0.2, 0.05, 0.58, 0.2), (-0.21, 0.02, 0.6, 0.21), (0.03, -0.16, 0.56, 0.19)):
-        parts.append(from_bmesh("leaf", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=h * r), leaf, at=(x + dx * h, y + dy * h, dz * h)))
-    return parts
-
-
 # ---- the big wheel at the harbour. 1 unit is 4 m.
 @model
 def TrigonometryHarbour():
@@ -157,47 +149,10 @@ def TrigonometryBalance():
         join(name, [lathe("pan", [(0, -1.86), (0.95, -1.8), (1.2, -1.62), (1.24, -1.64), (0.98, -1.86), (0, -1.94)], gold, at=(x, 0, 0), seg=36)] + [rod((x, 0, -0.02), (x + 1.16 * math.cos(a), 1.16 * math.sin(a), -1.64), 0.018, iron, 6) for a in (0.5, math.pi - 0.5, math.pi * 1.5)], (x, 0, 0))
 
 
-# ---- the corkscrew of a fun park. The coil comes towards the viewer: its axis is y, its radius is 3 and its middle is 4.4 above the ground.
 @model
-def TrigonometryFunPark():
-    """Room: a fun park with sky on all sides, because the learner looks along the coil, from its side and from above."""
-    lawn, path, bark = mat("Matte", "8DB968"), mat("Matte", "D9CFBD"), mat("Matte", "6B4A2F")
-    join("Ground", [box("lawn", (150, 150, 0.2), (0, 0, -0.12), lawn), box("path", (150, 5, 0.04), (0, 15, -0.01), path), box("path", (5, 150, 0.04), (17, 0, -0.01), path)])
-    rnd, trees = random.Random(9), []
-    for i in range(16):
-        a = i * math.tau / 16 + 0.1
-        if 3.6 < a < 5.8:
-            continue
-        trees += leafy(rnd.uniform(27, 33) * math.cos(a), rnd.uniform(27, 33) * math.sin(a), rnd.uniform(6, 9), mat("Matte", ("4E7F3A", "5C8C3F", "44743A")[i % 3]), bark)
-    join("Trees", trees)
-    tents = []
-    for x, y, c, r in ((-12, 24, "DC2626", 4), (8, 27, "2563EB", 4.6), (28, 5, "DC2626", 4.4), (27, -7, "F59E0B", 3.6)):
-        white = mat("Matte", "F8FAFC")
-        for k in range(12):
-            a, b = k * math.tau / 12, (k + 1) * math.tau / 12
-            def wedge(bm, a=a, b=b, r=r):
-                p = [bm.verts.new(q) for q in ((r * math.cos(a), r * math.sin(a), 0), (r * math.cos(b), r * math.sin(b), 0), (r * math.cos(b), r * math.sin(b), r * 0.55), (r * math.cos(a), r * math.sin(a), r * 0.55), (0, 0, r * 1.35))]
-                bm.faces.new((p[0], p[1], p[2], p[3])); bm.faces.new((p[3], p[2], p[4]))
-            tents.append(from_bmesh("tent", wedge, mat("Matte", c) if k % 2 else white, at=(x, y, 0)))
-        tents += [rod((x, y, r * 1.3), (x, y, r * 1.3 + 1.2), 0.06, DARK, 6), box("flag", (0.9, 0.04, 0.5), (x + 0.48, y, r * 1.3 + 0.95), mat("Matte", c))]
-    join("Tents", tents)
-    sky = mat("Flat", "CDE8F7")
-    join("Sky", [box("sky", (190, 0.1, 120), (0, 80, 40), sky), box("sky", (0.1, 190, 120), (80, 0, 40), sky), box("sky", (0.1, 190, 120), (-80, 0, 40), sky), box("sky", (190, 0.1, 120), (0, -80, 40), sky)])
-
-
-@model
-def TrigonometryArch():
-    """A steel arch that holds the corkscrew. The origin is on the axis of the coil, and the ground is at z = -4.4."""
-    steel = mat("Paint", "94A3B8")
-    join("Arch", [ring_up(3.45, 0.1, steel, around=48)] + [rod((s * 2.2, 0, -2.66), (s * 3.2, 0, -4.4), 0.12, steel, 10) for s in (-1, 1)] + [box("foot", (0.9, 0.9, 0.18), (s * 3.2, 0, -4.32), DARK, 0.03) for s in (-1, 1)])
-
-
-@model
-def TrigonometryCart():
-    """A small cart whose wheels stand on the origin. It drives along -y."""
-    red = mat("Paint", "E11D48")
-    join("Body", [box("tub", (0.62, 0.95, 0.3), (0, 0, 0.27), red, 0.07), box("nose", (0.5, 0.3, 0.2), (0, -0.58, 0.23), red, 0.06), box("back", (0.56, 0.1, 0.34), (0, 0.38, 0.52), mat("Matte", "1F2937"), 0.03)])
-    join("Wheels", [tube("wheel", 0.09, 0.7, (0, y, 0.09), DARK, axis="Y", seg=12) for y in (0,)] + [box("axle", (0.7, 0.12, 0.12), (0, y, 0.09), DARK, 0.03) for y in (-0.38, 0.38)])
+def TrigonometryPlinth():
+    """A long, low plinth on the floor of the hall, for the wire coil. Its top is at z = 1."""
+    join("Plinth", [box("base", (11.6, 4.4, 0.86), (0, 0, 0.43), mat("Matte", "F1F5F9"), 0.05), box("top", (12, 4.8, 0.14), (0, 0, 0.93), mat("Matte", "1E3A5F"), 0.04)])
 
 
 # ---- a sewing workshop. The cloth is the plane of the graph, from x = -7 to 7 and 8.6 high.

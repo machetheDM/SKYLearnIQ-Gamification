@@ -152,5 +152,36 @@ public static partial class LabTests
                 var value = b.Q("Read a double angle backwards"); Close(Expr.Read(Notation.Split(value.Ask)[1]).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + value.Ask); Close(Expr.Read(value.Working()[0].Trim('`').TrimStart('=')).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + value.Working()[0]);
             }
         });
+        yield return ("general-solution-coil: only the general solution can be recorded", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var b = new Bench("general-solution-coil", seed); var random = new Random(seed);
+                for (int n = 0; n < 3; n++)
+                {
+                    var eq = Notation.Split(b.Read("The equation"))[1].Split('='); var f = Expr.Read(eq[0].Replace("theta", "x")); double m = Expr.Read(eq[1]).Value; bool On(double t) => Math.Abs(f.At(_ => t) - m) < 1e-9; var turn = Enumerable.Range(0, 72).Select(i => i * 5.0).Where(On).ToArray(); Is(turn.Length == 2, b.Read("The equation"));
+                    b.Pick("period", n == 2 ? "360°" : "180°"); b.Set("first", turn[0]); if (n < 2) b.Set("second", turn[1]); b.Wait(0.1); b.E.Record(); Is(b.E.Table.Rows.Count == n, "the wrong period must not count");
+                    b.Pick("period", n == 2 ? "180°" : "360°"); if (n < 2) { b.Set("second", turn[0]).Wait(0.1); b.E.Record(); Is(b.E.Table.Rows.Count == n, "one family is not enough"); b.Set("second", turn[1] - 360 * random.Next(2)); }
+                    foreach (var view in new[] { "a circle", "a graph", "a coil" }) b.Pick("look", view).Wait(1.2); b.Record(); Is(b.E.Table.Rows.Count == n + 1, "recorded");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total <= 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("general-solution-coil: the answers solve the equations, and no solution is missing", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("general-solution-coil", seed);
+                foreach (var c in new[] { "General solution with sin or cos", "General solution with tan", "General solution of a double angle", "An equation with sin and cos" })
+                {
+                    // Walk along two turns and collect every place where left − right changes sign, and compare with the families.
+                    var q = b.Q(c); var sides = Notation.Split(q.Ask)[1].Split('='); Expr l = Expr.Read(sides[0]), r = Expr.Read(sides[1]); double G(double t) => l.At(_ => t) - r.At(_ => t); var found = new List<double>();
+                    for (double t = -179.77; t < 540; t += 1.01) { double u = t + 1.01, p = G(t), s = G(u); if (p * s < 0 && Math.Abs(p) < 0.5 && Math.Abs(s) < 0.5) { for (int i = 0; i < 40; i++) { double h = (t + u) / 2; if (G(h) * p > 0) t = h; else u = h; } found.Add(t); t = u; } }
+                    var mine = new List<double>(); foreach (var part in q.Reply.Model.Replace("x =", "").Split(new[] { " or " }, StringSplitOptions.None)) { var e = Expr.Read(part); for (int k = -20; k <= 20; k++) { double v = e.At(_ => k); if (v > -179.77 && v < 540) mine.Add(v); } }
+                    mine = mine.Select(v => Math.Round(v, 2)).Distinct().OrderBy(v => v).ToList(); Is(mine.Count == found.Count, $"seed {seed}: {q.Ask}: {mine.Count} and {found.Count}"); for (int i = 0; i < mine.Count; i++) Close(mine[i], found[i], 0.02, $"seed {seed}: {q.Ask}");
+                }
+                var inside = b.Q("Solutions in an interval"); var eq = Expr.Read(Notation.Split(inside.Ask)[3].Split('=')[0]); string all = string.Join(" or ", Enumerable.Range(-180, 541).Where(t => Math.Abs(eq.At(_ => t)) < 1e-9)); Is(inside.Reply.Judge(all).Is == Judged.Right, $"seed {seed}: {inside.Ask} {all}");
+            }
+        });
     }
 }
