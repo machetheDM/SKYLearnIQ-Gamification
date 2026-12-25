@@ -125,5 +125,31 @@ public static partial class LabTests
                 b.Q("The balance at the end").Prove(); b.Wait(0.05); Is(b.Read("Balance at the end") == b.Q("The balance at the end").Reply.Model, "scene"); Q.Prove(); b.Wait(0.05); Close(NumbersList(b.Read("Balance at the end"))[0], q[2], 0.01, "the balance ends at what is needed");
             }
         });
+        yield return ("savings-jar: the smallest deposits, found by saving year by year", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("savings-jar", seed); var said = NumbersList(b.E.Message); double goal = said[0], rate = said[2] / 100; b.E.Record(); Is(b.E.Table.Rows.Count == 0, "too early"); b.Press("run").Wait(5.5).Press("pour").Wait(3);
+                foreach (int n in new[] { 10, 7, 4 })
+                {
+                    double x = 1000; while (Periods(0, rate, n, x) < goal) x += 100; b.Set("n", n).Set("x", x - 100).Wait(0.03); int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, "not enough yet"); b.Set("x", x).Wait(0.03).Record(); var row = b.E.Table.Rows[rows];
+                    Close(row[2].Number + row[3].Number, Periods(0, rate, n, x), 0.005, "the jar"); Close(NumbersList(b.Read("With interest"))[0], Periods(0, rate, n, x), 0.0051, "reading");
+                    for (int k = 1; k <= n; k += 3) { b.Set("pick", k).Wait(0.03); double one = NumbersList(b.E.Scene.Signs.First(t => t.Visible && t.Text.Contains("of interest")).Text)[0]; Close(one, Periods(x, rate, n - k), 0.51, "one deposit"); }
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("savings-jar: the answers are right month by month", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("savings-jar", seed); var Q = b.Q("Future value of monthly deposits"); var q = NumbersList(Q.Ask); double f = Periods(0, q[2] / 1200, (int)q[1] * 12, q[0]); Cents(Q, f, "future value"); Cents(b.Q("Interest in the jar"), f - q[0] * q[1] * 12, "interest");
+                Q.Show(); b.Wait(0.03); Is(b.Read("With interest") == "?", "hidden"); Q.Prove(); b.Wait(0.03); Is(b.Read("With interest") == Q.Reply.Model, "scene");
+                Q = b.Q("The deposit for a sinking fund"); q = NumbersList(Q.Ask); Is(q[1] == q[2], "the same years"); Cents(Q, Seek(x => Periods(0, q[3] / 1200, (int)q[1] * 12, x), q[0], 0, q[0]), "deposit");
+                Q = b.Q("Deposits at the start of each period"); q = NumbersList(Q.Ask); double a = 0; for (int k = 0; k < 4 * q[1]; k++) a = (a + q[0]) * (1 + q[3] / 400); Cents(Q, a, "deposits at the start"); Q.Prove(); b.Wait(0.03); Is(b.Read("With interest") == Q.Reply.Model, "scene");
+                // A wrong total still earns the marks for the interest that follows from it.
+                Q = b.Q("Future value of monthly deposits"); q = NumbersList(Q.Ask); Q.Type("R900000"); Q.Type("R900000"); var I = b.Q("Interest in the jar"); I.Type(Exact.Rand(900000 - q[0] * q[1] * 12)); Is(I.Got == I.Marks, "follow-through");
+            }
+        });
     }
 }
