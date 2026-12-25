@@ -110,8 +110,8 @@ public static partial class LabTests
             for (int seed = 1; seed <= 12; seed++)
             {
                 var b = new Bench("bouncing-ball-series", seed); b.Press("drop"); var ball = b.E.Scene.Props.First(p => p.Model.Name == "PatternsBall"); double last = ball.At.Y, start = last - 0.22, moved = 0, high = 0, r = NumbersList(b.E.Controls.OfType<LabSlider>().First().Text)[0]; var tops = new List<double>(); bool up = false;
-                for (int i = 0; i < 12000 && ball.At.X < 11.3; i++) { b.E.Step(0.002); double y = ball.At.Y; moved += Math.Abs(y - last); if (y > last) { up = true; high = y; } else if (up && y < last) { tops.Add(high - 0.22); up = false; } last = y; if (tops.Count == 4 && y < 0.24) break; }
-                Is(tops.Count == 4, $"seed {seed}: {tops.Count} bounces are seen"); double want = start; foreach (double top in tops) { want *= r; Close(top, want, 0.01, "height of a bounce"); } Close(moved, start + 2 * tops.Sum(), 0.3, "the path of the ball"); Close(NumbersList(b.Read("Path so far"))[0], moved, 0.12, "the reading of the path");
+                for (int i = 0; i < 12000 && ball.At.X < 11.399; i++) { b.E.Step(0.002); double y = ball.At.Y; moved += Math.Abs(y - last); if (y > last) { up = true; high = y; } else if (up && y < last) { tops.Add(high - 0.22); up = false; } last = y; if (tops.Count == 4 && y < 0.24) break; }
+                Is(tops.Count == 4, $"seed {seed}: {tops.Count} bounces are seen"); double want = start; foreach (double top in tops) { want *= r; Close(top, want, 0.01, "height of a bounce"); } Close(moved, start + 2 * tops.Sum(), 0.12, "the path of the ball"); Close(NumbersList(b.Read("Path so far"))[0], moved, 0.12, "the reading of the path");
             }
         });
         yield return ("bouncing-ball-series: the answers are right by adding and trying", () =>
