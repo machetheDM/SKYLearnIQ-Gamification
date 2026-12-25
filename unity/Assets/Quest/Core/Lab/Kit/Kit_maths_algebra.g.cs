@@ -27,6 +27,8 @@ namespace Quest.Lab
             new Model("AlgebraMap", new[] { "Ground", "Hills", "Homes", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AlgebraTaxi", new[] { "Taxi" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AlgebraFlag", new[] { "Cloth", "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraYard", new[] { "Far", "Koppies", "School", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraPupil", new[] { "Coat", "Head" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
