@@ -60,8 +60,8 @@ only its own section.
 | --- | --- |
 | Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-price-rise`\* |
 | Straight-line and reducing-balance depreciation | `taxi-loses-value`, `exam-finance-tractor`\* |
-| Nominal and effective interest rates | `effective-rate`\*, `exam-finance-two-banks`\* |
-| Timelines with changes in the rate, deposits and withdrawals | `effective-rate`\*, `exam-finance-changing-rate`\* |
+| Nominal and effective interest rates | `effective-rate`, `exam-finance-two-banks`\* |
+| Timelines with changes in the rate, deposits and withdrawals | `effective-rate`, `exam-finance-changing-rate`\* |
 | Future value annuities and sinking funds | `savings-jar`\*, `exam-finance-sinking-fund`\* |
 | Present value annuities: instalment, loan, outstanding balance, final payment, missed payments | `house-loan`\*, `exam-finance-home-loan`\*, `exam-finance-late-start`\* |
 | Finding n with logarithms | `house-loan`\*, `exam-finance-tractor`\*, `exam-finance-how-long`\* |

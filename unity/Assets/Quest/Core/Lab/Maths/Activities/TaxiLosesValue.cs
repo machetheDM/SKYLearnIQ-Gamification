@@ -52,7 +52,7 @@ namespace Quest.Lab
             gripA = graph.Plane.Grip("flagAGrip", "blue flag", 1, 4, (x, y) => flagA.Set(graph.Time(x)), 0, Blue); gripB = graph.Plane.Grip("flagBGrip", "red flag", 11, 4, (x, y) => flagB.Set(graph.Time(x)), 0, Red);
 
             Read("Straight line", () => hide || Waiting ? "?" : Rand(Straight(N))); Read("Reducing balance", () => hide || Waiting ? "?" : Rand(Reducing(N)));
-            Formula = () => hide || Waiting ? "`A = ?`" : Which == 1 ? $"`A = P(1 - in) = {Ink(InkP, Num(price, 2))}(1 - {Ink(InkI, Rate(I))} * {Ink(InkN, Num(N))})`{(I * N > 1 + 1e-9 ? " is below 0, so R0" : "")}" : $"`A = P(1 - i)^n = {Ink(InkP, Num(price, 2))}(1 - {Ink(InkI, Rate(I))})^{Ink(InkN, Num(N))}`";
+            Formula = () => hide || Waiting ? "`A = ?`" : Which == 1 ? $"`A = P(1 - in) = {Ink(InkP, Amount(price))}(1 - {Ink(InkI, Rate(I))} * {Ink(InkN, Num(N, 2))})`{(I * N > 1 + 1e-9 ? " is below 0, so R0" : "")}" : $"`A = P(1 - i)^n = {Ink(InkP, Amount(price))}(1 - {Ink(InkI, Rate(I))})^{Ink(InkN, Num(N, 2))}`";
             Table.Columns = new[] { new Column("Rate", "%", 1), new Column("Half on a straight line", "years", 1), new Column("Half on a reducing balance", "years", 1), new Column("Straight line reaches R0", "years", 1) };
             home = 10000 * Random.Next(42, 62); rates = new[] { 8.0, 10, 12, 15, 18, 20, 25 }.OrderBy(_ => Random.Next()).Take(3).ToArray(); NewRound(); Ask();
         }

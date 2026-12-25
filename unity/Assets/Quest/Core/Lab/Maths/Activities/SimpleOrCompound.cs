@@ -58,7 +58,7 @@ namespace Quest.Lab
             Read("Account A", () => hide || Waiting ? "?" : Rand(Simple(p, S, N)));
             Read("Account B", () => hide || Waiting ? "?" : Rand(Compound(p, C, N)));
             Formula = () => hide || Waiting ? "`A = ?`" : formula.Index == 0 && !only
-                ? $"`A = P(1 + in) = {Ink(InkP, Num(p, 2))}(1 + {Ink(InkI, Rate(S))} * {Ink(InkN, Num(N))})`" : $"`A = P(1 + i)^n = {Ink(InkP, Num(p, 2))}(1 + {Ink(InkI, Rate(C))})^{Ink(InkN, Num(N))}`";
+                ? $"`A = P(1 + in) = {Ink(InkP, Amount(p))}(1 + {Ink(InkI, Rate(S))} * {Ink(InkN, Num(N, 2))})`" : $"`A = P(1 + i)^n = {Ink(InkP, Amount(p))}(1 + {Ink(InkI, Rate(C))})^{Ink(InkN, Num(N, 2))}`";
             Table.Columns = new[] { new Column("Rate of A", "%", 1), new Column("Rate of B", "%", 1), new Column("First year that B has more", "", 0), new Column("My guess", "", 0) };
             MakeRounds(); NewRound(); Ask();
         }

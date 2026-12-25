@@ -21,6 +21,8 @@ namespace Quest.Lab
         public static double Cents(double v) => (double)Math.Round((decimal)v, 2, MidpointRounding.AwayFromZero);
         /// <summary>Whole rands: R12 500.</summary>
         public static string R(double v) => (v < -0.5 ? "−" : "") + "R" + Quest.Text.Num(Math.Abs(v), 0);
+        /// <summary>An amount inside a formula: 12 500 or 492,50.</summary>
+        public static string Amount(double v) => Math.Abs(v - Math.Round(v)) < 0.005 ? Exact.Num(v, 0) : Exact.Fixed(v, 2);
         /// <summary>A rate as people say it: 9,5%.</summary>
         public static string Percent(double i, int places = 2) => Quest.Text.Num(i * 100, places) + "%";
         /// <summary>A rate as it goes into a formula: 0,095.</summary>

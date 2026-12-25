@@ -79,5 +79,30 @@ public static partial class LabTests
                 foreach (var x in b.E.Questions.Where(x => x.Prove != null)) { x.Show(); b.Wait(0.05); Is(b.Read("Straight line") == "?" && b.Read("Reducing balance") == "?", "Show hides the values"); }
             }
         });
+        yield return ("effective-rate: the task can be done, and the table shows a pattern", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("effective-rate", seed); double goal = NumbersList(b.E.Message)[0] / 100; double before = goal * 100;
+                foreach (var (name, m) in new[] { ("Half-yearly", 2), ("Quarterly", 4), ("Monthly", 12) })
+                {
+                    b.Pick("often", name); int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, "8% must not reach the line"); double r = 100 * Seek(i => Periods(1, i / m, m) - 1, goal, 0, 0.5);
+                    b.Set("rate", r).Wait(0.1).Record(); var row = b.E.Table.Rows[rows]; Close(row[3].Number, 100 * (Periods(1, row[2].Number / 100 / m, m) - 1), 1e-6, "effective"); Is(row[2].Number < before - 0.01, $"seed {seed}: the nominal rate falls"); before = row[2].Number; b.Set("rate", 8);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("effective-rate: the answers are right step by step", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("effective-rate", seed); int M(string t) => t.Contains("monthly") ? 12 : t.Contains("quarterly") ? 4 : t.Contains("half-yearly") ? 2 : throw new Exception(t); Question Q;
+                Q = b.Q("From nominal to effective"); var q = NumbersList(Q.Ask); int m = M(Q.Ask); Close(Typed(Q), 100 * (Periods(1, q[0] / 100 / m, m) - 1), 0.0051, "effective"); Q.Prove(); b.Wait(0.05); Is(b.Read("Effective rate") == Q.Reply.Model + "%", "scene");
+                Q = b.Q("From effective to nominal"); q = NumbersList(Q.Ask); m = M(Q.Ask); Close(Typed(Q), 100 * Seek(i => Periods(1, i / m, m) - 1, q[0] / 100, 0, 0.9), 0.0051, "nominal"); Q.Show(); b.Wait(0.05); Is(b.Read("Effective rate") == "?", "hidden");
+                Q = b.Q("The better investment"); q = NumbersList(Q.Ask); double x = 100 * Periods(1, q[0] / 1200, 12) - 100, y = 100 * Periods(1, q[1] / 200, 2) - 100; string right = Q.Options[Q.Right]; var rates = NumbersList(right); Is(right.StartsWith(x > y ? "Bank X" : "Bank Y"), "the better bank"); Close(rates[0], Math.Max(x, y), 0.0051, "its rate"); Close(rates[1], Math.Min(x, y), 0.0051, "the other rate");
+                Q = b.Q("Rate and number of periods"); q = NumbersList(Q.Ask); m = M(Q.Ask); Is(Q.Gaps.All[0].Options[Q.Gaps.All[0].Right] == $"`{Exact.Num(q[0] / 100)}/{m}`" && Q.Gaps.All[1].Options[Q.Gaps.All[1].Right] == $"`{q[1] * m}`", "gaps");
+                Q = b.Q("Amount with more periods in a year"); q = NumbersList(Q.Ask); m = M(Q.Ask); Cents(Q, Periods(q[0], q[1] / 100 / m, (int)q[2] * m), "amount");
+            }
+        });
     }
 }
