@@ -151,5 +151,31 @@ public static partial class LabTests
                 Q = b.Q("Future value of monthly deposits"); q = NumbersList(Q.Ask); Q.Type("R900000"); Q.Type("R900000"); var I = b.Q("Interest in the jar"); I.Type(Exact.Rand(900000 - q[0] * q[1] * 12)); Is(I.Got == I.Marks, "follow-through");
             }
         });
+        yield return ("house-loan: the payments for 20, 15 and 10 years, paid month by month", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("house-loan", seed); var said = NumbersList(b.E.Message); double loan = said[0], i = said[1] / 1200; var x = (LabSlider)b.E.Controls.First(c => c.Id == "x");
+                foreach (int years in new[] { 10, 20, 15 })
+                {
+                    double pay = x.Min; while (Periods(loan, i, 12 * years, -pay) > 0) pay += 50; Is(pay + 50 <= x.Max, $"seed {seed}: the slider is long enough"); int rows = b.E.Table.Rows.Count; b.Set("x", pay - 50).Wait(0.03); b.E.Record(); Is(b.E.Table.Rows.Count == rows, "one step less is too little");
+                    b.Set("x", pay).Wait(0.03).Record(); var row = b.E.Table.Rows[rows]; decimal owed = (decimal)loan, paid = 0; int n = 0; while (owed > 0) { decimal due = owed * (1 + (decimal)i), give = Math.Min(due, (decimal)pay); owed = due - give; paid += give; n++; if (n % 50 == 1) { b.Set("k", n).Wait(0.03); Close(NumbersList(b.Read("Still owed"))[0], (double)owed, 0.0051, "owed"); Close(NumbersList(b.Read("Paid so far"))[0], (double)paid, 0.0051, "paid"); } }
+                    Close(row[2].Number, n, 0, "number of payments"); Close(row[3].Number, (double)paid - loan, 0.01, "interest"); Is(row[0].Number == years, "years");
+                }
+                b.Set("x", x.Min).Wait(0.03); Is(b.E.Message.Contains("grows"), "a payment that is too small"); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("house-loan: the answers are right month by month", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("house-loan", seed); var Q = b.Q("The monthly instalment"); var q = NumbersList(Q.Ask); double i = q[1] / 1200; Cents(Q, Seek(x => -Periods(q[0], i, (int)q[2] * 12, -x), 0, 0, q[0]), "instalment"); Cents(b.Q("Interest in the first payment"), q[0] * i, "interest");
+                b.Q("Interest in the first payment").Prove(); b.Wait(0.03); Is(b.Read("Interest in the next payment") == b.Q("Interest in the first payment").Reply.Model, "scene");
+                Q = b.Q("The balance that is still owed"); q = NumbersList(Q.Ask); i = q[1] / 1200; Is(q[3] * 12 == q[4], "the years and the payment number"); Cents(Q, Periods(q[0], i, (int)q[4], -q[2]), "balance"); Q.Show(); b.Wait(0.03); Is(b.Read("Still owed") == "?", "hidden"); Q.Prove(); b.Wait(0.03); Is(b.Read("Still owed") == Q.Reply.Model, "scene");
+                double left = q[0]; int n = 0; while (left * (1 + i) > q[2]) { left = left * (1 + i) - q[2]; n++; } Close(Typed(b.Q("The number of payments")), n + 1, 0, "payments"); Cents(b.Q("The last payment"), left * (1 + i), "last payment");
+                Q = b.Q("The number of payments"); Q.Type("100"); Q.Type("100"); var F = b.Q("The last payment"); F.Type(Exact.Rand(Periods(q[0], i, 99, -q[2]) * (1 + i))); Is(F.Got == F.Marks, "follow-through");
+                q = NumbersList(b.Q("A payment that is too small").Ask); Is(q[1] < q[0] - 1, "too small");
+            }
+        });
     }
 }
