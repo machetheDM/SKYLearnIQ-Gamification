@@ -25,7 +25,7 @@ namespace Quest.Lab
         public override string Title => "Aim the water jet";
         public override string Topic => MathsTopic.Functions;
         public override Kind Kind => Kind.Informal;
-        public override string Aim => "Drag a jet of water through hoops, and find out what a, p and q do in `y = a(x - p)^2 + q`.";
+        public override string Aim => "Drag a jet of water through hoops, and find out what `a`, `p` and `q` do in `y = a(x - p)^2 + q`.";
         public override string[] Method => new[]
         {
             "Drag the red grip to move the highest point. Drag the blue grip to where the water must land. The sliders do the same.",

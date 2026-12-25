@@ -7,6 +7,10 @@ Everything goes into a work folder outside the repository: `$SKYLEARN_WORK`, or 
 | `tools/setup.sh` | Installs the .NET 8 SDK (Debian or Ubuntu), Blender as a Python module, and Unity's libraries for compile checks. Run it once on a new machine. It prints the `BPY` line to use |
 | `tools/heavy <command>` | Runs a command in one of three slots, so that many threads don't overload one machine. Put it before every slow command |
 | `python3 tools/papers.py "Mathematics"` | Downloads the national NSC papers and marking guidelines of a subject from the Department's site, with their text. They are copyright: keep them out of the repository |
+| `tools/test.sh [words]` | Runs all the tests in four parts together, or only the tests with these words in their names |
+| `python3 -I tools/paper-pages.py` | Finds and shows the pages of past Mathematics papers that ask a topic. It needs `tesseract` |
+| `node tools/maths-shots.js <folder> <id pattern>` | Pictures of Mathematics items: every page, question and answer, on a wide screen and on a phone |
+| `web/build.sh publish-maths` | Makes `web/dist-maths`, the Mathematics lab alone, for the online page |
 | `node tools/exam-shots.js . <folder> 1100x640 "<id pattern>" [part/parts]` | Pictures of an exam problem: the problem, the scene, and every Show and Prove. It also reports page errors |
 | `node tools/gallery.js . <folder> 1100x640 "<id pattern>"` | Pictures of experiments and demonstrations at the start and in the middle |
 | `node tools/tour.js . <folder> 1100x640 "<id pattern>" [most]` | Walks through every option of an experiment and takes a picture of each |

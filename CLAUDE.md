@@ -9,6 +9,7 @@
 - `docs/atp-coverage.md` shows which item covers each line of the ATP. Update it when you add or remove one.
 - Exam problems (`Core/Lab/Exam`) turn the scenarios of NSC P1 and P2 papers into scenes with questions. Read `docs/exam-authoring.md`. Never copy a paper's words, diagrams or values, and keep the papers out of this repo.
 - `blender/build_models.py` makes the Momentum game's models, and `blender/build_lab.py` makes the lab apparatus. Change the scripts, not the FBX, GLB or `Kit_*.g.cs` files.
+- Mathematics activities and exam problems are in `Core/Lab/Maths`. Read `docs/maths-authoring.md`; `docs/atp-coverage-maths.md` shows what covers each line of the ATP.
 - `docs/mathematics-master-prompt.md` is the plan for the Grade 12 Mathematics half. `tools/` has the set-up and checking scripts (see its README).
 - After changing rules, run `dotnet run --project unity/Checks` and the comparison in `unity/README.md`. The browser and Unity versions must agree.
 - The owner wants high effort in every session and subagent. `.claude/settings.json` sets the default.

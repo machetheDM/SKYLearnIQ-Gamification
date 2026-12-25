@@ -20,13 +20,13 @@ const fieldOf = e => e.subject === "Mathematics" ? "Mathematics" : SCIENCE;
 function home() {
   info = null; $("home").hidden = false; $("lab").hidden = $("back").hidden = true; const m = field === "Mathematics";
   $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab";
-  const names = m ? { All: "All", 1: "Paper 1", 2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
+  const names = m ? { All: "All", P1: "Paper 1", P2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
   if (!names[subject]) subject = "All";
   const fields = ONLY ? [] : [...new Set(all.map(fieldOf))]; $("fields").className = fields.length > 1 ? "fields-on" : "";
   $("fields").innerHTML = fields.length < 2 ? "" : fields.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === field}">${f}</button>`).join("");
   $("sorts").innerHTML = [m ? "Activities" : "Experiments", "Exam problems"].map((n, i) => `<button type="button" id="sort-${i}" data-e="${i}" aria-pressed="${!!i === exam}">${n}</button>`).join("");
   $("papers").innerHTML = Object.entries(names).map(([s, n]) => `<button type="button" id="pick-${s}" data-s="${s}" aria-pressed="${s === subject}">${n}</button>`).join("");
-  const here = all.filter(e => fieldOf(e) === field && (e.kind === "Exam") === exam && (subject === "All" || (m ? String(e.paper) : e.subject) === subject)), topics = [...new Set(here.map(e => e.topic))];
+  const here = all.filter(e => fieldOf(e) === field && (e.kind === "Exam") === exam && (subject === "All" || (m ? "P" + e.paper : e.subject) === subject)), topics = [...new Set(here.map(e => e.topic))];
   $("topics").innerHTML = topics.map(t => `<section class="topic"><h2>${T(t)}</h2><div class="cards">${here.filter(e => e.topic === t).map(e => `<button type="button" class="card" data-open="${T(e.id)}"><i>${e.name}</i><b>${T(e.title)}</b><span>${T(e.aim)}</span></button>`).join("")}</div></section>`).join("");
 }
 $("subjects").onclick = e => { const d = e.target.dataset; if (d.f) { field = d.f; subject = "All"; } else if (d.s) subject = d.s; else if (d.e) exam = d.e === "1"; else return; home(); };
@@ -209,7 +209,7 @@ try {
   const { dotnet } = await import("./framework/dotnet.js");
   const { getAssemblyExports, getConfig } = await dotnet.create();
   lab = (await getAssemblyExports(getConfig().mainAssemblyName)).Host;
-  all = JSON.parse(lab.List()); view = createLabView($("scene")); view.onTap = id => { if (tab !== "do" && field !== "Mathematics") show("do"); act("tap", id, "0"); };
+  all = JSON.parse(lab.List()).filter(e => !ONLY || fieldOf(e) === ONLY); view = createLabView($("scene")); view.onTap = id => { if (tab !== "do" && field !== "Mathematics") show("do"); act("tap", id, "0"); };
   view.pick = (...a) => info ? lab.Pick(...a) : ""; view.drag = (id, ...a) => { lab.Drag(id, ...a); panel(); }; view.written = t => JSON.parse(lab.Written(t)); view.sized = (w, h) => { if (info) lab.View(w, h); };
   await Promise.all(["500 16px Barlow", "700 16px Barlow", "700 16px \"Barlow Condensed\""].map(f => document.fonts.load(f))).catch(() => {});       // labels in the 3D view are painted once
   $("wait").hidden = true; addEventListener("hashchange", route); route(); requestAnimationFrame(frame);
