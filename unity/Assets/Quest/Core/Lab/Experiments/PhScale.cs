@@ -127,7 +127,7 @@ namespace Quest.Lab
 
             // Part 3: the table of constants.
             board = new AtpIonsBoard(Scene, -1.3, 1.3, 0.93);
-            pick = board.Patch(0, 0, 2.55, 0.4, "FDE68A");
+            pick = board.Patch(0, 0, 2.55, 0.34, "FDE68A", 0.055);
             board.Words(-1.32, 0.98, 0.25, "B91C1C", "Weak acids: Ka"); board.Words(1.32, 0.98, 0.25, "1D4ED8", "Weak bases: Kb");
             for (int i = 0; i < 6; i++)
             {
@@ -334,7 +334,7 @@ namespace Quest.Lab
         void Constants()
         {
             var w = Weak; int i = weakPick.Index; double ion = w.Base ? Math.Pow(10, WeakPh(w, WeakC) - 14) : Math.Pow(10, -WeakPh(w, WeakC));
-            pick.At = board.Local(i < 3 ? -1.32 : 1.32, 0.56 - 0.38 * (i % 3), 0.012);
+            pick.At = board.Local(i < 3 ? -1.32 : 1.32, 0.56 - 0.38 * (i % 3), 0.055);
             for (int k = 0; k < 6; k++) foreach (var s in rows[k]) s.Colour = k == i ? "B45309" : "334155";
             string made = w.Base ? "OH⁻" : "H₃O⁺";
             live1.Text = $"In this beaker [{made}] = {ElectrochemText.Sci(ion, 1)} mol·dm⁻³"; live2.Text = $"{(w.Base ? "Kb" : "Ka")} = [{made}][{w.Ion}] ÷ [{w.Formula}] = {ElectrochemText.Sci(w.K, 1)}";

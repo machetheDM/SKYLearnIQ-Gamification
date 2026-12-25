@@ -83,7 +83,7 @@ def AtpIonsLadder():
          + [box("rail", (0.05, 0.14, 4.56), (s * 0.33, 0, z0 + 0.8), FRAME, 0.01) for s in (-1, 1)])
     rungs = [box("rung", (2.5 if n == 0 else 2.1, 0.035, 0.03 if n == 0 else 0.018), (0, 0.03, z0 + 0.4 * n), mat("Flat", "31445A" if n == 0 else "94A3B8")) for n in range(-3, 8)]
     join("Rungs", rungs)
-    join("Numbers", [painted("n", ("+" if n > 0 else "\u2212" if n < 0 else "") + str(abs(n)), 0.34, (0, -0.055, z0 + 0.4 * n - 0.01), mat("Flat", "B91C1C" if n > 0 else "1D4ED8" if n < 0 else "111827")) for n in range(-3, 8)])
+    join("Numbers", [painted("n", ("+" if n > 0 else "\u2212" if n < 0 else "") + str(abs(n)), 0.34, (0, -0.08, z0 + 0.4 * n - 0.01), mat("Flat", "B91C1C" if n > 0 else "1D4ED8" if n < 0 else "111827")) for n in range(-3, 8)])
     anchor("Zero", 0, -0.05, z0)
 
 

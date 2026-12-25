@@ -11,7 +11,7 @@ namespace Quest.Lab
     public class OxidationNumbers : Experiment
     {
         /// <summary>An atom that the learner gets: A and B are one element before and after, and C and D another.</summary>
-        class Atom { public string Element, In, Rule, Sum; public int Number, Item; public double X, Y; }
+        class Atom { public string Element, In, Rule, Sum; public int Number, Item; public double X; }
         class Reaction
         {
             public string Name, Equation, Given, Seen, Oxidation, Reduction, Oxidiser, Reducer, Adding, Kind; public string[] Left, Right; public Atom[] Atoms;
@@ -118,12 +118,12 @@ namespace Quest.Lab
         {
             Scene.Look(0, 2.6, 0, 11.4, 0, 5);
             board = new AtpIonsBoard(Scene, -1.2, 0.9, 1); board.Prop.At = new V3(-1.2, -0.62, 0.9);
-            equation = board.Words(0, 1.0, 0.23); arrow = board.Words(0, 0, 0.36); line1 = board.Words(0, -0.5, 0.19); line2 = board.Words(0, -0.78, 0.19); line3 = board.Words(0, -1.06, 0.19);
-            mark = board.Patch(0, 0, 0.62, 0.27, "FDE68A");
-            for (int i = 0; i < 6; i++) names[i] = board.Words(0, 0, 0.18, "475569");
-            for (int i = 0; i < 4; i++) tags[i] = board.Words(0, 0, 0.23, i < 2 ? "6D28D9" : "B45309");
+            equation = board.Words(0, 1.02, 0.265); arrow = board.Words(0, 0, 0.36); line1 = board.Words(0, -0.5, 0.23); line2 = board.Words(0, -0.79, 0.23); line3 = board.Words(0, -1.07, 0.2);
+            mark = board.Patch(0, 0, 0.66, 0.29, "FDE68A", 0.055);
+            for (int i = 0; i < 6; i++) names[i] = board.Words(0, 0, 0.2, "475569");
+            for (int i = 0; i < 4; i++) tags[i] = board.Words(0, 0, 0.25, i < 2 ? "6D28D9" : "B45309");
             ladder = Scene.Add("AtpIonsLadder", 2.75, 0, 0.5);
-            for (int i = 0; i < 2; i++) { tokens[i] = Scene.Label("", 0, 0, 0, 0.24, i == 0 ? "6D28D9" : "B45309"); ghosts[i] = Scene.Shape(i == 0 ? "6D28D9" : "B45309", 1, true).Ring(0.17, 0.02); }
+            for (int i = 0; i < 2; i++) { tokens[i] = Scene.Label("", 0, 0, 0, 0.24, i == 0 ? "6D28D9" : "B45309"); ghosts[i] = Scene.Shape(i == 0 ? "6D28D9" : "B45309", 1, true).Ring(0.17, 0.02); ghosts[i].Turn = new V3(90, 0, 0); }
             beaker = Scene.Add("BeakerSmall", -1.2, 0, -0.9); beaker.Scale = 1.5; beaker.Liquid.Volume = 45; beaker.Tap = "run";
             coil = Scene.Add("MagnesiumCoil", -1.2, 0.2, -0.95); coil.Scale = 2.2;
             gas = Scene.Emit(new Emitter { Size = 0.035, Life = 2.2, Spread = 0.2, Speed = new V3(0, 0.55, 0), Alpha = 0.85 });
@@ -188,13 +188,13 @@ namespace Quest.Lab
                 // Two atoms in one molecule get tags beside each other.
                 var a = r.Atoms[i]; double u = U(a.Item) + a.X * size; bool twin = r.Atoms.Count(b => b.Item == a.Item) > 1; if (twin) u += a.X < 0 ? -0.08 : 0.14;
                 tags[i].At = board.Local(u, 0.66); tags[i].Text = "ABCD"[i] + (found[i] ? ": " + Signed(a.Number) : ": ?");
-                if (i == atom.Index) mark.At = board.Local(u, 0.66, 0.012);
+                if (i == atom.Index) mark.At = board.Local(u, 0.66, 0.055);
             }
             mark.Visible = !found.All(f => f);
             bool redox = r.Oxidised != 2; string Colour(int pair) => pair == 0 ? "6D28D9" : "B45309";
-            line1.Colour = redox ? Colour(r.Oxidised) : "0F172A"; line2.Colour = redox ? Colour(1 - r.Oxidised) : "0F172A"; line3.Colour = "0F172A";
+            line1.Colour = redox && told ? Colour(r.Oxidised) : "0F172A"; line2.Colour = redox ? Colour(1 - r.Oxidised) : "0F172A"; line3.Colour = "0F172A";
             line1.Text = !told ? r.Given : redox ? "Oxidation: " + r.Oxidation : "No oxidation number has changed"; line2.Text = !told ? "" : redox ? "Reduction: " + r.Reduction : "Not a redox reaction";
-            line3.Text = told && redox ? $"Oxidising agent: {r.Oxidiser}. Reducing agent: {r.Reducer}" : ""; line3.Size = line3.Text.Length > 62 ? 0.155 : 0.17;
+            line3.Text = told && redox ? $"Oxidising agent: {r.Oxidiser}. Reducing agent: {r.Reducer}" : "";
 
             // The ladder.
             var at = new V3[2];
@@ -221,8 +221,8 @@ namespace Quest.Lab
             double done = Math.Min(1, Math.Max(0, (now - 0.1) / 0.75));
             beaker.Liquid.Colour = Mix(r.Before, r.After, done); beaker.Liquid.Alpha = r.AlphaBefore + (r.AlphaAfter - r.AlphaBefore) * done;
             coil.Visible = pick.Index == 0; double left = Math.Sqrt(1 - 0.75 * done); coil["Ribbon"].Scale = new V3(left, left, 0.5 + 0.5 * left);
-            if (pick.Index == 1) for (int i = 0; i < 26; i++) { double a = i * 2.4, q = 0.42 * Math.Sqrt((i + 0.5) / 26), s = 0.045 * (1 - done); if (s > 0.006) Scene.Dots.Add(new Dot { At = beaker.At + new V3(q * Math.Cos(a), 0.09, q * Math.Sin(a) * 0.8), Size = s, Colour = "1F1B1B", Alpha = 1 }); }
-            if (pick.Index == 5 && now > 0) for (int i = 0; i < 40; i++) { double a = i * 2.4, q = 0.4 * Math.Sqrt((i + 0.5) / 40), fall = Math.Min(1, now * 1.5 - 0.02 * i); if (fall > 0) Scene.Dots.Add(new Dot { At = beaker.At + new V3(q * Math.Cos(a), 0.08 + 0.5 * (1 - fall), q * Math.Sin(a) * 0.8 - 0.05), Size = 0.04, Colour = "FFFFFF", Alpha = 1 }); }
+            if (pick.Index == 1) for (int i = 0; i < 26; i++) { double a = i * 2.4, q = 0.33 * Math.Sqrt((i + 0.5) / 26), s = 0.045 * (1 - done); if (s > 0.006) Scene.Dots.Add(new Dot { At = beaker.At + new V3(q * Math.Cos(a), 0.09, q * Math.Sin(a) * 0.8), Size = s, Colour = "1F1B1B", Alpha = 1 }); }
+            if (pick.Index == 5 && now > 0) for (int i = 0; i < 40; i++) { double a = i * 2.4, q = 0.33 * Math.Sqrt((i + 0.5) / 40), fall = Math.Min(1, now * 1.5 - 0.02 * i); if (fall > 0) Scene.Dots.Add(new Dot { At = beaker.At + new V3(q * Math.Cos(a), 0.08 + 0.5 * (1 - fall), q * Math.Sin(a) * 0.8 - 0.05), Size = 0.04, Colour = "FFFFFF", Alpha = 1 }); }
             gas.Colour = r.Gas ?? "FFFFFF"; gas.At = beaker.At + new V3(0, 0.15, 0); gas.Rate = r.Gas != null && running && done < 0.95 ? 26 : 0; gas.Ceiling = pick.Index == 1 ? 1.9 : beaker.Surface.Y;
         }
 
