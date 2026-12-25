@@ -170,7 +170,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Find x with the theorem", Marks = 3, Level = 2, Ask = $"O is the centre and P is on the long arc AB. `A hat(P) B = {Sum((1, "x"), (plusP, "°"))}` and `A hat(O) B = {Sum((3, "x"), (plusO, "°"))}`. Calculate `x`.", Unit = "°",
+                Concept = "Find x with the theorem", Marks = 2, Level = 2, Ask = $"O is the centre and P is on the long arc AB. `A hat(P) B = {Sum((1, "x"), (plusP, "°"))}` and `A hat(O) B = {Sum((3, "x"), (plusO, "°"))}`. Calculate `x`.", Unit = "°",
                 Reply = Reply.Exact(x), Slips = { new Slip { Code = "angles-equal", Typed = () => new Fraction(plusP - plusO, 2).ToString(), Help = "The two angles are not equal. Which one is twice the other?" }, new Slip { Code = "doubled-the-wrong-one", Typed = () => new Fraction(plusP - 2 * plusO, 5).ToString(), Help = "You took the angle at P as the larger one. The angle at the centre is twice the angle at P." } },
                 Working = () => new[] { $"`{Sum((3, "x"), (plusO, "°"))} = 2({Sum((1, "x"), (plusP, "°"))})` ({R.AtCentre})", $"`{Sum((3, "x"), (plusO, "°"))} = {Sum((2, "x"), (2 * plusP, "°"))}`", $"`x = {x}°`" }
             });
@@ -180,6 +180,13 @@ namespace Quest.Lab
                 Reply = Reply.Exact($"{2 * u}"), Slips = { new Slip { Code = "forgot-centre", Typed = () => $"{u}", Help = "That would be the angle on CD at the circumference. O is the centre." }, new Slip { Code = "halved", Typed = () => new Fraction(u, 2).ToString(), Help = "Is the angle at the centre larger or smaller than the one at the circumference?" } },
                 Working = () => new[] { $"`A hat(O) B = 2 * {u}° = {2 * u}°` ({R.AtCentre})", $"`C hat(O) D = A hat(O) B = {2 * u}°` ({R.EqualChords})" },
                 Show = () => Look(View.Chords, "The green chords have equal marks. Draw OA and OB on paper.", 340 - 2 * u, 340, 80)()
+            });
+            Questions.Add(new Question
+            {
+                Concept = "Equal chords in equal circles", Marks = 1, Level = 2, Ask = $"A second wheel has the same radius. Its chord EF is as long as AB, and G is on its long arc EF. On the first wheel, `A hat(P) B = {u}°`. What is true?",
+                Options = new[] { $"`E hat(G) F = {u}°` ({R.EqualCircles})", $"`E hat(G) F = {2 * u}°` ({R.AtCentre})", $"`E hat(G) F = {u}°` ({R.SameSeg})", "`E hat(G) F` can have any size, because it is another circle." },
+                Why = "Equal chords in circles with the same radius have equal angles at the centre, and so also at the circumference.",
+                Slips = { new Slip { Option = 2, Code = "other-circle", Help = "The size is right. But P and G are not on the same circle." } }
             });
         }
     }

@@ -62,7 +62,7 @@ namespace Quest.Lab
         public EuclidPin From, Towards; public double Along;
         /// <summary>True makes Along a percentage of the line: 50 is the midpoint, however long the line is.</summary>
         public bool Share;
-        /// <summary>The learner's grip, or null.</summary>
+        /// <summary>The learner's grip, or null. Without a slider it is hidden: set Slider to null when the pin must stand still.</summary>
         public Handle Grip; internal LabSlider Slider;
         /// <summary>Where the name should stand, in degrees. Leave it null, and the name stands away from the bands at this pin.</summary>
         public double? Side;
@@ -248,7 +248,7 @@ namespace Quest.Lab
             foreach (var p in Pins) p.Place();
             foreach (var p in Pins)
             {
-                p.Spot.To(p.X, p.Y); p.Spot.Visible = p.Visible; if (p.Grip != null) { p.Grip.Visible = p.Visible && p.Slider.Visible(); Plane.Put(p.Grip, p.X, p.Y); }
+                p.Spot.To(p.X, p.Y); p.Spot.Visible = p.Visible; if (p.Grip != null) { p.Grip.Visible = p.Visible && p.Slider != null && p.Slider.Visible(); Plane.Put(p.Grip, p.X, p.Y); }
                 if (p.Spot.Name != null) p.Spot.Name.Side = p.Side ?? Away(p);
             }
             foreach (var b in Bands) if (b.Visible) b.Line.Points = Stretch(b);
@@ -292,7 +292,7 @@ namespace Quest.Lab
             var box = Notation.Has(text) ? Notation.Line(text, true).Width : Widths.Of(text, true); double w = box * g.Label.Pixels / 2 + 2, h = g.Label.Pixels * 0.55;
             // Try the middle of the corner first, and then places beside it and further out, until the name covers no other angle and no pin.
             double best = double.MaxValue, bx = 0, by = 0, vx = g.V.X * px, vy = g.V.Y * px;
-            foreach (double lean in half > 0.6 ? new[] { 0, 0.3, -0.3, 0.55, -0.55 } : new[] { 0.0 }) foreach (double extra in new[] { 0, 10, 20 })
+            foreach (double lean in half > 0.4 ? new[] { 0, 0.3, -0.3, 0.55, -0.55 } : new[] { 0.0 }) foreach (double extra in new[] { 0, 10, 20, 32 })
             {
                 double at = middle + lean * half, c = Math.Abs(Math.Cos(at)), s = Math.Abs(Math.Sin(at)), off = reach + (g.Arcs - 1) * 4 + 3 + c * w + s * h; if (half < Math.PI / 2) off = Math.Max(off, Math.Min(reach + 46, (s * w + c * h) / Math.Max(0.05, Math.Sin(half))));
                 double x = vx + Math.Cos(at) * (off + extra), y = vy + Math.Sin(at) * (off + extra), cost = Math.Abs(lean) * 12 + extra * 0.4;
