@@ -77,5 +77,80 @@ public static partial class LabTests
                 var bad = b.Q("Find the line with the mistake"); double want = Expr.Read(Notation.Split(bad.Ask)[1]).Value; int first = Array.FindIndex(bad.Options, l => Math.Abs(Expr.Read(l.Trim('`').TrimStart('=')).Value - want) > 1e-9); Is(first == bad.Right, $"{at}line {first}"); Close(want, -1, 1e-9, "the right answer in Why");
             }
         });
+        yield return ("compound-angle-ladder: the ladder can be climbed, and only the right hands count", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("compound-angle-ladder", seed); var random = new Random(seed); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "turn the hands first"); b.Press("turn").Wait(2);
+                for (int n = 0; n < 4; n++)
+                {
+                    int a = 10 + 5 * random.Next(33), c = 10 + 5 * random.Next(15); if (a == c) a += 5; b.Set("alpha", a).Set("beta", c);
+                    var pairs = n == 0 ? new[] { (0, 0) } : new[] { (0, 0), (0, 1), (1, 0), (1, 1) }; int good = 0;
+                    foreach (var (i, j) in pairs) if (b.E.Table.Rows.Count == n) { if (n > 0) { ((LabChoice)b.E.Controls.First(x => x.Id == "first")).Set(i); ((LabChoice)b.E.Controls.First(x => x.Id == "second")).Set(j); } b.Wait(0.05); b.E.Record(); if (b.E.Table.Rows.Count > n) good++; }
+                    Is(good == 1, "one pair of hands"); var row = b.E.Table.Rows[n]; double v = Expr.Read(row[0].Text.Trim('`').Replace("alpha", "x").Replace("beta", "y")).At(l => l == "x" ? a : c); Close(row[1].Number, v, 1e-9, row[0].Text); Close(row[2].Number, v, 1e-9, "with the rule");
+                    // The hands in the scene stand as far apart as the angle in the cosine.
+                    var hands = b.E.Scene.Props.Where(x => x.Model.Name == "TrigonometryHand").ToArray(); b.Wait(2); Close(Math.Cos((hands[0].Turn.Z - hands[1].Turn.Z) * D), v, 1e-9, "the hands");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total <= 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("compound-angle-ladder: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("compound-angle-ladder", seed); string at = $"seed {seed}: "; Expr In(string t) => Expr.Read(t.Replace("alpha", "x").Replace("beta", "y"));
+                foreach (var c in new[] { "Exact value of a new angle", "Read the formula backwards" }) { var q = b.Q(c); Close(Expr.Read(q.Reply.Model).Value, Expr.Read(Notation.Split(q.Ask)[1]).Value, 1e-9, at + q.Ask); foreach (var l in q.Working()) Close(Expr.Read(l.Trim('`').Split('=').Last()).Value, Expr.Read(q.Reply.Model).Value, 1e-9, at + l); }
+                // The last line of the derivation is equal to the first, for some angles; the line to leave out is not.
+                var d = b.Q("Derive another formula").Steps; var left = In(d.Lines[0].Trim('`').Split('=')[0]); foreach (var l in d.Lines) Is(Expr.Same(left, In(l.Trim('`').Split('=').Last())), at + l); Is(!Expr.Same(left, In(d.Extra[0].Trim('`').TrimStart('='))), "the wrong line");
+                // Search for the two angles, and work out the ratio with them.
+                var two = b.Q("Two angles from two ratios"); var m = Notation.Split(two.Ask); double Find(double sin, string range) { var line = NumberLine.Read(range); double low = 0, best = 9; for (double t = 0.005; t < 360; t += 0.01) if (line.Has(t) && Math.Abs(Math.Sin(t * D) - sin) < best) { best = Math.Abs(Math.Sin(t * D) - sin); low = t; } return low; }
+                double a = Find(NumbersIn(m[1].Split('=')[1]).x, m[3]), e = Find(NumbersIn(m[5].Split('=')[1]).x, m[7]); Close(In(m[9]).At(l => l == "x" ? a : e), Expr.Read(two.Reply.Model).Value, 3e-4, at + two.Ask);
+                Close(Expr.Read(two.Working().Last().Trim('`').Split('=')[1]).Value, Expr.Read(two.Reply.Model).Value, 1e-9, at + two.Working().Last());
+            }
+        });
+        yield return ("identity-balance: right cards keep it level, wrong cards tip it, and it is undefined where the graph has a gap", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("identity-balance", seed); var beam = b.E.Scene.Props.First(p => p.Model.Name == "TrigonometryBalance")["Beam"];
+                for (int round = 0; round < 3; round++)
+                {
+                    var sides = b.E.Formula().Trim('`').Split('='); Expr left = Expr.Read(sides[0]), right = Expr.Read(sides[1]); seen.Add(sides[0]);
+                    while (b.E.Controls.OfType<LabChoice>().FirstOrDefault(c => c.Visible()) is LabChoice card)
+                    {
+                        // Try each card. It moves the proof on exactly when it is equal to the right side for every x, but tried with the wrong cards first.
+                        var order = card.Options.Select((o, i) => (o, i)).OrderBy(o => Expr.Same(Expr.Read(o.o.Trim('`')), right)).ToArray(); Is(order.Count(o => Expr.Same(Expr.Read(o.o.Trim('`')), right)) == 1, $"one right card in {string.Join(" ", card.Options)}");
+                        for (int n = 0; n < 3; n++)
+                        {
+                            card.Set(order[n].i); bool tips = false; foreach (double x in new[] { 20, 65, 100, 160, 200, 250, 310 }) { b.Set("x", x).Wait(2.5); if (Math.Abs(beam.Turn.Z) > 0.5) tips = true; }
+                            Is(tips == n < 2 && card.Visible() == n < 2, $"{order[n].o} for {sides[0]} = {sides[1]}");
+                        }
+                    }
+                    // The denominators in the identity: undefined is where one of them is 0. It is found here by the values beside x, which jump or are the same limit, and by 0 in a denominator.
+                    var under = new List<Expr>(); void Walk(Expr e) => e.Walk(q => { if (q.Op == "/") under.Add(q.Of[1]); if (q.Op == "tan") under.Add(Expr.Read("cos x")); }); Walk(left); Walk(right); int found = 0;
+                    for (int x = 0; x <= 360; x += 5) { b.Set("x", x).Wait(0.03); bool zero = under.Any(u => Math.Abs(u.At(_ => x)) < 1e-9); Is((b.Read("Left pan") == "undefined") == zero, $"{sides[0]} = {sides[1]} at {x}°"); if (zero && found++ == 0) b.Record(); }
+                    Is(found > 0 && b.E.Table.Rows.Count == round + 1, "recorded"); if (round < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total <= 16, $"{b.E.Total} marks");
+            }
+            Is(seen.Count == 7, $"{seen.Count} of 7 identities");
+        });
+        yield return ("identity-balance: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("identity-balance", seed); string at = $"seed {seed}: "; var forms = b.Q("The three forms of cos 2x"); for (int i = 0; i < 5; i++) Is(forms.Rights.Contains(i) == Expr.Same(Expr.Read("cos 2x"), Expr.Read(forms.Options[i].Trim('`'))), forms.Options[i]);
+                foreach (var c in new[] { "Derive a double angle", "Prove an identity" })
+                {
+                    var q = b.Q(c); string Clean(string l) => l.Trim('`').Replace("\"LHS\"", "").Replace("= \"RHS\"", "").Trim(); var first = Expr.Read(Clean(q.Steps.Lines[0]).Split('=').Last());
+                    foreach (var l in q.Steps.Lines) foreach (var part in Clean(l).Split('=').Where(p => p.Trim() != "")) Is(Expr.Same(first, Expr.Read(part)), at + l); Is(!Expr.Same(first, Expr.Read(Clean(q.Steps.Extra[0]).TrimStart('='))), at + "the wrong line " + q.Steps.Extra[0]);
+                }
+                var two = b.Q("Double angle from one ratio"); var m = Notation.Split(two.Ask); var line = NumberLine.Read(m[3]); double s = NumbersIn(m[1].Split('=')[1]).x, best = 9, angle = 0; for (double t = 90.0005; t < 270; t += 0.001) if (line.Has(t) && Math.Abs(Math.Sin(t * D) - s) < best) { best = Math.Abs(Math.Sin(t * D) - s); angle = t; }
+                Close(Expr.Read(m[5].Replace("theta", "x")).At(_ => angle), Expr.Read(two.Reply.Model).Value, 1e-3, at + two.Ask);
+                var none = b.Q("Where an expression is undefined"); var under = ((Func<Expr>)(() => { Expr d = null; Expr.Read(Notation.Split(none.Ask)[5]).Walk(e => { if (e.Op == "/") d = e.Of[1]; }); return d; }))(); string all = string.Join(" or ", Enumerable.Range(1, 179).Where(t => Math.Abs(under.At(_ => t)) < 1e-9).Select(t => $"x = {t}°")); Is(none.Reply.Judge(all).Is == Judged.Right, $"{at}{none.Ask}: {all}");
+                var value = b.Q("Read a double angle backwards"); Close(Expr.Read(Notation.Split(value.Ask)[1]).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + value.Ask); Close(Expr.Read(value.Working()[0].Trim('`').TrimStart('=')).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + value.Working()[0]);
+            }
+        });
     }
 }
