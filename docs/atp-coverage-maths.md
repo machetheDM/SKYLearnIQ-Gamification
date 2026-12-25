@@ -20,8 +20,11 @@ only its own section.
 | Quadratic equations by factors; the product that is zero | `algebra-tiles`, `exam-algebra-garden-path`\* |
 | The quadratic formula, with rounding to a number of decimal places | `roots-and-water-level`, `exam-algebra-picture-frame`\* |
 | Nature of roots: real, equal, rational, non-real; values of k | `roots-and-water-level`, `exam-algebra-drone-net`\* |
+| Nature of roots read from a graph: how often the line y = k meets it | `roots-and-water-level`, `paths-that-meet` |
+| Quadratic equations with fractions; the values of x that are not allowed | `share-the-bus` |
 | Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`, `exam-algebra-safe-depth`\* |
 | Substitution (the k-method) and equations with exponents | `power-blocks`, `exam-algebra-hidden-quadratic`\* |
+| Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs | `cube-powers`, `power-blocks` |
 | Exponential laws; surds; simplifying without a calculator | `power-blocks`, `surd-squares`, `exam-algebra-surd-tiles`\* |
 | Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd`\* |
 | Simultaneous equations, one linear and one quadratic | `paths-that-meet`, `exam-algebra-two-paths`\* |

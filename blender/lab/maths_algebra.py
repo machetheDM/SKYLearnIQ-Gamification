@@ -345,3 +345,29 @@ def AlgebraFlag():
     """A flag that marks a place on the map. Its foot is the origin, and it is 1.7 units high."""
     join("Pole", [tube("pole", 0.035, 1.7, (0, 0, 0.85), STEEL, seg=8), lathe("foot", [(0, 0), (0.18, 0), (0.18, 0.05), (0.05, 0.09), (0, 0.09)], mat("Matte", "334155"), seg=14)], (0, 0, 0))
     join("Cloth", [side_profile("cloth", [(0.03, 1.15), (0.85, 1.4), (0.03, 1.68)], 0.03, mat("Paint", "E11D48"), bevel=0.005)], (0, 0, 0))
+
+
+# ---- the block and the pit, and the shared bus --------------------------------------------------------------------------------
+@model
+def AlgebraYard():
+    """Room: the far side of a school yard. The lab draws the ground up to 8 units back; from there it goes on at z = 0."""
+    rnd = random.Random(17)
+    grass, wall, roofs, glass, white = mat("Matte", "9DB86A"), mat("Matte", "E9D3B4"), mat("Matte", "9A4B33"), mat("Matte", "4B6E8A"), mat("Matte", "FBF7EE")
+    join("Far", [box("sky", (320, 0.1, 190), (0, 90, 40), mat("Flat", "CBE6F5")), box("grass", (260, 82, 0.3), (0, 49, -0.15), grass), box("path", (260, 2.2, 0.02), (0, 19, 0.01), mat("Matte", "D9CFBD"))])
+    school = [box("wall", (34, 5, 4.6), (2, 26, 2.3), wall), box("skirt", (34.1, 5.1, 0.9), (2, 26, 0.45), roofs), box("roof", (35.6, 7, 0.35), (2, 25.6, 4.75), mat("Matte", "7D8A95"))]
+    for i in range(8):
+        x = -12.2 + i * 4.06
+        school += [box("frame", (2.3, 0.1, 1.7), (x, 23.48, 2.5), white), box("pane", (2.0, 0.14, 1.4), (x, 23.46, 2.5), glass), box("bar", (0.08, 0.18, 1.4), (x, 23.45, 2.5), white), tube("post", 0.13, 4.6, (x + 2.03, 22.3, 2.3), white, seg=8)]
+    join("School", school)
+    join("Koppies", [algebra_koppie(x, y, w, h, mat("Matte", c), rnd) for x, y, w, h, c in ((-40, 66, 18, 10, "8D8A5C"), (6, 74, 26, 11, "98946A"), (44, 66, 18, 9, "868457"))])
+    trees = []
+    for x, y, h in ((-19, 17, 5.5), (-24, 25, 6.5), (23, 18, 6), (29, 27, 7), (-15, 30, 7)):
+        trees += algebra_tree(x, y, h, mat("Matte", rnd.choice(("4E7F3A", "5C8C3F"))), mat("Matte", "5F4A34"), rnd)
+    join("Trees", trees)
+
+
+@model
+def AlgebraPupil():
+    """A learner as a simple figure, 1 unit high. The part Coat takes a colour."""
+    join("Coat", [lathe("coat", [(0, 0), (0.17, 0), (0.2, 0.08), (0.15, 0.55), (0.08, 0.66), (0, 0.68)], mat("Matte", "2563EB"), seg=10)], (0, 0, 0))
+    join("Head", [from_bmesh("head", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.155), mat("Matte", "7A4B2E"), at=(0, 0, 0.8), smooth=True), from_bmesh("hair", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.155), mat("Matte", "1D1715"), at=(0, 0.03, 0.845), smooth=True)], (0, 0, 0))

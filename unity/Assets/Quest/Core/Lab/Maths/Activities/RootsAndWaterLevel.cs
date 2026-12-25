@@ -152,16 +152,17 @@ namespace Quest.Lab
             int n = 2 + Random.Next(5);
             Questions.Add(new Question
             {
-                Concept = "Values of k for equal roots", Marks = 3, Level = 3, Ask = $"For which values of `k` does `x^2 + kx + {n * n} = 0` have equal roots?",
+                Concept = "Values of k for equal roots", Marks = 2, Level = 3, Ask = $"For which values of `k` does `x^2 + kx + {n * n} = 0` have equal roots?",
                 Reply = Reply.Values($"k = -{2 * n} or k = {2 * n}"), Slips = { new Slip { Code = "only-positive", Typed = () => $"k = {2 * n}", Help = $"That value is right. But `k^2 = {4 * n * n}` has two answers." }, new Slip { Code = "forgot-root", Typed = () => $"k = {4 * n * n}", Help = "That is `k^2`. Now find `k`." } },
                 Working = () => new[] { "Equal roots: `Delta = 0`", $"`k^2 - 4(1)({n * n}) = 0`", $"`k^2 = {4 * n * n}`", $"`k = -{2 * n}` or `k = {2 * n}`" }
             });
+            int tp = (Random.Next(2) == 0 ? -1 : 1) * (1 + Random.Next(2)), tq = 2 + Random.Next(3); var high = new Valley { B = -2 * tp, C = tp * tp + tq }; string[] none = { "not real", "real and equal", "real and unequal" }; string[] First(int i) => none.OrderBy(t => t != none[i]).ToArray();
             Questions.Add(new Question
             {
-                Concept = "What a negative discriminant means", Marks = 1, Level = 1, Ask = "`Delta` is negative for an equation. What does that say about its roots?",
-                Options = new[] { "There are no real roots", "Both roots are negative", "One root is negative and one is positive", "The roots are equal" }, Why = "The square root of a negative number is not real. The graph and the line don't meet.",
-                Slips = { new Slip { Option = 1, Code = "negative-roots", Help = "`Delta` stands under a root sign. Can you take the root of a negative number?" } },
-                Show = See("Here `Delta` is negative. Does the water have a shore?", new Valley { B = own.B, C = own.C }, Math.Max(-6, Math.Floor(own.Low) - 1))
+                Concept = "Nature of roots from a graph", Marks = 2, Level = 2, Uses = new[] { "k" }, Ask = $"The graph of `f` is a parabola that opens upwards. Its turning point is `({tp} ; {tq})`. Use the graph, not a calculation, to describe the roots of each equation.",
+                Gaps = new Gaps { Heads = new[] { "Equation", "Roots" }, Rows = new[] { "`f(x) = 0` | [0]", $"`f(x) = {tq}` | [1]", $"`f(x) = {tq + 2}` | [2]" }, All = new[] { new Gap(First(0)) { Help = "The line `y = 0` is the `x`-axis. Does this graph reach it?" }, new Gap(First(1)) { Help = $"How many points of the graph have the height {tq}?" }, new Gap(First(2)) { Help = $"The line `y = {tq + 2}` is above the turning point. How often does it meet the graph?" } } },
+                Why = $"The line `y = k` meets the graph nowhere below {tq}, once at {tq}, and twice above {tq}. Every meeting point is a real root.",
+                Show = See("This is the graph of the question. The water level is the line on the right side of the equation. Move it to each height.", high, 0, true), Prove = See($"At the height {tq} there is one point. Above it there are two, and below it none.", high, tq)
             });
         }
 

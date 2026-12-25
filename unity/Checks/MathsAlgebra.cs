@@ -247,5 +247,47 @@ public static partial class LabTests
                 var wrong = b.Q("Find the mistake"); var first = AlgebraZeros(AlgebraSides(AlgebraIn(wrong.Options[1])[0])); var third = AlgebraSides(AlgebraIn(wrong.Options[2])[0]); Is(first.Count == 2 && first.Any(x => Math.Abs(third(x)) > 0.1), at + ": the wrong line");
             }
         });
+        yield return ("roots-and-water-level: the roots read from the graph", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("roots-and-water-level", seed); var q = b.Q("Nature of roots from a graph"); var top = NumbersIn(AlgebraIn(q.Ask)[1]); for (int i = 0; i < 3; i++) { double k = Expr.Read(AlgebraIn(q.Gaps.Rows[i])[0].Split('=')[1]).Value; int n = AlgebraZeros(x => (x - top.x) * (x - top.x) + top.y - k, -9, 9, 3600).Count; string say = q.Gaps.All[i].Options[q.Gaps.All[i].Right]; Is(say == (n == 0 ? "not real" : n == 1 ? "real and equal" : "real and unequal"), $"seed {seed}: {n} roots at {k}, but {say}"); }
+            }
+        });
+        yield return ("cube-powers: every answer is found on the ground or under it, and the number of answers is right", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("cube-powers", seed); var counts = ((LabChoice)b.E.Controls.First(c => c.Id == "count")).Options;
+                for (int round = 0; round < 3; round++)
+                {
+                    var f = AlgebraSides(b.Read("Solve").Trim('`')); var right = Enumerable.Range(-130, 261).Select(i => (double)i).Where(v => Math.Abs(f(v)) < 1e-9).ToList(); Is(right.Count == (round == 1 ? 2 : 1), $"seed {seed}: {b.Read("Solve")} has {right.Count} answers"); b.E.Record(); Is(b.E.Table.Rows.Count == round, "too early");
+                    for (int s = -5; s <= 5; s++) b.Set("side", s).Press("keep"); b.Pick("count", counts[right.Count % 2 + 1]); b.E.Record(); Is(b.E.Table.Rows.Count == round, "a wrong number of answers was recorded"); b.Pick("count", counts[right.Count]).Record(); AlgebraSameRoots("the table", right, string.Join(" or ", AlgebraIn(b.E.Table.Rows[round][1].Text))); b.Wait(0.1); if (round < 2) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+                foreach (var c in new[] { "An even number above the line", "An even root", "A negative exponent", "The k-method with a cube root" }) { string e = AlgebraIn(b.Q(c).Ask)[1]; var f = AlgebraSides(e); var right = Enumerable.Range(-130, 261).Select(i => (double)i).Where(v => v != 0 && Math.Abs(f(v)) < 1e-9).ToList(); AlgebraSameRoots($"seed {seed} {e}", right, b.Q(c).Reply.Model); int turns = 0; for (double t = -200; t < 200; t += 0.25) { double u = f(t + 0.111), v = f(t + 0.361); if (Expr.Real(u) && Expr.Real(v) && u > 0 != v > 0) turns++; } Is(turns == right.Count, $"seed {seed}: {e} changes its sign {turns} times"); }
+            }
+        });
+        yield return ("cube-powers: the block and the pit in the scene have the size in the text", () =>
+        {
+            var b = new Bench("cube-powers"); foreach (int s in new[] { -4, 3 }) { b.Set("side", s).Wait(3); var tiles = b.E.Scene.Shapes.Where(q => q.Colour == "F2B632" || q.Colour == "F9D071").SelectMany(q => Enumerable.Range(0, q.Points.Length / 3).Select(i => (x: q.Points[3 * i], y: q.Points[3 * i + 1]))).ToArray(); Is(b.E.Scene.Shapes.Where(q => q.Colour == "F2B632" || q.Colour == "F9D071").Sum(q => q.Points.Length / 72) == s * s, "tiles on the face"); Close(tiles.Max(t => t.x), Math.Abs(s) / 2.0, 0.03, "half of the side"); Close(tiles.Min(t => t.y), s, 0.01, "height"); }
+        });
+        yield return ("share-the-bus: the saving, the values that are not allowed and both solutions", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("share-the-bus", seed);
+                for (int round = 0; round < 2; round++)
+                {
+                    var f = AlgebraSides(b.Read("Equation").Trim('`')); var bad = new List<double>(); var right = new List<double>(); b.E.Record(); Is(b.E.Table.Rows.Count == round, "too early");
+                    for (int x = -24; x <= 20; x++) { double v = f(x); if (!Expr.Real(v)) bad.Add(x); else if (Math.Abs(v) < 1e-9) right.Add(x); b.Set("x", x); } Is(bad.Count == 2 && right.Count == 2 && right[0] < 0 && right[1] > 0, $"seed {seed}: {b.Read("Equation")}"); b.Record(); var row = b.E.Table.Rows[round]; AlgebraSameRoots("solutions", right, string.Join(" or ", AlgebraIn(row[2].Text))); AlgebraSameRoots("not allowed", bad, string.Join(" or ", AlgebraIn(row[1].Text).Reverse())); Close(row[3].Number, right[1], 0, "learners"); b.Wait(0.1); if (round < 1) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+                var where = AlgebraSides(AlgebraIn(b.Q("Values that are not allowed").Ask)[1]); AlgebraSameRoots("not defined", Enumerable.Range(-20, 41).Select(i => (double)i).Where(v => !Expr.Real(where(v))).ToList(), b.Q("Values that are not allowed").Reply.Model);
+                foreach (var c in new[] { "Multiply by the LCD", "A solution that must go" }) { string e = AlgebraIn(b.Q(c).Ask)[1]; var g = AlgebraSides(e); AlgebraSameRoots($"seed {seed} {e}", Enumerable.Range(-160, 321).Select(i => i / 8.0).Where(v => Expr.Real(g(v)) && Math.Abs(g(v)) < 1e-9).ToList(), b.Q(c).Reply.Model); }
+                var words = NumbersList(b.Q("From words to an equation").Ask.Replace("R", " ")); double group = Expr.Read(b.Q("From words to an equation").Reply.Model.Split('=')[1]).Value; Close(words[0] / group - words[0] / (group + words[1]), words[2], 1e-9, $"seed {seed}: the saving"); Close(words[0] / group, Math.Round(words[0] / group), 1e-9, "whole rands");
+                var line = b.Q("Every term"); var first = AlgebraZeros(AlgebraSides(AlgebraIn(line.Options[0])[0]), 0.5, 12, 4600); Is(first.Count == 1 && Math.Abs(AlgebraSides(AlgebraIn(line.Options[1])[0])(first[0])) > 0.5, "Ayanda's line is wrong");
+            }
+        });
     }
 }
