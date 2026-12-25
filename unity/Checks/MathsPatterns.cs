@@ -93,6 +93,40 @@ public static partial class LabTests
         {
             var b = new Bench("tile-pattern"); var q = b.Q("Conjecture: the general term"); q.Type("n^2 + 40n + 1"); q.Type("n^2 + 40n + 1"); Is(q.Closed && q.Got == 0, "wrong"); var next = b.Q("First differences are arithmetic"); double from = NumbersList(next.Ask)[0]; next.Type((2 * from + 41).ToString()); Is(next.Got == 2 && next.Codes[0] == "follow-through", next.Feedback);
         });
+        yield return ("bouncing-ball-series: every round can be solved, and only the right answer is accepted", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("bouncing-ball-series", seed); string at = $"seed {seed}: "; var t = NumbersList(b.E.Message.Replace("`", "")); double h = t[1], r = t[2];
+                void Refused() { int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, at + "recorded too early"); }
+                Refused(); b.Press("drop").Wait(12); Refused(); b.Press("drop"); double y = h; for (int i = 1; i <= 3; i++) b.Set("hoop" + i, y *= r); Refused(); b.Press("drop").Wait(12).Record(); Close(b.E.Table.Rows[0][4].Number, h * r * r * r, 1e-6, at + "T3");
+                b.Press("next").Wait(0.1); t = NumbersList(b.E.Message); double low = t[2], third = t[4]; var fit = Enumerable.Range(6, 17).Select(i => i * 0.05).Where(x => Math.Abs(low * x * x - third) < 1e-6).ToArray(); Is(fit.Length == 1, at + "one r"); Refused(); b.Press("drop").Wait(12); Refused(); b.Set("r", fit[0]).Press("drop").Wait(12).Record();
+                b.Press("next").Wait(0.1); t = NumbersList(b.E.Message); double from = t[1], all = t[2]; double Path(double x) { double sum = from, up = from; for (int i = 0; i < 3000; i++) { up *= x; sum += 2 * up; if (sum > 1e6) break; } return sum; }
+                fit = Enumerable.Range(6, 17).Select(i => i * 0.05).Where(x => Math.Abs(Path(x) - all) < 1e-6).ToArray(); Is(fit.Length == 1, $"{at}{fit.Length} values of r give a path of {all}"); Refused(); b.Set("r", 1).Wait(0.1); Refused(); b.Set("r", fit[0]).Wait(0.1).Record(); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("bouncing-ball-series: the ball in the scene moves as the numbers say", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("bouncing-ball-series", seed); b.Press("drop"); var ball = b.E.Scene.Props.First(p => p.Model.Name == "PatternsBall"); double last = ball.At.Y, start = last - 0.22, moved = 0, high = 0, r = NumbersList(b.E.Controls.OfType<LabSlider>().First().Text)[0]; var tops = new List<double>(); bool up = false;
+                for (int i = 0; i < 12000 && ball.At.X < 11.3; i++) { b.E.Step(0.002); double y = ball.At.Y; moved += Math.Abs(y - last); if (y > last) { up = true; high = y; } else if (up && y < last) { tops.Add(high - 0.22); up = false; } last = y; if (tops.Count == 4 && y < 0.24) break; }
+                Is(tops.Count == 4, $"seed {seed}: {tops.Count} bounces are seen"); double want = start; foreach (double top in tops) { want *= r; Close(top, want, 0.01, "height of a bounce"); } Close(moved, start + 2 * tops.Sum(), 0.3, "the path of the ball"); Close(NumbersList(b.Read("Path so far"))[0], moved, 0.12, "the reading of the path");
+            }
+        });
+        yield return ("bouncing-ball-series: the answers are right by adding and trying", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("bouncing-ball-series", seed); string at = $"seed {seed}: "; SlipsAreWrong(b.E, at); double Model(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double y;
+                var g = NumbersList(b.Q("General term").Ask.Replace("`", "")); var tn = Expr.Read(b.Q("General term").Reply.Model.Split('=')[1]); y = g[0]; for (int n = 1; n < 7; n++) Close(tn.At(_ => n), y *= g[1], 1e-9, at + "T_n");
+                var u = Expr.Read(Notation.Split(b.Q("First term under a value").Ask)[1].Split('=')[1]); int first = 1; while (u.At(_ => first) >= 0.5) first++; Is(Model("First term under a value") == first, at + "first bounce under 0,5 m");
+                var c = b.Q("Convergent or not"); for (int i = 0; i < c.Options.Length; i++) { var t = c.Options[i].Trim('`').Replace(" + ...", "").Replace(" - ", " + -").Split(new[] { " + " }, StringSplitOptions.None).Select(x => Expr.Read(x.Replace("...", "0")).Value).Take(4).ToArray(); double q = t[1] / t[0]; Close(t[2] / t[1], q, 1e-9, at + "geometric"); Close(t[3] / t[2], q, 1e-9, at + "geometric"); double term = t[0], sum = 0, half = 0; for (int k = 0; k < 4000; k++) { sum += term; term *= q; if (k == 1999) half = sum; } Is(c.Rights.Contains(i) == (Math.Abs(sum - half) < 1e-6), at + c.Options[i]); }
+                var x3 = Expr.Read(Notation.Split(b.Q("Values of x for convergence").Ask)[3].Split(new[] { " + " }, StringSplitOptions.None)[1]); var line = NumberLine.Read(b.Q("Values of x for convergence").Reply.Model); double k0 = NumbersList(Notation.Split(b.Q("Values of x for convergence").Ask)[3])[0]; for (double x = -3.01; x < 12; x += 0.07) Is(line.Has(x) == Math.Pow(Math.Abs(x3.At(_ => x) / k0), 100000) < 0.5, $"{at}x = {x}");
+                var p = NumbersList(b.Q("The whole path").Ask.Replace("`", "")); double path = p[0]; y = p[0]; for (int k = 0; k < 500; k++) { y *= p[1]; path += y + y; } Close(Model("The whole path"), path, 1e-9, at + "whole path");
+                string d = Notation.Split(b.Q("Recurring decimal").Ask)[1].Substring(2, 2); Close(Model("Recurring decimal"), double.Parse("0." + string.Concat(Enumerable.Repeat(d, 8)), System.Globalization.CultureInfo.InvariantCulture), 1e-14, at + "recurring decimal");
+            }
+        });
     }
 
     /// <summary>The middle of every tile that is shown, on the ground. A tile has nine faces of four corners, and its top comes first.</summary>

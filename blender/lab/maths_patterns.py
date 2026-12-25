@@ -94,3 +94,45 @@ def PatternsCourtyard():
 def PatternsPallet():
     """A wooden pallet for tiles. 1 unit is one tile. Its top is at z = 0.3."""
     join("Pallet", [box("slat", (1.5, 0.24, 0.07), (0, y, 0.265), WOOD) for y in (-0.6, -0.3, 0, 0.3, 0.6)] + [box("skid", (0.16, 1.44, 0.22), (x, 0, 0.12), mat("Matte", "8F6A40")) for x in (-0.62, 0, 0.62)])
+
+
+@model
+def PatternsCourt():
+    """Room: a school court with a long painted wall in metres. The court is at z = 0. The ball bounces at y = 0 from x = 0 to 12, and the columns of the sum stand there from x = 60 to 73."""
+    court, line, wall, cap = mat("Matte", "4F8A8B"), mat("Matte", "E9F1EF"), mat("Matte", "EAD9BC"), mat("Matte", "A9745A")
+    join("Court", [box("court", (170, 16, 0.2), (36, 0.5, -0.1), court), box("earth", (260, 90, 0.2), (36, 30, -0.14), mat("Matte", "C2A878")), box("lawn", (260, 30, 0.2), (36, -22, -0.13), mat("Matte", "7DA453"))]
+         + [box("line", (170, 0.08, 0.02), (36, y, 0.005), line) for y in (-3.4, 2.6)] + [box("line", (0.08, 6.0, 0.02), (x, -0.4, 0.005), line) for x in range(-40, 120, 8)])
+    parts = [box("wall", (170, 0.4, 3.4), (36, 4.2, 1.7), wall), box("cap", (170, 0.6, 0.2), (36, 4.2, 3.45), cap), box("foot", (170, 0.5, 0.5), (36, 4.15, 0.25), cap)]
+    for i, x in enumerate(range(-44, 118, 6)):                      # a painted band of triangles, as on many South African walls
+        for k in range(3):
+            tri = side_profile("tri", [(-0.9, 0), (0.9, 0), (0, 1.3)], 0.05, mat("Matte", ("D9683B", "2E7D9A", "E3B23C", "7B4B94")[(i + k) % 4]), bevel=0.004)
+            tri.location = (x + 1.9 * k, 3.97, 1.1)
+            parts.append(tri)
+    join("Wall", parts)
+    rnd, trees = random.Random(5), []
+    for i, x in enumerate(range(-34, 112, 9)):
+        h, x, y = rnd.uniform(6.5, 9.5), x + rnd.uniform(-2, 2), rnd.uniform(9, 14)
+        trees.append(tube("trunk", 0.22, h * 0.55, (x, y, h * 0.27), mat("Matte", "6B4A2F"), seg=7, top=0.14))
+        trees += [from_bmesh("leaf", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=h * r), mat("Matte", ("5C8C3F", "4E7F3A")[i % 2]), at=(x + dx * h, y, dz * h)) for dx, dz, r in ((0, 0.75, 0.25), (0.2, 0.62, 0.18), (-0.2, 0.64, 0.19))]
+    join("Trees", trees)
+    town = []
+    for i, x in enumerate(range(-46, 126, 13)):
+        w, h = 8 + i % 3, 5 + i % 2 * 1.5
+        roof = side_profile("roof", [(-w / 2 - 0.4, 0), (w / 2 + 0.4, 0), (0, 2.2)], 6, mat("Matte", ("9A4B33", "7C8A93")[i % 2]), bevel=0.02)
+        roof.location = (x, 32, h)
+        town += [box("house", (w, 5.4, h), (x, 32, h / 2), mat("Matte", ("E7D9C2", "D9C0A3", "EFE6D6")[i % 3])), roof] + [box("window", (1.2, 0.1, 1.3), (x + dx * w, 29.25, h * 0.6), mat("Matte", "4B6E8A")) for dx in (-0.27, 0.27)]
+    join("Town", town)
+    join("Sky", [box("sky", (520, 0.1, 190), (36, 90, 50), mat("Flat", "C6E4F6"))])
+
+
+@model
+def PatternsBall():
+    """A basketball with a radius of 0.22 m. Its middle is the origin."""
+    dark = mat("Matte", "3A2417")
+    parts = [ball("ball", 0.22, (0, 0, 0), mat("Matte", "E2701F"))]
+    for turn in (None, "X", "Y"):
+        ring = lathe("seam", [(0.216, -0.006), (0.226, -0.006), (0.226, 0.006), (0.216, 0.006), (0.216, -0.006)], dark, seg=28)
+        if turn:
+            ring.data.transform(Matrix.Rotation(math.pi / 2, 4, turn))
+        parts.append(ring)
+    join("Ball", parts)

@@ -11,6 +11,8 @@ namespace Quest.Lab
             new Model("PatternsFlag", new[] { "Cloth", "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("PatternsCourtyard", new[] { "Ground", "Pile", "Plants", "Rake", "Roof", "School", "Tools" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("PatternsPallet", new[] { "Pallet" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsCourt", new[] { "Court", "Sky", "Town", "Trees", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsBall", new[] { "Ball" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
