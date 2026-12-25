@@ -244,7 +244,7 @@ public static partial class LabTests
                 var best = e.Table.Rows.OrderByDescending(r => r[3].Number).First(); Close(best[1].Number, side / 6.0, 1e-9, "the best cut"); Is(e.Graph() != null, "the graph");
                 // Fold it, and measure the metal: as wide as the floor with its walls, and as high as the cut.
                 b.Set("x", side / 6.0).Press("fold").Wait(3); var metal = e.Scene.Shapes[0]; double Span(int k) { var v = metal.Points.Where((_, i) => i % 3 == k).ToArray(); return (v.Max() - v.Min()) / 0.2; } Close(Span(0), side * 2 / 3.0, 0.02, "width"); Close(Span(1), side / 6.0, 0.02, "height");
-                b.Press("fold").Wait(3); Close(Span(0), side, 0.02, "the flat sheet"); b.Set("x", 1.5).Press("fold").Wait(0.1).Record(); b.AnswerAll(); Is(e.Percent == 100, "100%");
+                b.Press("fold").Wait(3); Close(Span(0), side, 0.02, "the flat sheet"); b.Set("x", 0.5).Press("fold").Wait(0.1).Record(); b.AnswerAll(); Is(e.Percent == 100, "100%");
             }
         });
         yield return ("fold-a-box: the answers are right by trying all cuts", () =>

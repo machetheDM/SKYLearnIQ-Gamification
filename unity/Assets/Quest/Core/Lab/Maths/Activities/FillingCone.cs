@@ -53,7 +53,7 @@ namespace Quest.Lab
             Button("next", "Next mark", () => { round++; Ready(); }).Visible = () => !free && round < 2 && stopped.Contains(round); Button("back", "Back to the tank", Ready).Visible = () => free;
 
             Formula = () => dam ? $"`V(t) = {dc} + {db}t - t^2`" : hide ? "`V = 1/3 pi r^2 h`" : h < 0.05 ? "`V = 1/3 pi r^2 h`" : $"`(dV)/(dh)` at `h = col({InkH} ; {Num(h, 2)})` is `col({InkM} ; {Num(Slope(h), 2)})`";
-            Read("Depth", () => dam || hide ? "?" : $"{Text.Num(h, 2)} m"); Read("Volume", () => dam || hide ? "?" : $"{Text.Num(Volume(h), 1)} m³"); Read("Water surface", () => dam || hide ? "?" : $"{Text.Num(Slope(h), 2)} m²"); Read("Time", () => dam || hide ? "?" : $"{Text.Num(time, 1)} min");
+            Read("Depth", () => dam ? "–" : hide ? "?" : $"{Text.Num(h, 2)} m"); Read("Volume", () => dam ? "–" : hide ? "?" : $"{Text.Num(Volume(h), 1)} m³"); Read("Water surface", () => dam ? "–" : hide ? "?" : $"{Text.Num(Slope(h), 2)} m²"); Read("Time", () => free ? "–" : $"{Text.Num(time, 1)} min");
             Table.Columns = new[] { new Column("Depth `h`", "m", 2), new Column("Volume", "m³"), new Column("Area of the surface", "m²"), new Column("Gradient `(dV)/(dh)`") };
             Ready(); Ask();
         }
@@ -85,11 +85,11 @@ namespace Quest.Lab
             bool mark = !free && !dam; ring.Visible = nameMark.Visible = mark; if (mark) { double my = marks[round] * Size, mr = K * my + 0.03; string goal = $"{marks[round]}"; if (ring.Id != "mark" + goal) { ring.Id = "mark" + goal; ring.Tube(Enumerable.Range(0, 41).Select(i => foot + new V3(mr * Math.Cos(i * Math.PI / 20), my, mr * Math.Sin(i * Math.PI / 20))).ToList(), 0.035); } nameMark.Text = $"stop at {goal} m"; nameMark.At = foot + new V3(mr + 0.1, my - 0.35, -0.1); }
             stream.Visible = !dam && open > 0; if (stream.Visible) stream.Tube(new[] { foot + new V3(0, High * Size + 0.36, 0), foot + new V3(0, Math.Min(High * Size, y), 0) }, 0.055); splash.Rate = stream.Visible ? 40 : 0; splash.At = foot + new V3(0, y + 0.03, 0); splash.Floor = Foot + y;
             // The graph, and its tangent at this depth.
-            double at = dam ? day : d, v = curve.F(at), m = dam ? (db - 2 * at) / scale : Slope(at) / scale, reach = (plane.X1 - plane.X0) * 0.16 / Math.Sqrt(1 + Math.Pow(m * UV / UX, 2)); dot.To(at, v); tangent.Visible = !hide || dam; tangent.To((at - reach, v - m * reach), (at + reach, v + m * reach)); drop.To((at, 0), (at, v), (0, v));
-            plane.NameX = dam ? "`t` (days)" : "`h` (m)"; plane.NameY = dam ? "`V` (million litres)" : "`V` (m³)"; int sc = scale; plane.TextY = w => Text.Num(w * sc);
+            double at = dam ? day : d, v = curve.F(at), m = dam ? (db - 2 * at) / scale : Slope(at) / scale, reach = (plane.X1 - plane.X0) * 0.16 / Math.Sqrt(1 + Math.Pow(m * UV / UX, 2)); dot.To(at, v); double from = Math.Max(0, at - reach), to = Math.Min(6, at + reach); if (chord && dam) tangent.To((0, curve.F(0)), (2, curve.F(2))); else tangent.To((from, v + m * (from - at)), (to, v + m * (to - at))); drop.To((at, 0), (at, v), (0, v));
+            plane.NameX = dam ? "`t` (days)" : "`h` (m)"; plane.NameY = dam ? "`V` (million litres)" : "`V` (m³)"; int sc = scale; plane.Scaled(2, scale); plane.TextY = w => Text.Num(w * sc);
             if (dam) Scene.Fit(1.0, 6.8, 0.8, 6.4, 72, 66); else Scene.Fit(midX - rim * Size - 0.75, 6.9, -0.1, 7.0, 66, 58); Scene.Pitch = dam ? 0 : 9;
         }
-        double day;
+        double day; bool chord;
 
         protected override Cell[] Measure()
         {
@@ -101,7 +101,7 @@ namespace Quest.Lab
         }
 
         Action Tank(double depth, string say, bool blind = true) => () => { Ready(); free = true; hide = blind; h = depth; Message = say; };
-        Action Dam(double at, string say) => () => { free = dam = true; hide = running = false; drain = 0; scale = 10; day = at; plane.Window(0, 6, 0, 10); Message = say; };
+        Action Dam(double at, string say, bool average = false) => () => { free = dam = true; hide = running = false; drain = 0; scale = 10; day = at; chord = average; plane.Window(0, 6, 0, 10); Message = say; };
 
         void Ask()
         {
@@ -137,7 +137,7 @@ namespace Quest.Lab
             {
                 Concept = "Average rate", Marks = 2, Level = 1, Ask = $"After rain, a dam near Kimberley holds `V(t) = {dc} + {db}t - t^2` million litres after `t` days, for `0 <= t <= 6`. Calculate the AVERAGE rate at which `V` changes over the first {first} days.",
                 Unit = "million litres per day", Reply = Reply.Exact(db - first), Slips = { new Slip { Code = "change-not-divided", Typed = () => $"{first * db - first * first}", Help = $"That is the change. Divide it by the {first} days." }, new Slip { Code = "derivative-at-end", Typed = () => $"{db - 2 * first}", Help = $"That is the rate at `t = {first}`, at one moment. An average uses the start and the end." } },
-                Working = () => new[] { $"`(V({first}) - V(0))/({first} - 0)`", $"`= ({dc + db * first - first * first} - {dc})/{first} = {db - first}` million litres per day" }, Show = Dam(0, "This is the graph of the dam. An average rate is the gradient of a line through two points.")
+                Working = () => new[] { $"`(V({first}) - V(0))/({first} - 0)`", $"`= ({dc + db * first - first * first} - {dc})/{first} = {db - first}` million litres per day" }, Show = Dam(0, "This is the graph of the dam. An average rate is the gradient of a line through two points.", true)
             });
             int later = db / 2 == 5 ? 3 : db / 2 + 1; if (Random.Next(2) == 0) later = 1;
             Questions.Add(new Question

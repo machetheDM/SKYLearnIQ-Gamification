@@ -30,7 +30,7 @@ namespace Quest.Lab
             "Prove your conjecture with a derivative in the questions."
         };
         public override (string name, string value)[] Variables => new[] { ("Independent", "the cut, x"), ("Dependent", "the volume of the box"), ("Kept the same", "the side of the sheet, while you look for its best cut") };
-        public override string Model => "Real metal has a thickness, and the corners must be soldered, so a real box is a little smaller. The box is drawn twice as large as it is.";
+        public override string Model => "Real metal has a thickness, and the corners must be soldered, so a real box is a little smaller. The box is drawn twice as large as it is, and it fills with maize to show its volume.";
         public override string[] DataSheet => new[] { "Volume of a rectangular box: length × breadth × height", "A local maximum: `V'(x) = 0`, and `V''(x) < 0`" };
 
         double X => cut.Value; double Volume(double x) => x * (l - 2 * x) * (b - 2 * x);
@@ -87,7 +87,7 @@ namespace Quest.Lab
             corners.Alpha = 0.95; seeds.Visible = pour > 0.01; if (seeds.Visible) seeds.Boxes(new[] { (new V3(-w + Thick, Thick, -d + Thick), new V3(w - Thick, Thick + (x - Thick * 1.4) * pour, d - Thick)) });
             nameX.Text = hide ? "`x`" : $"`x` = {Text.Num(X)} cm"; nameL.Text = hide ? $"{l} − 2`x`" : $"{Text.Num(l - 2 * X)} cm"; nameB.Text = hide ? $"{b} − 2`x`" : $"{Text.Num(b - 2 * X)} cm";
             nameX.At = new V3(-w - c * x * 0.5 - s * 0.05, s * x * 0.6 + 0.1, -d - (1 - s) * x * 0.5); nameL.At = new V3(0, 0.12, -d - c * x - 0.28); nameB.At = new V3(w + c * x + 0.32, 0.12, -d * 0.3);
-            double size = Math.Max(l, b * 1.25) * Cm; Scene.Look(0, 0.35, 0, (2.6 + size * 1.95) * Scene.Back(), 22, 38);
+            double size = Math.Max(l, b * 1.25) * Cm; Scene.Look(0, 0.35, 0, (1.7 + size * 1.85) * Scene.Back(), 22, 38);
         }
 
         protected override Cell[] Measure()

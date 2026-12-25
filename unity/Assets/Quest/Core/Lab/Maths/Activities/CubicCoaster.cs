@@ -51,7 +51,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             Scene.Room = "CalculusFair"; posts = Scene.Shape("94A3B8"); ties = Scene.Shape("7C5A3A"); rails = Scene.Shape("475569");
-            plane = new Plane(Scene, -5, 5, -9, 9, UX, UY, new V3(0, 9 * UY + Floor, 0)) { BoardAlpha = 0.5, StepX = 1, StepY = 2, TextY = v => Text.Num(v * scale) };
+            plane = new Plane(Scene, -5, 5, -9, 9, UX, UY, new V3(0, 9 * UY + Floor, 0)) { BoardAlpha = 0.72, StepX = 1, StepY = 2, TextY = v => Text.Num(v * scale) };
             path = plane.Curve("0F172A", x => F(x) / scale); path.Pixels = 4; down = plane.Curve(Down, path.F); up = plane.Curve(Up, path.F); down.Pixels = up.Pixels = 6;
             line = plane.Line("7C3AED"); line.Dashed = true; max = plane.Spot(Red, 0, 0, "max", 90); min = plane.Spot(Red, 0, 0, "min", -90); bend = plane.Spot("7C3AED", 0, 0, "bend", 0); nameDown = plane.Name("concave down", 0, 0, 90, Down); nameUp = plane.Name("concave up", 0, 0, -90, Up);
             for (int i = 0; i < 4; i++) { marks[i] = plane.Spot("F59E0B", 0, 0, "A", new[] { 130, 60, 40, 200 }[i]); marks[i].Pixels = 8; }
@@ -67,7 +67,7 @@ namespace Quest.Lab
             int n = 0; foreach (var s in new[] { p, q, r }) { var one = s; grips[n] = plane.Grip("g" + n, "an x-intercept of the track", 0, 0, (x, y) => one.Set(Math.Max(-4.5, Math.Min(4.5, x))), 0.5, Blue); n++; }
 
             Formula = () => hide ? "`y = ?`" : free ? $"`f(x) = {Write(c)}`" : $"`y = {Front(Fronts[(int)a.Value], true)}{Factors(Roots, true)}`";
-            Read("The same equation", () => hide ? "?" : $"`y = {Write(c)}`"); Read("Turning points", () => hide || !free && look.Index == 0 ? "?" : Turns.Length == 0 ? "none" : string.Join(" and ", Turns.Select(x => $"`{Point(x, F(x))}`"))); Read("Point of inflection", () => hide || !free && look.Index < 2 ? "?" : $"`{Point(Bend, F(Bend))}`");
+            Read("Without brackets", () => hide ? "?" : $"`y = {Write(c)}`"); Read("Turning points", () => hide || !free && look.Index == 0 || free && Turns.Any(x => Math.Abs(F(x) - Math.Round(F(x))) > 1e-6) ? "?" : Turns.Length == 0 ? "none" : string.Join(" and ", Turns.Select(x => $"`{Point(x, F(x))}`")));
             Table.Columns = new[] { new Column("Track", "", 0), new Column("`a`"), new Column("`x`-intercepts"), new Column("Turning points") };
             MakeRounds(); Ready(); Ask();
         }
@@ -104,7 +104,7 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            plane.Fill(78, 64); double Y(double x) => F(x) / scale; bool In(double y) => Math.Abs(y) <= 9.001;
+            plane.Scaled(2, scale); plane.Fill(78, 64); double Y(double x) => F(x) / scale; bool In(double y) => Math.Abs(y) <= 9.001;
             string now = string.Join(" ", c) + scale; if (now != key) { key = now; Track(Y); }
             bool curved = look.Index == 2 && !free || held; path.Visible = !curved; down.Visible = up.Visible = curved; double b = Bend; bool first = c[0] > 0; (first ? down : up).From = -5; (first ? down : up).To = b; (first ? up : down).From = b; (first ? up : down).To = 5;
             bend.Visible = curved && In(Y(b)); bend.To(b, Y(b)); bend.Name.Text = free ? "" : $"`{Point(b, F(b))}`"; var t = Turns; double left = t.Length > 0 ? t[0] : b - 1.5, right = t.Length > 0 ? t[1] : b + 1.5;

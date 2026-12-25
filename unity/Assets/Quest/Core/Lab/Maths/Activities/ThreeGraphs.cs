@@ -11,9 +11,10 @@ namespace Quest.Lab
     /// </summary>
     public class ThreeGraphs : MathsActivity
     {
-        const double UX = 2.6, US = 0.42, UV = 0.21, Low = -3.05; const string InkV = "4ADE9C", InkS = "7DB4FF", S = "1D4ED8", V = "047857", Acc = "B45309", Mine = "EA580C";
+        const double UX = 2.6, US = 0.42, UV = 0.21, Low = -2.55; const string InkV = "4ADE9C", InkS = "7DB4FF", S = "1D4ED8", V = "047857", Acc = "B45309", Mine = "EA580C";
         class Flight
         {
+            public bool Plain;                          // a function f of x, and not a real flight
             public double P, Q, K, C;                    // velocity k(t − p)(t − q), and the height at t = 0
             public double At(double t) => K * (t * t * t / 3 - (P + Q) * t * t / 2 + P * Q * t) + C;
             public double Speed(double t) => K * (t - P) * (t - Q); public double Push(double t) => K * (2 * t - P - Q); public double Middle => (P + Q) / 2; public double Peak => Speed(Middle);
@@ -43,7 +44,7 @@ namespace Quest.Lab
             high = new Plane(Scene, 0, 4, 0, 10, UX, US) { StepX = 1, StepY = 2, NameX = "`t` (s)", BoardAlpha = 0.86, TextY = v => Text.Num(v * sS) }; speed = new Plane(Scene, 0, 4, -9, 9, UX, UV, new V3(0, Low, 0)) { StepX = 1, StepY = 3, NameX = "`t` (s)", BoardAlpha = 0.95, TextY = v => Text.Num(v * sV) };
             path = high.Curve(S, t => now.At(t) / sS); path.Pixels = 4; trace = high.Curve(Mine, t => Own.At(t) / sS); trace.Pixels = 5; tangent = high.Line("DC2626"); tangent.Pixels = 3; lineS = high.Line("64748B"); lineV = speed.Line("64748B"); lineS.Dashed = lineV.Dashed = true; lineS.Pixels = lineV.Pixels = 2;
             velocity = speed.Curve(V, t => Own.Speed(t) / sV); velocity.Pixels = 4; truth = speed.Curve(V, t => now.Speed(t) / sV); truth.Pixels = 4; truth.Visible = false; push = speed.Curve(Acc, t => now.Push(t) / sV); push.Pixels = 4; push.Visible = false;
-            dot = high.Spot(S, 0, 0); dotV = speed.Spot(V, 0, 0); drone = Scene.Add("CalculusDrone"); drone.Scale = 1.15; drone.Tap = "play";
+            dot = high.Spot(S, 0, 0); dotV = speed.Spot(V, 0, 0); drone = Scene.Add("CalculusDrone"); drone.Scale = 1.4; drone.Tap = "play";
             flights = new[] { Make(1, 3), Make(0, 4), Random.Next(2) == 0 ? Make(0, 2) : Make(2, 4) }; now = flights[0];
 
             Button("play", "", Play, true).Text = () => playing ? "Stop" : "Play the flight"; clock = Slider("t", "Time `t`", 0, 4, 0.05, 0, "s", () => { if (!moving) { playing = false; time = clock.Value; } });
@@ -54,8 +55,8 @@ namespace Quest.Lab
             Button("next", "Next flight", () => { round++; Ready(); }).Visible = () => !free && round < 2 && kept.Contains(round); Button("back", "Back to my flight", Ready).Visible = () => free;
             g1 = speed.Grip("g1", "first time with velocity 0", 1, 0, (x, y) => t1.Set(x), 0.5, V); g2 = speed.Grip("g2", "second time with velocity 0", 3, 0, (x, y) => t2.Set(x), 0.5, V); g3 = speed.Grip("g3", "turning point of the velocity graph", 2, 1, (x, y) => peak.Set(y * sV), 0, Mine);
 
-            Formula = () => !named ? "`f'(x) = ?`" : push.Visible ? $"`a = s''(t) = {Line2(now.K)}`" : velocity.Visible ? $"`v = s'(t) = {Quad(Own)}`" : "`v = s'(t)`";
-            Read("Time", () => named ? $"{Text.Num(time)} s" : "?"); Read("Planned height", () => !named || quiet ? "?" : $"{Text.Num(now.At(time))} m"); Read("Gradient of the tangent", () => !named || quiet ? "?" : $"{Text.Num(Math.Round(now.Speed(time), 2))} m/s");
+            Formula = () => now.Plain ? "`f'(x)`" : push.Visible ? $"`a = s''(t) = {Line2(now.K)}`" : velocity.Visible ? $"`v = s'(t) = {Quad(Own)}`" : "`v = s'(t)`";
+            Read("Time", () => now.Plain ? "–" : $"{Text.Num(time)} s"); Read("Planned height", () => now.Plain ? "–" : quiet ? "?" : $"{Text.Num(now.At(time))} m"); Read("Gradient of the tangent", () => now.Plain ? "–" : quiet ? "?" : $"{Text.Num(Math.Round(now.Speed(time), 2))} m/s");
             Table.Columns = new[] { new Column("Flight", "", 0), new Column("`v = 0` at"), new Column("Turning point of `v`"), new Column("`a = 0` at", "s", 1) };
             Ready(); Ask();
         }
@@ -85,14 +86,14 @@ namespace Quest.Lab
         {
             if (playing) { time = Math.Min(4, time + dt * 0.8); if (time >= 4) { playing = false; if (!free && !kept.Contains(round)) Message = Same ? "The drone followed the plan. Record this flight." : "The orange path is not the planned one. Where did the two paths go apart? Look at the velocity at that time."; } }
             moving = true; clock.Set(Math.Round(time / 0.05) * 0.05); moving = false;
-            Scene.Fit(-2.5, 4 * UX + 0.35, Low - 9 * UV - 0.15, 10 * US + 0.1, 78, 68);
-            bool pushes = below.Index == 1 && !free; velocity.Visible = lower && !pushes; push.Visible = pushes; truth.Visible = !lower && !pushes; if (!free) sV = pushes ? 2 : 1;
-            speed.NameY = !named ? "`f'(x)`" : pushes ? "`a` (m/s²)" : "`v` (m/s)"; high.NameY = named ? "`s` (m)" : "`f(x)`"; high.NameX = speed.NameX = named ? "`t` (s)" : "`x`";
-            path.Visible = upper; trace.Visible = velocity.Visible && time > 0.02 && upper; trace.To = time; double s = now.At(time) / sS, m = now.Speed(time);
-            dot.Visible = upper && named; dot.To(time, s); dotV.Visible = named; dotV.To(time, (pushes ? now.Push(time) : lower ? Own.Speed(time) : m) / sV); lineS.Visible = lineV.Visible = named; lineS.To((time, 0), (time, 10)); lineV.To((time, -9), (time, 9));
-            double wide = 0.55 / Math.Sqrt(1 + Math.Pow(m / sS * US / UX, 2)); tangent.Visible = upper && named; tangent.To((time - wide, s - wide * m / sS), (time + wide, s + wide * m / sS));
+            Scene.Fit(-2.5, 4 * UX + 0.35, Low - 9 * UV - 0.15, 10 * US + 0.1, Scene.ScreenHigh < 400 ? 66 : 78, Scene.ScreenHigh < 400 ? 50 : 66);
+            bool pushes = below.Index == 1 && !free; velocity.Visible = lower && !pushes; push.Visible = pushes; truth.Visible = !lower && !pushes && !quiet; if (!free) sV = pushes ? 2 : 1;
+            bool words = !now.Plain; speed.NameY = !words ? "`f'(x)`" : pushes ? "`a` (m/s²)" : "`v` (m/s)"; high.NameY = words ? "`s` (m)" : "`f(x)`"; high.NameX = speed.NameX = words ? "`t` (s)" : "`x`";
+            high.Scaled(2, sS); speed.Scaled(3, sV); path.Visible = upper; trace.Visible = velocity.Visible && time > 0.02 && upper; trace.To = time; double s = now.At(time) / sS, m = now.Speed(time);
+            dot.Visible = upper && named; dot.To(time, s); dotV.Visible = named && !quiet; dotV.To(time, (pushes ? now.Push(time) : lower ? Own.Speed(time) : m) / sV); lineS.Visible = lineV.Visible = named; lineS.To((time, 0), (time, 10)); lineV.To((time, -9), (time, 9));
+            double wide = 0.55 / Math.Sqrt(1 + Math.Pow(m / sS * US / UX, 2)); tangent.Visible = upper && named; double from = Math.Max(0, time - wide), to = Math.Min(4, time + wide); tangent.To((from, s + (from - time) * m / sS), (to, s + (to - time) * m / sS));
             speed.Put(g1, t1.Value, 0); speed.Put(g2, t2.Value, 0); speed.Put(g3, (t1.Value + t2.Value) / 2, peak.Value / sV); g1.Visible = g2.Visible = g3.Visible = velocity.Visible && !playing;
-            double fly = lower && !pushes ? Own.At(time) / sS : s; drone.Visible = named && upper; drone.At = new V3(-1.35, Math.Min(11, Math.Max(0.35, fly * US)), 0.1); for (int i = 1; i <= 4; i++) drone["Rotor" + i].Turn = new V3(0, (drone["Rotor" + i].Turn.Y + dt * 900 + i * 0.01) % 360, 0);
+            double fly = lower && !pushes ? Own.At(time) / sS : s; drone.Visible = words && upper; drone.At = new V3(-1.35, Math.Min(11, Math.Max(0.35, fly * US)), 0.1); for (int i = 1; i <= 4; i++) drone["Rotor" + i].Turn = new V3(0, (drone["Rotor" + i].Turn.Y + dt * 900 + i * 0.01) % 360, 0);
         }
 
         protected override Cell[] Measure()
@@ -155,7 +156,7 @@ namespace Quest.Lab
                 Working = () => new[] { "The velocity has its turning point where `s''(t) = 0`.", $"`{Poly("t", 2 * k, -k * (p + q))} = 0`", $"`t = {(p + q) / 2}` s" }, Show = Look(f, "Where between the highest and the lowest point is the blue graph steepest?", false, 0, true), Prove = Look(f, "Here is the turning point of the velocity graph, and the point of inflection of the height graph.", false, (p + q) / 2.0)
             });
 
-            int u = Random.Next(2) * 2 - 1, z1 = Random.Next(2), z2 = z1 + 2 + Random.Next(2); var g = new Flight { P = z1, Q = z2, K = u * (z2 - z1 == 2 ? 3 : 1.5), C = 0 }; g.C = Math.Ceiling(1 - Enumerable.Range(0, 81).Min(i => g.At(i * 0.05)));
+            int u = Random.Next(2) * 2 - 1, z1 = Random.Next(2), z2 = z1 + 2 + Random.Next(2); var g = new Flight { P = z1, Q = z2, K = u * (z2 - z1 == 2 ? 3 : 1.5), C = 0, Plain = true }; g.C = Math.Ceiling(1 - Enumerable.Range(0, 81).Min(i => g.At(i * 0.05)));
             Questions.Add(new Question
             {
                 Concept = "Read a turning point from the graph of f′", Marks = 2, Level = 3, Ask = "Press Show me. The scene now shows only the graph of `f'`, the DERIVATIVE of a function `f`. For which value of `x` does `f` have a local MAXIMUM?",

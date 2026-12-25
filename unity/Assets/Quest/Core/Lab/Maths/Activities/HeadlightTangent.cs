@@ -55,7 +55,7 @@ namespace Quest.Lab
             grip = plane.Grip("car", "the car", 0, 0, (x, y) => place.Set(x), 0.05, "7DB4FF");
 
             Formula = () => hide ? "`y - f(a) = f'(a)(x - a)`" : $"`y = {Line(place.Value)}`";
-            Read("Car", () => $"`x = {Num(place.Value)}`"); Read("Gradient", () => hide ? "?" : $"`f'({Num(place.Value)}) = {Num(road.D(place.Value))}`"); Read("Road", () => $"`f(x) = {road.Text}`");
+            Read("Gradient", () => hide ? "?" : $"`f'({Num(place.Value)}) = {Num(road.D(place.Value))}`"); Read("Road", () => $"`f(x) = {road.Text}`");
             Table.Columns = new[] { new Column("Round", "", 0), new Column("`x`"), new Column("`f(x)`"), new Column("`f'(x)`"), new Column("Beam") };
             Ready(); Ask();
         }

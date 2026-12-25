@@ -46,6 +46,9 @@ namespace Quest.Lab
         public static Shape Top(this Shape s, Func<double, double> f, double from, double to, double low, double high, double z, double back, int n = 90) =>
             s.Sheet(n, 1, (u, v) => { double x = from + (to - from) * u; return new V3(x, Math.Min(high, Math.Max(low, f(x))), z + (back - z) * v); });
 
+        /// <summary>Lets the numbers on the y-axis stand for more. The plane writes its numbers again only when a step changes, so the step changes by almost nothing.</summary>
+        public static void Scaled(this Plane p, double step, double times) => p.StepY = step + times * 1e-9;
+
         /// <summary>Looks straight at a part of the scene and steps back until it fits between the readings and the formula, for two planes together.</summary>
         public static void Fit(this Scene s, double x0, double x1, double y0, double y1, double top, double bottom, double side = 22)
         {

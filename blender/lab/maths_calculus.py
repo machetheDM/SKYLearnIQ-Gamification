@@ -211,7 +211,7 @@ def CalculusFarm():
     for x, y, w, h, c in ((-34, 62, 26, 9, "A88762"), (0, 70, 34, 7, "9C7D5C"), (36, 60, 24, 11, "A88762")):
         kop.append(from_bmesh("koppie", lambda bm, w=w, h=h: bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=w * 0.62, radius2=w * 0.34, depth=h), mat("Matte", c), at=(x, y, h / 2 - 0.2)))
     join("Koppies", kop)
-    px, py, tall = -8.5, 9, 7.2
+    px, py, tall = -13, 12, 7.2
     pump = [pipe("leg", [(px + sx, py + sy, 0), (px + sx * 0.12, py + sy * 0.12, tall)], 0.06, STEEL, 6) for sx in (-1, 1) for sy in (-1, 1)] + [box("brace", (2 * k, 0.05, 0.05), (px, py - k, tall * (1 - k) / 0.88), STEEL) for k in (0.8, 0.55, 0.32)]
     for k in range(14):
         a = k * math.tau / 14
