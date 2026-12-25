@@ -122,12 +122,6 @@ namespace Quest.Lab
         void Ask()
         {
             string[] keys = { "x", "=", "°", "k", "·", "+", "−", "or", "±", ",", "∈", "ℤ" };
-            Questions.Add(new Question
-            {
-                Concept = "What k means", Marks = 1, Level = 1, Ask = "Why do we write `+ k * 360°`, with `k elem ZZ`, in the general solution of `sin theta = 1/2`?",
-                Options = new[] { "Each whole turn brings the arm back to the same place, so the sine is the same", "The sine becomes 360 times as large in every turn", "`theta` must be a multiple of 360°", "`k` is the angle that the calculator gives" }, Why = "After `k` whole turns the point on the circle is the same, so its sine is the same too.",
-                Slips = { new Slip { Option = 2, Code = "multiple-of-360", Help = "Test it: is `sin 360°` equal to `1/2`?" } }, Show = Look("Change between the circle and the coil. What do the dark points above each other have in common?", "sin", "1/2", 0.5, 1)
-            });
             bool sine = Random.Next(2) == 0; double m = (Random.Next(2) == 0 ? -1 : 1) * (0.15 + 0.01 * Random.Next(71)); m = Math.Round(m, 2); string f = sine ? "sin" : "cos", mt = Num(m); double a = (sine ? Math.Asin(m) : Math.Acos(m)) * 180 / Math.PI, b = sine ? 180 - a : -a;
             Questions.Add(new Question
             {
@@ -151,15 +145,17 @@ namespace Quest.Lab
                 Working = () => new[] { $"`2x = {Num(da)}° + k * 360°` or `2x = {Num(db)}° + k * 360°`", $"`x = {Num(da / 2)}° + k * 180°` or `x = {Num(db / 2)}° + k * 180°`, `k elem ZZ`" },
                 Show = Look("Let θ = 2x. First find every θ, and then every x.", df, dt, dv, 1), Prove = Look("The lamps show θ = 2x. Divide each angle by 2, and also the step of 360°.", df, dt, dv, 2, Every((da, 360), (db, 360)))
             });
-            bool c5 = Random.Next(2) == 0; var (it, iv) = Halves[Random.Next(6)]; double ia = Math.Round((c5 ? Math.Acos(iv) : Math.Asin(iv)) * 180 / Math.PI, 6), ib = c5 ? -ia : 180 - ia; string fi = c5 ? "cos" : "sin"; double[] inside = Every((ia, 360), (ib, 360)).Where(t => t >= -180 && t <= 360).Distinct().OrderBy(t => t).ToArray();
-            string number = it.Contains("sqrt") ? it.Contains("3") ? "sqrt(3)" : "sqrt(2)" : "1", given = $"2{fi} x {(iv < 0 ? "+" : "-")} {number} = 0", list = string.Join(" or ", inside.Select(t => $"x = {Num(t)}°")), turn = string.Join(" or ", inside.Where(t => t >= 0).Select(t => $"x = {Num(t)}°"));
+            // An equation that factorises: 2f² + bf + c = 0 is (2f + u)(f + v) = 0.
+            var (u5, v5) = new[] { (1, -1), (-1, 1), (1, 1), (-1, -1), (-1, -2), (1, 2) }[Random.Next(6)]; string f5 = Random.Next(2) == 0 ? "sin" : "cos", half = u5 > 0 ? "-1/2" : "1/2"; double m5 = -u5 / 2.0; bool never = Math.Abs(v5) > 1;
+            double[] In(double v) => Enumerable.Range(-180, 361).Select(t => (double)t).Where(t => Math.Abs(Value(f5, t) - v) < 1e-9).ToArray(); double[] some = In(m5), rest = In(-v5), inside = some.Concat(rest).OrderBy(t => t).ToArray();
+            string List(double[] all) => string.Join(" or ", all.Select(t => $"x = {Num(t)}°")); string Bracket(string f1, int n) => $"({f1} {(n > 0 ? "+" : "-")} {Math.Abs(n)})"; string given = Sum((2, f5 + "^2 x"), (u5 + 2 * v5, f5 + " x"), (u5 * v5, "")) + " = 0"; double[] single = some.Where(t => t >= 0 && t <= 90 || t > 90 && f5 == "cos" || t < 0 && f5 == "sin" && t >= -90).Take(1).ToArray();
             Questions.Add(new Question
             {
-                Concept = "Solutions in an interval", Marks = 3, Level = 2, Ask = $"Solve for `x` if `{given}` and `x elem [-180° ; 360°]`. Don't use a calculator.", Reply = Reply.Values(list).With("x", "=", "°", "or", "−"),
-                Working = () => new[] { $"`{fi} x = {it}`", $"`x = {Num(ia)}° + k * 360°` or `x = {Num(ib)}° + k * 360°`", $"Inside the interval: `{string.Join(" ; ", inside.Select(t => Num(t) + "°"))}`" },
-                Show = Look("Read the interval on the axis. How many dark points lie in it?", fi, it, iv, 2), Prove = Look("These lamps are inside the interval.", fi, it, iv, 2, inside)
+                Concept = "An equation that factorises", Marks = 4, Level = 3, Ask = $"Solve for `x` if `{given}` and `x elem [-180° ; 180°]`. Don't use a calculator.", Reply = Reply.Values(List(inside)).With("x", "=", "°", "or", "−"),
+                Slips = { new Slip { Code = "one-angle-for-a-ratio", Typed = () => List(single), Help = $"That is one angle. Which other angle in the interval has the same {(f5 == "sin" ? "sine" : "cosine")}? And what does the other factor give?" }, new Slip { Code = "signs-of-factors", Typed = () => List(In(-m5)), Help = "Multiply your two brackets out again. Do you get the equation in the question?" } },
+                Working = () => new[] { $"`{Bracket("2" + f5 + " x", u5)}{Bracket(f5 + " x", v5)} = 0`", $"`{f5} x = {half}` or `{f5} x = {-v5}`", $"`{f5} x = {half}`: `{List(some)}`".Replace(" or ", "` or `"), never ? $"`{f5} x = {-v5}` has no solution, because `-1 <= {f5} x <= 1`" : $"`{f5} x = {-v5}`: `{List(rest)}`".Replace(" or ", "` or `") },
+                Show = Look("Factorise first. These points belong to one of the two factors. Which of them lie in the interval?", f5, half, m5, 2), Prove = Look(never ? "Only one factor gives angles." : "These lamps belong to the first factor. The other factor gives a highest or a lowest point.", f5, half, m5, 2, some)
             });
-            if (turn != list) Questions[Questions.Count - 1].Slips.Add(new Slip { Code = "negative-angles-missing", Typed = () => turn, Help = "These are right. The interval starts at `-180°`: try `k = -1` too." });
             int shift = 15 * (1 + Random.Next(4)); double one = (90 + shift) / 3.0, other = shift - 90;
             Questions.Add(new Question
             {

@@ -77,7 +77,7 @@ def TrigonometryCabin():
 def TrigonometryHall():
     """Room: a hall in a science centre with the floor at z = 0."""
     floor, joint, wall, trim = mat("Matte", "C9A77C"), mat("Matte", "B28F64"), mat("Matte", "E9EEF3"), mat("Matte", "C4D0DB")
-    join("Floor", [box("floor", (110, 60, 0.3), (0, 0, -0.15), floor)] + [box("joint", (0.05, 60, 0.01), (x * 1.6 - 54, 0, 0.003), joint) for x in range(69)])
+    join("Floor", [box("floor", (110, 30, 0.3), (0, -2, -0.15), floor)] + [box("joint", (0.05, 30, 0.01), (x * 1.6 - 54, -2, 0.003), joint) for x in range(69)])
     parts = [box("wall", (110, 0.4, 40), (0, 13, 20), wall), box("skirting", (110, 0.15, 0.6), (0, 12.75, 0.3), trim), box("band", (110, 0.1, 0.35), (0, 12.78, 9.6), mat("Matte", "7FA6D6"))]
     join("Wall", parts)
     views = []
@@ -160,7 +160,7 @@ def TrigonometryPlinth():
 def TrigonometryWorkshop():
     """Room: a workshop that prints wave patterns on cloth. The floor is at z = -1."""
     floor, joint, wall = mat("Matte", "B9A68C"), mat("Matte", "A39077"), mat("Matte", "F0E6D8")
-    join("Floor", [box("floor", (90, 50, 0.3), (0, 0, -1.15), floor)] + [box("joint", (90, 0.05, 0.01), (0, y * 2 - 20, -0.997), joint) for y in range(20)])
+    join("Floor", [box("floor", (90, 25, 0.3), (0, -1.5, -1.15), floor)] + [box("joint", (90, 0.05, 0.01), (0, y * 2 - 13, -0.997), joint) for y in range(12)])
     parts = [box("wall", (90, 0.4, 34), (0, 11, 16), wall), box("band", (90, 0.1, 0.5), (0, 10.76, 11.5), mat("Matte", "C2683C"))]
     for i in range(46):                                     # a border of triangles, as on painted houses
         t = side_profile("tri", [(-0.95, 0), (0.95, 0), (0, 1.1)], 0.08, mat("Matte", ("2563EB", "E0A458", "0F766E")[i % 3]), bevel=0.005)
