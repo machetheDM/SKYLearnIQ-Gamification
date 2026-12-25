@@ -20,6 +20,13 @@ namespace Quest.Lab
             new Model("AlgebraGirl", new[] { "Body", "LegA", "LegB" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AlgebraHall", new[] { "Floor", "Goods", "Hall" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AlgebraPallet", new[] { "Wood" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraSewing", new[] { "Shelves", "Table", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraBalance", new[] { "Base", "Beam" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraPan", new[] { "Pan" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraBalloon", new[] { "Balloon", "String" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraMap", new[] { "Ground", "Hills", "Homes", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraTaxi", new[] { "Taxi" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraFlag", new[] { "Cloth", "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

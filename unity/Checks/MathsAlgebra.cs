@@ -110,7 +110,7 @@ public static partial class LabTests
                     bool True(double x) { double v = f.At(_ => x); return op == ">" ? v > h + 1e-9 : v <= h + 1e-9; }
                     var edges = new List<double>(); for (double x = -6.5; x <= 6.5; x += 0.5) if (Math.Abs(f.At(_ => x) - h) < 1e-9) edges.Add(x); Is(edges.Count == 2, $"seed {seed}: {text}"); bool between = True((edges[0] + edges[1]) / 2), full = True(edges[0]);
                     for (double x = -7; x <= 7; x += 0.25) if (True(x)) Is(f.At(_ => x) > 0.3, $"seed {seed}: the height is {f.At(_ => x)} at {x} in {text}");
-                    b.E.Record(); Is(b.E.Table.Rows.Count == round, "not tested yet"); b.Set("q", edges[1]).Set("p", edges[0]); 
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round, "not tested yet"); b.Set("p", edges[0]).Set("q", edges[1]);
                     if (seed <= 12) foreach (var (i, j) in new[] { (between ? 1 : 0, full ? 1 : 0), (between ? 0 : 1, full ? 0 : 1) })
                     {
                         b.Pick("part", part.Options[i]).Pick("ends", ends.Options[j]).Press("test").Wait(7); string say = b.E.Message; b.E.Record(); Is(b.E.Table.Rows.Count == round, "a wrong answer was recorded");
@@ -189,7 +189,7 @@ public static partial class LabTests
             {
                 var b = new Bench("surd-squares", seed); foreach (var c in new[] { "Simplest form of a surd", "Add and subtract surds", "Multiply surds" }) { var right = Expr.Read(b.Q(c).Reply.Model); Close(right.Value, Expr.Read(AlgebraIn(b.Q(c).Ask)[0]).Value, 1e-9, $"seed {seed} {c}"); Is(right.IsSimplest(), "simplest form"); }
                 var line = AlgebraIn(b.Q("No surd under the line").Ask)[0].Split('='); double a = Expr.Read(b.Q("No surd under the line").Reply.Model).Value; Close(Expr.Read(line[0]).Value, Expr.Read(line[1]).At(_ => a), 1e-9, "a");
-                var two = AlgebraIn(b.Q("Compare surds").Ask).Select(t => Expr.Read(t).Value).ToArray(); Close(Expr.Read(b.Q("Compare surds").Reply.Model).Value, two.Max(), 1e-9, "the larger surd"); Is(two[0] != two[1], "different");
+                var two = AlgebraIn(b.Q("Compare surds").Ask).Select(t => Expr.Read(t).Value).ToArray(); var big = b.Q("Compare surds"); Close(Expr.Read(AlgebraIn(big.Options[big.Right])[0]).Value, two.Max(), 1e-9, "the larger surd"); Is(two[0] != two[1], "different");
                 var sum = b.Q("The root of a sum"); var s = AlgebraIn(sum.Ask)[0]; double both = Expr.Read(s).Value, one = Expr.Read(AlgebraIn(sum.Options[sum.Right])[0]).Value; Is(one < both && NumbersIn(sum.Options[sum.Right]).x == both, "root of a sum");
             }
         });

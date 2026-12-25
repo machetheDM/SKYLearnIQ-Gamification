@@ -184,9 +184,9 @@ namespace Quest.Lab
             int x, y, u, v, z; do { x = 2 + Random.Next(5); y = 2 + Random.Next(5); u = new[] { 2, 3, 5, 6, 7 }[Random.Next(5)]; v = new[] { 2, 3, 5, 7, 11 }[Random.Next(5)]; z = Math.Abs(x * x * u - y * y * v); } while (u == v || x == y || z == 0 || z > 3 || x * x * u > 200); bool firstLarger = x * x * u > y * y * v; string one_ = $"`{x}sqrt({u})`", two_ = $"`{y}sqrt({v})`";
             Questions.Add(new Question
             {
-                Concept = "Compare surds", Marks = 2, Level = 3, Ask = $"Without a calculator: which is larger, {one_} or {two_}? Type the larger surd.", Reply = Reply.Exact(firstLarger ? $"{x}sqrt({u})" : $"{y}sqrt({v})"),
-                Slips = { new Slip { Code = "smaller-surd", Typed = () => firstLarger ? $"{y}sqrt({v})" : $"{x}sqrt({u})", Help = "Compare the areas of the two squares. Square both surds." } },
-                Working = () => new[] { $"`({x}sqrt({u}))^2 = {x * x} * {u} = {x * x * u}`", $"`({y}sqrt({v}))^2 = {y * y} * {v} = {y * y * v}`", $"`{Math.Max(x * x * u, y * y * v)} > {Math.Min(x * x * u, y * y * v)}`, so {(firstLarger ? one_ : two_)} is larger." }
+                Concept = "Compare surds", Marks = 2, Level = 3, Ask = $"Without a calculator: which is larger, {one_} or {two_}?", KeepOrder = true, Right = firstLarger ? 0 : 1, Options = new[] { $"{one_} is larger", $"{two_} is larger", "They are equal", "Nobody can say without a calculator" },
+                Slips = { new Slip { Option = firstLarger ? 1 : 0, Code = "smaller-surd", Help = "Compare the areas of two squares with these sides. Square both surds." }, new Slip { Option = 3, Code = "square-to-compare", Help = "Square both surds. Then you compare whole numbers." } },
+                Why = $"`({x}sqrt({u}))^2 = {x * x * u}` and `({y}sqrt({v}))^2 = {y * y * v}`. The larger square has the longer side."
             });
         }
     }

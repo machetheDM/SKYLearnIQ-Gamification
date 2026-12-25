@@ -331,12 +331,11 @@ def AlgebraTaxi():
     white, glass, dark, yellow = mat("Paint", "F8FAFC"), mat("Matte", "22303F"), mat("Matte", "1B1E22"), mat("Paint", "F5B81C")
     parts = [side_profile("body", [(-0.6, 0.1), (0.58, 0.1), (0.6, 0.3), (0.46, 0.36), (0.32, 0.58), (-0.58, 0.58), (-0.6, 0.5)], 0.5, white, bevel=0.03)]
     parts += [box("side", (0.24, 0.512, 0.16), (x, 0, 0.46), glass, 0.0) for x in (-0.42, -0.14, 0.13)] + [box("band", (1.16, 0.512, 0.05), (-0.01, 0, 0.27), yellow)]
-    screen = box("screen", (0.02, 0.42, 0.24), (0, 0, 0), glass)
-    screen.rotation_euler = (0, math.radians(-32), 0)
-    screen.location = (0.4, 0, 0.47)
-    bpy.context.view_layer.update()
-    screen.data.transform(screen.rotation_euler.to_matrix().to_4x4())
-    screen.rotation_euler = (0, 0, 0)
+    def slanted(bm):
+        bmesh.ops.create_cube(bm, size=1)
+        bmesh.ops.scale(bm, vec=(0.02, 0.42, 0.24), verts=bm.verts)
+        bmesh.ops.rotate(bm, matrix=Matrix.Rotation(math.radians(-32), 3, "Y"), verts=bm.verts)
+    screen = from_bmesh("screen", slanted, glass, at=(0.4, 0, 0.47))
     parts += [screen] + [tube("wheel", 0.11, 0.08, (x, y, 0.11), dark, axis="Y", seg=12) for x in (-0.36, 0.36) for y in (-0.22, 0.22)] + [ball("lamp", 0.035, (0.59, y, 0.24), LAMP) for y in (-0.17, 0.17)]
     join("Taxi", parts, (0, 0, 0))
 
