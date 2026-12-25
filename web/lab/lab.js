@@ -74,30 +74,34 @@ function panel() {
   const s = JSON.parse(lab.State());
   top(s); if ($("say")) put($("say"), s.message);
   controls(s.controls);
-  const key = JSON.stringify([s.rows, s.graph, s.questions, s.open, s.full]); if (key === shown) return; shown = key;
+  const key = JSON.stringify([s.rows, s.graph, s.questions, s.open, s.full]); if (key === shown) { usesControls(s); return; } shown = key;
   $("results").innerHTML = (info.columns.length ? `<button type="button" class="wide main" id="record"${s.full ? " disabled" : ""}>Record these readings</button>` : "")
     + (s.rows.length ? `<h3>Results</h3><div class="scroll"><table><thead><tr>${info.columns.map(c => `<th>${T(c)}</th>`).join("")}<th></th></tr></thead><tbody>${s.rows.map((r, i) => `<tr>${r.map(c => `<td>${T(c)}</td>`).join("")}<td>${s.canDelete ? `<button type="button" data-del="${i}" aria-label="Delete row ${i + 1}">✕</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : "")
     + (s.graph ? graph(s.graph) : "");
-  questions(s);
+  questions(s); usesControls(s);
 }
 $("results").onclick = e => { if (e.target.id === "record") act("record", ""); else if (e.target.dataset.del) act("delete", e.target.dataset.del); };
 
-function controls(cs) {
+// The controls stand under the scene, and also under a question that needs them. Each place has its own ids.
+function controls(cs, host = $("controls"), pre = "c-") {
   const shape = cs.map(c => c.id + c.type + (c.options || "")).join();
-  if ($("controls").dataset.shape !== shape || !$("controls").innerHTML) {
-    $("controls").dataset.shape = shape;
-    $("controls").innerHTML = cs.map(c => c.type === "slider" ? `<div class="control"><label for="c-${c.id}"><span></span><output></output></label><div class="slide"><button type="button" data-nudge="-1" data-id="${c.id}" aria-label="Less">−</button><input type="range" id="c-${c.id}" data-id="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}"><button type="button" data-nudge="1" data-id="${c.id}" aria-label="More">+</button></div></div>`
-      : c.type === "choice" ? `<div class="control"><div class="name">${T(c.label)}</div><div class="options">${c.options.map((o, i) => `<button type="button" id="c-${c.id}-${i}" data-id="${c.id}" data-pick="${i}">${T(o)}</button>`).join("")}</div></div>`
-        : `<div class="control"><button type="button" class="wide" id="c-${c.id}" data-id="${c.id}" data-press="1"></button></div>`).join("");
+  if (host.dataset.shape !== shape || !host.innerHTML) {
+    host.dataset.shape = shape;
+    host.innerHTML = cs.map(c => c.type === "slider" ? `<div class="control"><label for="${pre}${c.id}"><span></span><output></output></label><div class="slide"><button type="button" data-nudge="-1" data-id="${c.id}" aria-label="Less">−</button><input type="range" id="${pre}${c.id}" data-id="${c.id}" min="${c.min}" max="${c.max}" step="${c.step}"><button type="button" data-nudge="1" data-id="${c.id}" aria-label="More">+</button></div></div>`
+      : c.type === "choice" ? `<div class="control"><div class="name">${T(c.label)}</div><div class="options">${c.options.map((o, i) => `<button type="button" id="${pre}${c.id}-${i}" data-id="${c.id}" data-pick="${i}">${T(o)}</button>`).join("")}</div></div>`
+        : `<div class="control"><button type="button" class="wide" id="${pre}${c.id}" data-id="${c.id}" data-press="1"></button></div>`).join("");
   }
   for (const c of cs) {
-    if (c.type === "slider") { const i = $("c-" + c.id), box = i.closest(".control"); if (document.activeElement !== i || +i.value !== c.value) i.value = c.value; box.querySelector("span").innerHTML = T(c.label); put(box.querySelector("output"), c.text); i.setAttribute("aria-valuetext", words(c.text)); box.querySelectorAll("button,input").forEach(b => { b.disabled = !c.on; }); }
-    else if (c.type === "choice") c.options.forEach((_, i) => { const b = $(`c-${c.id}-${i}`); b.setAttribute("aria-pressed", i === c.index); b.disabled = !c.on; });
-    else { const b = $("c-" + c.id); if (b.innerHTML !== T(c.label)) b.innerHTML = T(c.label); b.disabled = !c.on; b.classList.toggle("main", !!c.main && !!c.on); }
+    if (c.type === "slider") { const i = $(pre + c.id), box = i.closest(".control"); if (document.activeElement !== i || +i.value !== c.value) i.value = c.value; box.querySelector("span").innerHTML = T(c.label); put(box.querySelector("output"), c.text); i.setAttribute("aria-valuetext", words(c.text)); box.querySelectorAll("button,input").forEach(b => { b.disabled = !c.on; }); }
+    else if (c.type === "choice") c.options.forEach((_, i) => { const b = $(`${pre}${c.id}-${i}`); b.setAttribute("aria-pressed", i === c.index); b.disabled = !c.on; });
+    else { const b = $(pre + c.id); if (b.innerHTML !== T(c.label)) b.innerHTML = T(c.label); b.disabled = !c.on; b.classList.toggle("main", !!c.main && !!c.on); }
   }
 }
-$("controls").addEventListener("input", e => { if (e.target.type === "range") act("set", e.target.dataset.id, e.target.value); });
-$("controls").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset; if (d.nudge) act("nudge", d.id, d.nudge); else if (d.pick) act("set", d.id, d.pick); else act("press", d.id); });
+const usesControls = (s) => s.questions.forEach((q, i) => { const host = $("uses-" + i); if (host) controls(s.controls.filter(c => q.uses.includes(c.id)), host, `u${i}-`); });
+const slid = e => { if (e.target.type === "range") act("set", e.target.dataset.id, e.target.value); };
+const pressed = b => { const d = b.dataset; if (d.nudge) act("nudge", d.id, d.nudge); else if (d.pick) act("set", d.id, d.pick); else act("press", d.id); };
+$("controls").addEventListener("input", slid);
+$("controls").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pressed(b); });
 
 function graph(g) {
   const W = 380, H = 250, L = 52, B = 44, R = 12, P = 12, X = v => (L + v * (W - L - R)).toFixed(1), Y = v => (H - B - v * (H - B - P)).toFixed(1);
@@ -152,6 +156,7 @@ function questions(s) {
   $("questions").innerHTML = (exam ? `<details id="reread"${reread ? " open" : ""}><summary>Read the problem again</summary><div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div></details>` : "")
     + s.questions.map((q, i) => `<div class="question"><p>${T(q.at) || i + 1 + "."} ${T(q.ask)} <span class="marks">(${q.marks})</span></p>`
     + (q.show ? `<button type="button" class="show" id="qs-${i}" data-show="${i}">Show me in the scene</button>` : "")
+    + (q.uses.length && !q.closed ? `<div class="uses" id="uses-${i}"></div>` : "")
     + answers(q, i)
     + (q.feedback ? `<div class="feedback ${q.closed ? (q.got ? "good" : "bad") : ""}" role="status">${T(q.feedback)}${q.closed ? `<br><b>${q.got} of ${q.marks} ${q.marks === 1 ? "mark" : "marks"}</b>` : ""}${q.working.length ? `<ul>${list(q.working)}</ul>` : ""}</div>` : "")
       + (q.prove ? `<button type="button" class="show" id="qp-${i}" data-prove="${i}">See why in the scene</button>` : "")
@@ -165,7 +170,7 @@ function questions(s) {
   }
 }
 const see = box => { const p = $("see-" + box.id.slice(2)); if (p) p.innerHTML = box.value.trim() ? `<small>You wrote:</small> ${maths(box.value.replace(/`/g, ""))}` : ""; };
-$("questions").addEventListener("input", e => { if (e.target.dataset.see) see(e.target); });
+$("questions").addEventListener("input", e => { if (e.target.dataset.see) see(e.target); else slid(e); });
 $("questions").addEventListener("pointerdown", e => { if (e.target.closest("[data-key]")) e.preventDefault(); });      // the box keeps the cursor
 function key(b) {
   const box = $(b.dataset.in), k = b.dataset.key, t = k === "or" ? " or " : k === "√" ? "√(" : k; if (document.activeElement !== box) box.focus();
@@ -173,7 +178,8 @@ function key(b) {
 }
 $("questions").addEventListener("submit", e => { e.preventDefault(); const i = e.target.dataset.q; act("answer", i, $("q-" + i).value); });
 $("questions").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset, again = () => { shown = ""; panel(); }, q = () => JSON.parse(lab.State()).questions[+d.q];
-  if (d.key) key(b);
+  if (b.closest(".uses")) pressed(b);
+  else if (d.key) key(b);
   else if (d.place) act("answer", d.place, (orders[d.place] || q0(d.place).placed).join());
   else if (d.fills) act("answer", d.fills, (fills[d.fills] || q0(d.fills).gaps.picks).join());
   else if (d.drawn) act("answer", d.drawn);

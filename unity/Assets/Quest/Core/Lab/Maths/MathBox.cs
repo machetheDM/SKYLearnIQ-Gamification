@@ -38,7 +38,7 @@ namespace Quest.Lab
         internal static MathBox Letters(string text, double size, bool italic, bool heavy)
         {
             var b = new MathBox { Width = Widths.Of(text, heavy) * size, Up = 0.72 * size, Down = 0.02 * size };
-            if (italic) b.Width += 0.04 * size;
+            if (italic) b.Width += (text == "f" ? 0.1 : 0.04) * size;       // a leaning letter needs a little more room on its right
             if (text.Any(c => "gjpqy;,βγφρ⊥Q()[]{}".IndexOf(c) >= 0)) b.Down = 0.2 * size;
             if (text.Any(c => "()[]{}".IndexOf(c) >= 0)) b.Up = 0.78 * size;
             b.Runs.Add(new MathRun { Text = text, Size = size, Width = Widths.Of(text, heavy) * size, Italic = italic });

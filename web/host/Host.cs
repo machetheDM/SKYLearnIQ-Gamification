@@ -61,9 +61,9 @@ public static partial class Host
     public static void View(double wide, double high) => e?.Scene.View(wide, high);
     /// <summary>What a finger touches. The ray goes from the eye through the finger, in the lab's own directions.</summary>
     [JSExport]
-    public static string Pick(double ex, double ey, double ez, double x, double y, double z, double reach) => e == null ? "" : e.Scene.Pick(new V3(ex, ey, ez), new V3(x, y, z), reach);
+    public static string Pick(double fromX, double fromY, double fromZ, double x, double y, double z, double reach) => e == null ? "" : e.Scene.Pick(new V3(fromX, fromY, fromZ), new V3(x, y, z), reach);
     [JSExport]
-    public static void Drag(string id, double ex, double ey, double ez, double x, double y, double z) => e?.Scene.Drag(id, new V3(ex, ey, ez), new V3(x, y, z));
+    public static void Drag(string id, double fromX, double fromY, double fromZ, double x, double y, double z) => e?.Scene.Drag(id, new V3(fromX, fromY, fromZ), new V3(x, y, z));
 
     /// <summary>Mathematics as small drawings (SVG) that flow with the text. A line may break between them.</summary>
     [JSExport]
@@ -106,10 +106,10 @@ public static partial class Host
             ("rows", Arr(e.Table.Rows.Select((r, i) => Arr(r.Select((_, j) => S(e.Table.Show(i, j))))))), ("canDelete", B(e.CanDelete)), ("full", B(e.Table.Rows.Count >= e.Table.MaxRows)),
             ("open", B(e.QuestionsOpen)), ("needed", N(e.Table.Needed)), ("got", N(e.Got)), ("total", N(e.Total)), ("percent", N(e.Percent)), ("finished", B(e.Finished)), ("report", S(e.Report())), ("graph", graph), ("formula", S(e.Formula?.Invoke() ?? "")),
             ("questions", Arr(e.Questions.Select(q => Obj(("concept", S(q.Concept)), ("ask", S(q.Ask)), ("marks", N(q.Marks)), ("unit", S(q.Unit)), ("number", B(q.IsNumber)), ("options", Arr(q.Options.Select(S))),
-                ("closed", B(q.Closed)), ("got", N(q.Got)), ("feedback", S(q.Feedback)), ("picked", N(q.Picked)), ("right", N(q.Closed ? q.Right : -1)), ("typed", S(q.Typed)), ("left", N(q.Tries - q.Codes.Count)), ("at", S(q.Number)), ("many", B(q.IsMany)), ("chosen", Arr(q.Chosen.Select(x => N(x)))), ("rights", Arr((q.Closed && q.IsMany ? q.Rights : new int[0]).Select(x => N(x)))), ("show", B(q.Show != null)), ("prove", B(q.Closed && q.Prove != null)), ("solution", B(q.IsSolution)), ("kind", S(q.Reply != null ? "reply" : q.Steps != null ? "steps" : q.Gaps != null ? "gaps" : q.Check != null ? "draw" : "")),
+                ("closed", B(q.Closed)), ("got", N(q.Got)), ("feedback", S(q.Feedback)), ("picked", N(q.Picked)), ("right", N(q.Closed ? q.Right : -1)), ("typed", S(q.Typed)), ("left", N(q.Tries - q.Codes.Count)), ("at", S(q.Number)), ("many", B(q.IsMany)), ("chosen", Arr(q.Chosen.Select(x => N(x)))), ("rights", Arr((q.Closed && q.IsMany ? q.Rights : new int[0]).Select(x => N(x)))), ("show", B(q.Show != null)), ("prove", B(q.Closed && q.Prove != null)), ("solution", B(q.IsSolution)), ("uses", Arr(q.Uses.Select(S))), ("kind", S(q.Reply != null ? "reply" : q.Steps != null ? "steps" : q.Gaps != null ? "gaps" : q.Check != null ? "draw" : "")),
                 ("hint", S(q.Reply?.Hint ?? "")), ("keys", Arr((q.Reply?.Keys ?? new string[0]).Select(S))), ("model", S(q.Closed && q.Reply != null ? q.Reply.Model : "")), ("placed", Arr(q.Placed.Select(x => N(x)))),
                 ("lines", Arr((q.Steps?.Shown ?? new string[0]).Select(S))), ("order", Arr((q.Closed && q.Steps != null ? q.Steps.Model : new int[0]).Select(x => N(x)))),
-                ("gaps", q.Gaps == null ? "null" : Obj(("heads", Arr(q.Gaps.Heads.Select(S))), ("rows", Arr(q.Gaps.Rows.Select(r => Arr(Gaps.Columns(r).Select(S))))), ("options", Arr(q.Gaps.All.Select(g => Arr(g.Options.Select(S))))), ("picks", Arr(q.Gaps.Picks.Select(x => N(x)))), ("marks", Arr(q.Gaps.Marks.Select(x => N(x)))), ("rights", Arr((q.Closed ? q.Gaps.All.Select(g => g.Right) : new int[0]).Select(x => N(x))))),
+                ("gaps", q.Gaps == null ? "null" : Obj(("heads", Arr(q.Gaps.Heads.Select(S))), ("rows", Arr(q.Gaps.Rows.Select(r => Arr(Gaps.Columns(r).Select(S))))), ("options", Arr(q.Gaps.All.Select(g => Arr(g.Options.Select(S))))), ("picks", Arr(q.Gaps.Picks.Select(x => N(x)))), ("marks", Arr(q.Gaps.Marks.Select(x => N(x)))), ("rights", Arr((q.Closed ? q.Gaps.All.Select(g => g.Right) : new int[0]).Select(x => N(x)))))),
                 ("working", Arr(q.Closed ? q.Working().Select(S) : new string[0])))))));
     }
 

@@ -102,7 +102,7 @@ namespace Quest.Lab
         public bool Fixed;
         /// <summary>Written in the middle of the place itself, for the name of a region.</summary>
         public bool Middle;
-        internal Sign Sign; internal int Chosen = -1;
+        internal Sign Sign; internal int Chosen = -1; internal bool Owned = true;
         public Name To(double x, double y) { X = x; Y = y; return this; }
     }
 
@@ -270,7 +270,7 @@ namespace Quest.Lab
                 {
                     bool seen = d.Visible && Inside(s.X, s.Y); s.Shape.Visible = seen; s.Hole.Visible = seen && s.Open;
                     s.Shape.At = At(s.X, s.Y, 6); s.Shape.Scale = V3.One * (s.Pixels * Pixel); s.Hole.At = At(s.X, s.Y, 6 + s.Pixels * 0.75); s.Hole.Scale = V3.One * (s.Pixels * 0.66 * Pixel);
-                    if (s.Name != null) { s.Name.X = s.X; s.Name.Y = s.Y; }
+                    if (s.Name != null) { s.Name.X = s.X; s.Name.Y = s.Y; s.Name.Owned = d.Visible; }
                 }
                 if (!d.Visible) continue;
                 string key = d.State(); if (key == d.Key && !sized) continue;
@@ -320,37 +320,40 @@ namespace Quest.Lab
             for (int i = used; i < numbers.Count; i++) numbers[i].Visible = false;
             nameX.Text = NameX; nameY.Text = NameY; nameX.Visible = nameY.Visible = Axes;
             double wx = nameX.Wide / Math.Max(1e-9, nameX.Size) * 8, wy = nameY.Wide / Math.Max(1e-9, nameY.Size) * 8;
-            nameX.At = At(X1 - Math.Max(6, wx) / px, ax + 14 / py, 5); nameY.At = At(ay + (wy + 11) / px, Y1 - 8 / py, 5);
-            taken.Add((X1 - Math.Max(6, wx) / px, ax + 14 / py, wx / px, 9 / py)); taken.Add((ay + (wy + 11) / px, Y1 - 8 / py, wy / px, 9 / py));
+            nameX.At = At(X1 - Math.Max(6, wx) / px, ax + 17 / py, 5); nameY.At = At(ay + (wy + 11) / px, Y1 - 8 / py, 5);
+            taken.Add((X1 - Math.Max(6, wx) / px, ax + 17 / py, wx / px, 9 / py)); taken.Add((ay + (wy + 11) / px, Y1 - 8 / py, wy / px, 9 / py));
         }
 
         // ---- names that don't cover each other
         void Place(bool moved)
         {
-            string key = string.Join("|", names.Select(n => $"{n.Visible}{n.Text}{n.X:0.####},{n.Y:0.####}{n.Side}")) + string.Join("|", grips.Select(g => $"{g.Visible}{g.At.X:0.###},{g.At.Y:0.###},{g.At.Z:0.###}"));
-            foreach (var n in names) { n.Sign.Text = n.Text; n.Sign.Colour = n.Colour; n.Sign.Pixels = n.Pixels; n.Sign.Visible = n.Visible && n.Text != "" && Inside(n.X, n.Y); }
+            string key = string.Join("|", names.Select(n => $"{n.Visible}{n.Owned}{n.Text}{n.X:0.####},{n.Y:0.####}{n.Side}")) + string.Join("|", grips.Select(g => $"{g.Visible}{g.At.X:0.###},{g.At.Y:0.###},{g.At.Z:0.###}"));
+            foreach (var n in names) { n.Sign.Text = n.Text; n.Sign.Colour = n.Colour; n.Sign.Pixels = n.Pixels; n.Sign.Visible = n.Visible && n.Owned && n.Text != "" && Inside(n.X, n.Y); }
             if (key == nameKey && !moved) return; nameKey = key;
             double px = UnitX / Pixel, py = UnitY / Pixel; var boxes = taken.Select(t => (t.x * px, t.y * py, t.w * px, t.h * py, 1.0)).ToList();   // from here on in points of the screen
             foreach (var g in grips) if (g.Visible) { var (x, y) = Of(g.At); boxes.Add((x * px, y * py, 11, 11, 3)); }
             foreach (var s in things.OfType<Spot>()) if (s.Visible) boxes.Add((s.X * px, s.Y * py, 5, 5, 2));
             var way = things.Where(d => d.Visible).SelectMany(d => d.Way).Select(q => (x: q.x * px, y: q.y * py)).ToList();
             if (Axes) { double ax = Math.Min(Y1, Math.Max(Y0, 0)) * py, ay = Math.Min(X1, Math.Max(X0, 0)) * px; for (double x = X0 * px; x < X1 * px; x += 9) way.Add((x, ax)); for (double y = Y0 * py; y < Y1 * py; y += 9) way.Add((ay, y)); }
-            foreach (var n in names)
+            // A name may stand beside the plane, as long as it is on the screen.
+            double outX = Math.Max(4, (Scene.ScreenWide - (X1 - X0) * px) / 2 - 6), outY = 8; var seen = names.Where(n => n.Sign.Visible).ToList(); var put = new (double x, double y, double w, double h)[seen.Count]; var done = new bool[seen.Count];
+            // Place each name, and then twice more, when the places of the others are known.
+            for (int pass = 0; pass < 3; pass++) for (int i = 0; i < seen.Count; i++)
             {
-                if (!n.Sign.Visible) continue;
-                double w = n.Sign.Wide / Math.Max(1e-9, n.Sign.Size) * n.Pixels / 2 + n.Pixels * 0.32, h = n.Pixels * (Notation.Has(n.Text) ? Tall(n.Text) : 1.2) / 2 + n.Pixels * 0.16, bx = 0, by = 0, best = double.MaxValue; int chosen = 0;
-                for (int k = 0; k < (n.Middle ? 1 : n.Fixed ? 1 : 48); k++)
+                var n = seen[i]; double w = n.Sign.Wide / Math.Max(1e-9, n.Sign.Size) * n.Pixels / 2 + n.Pixels * 0.32, h = n.Pixels * (Notation.Has(n.Text) ? Tall(n.Text) : 1.2) / 2 + n.Pixels * 0.16, bx = 0, by = 0, best = double.MaxValue; int chosen = 0;
+                for (int k = 0; k < (n.Middle || n.Fixed ? 1 : 48); k++)
                 {
-                    double turn = (n.Side + (k % 16 + 1) / 2 * 22.5 * (k % 2 == 0 ? 1 : -1)) * Math.PI / 180, gap = 8 + 13 * (k / 16), c = Math.Cos(turn), s = Math.Sin(turn);
-                    double reach = n.Middle ? 0 : 1; double x = n.X * px + reach * c * (w + gap), y = n.Y * py + reach * s * (h + gap), cost = k % 16 * 1.2 + k / 16 * 9;
-                    // Slide along the box, so that a name above a point stays close to it.
-                    foreach (var (ox, oy, ow, oh, heavy) in boxes) { double u = Math.Min(x + w, ox + ow) - Math.Max(x - w, ox - ow), v = Math.Min(y + h, oy + oh) - Math.Max(y - h, oy - oh); if (u > 0 && v > 0) cost += heavy * (30 + u * v * 0.4); }
+                    double turn = (n.Side + (k % 16 + 1) / 2 * 22.5 * (k % 2 == 0 ? 1 : -1)) * Math.PI / 180, gap = 8 + 12 * (k / 16), c = Math.Cos(turn), s = Math.Sin(turn), reach = n.Middle ? 0 : 1;
+                    double x = n.X * px + reach * c * (w + gap), y = n.Y * py + reach * s * (h + gap), cost = k % 16 * 1.2 + k / 16 * 16;
+                    void Cover(double ox, double oy, double ow, double oh, double heavy) { double u = Math.Min(x + w, ox + ow) - Math.Max(x - w, ox - ow), v = Math.Min(y + h, oy + oh) - Math.Max(y - h, oy - oh); if (u > 0 && v > 0) cost += heavy * (30 + u * v * 0.4); }
+                    foreach (var (ox, oy, ow, oh, heavy) in boxes) Cover(ox, oy, ow, oh, heavy);
+                    for (int j = 0; j < seen.Count; j++) if (j != i && done[j]) Cover(put[j].x, put[j].y, put[j].w, put[j].h, 6);
                     foreach (var (qx, qy) in way) if (Math.Abs(qx - x) < w && Math.Abs(qy - y) < h) cost += 7;
-                    cost += Math.Max(0, x + w - X1 * px - 8) * 6 + Math.Max(0, X0 * px - 8 - x + w) * 6 + Math.Max(0, y + h - Y1 * py - 8) * 6 + Math.Max(0, Y0 * py - 8 - y + h) * 6;
+                    cost += Math.Max(0, x + w - X1 * px - outX) * 6 + Math.Max(0, X0 * px - outX - x + w) * 6 + Math.Max(0, y + h - Y1 * py - outY) * 6 + Math.Max(0, Y0 * py - outY - y + h) * 6;
                     if (k == n.Chosen) cost -= 5;                  // don't jump about while something moves
                     if (cost < best) { best = cost; bx = x; by = y; chosen = k; }
                 }
-                n.Chosen = chosen; n.Sign.At = At(bx / px, by / py, 10); boxes.Add((bx, by, w, h, 6));
+                n.Chosen = chosen; n.Sign.At = At(bx / px, by / py, 10); put[i] = (bx, by, w, h); done[i] = true;
             }
         }
         static double Tall(string text) { var b = Notation.Line(text, true); return Math.Max(1.2, b.Up + b.Down + 0.15); }

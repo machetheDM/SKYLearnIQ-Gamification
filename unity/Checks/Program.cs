@@ -142,7 +142,9 @@ var labs = Quest.Lab.Catalogue.All.Select(make => ("contract: " + make().Id, (Ac
     .Concat(LabTests.Common()).Concat(LabTests.Mechanics()).Concat(LabTests.Waves()).Concat(LabTests.Electricity())
     .Concat(LabTests.Organic()).Concat(LabTests.RatesEquilibrium()).Concat(LabTests.Acids()).Concat(LabTests.Electrochem())
     .Concat(LabTests.AtpForces()).Concat(LabTests.AtpMotion()).Concat(LabTests.AtpMatter()).Concat(LabTests.AtpOrganic()).Concat(LabTests.AtpChange()).Concat(LabTests.AtpIons()).Concat(LabTests.AtpCoverage())
-    .Concat(LabTests.MathsEngine())
+    .Concat(LabTests.MathsEngine()).Concat(LabTests.MathsCoverage())
+    .Concat(LabTests.MathsAlgebra()).Concat(LabTests.MathsPatterns()).Concat(LabTests.MathsFunctions()).Concat(LabTests.MathsFinance()).Concat(LabTests.MathsCalculus()).Concat(LabTests.MathsProbability()).Concat(LabTests.MathsStatistics()).Concat(LabTests.MathsAnalytical()).Concat(LabTests.MathsTrigonometry()).Concat(LabTests.MathsEuclid())
+    .Concat(LabTests.MathsExamAlgebra()).Concat(LabTests.MathsExamPatterns()).Concat(LabTests.MathsExamFunctions()).Concat(LabTests.MathsExamFinance()).Concat(LabTests.MathsExamCalculus()).Concat(LabTests.MathsExamProbability()).Concat(LabTests.MathsExamStatistics()).Concat(LabTests.MathsExamAnalytical()).Concat(LabTests.MathsExamTrigonometry()).Concat(LabTests.MathsExamEuclid())
     .Concat(LabTests.ExamNewton()).Concat(LabTests.ExamProjectile()).Concat(LabTests.ExamMomentum()).Concat(LabTests.ExamEnergy()).Concat(LabTests.ExamWaves()).Concat(LabTests.ExamElectrostatics()).Concat(LabTests.ExamCircuits()).Concat(LabTests.ExamElectrodynamics()).Concat(LabTests.ExamOrganic()).Concat(LabTests.ExamRatesEquilibrium()).Concat(LabTests.ExamAcids()).Concat(LabTests.ExamElectrochem());
 int[] part = args.Length == 2 && args[0] == "part" ? args[1].Split('/').Select(int.Parse).ToArray() : null; int at = 0;
 foreach (var (name, body) in labs) if (part != null ? at++ % part[1] == part[0] - 1 : args.Length == 0 || args.Any(name.Contains)) Test(name, body);

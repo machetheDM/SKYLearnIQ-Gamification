@@ -173,7 +173,7 @@ namespace Quest.Lab
         /// <summary>The learner can turn the view this far up and down. A mathematical plane may be seen straight on: 0 to 90.</summary>
         public double LowPitch = 2, HighPitch = 80;
 
-        internal readonly List<Plane> Planes = new List<Plane>();
+        public readonly List<Plane> Planes = new List<Plane>();
         public readonly List<Handle> Handles = new List<Handle>();
         public Handle Handle(string id, string name, V3 at, Action<V3> moved, string colour = "DC2626")
         {

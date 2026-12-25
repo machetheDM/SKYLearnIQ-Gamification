@@ -1,0 +1,12 @@
+using System;
+
+namespace Quest.Lab
+{
+    /// <summary>The activities of MathsTopic.Trigonometry, in the order in which a learner should meet them.</summary>
+    static class TrigonometryMaths
+    {
+        public static readonly Func<Experiment>[] All = new Func<Experiment>[]
+        {
+        };
+    }
+}

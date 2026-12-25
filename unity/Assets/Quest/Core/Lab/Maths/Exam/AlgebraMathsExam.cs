@@ -1,0 +1,12 @@
+using System;
+
+namespace Quest.Lab
+{
+    /// <summary>The exam problems of MathsTopic.Algebra, from the easiest to the hardest.</summary>
+    static class AlgebraMathsExam
+    {
+        public static readonly Func<Experiment>[] All = new Func<Experiment>[]
+        {
+        };
+    }
+}

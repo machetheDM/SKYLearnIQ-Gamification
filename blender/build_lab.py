@@ -16,7 +16,8 @@ from shapes import *  # noqa: E402,F403
 from lab import kit  # noqa: E402
 
 FILES = ["common", "mechanics", "waves", "electricity", "organic", "rates_equilibrium", "acids", "electrochem"] + ["atp_" + t for t in ("forces", "motion", "matter", "organic", "change", "ions")] + ["exam_" + t for t in (
-    "newton", "projectile", "momentum", "energy", "waves", "electrostatics", "circuits", "electrodynamics", "organic", "rates_equilibrium", "acids", "electrochem")]
+    "newton", "projectile", "momentum", "energy", "waves", "electrostatics", "circuits", "electrodynamics", "organic", "rates_equilibrium", "acids", "electrochem")] + [kind + t for kind in ("maths_", "maths_exam_") for t in (
+    "algebra", "patterns", "functions", "finance", "calculus", "probability", "statistics", "analytical", "trigonometry", "euclid")]
 CORE = os.path.join(HERE, "..", "unity", "Assets", "Quest", "Core", "Lab", "Kit")
 GLB = os.path.join(HERE, "..", "web", "lab", "models")
 

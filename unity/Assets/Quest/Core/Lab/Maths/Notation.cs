@@ -17,6 +17,8 @@ namespace Quest.Lab
         abstract class Node { public bool Glued; public Gap Gap; public abstract MathBox Lay(Pen p); public virtual bool Tall => false; }
         class Pen { public double Size = 1; public int Depth; public bool Heavy; public Pen By(double k, int deeper = 0) => new Pen { Size = Math.Max(0.56, Size * k), Depth = Depth + deeper, Heavy = Heavy }; }
         class Sym : Node { public string Text; public bool Italic; public override MathBox Lay(Pen p) => MathBox.Letters(Text, p.Size, Italic, p.Heavy); }
+        /// <summary>The small stroke in f′(x).</summary>
+        class Dash : Node { public override MathBox Lay(Pen p) { double k = p.Size; var b = new MathBox { Width = 0.17 * k }; return b.Line(0.062 * k, (0.12 * k, 0.76 * k), (0.06 * k, 0.52 * k)); } }
         class Row : Node
         {
             public readonly List<Node> Items = new List<Node>();
@@ -127,6 +129,7 @@ namespace Quest.Lab
             if (right.Gap == Gap.Punctuation && right is Sym s && s.Text == ";") wide = Math.Max(wide, 0.16);
             if (left.Gap == Gap.Function && wide == 0) wide = right is Fence ? 0.03 : 0.16;
             else if (right.Gap == Gap.Function && wide == 0) wide = 0.14;
+            if (wide == 0 && left is Fence && right is Fence) wide = 0.07;
             return wide * p.Size * (p.Depth > 0 && wide < 0.3 ? 0.62 : 1);
         }
 
@@ -162,7 +165,9 @@ namespace Quest.Lab
             {
                 int from = before.Count;
                 if (from > 0) from--;
-                while (from > 0 && before[from].Glued && !(before[from].Gap == Gap.Binary || before[from].Gap == Gap.Relation) && before[from - 1].Gap is Gap g && g != Gap.Binary && g != Gap.Relation && g != Gap.Punctuation && g != Gap.Word) from--;
+                while (from > 0 && before[from].Glued && !(before[from].Gap == Gap.Binary || before[from].Gap == Gap.Relation) && before[from - 1].Gap is Gap g && g != Gap.Binary && g != Gap.Relation && g != Gap.Punctuation && g != Gap.Word && !(before[from - 1] is Sym s && (s.Text == "−" || s.Text == "+" || s.Text == "±"))) from--;
+                // sin x/cos x is (sin x)/(cos x), but sin x/2 is the sine of half of x. Expr reads them in the same way.
+                if (from > 0 && before[from - 1].Gap == Gap.Function && !(Next is Token d && d.Kind == TokenKind.Number)) { from--; while (from > 0 && before[from].Glued && before[from - 1].Gap == Gap.Plain) from--; }
                 var top = new Row(); top.Items.AddRange(before.Skip(from)); before.RemoveRange(from, before.Count - from);
                 var low = new Row(); var first = Item(null);
                 if (first != null) { low.Items.Add(first); if (first.Gap == Gap.Function && Item(first) is Node arg) low.Items.Add(arg); }
@@ -180,7 +185,7 @@ namespace Quest.Lab
                 while (Next is Token s && (s.Is("^") || s.Is("_") || s.Is("′")))
                 {
                     i++; any = true;
-                    if (s.Is("′")) { n = Join(n, new Sym { Text = "′" }); continue; }
+                    if (s.Is("′")) { n = Join(n, new Dash()); continue; }
                     var part = Part();
                     if (s.Is("^")) high = part; else low = part;
                 }
@@ -207,6 +212,11 @@ namespace Quest.Lab
                 {
                     case TokenKind.Number: return new Sym { Text = k.Text };
                     case TokenKind.Quote: return new Sym { Text = k.Text, Gap = k.Glued ? Gap.Plain : Gap.Word };
+                    case TokenKind.Letter when char.IsUpper(k.Text[0]) && k.Text != "Δ":
+                    {   // The name of a line, a triangle or an angle, such as DE, is one thing.
+                        string name = k.Text; while (i < t.Count && t[i].Kind == TokenKind.Letter && t[i].Glued && char.IsUpper(t[i].Text[0]) && t[i].Text != "Δ") name += t[i++].Text;
+                        return new Sym { Text = name };
+                    }
                     case TokenKind.Letter: return new Sym { Text = k.Text, Italic = char.IsLower(k.Text[0]) && k.Text != "π" };
                     case TokenKind.Open:
                     {

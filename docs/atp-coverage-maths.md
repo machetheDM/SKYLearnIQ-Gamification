@@ -45,7 +45,7 @@ only its own section.
 | Concept | Where |
 | --- | --- |
 | Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`\*, `exam-functions-mirror-parabola`\* |
-| Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`\*, `exam-functions-bridge-cable`\*, `exam-functions-line-parabola`\* |
+| Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`\*, `exam-functions-line-parabola`\* |
 | Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`\*, `exam-functions-hyperbola`\*, `exam-functions-hyperbola-line`\* |
 | Exponential graph: asymptote, increasing and decreasing | `exponential-pond`\*, `exam-functions-exponential-parabola`\* |
 | Transformations: f(x) + q, f(x + p), −f(x), f(−x), af(x) | `graph-shifter`\*, `exam-functions-shift-reflect`\* |
@@ -117,10 +117,10 @@ only its own section.
 | Equations of lines; parallel and perpendicular lines | `town-map`\*, `exam-analytical-triangle-farm`\*, `exam-analytical-parallelogram-roof`\* |
 | Inclination of a line, and angles between lines | `inclination-ramp`\*, `exam-analytical-inclination`\* |
 | Properties of triangles and quadrilaterals by calculation; area | `shape-prover`\*, `exam-analytical-parallelogram-roof`\*, `exam-analytical-kite`\* |
-| Circle with any centre; from the expanded form to centre and radius | `circle-equation`\*, `exam-analytical-circle-expanded`\*, `exam-mast-and-road`\* |
-| Equation of a tangent; tangent ⊥ radius | `tangent-road`\*, `exam-mast-and-road`\*, `exam-analytical-circle-triangle`\* |
+| Circle with any centre; from the expanded form to centre and radius | `circle-equation`\*, `exam-analytical-circle-expanded`\*, `exam-mast-and-road` |
+| Equation of a tangent; tangent ⊥ radius | `tangent-road`\*, `exam-mast-and-road`, `exam-analytical-circle-triangle`\* |
 | Length of a tangent from an outside point | `tangent-road`\*, `exam-analytical-tangent-length`\* |
-| Position of two circles; lines that cut, touch or miss a circle | `two-circles`\*, `exam-analytical-two-circles`\*, `exam-mast-and-road`\* |
+| Position of two circles; lines that cut, touch or miss a circle | `two-circles`\*, `exam-analytical-two-circles`\*, `exam-mast-and-road` |
 | Euclidean geometry inside analytical problems | `exam-analytical-circle-triangle`\*, `exam-analytical-semicircle`\* |
 
 ### Trigonometry (50 marks)

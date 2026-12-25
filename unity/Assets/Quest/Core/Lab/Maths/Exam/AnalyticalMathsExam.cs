@@ -1,0 +1,13 @@
+using System;
+
+namespace Quest.Lab
+{
+    /// <summary>The exam problems of MathsTopic.Analytical, from the easiest to the hardest.</summary>
+    static class AnalyticalMathsExam
+    {
+        public static readonly Func<Experiment>[] All = new Func<Experiment>[]
+        {
+            () => new MastAndRoad()
+        };
+    }
+}

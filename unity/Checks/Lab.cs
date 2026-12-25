@@ -67,6 +67,13 @@ public static partial class LabTests
         int size = e.Scene.Shapes.Where(s => s.Visible).Sum(s => s.Triangles.Length / 3); Is(size < 60000, $"{e.Id} {when}: {size} triangles in the shapes are too many for a phone"); Is(e.Scene.Props.Count + e.Scene.Shapes.Count(s => s.Visible) <= (e.Subject == "Mathematics" ? 220 : 400), $"{e.Id} {when}: too many props and shapes");
     }
 
+    /// <summary>On a wide screen and on a phone, no name on a plane covers another one.</summary>
+    static void NamesApart(Experiment e, string when)
+    {
+        if (e.Subject != "Mathematics") return;
+        foreach (var (w, h) in new[] { (390.0, 328.0), (680.0, 584.0) }) { e.Scene.View(w, h); e.Step(0.02); foreach (var p in e.Scene.Planes) Is(p.Overlap() < 40, $"{e.Id} {when}: names cover each other on a screen of {w} by {h}: {p.Overlap():0}"); }
+    }
+
     /// <summary>Mathematics in a text is closed, can be laid out, and uses only signs that the fonts have.</summary>
     public static void MathsText(string where, string text)
     {
@@ -78,8 +85,9 @@ public static partial class LabTests
         }
     }
 
-    static void MathsQuestion(Question q, string at)
+    static void MathsQuestion(Experiment e, Question q, string at)
     {
+        Is(q.Uses.All(u => e.Controls.Any(c => c.Id == u)), at + ": Uses names a control that doesn't exist");
         Is(q.Level >= 1 && q.Level <= 4, at + ": give its Level, 1 to 4");
         foreach (var t in q.Options.Append(q.Ask).Append(q.Why).Concat(q.Working()).Concat(q.Slips.Select(s => s.Help))) MathsText(at, t);
         if (q.Options.Length > 1)
@@ -118,7 +126,7 @@ public static partial class LabTests
         Is(e.Subject == "Physics" || e.Subject == "Chemistry" || e is MathsActivity || e is MathsProblem, id + ": subject");
         Is(e.Method.Length >= 2 && e.Method.Length <= 7, id + ": give 2 to 7 steps");
         Is(e.Kind == Kind.Demonstration || e.Kind == Kind.Exam || e.Subject == "Mathematics" || e.Variables.Length >= 3, id + ": an experiment needs its variables");
-        for (int seed = 1; seed <= 4; seed++) { var x = make(); x.Start(seed); Whole(x, "at the start"); Is(x.Questions.Count >= 3, id + ": ask at least 3 questions"); }
+        for (int seed = 1; seed <= 4; seed++) { var x = make(); x.Start(seed); Whole(x, "at the start"); NamesApart(x, "at the start"); Is(x.Questions.Count >= 3, id + ": ask at least 3 questions"); }
 
         // Use every control at both ends, in a fixed random order, and make sure nothing breaks.
         e = make(); e.Start(2); var random = new Random(3);
@@ -151,7 +159,7 @@ public static partial class LabTests
                 string at = $"{id}, question '{q.Concept}'";
                 Is(q.Marks >= 1 && q.Concept != "" && q.Ask != "", at);
                 Is((q.IsNumber ? 1 : 0) + (q.Options.Length > 1 ? 1 : 0) + (q.Reply != null ? 1 : 0) + (q.Steps != null ? 1 : 0) + (q.Gaps != null ? 1 : 0) + (q.Check != null ? 1 : 0) == 1, at + ": give one kind of answer: Answer, Options, Reply, Steps, Gaps or Check");
-                if (e.Subject == "Mathematics") MathsQuestion(q, at); else
+                if (e.Subject == "Mathematics") MathsQuestion(e, q, at); else
                 if (q.IsNumber)
                 {
                     double a = q.Answer(); Is(!double.IsNaN(a) && !double.IsInfinity(a), at + ": the answer is " + a);
@@ -186,9 +194,9 @@ public static partial class LabTests
             Is(e.Questions.Any(q => q.Prove != null), id + ": at least one question needs Prove");
             foreach (var q in e.Questions)
             {
-                q.Show?.Invoke(); Is(!e.Message.Contains("<"), $"{id}: the message is plain text, but Show for {q.Number} says {e.Message}"); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Show for {q.Number}");
+                q.Show?.Invoke(); Is(!e.Message.Contains("<"), $"{id}: the message is plain text, but Show for {q.Number} says {e.Message}"); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Show for {q.Number}"); NamesApart(e, $"after Show for {q.Number}");
                 Bench.Answer(q);
-                q.Prove?.Invoke(); Is(!e.Message.Contains("<"), $"{id}: the message is plain text, but Prove for {q.Number} says {e.Message}"); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Prove for {q.Number}");
+                q.Prove?.Invoke(); Is(!e.Message.Contains("<"), $"{id}: the message is plain text, but Prove for {q.Number} says {e.Message}"); for (int i = 0; i < 40; i++) e.Step(0.05); Whole(e, $"after Prove for {q.Number}"); NamesApart(e, $"after Prove for {q.Number}");
             }
         }
     }

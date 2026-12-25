@@ -67,7 +67,9 @@ namespace Quest.Lab
         {
             KitCommon.All, KitMechanics.All, KitWaves.All, KitElectricity.All, KitOrganic.All, KitRatesEquilibrium.All, KitAcids.All, KitElectrochem.All,
             KitAtpForces.All, KitAtpMotion.All, KitAtpMatter.All, KitAtpOrganic.All, KitAtpChange.All, KitAtpIons.All,
-            KitExamNewton.All, KitExamProjectile.All, KitExamMomentum.All, KitExamEnergy.All, KitExamWaves.All, KitExamElectrostatics.All, KitExamCircuits.All, KitExamElectrodynamics.All, KitExamOrganic.All, KitExamRatesEquilibrium.All, KitExamAcids.All, KitExamElectrochem.All
+            KitExamNewton.All, KitExamProjectile.All, KitExamMomentum.All, KitExamEnergy.All, KitExamWaves.All, KitExamElectrostatics.All, KitExamCircuits.All, KitExamElectrodynamics.All, KitExamOrganic.All, KitExamRatesEquilibrium.All, KitExamAcids.All, KitExamElectrochem.All,
+            KitMathsAlgebra.All, KitMathsPatterns.All, KitMathsFunctions.All, KitMathsFinance.All, KitMathsCalculus.All, KitMathsProbability.All, KitMathsStatistics.All, KitMathsAnalytical.All, KitMathsTrigonometry.All, KitMathsEuclid.All,
+            KitMathsExamAlgebra.All, KitMathsExamPatterns.All, KitMathsExamFunctions.All, KitMathsExamFinance.All, KitMathsExamCalculus.All, KitMathsExamProbability.All, KitMathsExamStatistics.All, KitMathsExamAnalytical.All, KitMathsExamTrigonometry.All, KitMathsExamEuclid.All
         }.SelectMany(x => x).ToDictionary(m => m.Name);
 
         public static Model Get(string name) => all.TryGetValue(name, out var m) ? m : throw new ArgumentException($"There is no model called {name}. Add it in blender/lab and run build_lab.py.");

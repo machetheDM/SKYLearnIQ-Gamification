@@ -48,6 +48,8 @@ namespace Quest.Lab
         public Func<Reply> Follow;
         /// <summary>The options are the lines of a solution. The learner picks the line with the mistake.</summary>
         public bool IsSolution;
+        /// <summary>The ids of the scene's controls that this question needs. They stand under the question too, so that the learner needn't leave it.</summary>
+        public string[] Uses = new string[0];
         /// <summary>1 knowledge, 2 routine procedures, 3 complex procedures, 4 problem solving. Mathematics needs it.</summary>
         public int Level;
 
