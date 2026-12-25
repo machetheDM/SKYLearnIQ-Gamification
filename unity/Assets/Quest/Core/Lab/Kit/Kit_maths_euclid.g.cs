@@ -18,6 +18,9 @@ namespace Quest.Lab
             new Model("EuclidClassroom", new[] { "Books", "Cupboard", "Poster", "Wall", "Window" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidPinBoard", new[] { "Board" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidRuler", new[] { "Ruler" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidBuildingSite", new[] { "Ground", "Houses", "Sky", "Trees", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidBeam", new[] { "Beam" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidLevel", new[] { "Bubble", "Level" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

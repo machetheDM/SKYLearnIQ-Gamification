@@ -62,6 +62,8 @@ namespace Quest.Lab
         public EuclidPin From, Towards; public double Along;
         /// <summary>True makes Along a percentage of the line: 50 is the midpoint, however long the line is.</summary>
         public bool Share;
+        /// <summary>How long 1 of the slider is on the board, when the slider counts metres and the board is a scale drawing.</summary>
+        public double Unit = 1;
         /// <summary>The learner's grip, or null. Without a slider it is hidden: set Slider to null when the pin must stand still.</summary>
         public Handle Grip; internal LabSlider Slider;
         /// <summary>Where the name should stand, in degrees. Leave it null, and the name stands away from the bands at this pin.</summary>
@@ -74,7 +76,7 @@ namespace Quest.Lab
         public EuclidPin To((double x, double y) p) => To(p.x, p.y);
         internal void Place()
         {
-            if (Slider != null) { if (Rim != null) Turn = Slider.Value; else if (From != null) Along = Slider.Value; }
+            if (Slider != null) { if (Rim != null) Turn = Slider.Value; else if (From != null) Along = Slider.Value * Unit; }
             if (Rim != null) To(Rim.Rim(Turn));
             else if (From != null) { double d = EuclidBoard.Length(From.At, Towards.At); if (Share) d = 100; if (d > 1e-9) To(From.X + (Towards.X - From.X) * Along / d, From.Y + (Towards.Y - From.Y) * Along / d); }
         }
@@ -194,7 +196,7 @@ namespace Quest.Lab
                     for (int k = -2; k <= 2; k++) { double v = Math.Min(slider.Max, Math.Max(slider.Min, at + 360 * k)), d = Math.Abs(v - at - 360 * k); if (d < off - 1e-9 || Math.Abs(d - off) < 1e-9 && Math.Abs(v - slider.Value) < Math.Abs(best - slider.Value)) { off = d; best = v; } }
                     slider.Set(best);
                 }
-                else if (pin.From != null) { double ux = pin.Towards.X - pin.From.X, uy = pin.Towards.Y - pin.From.Y, d = Math.Sqrt(ux * ux + uy * uy); if (d > 1e-9) slider.Set(((x - pin.From.X) * ux + (y - pin.From.Y) * uy) / d * (pin.Share ? 100 / d : 1)); }
+                else if (pin.From != null) { double ux = pin.Towards.X - pin.From.X, uy = pin.Towards.Y - pin.From.Y, d = Math.Sqrt(ux * ux + uy * uy); if (d > 1e-9) slider.Set(((x - pin.From.X) * ux + (y - pin.From.Y) * uy) / d * (pin.Share ? 100 / d : 1 / pin.Unit)); }
             }, 0, colour);
             pin.Grip.Enabled = () => slider.Enabled() && slider.Visible(); return pin;
         }

@@ -226,3 +226,43 @@ def EuclidRuler():
     for i in range(-31, 32):
         parts.append(box("mark", (0.025, 0.01, 0.24 if i % 2 == 0 else 0.13), (i / 4, 0.015, -0.12 if i % 2 == 0 else -0.065), mat("Matte", "6B4E16")))
     join("Ruler", parts)
+
+
+@model
+def EuclidBuildingSite():
+    """Room: a house without a roof. The top of its wall is at a height of -4.55, from -6 to 6."""
+    join("Sky", [box("sky", (320, 0.1, 190), (0, 90, 40), mat("Flat", "D3EAF8"))])
+    join("Ground", [box("ground", (220, 110, 0.3), (0, 48, -9.7), mat("Matte", "C9B27E")), box("grass", (220, 70, 0.1), (0, 62, -9.55), mat("Matte", "9DB26A"))])
+    rnd, brick = random.Random(3), []
+    colours = ("C27A55", "B96F4B", "CB8662")
+    for row in range(8):
+        for i in range(12):
+            x = -5.95 + i * 1.08 + (0.54 if row % 2 else 0)
+            if x + 0.5 < 6.3:
+                brick.append(box("brick", (1.02, 0.6, 0.5), (min(x + 0.5, 5.75), 0.75, -5.0 - row * 0.56), mat("Matte", rnd.choice(colours))))
+    join("Wall", [box("mortar", (12.2, 0.55, 4.9), (0, 0.8, -7.05), mat("Matte", "DCCFB8")), box("top", (12.6, 1.0, 0.16), (0, 0.7, -4.66), mat("Matte", "B98B56"), 0.02)] + brick)
+    trees = []
+    for x, y, h in ((-15, 20, 9), (-20, 26, 11), (13.5, 22, 8), (19, 28, 12), (26, 30, 10)):
+        trees.append(tube("trunk", h * 0.045, h * 0.6, (x, y, -9.6 + h * 0.3), mat("Matte", "6B4A2F"), seg=7))
+        for dx, dz, r in ((0, 0.74, 0.27), (0.2, 0.6, 0.2), (-0.2, 0.62, 0.21)):
+            trees.append(from_bmesh("leaf", lambda bm, r=r, h=h: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=h * r), mat("Matte", "7E9C55"), at=(x + dx * h, y, -9.6 + dz * h)))
+    join("Trees", trees)
+    houses = []
+    for x, w, h, c in ((-30, 9, 4.5, "EADCC6"), (-9, 8, 4, "E2CBB0"), (6, 9, 4.6, "F0E6D8"), (33, 9, 5, "DCC9AE")):
+        roof = side_profile("roof", [(-w / 2 - 0.4, 0), (w / 2 + 0.4, 0), (0, 2.6)], 5, mat("Matte", "B05D43"), bevel=0.02)
+        roof.location = (x, 52, -9.6 + h)
+        houses += [box("house", (w, 4.6, h), (x, 52, -9.6 + h / 2), mat("Matte", c), 0.04), roof]
+    join("Houses", houses)
+
+
+@model
+def EuclidBeam():
+    """A wooden beam from the origin to (1, 0, 0). Stretch the part Beam along x. Its front is just behind y = 0."""
+    join("Beam", [box("beam", (1, 0.3, 0.4), (0.5, 0.2, 0), mat("Matte", "D2A56C")), box("grain", (1, 0.02, 0.03), (0.5, 0.045, 0.09), mat("Matte", "BC8E56")), box("grain", (1, 0.02, 0.02), (0.5, 0.045, -0.08), mat("Matte", "BC8E56"))], (0, 0, 0))
+
+
+@model
+def EuclidLevel():
+    """A spirit level that stands on the x-axis with its middle at the origin. Move the part Bubble along x: from -0.3 to 0.3."""
+    join("Level", [box("body", (2.2, 0.3, 0.42), (0, 0.2, 0.21), mat("Paint", "F2B705"), 0.03), box("window", (0.92, 0.05, 0.26), (0, 0.04, 0.22), mat("Matte", "F8FAFC")), box("glass", (0.84, 0.05, 0.17), (0, 0.025, 0.22), mat("Matte", "A7E36B"))] + [box("line", (0.025, 0.03, 0.2), (s * 0.13, -0.005, 0.22), DARK) for s in (-1, 1)])
+    join("Bubble", [box("bubble", (0.19, 0.03, 0.12), (0, -0.012, 0.22), mat("Matte", "F7FFE8"), 0.012)], (0, 0, 0))
