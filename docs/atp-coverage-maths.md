@@ -47,8 +47,8 @@ only its own section.
 | Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`, `exam-functions-mirror-parabola`\* |
 | Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`\*, `exam-functions-line-parabola`\* |
 | Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`\*, `exam-functions-hyperbola-line`\* |
-| Exponential graph: asymptote, increasing and decreasing | `exponential-pond`\*, `exam-functions-exponential-parabola`\* |
-| Transformations: f(x) + q, f(x + p), −f(x), f(−x), af(x) | `graph-shifter`\*, `exam-functions-shift-reflect`\* |
+| Exponential graph: asymptote, increasing and decreasing | `exponential-pond`, `exam-functions-exponential-parabola`\* |
+| Transformations: f(x) + q, f(x + p), −f(x), f(−x), af(x) | `graph-shifter`, `exam-functions-shift-reflect`\* |
 | Average gradient; where a graph increases or decreases | `average-gradient-road`\*, `exam-functions-bridge-cable`\* |
 | Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`\*, `exam-functions-line-parabola`\*, `exam-functions-exponential-parabola`\* |
 | Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`\*, `exam-functions-mirror-parabola`\*, `exam-functions-inverse-line`\* |

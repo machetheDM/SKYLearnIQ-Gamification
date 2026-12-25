@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
-            () => new WaterJetParabola(), () => new HyperbolaShare(),
+            () => new WaterJetParabola(), () => new HyperbolaShare(), () => new ExponentialPond(), () => new GraphShifter(),
             () => new FunctionScanner()
         };
     }

@@ -43,7 +43,7 @@ namespace Quest.Lab
         /// <summary>a * b^(x - p) + q. The base is a fraction, so that 1/2 stays 1/2.</summary>
         protected static string Exponential(double a, Fraction b, double p, double q, bool ink = false)
         {
-            string of = b.IsWhole ? Paint(ink, InkB, b.ToString()) : Paint(ink, InkB, $"(({b}))"), power = p == 0 ? "x" : $"({Moved(p, ink)})";
+            string of = b.IsWhole ? Paint(ink, InkB, b.ToString()) : Paint(ink, InkB, $"({b})"), power = p == 0 ? "x" : $"({Moved(p, ink)})";
             return (a < 0 ? "-" : "") + (Math.Abs(a) == 1 ? "" : Paint(ink, InkA, Num(Math.Abs(a))) + " * ") + of + "^" + power + Plus(q, ink);
         }
         /// <summary>mx + c</summary>
