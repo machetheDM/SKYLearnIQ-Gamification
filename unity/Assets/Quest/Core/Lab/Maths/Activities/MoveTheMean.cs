@@ -33,7 +33,7 @@ namespace Quest.Lab
             "On a calculator: choose the statistics mode for one variable, type every value, and then recall `bar(x)` and `sigma`. Use `sigma`, not `s`."
         };
         public override string Model => "All the balls have the same mass, and the beam itself is so light that it doesn't count. A real beam would tip over faster. The beam is much longer than a real one.";
-        public override string[] DataSheet => new[] { "`bar(x) = (sum x)/n`", "`sigma^2 = (sum (x - bar(x))^2)/n`", "The median is the middle value when the data is in order." };
+        public override string[] DataSheet => new[] { "`bar(x) = (sum x)/n`", "`sigma^2 = (sum (x - bar(x))^2)/n`", "The variance is `sigma^2`, and the standard deviation is its root `sigma`.", "The median is the middle value when the data is in order." };
 
         double Mean => v.Average(); double Off => v.Length == 0 ? 0 : Math.Round(Mean - pivot.Value, 6); bool Level => Math.Abs(Off) < 1e-6;
         double Sd => StatisticsTool.Sd(v);
@@ -155,6 +155,13 @@ namespace Quest.Lab
                 Reply = Reply.Rounded(sd, 2), Slips = { new Slip { Code = "sample-sd", Typed = () => Fixed(StatisticsTool.SampleSd(data), 2), Help = "You read `s`, which divides by `n - 1`. In the exam, use `sigma`." }, new Slip { Code = "variance", Typed = () => Fixed(sd * sd, 2), Help = "That is the variance `sigma^2`. Take its square root." } },
                 Working = () => new[] { "Statistics mode for one variable: type the eight values.", $"`sigma = {Fixed(sd, 2)}`" },
                 Prove = Look("The green bracket reaches one standard deviation to each side of the mean.", () => Put(data, mean, spread: true))
+            });
+            Questions.Add(new Question
+            {
+                Concept = "Variance", Marks = 1, Level = 1, Ask = "Calculate the variance of the goals in question 1. Give TWO decimal places.",
+                Reply = StatisticsTool.About(sd * sd, 0.0051 * 2 * sd + 0.005, 2, "You are close. Square the standard deviation that your calculator shows, before you round it.", "two decimals"),
+                Slips = { new Slip { Code = "sd-for-variance", Typed = () => Fixed(sd, 2), Help = "That is the standard deviation. The variance is `sigma^2`." }, new Slip { Code = "root-for-square", Typed = () => Fixed(Math.Sqrt(sd), 2), Help = "Square the standard deviation. Don't take a root." } },
+                Working = () => new[] { "The variance is the mean of the SQUARES of the distances to the mean.", $"`sigma^2 = (sum (x - bar(x))^2)/n = {Num(data.Sum(x => (x - mean) * (x - mean)))}/8 = {Fixed(sd * sd, 2)}`", $"Or square the standard deviation: `sigma^2 = ({Fixed(sd, 2)}...)^2`".Replace("...", "") }
             });
             double Mine(Question q, double right) => q.Closed && q.Got == 0 && !double.IsNaN(q.TypedValue) ? q.TypedValue : right;
             Questions.Add(new Question

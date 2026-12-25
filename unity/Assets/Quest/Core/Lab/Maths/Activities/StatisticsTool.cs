@@ -40,7 +40,7 @@ namespace Quest.Lab
         /// <summary>The equation of a least squares line. Its two numbers may be rounded to two decimals, or have more.</summary>
         public static Reply LineReply(Func<(double a, double b)> line) => new StatisticsLineReply(line);
         /// <summary>A number read from a graph. Every value that is near enough is right.</summary>
-        public static Reply About(double right, double within, int places = 1) => new StatisticsAboutReply(right, within, places);
+        public static Reply About(double right, double within, int places = 1, string close = "You are close. Read the graph again, more carefully.", string hint = "a number from the graph") => new StatisticsAboutReply(right, within, places) { Close = close, Hint = hint };
     }
 
     class StatisticsLineReply : Reply
@@ -65,12 +65,12 @@ namespace Quest.Lab
 
     class StatisticsAboutReply : Reply
     {
-        readonly double within;
-        public StatisticsAboutReply(double value, double within, int places) { this.within = within; right = () => Lab.Exact.Num(value, places); Hint = "a number from the graph"; Keys = new[] { ",", "−" }; }
+        readonly double within; public new string Close = "";
+        public StatisticsAboutReply(double value, double within, int places) { this.within = within; right = () => Lab.Exact.Num(value, places); Keys = new[] { ",", "−" }; }
         protected override Verdict Compare(string typed, string right)
         {
             double v = Value(typed), r = Value(right); double off = Math.Abs(v - r);
-            return off <= within + 1e-9 ? Verdict.Right() : off <= within * 2 + 1e-9 ? Verdict.Wrong("read-roughly", "You are close. Read the graph again, more carefully.", 0.5) : Verdict.Wrong();
+            return off <= within + 1e-9 ? Verdict.Right() : off <= within * 2 + 1e-9 ? Verdict.Wrong("read-roughly", Close, 0.5) : Verdict.Wrong();
         }
     }
 }
