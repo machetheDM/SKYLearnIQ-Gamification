@@ -6,8 +6,8 @@ Physical Sciences lab, for Grade 12 Mathematics (CAPS and the ATP).
 ---
 
 You are building the **Mathematics** half of **SKYLearnIQ**, a South African learning platform (always this spelling; voice
-typing turns it into "Skyline"). The Physical Sciences half is finished in this repository: a virtual lab with experiments,
-and exam problems that turn the scenarios of NSC papers into 3D scenes with questions. **Give Grade 12 Mathematics the same:
+typing turns it into "Skyline"). The Physical Sciences half is finished in this repository: a virtual lab with 73
+experiments and demonstrations, and 96 exam problems that turn the scenarios of NSC papers into 3D scenes with questions. **Give Grade 12 Mathematics the same:
 every concept in the ATP and every kind of question in Paper 1 and Paper 2 as something the learner can move, see and then be
 marked on.** Learners like to learn the fun way, not the harder way. Many use a cheap phone, and read English as a second
 language.
