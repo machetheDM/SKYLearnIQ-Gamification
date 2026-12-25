@@ -32,7 +32,7 @@ namespace Quest.Lab
             "Fill three orders. In the second order the counter starts at another number. How must the formula change?"
         };
         public override string Model => "A crate in the scene never shows more than 24 oranges. The number on the crate is the true one.";
-        public override string[] DataSheet => new[] { "`sum_(k=1)^(n) T_k = T_1 + T_2 + ... + T_n`", "number of terms `=` upper value `-` lower value `+ 1`", "`S_n = n/2 [2a + (n - 1)d]`", "`S_n = (a(r^n - 1))/(r - 1)`" };
+        public override string[] DataSheet => new[] { "`sum_(k=1)^(n) T_k = T_1 + T_2 + ... + T_n`", "number of terms `=` upper value `-` lower value `+ 1`", "`S_n = n/2 [2a + (n - 1)d]`", "`S_n = (a(r^n - 1))/(r - 1)`", "`T_n = S_n - S_(n - 1)`, for `n > 1`" };
 
         bool Powers => kind.Index == 1;
         int Low => (int)low.Value; int High => (int)top.Value; int Terms => Math.Max(0, High - Low + 1); int Shown => Math.Min(Most, Terms);
@@ -40,7 +40,7 @@ namespace Quest.Lab
         static string Line(int p, int q) => Exact.Poly("k", p, q);
         static string Sigma(object low, object high, string of) => $"sum_(k={low})^({high}) {(of.Contains(" ") && !of.Contains("*") ? $"({of})" : of)}";
         string Inside => Powers ? $"{Ink(InkFirst, Num(a.Value))} * {Ink(InkChange, Num(r.Value))}^(k - 1)" : $"({(p.Value == 1 ? "" : Ink(InkChange, Num(p.Value)))}k{(q.Value == 0 ? "" : $" {(q.Value > 0 ? "+" : "-")} {Ink(InkFirst, Num(Math.Abs(q.Value)))}")})";
-        double Total { get { double s = 0; for (int k = Low; k <= High; k++) s += T(k); return s; } }
+        double Oranges { get { double s = 0; for (int k = Low; k <= High; k++) s += T(k); return s; } }
 
         protected override void Build()
         {
@@ -58,7 +58,7 @@ namespace Quest.Lab
             Button("next", "Next order", () => { round = Math.Min(2, round + 1); Task(); }, true).Visible = () => !free && round < 2 && kept.Contains(round);
             Button("back", "Back to the order", Task, true).Visible = () => free;
 
-            Formula = () => !open ? "`sum = ?`" : $"`sum_(k={Ink(InkCount, Low)})^({Ink(InkCount, High)}) {Inside}{(Done && Shown == Terms && Terms > 0 ? $" = {Num(Total)}" : "")}`";
+            Formula = () => !open ? "`sum = ?`" : $"`sum_(k={Ink(InkCount, Low)})^({Ink(InkCount, High)}) {Inside}{(Done && Shown == Terms && Terms > 0 ? $" = {Num(Oranges)}" : "")}`";
             Read("Crates", () => time < 0 || !open ? "–" : Out.ToString()); Read("Oranges", () => time < 0 || !open ? "–" : Num(Enumerable.Range(0, Out).Sum(i => T(Low + i))));
             Table.Columns = new[] { new Column("Order", "", 0), new Column("Sigma notation"), new Column("Terms", "", 0), new Column("Sum", "", 0) };
             MakeOrders(); Task(); Ask();
@@ -88,7 +88,7 @@ namespace Quest.Lab
         int Out => time < 0 ? 0 : Math.Min(Shown, (int)(time / Every) + 1);
         bool Done => time >= 0 && time > (Shown - 1) * Every + (Mouth - Left - (Shown - 1) * Gap) / Speed + 0.1;
         bool Agrees(int i) => i < wanted.Length && i < Shown && T(Low + i) == wanted[i];
-        bool Fits => !free && Terms == wanted.Length && Enumerable.Range(0, wanted.Length).All(Good_);
+        bool Fits => !free && Terms == wanted.Length && Enumerable.Range(0, wanted.Length).All(Agrees);
 
         protected override void Tick(double dt)
         {
@@ -118,11 +118,11 @@ namespace Quest.Lab
         protected override Cell[] Measure()
         {
             if (free) { Message = "Go back to the order first."; return null; }
-            if (!Done) { Message = "Start the machine first, and wait for the last crate."; return null; }
+            if (!Done || Setting != setting) { Message = "Start the machine first, and wait for the last crate."; return null; }
             if (!Fits) { Say(); return null; }
             if (!kept.Add(round)) { Message = "This order is recorded already."; return null; }
             Message = round < 2 ? "Recorded. Press Next order." : "All three orders are packed. Go to the questions.";
-            return new Cell[] { round + 1, $"`{(Powers ? Sigma(Low, High, $"{Num(a.Value)} * {Num(r.Value)}^(k - 1)") : Sigma(Low, High, Line((int)p.Value, (int)q.Value)))}`", Terms, Total };
+            return new Cell[] { round + 1, $"`{(Powers ? Sigma(Low, High, $"{Num(a.Value)} * {Num(r.Value)}^(k - 1)") : Sigma(Low, High, Line((int)p.Value, (int)q.Value)))}`", Terms, Oranges };
         }
 
         // ---- the questions
@@ -142,7 +142,7 @@ namespace Quest.Lab
                 Show = Look($"Here `k` goes only from {c1} to {c1 + 3}. Count the crates, and compare with {c1 + 3} − {c1}.", c1, c1 + 3, cp, cq)
             });
 
-            int sp = 2 + Random.Next(4), sq = Random.Next(2) == 0 ? -(1 + Random.Next(4)) : 1 + Random.Next(5), s1 = 2 + Random.Next(4), sn = 20 + 2 * Random.Next(6), s2 = s1 + sn - 1, first = sp * s1 + sq; long ss = Sum(sp, sq, s1, s2);
+            int sp = 2 + Random.Next(4), sq = Random.Next(2) == 0 ? -(1 + Random.Next(4)) : 1 + Random.Next(5), s1 = 2 + Random.Next(4); while (Sum(sp, sq, 1, s1 - 1) == 0) sq--; int sn = 20 + 2 * Random.Next(6), s2 = s1 + sn - 1, first = sp * s1 + sq; long ss = Sum(sp, sq, s1, s2);
             Questions.Add(new Question
             {
                 Concept = "Sum in sigma notation", Marks = 3, Level = 2, Ask = $"Calculate `{Sigma(s1, s2, Line(sp, sq))}`.",
@@ -185,6 +185,16 @@ namespace Quest.Lab
                 Reply = Whole(gs), Slips = { new Slip { Code = "last-term-only", Typed = () => (ga * power / gr).ToString(), Help = "That is only the last term. Add all the terms." }, new Slip { Code = "one-term-short", Typed = () => (ga * (power / gr - 1) / (gr - 1)).ToString(), Help = "The power in the sum formula is `n`, the number of terms, and not `n - 1`." } },
                 Working = () => new[] { $"`a = {ga}`, `r = {gr}` and `n = {gn}`", $"`S_{gn} = ({ga}({gr}^{gn} - 1))/({gr} - 1)`", $"`S_{gn} = {gs}`" },
                 Show = Look("These are the first four crates. What happens from one crate to the next?", 1, 4, ga, gr, true, true)
+            });
+
+            int up = 1 + Random.Next(3), uq = 2 + Random.Next(5), un = 7 + Random.Next(8); int S(int n) => up * n * n + uq * n; string total = Exact.Poly("n", up, uq, 0);
+            Questions.Add(new Question
+            {
+                Concept = "A term from the sum", Marks = 2, Level = 3, Ask = $"The first `n` crates of another order hold `S_n = {total}` oranges together. How many oranges are in crate {un} alone?",
+                Reply = Whole(S(un) - S(un - 1)),
+                Slips = { new Slip { Code = "sum-for-term", Typed = () => S(un).ToString(), Help = $"That is all the oranges in crates 1 to {un}. Which crates must you take away?" }, new Slip { Code = "one-crate-late", Typed = () => (S(un + 1) - S(un)).ToString(), Help = $"That is crate {un + 1}. Take away the crates before crate {un}." } },
+                Working = () => new[] { $"`T_{un} = S_{un} - S_{un - 1}`", $"`S_{un} = {S(un)}` and `S_{un - 1} = {S(un - 1)}`", $"`T_{un} = {S(un)} - {S(un - 1)} = {S(un) - S(un - 1)}`" },
+                Show = Look("Watch the number of oranges above. By how much does it grow when one more crate comes out?", 1, 4, 2 * up, uq - up), Prove = Look($"This is the order, with `T_k = {Line(2 * up, uq - up)}`. Compare the total after each crate with `S_n = {total}`.", 1, 6, 2 * up, uq - up)
             });
 
             int ep = 2 + Random.Next(3), eq = 1 + Random.Next(4), e1 = 3 + Random.Next(3), e2 = e1 + 17 + 2 * Random.Next(3), en = e2 - e1, ea = ep * e1 + eq, es = en * (2 * ea + (en - 1) * ep) / 2;
