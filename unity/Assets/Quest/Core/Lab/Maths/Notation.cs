@@ -168,7 +168,7 @@ namespace Quest.Lab
                 if (from > 0) from--;
                 while (from > 0 && before[from].Glued && !(before[from].Gap == Gap.Binary || before[from].Gap == Gap.Relation) && before[from - 1].Gap is Gap g && g != Gap.Binary && g != Gap.Relation && g != Gap.Punctuation && g != Gap.Word && !(before[from - 1] is Sym s && (s.Text == "−" || s.Text == "+" || s.Text == "±"))) from--;
                 // sin x/cos x is (sin x)/(cos x), but sin x/2 is the sine of half of x. Expr reads them in the same way.
-                if (from > 0 && before[from - 1].Gap == Gap.Function && !(Next is Token d && d.Kind == TokenKind.Number)) { from--; while (from > 0 && before[from].Glued && before[from - 1].Gap == Gap.Plain) from--; }
+                if (from > 0 && before[from - 1].Gap == Gap.Function && !(before[from - 1] is Limits) && !(Next is Token d && d.Kind == TokenKind.Number)) { from--; while (from > 0 && before[from].Glued && before[from - 1].Gap == Gap.Plain) from--; }
                 var top = new Row(); top.Items.AddRange(before.Skip(from)); before.RemoveRange(from, before.Count - from);
                 var low = new Row(); var first = Item(null);
                 if (first != null) { low.Items.Add(first); if (first.Gap == Gap.Function && Item(first) is Node arg) low.Items.Add(arg); }
