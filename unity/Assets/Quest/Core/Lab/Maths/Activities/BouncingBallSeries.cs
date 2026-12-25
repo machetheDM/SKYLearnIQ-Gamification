@@ -38,7 +38,7 @@ namespace Quest.Lab
         static readonly (int top, int low, int r, int s)[] First3 = { (8, 1, 1, 2), (32, 5, 3, 4), (25, 4, 4, 5), (25, 4, 3, 5) }, Two = { (32, 5, 3, 4), (25, 4, 4, 5), (15, 2, 3, 5), (8, 1, 1, 2), (15, 2, 4, 5) },
             Paths = { (5, 1, 1, 2), (5, 1, 3, 5), (4, 1, 3, 4), (4, 1, 4, 5), (6, 1, 3, 5), (3, 1, 3, 4), (8, 1, 3, 5) };
 
-        double R => ratio.Value;
+        double R => ratio.Value; string Part => Math.Abs(R * 3 - 2) < 1e-6 ? "2/3" : Num(R, 2);
         double Rise(int k) => h * Math.Pow(R, k);                       // the height after bounce k
         double Fall(double from) => Math.Sqrt(2 * from / G);
         double Lands(int k) { double t = Fall(h); for (int i = 1; i < k; i++) t += 2 * Fall(Rise(i)); return t; }
@@ -58,7 +58,7 @@ namespace Quest.Lab
         {
             Scene.Room = "PatternsCourt"; ball = Scene.Add("PatternsBall");
             plane = new Plane(Scene, 0, 12, 0, 9) { StepX = 1, StepY = 1, BoardAlpha = 0.62, NameX = "", NameY = "height (m)", TextX = _ => "" };
-            sums = new Plane(Scene, 0, 12.8, 0, 9, origin: new V3(Away, 0, 0)) { StepX = 1, StepY = 1, BoardAlpha = 0.72, NameX = "landings", NameY = "path (m)" };
+            sums = new Plane(Scene, 0, 12.8, 0, 9, origin: new V3(Away, 0, 0)) { StepX = 1, StepY = 1, BoardAlpha = 0.72, NameX = "`n`", NameY = "path after `n` landings (m)" };
             level = plane.Curve(Good, _ => 0.5); level.Dashed = true; level.Visible = false; path = plane.Curve("C2410C", x => HeightAt((x - 0.4) / Drift)); path.Pixels = 3.5; goal = sums.Curve(Count, _ => limit / scale); goal.Pixels = 3; goal.Dashed = true;
             for (int i = 0; i < 4; i++) { marks[i] = plane.Spot(Change, 0, 0, "T", 90); marks[i].Pixels = 4; tops[i] = marks[i].Name; }
             start = plane.Name("", 0.4, 6, 20); line = sums.Name("", 2, 1, 90, Count); last = sums.Name("", 1, 1, 90, Change);
@@ -67,13 +67,13 @@ namespace Quest.Lab
 
             view = Choice("view", "Look at", new[] { "The bounces", "The whole path" }, () => { if (!free && view.Index == 0) Reset(); });
             ratio = Slider("r", "`r`: the part of its height that the ball keeps", 0.3, 1.1, 0.05, 0.5, "", () => { Reset(); if (Sum && R >= 1 && open) Message = "With this `r` every piece is as long as the one before it, or longer. The columns grow without end: the series diverges."; }); ratio.Format = v => Num(v, 2); ratio.Enabled = () => free || round > 0;
-            for (int i = 0; i < 3; i++) { int k = i; aims[i] = Slider("hoop" + (i + 1), $"Hoop {i + 1}", 0, 8, 0.05, 1, "m", Reset); aims[i].Visible = () => !free && round == 0 && !Sum; grips[i] = plane.Grip("grip" + (i + 1), $"hoop {i + 1}", 1, 1, (x, y) => aims[k].Set(y), 0.05, Change); grips[i].Enabled = aims[i].Visible; }
+            for (int i = 0; i < 3; i++) { int k = i; aims[i] = Slider("hoop" + (i + 1), $"Hoop {i + 1}", 0, 8, 0.05, 1, "m", Reset); aims[i].Visible = () => !free && round == 0 && !Sum; grips[i] = plane.Grip("grip" + (i + 1), $"hoop {i + 1}", 1, 1, (x, y) => aims[k].Set(y), 0.05, Change); grips[i].Enabled = aims[i].Visible; grips[i].Pixels = 6; }
             landings = Slider("n", "Landings to show", 1, Landings, 1, 6); landings.Visible = () => Sum;
             drop = Button("drop", "", () => { if (time >= 0) Reset(); else { time = 0; Message = "Watch how high it rises after each bounce."; } }, true); drop.Text = () => time >= 0 ? "Hold the ball at the top again" : "Drop the ball"; drop.Visible = () => !Sum;
             Button("next", "Next round", () => { round = Math.Min(2, round + 1); Task(); }, true).Visible = () => !free && round < 2 && kept.Contains(round);
             Button("back", "Back to the round", Task, true).Visible = () => free;
 
-            Formula = () => !open ? Sum ? "`S_oo = ?`" : "`T_n = ?`" : Sum ? R < 1 ? $"`S_oo = {Ink(InkFirst, Num(h))} + (2 * {Num(Rise(1), 3)})/(1 - {Ink(InkChange, Num(R, 2))}) {(Whole2(h * (1 + R) / (1 - R)) ? "=" : "≈")} {Num(h * (1 + R) / (1 - R), 2)}`" : "no limit: the sum grows without end" : aimed ? $"`T_n = {Ink(InkFirst, Num(Rise(1), 2))} * ({Ink(InkChange, Num(R, 2))})^(n - 1)`" : "`T_n = ar^(n - 1)`";
+            Formula = () => !open ? Sum ? "whole path = ?" : "`T_n = ?`" : Sum ? R < 1 ? $"whole path `= {Ink(InkFirst, Num(h))} + (2 * {Num(Rise(1), 3)})/(1 - {Ink(InkChange, Part)}) {(Whole2(h * (1 + R) / (1 - R)) ? "=" : "≈")} {Num(h * (1 + R) / (1 - R), 2)}`" : "no limit: the sum grows without end" : aimed ? $"`T_n = {Ink(InkFirst, Num(Rise(1), 2))} * ({Ink(InkChange, Part)})^(n - 1)`" : "`T_n = ar^(n - 1)`";
             Read("The ball falls from", () => $"{Num(h)} m"); Read("Path so far", () => !open || Sum && !free && round == 2 && !kept.Contains(2) ? "?" : Sum ? $"{Num(Moved((int)landings.Value), 2)} m" : $"{Num(Walked, 2)} m");
             Table.Columns = new[] { new Column("Round", "", 0), new Column("Fall", "m"), new Column("`r`"), new Column("`T_1`", "m"), new Column("`T_3`", "m"), new Column("Whole path", "m") };
             MakeRounds(); Task(); Ask();
@@ -207,7 +207,7 @@ namespace Quest.Lab
                     new Slip { Code = "first-fall-twice", Typed = () => (2 * ph / (1 - pr)).ToString(), Help = "The ball falls the first distance only once. Before that it did not go up." }
                 },
                 Working = () => new[] { $"After the first bounce: `a = {ph} * {pr} = {p1}` and `r = {pr}`", $"`S_oo = a/(1 - r) = {p1}/(1 - {pr}) = {p1 / (1 - pr)}`", $"Up and down: `2 * {p1 / (1 - pr)} = {2 * p1 / (1 - pr)}`", $"With the first fall: `{ph} + {2 * p1 / (1 - pr)} = {whole}` m" },
-                Show = Look("Follow the ball. Which parts of the path does it move only once, and which twice?", ph, pr.Value, known: false, go: true), Prove = Look($"The columns come as close to {Num(whole.Value)} m as you like, but they never pass it.", ph, pr.Value, true, end: whole.Value, show: 12)
+                Show = Look("Follow the ball. Which parts of the path does it move only once, and which twice?", ph, pr.Value, known: false, go: true), Prove = Look($"The columns come as close to {Num(whole.Value)} m as you want, but they never pass it.", ph, pr.Value, true, end: whole.Value, show: 12)
             });
 
             int two; do two = 12 + Random.Next(80); while (two % 11 == 0 || Gcd(two, 99) == 1); var part = new Fraction(two, 99); string digits = two.ToString();
