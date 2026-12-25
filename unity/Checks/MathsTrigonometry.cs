@@ -180,7 +180,39 @@ public static partial class LabTests
                     var mine = new List<double>(); foreach (var part in q.Reply.Model.Replace("x =", "").Split(new[] { " or " }, StringSplitOptions.None)) { var e = Expr.Read(part); for (int k = -20; k <= 20; k++) { double v = e.At(_ => k); if (v > -179.77 && v < 540) mine.Add(v); } }
                     mine = mine.Select(v => Math.Round(v, 2)).Distinct().OrderBy(v => v).ToList(); Is(mine.Count == found.Count, $"seed {seed}: {q.Ask}: {mine.Count} and {found.Count}"); for (int i = 0; i < mine.Count; i++) Close(mine[i], found[i], 0.02, $"seed {seed}: {q.Ask}");
                 }
-                var inside = b.Q("Solutions in an interval"); var eq = Expr.Read(Notation.Split(inside.Ask)[3].Split('=')[0]); string all = string.Join(" or ", Enumerable.Range(-180, 541).Where(t => Math.Abs(eq.At(_ => t)) < 1e-9)); Is(inside.Reply.Judge(all).Is == Judged.Right, $"seed {seed}: {inside.Ask} {all}");
+                var inside = b.Q("An equation that factorises"); var eq = Expr.Read(Notation.Split(inside.Ask)[3].Split('=')[0]); string all = string.Join(" or ", Enumerable.Range(-180, 361).Where(t => Math.Abs(eq.At(_ => t)) < 1e-9)); Is(inside.Reply.Judge(all).Is == Judged.Right, $"seed {seed}: {inside.Ask} {all}");
+            }
+        });
+        yield return ("wave-printer: each order can be read from its marked points, and only the right print counts", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("wave-printer", seed);
+                for (int n = 0; n < 3; n++)
+                {
+                    b.Wait(0.05); b.E.Record(); Is(b.E.Table.Rows.Count == n, "the starting print must not count");
+                    var at = b.E.Scene.Signs.Where(s => s.Visible && s.Text.StartsWith("`(")).Select(s => NumbersList(s.Text)).ToArray(); double hi = at.Max(p => p[1]), lo = at.Min(p => p[1]);
+                    // The highest and the lowest point give a and q; the distance between them gives k; the place of the highest point gives p.
+                    if (n == 0) { double x = at.First(p => p[1] == hi)[0]; b.Set("a", (hi - lo) / 2 * (x > 0 ? 1 : -1)).Set("q", (hi + lo) / 2); }
+                    else if (n == 1) { double x = at.First(p => p[1] == hi)[0], half = at.Min(p => p[1] == lo ? Math.Abs(p[0] - x) : 999), k = 180 / half; b.Set("a", (hi - lo) / 2).Set("k", k); double shift = -x; while (shift > 90) shift -= 360 / k; while (shift < -90) shift += 360 / k; b.Set("p", shift); }
+                    else { var up = at.First(p => p[0] != 0); b.Set("k", 45 / up[0]).Set("q", at.First(p => p[0] == 0)[1]); }
+                    b.Wait(0.1); b.Record(); var row = b.E.Table.Rows[n]; Close(row[5].Number, (n == 2 ? 180 : 360) / row[2].Number, 1e-9, "period"); if (n < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total <= 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("wave-printer: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("wave-printer", seed); string at = $"seed {seed}: "; Expr Right(string t) => Expr.Read(t.Split('=')[1]);
+                var range = b.Q("Range"); var f = Right(Notation.Split(range.Ask)[1]); var all = Enumerable.Range(-360, 721).Select(x => f.At(_ => x)).ToArray(); var line = NumberLine.Read(range.Reply.Model); Is(line.Has(all.Max()) && line.Has(all.Min()) && !line.Has(all.Max() + 0.01) && !line.Has(all.Min() - 0.01), at + range.Ask);
+                var period = b.Q("Period"); var g = Right(Notation.Split(period.Ask)[1]); double T = Expr.Read(period.Reply.Model).Value; bool Repeats(double d) => Enumerable.Range(0, 30).All(i => { double x = 1.3 + i * 11.7, u = g.At(_ => x), v = g.At(_ => x + d); return Math.Abs(u - v) < 1e-6 * Math.Max(1, u * u); }); Is(Repeats(T) && !Repeats(T / 2) && !Repeats(T / 3), at + period.Ask + T);
+                var from = b.Q("Equation from a graph"); var h = Right(from.Reply.Model); var pts = Notation.Split(from.Ask).Where((t, i) => i % 2 == 1 && t.StartsWith("(")).Select(NumbersList).ToArray(); Is(pts.Length == 3, from.Ask); var values = Enumerable.Range(-720, 1441).Select(x => h.At(_ => x / 4.0)).ToArray();
+                foreach (var p in pts) Close(h.At(_ => p[0]), p[1], 1e-9, at + from.Ask); Close(values.Max(), pts[0][1], 1e-9, at + "highest"); Close(values.Min(), pts[2][1], 1e-9, at + "lowest"); double a0 = Math.Min(pts[0][0], pts[1][0]), a1 = Math.Max(pts[0][0], pts[1][0]); for (double x = a0 + 2; x < a1 - 1; x += 1) Is(h.At(_ => x) < pts[0][1] - 1e-9, "next to each other"); Is(pts.All(p => Math.Abs(p[0]) <= 180), "on the cloth");
+                var shift = b.Q("Shift a graph"); var n = NumbersList(shift.Ask); double by = n[0] * (shift.Ask.Contains("left") ? 1 : -1), up = n[1] * (shift.Ask.Contains("up") ? 1 : -1); var s0 = Right(Notation.Split(shift.Ask)[1]); var s1 = Right(shift.Reply.Model); foreach (double x in new[] { -77.0, 5, 131 }) Close(s1.At(_ => x - by), s0.At(_ => x) + up, 1e-9, at + shift.Ask);
+                var above = b.Q("Where one graph is above the other"); var m = Notation.Split(above.Ask); Expr u1 = Right(m[1]), u2 = Right(m[3]); var where = NumberLine.Read(above.Reply.Model); var inside = NumberLine.Read(m[9]); for (double x = -180; x <= 180; x += 0.5) if (inside.Has(x) && Math.Abs(u1.At(_ => x) - u2.At(_ => x)) > 1e-9) Is(where.Has(x) == u1.At(_ => x) > u2.At(_ => x), $"{at}{above.Ask} at {x}"); else if (!inside.Has(x) || Math.Abs(u1.At(_ => x) - u2.At(_ => x)) <= 1e-9) Is(!where.Has(x), $"{at} the end {x}");
+                var none = b.Q("When an equation has no solution"); var w = Expr.Read(Notation.Split(none.Ask)[3].Split('=')[0]); var no = NumberLine.Read(none.Reply.Model); var ws = Enumerable.Range(0, 361).Select(x => w.At(_ => x)).ToArray(); for (double t = -6; t <= 6; t += 0.25) Is(no.Has(t) == (t > ws.Max() + 1e-9 || t < ws.Min() - 1e-9), $"{at}{none.Ask} {t}");
             }
         });
     }
