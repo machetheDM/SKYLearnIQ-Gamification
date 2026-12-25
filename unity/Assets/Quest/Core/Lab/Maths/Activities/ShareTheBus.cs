@@ -83,10 +83,10 @@ namespace Quest.Lab
             }
             // Two columns of money, as high as one learner's share. The orange part is the saving.
             bool ok = X > 0 && !secret; double top = Math.Max(1, (double)now.C / Math.Max(1, X)), high = 4.3 * Math.Min(1, top / 160), low = high * X / (X + now.N); barA.Visible = barB.Visible = saved.Visible = ok;
-            if (ok) { barA.Boxes(new[] { (new V3(-6.6, 0, 0.6), new V3(-5.5, high, 1.7)) }); barB.Boxes(new[] { (new V3(5.6, 0, 0.6), new V3(6.7, low, 1.7)) }); saved.Boxes(new[] { (new V3(5.6, low + 0.03, 0.6), new V3(6.7, high, 1.7)) }); }
+            if (ok) { barA.Boxes(new[] { (new V3(-5.5, 0, 2.6), new V3(-4.5, high, 3.6)) }); barB.Boxes(new[] { (new V3(4.6, 0, 2.6), new V3(5.6, low, 3.6)) }); saved.Boxes(new[] { (new V3(4.6, low + 0.03, 2.6), new V3(5.6, high, 3.6)) }); }
             void Put(int i, string t, double px, double py, string c) { signs[i].Text = t; signs[i].At = new V3(px, py, 0.4); signs[i].Colour = c; signs[i].Visible = t != ""; }
-            Put(0, ok ? $"R{Rnd(top)} each" : "", -5.7, high + 0.45, First); Put(1, ok ? $"R{Rnd((double)now.C / (X + now.N))} each" : "", 5.7, high + 0.45, More); Put(2, ok ? $"{X}" : X <= 0 && !secret ? $"`{X}` learners?" : "", ok ? -1.9 : 0, ok ? -0.55 : 1.4, First); Put(3, ok ? $"+ {now.N}" : "", 3.4, -0.55, More);
-            Scene.Look(0, 2.1, 1, 19, 0, 15);
+            Put(0, ok ? $"R{Rnd(top)} each" : "", -4.8, high + 0.45, First); Put(1, ok ? $"R{Rnd((double)now.C / (X + now.N))} each" : "", 4.9, high + 0.45, More); Put(2, ok ? $"{X}" : X <= 0 && !secret ? $"`{X}` learners?" : "", ok ? -1.9 : 0, ok ? -0.55 : 1.4, First); Put(3, ok ? $"+ {now.N}" : "", 3.4, -0.55, More);
+            Scene.Look(0, 2.1, 1, 19.5, 0, 15);
         }
 
         protected override Cell[] Measure()
