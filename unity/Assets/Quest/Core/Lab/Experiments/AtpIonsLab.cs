@@ -7,6 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
+            () => new PhScale(), () => new NeutralisationPairs(), () => new OxidationNumbers(), () => new CellGoesFlat(),
         };
     }
 }
