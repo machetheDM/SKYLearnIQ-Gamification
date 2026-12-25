@@ -67,6 +67,39 @@ public static partial class LabTests
                 foot.Type($"({Exact.Num(x, 2)} ; {Exact.Num(7 * x + 1, 2)})"); Is(foot.Got == 2 && foot.Codes[0] == "follow-through", $"seed {seed}: {foot.Feedback}");
             }
         });
+        yield return ("inclination-boom: Show and Prove keep every name readable, and don't give the answer", () => ShowsAndProves("inclination-boom", 40));
+        yield return ("inclination-boom: the basket reaches a lamp only at the right angle", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("inclination-boom", seed); var s = b.E.Scene; string at = $"seed {seed}: "; Prop basket = s.Props.First(p => p.Model.Name == "AnalyticalBasket");
+                for (int round = 0; round < 3; round++)
+                {
+                    var lamp = NumbersIn(s.Signs.First(q => q.Visible && q.Text.StartsWith($"`{"ABC"[round]}(")).Text.Substring(2)); double want = Math.Atan2(lamp.y, lamp.x) * 180 / Math.PI;
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round, at + "not before the lamp works"); Is((b.Read("Gradient `m = tan theta`") == "?") == (round == 2), at + "the gauge is broken only for C");
+                    b.Set("theta", Math.Round(want) + (seed % 2 == 0 ? 4 : -4)).Press("reach").Until(() => b.E.Message.Contains("stops"), 6); Is(b.E.Message.Contains(seed % 2 == 0 ? "too large" : "too small"), at + b.E.Message); b.Wait(4);
+                    b.Set("theta", want).Press("reach").Until(() => b.E.Message.Contains("reaches the lamp"), 6); Close(Math.Sqrt(Math.Pow(basket.At.X - lamp.x, 2) + Math.Pow(basket.At.Y - lamp.y, 2)), 0, 0.09, at + "the basket is at the lamp");
+                    b.Record(); Is(lamp.x > 0 == !b.E.Table.Rows[round][2].Text.StartsWith("−"), at + "the calculator's sign"); if (round < 2) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, at + "100%");
+            }
+        });
+        yield return ("inclination-boom: the answers are right by another method", () =>
+        {
+            // The angle between two directions from their dot product, without tan.
+            double Between(double ux, double uy, double vx, double vy) => Math.Acos((ux * vx + uy * vy) / Math.Sqrt((ux * ux + uy * uy) * (vx * vx + vy * vy))) * 180 / Math.PI;
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("inclination-boom", seed); string at = $"seed {seed}: "; double Value(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                var n = NumbersList(b.Q("Angle from a gradient").Ask); Close(Value("Angle from a gradient"), Between(1, 0, n[0], n[1]), 0.0501, at + "angle");
+                n = NumbersList(b.Q("Angle when the gradient is negative").Ask); double up = n[1] > n[3] ? 1 : -1; Close(Value("Angle when the gradient is negative"), Between(1, 0, up * (n[0] - n[2]), up * (n[1] - n[3])), 0.0501, at + "obtuse angle"); Is(Value("Angle when the gradient is negative") > 90, at + "obtuse");
+                double deg = NumbersList(b.Q("Gradient from a special angle").Ask)[0]; Close(Value("Gradient from a special angle"), Math.Sin(deg * Math.PI / 180) / Math.Cos(deg * Math.PI / 180), 1e-9, at + "special angle");
+                n = NumbersList(b.Q("Angle between two lines").Ask); Close(Value("Angle between two lines"), Between(n[2] - n[0], n[3] - n[1], n[4] - n[0], n[5] - n[1]), 0.0501, at + "angle between two lines");
+                var q = b.Q("A line at a right angle"); var line = Expr.Read(Notation.Split(q.Ask)[1].Split('=')[1]); q.Show(); b.Wait(0.1); int good = 0; double sum = 0; for (int d = 0; d <= 180; d++) { b.Set("theta", d); if (q.Check().Is == Judged.Right) { good++; sum += d; } } Is(good >= 1 && good <= 2, at + $"{good} angles");
+                Close(Between(1, line.At(_ => 1) - line.At(_ => 0), Math.Cos(sum / good * Math.PI / 180), Math.Sin(sum / good * Math.PI / 180)), 90, 0.6, at + "perpendicular");
+            }
+        });
+        //NEXT
     }
 
     /// <summary>Presses Show, answers, and presses Prove for every question, on a wide screen and on a phone.</summary>

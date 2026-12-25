@@ -21,7 +21,7 @@ namespace Quest.Lab
         public override string Title => "Reach the street lights";
         public override string Topic => MathsTopic.Analytical;
         public override Kind Kind => Kind.Informal;
-        public override string Aim => "Turn the boom of a truck to the right angle, so that it reaches broken street lights. Find out how the angle of inclination and the gradient belong together: `m = tan theta`.";
+        public override string Aim => "Turn the boom of a truck to the right angle, so that it reaches broken street lights. Find out why `m = tan theta`: how the gradient and the angle of inclination belong together.";
         public override string[] Method => new[]
         {
             "The boom turns about O. Read the coordinates of the lamp, and work out the gradient from O to the lamp.",
@@ -68,7 +68,7 @@ namespace Quest.Lab
         // ---- the scene
         void Clear()
         {
-            foreach (var l in new[] { aim, run, rise, arc, arc2, cable, cable2, corner }) l.Visible = false; angle.Visible = angle2.Visible = false; grip.Visible = free = false;
+            foreach (var l in new[] { aim, run, rise, arc, arc2, cable, cable2, corner }) l.Visible = false; angle.Visible = angle2.Visible = false; grip.Visible = free = false; angle.Text = "`theta`";
             truck.Visible = boom.Visible = basket.Visible = false; for (int i = 0; i < 3; i++) { lamps[i].Visible = ends[i].Visible = shine[i].Visible = false; }
         }
         void Lamp(int i, string name, double x, double y, bool on)
@@ -106,8 +106,8 @@ namespace Quest.Lab
             boom.Turn = new V3(0, 0, theta.Value); boom["Tip"].Move = new V3(length - 3.1, 0, 0); boom["Mid"].Move = new V3((length - 3.1) / 2, 0, 0); basket.At = new V3(tx, ty, -0.12);
             if (!boom.Visible) return; plane.Put(grip, tx, ty);
             bool good = atRounds && reached.Contains(round);
-            aim.Visible = free && (round == 0 || good || !atRounds); aim.Points = Across(plane, 0, 0, Math.Cos(Rad), Math.Sin(Rad)); aim.Colour = good ? "047857" : Red;
-            run.To((0, 0), (tx, 0)); rise.To((tx, 0), (tx, ty)); run.Visible = rise.Visible = free && theta.Value != 90;
+            if (free) { aim.Visible = round == 0 || good || !atRounds; aim.Points = Across(plane, 0, 0, Math.Cos(Rad), Math.Sin(Rad)); aim.Colour = good ? "047857" : Red; }
+            if (free) { run.To((0, 0), (tx, 0)); rise.To((tx, 0), (tx, ty)); run.Visible = rise.Visible = theta.Value != 90; }
             Arc(arc, angle, 0, 0, 1.5, 0, theta.Value); if (!free) angle.Visible = arc.Visible = shownAngle;
         }
         bool shownAngle;
