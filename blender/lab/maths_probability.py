@@ -170,3 +170,26 @@ def ProbabilityYard():
 def ProbabilityPost():
     """A wooden fence post, 1.1 high, with a white top."""
     join("Post", [tube("post", 0.09, 1.0, (0, 0, 0.5), mat("Matte", "7A5636"), seg=10), bud("top", 0.12, (0, 0, 1.04), WHITE, u=10, v=6), lathe("foot", [(0, 0), (0.2, 0), (0.16, 0.08), (0, 0.08)], DARK, seg=12)])
+
+
+@model
+def ProbabilityGames():
+    """Room: a green games table in front of a wall. The table's top is at z = -2.05, where dice of the scale 0.6 rest."""
+    top, wall = -2.05, mat("Matte", "DCE6EE")
+    join("Wall", [box("wall", (60, 0.2, 30), (0, 6, 4), wall), box("rail", (60, 0.3, 0.25), (0, 5.85, -0.6), mat("Matte", "F4F4EE")), box("panel", (60, 0.24, 6), (0, 5.88, -3.7), mat("Matte", "A9BDCB"))])
+    join("Table", [box("felt", (15, 7, 0.1), (0, 0.5, top - 0.05), mat("Matte", "1F7A55"))] + [box("edge", (15.7, 0.4, 0.34), (0, y, top - 0.02), mat("Matte", "7A4A28"), 0.05) for y in (-3.15, 4.15)] + [box("edge", (0.4, 7.7, 0.34), (x, 0.5, top - 0.02), mat("Matte", "7A4A28"), 0.05) for x in (-7.65, 7.65)] + [box("skirt", (15.2, 7.2, 0.8), (0, 0.5, top - 0.5), mat("Matte", "5C3A20"))])
+
+
+@model
+def ProbabilityDie():
+    """A die with sides of 1, about its middle. 1 is on top, 6 below, 2 in front, 5 behind, 3 on the right and 4 on the left. Colour the part Cube."""
+    join("Cube", [box("cube", (1, 1, 1), (0, 0, 0), BLUE, 0.1)], (0, 0, 0))
+    d, spots = 0.25, {1: [(0, 0)], 2: [(-1, 1), (1, -1)], 3: [(-1, 1), (0, 0), (1, -1)], 4: [(-1, -1), (-1, 1), (1, -1), (1, 1)], 5: [(-1, -1), (-1, 1), (1, -1), (1, 1), (0, 0)], 6: [(-1, y) for y in (-1, 0, 1)] + [(1, y) for y in (-1, 0, 1)]}
+    pips = []
+    for n, all_ in spots.items():
+        for u, v in all_:
+            u, v = u * d, v * d
+            at = {1: (u, v, 0.5), 6: (u, v, -0.5), 2: (u, -0.5, v), 5: (u, 0.5, v), 3: (0.5, u, v), 4: (-0.5, u, v)}[n]
+            flat = {1: (1, 1, 0.2), 6: (1, 1, 0.2), 2: (1, 0.2, 1), 5: (1, 0.2, 1), 3: (0.2, 1, 1), 4: (0.2, 1, 1)}[n]
+            pips.append(bud("pip", 0.095, at, WHITE, flat, 10, 6))
+    join("Pips", pips, (0, 0, 0))
