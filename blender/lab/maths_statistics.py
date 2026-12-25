@@ -106,3 +106,41 @@ def StatisticsTaxi():
     parts += [pipe("wiper", [(-0.3, 0.52, 1.29), (0.12, 0.72, 1.52)], 0.015, DARK, 5)]
     join("Body", parts, (0, 0, 0))
     join("Stripe", [box("stripe", (1.5, 0.05, 0.1), (0, 0.0, 0.62), mat("Paint", "F5B301"), 0.01), box("sign", (0.9, 0.12, 0.26), (0, 1.5, 2.15), mat("Paint", "F5B301"), 0.03)], (0, 0, 0))
+
+
+# ---- a fun run. The runners come from the left, and 1 unit is about 50 cm
+@model
+def StatisticsRun():
+    """Room: a road at z = 0 along y = -7 to -1, a finish line at x = 5, and a large white results board behind it from z = 4,4 to 34."""
+    road, kerb, grass = mat("Matte", "5F6670"), mat("Matte", "D6D3CB"), mat("Matte", "7FAE54")
+    join("Ground", [box("grass", (700, 420, 0.2), (0, 120, -0.16), grass), box("road", (700, 8.4, 0.2), (0, -4.2, -0.09), road), box("kerb", (700, 0.5, 0.3), (0, 0.2, -0.02), kerb), box("kerb", (700, 0.5, 0.3), (0, -8.6, -0.02), kerb)])
+    checks = [box("check", (0.5, 0.7, 0.02), (4.75 + 0.5 * i, -0.35 - 0.7 * j, 0.022), WHITE if (i + j) % 2 else BLACK) for i in range(2) for j in range(12)]
+    join("Finish", checks + [tube("pole", 0.14, 7.0, (5, 0.35, 3.5), mat("Metal", "9AA3AE"), seg=10)])
+    frame = mat("Paint", "1E3A5F")
+    join("Board", [box("panel", (47, 0.5, 31), (-1.6, 1.3, 19.4), mat("Flat", "FBFCFE"))] + [box("frame", (48.2, 0.8, 0.6), (-1.6, 1.3, z), frame, 0.05) for z in (3.7, 35.1)] + [box("frame", (0.6, 0.8, 32), (x, 1.3, 19.4), frame, 0.05) for x in (-25.4, 22.2)]
+         + [box("leg", (0.9, 0.9, 4), (x, 1.5, 1.9), frame, 0.05) for x in (-21, 18)])
+    rnd, trees = random.Random(8), []
+    for i, x in enumerate((-66, -52, -40, 38, 50, 63, 78, -80)):
+        trees += leafy(x, 26 + rnd.uniform(-4, 8), rnd.uniform(16, 24), mat("Matte", ("4E7F3A", "5C8C3F", "44743A")[i % 3]), mat("Matte", "6B4A2F"))
+    join("Trees", trees)
+    flags = []
+    for i in range(12):
+        x = -60 + i * 11
+        flags += [tube("post", 0.1, 5, (x, 0.9, 2.5), WHITE, seg=8), box("flag", (2.0, 0.06, 1.2), (x + 1.05, 0.9, 4.3), mat("Paint", ("DC2626", "2563EB", "F59E0B", "10B981")[i % 4]))]
+    join("Flags", flags)
+    join("Hills", [from_bmesh("hill", lambda bm, w=w, h=h: (bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1), bmesh.ops.scale(bm, vec=(w, 24, h), verts=bm.verts)), mat("Matte", c), at=(x, 180, -4), smooth=True) for x, w, h, c in ((-110, 95, 40, "8FAE8B"), (30, 120, 30, "9DB899"), (140, 90, 46, "86A684"))])
+    join("Sky", [box("sky", (900, 0.1, 460), (0, 235, 100), mat("Flat", "CBE6F6"))])
+
+
+@model
+def StatisticsRunner():
+    """A runner, 3,5 tall, facing right. Colour the part Shirt, and turn LegA and LegB about y."""
+    skin, shorts, hair = mat("Matte", "7A4B2E"), mat("Matte", "1F2937"), mat("Matte", "1B1512")
+
+    def small(name, r, at, m, scale=(1, 1, 1)):
+        return from_bmesh(name, lambda bm: (bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), bmesh.ops.scale(bm, vec=scale, verts=bm.verts)), m, at=at, smooth=True)
+    join("Body", [box("hips", (0.44, 0.6, 0.42), (0, 0, 1.75), shorts, 0), small("head", 0.33, (0.16, 0, 3.12), skin, (1, 0.9, 1.15)), small("hair", 0.34, (0.1, 0, 3.24), hair, (1, 0.95, 0.95)),
+                  pipe("arm", [(0.05, -0.42, 2.6), (-0.35, -0.5, 2.15), (0.2, -0.5, 1.95)], 0.09, skin, 5), pipe("arm", [(0.05, 0.42, 2.6), (0.2, 0.5, 2.15), (0.65, 0.45, 2.35)], 0.09, skin, 5)])
+    join("Shirt", [from_bmesh("shirt", lambda bm: bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.33, radius2=0.42, depth=0.95), mat("Matte", "2563EB"), at=(0.04, 0, 2.36))], (0, 0, 0))
+    for name, y in (("LegA", -0.17), ("LegB", 0.17)):
+        join(name, [pipe("leg", [(0, y, 1.7), (0.12, y, 0.95), (-0.02, y, 0.16)], 0.13, skin, 6), box("shoe", (0.46, 0.2, 0.16), (0.1, y, 0.08), mat("Matte", "F97316"))], (0, y, 1.7))

@@ -9,6 +9,7 @@ namespace Quest.Lab
         {
             () => new MoveTheMean(),
             () => new BoxAndWhisker(),
+            () => new HistogramToOgive(),
         };
     }
 }
