@@ -115,14 +115,14 @@ namespace Quest.Lab
             Clear(); atJobs = true; bool done = kept.Contains(job);
             if (job == 0)
             {
-                Put(school, "S", s1); Put(clinic, "C", c1); Hold(rank, 0, s1.Y.Value + c1.Y.Value > 1 ? -3 : 4); formula = () => $"`{Ink(InkBlue, "SR")} = {Root(Far2(s1.X, s1.Y, Here.X, Here.Y))}`{Gap}`{Ink(InkRed, "RC")} = {Root(Far2(c1.X, c1.Y, Here.X, Here.Y))}`";
+                Put(school, "S", s1); Put(clinic, "C", c1); Hold(rank, 0, s1.Y.Value + c1.Y.Value > 1 ? -3 : 4); formula = () => $"`{Ink(InkBlue, "SR")} = {Root(Far2(s1.X, s1.Y, Here.X, Here.Y))}`{Apart}`{Ink(InkRed, "RC")} = {Root(Far2(c1.X, c1.Y, Here.X, Here.Y))}`";
                 Read("Taxi rank", () => $"`R{Here.Text}`"); live = () => { Put(rank, "R", Here); Join(one, s1, Here); Join(two, Here, c1); };
                 Message = "Job 1. The taxi rank R must be exactly halfway on the straight line from the school S to the clinic C.";
             }
             else if (job == 1)
             {
                 Put(tank, "P", p2); Put(school, "S", s2); Hold(tap, k2.Value, 0, k2.Value); rail.To((k2.Value, -5), (k2.Value, 6)); rail.Visible = true;
-                formula = () => $"`{Ink(InkBlue, "m_PS")} = {Slope(p2, s2)}`{Gap}`{Ink(InkRed, "m_ST")} = {Slope(s2, Here)}`"; Read("Tap", () => $"`T{Here.Text}`");
+                formula = () => $"`{Ink(InkBlue, "m_PS")} = {Slope(p2, s2)}`{Apart}`{Ink(InkRed, "m_ST")} = {Slope(s2, Here)}`"; Read("Tap", () => $"`T{Here.Text}`");
                 live = () => { Put(tap, "T", Here); Join(one, p2, s2); Join(two, s2, Here); };
                 Message = $"Job 2. A straight water pipe runs from the pump P past the school S to a tap T. T lies on the dashed line `x = {k2}`. Where must it be?";
             }
@@ -248,7 +248,7 @@ namespace Quest.Lab
             Place V, W, Z; int h, l; do { h = Pick(1, 3); l = Pick(1, 3) * (Random.Next(2) * 2 - 1); int z = Pick(1, 3); Z = new Place(Pick(-3, 3), Pick(-2, 3)); V = new Place(Z.X - h * z, Z.Y - l * z); W = new Place(Z.X + h * z, Z.Y + l * z); } while (Gcd(h, l) != 1 || !In(V.X, V.Y) || !In(W.X, W.Y) || Far(V.X.Value, V.Y.Value, Z.X.Value, Z.Y.Value) < 2.4 || !In(Z.X - l, Z.Y + h) && !In(Z.X + l, Z.Y - h));
             var mv = new Fraction(l, h);
             void Equal(double x, double y) { Put(school, "S", V); Put(clinic, "C", W); Put(rank, "R", Z); rank.Prop["Taxi"].Visible = true; Join(one, V, W); Hold(null, x, y); live = () => Whole(street, Z, (Here.X - Z.X).Value, (Here.Y - Z.Y).Value); street.Colour = Red; }
-            bool here = false; double sx = Z.X.Value + (Z.X.Value > 0 ? -3 : 3), sy = Z.Y.Value + (l > 0 ? 1.5 : -1.5), rx = In(Z.X - l, Z.Y + h) ? (Z.X - l).Value : (Z.X + l).Value, ry = In(Z.X - l, Z.Y + h) ? (Z.Y + h).Value : (Z.Y - h).Value;
+            bool here = false; double sx = Z.X.Value + (Z.X.Value > 0 ? -3 : 3), sy = Z.Y.Value + (new[] { 1.5, -1.5, 0.5 }.First(t => { double t0 = Z.X.Value > 0 ? -3 : 3; return Math.Abs(t0 * h + t * l) > 1e-6 && Math.Abs(t0 * l - t * h) > 1e-6; })), rx = In(Z.X - l, Z.Y + h) ? (Z.X - l).Value : (Z.X + l).Value, ry = In(Z.X - l, Z.Y + h) ? (Z.Y + h).Value : (Z.Y - h).Value;
             Verdict Turned()
             {
                 if (!here || atJobs || !grip.Visible) return Verdict.Unread("Press Show me in the scene first, and turn the street with the red grip."); Fraction x = Here.X - Z.X, y = Here.Y - Z.Y;

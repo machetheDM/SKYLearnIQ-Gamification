@@ -8,7 +8,7 @@ namespace Quest.Lab
     static class AnalyticalTools
     {
         /// <summary>Space between two equations in the formula.</summary>
-        public const string Gap = "\u00a0 \u00a0 \u00a0";
+        public const string Apart = "\u00a0 \u00a0 \u00a0";
         /// <summary>A coordinate that a grip can have, as an exact fraction.</summary>
         public static Fraction Fr(double v) => new Fraction((long)Math.Round(v * 1000), 1000);
         public static Fraction Sq(Fraction a) => a * a;
