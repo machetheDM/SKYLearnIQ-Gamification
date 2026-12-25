@@ -121,21 +121,21 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Prove the conjecture", Marks = 4, Level = 3, Ask = "Prove that the best cut for a square sheet with sides `s` is `s/6`. Put the lines in order. Two lines have a mistake: leave them out.",
+                Concept = "Prove the conjecture", Marks = 4, Level = 3, Ask = "Prove your conjecture for every square sheet with sides `s`. Put the lines in order. Two lines have a mistake: leave them out.",
                 Steps = new Steps
                 {
-                    Lines = new[] { "`V = x(s - 2x)^2`", "`V = 4x^3 - 4sx^2 + s^2 x`", "`V' = 12x^2 - 8sx + s^2`", "At a maximum: `12x^2 - 8sx + s^2 = 0`", "`(6x - s)(2x - s) = 0`", "`x = s/6`, because `x = s/2` leaves no floor" },
+                    Lines = new[] { "`V = x(s - 2x)^2`", "`V = 4x^3 - 4sx^2 + s^2 x`", "`V' = 12x^2 - 8sx + s^2`", "At a maximum: `12x^2 - 8sx + s^2 = 0`", "`(6x - s)(2x - s) = 0`", "One of the two answers leaves no floor for the box, so the other one is the best cut" },
                     Extra = new[] { "`V' = 12x^2 - 8sx + 2s`", "`V = 4x^3 + s^2 x`" }
                 },
-                Why = "The letter `s` stands for a fixed number. So the derivative of `s^2 x` is `s^2`, just as the derivative of `9x` is 9.",
+                Why = "`x = s/6`, because `x = s/2` leaves no floor. The letter `s` stands for a fixed number, so the derivative of `s^2 x` is `s^2`, just as the derivative of `9x` is 9.",
                 Show = Look(30, 30, 5, true, "The letter s is a fixed number here. Only x changes.", true)
             });
             Questions.Add(new Question
             {
-                Concept = "How we know it is a maximum", Marks = 1, Level = 3, Ask = "`V'' = 24x - 8s`. How does this show that `x = s/6` gives a MAXIMUM volume?",
-                Options = new[] { "`V''(s/6) = -4s`, and that is negative, so the graph is concave down there", "`V''(s/6) = 0`, so the graph is level there", "`V''(s/6) = 4s`, and that is positive, so the volume is large", "`V''` is not needed, because every answer of `V' = 0` is a maximum" },
-                Why = "`24 * s/6 - 8s = 4s - 8s = -4s`. At `x = s/2` it is `+4s`: there the volume is a minimum, 0.",
-                Slips = { new Slip { Option = 1, Code = "second-derivative-zero", Help = "It is `V'` that is 0 at a turning point. Substitute `s/6` into `V''`." }, new Slip { Option = 3, Code = "every-zero-a-maximum", Help = "What happens at `x = s/2`?" } }
+                Concept = "How we know it is a maximum", Marks = 1, Level = 3, Ask = "`V'' = 24x - 8s`. Put your best cut in the place of `x`. How does this show that the volume is a MAXIMUM there?",
+                Options = new[] { "`V''` is negative there, so the graph is concave down", "`V''` is 0 there, so the graph is level", "`V''` is positive there, so the volume is large", "`V''` is not needed, because every answer of `V' = 0` is a maximum" },
+                Why = "At `x = s/6`: `V'' = 24 * s/6 - 8s = 4s - 8s = -4s`. At `x = s/2` it is `+4s`: there the volume is a minimum, 0.",
+                Slips = { new Slip { Option = 1, Code = "second-derivative-zero", Help = "It is `V'` that is 0 at a turning point. Substitute your best cut into `V''`." }, new Slip { Option = 3, Code = "every-zero-a-maximum", Help = "What happens at the other answer of `V' = 0`?" } }
             });
             var (len, wid, best) = Sheets[Random.Next(Sheets.Length)]; int sum = 2 * (len + wid); Question rect; var other = new Fraction(len * wid, 12 * best);
             Questions.Add(rect = new Question

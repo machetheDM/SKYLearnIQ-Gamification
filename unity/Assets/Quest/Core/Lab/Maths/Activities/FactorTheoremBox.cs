@@ -78,14 +78,14 @@ namespace Quest.Lab
                 void Column(double px, double pz, double sx, double sz, int kind) { Put(kind, px, 0, pz, sx, x, sz); for (int i = 0; i < K; i++) Put(kind + 1, px, x + i, pz, sx, 1, sz); }
                 Column(0, 0, x, x, 0); for (int i = 0; i < A; i++) Column(x + i, 0, 1, x, 1); for (int i = 0; i < b; i++) Column(0, x + i, x, 1, 1);
                 for (int i = 0; i < N; i++) if (i < fit) Column(x + i % A, x + i / A, 1, 1, 2); else Column(loose + (i - fit) % 4, (i - fit) / 4, 1, 1, 2);
-                for (int i = 0; ones > 0; i++) Put(3, -2.2 - i % 2 * 1.15, i / 8, (i / 2) % 4 * 1.15, 1, 1, 1);
+                for (int i = 0; ones > 0; i++) Put(3, i % 4 * 1.2, i / 8, d + 0.9 + i / 4 % 2 * 1.2, 1, 1, 1);          // in front of the box
                 for (int i = 0; i < 4; i++) blocks[i].Boxes(make[i]); ghost.Boxes(pale); ghost.Visible = pale.Count > 0;
                 double t = 0.12; tray.Boxes(new[] { (o + new V3(-t, -0.05, t), o + new V3(w * Unit + t, 0, -d * Unit - t)) }.Select(p => (new V3(p.Item1.X, p.Item1.Y, p.Item2.Z), new V3(p.Item2.X, p.Item2.Y, p.Item1.Z))));
             }
             for (int i = 0; i < 4; i++) blocks[i].At = new V3(0, drop * 0.25 * (i + 1), 0);
             high.At = o + new V3(-0.15, h / 2 * Unit, -d * Unit); high.Text = $"`x + {K}`"; wide.At = o + new V3(w / 2 * Unit, 0.05, -d * Unit - 0.3); wide.Text = $"`x + {A}`"; deep.At = o + new V3(w * Unit + 0.25, 0.05, -d * 0.6 * Unit); deep.Text = $"`x + {b}`";
-            wide.Visible = deep.Visible = Left == 0 && A > 0 && !blind; high.Visible = !blind || Left == 0; spare.Visible = Left > 0 && !blind; spare.Text = $"{Left} left over"; spare.At = o + new V3(-2.2 * Unit, 1.6 * Unit + (Left - 1) / 8 * Unit, -1.8 * Unit);
-            double far = Math.Max(h * 1.15, (all + (Left > 0 ? 3.5 : 0)) * 0.8 + d * 0.35) * Unit; Scene.Look(Left > 0 ? -0.8 : 0, h * Unit * 0.42, 0, (3.4 + far * 1.95) * Scene.Back(), 24, 28);
+            wide.Visible = deep.Visible = Left == 0 && A > 0 && !blind; high.Visible = !blind || Left == 0; spare.Visible = Left > 0 && !blind; spare.Text = $"{Left} left over"; spare.At = o + new V3((Math.Min(4, Left) * 1.2 + 1.9) * Unit, 0.5 * Unit, -(d + 1.4) * Unit);
+            double far = Math.Max(h * 1.15, all * 0.8 + d * 0.35) * Unit; Scene.Look(0, h * Unit * 0.42, Left > 0 ? -0.5 : 0, (3.4 + far * 1.95) * Scene.Back(), 24, 28);
         }
 
         protected override Cell[] Measure()

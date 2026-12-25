@@ -80,7 +80,7 @@ namespace Quest.Lab
                 // The name stands on the side of the piece that the camera sees.
                 var mid = (low + high) * 0.5; name[i].At = Cube ? (t ? new V3(mid.X, high.Y, mid.Z) : r ? new V3(high.X, mid.Y, mid.Z) : new V3(mid.X, mid.Y, low.Z)) : new V3(mid.X, high.Y + 0.02, mid.Z);
                 bool room = (!Cube || i > 0) && (bits < 2 && (h > 0.2 || i == 0 || open > 0.6) || open > 0.6); name[i].Visible = room;
-                string size = i == 0 ? (Cube ? "x^3" : "x^2") : Cube ? (bits == 1 ? "x^2 h" : bits == 2 ? "xh^2" : "h^3") : bits == 1 ? "xh" : "h^2"; name[i].Text = (picking && picked.Contains(i) ? "✓ " : "") + $"`{size}`"; name[i].Colour = i == 0 ? "14532D" : bits == 1 ? "92400E" : bits == 2 ? "1D4ED8" : "B91C1C";
+                string size = i == 0 ? (Cube ? "x^3" : "x^2") : Cube ? (bits == 1 ? "x^2 h" : bits == 2 ? "xh^2" : "h^3") : bits == 1 ? "xh" : "h^2"; name[i].Text = $"`{size}`"; name[i].Pixels = picking && picked.Contains(i) ? 19 : i == 0 ? 17 : 14; name[i].Colour = i == 0 ? "14532D" : bits == 1 ? "92400E" : bits == 2 ? "1D4ED8" : "B91C1C";
             }
             drawn = key;
             if (Cube) Scene.Look(0.1, wide * 0.42, -0.2, (5.6 + wide * 2.35) * Scene.Back(), 30, 24); else Scene.Look(0, 0.1, -0.1, (4.6 + wide * 1.9) * Scene.Back(), 12, 52);

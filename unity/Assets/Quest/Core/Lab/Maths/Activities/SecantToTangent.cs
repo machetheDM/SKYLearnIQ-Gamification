@@ -145,7 +145,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "Average gradient", Marks = 2, Level = 1, Ask = $"Given `f(x) = {Poly("x", 1, -b, c)}`. Calculate the average gradient of `f` between `x = {at}` and `x = {at + far}`.",
-                Reply = Reply.Exact(average), Slips = { new Slip { Code = "no-division", Typed = () => (F(at + far) - F(at) == average ? average + 5 : F(at + far) - F(at)).ToString(), Help = "You have the difference in height. Divide it by the difference in `x`." }, new Slip { Code = "derivative-at-end", Typed = () => $"{2 * (at + far) - b}", Help = "That is the gradient at one point. Here you need the line through TWO points." } },
+                Reply = Reply.Exact(average), Slips = { new Slip { Code = "no-division", Typed = () => (F(at + far) - F(at) == average ? average + 5 : F(at + far) - F(at)).ToString(), Help = "You have the difference in height. Divide it by the difference in `x`." }, new Slip { Code = "derivative-at-end", Typed = () => "0", Help = "That is the gradient at one point. Here you need the line through TWO points." } },
                 Working = () => new[] { $"`m = (f({at + far}) - f({at}))/({at + far} - {at})`", $"`= ({F(at + far)} - {F(at)})/{far} = {average}`" },
                 Show = Look(one, 0, 0, "The purple line goes through the two points. Its gradient is the average gradient.", true), Prove = Look(one, 0, 0, "Read the gradient of PQ.")
             });
@@ -197,7 +197,7 @@ namespace Quest.Lab
                     All = new[]
                     {
                         new Gap("`x(x+h)`", "`2x + h`", "`x^2`") { Help = "Both `x` and `x + h` must divide into it." },
-                        new Gap($"`-{k}h`", $"`{k}h`", $"`2 * {k}x + {k}h`") { Help = $"The numerator is `{k}x - {k}(x+h)`. Watch the minus sign before the bracket." },
+                        new Gap($"`-{k}h`", $"`{k}h`", $"`{2 * k}x + {k}h`") { Help = $"The numerator is `{k}x - {k}(x+h)`. Watch the minus sign before the bracket." },
                         new Gap($"`{L} col( ; (-{k})/(x(x+h)))`", $"`{L} col( ; (-{k}h)/(x(x+h)))`", $"`(-{k})/(x(x+h))`") { Help = "The `h` in the numerator is divided away. There is still an `h` below the line, so what must stay in front?" },
                         new Gap($"`-{k}/x^2`", $"`{k}/x^2`", $"`-{k}/x`", $"`-{k}`") { Help = "Put 0 in the place of `h` in the line before." }
                     }
