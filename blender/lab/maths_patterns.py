@@ -45,3 +45,42 @@ def PatternsFlag():
     """A small flag on a pole in metres. It stands on the origin, and its cloth points to the right."""
     join("Pole", [tube("pole", 0.045, 1.7, (0, 0, 0.85), WHITE, seg=10), ball("knob", 0.08, (0, 0, 1.74), YELLOW)])
     join("Cloth", [side_profile("cloth", [(0.04, 1.06), (0.04, 1.62), (0.86, 1.34)], 0.05, mat("Paint", "F59E0B"), bevel=0.01)])
+
+
+def bush(x, y, r, z=0.0, seed=1):
+    """A low round bush."""
+    rnd = random.Random(seed)
+    return [from_bmesh("leaf", lambda bm, k=k: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r * k), mat("Matte", m), at=(x + rnd.uniform(-0.5, 0.5) * r, y + rnd.uniform(-0.4, 0.4) * r, z + r * 0.55))
+            for k, m in ((1.0, "4E7F3A"), (0.75, "5C8C3F"), (0.7, "44743A"))]
+
+
+@model
+def PatternsCourtyard():
+    """Room: the courtyard of a school. 1 unit is one paving tile of half a metre. The sand for the tiles is at z = 0, around the origin."""
+    gravel, sand, kerb, white, trim = mat("Matte", "CFC6B4"), mat("Matte", "E4D3AE"), mat("Matte", "9C9486"), mat("Matte", "F2EBDD"), mat("Matte", "2F6B5E")
+    join("Ground", [box("gravel", (120, 90, 0.2), (0, 20, -0.16), gravel), box("sand", (30, 17, 0.1), (0, 0.5, -0.05), sand)]
+         + [box("kerb", (31, 0.5, 0.3), (0, 0.5 + s * 8.75, 0.02), kerb, 0.04) for s in (-1, 1)] + [box("kerb", (0.5, 17, 0.3), (s * 15.25, 0.5, 0.02), kerb, 0.04) for s in (-1, 1)])
+    house = [box("wall", (64, 1, 9), (0, 19, 4.5), white), box("plinth", (64, 1.2, 1.0), (0, 18.9, 0.5), mat("Matte", "A5A08F")), box("stoep", (64, 4, 0.5), (0, 16.6, 0.2), mat("Matte", "B7674F"))]
+    for x in range(-28, 30, 8):
+        house += [box("frame", (3.2, 0.2, 4.0), (x, 18.42, 4.6), trim), box("pane", (2.7, 0.2, 3.5), (x, 18.36, 4.6), mat("Matte", "6E97AE")), box("bar", (0.16, 0.2, 3.5), (x, 18.3, 4.6), trim), box("bar", (2.7, 0.2, 0.16), (x, 18.3, 4.9), trim)]
+        house.append(tube("post", 0.22, 7.0, (x + 4, 14.9, 3.7), white, seg=12))
+    house.append(box("beam", (64, 0.5, 0.5), (0, 14.9, 7.3), white))
+    join("School", house)
+    roof = box("roof", (66, 5.6, 0.25), (0, 0, 0), mat("Matte", "9A4B33"))
+    roof.data.transform(Matrix.Rotation(math.radians(16), 4, "X"))
+    roof.location = (0, 16.6, 8.2)
+    join("Roof", [roof])
+    green = []
+    for i, (x, y, r) in enumerate(((-20, 9, 1.7), (-19, 4, 1.2), (20, 8, 1.6), (19.5, 3, 1.2), (-19, -4, 1.4), (20, -6, 1.3), (-8, 12.4, 1.0), (0, 12.6, 1.0), (8, 12.4, 1.0))):
+        green += [tube("pot", r * 0.55, r * 0.7, (x, y, r * 0.35), mat("Matte", "B5623F"), seg=16, top=r * 0.75)] + bush(x, y, r, r * 0.35, i)
+    join("Plants", green)
+    pile = []
+    for i, (x, y, k) in enumerate(((17.4, -1.5, 7), (18.6, -1.4, 5), (17.5, -2.8, 4))):
+        pile += [box("tile", (0.96, 0.96, 0.17), (x + 0.03 * ((j * 7) % 3 - 1), y, 0.1 + 0.2 * j), mat("Matte", "C97B5C"), 0.02) for j in range(k)]
+    join("Pile", pile)
+
+
+@model
+def PatternsPallet():
+    """A wooden pallet for tiles. 1 unit is one tile. Its top is at z = 0.3."""
+    join("Pallet", [box("slat", (1.5, 0.24, 0.07), (0, y, 0.265), WOOD) for y in (-0.6, -0.3, 0, 0.3, 0.6)] + [box("skid", (0.16, 1.44, 0.22), (x, 0, 0.12), mat("Matte", "8F6A40")) for x in (-0.62, 0, 0.62)])

@@ -32,7 +32,7 @@ only its own section.
 | Concept | Where |
 | --- | --- |
 | Arithmetic sequences: T<sub>n</sub>, d, finding n | `stadium-rows`, `exam-patterns-stadium-block`\* |
-| Quadratic patterns: second difference, T<sub>n</sub>, largest or smallest term, first differences as an arithmetic sequence | `tile-pattern`\*, `exam-patterns-tile-border`\*, `exam-patterns-diver-depth`\* |
+| Quadratic patterns: second difference, T<sub>n</sub>, largest or smallest term, first differences as an arithmetic sequence | `tile-pattern`, `exam-patterns-tile-border`\*, `exam-patterns-diver-depth`\* |
 | Geometric sequences: T<sub>n</sub>, r, finding n | `bouncing-ball-series`\*, `exam-patterns-savings-chain`\* |
 | Sigma notation: reading it, writing it, counting the terms | `sigma-conveyor`\*, `exam-patterns-sigma-shelves`\* |
 | Sum of an arithmetic series: proof and use | `stadium-rows`, `exam-patterns-stadium-block`\*, `exam-patterns-sigma-shelves`\* |
