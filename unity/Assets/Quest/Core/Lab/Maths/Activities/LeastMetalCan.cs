@@ -35,15 +35,15 @@ namespace Quest.Lab
         protected override void Build()
         {
             Scene.Room = "CalculusWorkshop"; wall = Scene.Shape(Side); lids = Scene.Shape(Lid); seam = Scene.Shape("334155", 1, true); nameR = Scene.Label("", 0, 0, 0, 0.2, "B45309"); nameH = Scene.Label("", 0, 0, 0, 0.2, "1D4ED8"); nameW = Scene.Label("", 0, 0, 0); foreach (var s in new[] { nameR, nameH, nameW }) s.Pixels = 15;
-            plane = new Plane(Scene, 0, 8, 0, 8, UX, UY, new V3(-4.2, 0.8, 0)) { StepX = 1, StepY = 1, NameX = "`r` (cm)", NameY = "`S` (cm²)", BoardAlpha = 0.95, TextY = v => Text.Num(v * 100) };
+            plane = new Plane(Scene, -0.8, 8, 0, 8, UX, UY, new V3(-4, 0.8, 0)) { StepX = 1, StepY = 1, NameX = "`r` (cm)", NameY = "`S` (cm²)", BoardAlpha = 0.95, TextY = v => Text.Num(v * 100) };
             curve = plane.Curve("2563EB", r => r < 0.2 ? double.NaN : S(r) / 100); curve.Pixels = 4; tangent = plane.Line("E11D48"); dot = plane.Spot("E11D48", 0, 0);
             can = Choice("can", "Volume of the can", Volumes.Select(v => $"{v} cm³").ToArray(), () => Message = $"The can must hold {V} cm³. Which radius needs the least metal?"); can.Index = 1; can.Visible = () => !free;
-            radius = Slider("r", "Radius of the can, `r`", 1.5, 7, 0.1, 2, "cm"); radius.Visible = () => !free;
+            radius = Slider("r", "Radius of the can, `r`", 1.5, 7, 0.1, 2, "cm", () => Message = "The volume stays the same, so the height changes too. Record the area of the metal."); radius.Visible = () => !free;
             view = Choice("view", "Look at", new[] { "The can", "The graph" }); view.Visible = () => !free;
             Button("roll", "", () => unrolled = !unrolled, true).Text = () => unrolled ? "Roll it up again" : "Unroll the metal"; Controls[Controls.Count - 1].Visible = () => view.Index == 0 && !box; Button("back", "Back to my cans", Ready).Visible = () => free;
 
             Formula = () => box ? "`V = x^2 h`" : hide ? "`S = 2pi r^2 + 2pi r h`" : $"`S = col({InkL} ; 2pi({Num(R)})^2) + col({InkW} ; 2pi({Num(R)})({Num(H(R), 1)})) = {Num(S(R), 1)}` cm²";
-            Read("Volume", () => box ? $"{Text.Num(tank)} m³" : $"{V} cm³"); Read("Height", () => hide ? "?" : $"{Text.Num(H(R), 1)} cm"); Read("Area of metal", () => hide ? "?" : $"{Text.Num(S(R), 1)} cm²");
+            Read("Volume", () => box ? $"{Text.Num(tank)} m³" : $"{V} cm³"); Read("Height", () => hide ? "?" : box ? $"{Text.Num(tank / (x * x))} m" : $"{Text.Num(H(R), 1)} cm"); Read("Area of metal", () => hide ? "?" : box ? $"{Text.Num(x * x + 4 * tank / x)} m²" : $"{Text.Num(S(R), 1)} cm²");
             Table.Columns = new[] { new Column("Volume", "cm³", 0), new Column("`r`", "cm", 1), new Column("Height `h`", "cm", 1), new Column("Area `S`", "cm²", 1) }; Table.Needed = 5; Table.MaxRows = 20;
             Ready(); Ask();
         }
@@ -81,7 +81,7 @@ namespace Quest.Lab
             }
             nameR.Text = hide ? "`r`" : $"`r` = {Text.Num(R)} cm"; nameR.At = flat > 0.5 ? new V3(0, base0 + h + r, -0.1) : new V3(0, base0 + h + 0.12, r); nameH.Text = hide ? "`h`" : $"`h` = {Text.Num(H(R), 1)} cm"; nameH.At = new V3(-(flat > 0.5 ? long_ / 2 : r) - 0.45, base0 + h / 2, flat > 0.5 ? 0 : r);
             nameW.Visible = flat > 0.5; nameW.Text = hide ? "?" : $"`2pi r` = {Text.Num(2 * Math.PI * R, 1)} cm"; nameW.At = new V3(long_ * 0.33, base0 - 0.3, -0.1);
-            double tall = h + 4 * r * flat, wide = 2 * r + (long_ - 2 * r) * flat; Scene.Look(0, tall / 2, flat > 0.5 ? 0 : r, (2.4 + Math.Max(tall * 1.5, wide * 1.12) * 1.85) * Scene.Back(), 14 * (1 - flat), 16 * (1 - flat) + 3);
+            double tall = h + 4 * r * flat, wide = 2 * r + (long_ - 2 * r) * flat; Scene.Look(0, tall / 2, flat > 0.5 ? 0 : r, (2.4 + Math.Max(tall * 1.3, wide * 1.05) * 1.85) * Scene.Back(), 14 * (1 - flat), 16 * (1 - flat) + 3);
         }
 
         /// <summary>An open water tank with a square floor, in metres.</summary>
@@ -114,7 +114,7 @@ namespace Quest.Lab
             {
                 Concept = "Height in terms of r", Marks = 2, Level = 2, Ask = $"A closed can must hold {v} cm³. Write its height `h` in terms of `r`.",
                 Reply = Reply.Expression($"{v}/(pi r^2)"), Slips = { new Slip { Code = "radius-not-squared", Typed = () => $"{v}/(pi r)", Help = "The floor of the can is a circle. What is its area?" }, new Slip { Code = "used-side-area", Typed = () => $"{v}/(2pi r)", Help = "`2 pi r` is the length around the can. The volume is the area of the floor times the height." } },
-                Working = () => new[] { $"`V = pi r^2 h = {v}`", $"`h = {v}/(pi r^2)`" }, Show = Look(1, 4, false, "The volume is fixed. If r becomes larger, what must h do?")
+                Working = () => new[] { $"`V = pi r^2 h = {v}`", $"`h = {v}/(pi r^2)`" }, Show = Look(1, 4, false, "This can holds 340 cm³, but the idea is the same. If r becomes larger, what must h do?")
             });
             Questions.Add(new Question
             {
@@ -148,7 +148,7 @@ namespace Quest.Lab
                 Concept = "The cost of the metal", Marks = 2, Level = 2, Ask = $"The metal costs {Rand(rand)} per square metre. Calculate the lowest cost of the metal for this open tank.",
                 Reply = Reply.Money(area * rand), Follow = () => size.Closed && size.Got == 0 && size.TypedValue > 0 ? Reply.Money((size.TypedValue * size.TypedValue + 4.0 * cube / size.TypedValue) * rand) : null,
                 Slips = { new Slip { Code = "floor-only", Typed = () => $"R{side * side * rand}", Help = "That pays only for the floor. Add the four sides." }, new Slip { Code = "with-a-lid", Typed = () => $"R{(area + side * side) * rand}", Help = "The tank has no lid." } },
-                Working = () => new[] { $"`S = ({side})^2 + {4 * cube}/{side} = {area}` m²", $"Cost: `{area} * {rand} = {area * rand}`, so {Rand(area * rand)}" }
+                Working = () => new[] { $"`S = ({side})^2 + {4 * cube}/{side} = {area}` m²", $"Cost: `{area} * {rand} = {Num(area * rand)}`, so {Rand(area * rand)}" }
             });
         }
     }
