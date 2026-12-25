@@ -78,7 +78,7 @@ namespace Quest.Lab
             Formula = () => towers || !open ? "`T_n = ?`" : cut >= 1 ? $"`T_{stage} = {Ink(InkFirst, qa)} * {stage}^2 + {Ink(InkChange, qb)} * {stage} + {Ink(InkCount, qc)} = {Tiles(stage)}`" : $"`T_{stage} = {Tiles(stage)}`";
             Read("Stage", () => towers ? "–" : $"`n = {stage}`"); Read("New tiles", () => towers || stage == 1 ? "–" : (Tiles(stage) - Tiles(stage - 1)).ToString());
             Table.Columns = new[] { new Column("Stage `n`", "", 0), new Column("Tiles `T_n`", "", 0), new Column("New tiles", "", 0) }; Table.Needed = 4;
-            Message = "This is stage 1. Count its tiles, and record it."; Ask();
+            Message = "This is stage 1. Count its tiles. Is the number under the scene right? Then record it."; Ask();
         }
 
         void Next()
@@ -135,11 +135,11 @@ namespace Quest.Lab
                 p.Old.At = place + new V3(ox - nx, 0, oz - nz) * (1 - slide); p.New.At = place + V3.Up * (4 * (1 - drop)); p.Old.Turn = p.New.Turn = new V3(0, turn, 0);
                 p.Old.Visible = !towers; p.New.Visible = !towers && grow > 0.4;
                 string own = p.Kind == 'S' ? "E05A4E" : p.Kind == 'C' ? "10B981" : "3B82F6"; p.Old.Colour = Mix(Clay, own, t); p.New.Colour = Mix(Joint, own, t);
-                p.Name.Visible = !towers && cut >= 1; p.Name.Text = p.Kind == 'S' ? $"`{stage}^2`" : p.Kind == 'C' ? "`1`" : $"`{stage}`"; p.Name.Colour = p.Kind == 'S' ? First : p.Kind == 'C' ? Count : Change; p.Name.At = place + V3.Up * 0.5;
+                p.Name.Visible = !towers && cut >= 1; p.Name.Pixels = p.Kind == 'C' ? Math.Max(9.5, Math.Min(15, 0.6 / Scene.Pixel)) : 15; p.Name.Text = p.Kind == 'S' ? $"`{stage}^2`" : p.Kind == 'C' ? "`1`" : $"`{stage}`"; p.Name.Colour = p.Kind == 'S' ? First : p.Kind == 'C' ? Count : Change; p.Name.At = place + V3.Up * 0.5;
             }
             BuildTowers();
             if (towers) { Frame(Scene, new V3(0, tallest / 2, 0), tall * 2.1, tallest + 2.4, 0, 14, 76, 72); Scene.LowPitch = 4; }
-            else { double wide = Math.Max(9, t > 0.02 ? sorted : Wide(stage)), deep = Math.Max(6, t > 0.02 ? Math.Max(stage, qc * 1.3) : Long(stage)); Frame(Scene, new V3(0, 0, t > 0.02 ? Math.Max(0, (qc * 1.3 - stage) / 2) * t : 0), wide + 0.8, deep * 0.85 + 0.8, 0, 56, 72, 68); Scene.LowPitch = 12; }
+            else { double wide = Math.Max(6.5, t > 0.02 ? sorted : Wide(stage)), deep = Math.Max(4.5, t > 0.02 ? Math.Max(stage, qc * 1.3) : Long(stage)); Frame(Scene, new V3(0, 0, t > 0.02 ? Math.Max(0, (qc * 1.3 - stage) / 2) * t : 0), wide + 0.8, deep * 0.85 + 0.8, 0, 56, 72, 68); Scene.LowPitch = 12; }
             Scene.HighPitch = 90;
         }
 
@@ -166,7 +166,7 @@ namespace Quest.Lab
         }
 
         // ---- the questions
-        Action Look(string say, int toStage = 4, bool sorted = false) => () => { towers = false; before = stage = toStage; grow = 1; parts = sorted; Message = say; };
+        Action Look(string say, int toStage = 4, bool sorted = false) => () => { towers = false; stage = toStage; before = Math.Max(1, toStage - 1); grow = 1; parts = sorted; Message = say; };
         Action Piles(string say, int count, Func<int, int> of) => () => { towers = true; parts = false; tall = count; stock = of; Message = say; };
 
         void Ask()

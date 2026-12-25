@@ -57,7 +57,17 @@ def bush(x, y, r, z=0.0, seed=1):
 @model
 def PatternsCourtyard():
     """Room: the courtyard of a school. 1 unit is one paving tile of half a metre. The sand for the tiles is at z = 0, around the origin."""
-    gravel, sand, kerb, white, trim = mat("Matte", "CFC6B4"), mat("Matte", "E4D3AE"), mat("Matte", "9C9486"), mat("Matte", "F2EBDD"), mat("Matte", "2F6B5E")
+    gravel, sand, kerb, white, trim = mat("Matte", "CFC6B4"), mat("Matte", "C9B07E"), mat("Matte", "9C9486"), mat("Matte", "F2EBDD"), mat("Matte", "2F6B5E")
+    rake = [box("rake", (29.6, 0.05, 0.02), (0, -7.6 + 0.8 * k, 0.003), mat("Matte", "BFA571")) for k in range(21)]
+    join("Rake", rake)
+    tools = []
+    for x, k, m in ((-5.6, 6, "C97B5C"), (-4.5, 4, "C97B5C"), (4.4, 5, "B8644A")):
+        tools += [box("tile", (0.96, 0.96, 0.2), (x + 0.03 * ((j * 7) % 3 - 1), 5.6, 0.11 + 0.23 * j), mat("Matte", m), 0.02) for j in range(k)]
+    tools += [box("level", (3.2, 0.24, 0.16), (0.2, 5.4, 0.1), mat("Paint", "F2C230"), 0.02), box("glass", (0.4, 0.26, 0.1), (0.2, 5.4, 0.14), mat("Matte", "B7E35F"))]
+    tools += [lathe("bucket", [(0, 0), (0.42, 0), (0.55, 0.9), (0.5, 0.9), (0.4, 0.1), (0, 0.1)], mat("Matte", "2E3A46"), at=(6.6, 5.6, 0), seg=20), tube("water", 0.47, 0.02, (6.6, 5.6, 0.7), mat("Paint", "7FB6CF"), seg=20)]
+    tools += [box("blade", (0.9, 0.6, 0.05), (-2.4, -5.0, 0.08), STEEL), tube("grip", 0.09, 0.9, (-1.4, -5.0, 0.12), WOOD, seg=8)]
+    tools[-1].data.transform(Matrix.Rotation(math.pi / 2, 4, "Y"))
+    join("Tools", tools)
     join("Ground", [box("gravel", (120, 90, 0.2), (0, 20, -0.16), gravel), box("sand", (30, 17, 0.1), (0, 0.5, -0.05), sand)]
          + [box("kerb", (31, 0.5, 0.3), (0, 0.5 + s * 8.75, 0.02), kerb, 0.04) for s in (-1, 1)] + [box("kerb", (0.5, 17, 0.3), (s * 15.25, 0.5, 0.02), kerb, 0.04) for s in (-1, 1)])
     house = [box("wall", (64, 1, 9), (0, 19, 4.5), white), box("plinth", (64, 1.2, 1.0), (0, 18.9, 0.5), mat("Matte", "A5A08F")), box("stoep", (64, 4, 0.5), (0, 16.6, 0.2), mat("Matte", "B7674F"))]
