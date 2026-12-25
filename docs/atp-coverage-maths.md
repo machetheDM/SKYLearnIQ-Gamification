@@ -44,9 +44,9 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`\*, `exam-functions-mirror-parabola`\* |
+| Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`, `exam-functions-mirror-parabola`\* |
 | Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`\*, `exam-functions-line-parabola`\* |
-| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`\*, `exam-functions-hyperbola`\*, `exam-functions-hyperbola-line`\* |
+| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`\*, `exam-functions-hyperbola-line`\* |
 | Exponential graph: asymptote, increasing and decreasing | `exponential-pond`\*, `exam-functions-exponential-parabola`\* |
 | Transformations: f(x) + q, f(x + p), −f(x), f(−x), af(x) | `graph-shifter`\*, `exam-functions-shift-reflect`\* |
 | Average gradient; where a graph increases or decreases | `average-gradient-road`\*, `exam-functions-bridge-cable`\* |
