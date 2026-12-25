@@ -175,6 +175,42 @@ public static partial class LabTests
                 q = b.Q("A circle that touches both axes"); q.Show(); b.Wait(0.05); int good = 0; double size = NumbersList(q.Ask)[0]; for (int x = -6; x <= 6; x++) for (int y = -4; y <= 5; y++) for (int k = 1; k <= 36; k += 1) { b.Set("a", x).Set("b", y).Set("r2", k); if (q.Check().Is == Judged.Right) { good++; Is(Math.Abs(x) == size && Math.Abs(y) == size && k == size * size && (x > 0) == q.Ask.Contains("x >") && (y > 0) == q.Ask.Contains("y >"), at + "touches both axes"); } } Is(good == 1, at + "one circle");
             }
         });
+        yield return ("tangent-course: Show and Prove keep every name readable, and don't give the answer", () => ShowsAndProves("tangent-course", 40));
+        yield return ("tangent-course: only the two tangents are accepted, and the table is right", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("tangent-course", seed); var s = b.E.Scene; string at = $"seed {seed}: "; (double x, double y) P(string name) => NumbersIn(s.Signs.First(q => q.Visible && q.Text.StartsWith($"`{name}(")).Text.Substring(2));
+                b.Press("sail").Until(() => b.E.Message.Contains("cuts the circle"), 20); b.E.Record(); Is(b.E.Table.Rows.Count == 0, at + "the course to M is not safe");
+                var M = P("M"); var ship = P("P"); double r = NumbersIn(b.Read("Radius `r`")).x, far = Math.Sqrt(Math.Pow(M.x - ship.x, 2) + Math.Pow(M.y - ship.y, 2));
+                foreach (int side in new[] { 1, -1 })
+                {
+                    double best = Math.Asin(r / far) * 180 / Math.PI; b.Set("turn", side * (best + 5)).Press("sail").Until(() => b.E.Message.Contains("not the shortest"), 20);
+                    int good = 0; double set = 0; for (double v = 0; v <= 80; v += 0.5) { b.Set("turn", side * v).Wait(0.02); if (b.Read("The course") == "touches the circle") { good++; set = v; } } Is(good == 1 && Math.Abs(set - best) < 0.4, at + $"{good} tangents on one side");
+                    b.Set("turn", side * set).Press("sail").Until(() => b.E.Message.Contains("Record"), 20).Record(); var row = b.E.Table.Rows[b.E.Table.Rows.Count - 1]; var T = NumbersIn(row[1].Text);
+                    Close(Math.Pow(T.x - M.x, 2) + Math.Pow(T.y - M.y, 2), r * r, 0.05, at + "T is on the circle"); double pt = Expr.Read(row[5].Text.Trim('`')).Value; Close(pt * pt, Math.Pow(T.x - ship.x, 2) + Math.Pow(T.y - ship.y, 2), 1e-6, at + "PT"); Close(pt * pt + r * r, far * far, 0.05, at + "Pythagoras");
+                    Close(Expr.Read(row[2].Text.Trim('`')).Value, (T.y - M.y) / (T.x - M.x), 1e-6, at + "gradient of the radius"); Close(Expr.Read(row[3].Text.Trim('`')).Value, (T.y - ship.y) / (T.x - ship.x), 1e-6, at + "gradient of the course"); Close(Expr.Read(row[4].Text.Trim('`')).Value, -1, 1e-9, at + "product"); b.Press("next").Wait(0.05);
+                }
+                M = P("M"); var t = P("T"); b.Press("sail").Until(() => b.E.Message.Contains("Stop"), 20); int up = (int)Math.Round(-(t.x - M.x) * Math.Sign(t.y - M.y)), across = (int)Math.Abs(t.y - M.y); b.Set("up", up).Set("across", across).Press("sail").Until(() => b.E.Message.Contains("Record"), 20).Record();
+                Is(b.E.Table.Rows[0][5].Text == b.E.Table.Rows[1][5].Text, at + "both tangents are equally long"); b.AnswerAll(); Is(b.E.Percent == 100, at + "100%");
+            }
+        });
+        yield return ("tangent-course: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("tangent-course", seed); string at = $"seed {seed}: "; double Value(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                var parts = Notation.Split(b.Q("Equation of a tangent").Ask); var e = parts[1].Split('='); var left = Expr.Read(e[0]); double k = Expr.Read(e[1]).Value; double F(double x, double y) => left.At(n => n == "x" ? x : y) - k; var T = NumbersIn(parts[3].Substring(1)); var line = Expr.Read(b.Q("Equation of a tangent").Reply.Model.Split('=')[1]);
+                Close(F(T.x, T.y), 0, 1e-9, at + "T is on the circle"); Close(line.At(_ => T.x), T.y, 1e-9, at + "the course goes through T"); foreach (double d in new[] { -3, -0.01, 0.01, 2 }) Is(F(T.x + d, line.At(_ => T.x + d)) > 0, at + "the course stays outside");
+                parts = Notation.Split(b.Q("Length of a tangent").Ask); var P = NumbersIn(parts[1].Substring(1)); e = parts[3].Split('='); left = Expr.Read(e[0]); k = Expr.Read(e[1]).Value; double cx = -(F(1, 0) - F(-1, 0)) / 4, cy = -(F(0, 1) - F(0, -1)) / 4, r = Math.Sqrt(k), best = 9e9, length = 0;
+                for (int i = 0; i < 7200; i++) { double w = i * Math.PI / 3600, x = cx + r * Math.Cos(w), y = cy + r * Math.Sin(w), dot = Math.Abs((x - cx) * (P.x - x) + (y - cy) * (P.y - y)); if (dot < best) { best = dot; length = Math.Sqrt((x - P.x) * (x - P.x) + (y - P.y) * (y - P.y)); } }
+                Close(Value("Length of a tangent"), length, 0.01, at + "length of the tangent"); Close(Value("Two tangents from one point"), length, 0.01, at + "the other tangent"); Close(Value("Area of a kite"), length * r, 0.05, at + "area");
+            }
+        });
+        yield return ("tangent-course: a wrong length still earns the marks that follow from it", () =>
+        {
+            var b = new Bench("tangent-course", 5); var q = b.Q("Length of a tangent"); q.Type("7"); q.Type("7"); Is(q.Closed && q.Got == 0, "wrong"); var ps = b.Q("Two tangents from one point"); ps.Type("7"); Is(ps.Got == 1 && ps.Codes[0] == "follow-through", ps.Feedback);
+        });
         //NEXT
     }
 

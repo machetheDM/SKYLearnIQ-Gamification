@@ -80,7 +80,7 @@ namespace Quest.Lab
         void Work()
         {
             Clear(); atRounds = true; form.Index = round == 3 ? 0 : form.Index; var w = want[round]; bool done = kept.Contains(round); if (done) Field(w.a, w.b, w.r2, true); else if (round == 1) Field(w.a, w.b, w.r2 > 9 ? 4 : 16, true); else Field(0, round == 0 ? 1 : 0, 9 + round, true);
-            if (round == 1) { Stand(tap, reach.x, reach.y); Mark(p, "T", reach.x, reach.y); }
+            if (round == 1) { Stand(tap, reach.x, reach.y); Mark(p, "T", reach.x, reach.y); p.Name.Side = 270; }
             if (round == 2) { Mark(p, "P", w.a - end.h, w.b - end.v); Mark(q, "Q", w.a + end.h, w.b + end.v); Stand(posts[0], p.X, p.Y); Stand(posts[1], q.X, q.Y); p.Name.Side = Math.Atan2(-end.v, -end.h) * 180 / Math.PI; q.Name.Side = Math.Atan2(end.v, end.h) * 180 / Math.PI; }
             Message = done ? round < 3 ? "This field is done. Press Next field." : "All four fields are done. Answer the questions, or play with the circle."
                 : round == 0 ? $"Field 1. The farmer wants the circle `{Centred(w.a, w.b, w.r2)}`. Where must the centre be, and how long is the radius?" : round == 1 ? $"Field 2. The pivot must stand at `C{P(w.a, w.b)}`, and the water must just reach the tap `T{P(reach.x, reach.y)}`. What is `r^2`?"
@@ -135,7 +135,7 @@ namespace Quest.Lab
             {
                 Concept = "Equation from the centre and a point", Marks = 3, Level = 2, Ask = $"A pivot stands at `C{P(cx, cy)}`. The end of its arm passes over the tap `T{P(tx, ty)}`. Determine the equation of the circle in the form `(x - a)^2 + (y - b)^2 = r^2`.",
                 Reply = Reply.Equation(Centred(cx, cy, d)), Working = () => new[] { $"`r^2 = ({tx} - {Sub(cx)})^2 + ({ty} - {Sub(cy)})^2`", $"`r^2 = {(tx - cx) * (tx - cx)} + {(ty - cy) * (ty - cy)} = {d}`", $"`{Centred(cx, cy, d)}`" },
-                Show = Look("CT is a radius. The tap lies on the circle, so its coordinates make the equation true.", () => { Pose(cx, cy); Stand(tap, tx, ty); Mark(p, "T", tx, ty); }), Prove = Look("The circle goes through T.", () => { Field(cx, cy, d, true, $"`C{P(cx, cy)}`"); Stand(tap, tx, ty); Mark(p, "T", tx, ty); })
+                Show = Look("CT is a radius. The tap lies on the circle, so its coordinates make the equation true.", () => { Pose(cx, cy); Stand(tap, tx, ty); Mark(p, "T", tx, ty); p.Name.Side = 270; }), Prove = Look("The circle goes through T.", () => { Field(cx, cy, d, true, $"`C{P(cx, cy)}`"); Stand(tap, tx, ty); Mark(p, "T", tx, ty); turn = Math.Atan2(ty - cy, tx - cx) * 180 / Math.PI; })
             }.Known("centre-signs", Centred(-cx, -cy, d), "`r^2` is right. Check the signs in the brackets: the brackets must be 0 at the centre.").Known("not-squared", $"{Part("x", cx)} + {Part("y", cy)} = {Exact.Root(d)}", "The right side of the equation is `r^2`, not `r`.").Known("t-as-centre", Centred(tx, ty, d), "You used T as the centre. The pivot stands at C."));
 
             int ma, mb, mk, f; do { ma = Pick(-5, 5); mb = Pick(-5, 5); mk = Pick(2, 6); f = mk * mk - ma * ma - mb * mb; } while (ma == 0 || mb == 0 || Math.Abs(ma) == Math.Abs(mb) || f <= 0 || Math.Abs(ma) == 1 || Math.Abs(mb) == 1); int slip = Random.Next(3);
@@ -158,7 +158,7 @@ namespace Quest.Lab
             }.Known("free-number", free0 == 0 ? "0" : Exact.Root(Math.Abs(free0)), "That is the root of the number at the end. First complete the two squares.").Known("r-squared", $"{ek}", "That is `r^2`. Take the root.").Known("wrong-sign", Exact.Root(Math.Abs(ea * ea + eb * eb + free0)), "Take the number to the other side first. Its sign changes."));
 
             int ga, gb, gr, fx, fy, g2; bool inside; do { ga = Pick(-4, 4); gb = Pick(-2, 3); gr = Pick(3, 4); fx = Pick(-7, 7); fy = Pick(-4, 4); g2 = (fx - ga) * (fx - ga) + (fy - gb) * (fy - gb); inside = g2 < gr * gr; } while (ga == 0 || gb == 0 || !Fits(ga, gb, gr * gr) || g2 == gr * gr || IsSquare(g2) || Math.Abs(Math.Sqrt(g2) - gr) > 1.7 || Math.Abs(Math.Sqrt(g2) - gr) < 0.12 || g2 <= gr);
-            int gk = gr * gr; string Cf(string rest) => $"`CF^2 = {g2}`, and that is {rest}"; void Farm(bool can) { Field(ga, gb, gk, can); shown = can; Stand(farm, fx, fy + 0.45); Mark(p, "F", fx, fy); }
+            int gk = gr * gr; string Cf(string rest) => $"`CF^2 = {g2}`, and that is {rest}"; void Farm(bool can) { Field(ga, gb, gk, can); shown = can; Stand(farm, fx, fy + 0.45); Mark(p, "F", fx, fy); p.Name.Side = 270; }
             Questions.Add(new Question
             {
                 Concept = "Inside or outside a circle", Marks = 2, Level = 3, Ask = $"A pivot waters the inside of the circle `{Centred(ga, gb, gk)}`. A farmhouse stands at `F{P(fx, fy)}`. Does the water reach it?",
