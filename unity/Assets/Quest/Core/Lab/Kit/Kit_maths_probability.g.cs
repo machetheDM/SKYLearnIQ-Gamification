@@ -7,7 +7,13 @@ namespace Quest.Lab
     {
         public static readonly Model[] All =
         {
-
+            new Model("ProbabilityLearner", new[] { "Dark", "Shirt", "Skin" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityBalloon", new[] { "Balloon", "String" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityField", new[] { "Goals", "Ground", "School", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityVeld", new[] { "Ground", "Hills", "Sky", "Trees", "Tufts" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityBasket", new[] { "Bowl", "Stump" }, new Dictionary<string, V3> { ["Balls"] = new V3(0, 0.8, 0) }, new double[] {  }),
+            new Model("ProbabilityFlag", new[] { "Cloth", "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityGate", new[] { "Boom", "Posts" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
