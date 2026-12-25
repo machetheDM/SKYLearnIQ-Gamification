@@ -51,7 +51,7 @@ namespace Quest.Lab
             x = Slider("x", "The taxi's `x`", -8, 8, 0.5, 0, "", Moved); x.Visible = () => !shift; k = Slider("k", "`k`: move the road", -9, 9, 0.25, 0, "", () => { }); k.Visible = () => shift;
             Button("flag", "Put a flag here", Flag, true).Visible = () => !guest && found.Count < 2; Button("next", "Next map", () => { round = Math.Min(2, round + 1); Go(); }, true).Visible = () => !guest && round < 2 && kept.Contains(round); Button("back", "Back to the map", () => Go(), true).Visible = () => guest;
             wheel = plane.Grip("wheel", "the taxi", 0, 0, (a, b) => { double m = now.M; x.Set((a + m * (b - now.C)) / (1 + m * m)); }, 0, "F59E0B");
-            Formula = () => shift ? $"`{Poly("x", 1, now.B, now.K)} = {(now.M == 1 ? "" : Num(now.M))}x + k`" : $"`{now.Put}`";
+            Formula = () => shift ? $"`{Poly("x", 1, now.B, now.K)} = {(now.M == 1 ? "" : Num(now.M))}x + k`" : secret ? "Put `y` of the road into the curve" : $"`{now.Put}`";
             Read("Road", () => shift ? $"`y = {(now.M == 1 ? "" : Num(now.M))}x + k`" : $"`{now.Road}`"); Read("Curve", () => $"`{now.Curve}`"); Read("Test at the taxi", Test);
             Table.Columns = new[] { new Column("Road and curve"), new Column("After substitution"), new Column("They meet at") }; Go(); Ask();
         }
@@ -104,14 +104,14 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            plane.Numbers = !secret; plane.Fill(56, 58, 8); Scene.Pitch = 58; Scene.Yaw = 0; Scene.Distance *= 0.95; Scene.LowPitch = 15; double c = shift ? k.Value : now.C, m = now.M;
+            plane.Numbers = !secret; plane.Fill(56, 58, 8); Scene.Pitch = 52; Scene.Yaw = 0; Scene.Distance *= 0.95; Scene.LowPitch = 15; double c = shift ? k.Value : now.C, m = now.M;
             var ends = new[] { (plane.X0, m * plane.X0 + c), (plane.X1, m * plane.X1 + c), ((plane.Y0 - c) / m, plane.Y0), ((plane.Y1 - c) / m, plane.Y1) }.Where(e => plane.Inside(e.Item1, e.Item2)).OrderBy(e => e.Item1).ToArray(); road.Points = ends.Length < 2 ? new (double, double)[0] : new[] { ends[0], ends[ends.Length - 1] };
             curve.Visible = now.What != 1; ring.Visible = now.What == 1; double y = m * x.Value + c, seen = Math.Max(plane.Y0, Math.Min(plane.Y1, y)); bool here = !shift && plane.Inside(x.Value, y);
             taxi.Visible = here; taxi.At = new V3(x.Value, 0.03, y); taxi.Turn = new V3(0, -Math.Atan(m) * 180 / Math.PI, 0); taxi.Scale = 0.95; wheel.Visible = !shift && !secret; double px = shift ? 0 : x.Value; if (!here && !shift) { px = (seen - c) / m; px = Math.Max(plane.X0, Math.Min(plane.X1, px)); } plane.Put(wheel, px, Math.Max(plane.Y0, Math.Min(plane.Y1, m * px + c)));
             double on = x.Value * x.Value + now.B * x.Value + now.K; gap.Visible = here && now.What == 0 && !secret && !OnCurve; gap.Points = new[] { (x.Value, y), (x.Value, Math.Max(plane.Y0, Math.Min(plane.Y1, on))) };
             var at = shift ? Crossings(c) : found.OrderBy(v => v).ToList(); for (int i = 0; i < 2; i++)
             {
-                bool any = i < at.Count; double fy = any ? m * at[i] + c : 0; any = any && plane.Inside(at[i], fy); flags[i].Visible = any && !shift; meets[i].Visible = any; meets[i].Name.Visible = any && !shift; if (!any) continue; flags[i].At = new V3(at[i], 0, fy); meets[i].To(at[i], fy); meets[i].Name.Text = $"`{Point(at[i], fy)}`"; meets[i].Name.Side = i == 0 ? 200 : 340;
+                bool any = i < at.Count; double fy = any ? m * at[i] + c : 0; any = any && plane.Inside(at[i], fy); flags[i].Visible = any && !shift; meets[i].Visible = any; meets[i].Name.Visible = any && !shift; if (!any) continue; flags[i].At = new V3(at[i], 0, fy); flags[i].Scale = 1.25; meets[i].To(at[i], fy); meets[i].Name.Text = $"`{Point(at[i], fy)}`"; meets[i].Name.Side = i == 0 ? 200 : 340;
             }
             var (rx, ry) = ends.Length > 1 ? ends[ends.Length - 1] : (0, 0); roadName.Visible = ends.Length > 1; roadName.Text = "road"; roadName.To(rx - 0.06 * (rx - ends[0].Item1), ry - 0.06 * (ry - ends[0].Item2)); roadName.Side = m > 0 ? 340 : 20;
             curveName.Text = Names[now.What]; double qx = now.What == 0 ? -now.B / 2.0 : now.What == 1 ? -3.6 : now.K / -5.4, qy = now.What == 0 ? now.K - now.B * now.B / 4.0 : now.What == 1 ? 3.47 : -5.4; curveName.To(qx, Math.Max(plane.Y0, qy)); curveName.Side = now.What == 0 ? 270 : 150;

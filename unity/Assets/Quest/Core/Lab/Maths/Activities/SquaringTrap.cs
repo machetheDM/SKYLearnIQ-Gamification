@@ -50,7 +50,7 @@ namespace Quest.Lab
             signL = Scene.Label("", 0, 0, 0, 0.2, Left); signR = Scene.Label("", 0, 0, 0, 0.2, Rite); big = Scene.Label("", 0, 0, 0); signL.Pixels = signR.Pixels = 16; big.Pixels = 17; for (int i = 0; i < 13; i++) { marks[i] = Scene.Label(Num(i - 6).Replace("-", "−"), (i - 6) * Unit, -0.32, -2.5); marks[i].Card = false; marks[i].Pixels = 13; }
             slide = Scene.Handle("slide", "value of x", new V3(0, 0.3, -2.5), at => x.Set(at.X / Unit), "D97706");
 
-            plane = new Plane(Scene, -6.5, 7, -4.5, 6) { StepX = 1, StepY = 1 }; mirror = plane.Curve("94A3B8", v => -now.L(v)); mirror.Dashed = true; root = plane.Curve(Left, v => now.L(v)); line = plane.Curve(Rite, v => now.R(v)); root.Pixels = line.Pixels = 4; here = plane.Line("D97706"); here.Dashed = true; atL = plane.Spot(Left, 0, 0, "", 45); atR = plane.Spot(Rite, 0, 0, "", 45);
+            plane = new Plane(Scene, -6.5, 7, -4.5, 6, 1, 1, new V3(0, 5, 0)) { StepX = 1, StepY = 1 }; mirror = plane.Curve("94A3B8", v => -now.L(v)); mirror.Dashed = true; root = plane.Curve(Left, v => now.L(v)); line = plane.Curve(Rite, v => now.R(v)); root.Pixels = line.Pixels = 4; here = plane.Line("D97706"); here.Dashed = true; atL = plane.Spot(Left, 0, 0, "", 45); atR = plane.Spot(Rite, 0, 0, "", 45);
             dot = plane.Grip("dot", "value of x", 0, 0, (a, b) => x.Set(a), 0.5, "D97706");
 
             view = Choice("view", "Weigh", new[] { "Both sides", "Both sides squared", "Show the graphs" }, Moved); x = Slider("x", "Value of `x`", -6, 6, 0.5, 0, "", Moved); keep = Choice("keep", "Which values are solutions?", new[] { "Only the smaller one", "Only the larger one", "Both of them" }); keep.Visible = () => !guest;
@@ -90,12 +90,12 @@ namespace Quest.Lab
             plane.Axes = plane.Grid = graph; plane.Numbers = !secret; plane.Board = graph ? "FFFFFF" : null; root.Visible = line.Visible = mirror.Visible = graph; here.Visible = atL.Visible = atR.Visible = dot.Visible = graph && !secret; if (atL.Name != null) atL.Name.Visible = false;
             double want = Real ? 13 * Math.Tanh((Lv - Rv) * 0.7) : -13; tilt += (want - tilt) * (dt == 0 ? 1 : 1 - Math.Exp(-7 * dt)); balance["Beam"].Turn = new V3(0, 0, tilt); double c = Math.Cos(tilt * Math.PI / 180) * 3, s = Math.Sin(tilt * Math.PI / 180) * 3; panL.At = new V3(-c, 2.2 - s, 0); panR.At = new V3(c, 2.2 + s, 0);
             if (graph) { plane.Fill(62, 58); here.Points = new[] { (X, plane.Y0), (X, plane.Y1) }; plane.Put(dot, X, 0); atL.Visible &= Real; atL.To(X, Real ? now.L(X) : 0); atR.To(X, now.R(X)); foreach (var b in balloons) b.Visible = false; return; }
-            Scene.Look(0, 2.75, 0, 15.6, 0, 9); Scene.LowPitch = 2; slide.At = new V3(X * Unit, 0.32, -2.5);
+            Scene.Look(0, 2.2, 0, 16.6, 0, 9); Scene.LowPitch = 2; slide.At = new V3(X * Unit, 0.32, -2.5);
             string key = $"{(Real ? Lv : 0):0.###} {Rv:0.###}"; if (key != drawn) { drawn = key; stackL.Boxes(Pile(Real ? Lv : 0)); stackR.Boxes(Pile(Math.Max(0, Rv))); }
             stackL.At = panL.At + new V3(0, 0.62, 0); stackR.At = panR.At + new V3(0, 0.62, 0);
             double up = Math.Max(0, -Rv); int n = (int)Math.Ceiling(up - 1e-9); for (int i = 0; i < balloons.Length; i++)
             {
-                var b = balloons[i]; b.Visible = i < n; if (!b.Visible) continue; double size = Math.Min(1, up - i), side = i - (n - 1) / 2.0; b.At = panR.At + new V3(side * 0.28, 0.6, 0.1 * (i % 2)); b.Turn = new V3(0, 0, -side * (n > 4 ? 11 : 15)); b["Balloon"].Scale = V3.One * Math.Pow(size, 1 / 3.0);
+                var b = balloons[i]; b.Visible = i < n; if (!b.Visible) continue; b.Scale = 0.8; double size = Math.Min(1, up - i), side = i - (n - 1) / 2.0; b.At = panR.At + new V3(side * 0.28, 0.6, 0.1 * (i % 2)); b.Turn = new V3(0, 0, -side * (n > 4 ? 11 : 15)); b["Balloon"].Scale = V3.One * Math.Pow(size, 1 / 3.0);
             }
             signL.Text = Real ? secret ? "?" : $"`{N(Lv)}`" : "not real"; signR.Text = secret ? "?" : $"`{N(Rv)}`"; signL.At = panL.At + new V3(0, -0.45, -1.2); signR.At = panR.At + new V3(0, -0.45, -1.2);
             big.Text = Level && !secret ? "level" : ""; big.Colour = "047857"; big.Visible = big.Text != ""; big.At = new V3(0, 3.0, -0.4);

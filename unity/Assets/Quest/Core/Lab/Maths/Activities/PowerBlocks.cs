@@ -163,7 +163,7 @@ namespace Quest.Lab
                 Concept = "The k-method", Marks = 4, Level = 3, Ask = $"Solve for `x`: `2^(2x) - {kb} * 2^x - {kc} = 0`.", Reply = Reply.Values($"x = {kx}"),
                 Slips = { new Slip { Code = "stopped-at-k", Typed = () => $"x = {k1} or x = -{k2}", Help = "Those are the values of `k`. Now write `2^x = k`, and find `x`." }, new Slip { Code = "stopped-at-k", Typed = () => $"x = {k1}", Help = $"That is the value of `2^x`. Which `x` gives `2^x = {k1}`?" } },
                 Working = () => new[] { "Let `k = 2^x`. Then `2^(2x) = k^2`.", $"`k^2 - {kb}k - {kc} = 0`", $"`(k - {k1})(k + {k2}) = 0`", $"`2^x = {k1}` or `2^x = -{k2}`, but `2^x > 0`", $"`x = {kx}`" },
-                Show = See($"The square has `k` by `k` boxes, and {kb} rows of `k` are taken away. Which equation in `k` do you get?", j4, 3, true), Prove = See($"Here `k = 2^{kx} = {k1}`, and {kc} boxes are left.", j4, kx, false)
+                Show = See($"The square has `k` by `k` boxes, and {kb} rows of `k` are taken away. Which equation in `k` do you get?", j4, kx == 3 ? 4 : 3, true), Prove = See($"Here `k = 2^{kx} = {k1}`, and {kc} boxes are left.", j4, kx, false)
             });
             Questions.Add(new Question
             {

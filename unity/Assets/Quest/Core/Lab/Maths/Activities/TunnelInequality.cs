@@ -20,7 +20,7 @@ namespace Quest.Lab
             public bool Between => A > 0 == (Op[0] == '<'); public bool Closed => Op.Length == 2;
             public string Text => $"{Quadratic(A, -A * (R + S), A * R * S + H)} {Op} {Num(H)}";
         }
-        const string Good = "10B981", Bad = "DC2626"; const double Tall = 0.6, End = 7;
+        const string Good = "10B981", Bad = "DC2626"; const double Tall = 0.6, End = 7, Front = -0.85;
         Job[] jobs; Job now; int round; bool guest, blind, painting = true, running, passed; double at = -End; readonly HashSet<int> kept = new HashSet<int>();
         LabSlider p, q; LabChoice part, ends; Plane plane; Curve graph; Outline line, one, two, stemP, stemQ; Spot spotP, spotQ; Handle gripP, gripQ; Name height, verdict; Prop train, giraffe, girl; Shape hill, skin, rail, bore, flagsA, flagsB; double step;
 
@@ -45,7 +45,7 @@ namespace Quest.Lab
             MakeJobs(); now = jobs[0]; Scene.Room = "AlgebraVeld";
             hill = Scene.Shape("A98253"); skin = Scene.Shape("8FA04B"); rail = Scene.Shape("8B949E"); bore = Scene.Shape("1F2937", 1, true); flagsA = Scene.Shape("DC2626", 1, true); flagsB = Scene.Shape("F5B81C", 1, true);
             train = Scene.Add("AlgebraTrain"); giraffe = Scene.Add("AlgebraGiraffe"); girl = Scene.Add("AlgebraGirl"); giraffe.Scale = 5 * Tall; girl.Scale = 2 * Tall;
-            plane = new Plane(Scene, -End, End, -2.5, 9, 1, Tall) { StepX = 1, StepY = 1, BoardAlpha = 0.4 };
+            plane = new Plane(Scene, -End, End, -2.5, 9, 1, Tall, new V3(0, 0, -1.2)) { StepX = 1, StepY = 1 };
             graph = plane.Curve("7C2D12", x => now.F(x)); graph.Pixels = 5; line = plane.Line("1D4ED8", (-End, 0), (End, 0)); line.Dashed = true; one = plane.Line(Good); two = plane.Line(Good); one.Pixels = two.Pixels = 10;
             stemP = plane.Line("334155"); stemQ = plane.Line("334155"); stemP.Pixels = stemQ.Pixels = 2; spotP = plane.Spot("047857", 0, 0); spotQ = plane.Spot("047857", 0, 0); spotP.Pixels = spotQ.Pixels = 7.5; height = plane.Name("", 0, 0, 90, "1D4ED8"); verdict = plane.Name("", 0, 0, 90);
 
@@ -78,7 +78,7 @@ namespace Quest.Lab
         {
             guest = blind = running = false; painting = true; shown = null; now = jobs[round]; at = -End; passed = kept.Contains(round);
             if (passed) Paint(now); else { p.Value = -2; q.Value = 1; part.Index = ends.Index = 0; if (now.R == -2 && now.S == 1) q.Value = 2; }
-            Message = passed ? round == 2 ? "All three places are done. Go to the questions." : "This place is done. Press Next place." : now.What == 0 ? $"A straight railway must go through the hill at the height {Num(now.H)}. Colour the places where the hill is higher than the railway. There we must dig a tunnel." : now.What == 1 ? "A giraffe of 5 m walks under a cable. Colour the places where the cable is higher than 5 m. There it is safe." : "Zanele wants to take down the flags. She can reach 2 m. Colour the places where the rope is at most 2 m high.";
+            Message = passed ? round == 2 ? "All three places are done. Go to the questions." : "This place is done. Press Next place." : now.What == 0 ? $"A straight railway must go through the hill at the height {Num(now.H)}. Colour the places where the hill is higher than the railway. There we must dig a tunnel." : now.What == 1 ? "A giraffe of 5 m walks under a cable. Colour the places where the cable is higher than 5 m. There it is safe. Tip: multiply both sides by 2 before you solve." : "Zanele wants to take down the flags. She can reach 2 m. Colour the places where the rope is at most 2 m high.";
         }
         void Paint(Job j) { p.Value = j.R; q.Value = j.S; part.Index = j.Between ? 0 : 1; ends.Index = j.Closed ? 1 : 0; }
 
@@ -100,7 +100,8 @@ namespace Quest.Lab
             if (running)
             {
                 double next = Math.Min(End, at + dt * 2.6); step += dt;
-                for (int k = (int)Math.Ceiling(at * 4 - 1e-9); k <= next * 4 + 1e-9 && running; k++) if (Math.Abs(k) < End * 4 && Painted(k / 4.0) != now.True(k / 4.0)) { next = k / 4.0; running = false; Message = Wrong(next); }
+                for (int k = (int)Math.Ceiling(at * 4 - 1e-9); k <= next * 4 + 1e-9 && running; k++) if (Math.Abs(k) < End * 4 && Painted(k / 4.0) != now.True(k / 4.0) && (Painted(k / 4.0) || now.F(k / 4.0) < 9.5))        // not at a place high above the picture
+                        { next = k / 4.0; running = false; Message = Wrong(next); }
                 at = next; if (running && at >= End) { running = false; passed = true; Message = "Every place is right. Record your answer."; }
             }
             Draw();
@@ -109,7 +110,7 @@ namespace Quest.Lab
         string drawn = "";
         void Draw()
         {
-            bool sketch = now.What == 3; plane.Numbers = !blind; plane.TextY = sketch ? (Func<double, string>)(_ => "") : v => Num(v).Replace("-", "−"); plane.BoardAlpha = sketch ? 0.93 : 0.4; plane.Window(-End, End, sketch ? -4.5 : -2.5, sketch ? 7 : 9); plane.Fill(62, 60); Scene.Pitch = sketch ? 0 : 6;
+            bool sketch = now.What == 3; plane.Numbers = !blind; plane.TextY = sketch ? (Func<double, string>)(_ => "") : v => Num(v).Replace("-", "−"); plane.BoardAlpha = sketch ? 0.93 : 0.22; plane.Window(-End, End, sketch ? -4.5 : -2.5, sketch ? 7 : 9); plane.Fill(62, 60); Scene.Pitch = sketch ? 0 : 6;
             graph.F = sketch ? (x => (now.F(x) - now.H) * 4 / Math.Pow((now.S - now.R) / 2.0, 2) / Math.Abs(now.A)) : (Func<double, double>)now.F; graph.Visible = !onlyLine; graph.Pixels = now.What == 0 || sketch ? 4 : 6; graph.Colour = now.What == 0 ? "5B3A1A" : now.What == 1 ? "0F172A" : "7C2D12";
             line.Visible = height.Visible = !sketch; line.Points = new[] { (-End, now.H), (End, now.H) }; height.Text = now.What == 0 ? $"railway: {Num(now.H)}" : now.What == 1 ? "giraffe: 5 m" : "her hand: 2 m"; height.To(5.6, now.H);
             bool see = painting || !blind; double y = -1.6; one.Visible = see; two.Visible = see && part.Index == 1; spotP.Visible = spotQ.Visible = see; stemP.Visible = stemQ.Visible = gripP.Visible = gripQ.Visible = painting && see;
@@ -120,7 +121,7 @@ namespace Quest.Lab
             hill.Visible = skin.Visible = rail.Visible = train.Visible = now.What == 0; bore.Visible = now.What == 0 && part.Index == 0; giraffe.Visible = now.What == 1; girl.Visible = flagsA.Visible = flagsB.Visible = now.What == 2;
             string key = $"{now.What}{now.R}{now.S}{now.H}{p.Value}{q.Value}{part.Index}"; if (key != drawn) { drawn = key; Make(); }
             double sway = running ? Math.Sin(step * 9) * 16 : 0, level = now.H * Tall;
-            train.At = new V3(at, level, -0.05); giraffe.At = new V3(at, 0, -0.2); girl.At = new V3(at, 0, -0.2); foreach (var g in new[] { giraffe, girl }) { g["LegA"].Turn = new V3(0, 0, sway); g["LegB"].Turn = new V3(0, 0, -sway); }
+            train.At = new V3(at, level, Front + 0.12); giraffe.At = new V3(at, 0, Front + 0.12); girl.At = new V3(at, 0, Front + 0.12); foreach (var g in new[] { giraffe, girl }) { g["LegA"].Turn = new V3(0, 0, sway); g["LegB"].Turn = new V3(0, 0, -sway); }
             double tested = Math.Round(at * 4) / 4, value = now.F(tested); verdict.Visible = !sketch && !passed && at > -End + 0.6; bool ok = now.True(tested);
             verdict.Text = $"`{Num(value, 3)} {now.Op} {Num(now.H)}` {(ok ? "true" : "false")}"; verdict.Colour = ok ? "047857" : Bad; verdict.To(tested, Math.Max(now.H, Math.Min(7.5, value))); verdict.Side = now.What == 0 ? 100 : 70;
         }
@@ -130,16 +131,16 @@ namespace Quest.Lab
         {
             if (now.What == 0)
             {
-                double half = Math.Sqrt((now.S - now.R) * (now.S - now.R) / 4.0 + now.H), mid = (now.R + now.S) / 2.0; var xs = Places(mid - half, mid + half, 48); Func<double, double> top = x => Math.Max(0, now.F(x)) * Tall; hill.Between(_ => -0.02, top, 0, 0, 0.05, 5, xs); skin.Skin(x => top(x) + 0.012, 0.04, 5, xs);
-                double level = now.H * Tall; var parts = new List<(V3, V3)> { (new V3(-30, level - 0.12, -0.32), new V3(now.R, level, 0.32)), (new V3(now.S, level - 0.12, -0.32), new V3(30, level, 0.32)) };
-                if (part.Index == 0) parts.Add((new V3(p.Value, level - 0.1, -0.3), new V3(q.Value, level, 0.04)));
-                for (double x = -19; x < 20; x += 2) { double under = now.F(x + 0.5) > 0 ? now.F(x + 0.5) * Tall : 0; if (under < level - 0.3) parts.Add((new V3(x + 0.4, 0, -0.2), new V3(x + 0.6, level - 0.12, 0.2))); }
-                rail.Boxes(parts); bore.Set(new[] { new V3(p.Value, level, 0.03), new V3(p.Value, level + 0.95, 0.03), new V3(q.Value, level + 0.95, 0.03), new V3(q.Value, level, 0.03) }, new[] { 0, 1, 2, 0, 2, 3 });
+                double half = Math.Sqrt((now.S - now.R) * (now.S - now.R) / 4.0 + now.H), mid = (now.R + now.S) / 2.0; var xs = Places(mid - half, mid + half, 48); Func<double, double> top = x => Math.Max(0, now.F(x)) * Tall; hill.Between(_ => -0.02, top, 0, 0, Front + 0.03, 5, xs); skin.Skin(x => top(x) + 0.012, Front + 0.02, 5, xs);
+                double level = now.H * Tall; var parts = new List<(V3, V3)> { (new V3(-30, level - 0.12, Front - 0.05), new V3(now.R, level, Front + 0.5)), (new V3(now.S, level - 0.12, Front - 0.05), new V3(30, level, Front + 0.5)) };
+                if (part.Index == 0) parts.Add((new V3(p.Value, level - 0.1, Front - 0.04), new V3(q.Value, level, Front + 0.04)));
+                for (double x = -19; x < 20; x += 2) { double under = now.F(x + 0.5) > 0 ? now.F(x + 0.5) * Tall : 0; if (under < level - 0.3) parts.Add((new V3(x + 0.4, 0, Front + 0.05), new V3(x + 0.6, level - 0.12, Front + 0.4))); }
+                rail.Boxes(parts); bore.Set(new[] { new V3(p.Value, level, Front + 0.015), new V3(p.Value, level + 0.95, Front + 0.015), new V3(q.Value, level + 0.95, Front + 0.015), new V3(q.Value, level, Front + 0.015) }, new[] { 0, 1, 2, 0, 2, 3 });
             }
             else if (now.What == 2)
             {
                 var red = new List<V3>(); var gold = new List<V3>(); int n = 0;
-                for (double x = -End; x < End; x += 0.42, n++) { double a = now.F(x) * Tall, b = now.F(x + 0.36) * Tall; if (Math.Max(a, b) > 9 * Tall) continue; (n % 2 == 0 ? red : gold).AddRange(new[] { new V3(x, a, 0.02), new V3(x + 0.36, b, 0.02), new V3(x + 0.18, (a + b) / 2 - 0.36, 0.02) }); }
+                for (double x = -End; x < End; x += 0.42, n++) { double a = now.F(x) * Tall, b = now.F(x + 0.36) * Tall; if (Math.Max(a, b) > 9 * Tall) continue; (n % 2 == 0 ? red : gold).AddRange(new[] { new V3(x, a, Front), new V3(x + 0.36, b, Front), new V3(x + 0.18, (a + b) / 2 - 0.36, Front) }); }
                 flagsA.Set(red, Enumerable.Range(0, red.Count)); flagsB.Set(gold, Enumerable.Range(0, gold.Count));
             }
         }

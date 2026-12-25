@@ -155,10 +155,10 @@ def algebra_egg(x, y, z, a, b, c, m, turn=0.0, seg=14):
 
 @model
 def AlgebraVeld():
-    """Room: open grassland with far hills. The ground is at z = 0."""
+    """Room: open grassland with far hills. The ground is at z = 0 and is cut off at y = -0.92, so that a plane in front of it can show what is under it."""
     rnd = random.Random(21)
     join("Sky", [box("sky", (320, 0.1, 190), (0, 80, 40), mat("Flat", "CDE7F6"))])
-    ground = [box("veld", (260, 110, 1), (0, 28, -0.52), mat("Matte", "C2B062")), box("track", (260, 2.6, 0.02), (0, 0.6, -0.012), mat("Matte", "CDB98A"))]
+    ground = [box("veld", (260, 84, 0.3), (0, 41.08, -0.17), mat("Matte", "C2B062")), box("track", (260, 1.9, 0.02), (0, 0.05, -0.012), mat("Matte", "CDB98A")), box("soil", (260, 84, 30), (0, 41.1, -15.3), mat("Matte", "A47E52"))]
     for _ in range(46):
         x, y = rnd.uniform(-22, 22), rnd.uniform(3, 30)
         ground.append(tube("tuft", 0.16, rnd.uniform(0.3, 0.55), (x, y, 0.15), mat("Matte", rnd.choice(("A89A48", "B7A855", "8F9A4A"))), seg=5, top=0.02))

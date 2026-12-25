@@ -48,7 +48,7 @@ namespace Quest.Lab
             n = Slider("n", "Parts on each side", 1, 8, 1, 1, "", Changed); m = Slider("m", "Parts on each side, cloth 2", 1, 8, 1, 1, "", Changed); m.Visible = () => now.What == 1; n.Visible = () => now.What != 3;
             dark.Tap = light.Tap = "n";
             Button("next", "Next cloth", () => { round = Math.Min(2, round + 1); Go(); }, true).Visible = () => !guest && round < 2 && kept.Contains(round); Button("back", "Back to the cloths", () => Go(), true).Visible = () => guest;
-            Formula = Line; Read("Area", () => now.What == 1 ? $"{now.N} dm² and {now.M} dm²" : $"{(now.What == 3 ? secret ? "?" : Num(Math.Sqrt(now.N * now.M)) : Num(now.N))} dm²"); Read("One patch", () => secret ? "?" : now.What == 0 ? Area(now.N, Nv) : now.What == 1 ? Area(now.N, Nv) + " and " + Area(now.M, Mv) : now.What == 2 ? $"{Num(now.N / Math.Sqrt(now.M) / Nv, 2)} by {Num(Math.Sqrt(now.M), 2)} dm" : "–");
+            Formula = Line; Read("Area", () => now.What == 1 ? $"{now.N} dm² and {now.M} dm²" : now.What == 3 ? secret ? "?" : Num(Math.Sqrt(now.N * now.M)) + " dm²" : now.N + " dm²"); Read("One patch", () => secret ? "?" : now.What == 0 ? Area(now.N, Nv) : now.What == 1 ? Area(now.N, Nv) + " and " + Area(now.M, Mv) : now.What == 2 ? $"{Num(now.N / Math.Sqrt(now.M) / Nv, 2)} by {Num(Math.Sqrt(now.M), 2)} dm" : "–");
             Table.Columns = new[] { new Column("Cloth"), new Column("Cut"), new Column("Simplest form") }; Go(); Ask();
         }
 
@@ -65,7 +65,7 @@ namespace Quest.Lab
             if (now.What == 3) return $"`sqrt({now.N}) * sqrt({now.M})" + (secret ? " = ?`" : $" = sqrt({now.N * now.M}) = {Root(now.N * now.M)}`");
             if (secret) return now.What == 0 ? $"`sqrt({now.N}) = ?`" : now.What == 1 ? $"`sqrt({now.N}) + sqrt({now.M}) = ?`" : $"`{now.N}/sqrt({now.M}) = ?`";
             if (now.What == 0) return Nv == 1 ? $"`sqrt({now.N})`" : Neat(now.N, Nv) ? $"`sqrt({now.N}) = sqrt(col({InkN} ; {Nv * Nv}) * {now.N / (Nv * Nv)}) = col({InkN} ; {Nv}) sqrt({now.N / (Nv * Nv)})`" : $"`sqrt({now.N}) = {Split(now.N, Nv)}`";
-            if (now.What == 1) return Solved ? $"`{Split(now.N, Nv)} + {Split(now.M, Mv)} = {Times(Nv + Mv, $"sqrt({now.N / (Nv * Nv)})")}`" : $"`sqrt({now.N}) + sqrt({now.M}) = {Split(now.N, Nv)} + {Split(now.M, Mv)}`";
+            if (now.What == 1) return Solved ? $"`{Split(now.N, Nv)} + {Split(now.M, Mv)} = {Patchy(Nv + Mv, now.N / (Nv * Nv))}`" : $"`sqrt({now.N}) + sqrt({now.M}) = {Split(now.N, Nv)} + {Split(now.M, Mv)}`";
             return Solved ? $"`{now.N}/sqrt({now.M}) = {Nv}sqrt({now.M})`" : $"`{now.N}/sqrt({now.M})`";
         }
 
@@ -160,7 +160,7 @@ namespace Quest.Lab
                 Concept = "The root of a sum", Marks = 1, Level = 1, Ask = $"Which one is true for `sqrt({s1}) + sqrt({s2})`?", Options = new[] { $"It is {q1 + q2}, and `sqrt({s1 + s2})` is smaller than that", $"It is equal to `sqrt({s1 + s2})`", $"It is {q1 + q2}, and `sqrt({s1 + s2})` is larger than that", $"It is {q1 * q2}" },
                 Why = $"The side of one square with both areas together is shorter than the two sides in a row. `sqrt(a) + sqrt(b)` is not `sqrt(a + b)`.",
                 Slips = { new Slip { Option = 1, Code = "root-of-a-sum", Help = $"Work out both sides. What is `sqrt({s1})`, and what is `sqrt({s2})`?" } },
-                Show = See($"The dashed square has the area {s1} + {s2}. Compare its side with the two sides in a row.", new Job { What = 1, N = s1, M = s2 }, 1, 1, true, true)
+                Show = See($"The dashed square has the area {s1} + {s2}. Compare its side with the two sides in a row.", new Job { What = 1, N = s1, M = s2 }, 1, 1, true, true), Prove = See($"In patches of 1 dm² you can count: {q1} + {q2} = {q1 + q2}. That is longer than `sqrt({s1 + s2})`.", new Job { What = 1, N = s1, M = s2 }, q1, q2, false, true)
             });
 
             var (m1, m2) = new[] { (27, 3), (12, 3), (18, 2), (8, 2), (20, 5), (32, 2) }[Random.Next(6)]; int product = (int)Math.Round(Math.Sqrt(m1 * m2));
