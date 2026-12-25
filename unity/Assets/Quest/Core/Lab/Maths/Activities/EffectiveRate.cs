@@ -38,7 +38,7 @@ namespace Quest.Lab
             graph = new FinanceGraph(Scene); graph.Time(12, 1, 1, "months", 2.2);
             target = graph.Plane.Curve(Purple, u => line > 0 ? graph.Y(line * Saved) : double.NaN); target.Dashed = true; target.Pixels = 4;
             simple = new FinanceStacks(Scene, Gold); extra = new FinanceStacks(Scene, Red); person = Scene.Add("FinancePerson"); person.Scale = 0.85;
-            nameTarget = graph.Plane.Name("", 0, 0, 90, "5B21B6"); nameRed = graph.Plane.Name("interest on interest", 0, 0, 160, "B91C1C"); nameTarget.Pixels = nameRed.Pixels = 14;
+            nameTarget = graph.Plane.Name("", 0, 0, 90, "5B21B6"); nameRed = graph.Plane.Name("interest on interest", 0, 0, 170, "B91C1C"); nameTarget.Pixels = nameRed.Pixels = 14;
             often = Choice("often", "Interest is added", Often, () => { month = 12; climbing = false; Hint(); });
             rate = Slider("rate", "Nominal interest rate a year", 5, 30, 0.05, 12, "%", () => { exact = -1; Hint(); }); rate.Format = _ => Percent(I);
             Button("climb", "Climb the stairs", () => { month = 0; climbing = true; });
@@ -79,7 +79,7 @@ namespace Quest.Lab
             int done = (int)Math.Floor(month / wide + 1e-9); double up = graph.Y(Saved * (Math.Pow(1 + I / M, done) - 1)), foot = graph.X(month) - 7 + (month >= 12 ? half : 0.3), into = month / wide - done;
             person.At = new V3(foot, up, -0.85); double swing = climbing ? 26 * Math.Sin(month * 7) : 0; person["LegA"].Turn = new V3(0, 0, swing); person["LegB"].Turn = new V3(0, 0, -swing);
             nameTarget.Visible = target.Visible = line > 0; if (line > 0) { nameTarget.Text = $"{Percent(line)} once a year"; nameTarget.To(graph.X(3), graph.Y(line * Saved)); }
-            nameRed.Visible = M > 1; nameRed.To(graph.X(M == 2 ? 6.5 : 9), graph.Y(Saved * (Math.Pow(1 + I / M, Math.Floor(9 / wide + 1e-9)) - 1)));
+            nameRed.Visible = M > 1; nameRed.To(graph.X(12), graph.Y(Saved * E));
         }
 
         protected override Cell[] Measure()

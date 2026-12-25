@@ -112,7 +112,7 @@ namespace Quest.Lab
         public V3 At(double time, double rands, double forward = 0.5) => Plane.At(X(time), Y(rands)) + new V3(0, 0, -forward);
 
         /// <summary>Looks at the plane a little from the side, so that the stacks are solid.</summary>
-        public void Look(double yaw = -9, double pitch = 7, double top = 70, double bottom = 62) { Plane.Fill(top, bottom, 38); scene.Yaw = yaw; scene.Pitch = pitch; scene.Distance *= 1.02; scene.Target += new V3(yaw * 0.035, 0, 0); }
+        public void Look(double yaw = -9, double pitch = 7, double top = 70, double bottom = 62) { Plane.Fill(top, bottom, 34 + Math.Abs(yaw) * 0.9); scene.Yaw = yaw; scene.Pitch = pitch; scene.Distance *= 1.02; scene.Target += new V3(yaw * 0.04, 0, 0); }
         /// <summary>Puts a grip on the ground in front of the stacks, at this time.</summary>
         public void Front(Handle grip, double time, double forward = 1.15) => grip.At = At(time, 0, forward) + new V3(0, 0.12, 0);
 
