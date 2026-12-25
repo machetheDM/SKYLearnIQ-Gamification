@@ -136,6 +136,19 @@ namespace Quest.Lab
                 Show = Look(r, a, $"The car stands at x = {a} on this road. You need two things for the line: a point and a gradient.", true), Prove = Look(r, a, "The equation of the beam stands at the foot of the scene.")
             });
 
+            int ga = 2 + Random.Next(3), gm = -2 - Random.Next(3), gf = 1 + Random.Next(4); if (gf == ga) gf = 6; int gc = gf - gm * ga;
+            Questions.Add(new Question
+            {
+                Concept = "f(a) and f′(a) from a tangent", Marks = 2, Level = 1, Ask = $"The beam of another car is the line `y = {Sum((gm, "x"), (gc, ""))}`. It is the tangent to the road `y = f(x)` at the point where `x = {ga}`. Complete the table.",
+                Gaps = new Gaps
+                {
+                    Heads = new[] { "What we need", "Its value" }, Rows = new[] { $"The height of the road at this point, `f({ga})` | [0]", $"The gradient of the road at this point, `f'({ga})` | [1]" },
+                    All = new[] { new Gap($"`{gf}`", $"`{gm}`", $"`{gc}`", $"`{ga}`") { Help = "The point lies on the line too. Which `y` does the line give for this `x`?" }, new Gap($"`{gm}`", $"`{gf}`", $"`{gc}`", $"`{gm * ga}`") { Help = "The road and its tangent have the same gradient at this point." } }
+                },
+                Why = $"`f({ga}) = {gm}({ga}) + {gc} = {gf}` is a height. `f'({ga}) = {gm}` is a gradient. They are two different things.",
+                Show = Look(mine, mine.P - mine.S * 0.5, "At each point the road has a height and a gradient. The beam shows the gradient.", true), Prove = Look(mine, mine.P - mine.S * 0.5, "On your own road: the label at P gives the height, and the reading Gradient gives the gradient.")
+            });
+
             int p1 = -1 - Random.Next(3), q1 = p1 + 2 * (1 + Random.Next(3)), d1 = 1 + Random.Next(9); Fraction b1 = -3 * (p1 + q1) / 2, c1 = 3 * p1 * q1; if (q1 == 0) { q1 = 2; if ((q1 - p1) % 2 != 0) q1 = 1; b1 = new Fraction(-3 * (p1 + q1), 2); c1 = 3 * p1 * q1; }
             Questions.Add(new Question
             {
