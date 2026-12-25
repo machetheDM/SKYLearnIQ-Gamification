@@ -95,7 +95,7 @@ namespace Quest.Lab
             A.Rim = B.Rim = whole ? rim : null; M.From = whole ? A : null;
             if (proof) { A.To(rim.Rim(208)); B.To(rim.Rim(-28)); M.To(0, A.Y); }
             if (piece) { A.To(-arc.half * k, arc.far * k); B.To(arc.half * k, arc.far * k); M.To(0, arc.far * k); Top.To(0, r); }
-            A.Name = piece ? "P" : "A"; B.Name = piece ? "Q" : "B"; Top.Visible = high.Visible = highs.Visible = piece;
+            M.Side = piece ? 225 : (double?)null; Top.Side = 90; Top.Spot.Name.Fixed = M.Spot.Name.Fixed = piece; A.Name = piece ? "P" : "A"; B.Name = piece ? "Q" : "B"; Top.Visible = high.Visible = highs.Visible = piece;
             angle.Text = proof ? () => "`hat(M)_1`" : Shows(0) ? (Func<string>)null : () => "?"; angle.Square = proof ? goal == 0 : Shows(0); angle2.Square = angle.Square; angle.Colour = EuclidBoard.Red;
             am.Visible = mb.Visible = whole; e1.Visible = e2.Visible = whole && m.Value == 50 && Shows(1) || proof && goal == 1; r1.Visible = r2.Visible = proof;
             foreach (var p in new[] { P, Q, K, S, T }) p.Visible = broken; foreach (var x in new[] { pq, qr, ruler1, ruler2 }) x.Visible = broken; corner1.Visible = corner2.Visible = broken; foreach (var l in new[] { ps, sq, qt, tr }) l.Visible = broken;
