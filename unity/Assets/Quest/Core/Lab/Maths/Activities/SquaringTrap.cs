@@ -16,7 +16,7 @@ namespace Quest.Lab
         class Pair
         {
             public int A, B, S, C, X1, X2; public Pair(int a, int b, int s, int c, int x1, int x2) { A = a; B = b; S = s; C = c; X1 = x1; X2 = x2; }
-            public string In => Poly("x", A, B); public string Right => S == 1 ? Poly("x", 1, C) : $"{C} - x"; public string Text => $"sqrt({In}) = {Right}";
+            public string In => A < 0 ? Sum((B, ""), (A, "x")) : Poly("x", A, B); public string Right => S == 1 ? Poly("x", 1, C) : $"{C} - x"; public string Text => $"sqrt({In}) = {Right}";
             public double L(double x) => Math.Sqrt(A * x + B); public double R(double x) => S * x + C; public bool True(double x) => A * x + B >= 0 && Math.Abs(L(x) - R(x)) < 1e-9;
             public int Keep => True(X1) ? True(X2) ? 2 : 0 : 1; public string Answer => Keep == 2 ? $"x = {X1} or x = {X2}" : $"x = {(Keep == 0 ? X1 : X2)}";
             public string Standard => Poly("x", 1, 2 * S * C - A, C * C - B);
