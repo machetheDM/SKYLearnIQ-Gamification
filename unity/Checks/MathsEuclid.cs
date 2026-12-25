@@ -29,7 +29,7 @@ public static partial class LabTests
                 foreach (var q in e.Questions)
                 {
                     if (q.Gaps != null && q.Gaps.Heads.Last() == "Reason") foreach (var g in q.Gaps.All.Where((g, i) => q.Gaps.Rows.Any(row => Gaps.Columns(row).Last() == $"[{i}]"))) foreach (var o in g.Options) Is(EuclidReason.Accepted(o), $"{e.Id}: '{o}' isn't an accepted reason");
-                    q.Show?.Invoke(); for (int i = 0; i < 80; i++) e.Step(0.05); Whole(e, "after Show"); NamesApart(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept); Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 80; i++) e.Step(0.05); Whole(e, "after Prove"); NamesApart(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
+                    q.Show?.Invoke(); for (int i = 0; i < 80; i++) e.Step(0.05); Whole(e, "after Show"); Apart(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept); Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 80; i++) e.Step(0.05); Whole(e, "after Prove"); Apart(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
                 }
                 Is(e.Total >= 8 && e.Total <= 16 && e.Questions.Count >= 4 && e.Questions.Count <= 8, $"{e.Id}: {e.Questions.Count} questions for {e.Total} marks");
             }
@@ -50,6 +50,63 @@ public static partial class LabTests
                 var n = NumbersList(b.Q("Radius from a small piece").Ask); double half = n[0] / 2, h = n[1]; Close(EuclidBoard.Through((-half, 0), (half, 0), (0, h)).r, Expr.Read(b.Q("Radius from a small piece").Reply.Model).Value, 1e-9, "radius");
             }
         });
+        yield return ("angle-at-centre: the angle at the centre is twice the other one, in every kind of picture", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("angle-at-centre", seed); var random = new Random(seed); var kinds = new HashSet<string>();
+                for (int guard = 0; b.E.Table.Rows.Count < 5 && guard < 400; guard++) { foreach (var id in new[] { "a", "b", "p" }) b.Set(id, 10 * random.Next(36)); b.Wait(0.02); b.E.Record(); }
+                Is(b.E.Table.Rows.Count == 5 && b.E.Table.Rows.Select(r => r[0].Text).Distinct().Count() == 3, "all three kinds"); foreach (var row in b.E.Table.Rows) Close(row[2].Number, 2 * row[1].Number, 1e-9, "twice");
+                // The name of the picture is right: is O inside the angle at P? Work it out from the places of the pins.
+                var at = Pins(b); (double x, double y) V(string k) => (at[k].x, at[k].y); double apb = EuclidBoard.Angle(V("A"), V("P"), V("B")), apo = EuclidBoard.Angle(V("A"), V("P"), (0, 0)), bpo = EuclidBoard.Angle(V("B"), V("P"), (0, 0)); string last = b.E.Table.Rows[4][0].Text;
+                Close(b.E.Table.Rows[4][1].Number, apb, 1e-9, "angle at P"); Is(last.Contains("inside") == (Math.Abs(apo + bpo - apb) < 1e-6 && apb < 90) && last.Contains("short") == apb > 90, last + " " + apb + " " + apo + " " + bpo);
+                // The questions, with pins at places that fit the given numbers.
+                (double, double) Rim(double d) => (Math.Cos(d * Math.PI / 180), Math.Sin(d * Math.PI / 180));
+                double wide = NumbersList(b.Q("P on the short arc").Ask)[0]; Close(EuclidBoard.Angle(Rim(0), Rim(wide * 0.3), Rim(wide)), Expr.Read(b.Q("P on the short arc").Reply.Model).Value, 1e-7, "short arc");
+                var m = Notation.Split(b.Q("Find x with the theorem").Ask); double x = Expr.Read(b.Q("Find x with the theorem").Reply.Model).Value, small = Expr.Read(m[1].Split('=')[1].Replace("°", "")).At(_ => x), big = Expr.Read(m[3].Split('=')[1].Replace("°", "")).At(_ => x); Is(big < 180 && small > 0, "angles that exist"); Close(EuclidBoard.Angle(Rim(0), Rim(200 + big / 2), Rim(big)), small, 1e-6, "x");
+                double u = NumbersList(b.Q("Equal chords").Ask)[0], cod = Expr.Read(b.Q("Equal chords").Reply.Model).Value; Close(2 * Math.Sin(u * Math.PI / 180), EuclidBoard.Length(Rim(50), Rim(50 + cod)), 1e-9, "the chord of the angle at P is as long as the chord of the angle at O");
+                var q = b.Q("A beam of 90°"); q.Show(); b.Wait(0.04); q.CheckDrawing(); Is(!q.Closed, "not right at the start"); q.Solve(); b.Wait(0.04); at = Pins(b); Close(at["A"].x, -at["B"].x, 1e-9, "a diameter"); Close(EuclidBoard.Angle(V("A"), V("P"), V("B")), 90, 1e-7, "90°"); q.CheckDrawing(); Is(q.Closed && q.Got > 0, "right");
+            }
+        });
+        yield return ("cyclic-quad-hinges: the corners lie on one circle exactly when opposite angles add up to 180°", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("cyclic-quad-hinges", seed); var t = (LabSlider)b.E.Controls[0]; double[] rods = null;
+                for (int frame = 0; frame < 3; frame++)
+                {
+                    int fits = 0; rods = null;
+                    for (double v = t.Min; v <= t.Max; v++)
+                    {
+                        b.Set("t", v).Wait(0.02); var at = Pins(b); (double x, double y) V(string k) => (at[k].x, at[k].y); double S(string p, string q) => EuclidBoard.Length(V(p), V(q)); var now = new[] { S("A", "B"), S("B", "C"), S("C", "D"), S("D", "A") }; rods = rods ?? now; for (int i = 0; i < 4; i++) Close(now[i], rods[i], 1e-7, "the rods keep their lengths");
+                        double sum = EuclidBoard.Angle(V("D"), V("A"), V("B")) + EuclidBoard.Angle(V("B"), V("C"), V("D")); bool ptolemy = Math.Abs(S("A", "C") * S("B", "D") - now[0] * now[2] - now[1] * now[3]) < 1e-7;       // Ptolemy: equal only for a cyclic quadrilateral
+                        Is(ptolemy == Math.Abs(sum - 180) < 1e-6, $"seed {seed}: {sum}"); int rows = b.E.Table.Rows.Count; if (ptolemy) { fits++; b.Record(); var r = b.E.Table.Rows[rows]; Close(r[1].Number + r[3].Number, 180, 1e-6, "A + C"); Close(r[2].Number + r[4].Number, 180, 1e-6, "B + D"); } else { b.E.Record(); Is(b.E.Table.Rows.Count == rows, "only a frame that fits is recorded"); }
+                    }
+                    Is(fits == 1, "one place fits"); if (frame < 2) b.Press("next").Wait(0.02);
+                }
+                (double x, double y) Rim(double d) => (Math.Cos(d * Math.PI / 180), Math.Sin(d * Math.PI / 180));
+                var n = Notation.Split(b.Q("Exterior angle of a cyclic quadrilateral").Ask); double y = Expr.Read(b.Q("Exterior angle of a cyclic quadrilateral").Reply.Model).Value, outside = Expr.Read(n[1].Split('=')[1].Replace("°", "")).At(_ => y), d4 = Expr.Read(n[3].Split('=')[1].Replace("°", "")).At(_ => y);
+                var (A, B, C, D) = (Rim(0), Rim(70), Rim(2 * d4), Rim(2 * d4 + (360 - 2 * d4) / 2)); Is(d4 > 35 && d4 < 175, "an angle that exists"); Close(180 - EuclidBoard.Angle(A, B, C), d4, 1e-6, "exterior angle at B"); Close(outside, d4, 1e-9, "y"); Close(EuclidBoard.Angle(A, D, C), d4, 1e-6, "D");
+                double p = NumbersList(b.Q("Cyclic quadrilateral with a diameter").Ask)[0]; Close(EuclidBoard.Angle(Rim(180), Rim(2 * p + 0.4 * (180 - 2 * p)), Rim(2 * p)), Expr.Read(b.Q("Cyclic quadrilateral with a diameter").Reply.Model).Value, 1e-6, "ADC");
+            }
+        });
+        yield return ("tangent-chord-swing: the angle at P never changes, and it is the angle of the tangent in the end", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("tangent-chord-swing", seed); var random = new Random(seed); (double x, double y) V(string k) { var p = Pins(b)[k]; return (p.x, p.y); }
+                for (int row = 0; row < 3; row++)
+                {
+                    double cc; do cc = 116 + 2 * random.Next(38); while (b.E.Table.Rows.Any(r => r[0].Number == (270 - cc) / 2)); b.Set("c", cc).Set("s", 4 * random.Next(1, 25)).Wait(0.04); double atB = EuclidBoard.Angle(V("A"), V("B"), V("C")); Close(EuclidBoard.Angle(V("A"), V("P"), V("C")), atB, 1e-9, "angle at P"); b.E.Record(); Is(b.E.Table.Rows.Count == row, "a line that cuts is no tangent");
+                    b.Set("s", 0).Wait(0.04).Record(); var r2 = b.E.Table.Rows[row];
+                    // The tangent at the lowest point is horizontal, so the angle with it follows from the gradient of AC.
+                    var (a, c) = (V("A"), V("C")); Close(r2[1].Number, Math.Atan2(c.y - a.y, Math.Abs(c.x - a.x)) * 180 / Math.PI, 1e-6, "tangent and chord"); Close(r2[0].Number, atB, 1e-9, "B"); Close(r2[2].Number, 90, 1e-9, "radius");
+                }
+                var n = NumbersList(b.Q("Two tangents from one point").Ask); double t = Expr.Read(b.Q("Two tangents from one point").Reply.Model).Value; Close(n[0] * n[0] + t * t, n[1] * n[1], 1e-9, "Pythagoras");
+                double s = NumbersList(b.Q("Angles with two tangents").Ask)[0] * Math.PI / 180, turn = Math.PI / 2 - s / 2; (double, double) Rim(double u) => (Math.Cos(u), Math.Sin(u)); Close(EuclidBoard.Angle(Rim(turn), (1 / Math.Sin(s / 2), 0), Rim(-turn)) * Math.PI / 180, s, 1e-9, "S"); Close(EuclidBoard.Angle(Rim(turn), Rim(3), Rim(-turn)), Expr.Read(b.Q("Angles with two tangents").Reply.Model).Value, 1e-6, "ACB");
+                var q = b.Q("Converse of the tan chord theorem"); q.CheckDrawing(); Is(!q.Closed, "Show comes first"); q.Show(); b.Wait(0.04); q.Solve(); b.Wait(0.04); var o = EuclidBoard.Through(V("A"), V("B"), V("C")); Close((V("T").x - V("A").x) * (o.x - V("A").x) + (V("T").y - V("A").y) * (o.y - V("A").y), 0, 1e-9, "at right angles to the radius");
+            }
+        });
     }
 
     // ---- helpers
@@ -58,6 +115,15 @@ public static partial class LabTests
     {
         var plane = b.E.Scene.Planes[0]; var all = new Dictionary<string, (double, double, double)>(); var things = (List<Drawn>)typeof(Plane).GetField("things", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(plane);
         foreach (var s in things.OfType<Spot>()) if (s.Name != null && s.Name.Text != "" && (s.Visible || !all.ContainsKey(s.Name.Text))) all[s.Name.Text] = (s.X, s.Y, Math.Sqrt(s.X * s.X + s.Y * s.Y)); return all;
+    }
+    /// <summary>The names that cover each other, for the message of a test.</summary>
+    static void Apart(Experiment e, string when)
+    {
+        foreach (var (w, h) in new[] { (390.0, 328.0), (680.0, 584.0) })
+        {
+            e.Scene.View(w, h); e.Step(0.02); double px = e.Scene.Pixel; var s = e.Scene.Signs.Where(x => x.Visible && x.Text != "" && x.Pixels > 0).ToArray();
+            for (int i = 0; i < s.Length; i++) for (int j = 0; j < i; j++) { double u = (s[i].Wide + s[j].Wide) / 2 / px - Math.Abs(s[i].At.X - s[j].At.X) / px, v = (s[i].Pixels + s[j].Pixels) * 0.45 - Math.Abs(s[i].At.Y - s[j].At.Y) / px; Is(u < 3 || v < 3, $"{e.Id} seed {e.Seed} {when}, {w} wide: '{s[i].Text}' covers '{s[j].Text}' by {u:0} by {v:0}"); }
+        }
     }
     static double Far((double x, double y, double) p, (double x, double y, double) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
 
