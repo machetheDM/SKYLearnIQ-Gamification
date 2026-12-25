@@ -30,7 +30,7 @@ namespace Quest.Lab
         static readonly string[] Moves = { "Choose a move", "1 up", "1 down", "1 left", "1 right", "Flip over the x-axis", "Flip over the y-axis", "Twice as high" };
         static readonly string[] Said = { "", "`g(x) + 1`: the whole graph moved 1 up.", "`g(x) - 1`: the whole graph moved 1 down.", "`g(x + 1)`: the graph moved 1 to the left. Plus inside the bracket means left.", "`g(x - 1)`: the graph moved 1 to the right. Minus inside the bracket means right.", "`-g(x)`: every `y`-value changed its sign.", "`g(-x)`: every `x`-value changed its sign.", "`2g(x)`: every `y`-value is now twice as large." };
         Panel[] panels; Panel now, draw; Spec at, was; int turn, count, kind; double part = 1; readonly bool[] kept = new bool[5]; bool goal = true, hidden; readonly Stack<(Spec, int)> past = new Stack<(Spec, int)>();
-        Plane plane; Curve given, chalk, stencil; Spot point; LabChoice moves; Prop mural, tins; Handle grip;
+        Plane plane; Curve given, chalk, stencil; Spot point; LabChoice moves; Prop mural, tins; Handle grip; readonly Queue<int> demo = new Queue<int>(); double rest;
 
         public override string Id => "graph-shifter";
         public override string Title => "The mural stencil";
@@ -104,7 +104,7 @@ namespace Quest.Lab
         }
         void Drag(double x, double y)
         {
-            var (kx, ky) = Place(at); int dx = (int)Math.Round(x - kx), dy = (int)Math.Round(y - ky); if (dx == 0 && dy == 0) return; var to = at.Right(dx).Up(dy); if (!to.Small) return;
+            demo.Clear(); var (kx, ky) = Place(at); int dx = (int)Math.Round(x - kx), dy = (int)Math.Round(y - ky); if (dx == 0 && dy == 0) return; var to = at.Right(dx).Up(dy); if (!to.Small) return;
             past.Push((at, count)); at = to; part = 1; count += Math.Abs(dx) + Math.Abs(dy); Message = Done && !Looking ? "The stencil covers the chalk line. Record it." : "Look at the formula. The number in the bracket belongs to left and right, and the last number to up and down.";
         }
         (double x, double y) Place(Spec s) => ((now.Px - s.C) / (double)s.T, s.K * now.Py + s.D);
@@ -120,7 +120,9 @@ namespace Quest.Lab
             }
         }
 
-        void Put(Panel p, bool target) { now = p; goal = target; at = Spec.Same; past.Clear(); count = 0; part = 1; }
+        /// <summary>A question shows some moves, one after the other.</summary>
+        void Demo(Panel p, params int[] some) { Put(p, false); foreach (int m in some) demo.Enqueue(m); rest = 1; }
+        void Put(Panel p, bool target) { demo.Clear(); now = p; goal = target; at = Spec.Same; past.Clear(); count = 0; part = 1; }
         protected override void Clear() { hidden = false; }
         protected override void Resume()
         {
@@ -130,7 +132,7 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            plane.Fill(70, 64); if (part < 1) part = Math.Min(1, part + dt / 0.55);
+            plane.Fill(70, 64); if (part < 1) part = Math.Min(1, part + dt / 0.55); else if (demo.Count > 0 && (rest -= dt) <= 0) { string say = Message; Do(demo.Dequeue()); Message = say; rest = 0.9; }
             var names = new[] { "Dawn", "Sun", "Hills", "River", "Homes" }; for (int i = 0; i < 5; i++) mural[names[i]].Visible = kept[i]; mural["Birds"].Visible = kept[4]; tins.Visible = Scene.ScreenHigh > 450;
             chalk.Visible = goal; stencil.Visible = !hidden; stencil.Colour = Done ? Good : LineP; var (kx, ky) = Place(at); bool seen = !hidden && part >= 1 && plane.Inside(kx, ky);
             if (seen) point.To(kx, ky); else Away(point); point.Name.Text = $"K`({Num(kx)} ; {Num(ky)})`"; point.Name.Visible = seen; plane.Put(grip, kx, ky); grip.Visible = seen;
@@ -151,11 +153,11 @@ namespace Quest.Lab
             int n = One(2, 3, 4), s = Side(); string Way(int d) => d > 0 ? "to the right" : "to the left"; var plain = New("`x^2 - 2`", x => x * x - 2, 0, -2);
             Questions.Add(new Question
             {
-                Concept = "Inside the bracket", Marks = 1, Level = 1, Uses = new[] { "move" }, Ask = $"`h(x) = f(x {(s > 0 ? "-" : "+")} {n})`. How do you get the graph of `h` from the graph of `f`?",
+                Concept = "Inside the bracket", Marks = 1, Level = 1, Ask = $"`h(x) = f(x {(s > 0 ? "-" : "+")} {n})`. How do you get the graph of `h` from the graph of `f`?",
                 Options = new[] { $"Move it {n} units {Way(s)}", $"Move it {n} units {Way(-s)}", $"Move it {n} units {(s > 0 ? "down" : "up")}", $"Move it {n} units {(s > 0 ? "up" : "down")}" },
                 Why = $"At `x = {s * n}` the bracket is 0. So what `f` does at 0, `h` does at `{s * n}`.",
                 Slips = { new Slip { Option = 1, Code = "p-direction", Help = "Which `x` makes the bracket 0? That is where the middle of the graph goes." }, new Slip { Option = 2, Code = "p-for-q", Help = "A number inside the bracket changes `x`, not `y`." } },
-                Show = Look("Move the stencil left and right, and read the bracket in the formula.", () => Put(plain, false))
+                Show = Look("Drag the red grip to the left and to the right, and read the bracket in the formula.", () => Put(plain, false))
             });
             int b = One(2, 3, 4), up = One(1, 2, 3, 4, 5);
             Questions.Add(new Question
@@ -163,7 +165,7 @@ namespace Quest.Lab
                 Concept = "Flip and move up", Marks = 2, Level = 2, Ask = $"The graph of `f(x) = {b}^x` is reflected in the `x`-axis. Then it is moved {up} {(up == 1 ? "unit" : "units")} up. Write down the equation of the new graph.",
                 Reply = Reply.Equation($"y = -{b}^x + {up}"), Slips = { new Slip { Code = "wrong-axis", Typed = () => $"y = {b}^(-x) + {up}", Help = "That is a reflection in the `y`-axis. Which values change their sign in a reflection in the `x`-axis?" }, new Slip { Code = "order", Typed = () => $"y = -{b}^x - {up}", Help = "The graph moves up after the flip. So the number is added at the end." } },
                 Working = () => new[] { $"Reflection in the `x`-axis: `y = -{b}^x`", $"{up} up: `y = -{b}^x + {up}`" },
-                Show = Look("Try the same two moves with this other graph. Read the formula after each move.", () => Put(plain, false))
+                Show = Look("This other graph makes the same two moves, but it goes 1 up. Read the formula after each move.", () => Demo(plain, 5, 1))
             });
             int px = One(1, 2, 3, 4) * Side(), py = One(2, 3, 4, 5) * Side(), mx = One(1, 2, 3) * Side(), mq = One(1, 2, 4) * Side(); while (-py + mq == 0 || px + mx == 0) { mq = One(1, 2, 4) * Side(); px = One(1, 2, 3, 4) * Side(); }
             Questions.Add(new Question
@@ -171,7 +173,7 @@ namespace Quest.Lab
                 Concept = "Image of a point", Marks = 2, Level = 2, Ask = $"`({px} ; {py})` is a point on the graph of `f`. Write down the image of this point on the graph of `g(x) = -f({Moved(mx)}){Plus(mq)}`.",
                 Reply = Reply.Point($"({px + mx} ; {-py + mq})"), Slips = { new Slip { Code = "p-direction", Typed = () => $"({px - mx} ; {-py + mq})", Help = "The `y`-value is right. Which `x` gives the old value inside the bracket?" }, new Slip { Code = "sign-after-move", Typed = () => $"({px + mx} ; {-(py + mq)})", Help = $"First change the sign of `{py}`. Then add or take away the last number." } },
                 Working = () => new[] { $"`{Moved(mx)} = {px}`, so `x = {px + mx}`", $"`y = -({py}){Plus(mq)} = {-py + mq}`", $"`({px + mx} ; {-py + mq})`" },
-                Show = Look("Follow the point K. Flip the stencil over the x-axis, and then move it. What happens to its two numbers?".Replace("x-axis", "`x`-axis"), () => Put(plain, false))
+                Show = Look("Follow the point K. The stencil flips over the `x`-axis, and then it moves. What happens to the two numbers of K?", () => Demo(New("", x => (x - 2) * (x - 2) - 3.5, 2, -3.5), 5, 4, 1))
             });
             int tp = One(1, 2, 3, 4) * Side(), tq = One(1, 2, 3, 5) * Side(); string t = Parabola(1, tp, tq);
             Questions.Add(new Question
@@ -179,7 +181,7 @@ namespace Quest.Lab
                 Concept = "Reflection in the y-axis", Marks = 2, Level = 2, Ask = $"`f(x) = {t}` and `g(x) = f(-x)`. Write down the coordinates of the turning point of `g`.",
                 Reply = Reply.Point($"({-tp} ; {tq})"), Slips = { new Slip { Code = "no-change", Typed = () => $"({tp} ; {tq})", Help = "That is the turning point of `f`. Now reflect it in the `y`-axis." }, new Slip { Code = "wrong-axis", Typed = () => $"({tp} ; {-tq})", Help = "That is a reflection in the `x`-axis. Which axis belongs to `f(-x)`?" } },
                 Working = () => new[] { $"Turning point of `f`: `({tp} ; {tq})`", $"`f(-x)` is a reflection in the `y`-axis: `x` changes its sign", $"`({-tp} ; {tq})`" },
-                Show = Look("Flip this other graph over the `y`-axis. Which number of K changes?", () => Put(New("", x => (x - 2) * (x - 2) - 1, 2, -1), false))
+                Show = Look("This other graph flips over the `y`-axis. Which number of K changes?", () => Demo(New("", x => (x - 2) * (x - 2) - 4, 2, -4), 6))
             });
             int gl = One(2, 3) * Side(), gu = One(1, 2, 3) * Side(); var goalSpec = Spec.Same.OverX().Right(gl).Up(gu); draw = New("`2^x`", x => Math.Pow(2, x), 0, 1);
             Questions.Add(new Question
@@ -192,11 +194,11 @@ namespace Quest.Lab
             int first = One(2, 3, 4);
             Questions.Add(new Question
             {
-                Concept = "The order matters", Marks = 2, Level = 3, Uses = new[] { "move" }, Ask = $"First the graph of `f` moves {first} up. After that, the new graph is reflected in the `x`-axis. Which equation is right for the last graph?",
+                Concept = "The order matters", Marks = 2, Level = 3, Ask = $"First the graph of `f` moves {first} up. After that, the new graph is reflected in the `x`-axis. Which equation is right for the last graph?",
                 Options = new[] { $"`y = -f(x) - {first}`", $"`y = -f(x) + {first}`", $"`y = f(-x) + {first}`", $"`y = f(-x) - {first}`" },
                 Why = $"After the first move, `y = f(x) + {first}`. The reflection changes the sign of all of it: `y = -(f(x) + {first}) = -f(x) - {first}`.",
                 Slips = { new Slip { Option = 1, Code = "sign-of-part", Help = "The reflection changes the sign of every `y`-value, also of the part that you added." }, new Slip { Option = 2, Code = "wrong-axis", Help = "`f(-x)` is a reflection in the `y`-axis." }, new Slip { Option = 3, Code = "wrong-axis", Help = "`f(-x)` is a reflection in the `y`-axis." } },
-                Show = Look("Move this stencil 1 up, and then flip it over the `x`-axis. What happens to the last number?", () => Put(plain, false))
+                Show = Look("This stencil moves 1 up, and then it flips over the `x`-axis. What happens to the last number in the formula?", () => Demo(plain, 1, 5))
             });
             int rq = One(2, 3, 5, 6) * Side(), radd = One(1, 4, 7) * Side(); bool low = Random.Next(2) == 0; string sign = low ? ">=" : "<=", other = low ? "<=" : ">=";
             Questions.Add(new Question
@@ -204,7 +206,7 @@ namespace Quest.Lab
                 Concept = "Range after a flip", Marks = 2, Level = 3, Ask = $"The range of `f` is `y {sign} {rq}`. Write down the range of `g(x) = -f(x){Plus(radd)}`.",
                 Reply = Hinted(Reply.Interval($"y {other} {-rq + radd}"), "such as y ≥ 9"), Slips = { new Slip { Code = "sign-not-turned", Typed = () => $"y {sign} {-rq + radd}", Help = "Your number is right. After the flip, is it the lowest or the highest value?" }, new Slip { Code = "forgot-flip", Typed = () => $"y {sign} {rq + radd}", Help = "First change the sign of all the `y`-values of `f`." } },
                 Working = () => new[] { $"`f(x) {sign} {rq}`, so `-f(x) {other} {-rq}`", $"`-f(x){Plus(radd)} {other} {-rq}{Plus(radd)}`", $"`y {other} {-rq + radd}`" },
-                Show = Look("This graph has a lowest point. Flip it over the `x`-axis. What does it have now?", () => Put(plain, false))
+                Show = Look("This other graph has a lowest point. It flips over the `x`-axis. What does it have now?", () => Demo(plain, 5))
             });
         }
     }
