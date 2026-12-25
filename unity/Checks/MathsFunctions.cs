@@ -104,6 +104,36 @@ public static partial class LabTests
                 var ask = b.Q("How many people are needed").Ask; var price = Expr.Read(Notation.Split(ask)[1].Split('=')[1]); double limit = NumbersIn(ask.Split('R').Last()).x; int n = 1; while (!(price.At(_ => n) <= limit && price.At(_ => n) > 0)) n++; Close(NumbersIn(b.Q("How many people are needed").Reply.Model).x, n, 1e-9, "people"); Is(n <= 18, "a small bus: " + n);
             }
         });
+        // ---- exponential-pond
+        yield return FunctionsScenes("exponential-pond");
+        yield return ("exponential-pond: the dots give the rule, and a learner who uses it predicts every dam", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("exponential-pond", seed); var plane = b.E.Scene.Planes[0];
+                for (int dam = 0; dam < 3; dam++)
+                {
+                    // Read the three dots from the scene: take the part that does not change away, and find the number that multiplies.
+                    b.Wait(0.1); var y = new List<double>(); foreach (var s in b.E.Scene.Shapes.Where(s => s.Visible && s.Colour == "0F172A" && s.Points.Length == 14 * 8 * 3)) { var (px, py) = plane.Of(s.At); if (py > 0.1 && Math.Abs(px - Math.Round(px)) < 0.02) y.Add(py); }
+                    Is(y.Count == 3, $"seed {seed} dam {dam}: three dots, not {string.Join(" ", y)}"); double r = (y[2] - y[1]) / (y[1] - y[0]), stays = y[1] - (y[1] - y[0]) * r / (r - 1); int week = (int)NumbersList(b.E.Message.Split(new[] { "in week" }, StringSplitOptions.None)[1])[0]; double will = stays + (y[0] - stays) * Math.Pow(r, week);
+                    if (dam < 2) Close(stays, 0, 0.03, "no part that stays"); else Is(stays > 2.9 && stays < 5.1, "a part that stays: " + stays);
+                    int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, "predict first"); b.Set("flag", will).Press("run").Wait(8); Is(b.E.Message.StartsWith("Very good"), $"seed {seed} dam {dam}: {b.E.Message}"); b.Record(); Close(b.E.Table.Rows[dam][3].Number, will, 0.05, "the area"); if (dam < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("exponential-pond: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exponential-pond", seed); Func<double, double> F(string text) { var e = Expr.Read(text.Split('=')[1]); return x => e.At(_ => x); }
+                var g = F(Notation.Split(b.Q("Asymptote").Ask)[1]); double q = NumbersIn(b.Q("Asymptote").Reply.Model).x; Close(g(-40), q, 1e-6, "asymptote"); Close(g(0), NumbersIn(b.Q("y-intercept").Reply.Model).y, 1e-9, "y-intercept");
+                var range = NumberLine.Read(b.Q("Range").Reply.Model); for (double x = -3; x < 3; x += 0.4) Is(range.Has(g(x)) && !range.Has(2 * q - g(x)), "range"); Is(!range.Has(q), "not the asymptote");
+                var many = b.Q("Which graphs decrease"); for (int i = 0; i < many.Options.Length; i++) { var f = F(Notation.Split(many.Options[i])[1]); bool falls = Enumerable.Range(-20, 40).All(k => f(k / 4.0 + 0.25) < f(k / 4.0)); Is(falls == many.Rights.Contains(i), many.Options[i]); }
+                var parts = Notation.Split(b.Q("Find the equation").Ask); var h = F(b.Q("Find the equation").Reply.Model); double hq = NumbersIn(parts[3]).x; foreach (var pt in new[] { NumbersIn(parts[5]), NumbersIn(parts[7]) }) Close(h(pt.x), pt.y, 1e-9, "h goes through the point"); Close(Math.Min(Math.Abs(h(60) - hq), Math.Abs(h(-60) - hq)), 0, 1e-6, "h has the asymptote");
+                var k0 = F(Notation.Split(b.Q("x-intercept").Ask)[3]); Close(k0(NumbersIn(b.Q("x-intercept").Reply.Model).x), 0, 1e-9, "root"); var w = b.Q("Doubling backwards"); double full = NumbersIn(w.Ask).x; Close(Math.Pow(2, NumbersIn(w.Reply.Model).x) / Math.Pow(2, full), 0.25, 1e-9, "a quarter");
+            }
+        });
     }
 
     /// <summary>Every Show and Prove leaves a whole scene with readable names, and Show does not give the answer away.</summary>
