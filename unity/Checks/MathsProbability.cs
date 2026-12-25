@@ -62,5 +62,40 @@ public static partial class LabTests
             }
             Is(earned == 20, $"only {earned} of 20");
         });
+        yield return ("tree-roads: the people who arrive agree with drawing every pair of balls", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("tree-roads", seed); var s = b.E.Scene;
+                for (int round = 0; round < 3; round++)
+                {
+                    var n = NumbersList(b.E.Message); bool back = b.E.Message.Contains("puts the first ball back"); int R = (int)n[1], B = (int)n[2], T = R + B;
+                    b.Set("up-red", R).Set("up-blue", back ? B - 1 : B).Press("gate"); Is(b.E.Message.StartsWith("The gate stays closed"), "wrong baskets must not open the gate");
+                    b.Set("up-red", back ? R : R - 1).Set("up-blue", B).Set("low-red", R).Set("low-blue", back ? B : B - 1).Press("gate"); string words = b.E.Message.Split(new[] { "every end where " }, StringSplitOptions.None)[1].Split('.')[0]; b.Wait(14);
+                    // Draw every pair of balls, one by one. Balls 0 to R-1 are red.
+                    var ends = new int[4]; int all = 0; for (int i = 0; i < T; i++) for (int j = 0; j < T; j++) if (back || i != j) { all++; ends[(i < R ? 0 : 2) + (j < R ? 0 : 1)]++; }
+                    // Count the people who stand on each place.
+                    var people = s.Props.Where(p => p.Visible && p.Model.Name == "ProbabilityLearner").ToArray(); Is(people.Length == all, $"{people.Length} people for {all} pairs");
+                    for (int e = 0; e < 4; e++) { string tap = "tap end" + e; Is(people.Count(p => s.Pick(new V3(p.At.X, 20, p.At.Z), new V3(0, -1, 0), 0) == tap) == ends[e], $"seed {seed}, round {round + 1}, end {e}"); }
+                    bool Want(int e) => words switch { "both balls are red" => e == 0, "the two balls have different colours" => e == 1 || e == 2, "at least one ball is blue" => e > 0, "at least one ball is red" => e < 3, _ => throw new Exception(words) };
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round, "nothing is yellow yet"); for (int e = 0; e < 4; e++) if (Want(e)) b.Press("end" + e);
+                    double hit = Enumerable.Range(0, 4).Where(Want).Sum(e => ends[e]); var f = b.E.Formula().Trim('`').Split('='); Close(Expr.Read(f[1]).Value, hit / all, 1e-9, "the products in the formula"); Close(Expr.Read(f[2]).Value, hit / all, 1e-9, "the formula");
+                    b.Record(); Close(b.E.Table.Rows[round][2].Number, hit, 0, "people"); Close(Expr.Read(b.E.Table.Rows[round][3].Text.Trim('`').Split('=')[0]).Value, hit / all, 1e-9, "probability"); if (round < 2) b.Press("next").Wait(0.1);
+                }
+            }
+        });
+        yield return ("tree-roads: the answers agree with drawing every pair of balls", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("tree-roads", seed); double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; List<double> N(string c) => NumbersList(b.Q(c).Ask); string at = $"seed {seed}: ";
+                var n = N("A branch without putting back"); int R = (int)n[0], T = R + (int)n[1], blue = 0, then = 0, same = 0, all = 0;
+                for (int i = 0; i < T; i++) for (int j = 0; j < T; j++) if (i != j) { all++; if (i >= R) { blue++; if (j < R) then++; } if (i < R == j < R) same++; }
+                Close(A("A branch without putting back"), (double)then / blue, 1e-9, at + "branch"); Close(A("Two ends without putting back"), (double)same / all, 1e-9, at + "same colour");
+                var w = N("A tree about the weather"); int late = 0; for (int i = 0; i < 10; i++) for (int j = 0; j < 10; j++) if (j < (i < w[0] * 10 - 1e-9 ? w[1] : w[2]) * 10 - 1e-9) late++; Close(A("A tree about the weather"), late / 100.0, 1e-9, at + "late");
+                int m = (int)NumbersList(b.Q("At least one").Ask.Split(new[] { "question has" }, StringSplitOptions.None)[1])[0], some = 0; for (int i = 0; i < m * m * m; i++) if (i % m == 0 || i / m % m == 0 || i / m / m == 0) some++; Close(A("At least one"), (double)some / (m * m * m), 1e-9, at + "at least one");
+                var q = N("How many blue balls"); double red = q[0], left = A("How many blue balls"); Close(red / (red + left) * (red / (red + left)), q[1], 1e-9, at + "blue balls"); Is(left > 0 && left == Math.Floor(left), at + "whole");
+            }
+        });
     }
 }

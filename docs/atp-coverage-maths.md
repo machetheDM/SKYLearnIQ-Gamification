@@ -88,7 +88,7 @@ only its own section.
 | --- | --- |
 | Venn diagrams for two and three events; P(A or B); complementary events | `venn-field`, `exam-probability-venn-sports`\* |
 | Mutually exclusive and independent events: the difference | `venn-field`, `two-way-table`\*, `exam-probability-events`\* |
-| Tree diagrams, with and without putting back | `tree-roads`\*, `exam-probability-bag-tree`\*, `exam-probability-rain-traffic`\* |
+| Tree diagrams, with and without putting back | `tree-roads`, `exam-probability-bag-tree`\*, `exam-probability-rain-traffic`\* |
 | Contingency tables and testing for independence | `two-way-table`\*, `exam-probability-table`\* |
 | Relative frequency in many tries comes close to the probability | `many-tries`\* |
 | Counting principle: codes, number plates, with and without repeats | `number-plates`\*, `exam-probability-pin-codes`\* |
