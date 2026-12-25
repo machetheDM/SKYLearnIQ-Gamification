@@ -177,9 +177,9 @@ def CalculusCart():
 
 @model
 def CalculusVillage():
-    """Room: green hills with round huts and a clinic. The ground is at z = 0."""
+    """Room: green hills with round huts and a clinic, cut open in front, so that a second graph can stand below the ground at z = 0."""
     rnd = random.Random(12)
-    join("Ground", [box("veld", (220, 100, 0.2), (0, 28, -0.12), mat("Matte", "9DB565")), box("road", (220, 2.6, 0.05), (0, 5.4, -0.02), mat("Matte", "D8BE97"))])
+    join("Ground", [box("veld", (220, 80, 0.4), (0, 40.6, -0.22), mat("Matte", "9DB565")), box("soil", (220, 1, 30), (0, 1.3, -15.3), mat("Matte", "B4875A")), box("clay", (220, 1, 30), (0, 1.25, -17.2), mat("Matte", "9A6F48")), box("road", (220, 2.6, 0.05), (0, 5.4, -0.02), mat("Matte", "D8BE97"))])
     hills = [from_bmesh("hill", lambda bm, r=r: bmesh.ops.create_uvsphere(bm, u_segments=28, v_segments=14, radius=r), mat("Matte", c), at=(x, y, -r * 0.72), smooth=True) for x, y, r, c in ((-34, 58, 32, "86A85A"), (4, 66, 38, "7D9F55"), (40, 60, 34, "8CAE5E"))]
     join("Hills", hills)
     huts = []

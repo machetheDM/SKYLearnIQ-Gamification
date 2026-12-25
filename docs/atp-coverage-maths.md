@@ -75,12 +75,12 @@ only its own section.
 | The derivative from first principles for ax² + bx + c, ax³, a/x and c | `secant-to-tangent`, `exam-calculus-first-principles`\* |
 | The rules and the notations f′(x), D<sub>x</sub>, dy/dx, y′ | `growing-square`, `exam-calculus-rules`\* |
 | Equations of tangents to graphs | `headlight-tangent`, `exam-calculus-tangent-road`\* |
-| Second derivative, concavity and points of inflection | `three-graphs`\*, `exam-calculus-cubic-concave`\* |
+| Second derivative, concavity and points of inflection | `three-graphs`, `exam-calculus-cubic-concave`\* |
 | Remainder and factor theorems; factorising cubics | `factor-theorem-box`, `exam-calculus-cubic-graph`\* |
-| Cubic graphs: intercepts, turning points, nature of roots, finding the equation, transformations | `cubic-coaster`\*, `exam-calculus-cubic-graph`\*, `exam-calculus-find-cubic`\*, `exam-calculus-cubic-concave`\* |
-| Drawing and reading the graph of f′ | `three-graphs`\*, `exam-calculus-derivative-graph`\* |
+| Cubic graphs: intercepts, turning points, nature of roots, finding the equation, transformations | `cubic-coaster`, `exam-calculus-cubic-graph`\*, `exam-calculus-find-cubic`\*, `exam-calculus-cubic-concave`\* |
+| Drawing and reading the graph of f′ | `three-graphs`, `exam-calculus-derivative-graph`\* |
 | Optimisation: area, volume, distance, cost | `fold-a-box`\*, `exam-calculus-water-tank`\*, `exam-calculus-rectangle-under-curve`\* |
-| Rates of change; motion: velocity and acceleration | `filling-cone`\*, `three-graphs`\*, `exam-calculus-motion`\*, `exam-calculus-filling-dam`\* |
+| Rates of change; motion: velocity and acceleration | `filling-cone`\*, `three-graphs`, `exam-calculus-motion`\*, `exam-calculus-filling-dam`\* |
 
 ### Counting and probability (15 marks)
 

@@ -23,7 +23,7 @@ namespace Quest.Lab
         public override string Aim => "Pack all the blocks of a cubic into a box without a gap. The box shows the remainder theorem and the factor theorem.";
         public override string[] Method => new[]
         {
-            "The blocks are one `x^3`, and some of `x^2`, `x` and 1. Together they are `f(x)`.",
+            "One block is `x^3` (blue). The others are `x^2` (green), `x` (amber) and 1 (red). Together they are `f(x)`.",
             "Choose the height `x + k` of the box. Count the small red blocks that are left over, or that are missing.",
             "Compare that number with `f(-k)`. Record it for at least two heights.",
             "When nothing is left over, share the green strips between the right side and the front until the floor is a full rectangle."
@@ -53,7 +53,7 @@ namespace Quest.Lab
             Ready(); Ask();
         }
 
-        void Ready() { free = blind = false; now = crates[round]; k.Value = now.Contains(5) ? 1 : 5; k.Set(5); right.Value = 0; right.Max = Math.Max(1, M); if (!done.Contains(round)) Message = $"Crate {round + 1} of 3. Change the height of the box until no small red blocks are left over or missing."; }
+        void Ready() { free = blind = false; now = crates[round]; k.Max = Math.Min(5, B - 1); k.Value = k.Max; right.Value = 0; right.Max = Math.Max(1, M); if (!done.Contains(round)) Message = $"Crate {round + 1} of 3. Change the height of the box until no small red blocks are left over or missing."; }
 
         void Say()
         {
@@ -96,7 +96,7 @@ namespace Quest.Lab
             return new Cell[] { round + 1, $"`x + {K}`", -K * K * K + B * K * K - C * K + D, Left };
         }
 
-        Action Look(Func<int[]> r, int height, int strips, string say, bool hide = false) => () => { free = true; blind = hide; now = r(); k.Value = height; right.Max = Math.Max(1, M); right.Value = strips; Message = say; };
+        Action Look(Func<int[]> r, int height, int strips, string say, bool hide = false) => () => { free = true; blind = hide; now = r(); k.Max = Math.Max(height, Math.Min(5, B - 1)); k.Value = height; right.Max = Math.Max(1, M); right.Value = strips; Message = say; };
 
         void Ask()
         {

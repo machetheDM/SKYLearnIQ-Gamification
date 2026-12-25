@@ -46,6 +46,13 @@ namespace Quest.Lab
         public static Shape Top(this Shape s, Func<double, double> f, double from, double to, double low, double high, double z, double back, int n = 90) =>
             s.Sheet(n, 1, (u, v) => { double x = from + (to - from) * u; return new V3(x, Math.Min(high, Math.Max(low, f(x))), z + (back - z) * v); });
 
+        /// <summary>Looks straight at a part of the scene and steps back until it fits between the readings and the formula, for two planes together.</summary>
+        public static void Fit(this Scene s, double x0, double x1, double y0, double y1, double top, double bottom, double side = 22)
+        {
+            double unit = Math.Max((x1 - x0) / Math.Max(60, s.ScreenWide - 2 * side), (y1 - y0) / Math.Max(60, s.ScreenHigh - top - bottom));
+            s.Look((x0 + x1) / 2, (y0 + y1) / 2 + (top - bottom) / 2 * unit, 0, unit * s.ScreenHigh / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * s.ScreenHigh / s.ScreenWide), 0, 0);
+        }
+
         /// <summary>How much further back the camera must stand on a small screen, where the readings and the formula take a larger part of the height.</summary>
         public static double Back(this Scene s) => s.ScreenHigh / Math.Max(100, s.ScreenHigh - 140) / 1.315;
 

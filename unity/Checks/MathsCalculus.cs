@@ -84,7 +84,7 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 60; seed++)
             {
-                var b = new Bench("headlight-tangent", seed); var e = b.E; var slider = (LabSlider)e.Controls[0]; var road = Side(Notation.Split(b.Read("The road"))[1]); var plane = e.Scene.Planes[0];
+                var b = new Bench("headlight-tangent", seed); var e = b.E; var slider = (LabSlider)e.Controls[0]; var road = Side(Notation.Split(b.Read("Road"))[1]); var plane = e.Scene.Planes[0];
                 for (int round = 0; round < 3; round++)
                 {
                     int n = e.Table.Rows.Count; e.Record(); Is(e.Table.Rows.Count == n, $"seed {seed}: round {round + 1} must not start solved"); bool found = false;
@@ -110,7 +110,7 @@ public static partial class LabTests
                 q = b.Q("Tangent with a given gradient"); t = Notation.Split(q.Ask); var g = Side(t[1]); double m = Slope(Side(t[3]), 0); var p = NumbersIn(q.Reply.Model); Close(g.At(_ => p.x), p.y, 1e-9, at + "on the graph"); Close(Slope(g, p.x), m, 1e-5, at + "parallel");
                 double bb = Expr.Read(b.Q("Find b from a tangent").Reply.Model).Value, cc = Expr.Read(b.Q("Find c from a tangent").Reply.Model).Value; t = Notation.Split(b.Q("Find b from a tangent").Ask); var tan = Side(t[1]); var quad = Side(t[3]);
                 double Gap(double x) => quad.At(n => n == "b" ? bb : n == "c" ? cc : x) - tan.At(_ => x); Close(Gap(1), 0, 1e-9, at + "h touches the line"); Is(Gap(0.99) > 0 && Gap(1.01) > 0, at + "and stays above it");
-                var bend = b.Q("Tangent above or below the graph"); var road = Side(Notation.Split(b.Read("The road"))[1]); var cond = NumberLine.Read(Notation.Split(bend.Options[bend.Right])[1]); double mid = cond.Pieces.SelectMany(r => new[] { r.Low, r.High }).First(v => !double.IsInfinity(v));
+                var bend = b.Q("Tangent above or below the graph"); var road = Side(Notation.Split(b.Read("Road"))[1]); var cond = NumberLine.Read(Notation.Split(bend.Options[bend.Right])[1]); double mid = cond.Pieces.SelectMany(r => new[] { r.Low, r.High }).First(v => !double.IsInfinity(v));
                 foreach (double x in new[] { mid - 1, mid + 1 }) Is(cond.Has(x) == Slope(road, x + 0.1) < Slope(road, x - 0.1), at + "concave down");
             }
             var w = new Bench("headlight-tangent", 5); var qb = w.Q("Find b from a tangent"); var qc = w.Q("Find c from a tangent"); double c0 = Expr.Read(qc.Reply.Model).Value, b0 = Expr.Read(qb.Reply.Model).Value; for (int i = 0; i < 2; i++) qb.Type(Exact.Num(b0 + 20)); qc.Type(Exact.Num(c0 - 20)); Is(qc.Got == 2, "c follows from a wrong b");
@@ -124,7 +124,7 @@ public static partial class LabTests
                 for (int crate = 0; crate < 3; crate++)
                 {
                     var f = Side(Notation.Split(b.Read("The blocks"))[1]); int good = 0;
-                    for (int k = 5; k >= 1; k--)
+                    for (int k = (int)((LabSlider)e.Controls[0]).Max; k >= 1; k--)
                     {
                         b.Set("k", k).Wait(0.05); double left = f.At(_ => -k); if (crate < 2 || k > 2) { b.Record(); var row = e.Table.Rows.Last(); Close(row[2].Number, left, 1e-9, "f(−k)"); Close(row[3].Number, left, 1e-9, "blocks left over"); }
                         // The volume of all the blocks in the scene is f(x), for this size of x.
@@ -154,7 +154,84 @@ public static partial class LabTests
                 q = b.Q("The sides of a box"); t = Notation.Split(q.Ask); var v = Side(t[1]); double side = Expr.Read(q.Reply.Model).At(_ => 0), height = Expr.Read(t[3]).At(_ => 0), other = v.At(_ => 0) / side / height; Is(side > other, at + "the longest side"); foreach (double x in new[] { 1.5, 6 }) Close((x + side) * (x + height) * (x + other), v.At(_ => x), 1e-9, at + "volume of the crate");
             }
         });
+        foreach (var more in new[] { MathsCalculusCoaster(), MathsCalculusDrone() }) foreach (var x in more) yield return x;
     }
+
+    // ---- cubic-coaster
+    static IEnumerable<(string, Action)> MathsCalculusCoaster()
+    {
+        yield return ("cubic-coaster: each track can be built from its points alone", () =>
+        {
+            double[] fronts = { -2, -1, -0.5, -0.25, 0.25, 0.5, 1, 2 };
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("cubic-coaster", seed); var e = b.E;
+                for (int round = 0; round < 3; round++)
+                {
+                    var at = e.Scene.Signs.Where(s => s.Visible && s.Text.Length > 2 && "ABCD".Contains(s.Text[0]) && s.Text[1] == '`').OrderBy(s => s.Text[0]).Select(s => NumbersIn(s.Text)).ToArray(); int n = e.Table.Rows.Count; e.Record(); Is(e.Table.Rows.Count == n, "not solved at the start");
+                    // Only the points that the learner sees are used here.
+                    double[] roots; double y, x;
+                    if (round == 0) { Is(at.Length == 4, "four points"); roots = at.Take(3).Select(p => p.x).ToArray(); (x, y) = at[3]; }
+                    else if (round == 1) { Is(at.Length == 3, "three points"); roots = new[] { at[0].x, at[0].x, at[1].x }; (x, y) = at[2]; }
+                    else { Is(at.Length == 2, "two points"); (x, y) = at[1]; roots = new[] { at[0].x, at[0].x, at[0].x + 1.5 * (x - at[0].x) }; }
+                    double a = y / roots.Aggregate(1.0, (v, r) => v * (x - r)); int i = Array.FindIndex(fronts, v => Math.Abs(v - a) < 1e-9); Is(i >= 0, $"seed {seed} track {round + 1}: a = {a}");
+                    b.Set("a", i).Set("p", roots[0]).Set("q", roots[1]).Set("r", roots[2]).Wait(0.1).Record(); double F(double v) => a * roots.Aggregate(1.0, (w, r) => w * (v - r));
+                    var turns = NumbersList(e.Table.Rows[round][3].Text); Is(turns.Count == 4, "two turning points"); for (int k = 0; k < 4; k += 2) { Close(F(turns[k]), turns[k + 1], 0.06, "on the graph"); Close((F(turns[k] + 0.01) - F(turns[k] - 0.01)) / 0.02, 0, 0.1, "level"); if (round == 2) Is(at.Any(p => Math.Abs(p.x - turns[k]) < 0.01), "a given turning point"); }
+                    if (round < 2) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(e.Percent == 100, "100%");
+            }
+        });
+        yield return ("cubic-coaster: turning points, inflection and roots are right by searching", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("cubic-coaster", seed); string at = $"seed {seed}: "; var f = Side(Notation.Split(b.Q("Local minimum").Ask)[1]); double F(double x) => f.At(_ => x); var low = NumbersIn(b.Q("Local minimum").Reply.Model);
+                Close(F(low.x), low.y, 1e-9, at + "on the graph"); Is(F(low.x - 0.01) > low.y && F(low.x + 0.01) > low.y, at + "a minimum");
+                double mid = Expr.Read(b.Q("Point of inflection").Reply.Model).Value; double Bow(double x) => F(x + 0.1) + F(x - 0.1) - 2 * F(x); Close(Bow(mid), 0, 1e-9, at + "inflection"); var cup = NumberLine.Read(b.Q("Where a graph is concave up").Reply.Model); for (double x = -7.03; x < 7; x += 0.31) Is(cup.Has(x) == Bow(x) > 0, $"{at}concave up at {x}");
+                // Count the roots of f(x) = k by the changes of sign.
+                var three = NumberLine.Read(b.Q("Values of k for three roots").Reply.Model); for (int k = -40; k <= 40; k++) { int cuts = 0; for (double x = -12.013; x < 12; x += 0.05) if (F(x) - k > 0 != F(x + 0.05) - k > 0) cuts++; bool end = three.Pieces.Any(p => p.Low == k || p.High == k); if (end) Is(!three.Has(k), at + "end points"); else Is(three.Has(k) == (cuts == 3), $"{at}k = {k} gives {cuts}"); }
+                var q = b.Q("Equation of a cubic graph"); var g = Side(q.Reply.Model); var points = NumbersList(q.Ask); for (int i = 0; i < 8; i += 2) Close(g.At(_ => points[i]), points[i + 1], 1e-9, at + "the graph goes through the points");
+            }
+            var c = new Bench("cubic-coaster", 4); var one = c.Q("Point of inflection"); var two = c.Q("Where a graph is concave up"); one.Type("7"); one.Type("7"); two.Type("x > 7"); Is(two.Got == 2, "concavity follows from a wrong point of inflection");
+        });
+    }
+
+    // ---- three-graphs
+    static IEnumerable<(string, Action)> MathsCalculusDrone()
+    {
+        yield return ("three-graphs: the graph of the gradients makes the drone follow the plan", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("three-graphs", seed); var e = b.E; double Slope(double t) { b.Set("t", t).Wait(0.02); return NumbersIn(b.Read("Gradient of the tangent")).x; } double Plan(double t) { b.Set("t", t).Wait(0.02); return NumbersIn(b.Read("Planned height")).x; }
+                for (int flight = 0; flight < 3; flight++)
+                {
+                    // Read the gradients with the slider, as a learner does.
+                    var zeros = Enumerable.Range(0, 9).Select(i => i / 2.0).Where(t => Math.Abs(Slope(t)) < 1e-9).ToArray(); Is(zeros.Length == 2, $"seed {seed}: {zeros.Length} times with velocity 0"); double mid = (zeros[0] + zeros[1]) / 2, most = Slope(mid);
+                    foreach (double t in new[] { 0.5, 1.5, 3.5 }) Close((Plan(t + 0.05) - Plan(t - 0.05)) / 0.1, Slope(t), 0.12, "the gradient is that of the height graph");
+                    int n = e.Table.Rows.Count; e.Record(); Is(e.Table.Rows.Count == n, "not solved at the start"); b.Set("t1", zeros[0]).Set("t2", zeros[1]).Set("peak", most).Press("play").Wait(2.4); var drone = e.Scene.Props.First(p => p.Model.Name == "CalculusDrone"); double height = drone.At.Y / e.Scene.Planes[0].UnitY, time = NumbersIn(b.Read("Time")).x; Close(height, Plan(time), 0.15, $"seed {seed}: the drone is on the plan");
+                    b.Record(); if (flight < 2) b.Press("next").Wait(0.05);
+                }
+                b.AnswerAll(); Is(e.Percent == 100, "100%");
+            }
+        });
+        yield return ("three-graphs: velocity, acceleration and the graph of f′ are right by numbers", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("three-graphs", seed); string at = $"seed {seed}: "; var q = b.Q("Velocity at one time"); var parts = Notation.Split(q.Ask); var s = Side(parts[1]); double S(double t) => s.At(_ => t); const double h = 1e-3; double V(double t) => (S(t + h) - S(t - h)) / (2 * h); double A(double t) => (S(t + h) + S(t - h) - 2 * S(t)) / h / h;
+                double when = Side(parts[7]).Value; Close(Expr.Read(q.Reply.Model).Value, V(when), 1e-4, at + "velocity"); Close(Expr.Read(b.Q("Acceleration at one time").Reply.Model).Value, A(when), 1e-4, at + "acceleration"); for (double t = 0; t <= 4; t += 0.1) Is(S(t) > 0, at + "the drone stays above the ground");
+                var down = NumberLine.Read(b.Q("When does the drone go down").Reply.Model); for (double t = 0.03; t < 4; t += 0.11) Is(down.Has(t) == S(t + 0.01) < S(t - 0.01), $"{at}down at {t}"); double least = Enumerable.Range(0, 401).OrderBy(i => V(i / 100.0)).First() / 100.0; Close(Expr.Read(b.Q("When is the velocity least").Reply.Model).Value, least, 0.011, at + "least velocity");
+                // Add up the graph of f′ that is in the scene to find f, and look for its maximum.
+                q = b.Q("Read a turning point from the graph of f′"); q.Show(); b.Wait(0.1); var curve = b.E.Scene.Planes[1].Seen(); double F(double x) { double sum = 0; for (int i = 0; i < 400; i++) sum += curve(x * (i + 0.5) / 400) * x / 400; return sum; }
+                double top = Expr.Read(q.Reply.Model).Value; Is(F(top) > F(top - 0.1) && F(top) > F(top + 0.1), at + "a local maximum"); var other = b.Q("Where f increases or decreases"); bool up = other.Ask.Contains("INCREASE"); var where = NumberLine.Read(other.Reply.Model); for (double x = -0.95; x < 5; x += 0.3) Is(where.Has(x) == (up ? F(x + 0.01) > F(x - 0.01) : F(x + 0.01) < F(x - 0.01)), $"{at}f at {x}");
+            }
+            var c = new Bench("three-graphs", 3); var draw = c.E.Questions[0]; draw.CheckDrawing(); Is(!draw.Closed && draw.Codes.Count == 0, "no try is lost before Show me"); draw.Show(); c.Wait(0.1).Set("t1", 1).Set("t2", 3); draw.CheckDrawing(); Is(draw.Codes.Count == 1 && draw.Codes[0].EndsWith("velocity"), "a wrong turning point is marked");
+        });
+    }
+    /// <summary>The graph that the plane shows now.</summary>
+    static Func<double, double> Seen(this Plane p) { var d = (List<Drawn>)typeof(Plane).GetField("things", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(p); return d.OfType<Curve>().Single(c => c.Visible).F; }
 
     /// <summary>The volume of a set of boxes in block units, with the seams between them closed again.</summary>
     static double Volume(Shape s, double unit, double seam)

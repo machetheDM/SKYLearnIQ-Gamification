@@ -11,7 +11,7 @@ namespace Quest.Lab
     /// </summary>
     public class HeadlightTangent : MathsActivity
     {
-        const string InkM = "4ADE9C", InkA = "7DB4FF", Beam = "FDE68A", Track = "7DB4FF"; const double UX = 2.2, UY = 0.8, Small = 0.3, Lamp = 0.68 * Small, Nose = 1.94 * Small;
+        const string InkM = "4ADE9C", InkA = "7DB4FF", Beam = "FDE68A", Track = "7DB4FF"; const double UX = 2.2, UY = 0.8, Small = 0.42, Lamp = 0.68 * Small, Nose = 1.94 * Small;
         class Road
         {
             public int S, P, V;                          // the sign, the middle and the height of the middle
@@ -47,7 +47,7 @@ namespace Quest.Lab
             Scene.Shapes[first + 1].Colour = "5B6B99"; Scene.Shapes[first + 1].Alpha = 0.35; Scene.Shapes[first + 2].Colour = "E2E8F0";      // the grid and the axes, for the dark
             beam = plane.Polygon(Beam, Beam); beam.Pixels = 0; beam.Alpha = 0.42; path = plane.Curve(Track, x => road.F(x)); path.Pixels = 2.5; tangent = plane.Line("FBBF24"); tangent.Dashed = true; tangent.Pixels = 2.5; cable = plane.Line("F87171"); cable.Pixels = 4;
             cableName = plane.Name("", 0, 0, 60, "B91C1C"); at = plane.Spot("FFFFFF", 0, 0, "P", 110); at.Pixels = 4; mark = plane.Name("", 0, 0, 60);
-            disc = Scene.Add("CalculusReflector"); disc.Scale = 0.62; car = Scene.Add("FamilyCar"); car.Scale = Small;
+            disc = Scene.Add("CalculusReflector"); disc.Scale = 0.62; car = Scene.Add("FamilyCar"); car.Scale = Small; car["Body"].Colour = "F97316";
 
             place = Slider("x", "Place of the car, `x`", road.P - 2, road.P + 2, 0.05, road.P); place.Format = v => Text.Num(v);
             Button("next", "Next round", () => { round++; Ready(); }, true).Visible = () => !free && round < 2 && kept.Contains(round);
@@ -55,7 +55,7 @@ namespace Quest.Lab
             grip = plane.Grip("car", "the car", 0, 0, (x, y) => place.Set(x), 0.05, "7DB4FF");
 
             Formula = () => hide ? "`y - f(a) = f'(a)(x - a)`" : $"`y = {Line(place.Value)}`";
-            Read("Car at", () => $"`x = {Num(place.Value)}`"); Read("Gradient of the beam", () => hide ? "?" : $"`f'({Num(place.Value)}) = {Num(road.D(place.Value))}`"); Read("The road", () => $"`f(x) = {road.Text}`");
+            Read("Car", () => $"`x = {Num(place.Value)}`"); Read("Gradient", () => hide ? "?" : $"`f'({Num(place.Value)}) = {Num(road.D(place.Value))}`"); Read("Road", () => $"`f(x) = {road.Text}`");
             Table.Columns = new[] { new Column("Round", "", 0), new Column("`x`"), new Column("`f(x)`"), new Column("`f'(x)`"), new Column("Beam") };
             Ready(); Ask();
         }
@@ -83,9 +83,11 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
+            foreach (var n in Scene.Signs) n.Card = true;          // the numbers on the axes need a card in the dark
             plane.Window(road.P - 2.2, road.P + 2.2, 0, 7.5); plane.Fill(78, 66); double x = place.Value, y = road.F(x), m = road.D(x), tilt = Math.Atan(m * UY / UX);
             string k = road.Text; if (k != key) { key = k; double a = road.P - 2.2, b = road.P + 2.2; Func<double, double> g = v => Ground(v / UX) * UY; front.Front(g, a * UX, b * UX, -0.3, 6, 0, 120); top.Top(g, a * UX, b * UX, -0.3, 6, 0, 1.6, 120); }
-            at.To(x, y); at.Name.Text = hide ? "P" : $"P`{Point(x, y)}`"; plane.Put(grip, x, y - Lamp / UY); plane.Put(grip, x, y);
+            at.To(x, y); at.Name.Text = hide ? "P" : $"P`{Point(x, y)}`"; // The grip lies in the ground under the car, so that it doesn't hide the car.
+            plane.Put(grip, Math.Min(road.P + 2.15, Math.Max(road.P - 2.15, x)), Math.Max(0.35, Ground(x) - 0.75));
             double c = Math.Cos(tilt), s = Math.Sin(tilt); car.At = new V3(x * UX + Lamp * s, y * UY - Lamp * c, 0.62); car.Turn = new V3(0, 0, tilt * 180 / Math.PI);
             // The beam starts at the lamps and goes on until it meets the ground or leaves the picture.
             double lx = x + Nose * c / UX, far = lx, step = 0.02; double Y(double v) => y + m * (v - x); while (far < plane.X1 && Y(far) < plane.Y1 && Y(far) > Ground(far)) far += step; far = Math.Min(far, plane.X1);
