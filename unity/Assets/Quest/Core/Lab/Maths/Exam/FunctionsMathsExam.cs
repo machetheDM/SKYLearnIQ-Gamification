@@ -11,6 +11,8 @@ namespace Quest.Lab
             () => new GardenPaths(),
             () => new SlideOverArch(),
             () => new WetlandRoad(),
+            () => new TheatreLights(),
+            () => new DeltaKite(),
         };
     }
 }
