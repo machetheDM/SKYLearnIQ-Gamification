@@ -102,3 +102,39 @@ def StatisticsExamFlag():
             bm.faces.new([v[i] for i in f])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     join("Cloth", [from_bmesh("cloth", cloth, mat("Flat", "EA580C"))])
+
+
+# ---- a school nursery with pots of spekboom. The soil in the pots is the line where the height is 0
+@model
+def StatisticsExamNursery():
+    """Room: a nursery under shade net with its floor at z = 0. A long bench has its top at z = 7.1 and its front at y = -0.9. A white board stands behind it, from z = 7.4 to z = 19.4."""
+    post, net = mat("Matte", "8A6B4A"), mat("Matte", "5F7F63")
+    join("Ground", [box("floor", (300, 160, 0.2), (0, 30, -0.1), mat("Matte", "C9B08A"))] + [box("path", (300, 8, 0.02), (0, -8, 0.012), mat("Matte", "BDA27A"))])
+    join("Bench", [box("top", (27, 3.6, 0.3), (0, 0.9, 6.95), WOOD, 0.05), box("front", (27, 0.12, 1.1), (0, -0.86, 6.3), mat("Matte", "A47A4B"), 0.03)] + [box("leg", (0.5, 0.5, 6.8), (x, y, 3.4), post) for x in (-12.6, -4.2, 4.2, 12.6) for y in (-0.5, 2.3)])
+    join("Board", [box("panel", (25.5, 0.2, 12), (-0.4, 2.2, 13.4), mat("Flat", "FBFCFE")), box("rim", (26.1, 0.3, 0.3), (-0.4, 2.2, 19.5), post, 0.04)] + [box("side", (0.3, 0.3, 12.3), (-0.4 + s * 12.9, 2.2, 13.4), post, 0.04) for s in (-1, 1)])
+    wall = [box("net", (300, 0.6, 70), (0, 42, 35), net)] + [box("post", (0.9, 0.9, 70), (k * 20 - 150, 41.4, 35), post) for k in range(16)] + [box("beam", (300, 0.7, 0.9), (0, 41.3, z), post) for z in (14, 34, 54)]
+    join("Wall", wall)
+    rows, green = [], (mat("Matte", "6FA04A"), mat("Matte", "588A3C"), mat("Matte", "7FB05A"))
+    for y in (22, 32):
+        rows += [box("bed", (130, 5, 3), (0, y, 1.5), mat("Matte", "7A5236"))] + [round_ball("bush", 2 + 0.5 * math.sin(i * 2.4 + y), (i * 5.2 - 62, y, 4.2), green[(i + y) % 3], 2) for i in range(25)]
+    join("Beds", rows)
+
+
+@model
+def StatisticsExamSpekboom():
+    """A spekboom cutting in a pot. The soil is at z = 0. The part Stem is 1 high: stretch it. The parts Leaves0 to Leaves6 end at their own z = 0: Leaves0 belongs at the top of the plant, and the others below it."""
+    leaf = (mat("Matte", "5E9C3E"), mat("Matte", "79B54E"))
+    join("Pot", [lathe("pot", [(0, -1.5), (0.33, -1.5), (0.42, -0.28), (0.47, -0.28), (0.47, 0.06), (0.41, 0.06), (0.4, -0.02), (0, -0.02)], mat("Flat", "F6E9D2"), seg=18), tube("soil", 0.4, 0.04, (0, 0, 0), mat("Matte", "5A4030"), seg=16)])
+    join("Stem", [tube("stem", 0.05, 1, (0, 0, 0.5), mat("Matte", "9B4A3A"), seg=8)], (0, 0, 0))
+    for k in range(7):
+        some = []
+        for i in range(5 if k else 4):
+            a, r = i * math.tau / (5 if k else 4) + k * 0.7, 0.29 if k else 0.17
+            o = round_ball("leaf", 1, (0, 0, 0), leaf[(i + k) % 2])
+            o.data.transform(Matrix.Translation((r * math.cos(a), r * math.sin(a), -0.13)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Diagonal((0.24, 0.2, 0.13, 1)))
+            some.append(o)
+        if not k:
+            o = round_ball("tip", 1, (0, 0, 0), leaf[1])
+            o.data.transform(Matrix.Translation((0, 0, -0.1)) @ Matrix.Diagonal((0.09, 0.09, 0.1, 1)))
+            some.append(o)
+        join(f"Leaves{k}", some, (0, 0, 0))
