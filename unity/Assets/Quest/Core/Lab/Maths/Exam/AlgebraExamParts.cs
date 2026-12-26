@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using static Quest.Lab.Exact;
 
@@ -17,6 +18,15 @@ namespace Quest.Lab
         /// <summary>The numbers in "x = 2 or x = -3", or in one value.</summary>
         public static double[] Values(string typed) => System.Text.RegularExpressions.Regex.Split(typed, @"\bor\b|\band\b|;")
             .Select(p => p.IndexOf('=') >= 0 ? p.Substring(p.LastIndexOf('=') + 1) : p).Select(p => Expr.Read(p).Value).ToArray();
+
+        /// <summary>Flat tiles in one surface, each a shape without hollow sides that lies on the ground, with its corners from above against the clock. The faces stay flat.</summary>
+        public static Shape Slabs(this Shape s, IEnumerable<V3[]> tiles, double high)
+        {
+            var at = new List<V3>(); var tri = new List<int>(); var up = new V3(0, high, 0);
+            void Face(params V3[] c) { int n = at.Count; at.AddRange(c); for (int i = 1; i + 1 < c.Length; i++) tri.AddRange(new[] { n, n + i, n + i + 1 }); }
+            foreach (var tile in tiles) { var c = tile.Reverse().ToArray(); Face(c.Select(v => v + up).ToArray()); for (int i = 0; i < c.Length; i++) { var a = c[i]; var b = c[(i + 1) % c.Length]; Face(b, b + up, a + up, a); } }
+            return s.Set(at, tri);
+        }
 
         public static double Delta(double a, double b, double c) => b * b - 4 * a * c;
         /// <summary>The two roots, the smaller one first.</summary>

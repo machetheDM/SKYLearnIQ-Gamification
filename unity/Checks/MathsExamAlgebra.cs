@@ -148,5 +148,29 @@ public static partial class LabTests
                 AlgebraFollows("exam-algebra-two-paths", seed, "A linear equation that hides in the exponents", "x = 7 or x = -9", "The values of the other letter", b => { var y = AlgebraAnswers(b.Q("The values of the other letter"))[0]; var x = AlgebraAnswers(b.Q("A linear equation that hides in the exponents"))[0]; return $"y = {Exact.Num(7 - x + y)} or y = {Exact.Num(-9 - x + y)}"; });
             }
         });
+        yield return ("exam-algebra-surd-tiles: tiles are built one after the other, and every sum, root and power is worked out in full", () =>
+        {
+            // The longest sides of the tiles, one after the other, with Pythagoras.
+            var spoke = new List<double> { 0, 1 }; for (int k = 1; k < 200; k++) spoke.Add(Math.Sqrt(spoke[k] * spoke[k] + 1));
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-surd-tiles", seed); string at = $"seed {seed}"; var area = b.Q("Add surds from the areas of tiles"); var which = NumbersList(area.Ask); Close(AlgebraAnswer(area), spoke[(int)which[0]] / 2 + spoke[(int)which[1]] / 2, 1e-9, at + ": the areas");
+                var show = b.Q("Make the denominator rational"); double Side(string line, double v) => Expr.Read(line.Trim('`').Split('=').Last()).At(_ => v); foreach (double v in new[] { 1, 2.5, 7, 40 }) { foreach (string line in show.Steps.Lines) Close(Side(line, v), 1 / (Math.Sqrt(v) + Math.Sqrt(v + 1)), 1e-9, at + ": " + line); Is(Math.Abs(Side(show.Steps.Extra[0], v) - Side(show.Steps.Lines[2], v)) > 0.01, at + ": the extra line is right"); }
+                var sum = b.Q("A long sum in which terms cancel"); var roots = NumbersList(AlgebraIn(sum.Ask)[0]); double from = roots[1], to = roots.Last(), total = 0; Is(from >= 4 && to > from + 20, $"{at}: from {from} to {to}"); for (double k = from; k < to; k++) total += 1 / (spoke[(int)k] + spoke[(int)k + 1]); Close(AlgebraAnswer(sum), total, 1e-9, at + ": the sum");
+                foreach (string name in new[] { "A fraction with a root under the line", "The product of two roots" }) { var solve = b.Q(name); var own = AlgebraSides(AlgebraWith(solve, "=")); AlgebraSameRoots(at + " " + name, AlgebraZeros(own, -9.4873, 70, 20000), solve.Reply.Model); }
+                var power = b.Q("Powers that are too large for a calculator"); var part = System.Text.RegularExpressions.Regex.Match(AlgebraIn(power.Ask)[0], @"sqrt\(\((\d+)\^(\d+) ([+-]) \d+\^(\d+)\)/\((\d+) \* \d+\^(\d+)\)\)"); System.Numerics.BigInteger N(int k) => System.Numerics.BigInteger.Parse(part.Groups[k].Value); System.Numerics.BigInteger P(int k) => System.Numerics.BigInteger.Pow(N(1), (int)N(k));
+                var top = part.Groups[3].Value == "+" ? P(2) + P(4) : P(2) - P(4); var low = N(5) * P(6); Is(top % low == 0, at + ": not whole"); double answer = AlgebraAnswer(power); Is(answer > 1 && top / low == new System.Numerics.BigInteger(answer * answer), at + ": the powers");
+                // Show stops the slider before the answer, and no reading or label has a decimal number that gives it away.
+                var x = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "x"); foreach (string name in new[] { "A fraction with a root under the line", "The product of two roots" }) { var q = b.Q(name); q.Show(); b.Wait(0.05); Is(x.Max < AlgebraAnswers(q).Max() && b.Read("Area") == "?" && b.Read("Sides") == "?", at + ": Show gives the answer away"); Is(b.E.Scene.Signs.Where(g => g.Visible).All(g => !g.Text.Contains("=")), at + ": a label gives a length"); }
+                if (seed > 20) continue;
+                (double wide, double deep) Size(string colour) { var g = b.E.Scene.Shapes.First(c => c.Visible && c.Colour == colour).Points; var u = g.Where((_, i) => i % 3 == 0); var v = g.Where((_, i) => i % 3 == 2); return (u.Max() - u.Min(), v.Max() - v.Min()); }
+                var tile = b.Q("A fraction with a root under the line"); tile.Type(tile.Reply.Model); Is(tile.Got == 5, tile.Feedback); tile.Prove(); b.Wait(0.05); var s1 = Size("C97B5C"); Close(s1.wide, s1.deep, 1e-6, at + ": 45°"); Is(b.E.Scene.Signs.Any(g => g.Visible && g.Text == "45°"), at + ": the angle");
+                var panel = b.Q("The product of two roots"); panel.Type(panel.Reply.Model); Is(panel.Got == 4, panel.Feedback); panel.Prove(); b.Wait(0.05); var s2 = Size("6FB7D9"); Close(s2.wide * s2.deep / (2.6 * 2.6), x.Value, 1e-6, at + ": the area of the panel"); Close(x.Value, AlgebraAnswer(panel), 1e-9, at + ": Prove");
+                // The floor: the pieces of the ruler are as long as the fractions, and the tiles go round once without a gap or an overlap.
+                sum.Type(sum.Reply.Model); sum.Prove(); b.Wait(0.05); double Low(string colour, int k) { var g = b.E.Scene.Shapes.First(c => c.Visible && c.Colour == colour).Points; return g.Where((_, i) => i % 3 == 0).Skip(24 * k).Take(24).Min(); } double High(string colour, int k) { var g = b.E.Scene.Shapes.First(c => c.Visible && c.Colour == colour).Points; return g.Where((_, i) => i % 3 == 0).Skip(24 * k).Take(24).Max(); }
+                for (int k = 1; k <= 15; k++) { string colour = k % 2 == 1 ? "DC2626" : "FBBF24"; int place = (k - 1) / 2; Close((High(colour, place) - Low(colour, place)) / 2, 1 / (spoke[k] + spoke[k + 1]), 1e-6, $"{at}: piece {k} of the ruler"); }
+                Is(Enumerable.Range(1, 16).Sum(k => Math.Asin(1 / spoke[k + 1])) < 2 * Math.PI, "the tiles overlap");
+            }
+        });
     }
 }
