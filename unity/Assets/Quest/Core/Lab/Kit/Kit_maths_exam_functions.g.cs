@@ -12,6 +12,7 @@ namespace Quest.Lab
             new Model("FunctionsExamAgapanthus", new[] { "Flower", "Leaves" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("FunctionsExamWetland", new[] { "Ground", "Hills", "Sky", "Tufts" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("FunctionsExamCrane", new[] { "Crane" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("FunctionsExamTube", new[] { "Body", "Shirt" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

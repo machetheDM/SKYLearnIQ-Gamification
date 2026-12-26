@@ -85,3 +85,18 @@ def FunctionsExamCrane():
     for s in (-1, 1):
         parts += [pipe("leg", [(-0.01, s * 0.05, 0.44), (-0.03, s * 0.05, 0.23), (0.0, s * 0.05, 0)], 0.013, leg, 6), pipe("foot", [(-0.04, s * 0.05, 0.01), (0.08, s * 0.05, 0.01)], 0.012, leg, 5)]
     join("Crane", parts, (0, 0, 0))
+
+
+# ---- the water slide over the arch ----------------------------------------------------------------------------------------
+@model
+def FunctionsExamTube():
+    """A child in a swimming ring, about 1 unit high, who sits on z = 0 and slides to the right. The part Shirt can take any colour."""
+    skin, hair, ring = mat("Matte", "7A4B2E"), mat("Matte", "1B1512"), mat("Paint", "F43F5E")
+    parts = [pipe("ring", [(0.36 * math.cos(k * math.tau / 24), 0.36 * math.sin(k * math.tau / 24), 0.13) for k in range(25)], 0.13, ring, 10)]
+    parts += [pipe("band", [(0.36 * math.cos(t) + 0.137 * math.cos(u) * math.cos(t), 0.36 * math.sin(t) + 0.137 * math.cos(u) * math.sin(t), 0.13 + 0.137 * math.sin(u)) for u in (k * math.tau / 10 for k in range(11))], 0.02, WHITE, 5) for t in (k * math.tau / 6 for k in range(6))]
+    parts += [ball("head", 0.15, (-0.1, 0, 0.8), skin), ball("hair", 0.155, (-0.125, 0, 0.83), hair)]
+    for s in (-1, 1):
+        parts += [pipe("leg", [(-0.05, s * 0.08, 0.2), (0.3, s * 0.12, 0.33), (0.62, s * 0.12, 0.22)], 0.065, skin, 8), ball("foot", 0.075, (0.66, s * 0.12, 0.24), skin)]
+        parts += [pipe("arm", [(-0.1, s * 0.15, 0.56), (0.0, s * 0.3, 0.74), (0.06, s * 0.33, 1.0)], 0.045, skin, 8), ball("hand", 0.055, (0.06, s * 0.33, 1.03), skin)]
+    join("Body", parts, (0, 0, 0))
+    join("Shirt", [lathe("shirt", [(0, 0.12), (0.17, 0.14), (0.17, 0.4), (0.15, 0.58), (0.06, 0.66), (0, 0.66)], mat("Matte", "FFFFFF"), at=(-0.1, 0, 0), seg=14)], (0, 0, 0))

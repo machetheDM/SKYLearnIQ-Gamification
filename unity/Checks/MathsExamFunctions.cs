@@ -148,5 +148,41 @@ public static partial class LabTests
                 return line(1) > line(0) ? $"({-c} ; {x + c})" : $"({c} ; {c - x})";
             });
         });
+        yield return ("exam-functions-exponential-parabola: the answers are right when the graphs are searched", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-exponential-parabola", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); var second = Notation.Split(e.Problem[1]); var f = FunctionsRead(Notation.Split(e.Problem[0])[1]); seen.Add(string.Join(" ", e.Problem)); FunctionsSlips(e, at);
+                string domain = second.First(t => t.Contains("<= x <")), model = Q("Equation of an exponential graph from its asymptote").Reply.Model; var ends = domain.Split(new[] { "<=", "<" }, StringSplitOptions.None); double from = Expr.Read(ends[0]).Value, to = Expr.Read(ends[2]).Value, pillar = Expr.Read(Notation.Split(e.Problem[2]).First(t => t.StartsWith("DT =")).Split('=')[1]).Value;
+                double top = double.MinValue, place = 0; for (int i = -1600; i <= 1600; i++) if (f(i / 160.0) > top + 1e-12) { top = f(i / 160.0); place = i / 160.0; }
+                var D = NumbersIn(Q("Turning point of the arch").Reply.Model); Close(D.x, place, 1e-9, at + "D"); Close(D.y, top, 1e-9, at + "D");
+                AlgebraTruth(at, Q("Where the arch increases"), x => f(x + 1e-6) > f(x) + 1e-12);
+                var two = NumberLine.Read(Q("f(x) = k with two positive roots").Reply.Model.Replace("k", "x")); var never = NumberLine.Read(Q("f(x) − k is always negative").Reply.Model.Replace("k", "x"));
+                for (double k = -3.0625; k < 12; k += 0.625) { var r = FunctionsZeros(x => f(x) - k, -14.0137, 14); Is(two.Has(k) == (r.Count == 2 && r[0] > 0), $"{at}two positive roots for k = {k}"); Is(never.Has(k) == (r.Count == 0 && f(0) < k), $"{at}always negative for k = {k}"); }
+                Is(!two.Has(f(0)) && !two.Has(top) && !never.Has(top) && two.Has(f(0) + 0.01) && two.Has(top - 0.01) && never.Has(top + 0.01), at + "the ends for k");
+                // The slide: it has the form that the problem gives, its asymptote is as high as D, and the pillar is as long as the problem says.
+                var g = FunctionsRead(model); double steps = (g(1) - g(2)) / (g(0) - g(1)); string given = second.First(t => t.StartsWith("g(x) =")); Close(steps, Expr.Read(given.Substring(given.IndexOf("* (") + 2).Split(new[] { "^x" }, StringSplitOptions.None)[0]).Value, 1e-9, at + "the base"); Close(g(60), top, 1e-9, at + "the asymptote"); Close(g(place) - top, pillar, 1e-9, at + "DT");
+                var range = NumberLine.Read(Q("Range when the domain has ends").Reply.Model.Replace("y", "x")); double most = double.MinValue, least = double.MaxValue; for (int i = 0; i < 4000; i++) { double y = g(from + (to - from) * i / 4000); most = Math.Max(most, y); least = Math.Min(least, y); Is(range.Has(y - 1e-9), at + "every height of the slide is in the range"); }
+                Is(range.Pieces.Count == 1 && !range.Has(most + 1e-4) && !range.Has(g(to)) && Math.Abs(range.Pieces[0].Low - least) < 0.01 && Math.Abs(range.Pieces[0].High - most) < 1e-9 && range.Has(range.Pieces[0].High), at + "the range");
+                var always = NumberLine.Read(Q("g(x) − k is always positive").Reply.Model.Replace("k", "x")); foreach (double k in new[] { top - 5, top - 0.01, top, top + 0.01, g(to), top + 3 }) Is(always.Has(k) == Enumerable.Range(-30, 61).All(i => g(i) > k), $"{at}g(x) − k for k = {k}");
+                if (seed > 40) continue;
+                b.Pick("mode", "A rope at the height `k`"); foreach (var (k, n) in new[] { (top, "1"), (top - 0.25, "2"), (top + 0.25, "0") }) { b.Set("k", k).Wait(0.04); Is(b.Read("Rope meets `f`") == n, $"{at}the reading for k = {k}"); }
+                // The child sits on the slide from the first point to the last one, and never touches the arch.
+                b.Pick("mode", "The child on the slide"); var plane = e.Scene.Planes[0]; var child = e.Scene.Props.First(p => p.Model.Name == "FunctionsExamTube"); for (double x = from; x <= to; x += 0.5) { b.Set("x", x).Wait(0.02); var here = plane.Of(child.At); Close(here.x, x, 1e-9, at + "the child"); Close(here.y, g(x), 0.1, at + "the child"); Is(g(x) > f(x) + 0.05, at + "the slide goes through the arch"); }
+            }
+            Is(seen.Count > 45, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-functions-exponential-parabola: a wrong D or a wrong equation still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-exponential-parabola", first = "Turning point of the arch", g = "Equation of an exponential graph from its asymptote"; AlgebraFollows(id, seed, first, "(5 ; 11)", "Where the arch increases", _ => "x < 5"); AlgebraFollows(id, seed, first, "(5 ; 11)", "f(x) − k is always negative", _ => "k > 11");
+                AlgebraFollows(id, seed, first, "(5 ; 11)", "f(x) = k with two positive roots", b => $"{Exact.Num(FunctionsRead(Notation.Split(((ExamProblem)b.E).Problem[0])[1])(0))} < k < 11");
+                AlgebraFollows(id, seed, first, "(5 ; 11)", g, b => { var p = ((ExamProblem)b.E).Problem; string low = new[] { "(1/2)", "(1/3)", "(2/3)" }.First(t => p[1].Contains(t + "^x")); return $"y = ({Notation.Split(p[2]).First(t => t.StartsWith("DT =")).Split('=')[1].Trim()}) * {low}^(x - 5) + 11"; });
+                AlgebraFollows(id, seed, g, "y = 2^x + 20", "Range when the domain has ends", b => { var n = Notation.Split(((ExamProblem)b.E).Problem[1]).First(t => t.Contains("<= x <")).Split(new[] { "<=", "<" }, StringSplitOptions.None); return $"2^({n[0]}) + 20 <= y < 2^({n[2]}) + 20"; });
+                AlgebraFollows(id, seed, g, "y = 3 * (1/2)^x + 20", "g(x) − k is always positive", _ => "k <= 20");
+            }
+        });
     }
 }
