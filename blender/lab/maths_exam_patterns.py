@@ -66,3 +66,85 @@ def PatternsExamField():
             cones += [tube("cone", 0.22, 0.5, (x, y, 0.27), mat("Paint", "F97316"), seg=14, top=0.05), box("foot", (0.5, 0.5, 0.04), (x, y, 0.02), mat("Paint", "F97316"))]
     join("Cones", cones)
     join("Sky", [box("sky", (420, 0.1, 220), (0, 90, 40), mat("Flat", "BFE1F5"))])
+
+
+# ---- the diver at Sodwana Bay ---------------------------------------------------------------------------------------------
+@model
+def PatternsExamSea():
+    """Room: the sea. The surface is at z = 0 and the sand at z = -9.3. The water is empty from y = -1 to 3. A boat lies at x = -1.2, behind y = 1."""
+    top, deep, bands = (0x4F, 0xB3, 0xD9), (0x12, 0x3F, 0x73), 16
+    water = []
+    for i in range(bands):
+        c = "".join(f"{round(a + (b - a) * i / (bands - 1)):02X}" for a, b in zip(top, deep))
+        water.append(box("band", (120, 0.2, 0.7), (0, 9, -0.35 - 0.7 * i), mat("Flat", c)))
+    join("Water", water)
+    join("Surface", [box("top", (120, 9, 0.05), (0, 4.5, -0.03), mat("Flat", "A9DDF0")), box("line", (120, 0.05, 0.07), (0, 0, -0.03), mat("Flat", "E6F6FC"))])
+    sand, rnd = mat("Matte", "C9B787"), random.Random(11)
+    floor = [box("sand", (120, 14, 8), (0, 3, -13.3), sand)]
+    for _ in range(26):                             # low hills of sand and dark rocks
+        x, y = rnd.uniform(-26, 26), rnd.uniform(3.4, 8)
+        floor += [lathe("hill", [(rnd.uniform(1.2, 2.6), 0), (0.9, 0.22), (0, 0.32)], sand, at=(x, y, -9.32), seg=14)]
+        floor += [ball("rock", rnd.uniform(0.25, 0.6), (rnd.uniform(-26, 26), rnd.uniform(3.4, 7.5), -9.3), mat("Matte", rnd.choice(("5D6470", "4C5563", "6E6A62")))) for _ in range(2)]
+    join("Floor", floor)
+    coral = []
+    for i in range(34):
+        x, y, c = rnd.uniform(-24, 24), rnd.uniform(3, 7), mat("Matte", rnd.choice(("E4572E", "F2A541", "C94F7C", "7A5BA6", "3E9C8F")))
+        if i % 3 == 0:                              # a fan of branches
+            coral += [pipe("branch", [(x, y, -9.3), (x + 0.16 * k, y, -9.0), (x + 0.3 * k, y, -9.0 + rnd.uniform(0.4, 0.8))], 0.055, c, seg=6) for k in (-2, -1, 0, 1, 2)]
+        elif i % 3 == 1:                            # a round coral
+            coral += [ball("brain", rnd.uniform(0.3, 0.5), (x, y, -9.2), c)]
+        else:                                       # tubes
+            coral += [lathe("tube", [(0.08, 0), (0.14, 0.6 + 0.12 * k), (0.09, 0.6 + 0.12 * k), (0.05, 0.1)], c, at=(x + 0.24 * k, y, -9.3), seg=8) for k in range(3)]
+    join("Coral", coral)
+    fish = []
+    for gx, gy, gz, c in ((1.2, 6, -2.2, "F4C542"), (9.4, 6, -2.6, "F08A4B"), (4.6, 7, -7.4, "F4C542")):
+        for _ in range(8):
+            x, y, z, m = gx + rnd.uniform(-1.2, 1.2), gy + rnd.uniform(-0.8, 0.8), gz + rnd.uniform(-0.6, 0.6), mat("Matte", c)
+            fish += [side_profile("fish", [(-0.2, 0), (-0.08, 0.09), (0.1, 0.07), (0.2, 0), (0.1, -0.07), (-0.08, -0.09)], 0.06, m, at=(x, y, z), bevel=0.01), side_profile("tail", [(-0.32, 0.09), (-0.17, 0), (-0.32, -0.09)], 0.03, m, at=(x, y, z), bevel=0.005)]
+    join("Fish", fish)
+    white, red, dark = mat("Paint", "F8FAFC"), mat("Paint", "DC2626"), mat("Matte", "334155")
+    boat = [side_profile("hull", [(-1.5, 0.42), (1.75, 0.5), (1.2, -0.22), (-1.35, -0.22)], 1.3, white, at=(-1.2, 1.9, 0)), side_profile("stripe", [(-1.5, 0.3), (1.66, 0.38), (1.6, 0.28), (-1.48, 0.2)], 1.34, mat("Paint", "F97316"), at=(-1.2, 1.9, 0), bevel=0.01),
+            box("deck", (2.4, 1.1, 0.06), (-1.3, 1.9, 0.44), WOOD), box("motor", (0.28, 0.32, 0.6), (-2.85, 1.9, 0.42), dark, 0.05), box("shade", (1.5, 1.2, 0.06), (-1.45, 1.9, 1.3), mat("Paint", "1D4ED8"), 0.02)]
+    boat += [tube("post", 0.03, 0.84, (-1.45 + 0.68 * s, 1.9 + 0.5 * t, 0.88), dark, seg=8) for s in (-1, 1) for t in (-1, 1)]
+    boat += [box("flag", (0.5, 0.03, 0.34), (-0.42, 1.9, 1.32), red), side_profile("sash", [(-0.25, 0.17), (-0.15, 0.17), (0.25, -0.17), (0.15, -0.17)], 0.05, white, at=(-0.42, 1.9, 1.32), bevel=0.005), tube("mast", 0.025, 1.1, (-0.68, 1.9, 0.98), dark, seg=8)]
+    join("Boat", boat)
+    hills = [side_profile("dunes", [(-60, 0), (-60, 1.6), (-44, 2.8), (-30, 1.9), (-18, 3.1), (-4, 2.0), (8, 2.9), (22, 1.8), (36, 3.2), (60, 1.5), (60, 0)], 1, mat("Matte", "6E9A62"), at=(0, 40, 0), bevel=0.02), box("beach", (120, 1, 0.8), (0, 38, 0.4), mat("Matte", "E9D9A8"))]
+    join("Land", hills + [box("far", (160, 30, 0.05), (0, 24, -0.03), mat("Flat", "6FC3DF"))])
+    join("Sky", [box("sky", (340, 0.1, 190), (0, 60, 40), mat("Flat", "BFE1F5"))])
+
+
+@model
+def PatternsExamDiver():
+    """A scuba diver who swims to +x, 1,7 long, with her middle at the origin. LegA and LegB kick about their hips. The yellow box on her arm is the dive computer."""
+    suit, skin, pink, dark = mat("Matte", "1F2937"), mat("Matte", "8D5A3B"), mat("Paint", "EC4899"), mat("Matte", "0F172A")
+    body = [side_profile("chest", [(-0.28, 0.1), (0.2, 0.15), (0.34, 0.08), (0.34, -0.08), (0.2, -0.14), (-0.28, -0.1)], 0.3, suit, bevel=0.05), box("vest", (0.34, 0.34, 0.27), (0.1, 0, 0.0), pink, 0.06)]
+    body += [ball("head", 0.14, (0.5, 0, 0.05), skin), ball("hood", 0.145, (0.475, 0, 0.075), suit), box("mask", (0.09, 0.2, 0.1), (0.61, 0, 0.07), mat("Paint", "FACC15"), 0.02), box("glass", (0.03, 0.17, 0.07), (0.655, 0, 0.07), mat("Matte", "BAE6FD"), 0.01), box("mouth", (0.08, 0.09, 0.07), (0.63, 0, -0.04), dark, 0.02)]
+    body += [pipe("hose", [(0.62, -0.05, -0.04), (0.45, -0.2, 0.02), (0.22, -0.12, 0.26)], 0.02, dark, seg=8)]
+    body += [pipe("arm", [(0.24, y, -0.06), (0.42, y * 1.15, -0.24), (0.66, y * 0.9, -0.24)], 0.055, suit, seg=8) for y in (-0.19, 0.19)] + [ball("hand", 0.06, (0.7, y * 0.9, -0.24), skin) for y in (-0.19, 0.19)] + [box("computer", (0.11, 0.1, 0.06), (0.56, -0.19, -0.18), mat("Paint", "FACC15"), 0.01)]
+    tank = lathe("tank", [(0, -0.33), (0.09, -0.32), (0.105, -0.26), (0.105, 0.2), (0.06, 0.29), (0.03, 0.31), (0.03, 0.36), (0, 0.36)], mat("Paint", "F8FAFC"), seg=16)
+    tank.data.transform(Matrix.Rotation(math.radians(90), 4, "Y"))
+    tank.location = (-0.02, 0, 0.25)
+    join("Body", body + [tank], (0, 0, 0))
+    for name, y in (("LegA", -0.09), ("LegB", 0.09)):
+        join(name, [pipe("leg", [(-0.24, y, 0), (-0.55, y, -0.02), (-0.86, y, 0.02)], 0.065, suit, seg=10), side_profile("fin", [(-0.84, 0.05), (-1.24, 0.09), (-1.24, 0.03), (-0.84, -0.04)], 0.17, pink, at=(0, y, 0), bevel=0.01)], (-0.24, y, 0))
+
+
+@model
+def PatternsExamTurtle():
+    """A sea turtle that swims to +x, 1,1 long, with its middle at the origin."""
+    skin, shell = mat("Matte", "8FA35B"), mat("Matte", "6B4F2A")
+    shape = lathe("shell", [(0, -0.1), (0.3, -0.08), (0.36, 0), (0.28, 0.12), (0.14, 0.19), (0, 0.21)], shell, seg=18)
+    shape.scale = (1.15, 0.9, 1)
+    parts = [shape, ball("head", 0.11, (0.53, 0, 0.04), skin), ball("neck", 0.09, (0.42, 0, 0.01), skin), ball("eye", 0.02, (0.59, -0.08, 0.07), BLACK)]
+    for s in (-1, 1):
+        parts += [side_profile("front", [(0.28, 0.02), (0.36, -0.04), (0.02, -0.4), (-0.06, -0.38)], 0.05, skin, at=(0, s * 0.27, 0), bevel=0.01), side_profile("back", [(-0.26, 0.02), (-0.2, -0.05), (-0.46, -0.16), (-0.5, -0.1)], 0.05, skin, at=(0, s * 0.2, 0), bevel=0.01)]
+    join("Turtle", parts, (0, 0, 0))
+
+
+@model
+def PatternsExamRobot():
+    """An underwater robot that looks to +x, 1,3 long, with its middle at the origin."""
+    yellow, dark, lamp = mat("Paint", "FACC15"), mat("Matte", "1F2937"), mat("Matte", "E0F2FE")
+    parts = [box("float", (1.2, 0.62, 0.26), (0, 0, 0.22), yellow, 0.05), box("frame", (1.1, 0.56, 0.06), (0, 0, -0.32), dark, 0.02), box("core", (0.8, 0.36, 0.26), (0, 0, -0.06), mat("Metal", "9CA3AF"), 0.03), tube("eye", 0.14, 0.2, (0.52, 0, -0.04), dark, seg=16), ball("lens", 0.11, (0.55, -0.05, -0.04), mat("Matte", "7DB4FF"))]
+    parts += [box("post", (0.06, 0.06, 0.52), (x, y, -0.08), dark) for x in (-0.5, 0.5) for y in (-0.25, 0.25)] + [tube("lamp", 0.06, 0.08, (0.4, -0.32, z), lamp, axis="Y", seg=12) for z in (0.02, -0.18)] + [tube("ring", 0.14, 0.1, (-0.3, -0.3, -0.06), dark, axis="Y", seg=16), tube("blade", 0.05, 0.12, (-0.3, -0.3, -0.06), BRASS, axis="Y", seg=8)]
+    join("Robot", parts, (0, 0, 0))

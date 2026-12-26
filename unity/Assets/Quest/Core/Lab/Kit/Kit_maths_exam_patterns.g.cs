@@ -9,6 +9,10 @@ namespace Quest.Lab
         {
             new Model("PatternsExamClinic", new[] { "Band", "Ground", "Openings", "Plants", "Roof", "Sky", "Tools", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("PatternsExamField", new[] { "Cones", "Grass", "Roof", "Sky", "Stand", "Track" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsExamSea", new[] { "Boat", "Coral", "Fish", "Floor", "Land", "Sky", "Surface", "Water" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsExamDiver", new[] { "Body", "LegA", "LegB" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsExamTurtle", new[] { "Turtle" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsExamRobot", new[] { "Robot" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

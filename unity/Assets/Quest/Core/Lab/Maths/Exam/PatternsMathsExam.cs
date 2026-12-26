@@ -9,6 +9,7 @@ namespace Quest.Lab
         {
             () => new BlockRace(),
             () => new MosaicPanels(),
+            () => new DiverDepth(),
         };
     }
 }
