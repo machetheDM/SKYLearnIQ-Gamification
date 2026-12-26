@@ -4,10 +4,10 @@ import random
 from .kit import *  # noqa: F401,F403
 
 
-def exam_leaf(x, y, z, a, b, c, m, turn=0.0, lean=0.0):
+def exam_leaf(x, y, z, a, b, c, m, turn=0.0, lean=0.0, fine=1):
     """A flat egg: a leaf, a stone or a hull part, leaned about y and then turned about z."""
     def build(bm):
-        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1)
+        bmesh.ops.create_icosphere(bm, subdivisions=fine, radius=1)
         bmesh.ops.scale(bm, vec=(a, b, c), verts=bm.verts)
         bmesh.ops.rotate(bm, matrix=Matrix.Rotation(math.radians(lean), 3, "Y"), verts=bm.verts)
     o = from_bmesh("leaf", build, m, at=(x, y, z), smooth=True)
@@ -60,3 +60,62 @@ def AlgebraExamPump():
     ribs = [tube("rib", 0.45, 0.05, (-1.35, y, 0.62), dark, axis="Y", seg=20) for y in (-0.36, -0.12, 0.12, 0.36)]
     join("Frame", ribs + [box("base", (1.6, 1.2, 0.14), (-1.1, 0, 0.07), dark, 0.02), box("foot", (0.5, 0.9, 0.2), (-1.35, 0, 0.2), dark), box("switch", (0.3, 0.12, 0.36), (-0.8, -0.4, 0.95), mat("Paint", "F5B81C"), 0.02)])
     join("Pipe", [pipe("pipe", bend([(-0.8, 0, 0.8), (-0.8, 0, 5.0), (0.8, 0, 5.0), (0.8, 0, 4.66)], 0.3), 0.11, STEEL, 10), tube("ring", 0.17, 0.1, (0.8, 0, 4.7), dark, seg=12), pipe("inlet", bend([(-1.0, 0.3, 0.4), (-1.0, 1.6, 0.4), (-2.6, 1.6, 0.1)], 0.3), 0.1, mat("Matte", "475569"), 8)])
+
+
+# ---- the river at Port St Johns -------------------------------------------------------------------------------------------
+@model
+def AlgebraExamRiver():
+    """Room: the sky and the green hills behind a river. The ground and the water in front of y = 60 are made in code."""
+    rnd = random.Random(12)
+    join("Sky", [box("sky", (340, 0.1, 190), (0, 90, 40), mat("Flat", "CBE7F5"))])
+    hills = [exam_leaf(x, y, -1.5, w, 12, h, mat("Matte", c), fine=4) for x, y, w, h, c in ((-46, 74, 30, 19, "5E8A4C"), (44, 76, 32, 22, "6A9455"), (-20, 82, 26, 12, "7FA56B"), (22, 84, 24, 11, "88AC75"), (0, 80, 18, 7, "93B481"))]
+    hills += [ball("bush", rnd.uniform(1.2, 2.4), (s * rnd.uniform(16, 60), rnd.uniform(56, 63), 0.3), mat("Matte", rnd.choice(("4C7A3C", "587F3F", "3F6D38")))) for s in (-1, 1) for _ in range(16)]
+    join("Hills", hills)
+
+
+@model
+def AlgebraExamRiverTree():
+    """A wild banana on the bank of a river, about 3 high. It stands on z = 0."""
+    rnd, trunk, parts = random.Random(4), mat("Matte", "7A6248"), []
+    for x, y, h in ((0, 0, 1.7), (0.55, 0.3, 1.2), (-0.5, 0.35, 1.0)):
+        parts.append(tube("trunk", 0.1, h, (x, y, h / 2), trunk, axis="Z", seg=8))
+        for i in range(7):
+            a = i * math.tau / 7 + x
+            parts.append(exam_leaf(x + math.cos(a) * 0.5, y + math.sin(a) * 0.35, h + 0.42 + 0.12 * (i % 2), 0.68, 0.17, 0.03, mat("Matte", rnd.choice(("4E8B3A", "5F9C45", "3F7A34"))), a, -38 - 8 * (i % 2)))
+    join("Tree", parts, (0, 0, 0))
+
+
+@model
+def AlgebraExamReeds():
+    """A clump of reeds, about 0,8 wide and 1 high. It stands on z = 0, so stretch it to reach the bottom of the water."""
+    rnd, parts = random.Random(9), []
+    for i in range(12):
+        x, y, h = rnd.uniform(-0.36, 0.36), rnd.uniform(-0.3, 0.3), rnd.uniform(0.75, 1)
+        parts.append(tube("stem", 0.022, h, (x, y, h / 2), mat("Matte", rnd.choice(("6E9440", "82A64B", "587F35"))), axis="Z", seg=5))
+        if i % 2 == 0:
+            parts.append(exam_leaf(x, y, h * 0.95, 0.045, 0.045, 0.12, mat("Matte", "A67C4A")))
+        else:
+            parts.append(exam_leaf(x + 0.09, y, h * 0.72, 0.16, 0.02, 0.025, mat("Matte", "82A64B"), 0, -50))
+    join("Reeds", parts, (0, 0, 0))
+
+
+@model
+def AlgebraExamFerry():
+    """
+    A tourist boat with a flat bottom, seen from its front. The left side is at x = 0 and the water at z = 0. Keel and Deck are 1 wide and Keel is 1 deep: stretch them.
+    Cabin is 1,7 wide around its own middle: move it.
+    """
+    white, blue, glass, dark = mat("Paint", "F8FAFC"), mat("Paint", "1D4ED8"), mat("Matte", "274257"), mat("Matte", "334155")
+    join("Keel", [box("keel", (1, 7, 1), (0.5, 3.5, -0.5), mat("Paint", "B91C1C"))], (0, 0, 0))
+    join("Deck", [box("side", (1, 7, 0.42), (0.5, 3.5, 0.21), white), box("band", (1.004, 7.02, 0.1), (0.5, 3.5, 0.32), blue), box("rail", (1, 0.05, 0.05), (0.5, 0.06, 0.84), dark)]
+         + [box("post", (0.02, 0.05, 0.42), (0.02 + 0.24 * i, 0.06, 0.62), dark) for i in range(5)], (0, 0, 0))
+    cabin = [box("cabin", (1.5, 4, 1.1), (0, 3.4, 0.97), white, 0.03), box("screen", (1.2, 0.05, 0.42), (0, 1.38, 1.18), glass, 0.02), box("roof", (1.72, 4.5, 0.1), (0, 3.3, 1.57), blue, 0.03),
+             tube("mast", 0.03, 0.8, (0, 3, 2.0), dark, axis="Z", seg=8), box("flag", (0.42, 0.02, 0.24), (0.22, 3, 2.26), mat("Paint", "F5B81C")), box("door", (0.02, 0.06, 0.42), (0, 1.36, 1.18), white)]
+    cabin += [tube("ring", 0.15, 0.06, (s * 0.55, 1.36, 0.74), mat("Paint", "EA580C"), axis="Y", seg=16) for s in (-1, 1)] + [tube("hole", 0.075, 0.07, (s * 0.55, 1.35, 0.74), white, axis="Y", seg=12) for s in (-1, 1)]
+    join("Cabin", cabin, (0, 0, 0))
+
+
+@model
+def AlgebraExamPole():
+    """A striped pole in the river. The water is at z = 0; the pole goes 6 down and 1,9 up."""
+    join("Pole", [tube("band", 0.09, 0.38, (0, 0, -0.19 + 0.38 * i), mat("Paint", "DC2626" if i % 2 else "F8FAFC"), axis="Z", seg=12) for i in range(-15, 6)])

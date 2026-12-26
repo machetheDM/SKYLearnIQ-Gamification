@@ -51,6 +51,29 @@ public static partial class LabTests
                 b.Set("x", Math.Round(x, 1)).Set("time", t).Wait(0.1); double top = b.E.Scene.Shapes.Where(s => s.Visible && (s.Colour == "3B82F6" || s.Colour == "14B8A6")).Max(s => s.Points.Where((_, i) => i % 3 == 1).Max()); Close(top, 4.3, 0.2, at + ": the dam is full");
             }
         });
+        yield return ("exam-algebra-safe-depth: every place in the river is tested with the formula that the learner reads", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-safe-depth", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; string rule = AlgebraIn(e.Problem[1]).First(m => m.StartsWith("d =")).Substring(3); var f = Expr.Read(rule); double D(double x) => f.At(n => n == "x" ? x : throw new Exception(n));
+                var size = NumbersList(e.Problem[2]); double wide = size[0], needs = size[1]; var banks = AlgebraAnswers(b.Q("Where the product is zero")); AlgebraSameRoots(at, AlgebraZeros(D), b.Q("Where the product is zero").Reply.Model); double l = banks[0], r = banks[1]; Is(l < -2 && r > 2, at + ": the pole must stand in the water");
+                bool Enough(double x, double d) => x >= l && x <= r && D(x) >= d - 1e-9;
+                var deep = b.Q("Deep enough: a negative x²"); Close(NumbersList(deep.Ask.Substring(deep.Ask.IndexOf("least")))[0], needs, 1e-9, at + ": the same depth"); AlgebraTruth(at, deep, x => Enough(x, needs));
+                // The whole bottom of the boat, tested at many places.
+                AlgebraTruth(at, b.Q("The whole boat must fit"), x => Enumerable.Range(0, 41).All(i => Enough(x + wide * i / 40, needs)));
+                var reeds = b.Q("Outside the critical values, but in the river"); double h = NumbersList(reeds.Ask)[0]; Is(h < needs, at + ": reeds in the way of the boat"); AlgebraTruth(at, reeds, x => x >= l && x <= r && D(x) <= h + 1e-9);
+                var free = b.Q("Don't divide an inequality by x"); var side = AlgebraWith(free, ">").Split('>'); Expr u = Expr.Read(side[0]), v = Expr.Read(side[1]); AlgebraTruth(at, free, x => u.At(_ => x) > v.At(_ => x) + 1e-9, -9.9973, 11, 0.01);
+                double most = Enumerable.Range(0, 3001).Max(i => D(l + (r - l) * i / 3000)); var none = NumberLine.Read(b.Q("An inequality without a solution").Reply.Model); Is(!none.Has(most - 1e-6) && !none.Has(most) && none.Has(most + 1e-4), $"{at}: the deepest place is {most}");
+                // The scene: before question 1.3 the water hides the bottom, and afterwards the reading is the least depth under the boat.
+                b.Set("x", 0).Wait(0.05); Is(b.E.Scene.Shapes.Any(s => s.Visible && s.Colour == "8C7A55" && s.Alpha == 1), at + ": the water must be muddy"); if (seed > 30) continue;
+                foreach (var q in b.E.Questions) { q.Show(); b.Wait(0.05); Is(b.E.Scene.Planes[0].Numbers == false, at + ": Show gives numbers away in " + q.Number); }
+                var fits = b.Q("The whole boat must fit"); fits.Type(fits.Reply.Model); Is(fits.Closed && fits.Got == fits.Marks, fits.Feedback); fits.Prove(); b.Wait(0.05); double left = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "x").Value; Close(D(left + wide), needs, 1e-9, at + ": the boat touches the ground on its right side");
+            }
+        });
+        yield return ("exam-algebra-safe-depth: a wrong range still earns the marks for the boat", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-safe-depth", seed, "Deep enough: a negative x²", "-1,5 < x < 22", "The whole boat must fit", b => $"-1,5 < x < {22 - NumbersList(((ExamProblem)b.E).Problem[2])[0]}");
+        });
         yield return ("exam-algebra-two-pumps: a wrong root still earns the marks for pump B", () => { for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-two-pumps", seed, "The quadratic formula", "x = -1,11 or x = 3,33", "Reject a root and answer the question", b => Exact.Fixed(3.33 + NumbersList(((ExamProblem)b.E).Problem[0])[0], 2)); });
     }
 }
