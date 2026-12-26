@@ -9,6 +9,8 @@ namespace Quest.Lab
         {
             () => new VennTriathlon(),
             () => new LockerCodes(),
+            () => new PackhouseCrates(),
+            () => new BeadTree(),
         };
     }
 }
