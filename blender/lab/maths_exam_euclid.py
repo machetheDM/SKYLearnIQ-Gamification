@@ -75,3 +75,35 @@ def EuclidExamRoadCut():
         trees += [tube("trunk", 0.35, h, (x, 24, 6 + h / 2), mat("Matte", "6B4A2F"), axis="Z", seg=8)] + [exam_stone(x + rnd.uniform(-1.8, 1.8), 24 + rnd.uniform(-1, 1), 6 + h + rnd.uniform(-1, 1.6), 2.2, 2.2, rnd.uniform(1.8, 2.4), mat("Matte", c), 2) for _ in range(6)]
     join("Trees", trees)
     join("Sky", [box("sky", (300, 0.1, 160), (0, 60, 40), mat("Flat", "CDE7F7"))])
+
+
+# ---- the round window -----------------------------------------------------------------------------------------------------
+@model
+def EuclidExamLibraryWall():
+    """Room: a sandstone wall with a round window. The glass has a radius of 5 and its middle is the origin."""
+    rnd = random.Random(5)
+    join("Wall", [exam_wall("wall", 5.45, 40, -30, 30, 0.5, 0.8, mat("Matte", "E7D8BC"))])
+    joints, m = [], mat("Matte", "D2BF9C")
+    for row in range(-9, 10):
+        z = row * 2.0 + 1.0
+        for x0, x1 in ((-24, -math.sqrt(max(0, 6.7 ** 2 - z * z))), (math.sqrt(max(0, 6.7 ** 2 - z * z)), 24)):
+            joints.append(box("row", (x1 - x0, 0.04, 0.09), ((x0 + x1) / 2, 0.49, z), m))
+        for k in range(-6, 7):
+            x = k * 3.6 + (1.8 if row % 2 else 0)
+            if min(math.hypot(x, z), math.hypot(x, z + 2)) > 6.7:
+                joints.append(box("end", (0.09, 0.04, 2.0), (x, 0.49, z + 1), m))
+    join("Joints", joints)
+    stones = []
+    for i in range(20):
+        a, half = 2 * math.pi * i / 20, math.pi / 20 - 0.008
+        def build(bm, a=a, half=half):
+            ends = [(r, a + s) for r, turns in ((5.45, (-half, 0, half)), (6.6, (half, 0, -half))) for s in turns]
+            front, back = ([bm.verts.new((r * math.cos(t), y, r * math.sin(t))) for r, t in ends] for y in (0.32, 0.6))
+            bm.faces.new(front), bm.faces.new(back)
+            for k in range(6):
+                bm.faces.new((front[k], front[k - 1], back[k - 1], back[k]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        stones.append(from_bmesh("stone", build, mat("Matte", rnd.choice(("D8C4A0", "CDB68F", "E0CFAF")))))
+    join("Stones", stones)
+    join("Frame", [exam_ring("frame", 5.03, 5.5, 0.18, 0.7, mat("Matte", "B98B56"))])
+    join("Glass", [tube("glass", 5.2, 0.05, (0, 0.6, 0), mat("Flat", "F3F7FA"), axis="Y", seg=64)])

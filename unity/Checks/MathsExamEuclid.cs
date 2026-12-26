@@ -47,5 +47,31 @@ public static partial class LabTests
                 AlgebraFollows("exam-euclid-chord-lengths", seed, "Distance from the centre to a chord", "10,5", "Two parallel chords on both sides of the centre", b => { double r = NumbersList(((ExamProblem)b.E).Problem[0])[0], c = NumbersList(b.Q("Two parallel chords on both sides of the centre").Ask)[0] / 2; return Exact.Num(10.5 + Math.Sqrt(r * r - c * c)); });
             }
         });
+        yield return ("exam-euclid-circle-angles: every angle is right when it is measured on the circle", () =>
+        {
+            string[] asked = { "ACB", "BDC", "BCD", "AOB", "AEF", "ADE" };
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-circle-angles", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; b.Wait(0.04); var given = NumbersList(e.Problem[2]); var p = Pins(b); (double, double) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2]));
+                Close(Size("BAC"), given[0], 1e-7, at + ": BAC"); Close(Size("CAD"), given[1], 1e-7, at + ": CAD"); Close(Far(p["B"], p["C"]), Far(p["D"], p["E"]), 1e-9, at + ": BC = DE"); Close(Far(p["A"], p["C"]), 10, 1e-9, at + ": AC is a diameter"); Close(Size("DEF"), 180, 1e-5, at + ": DEF is a straight line"); foreach (char k in "ABCDE") Close(p[$"{k}"].radius, 5, 1e-9, $"{at}: {k} is on the circle");
+                var around = "ABCDE".Select(k => (Math.Atan2(p[$"{k}"].y, p[$"{k}"].x) - Math.Atan2(p["A"].y, p["A"].x) - 1e-9) % (2 * Math.PI)).Select(t => t > 0 ? t - 2 * Math.PI : t).ToArray(); for (int i = 1; i < 5; i++) Is(around[i] < around[i - 1] - 0.3, at + ": the letters go around the circle in order, and are not too close");
+                for (int i = 0; i < asked.Length; i++) { var q = b.E.Questions[i]; Is(q.Ask.Contains($"{asked[i][0]} hat({asked[i][1]}) {asked[i][2]}"), $"{at}: {q.Ask}"); double right = Expr.Read(q.Reply.Model).Value; Close(Size(asked[i]), right, 1e-6, $"{at}: {asked[i]}"); Is(right >= 15 && right <= 160, $"{at}: {asked[i]} is {right}"); }
+                // The proof: each statement holds for every place of D.
+                var move = (LabSlider)b.E.Controls[0]; foreach (double d in new[] { move.Min, move.Max, (move.Min + move.Max) / 2 })
+                {
+                    b.Set("d", d).Wait(0.04); p = Pins(b); Close(Size("CEB"), Size("BDC"), 1e-7, at + ": same segment"); Close(Size("BDC"), Size("DCE"), 1e-7, at + ": equal chords"); Close(Size("BCD") + Size("CBE"), 180, 1e-7, at + ": co-interior"); Close(Size("BCD") + Size("BED"), 180, 1e-7, at + ": opposite angles"); Close(Size("CBE"), Size("BED"), 1e-7, at + ": the conclusion");
+                    Close((p["E"].x - p["B"].x) * (p["D"].y - p["C"].y) - (p["E"].y - p["B"].y) * (p["D"].x - p["C"].x), 0, 1e-7, at + ": BE and CD are parallel");
+                }
+                Is(b.E.Readings.Skip(1).All(r => r.Value() == "?"), at + ": the sizes stay hidden");
+            }
+        });
+        yield return ("exam-euclid-circle-angles: a wrong angle still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                AlgebraFollows("exam-euclid-circle-angles", seed, "Angle in a semicircle", "71,5", "Angle at the centre", b => "143");
+                AlgebraFollows("exam-euclid-circle-angles", seed, "Exterior angle of a cyclic quadrilateral", "81,5", "Equal chords", b => Exact.Num(81.5 - NumbersList(((ExamProblem)b.E).Problem[2])[0]));
+            }
+        });
     }
 }
