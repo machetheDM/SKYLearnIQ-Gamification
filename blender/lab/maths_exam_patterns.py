@@ -167,3 +167,32 @@ def PatternsExamStoreroom():
     ladder = [pipe("side", [(13.2 + x, -0.9, 0), (13.2 + x, 0.4, 6.6)], 0.07, WOOD, seg=8) for x in (0, 1.3)] + [box("rung", (1.3, 0.12, 0.08), (13.85, -0.9 + 1.3 * k / 9, 6.6 * k / 9), WOOD) for k in range(1, 9)]
     join("Side", side + ladder)
     join("Lamps", [box("lamp", (4, 0.5, 0.14), (x, -2.5, 11), mat("Flat", "FFF7D6")) for x in (-7, 0, 7)] + [tube("cord", 0.02, 2, (x, -2.5, 12), dark, seg=6) for x in (-7, 0, 7)])
+
+
+# ---- the water-saving chain -----------------------------------------------------------------------------------------------
+@model
+def PatternsExamTown():
+    """Room: a dry open field between houses, at z = 0. A circle with radius 7.4 round the origin is empty. Behind it stands a water tower."""
+    dry, road, line = mat("Matte", "D9C08C"), mat("Matte", "8B8E93"), mat("Matte", "F3EFE6")
+    join("Ground", [box("veld", (200, 200, 0.2), (0, 0, -0.12), dry), tube("field", 7.4, 0.04, (0, 0, -0.012), mat("Matte", "CDB27A"), seg=64)])
+    join("Roads", [box("road", (200, 2.6, 0.04), (0, y, -0.01), road) for y in (15.5, -15.5)] + [box("road", (2.6, 200, 0.04), (x, 0, -0.012), road) for x in (-17, 17)] + [box("dash", (1.1, 0.12, 0.02), (x, y, 0.02), line) for y in (15.5, -15.5) for x in range(-60, 62, 3)])
+    rnd = random.Random(8)
+    walls, roofs, tanks, green = [], [], [], []
+    for x in range(-32, 33, 6):
+        for y in (-26, -20.5, -11, 11.2, 20.5, 26, 32):
+            if abs(abs(x) - 17) < 3.4 or (abs(x) < 9 and abs(y) < 12) and x * x + y * y < 120:
+                continue
+            cx, cy, w, d, h = x + rnd.uniform(-0.6, 0.6), y + rnd.uniform(-0.4, 0.4), rnd.uniform(2.6, 3.4), rnd.uniform(2.0, 2.6), rnd.uniform(1.1, 1.4)
+            walls += [box("wall", (w, d, h), (cx, cy, h / 2), mat("Matte", rnd.choice(("F1E3C6", "E7C9A9", "D8E3E0", "F4F1E8", "E9B7A0")))), box("door", (0.5, 0.06, 0.85), (cx - 0.3, cy - d / 2, 0.42), mat("Matte", "7C4A2D")), box("pane", (0.6, 0.06, 0.45), (cx + 0.6, cy - d / 2, 0.75), mat("Matte", "5B7F99"))]
+            roofs += [side_profile("roof", [(-w / 2 - 0.2, 0), (0, 0.75), (w / 2 + 0.2, 0)], d + 0.4, mat("Matte", rnd.choice(("9A4B33", "7F8A94", "5E7F5B", "A65D3A"))), at=(cx, cy, h), bevel=0.01)]
+            tanks += [tube("tank", 0.38, 1.0, (cx + w / 2 + 0.55, cy, 0.5), mat("Matte", "2F6B4F"), seg=14), tube("lid", 0.2, 0.1, (cx + w / 2 + 0.55, cy, 1.05), mat("Matte", "24543E"), seg=10)]
+            if rnd.random() < 0.6:
+                gx, gy = cx - w / 2 - 0.8, cy + rnd.uniform(-1, 1)
+                green += [tube("trunk", 0.08, 0.8, (gx, gy, 0.4), WOOD, seg=6)] + [lathe("leaf", [(0, 0.6), (0.62, 0.9), (0.7, 1.3), (0.4, 1.7), (0, 1.85)], mat("Matte", rnd.choice(("6E8B4A", "7D9450", "5F7F45"))), at=(gx, gy, 0), seg=9)]
+    join("Walls", walls)
+    join("Roofs", roofs)
+    join("Tanks", tanks)
+    join("Trees", green)
+    tower = [lathe("bowl", [(0, 4.4), (0.5, 4.5), (1.7, 5.6), (1.7, 7.0), (0, 7.7)], mat("Matte", "DCE5EA"), at=(-12.2, 9.5, 0), seg=24), tube("core", 0.45, 4.8, (-12.2, 9.5, 2.4), mat("Matte", "C2CCD3"), seg=14), tube("band", 1.74, 0.3, (-12.2, 9.5, 6.2), mat("Matte", "1D4ED8"), seg=24)]
+    join("Tower", tower)
+    join("Sky", [box("sky", (460, 0.1, 240), (0, 98, 40), mat("Flat", "BFE1F5"))])

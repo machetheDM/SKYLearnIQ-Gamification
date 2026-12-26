@@ -48,6 +48,15 @@ namespace Quest.Lab
             return this;
         }
 
+        /// <summary>A small person: a body that is narrow at the top, and a round head. At is between the feet.</summary>
+        public PatternsMesh Pawn(V3 at, double high)
+        {
+            const int Sides = 7; var outline = new[] { (0.2, 0.0), (0.21, 0.12), (0.11, 0.62), (0.05, 0.68), (0.14, 0.76), (0.15, 0.86), (0.09, 0.97), (0.0, 1.0) }; int first = points.Count;
+            foreach (var (r, y) in outline) for (int i = 0; i < Sides; i++) { double w = 2 * Math.PI * i / Sides; points.Add(To(at + new V3(r * Math.Sin(w), y, r * Math.Cos(w)) * high)); }
+            for (int k = 0; k + 1 < outline.Length; k++) for (int i = 0; i < Sides; i++) { int p = first + k * Sides + i, q = first + k * Sides + (i + 1) % Sides; triangles.AddRange(new[] { p, q, q + Sides, p, q + Sides, p + Sides }); }
+            return this;
+        }
+
         public Shape Into(Shape shape) => shape.Set(points, triangles);
     }
 
