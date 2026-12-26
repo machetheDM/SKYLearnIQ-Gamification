@@ -148,7 +148,7 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Definitions in all quadrants; ratios from a diagram without a calculator | `unit-circle-wheel`, `exam-trig-terminal-arm`\* |
+| Definitions in all quadrants; ratios from a diagram without a calculator | `unit-circle-wheel`, `exam-trig-terminal-arm` |
 | Special angles; reduction formulae; negative angles; co-functions | `reduction-mirrors`, `exam-trig-reduction`\* |
 | Identities: tan = sin/cos, square identity; proving identities and when they are undefined | `identity-balance`, `exam-trig-prove-identity`\* |
 | Compound angles: deriving and using them | `compound-angle-ladder`, `exam-trig-compound`\* |
