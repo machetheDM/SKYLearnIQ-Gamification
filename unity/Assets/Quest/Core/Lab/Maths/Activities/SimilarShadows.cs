@@ -51,13 +51,13 @@ namespace Quest.Lab
             card = board.Piece("BFDBFE", A, B, C); card.Thick = 0.004; card2 = board.Piece("FDBA74", D, E, F); card2.Thick = 0.05; card2.Alpha = 0.85; card2.Lift = 0.02;
             ground = board.Band("5B4A2A", B, far); ground.Line.Pixels = 2; treeLine = board.Band(EuclidBoard.Blue, A, B); poleLine = board.Band(EuclidBoard.Red, D, E); rayA = board.Band("D97706", A, T); rayD = board.Band("D97706", D, F); rayA.Line.Pixels = rayD.Line.Pixels = 3;
             one = board.Band(EuclidBoard.Blue, A, B, C, A); two = board.Band(EuclidBoard.Red, D, E, F, D); xy = board.Dashed(EuclidBoard.Purple, X, Y);
-            atT = board.Angle(A, T, B, EuclidBoard.Amber); atB = board.Angle(A, B, T, EuclidBoard.Blue, () => ""); atE = board.Angle(D, E, F, EuclidBoard.Red, () => ""); atT.Reach = 30;
+            atT = board.Angle(A, T, B, EuclidBoard.Amber, () => ""); atB = board.Angle(A, B, T, EuclidBoard.Blue, () => ""); atE = board.Angle(D, E, F, EuclidBoard.Red, () => ""); atT.Reach = 30;
             a1 = board.Angle(B, A, C, EuclidBoard.Amber, () => ""); a2 = board.Angle(E, D, F, EuclidBoard.Amber, () => ""); b1 = board.Angle(A, B, C, EuclidBoard.Green, () => ""); b2 = board.Angle(D, E, F, EuclidBoard.Green, () => ""); c1 = board.Angle(A, C, B, EuclidBoard.Pink, () => ""); c2 = board.Angle(D, F, E, EuclidBoard.Pink, () => ""); b1.Arcs = b2.Arcs = 2; c1.Arcs = c2.Arcs = 3;
             m1 = board.Angle(A, M, B, EuclidBoard.Amber, () => ""); m2 = board.Angle(P, M, Q, EuclidBoard.Amber, () => ""); foot = board.Angle(P, Q, M, EuclidBoard.Red, () => "");
             high = board.Length(A, B, () => "? m", EuclidBoard.Blue); high.Other = true; high2 = board.Length(D, E, () => "2 m", EuclidBoard.Red); high2.Other = true; eye = board.Length(P, Q, () => "1,5 m", EuclidBoard.Red); from = board.Length(B, M, () => Num(Away, 1) + " m", EuclidBoard.Ink); to = board.Length(M, Q, () => Num(back, 1) + " m", EuclidBoard.Ink); from.Other = to.Other = true;
-            R1 = board.Pin("R", 0, 0); K = board.Pin("K", 0, 0); L = board.Pin("L", 0, 0); var ends = new[] { (P, Q), (Q, R1), (P, R1), (K, L), (L, M), (K, M) };
+            R1 = board.Pin("R", 0, 0); K = board.Pin($"`hat(K) = {degrees[0]}°`", 0, 0); L = board.Pin($"`hat(L) = {degrees[1]}°`", 0, 0); var ends = new[] { (P, Q), (Q, R1), (P, R1), (K, L), (L, M), (K, M) };
             for (int i = 0; i < 6; i++) { int v = i < 3 ? big[i] : small[i - 3]; sides[i] = board.Band(EuclidBoard.Ink, ends[i].Item1, ends[i].Item2); lengths[i] = board.Length(ends[i].Item1, ends[i].Item2, () => $"{v}"); }
-            atK = board.Angle(L, K, M, EuclidBoard.Grey, () => $"{degrees[0]}°"); atL = board.Angle(K, L, M, EuclidBoard.Grey, () => $"{degrees[1]}°"); atP = board.Angle(Q, P, R1, EuclidBoard.Purple, () => ""); same = board.Angle(L, K, M, EuclidBoard.Purple, () => ""); if (partner == 1) (same.V, same.A) = (L, K); if (partner == 2) (same.V, same.C) = (M, K);
+            atK = board.Angle(L, K, M, EuclidBoard.Grey, () => ""); atL = board.Angle(K, L, M, EuclidBoard.Grey, () => ""); atP = board.Angle(Q, P, R1, EuclidBoard.Purple, () => ""); same = board.Angle(L, K, M, EuclidBoard.Purple, () => ""); if (partner == 1) (same.V, same.A) = (L, K); if (partner == 2) (same.V, same.C) = (M, K);
             Shapes();
 
             Read("Shadow of the pole", () => view == View.Field ? Num(sun.Value, 1) + " m" : "?"); Read("Shadow of the tree", () => view == View.Field ? Num(Long, 1) + " m" : "?");
@@ -96,8 +96,8 @@ namespace Quest.Lab
         void Shapes()
         {
             double c = Math.Cos(Math.PI / 3), s = Math.Sin(Math.PI / 3); (double, double)[] Box(double x, double y, double w, double h) => new[] { (x, y), (x + w, y), (x + w, y + h), (x, y + h) };
-            var at = new[] { Box(3.6, 5.4, 2.4, 2.4), Box(-2.3, 0.2, 4.2, 2.4), new[] { (2.9, 0.4), (5.3, 0.4), (5.3 + 2.4 * c, 0.4 + 2.4 * s), (2.9 + 2.4 * c, 0.4 + 2.4 * s) }, Box(7.8, 0.2, 3.7, 3.7) }; string[] of = { "BFDBFE", "FDE68A", "FECACA", "BBF7D0" }, called = { "square", "rectangle", "rhombus", "larger square" };
-            for (int i = 0; i < 4; i++) { corners[i] = at[i].Select(p => { var q = board.Pin("", p.Item1, p.Item2); q.Visible = false; return q; }).ToArray(); cards[i] = board.Piece(of[i], corners[i]); cards[i].Thick = 0.06; frames[i] = board.Band(EuclidBoard.Ink, corners[i].Append(corners[i][0]).ToArray()); frames[i].Line.Pixels = 2; names[i] = board.Plane.Name(called[i], at[i].Average(p => p.Item1), at[i].Average(p => p.Item2), 90); names[i].Middle = true; names[i].Sign.Card = false; }
+            var at = new[] { Box(3.6, 5.4, 2.4, 2.4), Box(-2.3, 0.7, 4.2, 2.4), new[] { (2.9, 0.7), (5.3, 0.7), (5.3 + 2.4 * c, 0.7 + 2.4 * s), (2.9 + 2.4 * c, 0.7 + 2.4 * s) }, Box(7.8, 0.7, 3.7, 3.7) }; string[] of = { "BFDBFE", "FDE68A", "FECACA", "BBF7D0" }, called = { "square", "rectangle", "rhombus", "larger square" };
+            for (int i = 0; i < 4; i++) { corners[i] = at[i].Select(p => { var q = board.Pin("", p.Item1, p.Item2); q.Visible = false; return q; }).ToArray(); cards[i] = board.Piece(of[i], corners[i]); cards[i].Thick = 0.06; frames[i] = board.Band(EuclidBoard.Ink, corners[i].Append(corners[i][0]).ToArray()); frames[i].Line.Pixels = 2; names[i] = board.Plane.Name(called[i], (at[i][0].Item1 + at[i][1].Item1) / 2, at[i][0].Item2 - 0.5, 90); names[i].Middle = true; names[i].Sign.Card = false; }
         }
 
         /// <summary>The two triangles of the converse. Each stands on its longest side, or hangs from it, and has its own scale.</summary>
@@ -106,10 +106,10 @@ namespace Quest.Lab
             void Place(EuclidPin[] pins, int[] s, double x, double y, double wide, bool up)
             {   // s holds the sides 01, 12 and 02. Turn the names until the longest side lies between u and v.
                 int most = Array.IndexOf(s, s.Max()); var (u, v, w, uw, vw) = most == 0 ? (pins[0], pins[1], pins[2], s[2], s[1]) : most == 1 ? (pins[1], pins[2], pins[0], s[0], s[2]) : (pins[0], pins[2], pins[1], s[0], s[1]);
-                double uv = s[most], k = wide / uv, along = (uw * uw + uv * uv - vw * vw) / (2 * uv), high3 = Math.Sqrt(uw * uw - along * along); u.To(x, y); v.To(x + wide, y); w.To(x + along * k, y + (up ? 1 : -1) * high3 * k); u.Side = up ? 220 : 140; v.Side = up ? 320 : 40; w.Side = up ? 90 : 270;
+                double uv = s[most], k = wide / uv, along = (uw * uw + uv * uv - vw * vw) / (2 * uv), high3 = Math.Sqrt(uw * uw - along * along); u.To(x, y); v.To(x + wide, y); w.To(x + along * k, y + (up ? 1 : -1) * high3 * k); u.Side = up ? 220 : 110; v.Side = up ? 320 : 70; w.Side = up ? 90 : 270;
                 foreach (var p in pins) p.Visible = true;
             }
-            Place(new[] { P, Q, R1 }, big, -2.1, 1.4, 7.4, true); Place(new[] { K, L, M }, small, 6.4, 6.6, 5.6, false); string[] pair = { EuclidBoard.Green, EuclidBoard.Blue, EuclidBoard.Red };
+            Place(new[] { P, Q, R1 }, big, -2.1, 1.4, 7.4, true); Place(new[] { K, L, M }, small, 6.5, 6.5, 5.1, false); string[] pair = { EuclidBoard.Green, EuclidBoard.Blue, EuclidBoard.Red };
             for (int i = 0; i < 6; i++)
             {
                 var of = i < 3 ? big : small; string colour = paired ? pair[of.Count(v => v < of[i % 3])] : EuclidBoard.Ink; sides[i].Colour = colour; var (a, b, c) = i < 3 ? (P, Q, R1) : (K, L, M); var third = i % 3 == 0 ? c : i % 3 == 1 ? a : b; var l = lengths[i];
@@ -143,7 +143,7 @@ namespace Quest.Lab
             rayA.Pins = mirror ? new[] { A, M, P } : new[] { A, T };
             if (proof)
             {
-                C.Visible = F.Visible = D.Visible = E.Visible = X.Visible = Y.Visible = true; const double k = 0.52; double t = lay.Value / 100; A.To(2.2, 7.7); B.To(-2.1, 0.5); C.To(6.9, 0.5); double dx = (1 - t) * 6.6, dy = (1 - t) * -0.9; D.To(A.X + dx, A.Y + dy); E.To(A.X + (B.X - A.X) * k + dx, A.Y + (B.Y - A.Y) * k + dy); F.To(A.X + (C.X - A.X) * k + dx, A.Y + (C.Y - A.Y) * k + dy);
+                C.Visible = F.Visible = D.Visible = E.Visible = X.Visible = Y.Visible = true; const double k = 0.52; double t = lay.Value / 100; A.To(2.2, 7.3); B.To(-2.1, 0.5); C.To(6.9, 0.5); double dx = (1 - t) * 6.6, dy = (1 - t) * -0.9; D.To(A.X + dx, A.Y + dy); E.To(A.X + (B.X - A.X) * k + dx, A.Y + (B.Y - A.Y) * k + dy); F.To(A.X + (C.X - A.X) * k + dx, A.Y + (C.Y - A.Y) * k + dy);
                 X.To(A.X + (B.X - A.X) * k, A.Y + (B.Y - A.Y) * k); Y.To(A.X + (C.X - A.X) * k, A.Y + (C.Y - A.Y) * k); D.Visible = E.Visible = F.Visible = t < 0.95; A.Side = 90; B.Side = 230; C.Side = 310; D.Side = 90; E.Side = 230; F.Side = 310; X.Side = 160; Y.Side = 20; a1.Visible = t < 0.95;
             }
             if (baobab.Visible = field || mirror)
@@ -218,7 +218,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "A mirror and similar triangles", Marks = 3, Level = 3, Unit = "m", Ask = $"There is no sun today. Lerato puts a mirror M on the ground, {Num(Away, 1)} m from another tree AB. Then Lerato walks back {Num(back, 1)} m from the mirror to Q, and sees the top of the tree in it. `PQ = 1,5` m is the height of Lerato's eyes, and `A hat(M) B = P hat(M) Q`. Calculate AB.",
+                Concept = "A mirror and similar triangles", Marks = 3, Level = 3, Unit = "m", Ask = $"Lerato measures another tree AB without using shadows. A mirror M lies on the ground, {Num(Away, 1)} m from the tree. Lerato walks back {Num(back, 1)} m from the mirror to Q, and sees the top of the tree in it. `PQ = 1,5` m is the height of Lerato's eyes, and `A hat(M) B = P hat(M) Q`. Calculate AB.",
                 Reply = Reply.Exact(Num(tree2)), Slips = { new Slip { Code = "ratio-upside-down", Typed = () => Fixed(Eye * back / Away, 2), Help = "AB belongs to BM, and PQ belongs to QM. The tree is higher than the learner." }, new Slip { Code = "whole-distance", Typed = () => new Fraction((long)Math.Round(15 * (Away + back)), (long)Math.Round(10 * back)).ToString(), Help = "The triangle of the tree ends at the mirror. Use BM, not BQ." } },
                 Working = () => new[] { "`hat(B) = hat(Q) = 90°` and `A hat(M) B = P hat(M) Q`, so `tri ABM ||| tri PQM`.", $"`AB/PQ = BM/QM` ({R.Similar})", $"`AB/(1,5) = {Num(Away, 1)}/{Num(back, 1)}`", $"`AB = {Num(tree2)}` m" },
                 Show = Look(View.Mirror, "Which two triangles have the same angles? Look at the mirror and at the ground.")

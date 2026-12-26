@@ -130,7 +130,7 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 200; seed++)
             {
-                var b = new Bench("similar-shadows", seed); var random = new Random(seed); var sun = (LabSlider)b.E.Controls[0]; var pole = (LabSlider)b.E.Controls[1]; (double x, double y) V(string k) { var p = Pins(b)[k]; return (p.x, p.y); } double height = Expr.Read(b.Q("Height from similar triangles").Reply.Model).Value;
+                var b = new Bench("similar-shadows", seed); var random = new Random(seed); var sun = (LabSlider)b.E.Controls[0]; var pole = (LabSlider)b.E.Controls[1]; (double x, double y) V(string k) { var p = Pins(b).First(at => at.Key == k || at.Key.Contains($"hat({k})")).Value; return (p.x, p.y); } double height = Expr.Read(b.Q("Height from similar triangles").Reply.Model).Value;
                 foreach (double s in new[] { 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3, 3.2 }.OrderBy(_ => random.Next()).Take(3))
                 {
                     b.Set("sun", s); int fits = 0, rows = b.E.Table.Rows.Count;
