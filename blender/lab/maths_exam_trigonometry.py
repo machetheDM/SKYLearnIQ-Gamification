@@ -326,3 +326,32 @@ def TrigonometryPlumbBob():
     """The weight of a plumb line. The string ends at the origin, and the point hangs 0.3 lower."""
     brass, steel = mat("Paint", "D4A017"), mat("Paint", "475569")
     join("Bob", [tube("cap", 0.05, 0.05, (0, 0, -0.025), steel, seg=16), tube("body", 0.1, 0.12, (0, 0, -0.11), brass, seg=24), tube("tip", 0.012, 0.14, (0, 0, -0.24), brass, seg=24, top=0.1)])
+
+
+# ---- exam-trig-two-dimensions: a robot on the floor of a school hall, seen from above. The floor is z = 0.
+@model
+def TrigonometrySchoolHall():
+    """Room: a hall with a light wooden floor at z = 0. Nothing stands within 9 units of the origin in x, or 7 in y, so that a plane fits there."""
+    wood, joint, wall, dark = mat("Matte", "E9D3AE"), mat("Matte", "DFC69C"), mat("Matte", "F4EFE4"), mat("Matte", "8A6343")
+    join("Floor", [box("floor", (60, 44, 0.3), (0, 0, -0.15), wood)] + [box("joint", (60, 0.03, 0.004), (0, y * 1.1, 0.001), joint) for y in range(-19, 20)])
+    join("Walls", [box("wall", (60, 0.4, 8), (0, 22, 4), wall), box("wall", (0.4, 44, 8), (-30, 0, 4), wall), box("wall", (0.4, 44, 8), (30, 0, 4), wall), box("band", (60, 0.1, 1.2), (0, 21.75, 0.6), mat("Matte", "2F6DA8"))])
+    seats = [box("bench", (3.6, 0.5, 0.12), (x, y, 0.5), mat("Paint", c), 0.04) for x, y, c in ((-6, 9.6, "2F6DA8"), (-1.5, 9.6, "D9A441"), (3, 9.6, "2F6DA8"), (7.5, 9.6, "3F8F5B"), (-4, -9.6, "3F8F5B"), (2, -9.6, "2F6DA8"))]
+    seats += [box("leg", (0.12, 0.4, 0.46), (x + dx, y, 0.23), dark) for x, y in ((-6, 9.6), (-1.5, 9.6), (3, 9.6), (7.5, 9.6), (-4, -9.6), (2, -9.6)) for dx in (-1.5, 1.5)]
+    seats += [box("mat", (2.4, 4.2, 0.2), (x, y, 0.1), mat("Matte", c), 0.05) for x, y, c in ((-13, 1, "7FA3C7"), (13.2, 3, "C77F7F"), (13.2, -4, "7FA3C7"))]
+    join("Things", seats)
+
+
+@model
+def TrigonometryRobot():
+    """A small robot that drives along the blender axis x. Its middle is the origin and it stands on z = 0. It is 0.8 long."""
+    dark, body, screen = mat("Matte", "1F2937"), mat("Paint", "F2B705"), mat("Paint", "334155")
+    parts = [box("body", (0.62, 0.4, 0.16), (0, 0, 0.2), body, 0.05), box("screen", (0.2, 0.26, 0.06), (-0.12, 0, 0.3), screen, 0.02), box("nose", (0.1, 0.3, 0.1), (0.34, 0, 0.18), mat("Paint", "C62828"), 0.03)]
+    parts += [tube("wheel", 0.13, 0.1, (x, y, 0.13), dark, axis="Y", seg=20) for x in (-0.2, 0.2) for y in (-0.26, 0.26)] + [tube("eye", 0.04, 0.06, (0.16, y, 0.3), mat("Paint", "7DD3FC"), seg=12) for y in (-0.08, 0.08)]
+    join("Robot", parts)
+
+
+@model
+def TrigonometryBeacon():
+    """A small beacon on three legs. Its middle is the origin and it stands on z = 0."""
+    dark, red = mat("Paint", "334155"), mat("Paint", "DC2626")
+    join("Beacon", [pipe("leg", [(0, 0, 0.5), (0.3 * math.cos(math.tau * k / 3 + 0.5), 0.3 * math.sin(math.tau * k / 3 + 0.5), 0)], 0.03, dark, 6) for k in range(3)] + [tube("box", 0.17, 0.2, (0, 0, 0.56), mat("Paint", "F8FAFC"), seg=20), tube("lamp", 0.1, 0.12, (0, 0, 0.72), red, seg=20)])
