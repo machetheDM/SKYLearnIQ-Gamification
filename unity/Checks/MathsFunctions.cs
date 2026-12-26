@@ -179,6 +179,89 @@ public static partial class LabTests
                 var o = b.Q("Inside the bracket"); double move = -Expr.Read(Notation.Split(o.Ask)[1].Split('(', ')')[3].Replace("x", "0")).Value; Is(o.Options[o.Right] == $"Move it {Math.Abs(move)} units {(move > 0 ? "to the right" : "to the left")}", o.Options[o.Right]);
             }
         });
+        // ---- mirror-inverse
+        yield return FunctionsScenes("mirror-inverse");
+        yield return ("mirror-inverse: images are found by geometry, and the inverse in the table undoes the function", () =>
+        {
+            for (int seed = 1; seed <= 36; seed++)
+            {
+                var b = new Bench("mirror-inverse", seed); var plane = b.E.Scene.Planes[0];
+                for (int round = 0; round < 3; round++)
+                {
+                    b.Wait(0.05); var f = Expr.Read(Notation.Split(b.E.Message).First(t => t.StartsWith("f(x)")).Split('=')[1]);
+                    foreach (var n in new[] { "P", "Q", "R" })
+                    {   // the foot of the perpendicular on the mirror is the middle of the point and its image
+                        var p = NumbersIn(b.E.Scene.Signs.First(s => s.Visible && s.Text.StartsWith("`" + n + "(")).Text.Replace(n, "")); Close(f.At(_ => p.x), p.y, 1e-9, n + " lies on f"); double foot = (p.x + p.y) / 2, ix = 2 * foot - p.x, iy = 2 * foot - p.y; Is(Math.Abs(ix) <= 7 && Math.Abs(iy) <= 5, "the image is on the wall");
+                        b.E.Record(); Is(b.E.Table.Rows.Count == round, "not yet"); b.Pick("pick", n).Set("ix", ix); if (b.E.Readings[1].Value() != "3 of 3") b.Set("iy", iy); b.Wait(0.05);
+                    }
+                    Is(b.Read("Images in place") == "3 of 3", $"seed {seed} round {round}: {b.Read("Images in place")}"); b.Press("turn").Wait(3); int half = 0;
+                    if (round == 1) { b.E.Record(); Is(b.E.Table.Rows.Count == 1, "the whole parabola is refused"); half = seed % 2 == 0 ? 1 : -1; b.Pick("keep", half > 0 ? "The part with x ≥ 0" : "The part with x ≤ 0"); }
+                    b.Wait(0.1).Record(); var g = Expr.Read(Notation.Split(b.E.Table.Rows[round][1].Text)[1]); var domain = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][2].Text)[1]); var invDomain = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][3].Text)[1]); var invRange = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][3].Text)[3].Replace("y", "x"));
+                    foreach (double x in new[] { -2.3, -1.1, 0.6, 1.9 }) { Is(domain.Has(x) == invRange.Has(x), "domain of f is the range of the inverse"); if (!domain.Has(x)) continue; double y = f.At(_ => x); Is(invDomain.Has(y), "range of f is the domain of the inverse"); Close(g.At(_ => y), x, 1e-9, $"the inverse undoes f: {b.E.Table.Rows[round][1].Text}"); }
+                    if (round < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("mirror-inverse: the answers undo the functions in the questions", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("mirror-inverse", seed); Func<double, double> F(string text) { var e = Expr.Read(text.Split('=')[1]); return x => e.At(_ => x); }
+                var f = F(Notation.Split(b.Q("Inverse of a line").Ask)[1]); var g = F(b.Q("Inverse of a line").Reply.Model); foreach (double x in new[] { -3.0, 0.5, 4 }) Close(g(f(x)), x, 1e-9, "line");
+                var q = b.Q("The meaning of f⁻¹"); f = F(Notation.Split(q.Ask)[1]); string call = Notation.Split(q.Ask)[3]; Close(f(NumbersIn(q.Reply.Model).x), Expr.Read(call.Substring(call.LastIndexOf('('))).Value, 1e-9, "f⁻¹ of a number");
+                var r = b.Q("f⁻¹ is not 1/f"); double one = Expr.Read(call.Substring(call.LastIndexOf('('))).Value; Close(Expr.Read(r.Reply.Model).Value * f(one), 1, 1e-9, "1/f"); Is(!r.Reply.Same(r.Reply.Model, q.Reply.Model), "the two are different numbers");
+                q = b.Q("Inverse of a parabola"); f = F(Notation.Split(q.Ask)[1]); var part = NumberLine.Read(Notation.Split(q.Ask)[3]); g = F(q.Reply.Model); foreach (double x in new[] { -2.5, -1, 1, 2.5 }) if (part.Has(x)) Close(g(f(x)), x, 1e-9, "parabola"); else Close(g(f(x)), -x, 1e-9, "the other half gives another root");
+                q = b.Q("Where they meet"); f = F(Notation.Split(q.Ask)[1]); var m = NumbersIn(q.Reply.Model); Close(f(m.x), m.y, 1e-9, "on f"); Close(f(m.y), m.x, 1e-9, "and on its inverse");
+            }
+        });
+        // ---- log-ladder
+        yield return FunctionsScenes("log-ladder");
+        yield return ("log-ladder: a learner who multiplies and divides finds every rung, and the graph goes through the plates", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("log-ladder", seed); var plane = b.E.Scene.Planes[0];
+                for (int round = 0; round < 3; round++)
+                {
+                    double of = NumbersIn(b.Read("Base")).x; int plates = 0;
+                    while (b.E.Controls.OfType<LabButton>().First(c => c.Id == "hang").Visible())
+                    {
+                        string said = b.E.Message.Contains("Next plate") ? b.E.Message.Split(new[] { "Next plate:" }, StringSplitOptions.None)[1] : b.E.Message.Split(new[] { "Your plate is" }, StringSplitOptions.None)[1]; double plate = NumbersIn(said).x; int rung = 0; double v = 1;
+                        while (Math.Abs(v - plate) > 1e-12 && rung < 9) { v *= of; rung++; } if (rung == 9) { rung = 0; v = 1; while (Math.Abs(v - plate) > 1e-12 && rung > -9) { v /= of; rung--; } }
+                        Is(rung >= -4 && rung <= 5, $"seed {seed}: plate {plate} with base {of}"); b.Set("rung", rung == 0 ? 2 : -rung).Press("hang"); Is(b.E.Message.Contains("Go ") || b.E.Message.Contains("direction"), "a wrong rung is refused: " + b.E.Message); Is(rung > (rung == 0 ? 2 : -rung) == !b.E.Message.Contains("Go lower") || b.E.Message.Contains("direction"), "the hint points the right way");
+                        b.E.Record(); Is(b.E.Table.Rows.Count == round, "not yet"); b.Set("rung", rung).Press("hang"); Is(b.E.Message.StartsWith("Right"), b.E.Message); plates++;
+                    }
+                    Is(plates >= 3, "plates"); b.Wait(3); var row = round; bool rises = of > 1; b.Pick("slope", rises ? "falls" : "rises"); b.E.Record(); Is(b.E.Table.Rows.Count == round, "a wrong slope is refused"); b.Pick("slope", rises ? "rises" : "falls").Record(); Is(b.E.Table.Rows[row][1].Text == (rises ? "rises" : "falls"), "slope"); Close(NumbersIn(b.E.Table.Rows[row][3].Text).x, of, 1e-9, "rung 1 has the base");
+                    if (round < 2) b.Press("next").Wait(0.1);
+                }
+                // The learner's own ladder: the reading of the lit part agrees with the powers.
+                b.Pick("mode", "Use the ladder myself");
+                foreach (var (name, of) in new[] { ("2", 2.0), ("3", 3), ("10", 10), ("1/2", 0.5), ("1/3", 1 / 3.0) }) foreach (int k in new[] { -3, 0, 2 }) foreach (bool above in new[] { false, true })
+                {
+                    b.Pick("base", $"`{name}`").Set("rung", k).Pick("light", above ? "Above the lamp" : "At the lamp and below").Wait(0.05); var part = NumberLine.Read(Notation.Split(b.Read("The lit part of `x`"))[1]);
+                    for (int i = -8; i <= 8; i++) { double y = i / 2.0, x = Math.Pow(of, y); if (y == k) x = Math.Pow(of, k); Is(part.Has(x) == (above ? y > k : y <= k), $"base {name}, lamp {k}, y = {y}"); } Is(!part.Has(0) && !part.Has(-1), "only positive numbers");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("log-ladder: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("log-ladder", seed); Func<double, double> F(string text) { var e = Expr.Read(text); return x => e.At(_ => x); } string Ask(string c, int part) => Notation.Split(b.Q(c).Ask)[part];
+                var q = b.Q("Definition of a logarithm"); double want = NumbersList(Ask("Definition of a logarithm", 1).Split('=')[1])[0]; var log = F(Ask("Definition of a logarithm", 1).Split('=')[0]);
+                for (int i = 0; i < q.Options.Length; i++) { var side = Notation.Split(q.Options[i])[1].Split('='); double x = side[0].Trim() == "x" ? Expr.Read(side[1]).Value : Math.Pow(Expr.Read(side[0]).Value, 1 / want); Is(Math.Abs(log(x) - want) < 1e-9 == (i == q.Right), $"seed {seed}: {q.Options[i]}"); }
+                Close(Expr.Read(Ask("Value of a logarithm", 1)).Value, Expr.Read(b.Q("Value of a logarithm").Reply.Model).Value, 1e-9, "value");
+                var at = NumbersIn(Ask("The base from a point", 1)); Close(Math.Log(at.x) / Math.Log(Expr.Read(b.Q("The base from a point").Reply.Model).Value), at.y, 1e-9, "base");
+                foreach (var name in new[] { "Logarithm inequality", "Exponential inequality", "Logarithm inequality with a base between 0 and 1" })
+                {
+                    string text = Notation.Split(b.Q(name).Ask).Last(t => t.Contains("<=") || t.Contains(">")); string sign = text.Contains("<=") ? "<=" : ">"; var side = text.Split(new[] { sign }, StringSplitOptions.None); var f = F(side[0]); double level = Expr.Read(side[1]).Value; var line = NumberLine.Read(b.Q(name).Reply.Model);
+                    for (double x = -9.03; x < 40; x += 0.0997) { double v = f(x); Is(line.Has(x) == (!double.IsNaN(v) && !double.IsInfinity(v) && (sign == ">" ? v > level : v <= level)), $"seed {seed}: {text} at {x}"); }
+                }
+                var m = NumbersList(b.Q("A logarithmic scale").Ask.Split(new[] { "magnitude of" }, StringSplitOptions.None)[2]); double shake = 1; for (int i = 0; i < m[1] - m[0]; i++) shake *= 10; Close(Expr.Read(b.Q("A logarithmic scale").Reply.Model).Value, shake, 1e-9, "shaking");
+            }
+        });
     }
 
     /// <summary>Every Show and Prove leaves a whole scene with readable names, and Show does not give the answer away.</summary>
