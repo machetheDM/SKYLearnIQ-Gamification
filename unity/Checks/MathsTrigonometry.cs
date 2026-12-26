@@ -337,5 +337,51 @@ public static partial class LabTests
                 Is(show.Steps.Lines.Last().Contains(formula) && show.Steps.Extra.All(l => !l.Contains(formula)), at + "the last line is the formula");
             }
         });
+        yield return ("twelve-matches: the matches lie end to end, and the scene, the readings and the table agree", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("twelve-matches", seed); string at = $"seed {seed}: "; var s = b.E.Scene; List<Prop> Seen() => s.Props.Where(p => p.Visible && p.Model.Name == "TrigonometryMatch").ToList(); V3 End(Prop p) => p.At + new V3(1, 0, 0).Turned(p.Turn);
+                // Matches that make a closed shape: each one starts where another one ends. The rest are left over.
+                (List<Prop> ring, double area) Shape() { var all = Seen(); Is(all.Count == 12, $"{at}{all.Count} matches"); var ring = all.Where(p => all.Any(q => (End(p) - q.At).Length < 0.01) && all.Any(q => (End(q) - p.At).Length < 0.01)).ToList(); return (ring, Math.Abs(ring.Sum(p => p.At.X * End(p).Z - End(p).X * p.At.Z)) / 2); }
+                void Fits(string what) { foreach (var (w, h) in new[] { (680.0, 584.0), (390.0, 328.0) }) { s.View(w, h); b.E.Step(0.02); Is(s.Planes[0].Overlap() < 30, $"{at}{what}: names cover each other on {w}"); } }
+                string Bare(string t) => t.Replace("`", " "); var found = new HashSet<string>(); b.Pick("guess", "a square"); b.Wait(0.1); Is(!Shape().ring.Any() || b.Read("Shape") == "not closed", at + "it starts with sides that don't close");
+                for (int x = 1; x <= 10; x++) for (int y = 1; y <= 11 - x; y++)
+                {
+                    b.Set("one", x).Set("two", y).Set("one", x).Wait(1.2); int z = 12 - x - y; Fits($"{x}, {y}, {z}"); bool can = x + y > z && y + z > x && z + x > y; var (ring, area) = Shape(); string sides = string.Join(" ; ", new[] { x, y, z }.OrderBy(v => v)); int rows = b.E.Table.Rows.Count;
+                    Is(can == (ring.Count == 12), $"{at}{sides}: {ring.Count} matches make a ring"); double cos = NumbersList(Bare(b.E.Formula()).Split('=').Last())[0]; Is(can == (Math.Abs(cos) < 1), $"{at}{sides}: cos C = {cos}"); Is((b.Read("Shape") == "not closed") == !can, at + sides); if (can) Close(NumbersList(b.Read("Area"))[0], area, 0.006, at + sides);
+                    b.E.Record(); bool more = can && found.Add(sides); Is(b.E.Table.Rows.Count == rows + (more ? 1 : 0), $"{at}{sides}: {b.E.Message}"); if (!more) continue;
+                    var row = b.E.Table.Rows[rows]; Close(row[3].Number, area, 0.006, at + "area in the table"); double open = NumbersList(row[2].Text)[0]; Close(open, ring.Select(p => { var q = ring.First(r => (End(p) - r.At).Length < 0.01); return At(p.At, q.At, End(q)); }).Where(v => v < 179.9).Max(), 0.06, at + "the largest angle"); Is(row[0].Text.StartsWith(open == 90 ? "right" : "acute"), at + row[0].Text);
+                }
+                Is(found.Count == 3, at + "three triangles"); b.Press("next"); double best = 0; int where = 0;
+                for (int t = 10; t <= 170; t += 5) { b.Set("lean", t).Wait(1.2); Fits($"{t} degrees"); var (ring, area) = Shape(); Is(ring.Count == 12, at + "four sides"); Close(NumbersList(b.Read("Area"))[0], area, 0.006, $"{at}{t} degrees"); if (area > best) { best = area; where = t; } b.E.Record(); Is(b.E.Table.Rows.Count == (t >= 90 ? 4 : 3), $"{at}{t}: {b.E.Message}"); }
+                Is(where == 90, at + "the largest area is at 90 degrees"); b.Press("next"); double before = 9;
+                for (int n = 3; n <= 12; n++) { b.Set("number", n).Wait(1.6); Fits($"{n} sides"); var (ring, area) = Shape(); int rows = b.E.Table.Rows.Count; Is(ring.Count == 12 - 12 % n, $"{at}{n} sides: {ring.Count} matches"); Close(NumbersList(b.Read("Area"))[0], area, 0.012, $"{at}{n} sides"); b.E.Record(); bool more = n == 6 || n == 12; Is(b.E.Table.Rows.Count == rows + (more ? 1 : 0), $"{at}{n}: {b.E.Message}"); if (more) { Close(b.E.Table.Rows[rows][3].Number, area, 0.006, at + "area"); Is(area > before && area < 36 / Math.PI, at + "more sides, more area"); before = area; } }
+                Is(b.E.Message.Contains("You guessed a square"), b.E.Message); foreach (var q in b.E.Questions) { q.Show(); b.Wait(1.2); Fits(q.Concept + ", Show"); q.Prove(); b.Wait(1.2); Fits(q.Concept + ", Prove"); }
+                b.Press("back"); b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("twelve-matches: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("twelve-matches", seed); string at = $"seed {seed}: "; double[] Read(string t) => NumbersList(t.Replace("`", " ")).ToArray(); double Right(Question q) => Expr.Read(q.Reply.Model).Value;
+                // Sides that don't close: the longest one is longer than the way along the other two.
+                var flat = b.Q("Sides that don't close"); var n = Read(flat.Ask); Is(n[0] + n[1] < n[2], at + flat.Ask); double cos = Expr.Read(Notation.Split(flat.Ask).First(t => t.StartsWith("cos C = ")).Substring(8)).Value; Close(n[2] * n[2], n[0] * n[0] + n[1] * n[1] - 2 * n[0] * n[1] * cos, 1e-9, at + "it fits the cosine rule"); Is(cos < -1, at + "cos C");
+                // Three sides: search for the place of the corner C with coordinates. Then the cosine is a dot product and the area is half base times height.
+                var one = b.Q("The largest angle"); n = Read(one.Ask); double low = 0, high = Math.PI; for (int i = 0; i < 60; i++) { double m = (low + high) / 2; if (new V3(n[0] * Math.Cos(m) - n[1], n[0] * Math.Sin(m), 0).Length < n[2]) low = m; else high = m; } Is(n[2] > n[1] && n[2] > n[0], at + "the longest side"); Close(Right(one), Math.Cos(low), 1e-9, at + one.Ask);
+                var two = b.Q("Area from three sides"); double area = n[1] * n[0] * Math.Sin(low) / 2; Close(Right(two), area, 1e-9, at + two.Ask); Is(two.Reply.Model.Contains("sqrt"), at + "a surd");
+                foreach (string line in two.Working()) foreach (string t in Notation.Split(line).Where((_, i) => i % 2 == 1)) { var parts = t.Split('='); if (parts.Length == 2 && parts[0].Trim() == "sin C") Close(Expr.Read(parts[1]).Value, Math.Sin(low), 1e-9, at + line); }
+                one.Show(); b.Wait(1.2); var ends = b.E.Scene.Props.Where(p => p.Visible && p.Model.Name == "TrigonometryMatch").ToList(); Is(ends.Count == n.Sum(), at + "the matches of the question"); Close(Math.Abs(ends.Sum(p => { var e = p.At + new V3(1, 0, 0).Turned(p.Turn); return p.At.X * e.Z - e.X * p.At.Z; })) / 2, area, 0.01, at + "the area in the scene"); Is(b.E.Scene.Signs.Where(x => x.Visible).All(x => !x.Text.Contains("°")) && !b.E.Formula().Contains(one.Reply.Model), at + "Show gives the answer");
+                // A wrong cosine, and then the right area for it, earns the marks of the area.
+                one.Type("1/7"); one.Type("1/7"); if (one.Closed && one.Got == 0) { two.Type(Exact.Fixed(0.5 * n[0] * n[1] * Math.Sqrt(48) / 7, 2)); Is(two.Got == 3, at + "going on with an own cosine"); }
+                // The parallelogram: count both angles by walking from 0 to 180 degrees with the corners as coordinates.
+                var three = b.Q("Two angles with the same area"); n = Read(three.Ask); var hits = new List<double>(); double last = -n[2]; for (double t = 0.01; t < 180; t += 0.01) { double d = V3.Cross(new V3(n[0], 0, 0), new V3(n[1] * Math.Cos(t * D), n[1] * Math.Sin(t * D), 0)).Length - n[2]; if (d * last < 0) hits.Add(t); last = d; } Is(hits.Count == 2, at + three.Ask); Is(three.Reply.Judge(string.Join(" or ", hits.Select(h => { var m = NumbersList(three.Reply.Model.Replace("°", " ")).OrderBy(v => Math.Abs(v - h)).First(); Close(m, h, 0.061, at + three.Ask); return Exact.Fixed(m, 1) + "°"; }))).Is == Judged.Right, at + "both angles");
+                // The regular shape: half the perimeter times the distance from the centre to a side.
+                var four = b.Q("Area of a regular shape"); n = Read(four.Ask); double count = n[0], side = n[2]; Is(n[0] == n[1], at + four.Ask); Close(Right(four), count * side / 2 * (side / 2 / Math.Tan(Math.PI / count)), 0.051, at + four.Ask); four.Show(); b.Wait(1.2); Is(!b.E.Scene.Signs.Any(x => x.Visible && x.Text.Contains("°")), at + "Show gives the angle");
+                foreach (var q in b.E.Questions) if (q.Reply != null) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, $"{at}{q.Concept}: the slip {slip.Code} is right");
+                if (seed > 1) continue; foreach (int k in new[] { 3, 4, 6, 12 }) Close(36 / (k * Math.Tan(Math.PI / k)), new Dictionary<int, double> { [3] = 4 * Math.Sqrt(3), [4] = 9, [6] = 6 * Math.Sqrt(3), [12] = 12 * 0.5 / (2 * Math.Tan(15 * D)) }[k], 1e-9, "the formula");
+            }
+        });
     }
 }
