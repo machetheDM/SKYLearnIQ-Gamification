@@ -104,7 +104,7 @@ namespace Quest.Lab
                     new Slip { Code = "gave-the-nominal-rate", Typed = () => Num(100 * monthly, 2), Help = "That is the nominal rate. With interest on interest, the effective rate is a little higher." },
                     new Slip { Code = "forgot-minus-one", Typed = () => Num(100 + Effective, 2), Help = "That is the money after one year as a percentage of the money at the start. How much of it is interest?" }
                 },
-                Working = () => new[] { $"`1 + i = (1 + {i})^12`", $"`i = {Num(Effective / 100, 6)}...`, so the effective rate is {Fixed(Effective, 2)}% p.a." },
+                Working = () => new[] { $"`1 + i = (1 + {i})^12`", $"`i = {Digits(Effective / 100, 6)}`, so the effective rate is {Fixed(Effective, 2)}% p.a." },
                 Show = Look("Think of one rand in this account. The bank adds interest 12 times in a year. How much is the rand worth after the 12 months?", 0, 12), Prove = Look($"After 12 months, every rand has become `(1 + {i})^12` rand.", 0, 12)
             });
             Questions.Add(then = new Question
@@ -170,7 +170,7 @@ namespace Quest.Lab
                     new Slip { Code = "gave-years", Typed = () => Num(quarters / 4.0), Help = "That is the number of years. How many quarters is that?" },
                     new Slip { Code = "counted-from-the-start", Typed = () => $"{quarters + 4 * years}", Help = "Count only the quarters after the change of the rate." }
                 },
-                Working = () => new[] { $"She takes out her own money and the interest: `{Num(Put)} + {Fixed(Earned, 2)} = {Fixed(end, 2)}`", $"`{Fixed(end, 2)} = {Fixed(Then, 2)}(1 + {j})^n`", $"`(1 + {j})^n = {Num(end / Then, 5)}...`", $"`n = (log {Num(end / Then, 5)}...)/(log(1 + {j})) = {quarters}`", $"She takes the money out {quarters} quarters after the change." },
+                Working = () => new[] { $"She takes out her own money and the interest: `{Num(Put)} + {Fixed(Earned, 2)} = {Fixed(end, 2)}`", $"`{Fixed(end, 2)} = {Fixed(Then, 2)}(1 + {j})^n`", $"`(1 + {j})^n = {Digits(end / Then, 5)}`", $"`n = (log {Digits(end / Then, 5)})/(log(1 + {j})) = {quarters}`", $"She takes the money out {quarters} quarters after the change." },
                 Show = Look("All the orange is interest, also the part from before the change. Her own money stays the same after the change. How much money does she take out?", 0, Change), Prove = Look($"After {quarters} quarters, the orange part is {Rand(Earned)}.", 0, Change + 3 * quarters)
             });
         }

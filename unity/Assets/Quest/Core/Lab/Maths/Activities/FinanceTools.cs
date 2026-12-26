@@ -27,6 +27,8 @@ namespace Quest.Lab
         public static string Percent(double i, int places = 2) => Quest.Text.Num(i * 100, places) + "%";
         /// <summary>A rate as it goes into a formula: 0,095.</summary>
         public static string Rate(double i) => Exact.Num(i, 4);
+        /// <summary>The first decimals of a small number that goes on, for a line of the working: 1,007202... Num shows at most four.</summary>
+        public static string Digits(double v, int places) => (Math.Truncate((decimal)v * (decimal)Math.Pow(10, places)) / (decimal)Math.Pow(10, places)).ToString("0." + new string('0', places), System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + "...";
         /// <summary>A part of a formula on the dark strip, in the colour of its slider.</summary>
         public static string Ink(string colour, string text) => $"col({colour} ; {text})";
     }

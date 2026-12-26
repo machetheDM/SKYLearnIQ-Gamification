@@ -143,5 +143,31 @@ public static partial class LabTests
                 var g = b.Q("The interest that the fund earns"); int n = (int)Math.Round((price - sale - Typed(g)) / Typed(d)); double extra = Typed(b.Q("A fund with yearly withdrawals")) - Typed(d); Follows(d, x); Follows(g, wrong - sale - n * x); Follows(b.Q("A fund with yearly withdrawals"), x + extra);
             }
         });
+        yield return ("exam-finance-two-banks: the answers are right period by period", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-finance-two-banks", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Question Q(int n) => e.Questions[n - 1]; var p = NumbersList(e.Problem[0]); double money = p[0], s = p[2] / 100, h = p[3] / 200; int years = (int)p[1];
+                double a = money; for (int y = 0; y < years; y++) a += money * s; double w = Periods(money, h, 2 * years); Cents(Q(1), a, at + ": Bank A"); Cents(Q(2), w - a, at + ": Bank B"); Is(s > 2 * h && w > a, at + ": the lower rate pays more");
+                Close(Typed(Q(3)), Seek(r => Periods(money, r / 1200, 12 * years), w, 1, 20), 0.0051, at + ": the same worth");
+                double loan = NumbersList(e.Problem[1])[0]; p = NumbersList(e.Problem[2]); double i = p[0] / 1200, y2 = p[3]; int na = 12 * (int)p[1], nb = (int)p[2]; double x = Seek(v => Periods(loan, i, na, -v), 0, 100, 50000); Cents(Q(4), x, at + ": payment"); x = Math.Round(x, 2);
+                Cents(Q(5), nb * y2 - na * x, at + ": in total"); Is(y2 < x && Typed(Q(5)) > 0, at + ": smaller payments cost more"); double Owes(double r) => Periods(loan, r / 1200, nb, -y2); double rb = Seek(Owes, 0, 1, 30); Is(rb > 9 && rb < 1200 * i, at + $": Bank B asks {rb}%");
+                p = NumbersList(Q(6).Ask); double z = p[0]; int k = 12 * (int)p[1]; Cents(Q(6), Periods(loan, i, k, -x) - Periods(loan, i, k, -z), at + ": extra"); Is(z > x && k < na && Periods(loan, i, k, -z) > 0, at + ": he still owes money");
+                foreach (var q in e.Questions) { q.Show(); b.Wait(0.02); foreach (var r in e.Readings) Is(r.Value() == "?" || q == Q(3), at + $": Show hides the amounts in {q.Number}"); }
+                if (seed > 30) continue; b.AnswerAll(); Is(e.Percent == 100, "100%"); double Money(int n) => NumbersList(e.Readings[n].Value())[0]; void See(int n) { Q(n).Prove(); b.Wait(0.02); }
+                See(2); Close(Money(0), a, 0.006, at + ": A in the scene"); Close(Money(1), w, 0.006, at + ": B in the scene"); See(3); Close(Money(0), Money(1), 0.006, at + ": the same"); See(5); Close(Money(1) - Money(0), Typed(Q(5)), 0.011, at + ": the totals"); See(6); Close(Money(0) - Money(1), Typed(Q(6)), 0.011, at + ": the green part"); Close(Money(1), Periods(loan, i, k, -z), 0.006, at + ": he owes");
+            }
+        });
+        yield return ("exam-finance-two-banks: a wrong amount or payment is followed", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-finance-two-banks", seed); var e = (ExamProblem)b.E; Question Q(int n) => e.Questions[n - 1]; var p = NumbersList(e.Problem[0]); double money = p[0]; int years = (int)p[1]; double a = Typed(Q(1)), w = a + Typed(Q(2)); p = NumbersList(e.Problem[2]); double i = p[0] / 1200, y = p[3]; int na = 12 * (int)p[1], nb = (int)p[2];
+                void Fail(Question q, double v) { for (int t = 0; t < 2; t++) q.Type(Exact.Fixed(v, 2)); Is(q.Closed && q.Got == 0, $"seed {seed}: {v} is wrong"); } void Follows(Question q, double v) { q.Type(Exact.Fixed(v, 2)); Is(q.Got == q.Marks && q.Codes[0] == "follow-through", $"seed {seed}: {v} should follow, but {q.Feedback}"); }
+                double own = Math.Round(a * 0.9), gap = Math.Round((w - own) * 1.3); Fail(Q(1), own); Follows(Q(2), w - own);
+                b = new Bench("exam-finance-two-banks", seed); e = (ExamProblem)b.E; Fail(Q(2), gap); Follows(Q(3), Seek(r => Periods(money, r / 1200, 12 * years), a + gap, 0.1, 30));
+                double x = Math.Round(Typed(Q(4)) * 0.97, 2); Fail(Q(4), x); Follows(Q(5), nb * y - na * x); p = NumbersList(Q(6).Ask); int k = 12 * (int)p[1]; Follows(Q(6), Periods(0, i, k, p[0] - x));
+            }
+        });
     }
 }
