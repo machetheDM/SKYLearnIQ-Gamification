@@ -179,6 +179,41 @@ public static partial class LabTests
                 var o = b.Q("Inside the bracket"); double move = -Expr.Read(Notation.Split(o.Ask)[1].Split('(', ')')[3].Replace("x", "0")).Value; Is(o.Options[o.Right] == $"Move it {Math.Abs(move)} units {(move > 0 ? "to the right" : "to the left")}", o.Options[o.Right]);
             }
         });
+        // ---- mirror-inverse
+        yield return FunctionsScenes("mirror-inverse");
+        yield return ("mirror-inverse: images are found by geometry, and the inverse in the table undoes the function", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("mirror-inverse", seed); var plane = b.E.Scene.Planes[0];
+                for (int round = 0; round < 3; round++)
+                {
+                    b.Wait(0.05); var f = Expr.Read(Notation.Split(b.E.Message).First(t => t.StartsWith("f(x)")).Split('=')[1]);
+                    foreach (var n in new[] { "P", "Q", "R" })
+                    {   // the foot of the perpendicular on the mirror is the middle of the point and its image
+                        var p = NumbersIn(b.E.Scene.Signs.First(s => s.Visible && s.Text.StartsWith("`" + n + "(")).Text.Replace(n, "")); Close(f.At(_ => p.x), p.y, 1e-9, n + " lies on f"); double foot = (p.x + p.y) / 2, ix = 2 * foot - p.x, iy = 2 * foot - p.y; Is(Math.Abs(ix) <= 7 && Math.Abs(iy) <= 5, "the image is on the wall");
+                        b.E.Record(); Is(b.E.Table.Rows.Count == round, "not yet"); b.Pick("pick", n).Set("ix", ix); if (b.E.Readings[1].Value() != "3 of 3") b.Set("iy", iy); b.Wait(0.05);
+                    }
+                    Is(b.Read("Images in place") == "3 of 3", $"seed {seed} round {round}: {b.Read("Images in place")}"); b.Press("turn").Wait(3); int half = 0;
+                    if (round == 1) { b.E.Record(); Is(b.E.Table.Rows.Count == 1, "the whole parabola is refused"); half = seed % 2 == 0 ? 1 : -1; b.Pick("keep", half > 0 ? "The part with x ≥ 0" : "The part with x ≤ 0"); }
+                    b.Wait(0.1).Record(); var g = Expr.Read(Notation.Split(b.E.Table.Rows[round][1].Text)[1]); var domain = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][2].Text)[1]); var invDomain = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][3].Text)[1]); var invRange = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][3].Text)[3].Replace("y", "x"));
+                    foreach (double x in new[] { -2.3, -1.1, 0.6, 1.9 }) { Is(domain.Has(x) == invRange.Has(x), "domain of f is the range of the inverse"); if (!domain.Has(x)) continue; double y = f.At(_ => x); Is(invDomain.Has(y), "range of f is the domain of the inverse"); Close(g.At(_ => y), x, 1e-9, $"the inverse undoes f: {b.E.Table.Rows[round][1].Text}"); }
+                    if (round < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("mirror-inverse: the answers undo the functions in the questions", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("mirror-inverse", seed); Func<double, double> F(string text) { var e = Expr.Read(text.Split('=')[1]); return x => e.At(_ => x); }
+                var f = F(Notation.Split(b.Q("Inverse of a line").Ask)[1]); var g = F(b.Q("Inverse of a line").Reply.Model); foreach (double x in new[] { -3.0, 0.5, 4 }) Close(g(f(x)), x, 1e-9, "line");
+                var q = b.Q("The meaning of f⁻¹"); f = F(Notation.Split(q.Ask)[1]); string call = Notation.Split(q.Ask)[3]; Close(f(NumbersIn(q.Reply.Model).x), Expr.Read(call.Substring(call.LastIndexOf('('))).Value, 1e-9, "f⁻¹ of a number");
+                q = b.Q("Inverse of a parabola"); f = F(Notation.Split(q.Ask)[1]); var part = NumberLine.Read(Notation.Split(q.Ask)[3]); g = F(q.Reply.Model); foreach (double x in new[] { -2.5, -1, 1, 2.5 }) if (part.Has(x)) Close(g(f(x)), x, 1e-9, "parabola"); else Close(g(f(x)), -x, 1e-9, "the other half gives another root");
+                q = b.Q("Where they meet"); f = F(Notation.Split(q.Ask)[1]); var m = NumbersIn(q.Reply.Model); Close(f(m.x), m.y, 1e-9, "on f"); Close(f(m.y), m.x, 1e-9, "and on its inverse");
+            }
+        });
     }
 
     /// <summary>Every Show and Prove leaves a whole scene with readable names, and Show does not give the answer away.</summary>
