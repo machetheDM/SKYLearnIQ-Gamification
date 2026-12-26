@@ -53,9 +53,6 @@ For a teacher to check in tile-border: 1.3 proves "increasing" with the first di
 
 **Analytical.** All activities are built. The exam problems, in this order (question 4 of the papers from 2023 to 2026 was read):
 
-1 two-circles: the gap on the line of centres; a common tangent with a midpoint, then the unknown centre; moving a circle by k so that it touches from inside (two values); the line through the intersections of two
-  circles (6 marks); the effect of adding k to the equation; the smallest distance to an axis after a move.
-2 tangent-length: two tangents from one point, one of them horizontal; the perimeter of the kite and a ratio of areas; the angle between the tangents (4 marks).
 3 semicircle: the other end of a diameter; show an unknown coordinate on the circle; an angle by inclinations; prove that two tangents are perpendicular; a line that cuts the circle again, then the tangent there.
 4 inclination, 5 kite (question 3). Not placed yet: the fourth corner of a parallelogram, and whether it is inside a larger circle; the centre from the perpendicular bisector of a chord.
 
