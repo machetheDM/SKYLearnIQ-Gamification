@@ -23,7 +23,7 @@ namespace Quest.Lab
         double Least => Turns.Min(x => F(x).Value); double Most => Turns.Max(x => F(x).Value);
         bool rise, top; int side;                                                                          // concave up or down; k above or below f(0); the part of the graph where x = 0 is
 
-        Plane plane; Shape front, upper, water, sea; Curve graph, sketch, bowl, dome; Outline level, touch; readonly Outline[] bars = new Outline[2]; Region over; readonly Spot[] marks = new Spot[5], shores = new Spot[3]; Spot cut, bend, walker; Name nameF, nameUp, nameDown; readonly Handle[] grips = new Handle[5]; readonly double[] gx = new double[5], gy = new double[5];
+        Plane plane; Shape front, upper, water, sea, fog; Curve graph, sketch, bowl, dome; Outline level, touch; readonly Outline[] bars = new Outline[2]; Region over; readonly Spot[] marks = new Spot[5], shores = new Spot[3]; Spot cut, bend, walker; Name nameF, nameUp, nameDown; readonly Handle[] grips = new Handle[5]; readonly double[] gx = new double[5], gy = new double[5];
         Prop ship; readonly List<Prop> land = new List<Prop>(); LabChoice mode, point; LabSlider px, py, x, k; Question roots, turns, draw, shape, product, count; double x0, x1, y0, y1, ux, uy; bool colours, moving; string built = "";
 
         public override string Id => "exam-calculus-cubic-graph";
@@ -49,7 +49,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Choose(); Scene.Room = "CalculusExamCoast"; sea = Scene.Shape("2C83AB"); upper = Scene.Shape("8DAE62"); front = Scene.Shape("C9A877", 1, true); water = Scene.Shape("3FA3C4", 0.8, true); sea.Boxes(new[] { (new V3(-150, -0.4, 0.5), new V3(150, 0, 90)) });
+            Choose(); Scene.Room = "CalculusExamCoast"; sea = Scene.Shape("2C83AB"); upper = Scene.Shape("8DAE62"); front = Scene.Shape("C9A877", 1, true); water = Scene.Shape("3FA3C4", 0.93, true); sea.Boxes(new[] { (new V3(-150, -0.4, 0.5), new V3(150, 0, 7)) }); fog = Scene.Shape("DCE5EA", 1, true); fog.Boxes(new[] { (new V3(-90, -60, 9), new V3(90, 60, 9.1)) });
             plane = new Plane(Scene, x0, x1, y0, y1, ux, uy, new V3(-(x0 + x1) / 2 * ux, 0, 0)) { StepX = 1, StepY = 10 };
             graph = plane.Curve(Ink, F); graph.Pixels = 4.5; sketch = plane.Curve(Mine, Sketch); sketch.Pixels = 4; bowl = plane.Curve(Up, F); dome = plane.Curve(Down, F); bowl.Pixels = dome.Pixels = 5.5; (s > 0 ? bowl : dome).From = (s > 0 ? dome : bowl).To = Bend.Value; level = plane.Line(Water); level.Pixels = 3.5; touch = plane.Line("7C3AED"); touch.Pixels = 3.5; for (int i = 0; i < 2; i++) { bars[i] = plane.Line("F59E0B"); bars[i].Pixels = 10; }
             over = plane.Region("FACC15", _ => top ? Most : Cut, x0, x1, 0.4); over.Under = _ => top ? Cut : Least;
@@ -108,7 +108,7 @@ namespace Quest.Lab
         {
             plane.Fill(66, 66); int m = mode.Index; bool seen = Seen; double tide = seen && m == 2 ? k.Value : 0, deep = plane.At(0, tide).Y; plane.BoardAlpha = seen ? 0.42 : 0.93; plane.Board = seen ? "FEFEFE" : "FFFFFF";
             var o = plane.At((x0 + x1) / 2, 0); if (built == "") { built = "ground"; double low = plane.At(0, y0).Y - 5, high = plane.At(0, y1).Y; double H(double u) => plane.At(0, F(plane.Of(new V3(u, 0, 0)).x)).Y; front.Front(H, o.X - 24, o.X + 24, low, high, 0.02, 420); upper.Top(H, o.X - 24, o.X + 24, low, high, 0.02, 2.2, 420); water.Boxes(new[] { (new V3(-60, -40, 0.3), new V3(60, 0, 0.32)) }); }
-            front.Visible = upper.Visible = water.Visible = ship.Visible = seen; foreach (var p in land) p.Visible = seen; water.At = new V3(0, deep, 0); sea.At = new V3(0, deep, 0);
+            fog.Visible = !seen; front.Visible = upper.Visible = water.Visible = sea.Visible = seen; foreach (var p in land) p.Visible = seen; water.At = new V3(0, deep, 0); sea.At = new V3(0, deep, 0);
             // The ship sails where the water is deep, behind the ground.
             double best = Enumerable.Range(0, 81).Select(i => x0 + (x1 - x0) * i / 80).OrderBy(F).First(); ship.At = new V3(Math.Max(-Wide / 2 + 1.2, Math.Min(Wide / 2 - 1.2, plane.At(best, 0).X)), deep, 0.7); ship.Scale = 1.7; ship.Visible = seen && tide - F(best) > 4;
             graph.Visible = seen && !colours; bowl.Visible = dome.Visible = seen && colours; sketch.Visible = !seen; nameF.Visible = seen; double end = s > 0 ? x1 : x0; while (F(end) > y1 * 0.8) end -= s * 0.02; nameF.To(end, F(end)); nameF.Side = s > 0 ? 180 : 0;
@@ -167,7 +167,7 @@ namespace Quest.Lab
                     new Slip { Code = "slope-for-concavity", Typed = () => $"{Turns[0]} < x < {Turns[1]}", Help = "Between the turning points the sign of `f'(x)` stays the same. For the concavity you need the sign of `f''(x)`." }
                 },
                 Working = () => new[] { $"`f''(x) = {TextDD}`", $"Concave {bow}: `{TextDD} {(rise ? ">" : "<")} 0`", $"`x {(right ? ">" : "<")} {Bend}`" },
-                Show = Look(1, $"Walk along the graph. Where does the graph lie {(rise ? "above" : "below")} its purple tangent? There it is concave {bow}."), Prove = Look(1, "The concavity changes at the purple point, the point of inflection.", () => { colours = true; bend.Visible = true; })
+                Show = Look(1, $"Walk along the graph. Where does the graph lie {(rise ? "above" : "below")} its purple tangent? There it is concave {bow}.", () => x.Value = r[0] + 1), Prove = Look(1, "The concavity changes at the purple point, the point of inflection.", () => { colours = true; bend.Visible = true; })
             });
             string Product() => Signs(r.Select(v => (double)v).ToArray(), Bend.Value, 1);
             Questions.Add(product = new Question
@@ -183,8 +183,8 @@ namespace Quest.Lab
                 {
                     "`f(x)` and `f''(x)` must have opposite signs.", $"The graph lies above the `x`-axis and is concave down, or it lies below the `x`-axis and is concave up.", $"The signs change at `{r[0]}`, `{r[1]}` and `{r[2]}` (intercepts) and at `{Bend}` (point of inflection).", $"`{r[0]} < x < {Fraction1(true)}` or `{Fraction1(false)} < x < {r[2]}`"
                 },
-                Show = Look(1, "f(x) is positive above the x-axis, and f″(x) is positive where the graph is concave up. Walk along the graph and look at BOTH signs."),
-                Prove = Look(1, "On the yellow parts one sign is positive and the other one is negative.", () => { colours = true; bend.Visible = bars[0].Visible = bars[1].Visible = true; })
+                Show = Look(1, "f(x) is positive above the x-axis, and f″(x) is positive where the graph is concave up. Walk along the graph and look at BOTH signs.", () => x.Value = r[0] + 1),
+                Prove = Look(1, "On the orange parts of the `x`-axis one sign is positive and the other one is negative.", () => { colours = true; bend.Visible = bars[0].Visible = bars[1].Visible = true; })
             });
             int rises = (side == 1 ? -s : s) > 0 == top ? 1 : 0, plus = 2 - side + rises; string kinds = plus == 3 ? "THREE different positive roots" : plus == 0 ? "THREE different negative roots" : plus == 2 ? "TWO different positive roots and ONE negative root" : "TWO different negative roots and ONE positive root";
             string lowest = $"{F(Turns.OrderBy(t => F(t).Value).First())}", highest = $"{F(Turns.OrderBy(t => F(t).Value).Last())}", LowY = Y(Turns.OrderBy(t => F(t).Value).First()), HighY = Y(Turns.OrderBy(t => F(t).Value).Last());

@@ -190,7 +190,7 @@ namespace Quest.Lab
                 },
                 Working = () => new[] { $"The tangent at P has `k = {c}`.", $"The tangent at R: `{F(R)} = {m}({R}) + k`, so `k = {C2}`", $"A line between these two tangents cuts the old road three times: `{Low} < k < {Up}`" },
                 Show = Look(2, p, "Move the third road. When does the number of meeting points change? What kind of line is it at that moment?", () => k.Value = Up + 2),
-                Prove = Look(2, p, "Inside the yellow strip the third road meets the old road three times. On the two edges of the strip it touches the old road, at P or at R.", () => { k.Value = (Low + Up) / 2.0; open = true; band.Visible = touch.Visible = sR.Visible = true; })
+                Prove = Look(2, p, "Inside the orange strip the third road meets the old road three times. On the two edges of the strip it touches the old road, at P or at R.", () => { k.Value = (Low + Up) / 2.0; open = true; band.Visible = touch.Visible = sR.Visible = true; })
             });
         }
 
