@@ -77,7 +77,7 @@ only its own section.
 | Finding n with logarithms | `house-loan`, `exam-finance-tractor`\*, `exam-finance-how-long`\* |
 | Total interest paid on a loan: all the payments minus the loan | `loan-offers`, `house-loan` |
 | Comparing loans and investments, and choosing the best offer: rates, terms, compounding, fees | `loan-offers` |
-| Pyramid schemes (taught, not examined) | `pyramid-scheme`\* |
+| Pyramid schemes (taught, not examined) | `pyramid-scheme` |
 
 ### Differential calculus (35 marks)
 

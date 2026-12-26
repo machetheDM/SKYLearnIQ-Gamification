@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
-            () => new SimpleOrCompound(), () => new TaxiLosesValue(), () => new EffectiveRate(), () => new MoneyTimeline(), () => new SavingsJar(), () => new HouseLoan(), () => new PaymentDates(), () => new LoanOffers(),
+            () => new SimpleOrCompound(), () => new TaxiLosesValue(), () => new EffectiveRate(), () => new MoneyTimeline(), () => new SavingsJar(), () => new HouseLoan(), () => new PaymentDates(), () => new LoanOffers(), () => new PyramidScheme(),
         };
     }
 }
