@@ -17,6 +17,10 @@ namespace Quest.Lab
             new Model("TrigonometryShopWindow", new[] { "Back", "Shelf", "Toys" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryBeltWheel", new[] { "Wheel" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryBeltWheelSmall", new[] { "Wheel" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryPlanetarium", new[] { "Back", "Floor", "Seats", "Shell", "Sky", "Stars" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryStarProjector", new[] { "Projector" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryDanceStage", new[] { "Curtain", "Floor", "Folds", "Lamps" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryFanGrip", new[] { "Grip" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
