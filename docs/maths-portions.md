@@ -37,7 +37,16 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 9 similar-circle (merge with similar-proof): dam, tangent path and secant paths. Proof, PT^2 = PA.PB, second secant, areas.  Nov 2025 Q11, Jun 2025 Q10, Jun 2022 Q10
 10 last-rider: bisector AD of angle A, tangent at D parallel to BC, AB.AC = AD.AE = AE^2 + BE.EC, DB^2 = DE.DA.  Nov 2024 Q11, Jun 2026 Q11, Nov 2022 Q10
 
-**Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. Exam problems next: table and bag-tree, then the others.
+**Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. The exam problems, in this order:
+
+1 events: P(B) from P(A or B), for exclusive events (May/June 2024 and 2025) and for independent ones (May/June 2022 10.2); P(only A) and P(not A or not B) (November 2021); P(A or not B) (November 2019); three events
+  with an independence clue and P(not (A or B)) = 2P(none) (May/June 2026 10.2, 9 marks); mutually exclusive? with a calculation (May/June 2023 10.2).
+2 rain-traffic: percentages on a tree, then P(not) over two routes (November 2023 10.2); an unknown x on the branches, then a number of people (November 2025 11.2); at least two hits in three shots, and taking turns
+  until the first hit as an infinite geometric series (November 2020 11); a game with a price and a profit (May/June 2025 10.2, 6 marks).
+3 seating: a group together; two people NOT together (May/June 2023); exactly 5 people between two (November 2023, 4 marks); one directly after the other, and two or more between them (November 2025 11.3); first and last
+  places fixed with a block together (November 2021).
+4 word-letters: keep it short, no recent paper has repeated letters. Add outfits with a forbidden colour pair (May/June 2026 10.1), "is there enough space?" (November 2019 11.2, 6 marks), and the complement of
+  "exactly one 5" (May/June 2025 11.2).
 
 **Patterns** (questions 2 and 3 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
