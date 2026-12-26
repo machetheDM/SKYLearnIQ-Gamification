@@ -30,10 +30,8 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 
 **Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. The exam problems, in this order:
 
-1 events: P(B) from P(A or B), for exclusive events (May/June 2024 and 2025) and for independent ones (May/June 2022 10.2); P(only A) and P(not A or not B) (November 2021); P(A or not B) (November 2019); three events
-  with an independence clue and P(not (A or B)) = 2P(none) (May/June 2026 10.2, 9 marks); mutually exclusive? with a calculation (May/June 2023 10.2).
-2 rain-traffic: percentages on a tree, then P(not) over two routes (November 2023 10.2); an unknown x on the branches, then a number of people (November 2025 11.2); at least two hits in three shots, and taking turns
-  until the first hit as an infinite geometric series (November 2020 11); a game with a price and a profit (May/June 2025 10.2, 6 marks).
+Still to place in the two that are left: taking turns until the first hit as an infinite geometric series (November 2020 11.3, 3 marks), P(only A) from P(A and B) and P(only B) (November 2021, 4 marks), and
+mutually exclusive? shown by calculation (May/June 2023 10.2.1).
 3 seating: a group together; two people NOT together (May/June 2023); exactly 5 people between two (November 2023, 4 marks); one directly after the other, and two or more between them (November 2025 11.3); first and last
   places fixed with a block together (November 2021).
 4 word-letters: keep it short, no recent paper has repeated letters. Add outfits with a forbidden colour pair (May/June 2026 10.1), "is there enough space?" (November 2019 11.2, 6 marks), and the complement of
