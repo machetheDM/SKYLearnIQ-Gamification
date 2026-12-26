@@ -147,8 +147,9 @@ var labs = Quest.Lab.Catalogue.All.Select(make => ("contract: " + make().Id, (Ac
     .Concat(LabTests.MathsAlgebra()).Concat(LabTests.MathsPatterns()).Concat(LabTests.MathsFunctions()).Concat(LabTests.MathsFinance()).Concat(LabTests.MathsCalculus()).Concat(LabTests.MathsProbability()).Concat(LabTests.MathsStatistics()).Concat(LabTests.MathsAnalytical()).Concat(LabTests.MathsTrigonometry()).Concat(LabTests.MathsEuclid())
     .Concat(LabTests.MathsExamAlgebra()).Concat(LabTests.MathsExamPatterns()).Concat(LabTests.MathsExamFunctions()).Concat(LabTests.MathsExamFinance()).Concat(LabTests.MathsExamCalculus()).Concat(LabTests.MathsExamProbability()).Concat(LabTests.MathsExamStatistics()).Concat(LabTests.MathsExamAnalytical()).Concat(LabTests.MathsExamTrigonometry()).Concat(LabTests.MathsExamEuclid())
     .Concat(LabTests.ExamNewton()).Concat(LabTests.ExamProjectile()).Concat(LabTests.ExamMomentum()).Concat(LabTests.ExamEnergy()).Concat(LabTests.ExamWaves()).Concat(LabTests.ExamElectrostatics()).Concat(LabTests.ExamCircuits()).Concat(LabTests.ExamElectrodynamics()).Concat(LabTests.ExamOrganic()).Concat(LabTests.ExamRatesEquilibrium()).Concat(LabTests.ExamAcids()).Concat(LabTests.ExamElectrochem());
-int[] part = args.Length == 2 && args[0] == "part" ? args[1].Split('/').Select(int.Parse).ToArray() : null; int at = 0;
-foreach (var (name, body) in labs) if (part != null ? at++ % part[1] == part[0] - 1 : args.Length == 0 || args.Any(name.Contains)) Test(name, body);
+// "part 2/4 words ..." runs the second quarter of the tests whose names have one of the words. Without words, a quarter of them all.
+int[] part = args.Length > 1 && args[0] == "part" ? args[1].Split('/').Select(int.Parse).ToArray() : null; string[] wanted = part == null ? args : args.Skip(2).ToArray(); int at = 0;
+foreach (var (name, body) in labs) if ((wanted.Length == 0 || wanted.Any(name.Contains)) && (part == null || at++ % part[1] == part[0] - 1)) Test(name, body);
 
 Console.WriteLine(failed == 0 ? "All tests passed." : $"{failed} failed.");
 return failed == 0 ? 0 : 1;
