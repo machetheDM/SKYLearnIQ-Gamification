@@ -57,13 +57,13 @@ namespace Quest.Lab
         void Go()
         {
             guest = secret = false; now = trips[round]; true_.Clear(); never.Clear(); if (kept.Contains(round)) { true_.Add(now.X); true_.Add(now.Other); never.Add(0); never.Add(-now.N); } x.Value = now.X == 5 ? 4 : 5; view.Index = 0;
-            Message = kept.Contains(round) ? round == 1 ? "Both trips are done. Go to the questions." : "This trip is done. Press Next trip." : $"Trip {round + 1}. A minibus costs R{now.C}. If {now.N} more learners join the group of `x`, each one pays R{now.D} less. How many learners are in the group?";
+            Message = kept.Contains(round) ? round == 1 ? "Both trips are done. Go to the questions." : "This trip is done. Press Next trip." : $"Trip {round + 1}. A minibus costs R{Num(now.C)}. If {now.N} more learners join the group of `x`, each one pays R{now.D} less. How many learners are in the group?";
         }
 
         void Moved()
         {
             if (guest) return;
-            if (Bad) { never.Add(X); Message = X == 0 ? $"`x = 0` makes the first denominator 0. Nobody can share R{now.C} among 0 learners. This value is not allowed." : $"`x = {X}` makes `x + {now.N} = 0`. This value is not allowed either."; return; }
+            if (Bad) { never.Add(X); Message = X == 0 ? $"`x = 0` makes the first denominator 0. Nobody can share R{Num(now.C)} among 0 learners. This value is not allowed." : $"`x = {X}` makes `x + {now.N} = 0`. This value is not allowed either."; return; }
             if (X == now.X) { true_.Add(X); Message = $"The saving is R{now.D}. With {X} learners the equation is true." + (true_.Count + never.Count < 4 ? " Now look at the graph for the other special values." : " Record it."); return; }
             if (X == now.Other) { true_.Add(X); Message = $"The equation is true at `x = {X}` too. But a group can't have `{X}` learners." + (true_.Count + never.Count < 4 ? "" : " Record it."); return; }
             Message = X < 0 ? view.Index == 0 ? "There is no group with a negative number of learners. Choose The graph for negative values of `x`." : "Slide to where the graph crosses the orange line, and to the red dashed lines." : $"Each learner saves R{Rnd(now.F(X))}. It must be R{now.D}.";
@@ -132,7 +132,7 @@ namespace Quest.Lab
             var left = Sets.Where(t => trips.All(o => o.X != t.x || o.N != t.n)).ToArray(); var q = left[Random.Next(left.Length)]; var j = new Trip { X = q.x, N = q.n, D = q.d, C = q.d * q.x * (q.x + q.n) / q.n };
             Questions.Add(new Question
             {
-                Concept = "From words to an equation", Marks = 5, Level = 4, Ask = $"A trip costs R{j.C}. A group shares the cost equally. If {j.N} more learners join, each one pays R{j.D} less. How many learners are in the group now?", Reply = Reply.Values($"x = {j.X}"),
+                Concept = "From words to an equation", Marks = 5, Level = 4, Ask = $"A trip costs R{Num(j.C)}. A group shares the cost equally. If {j.N} more learners join, each one pays R{j.D} less. How many learners are in the group now?", Reply = Reply.Values($"x = {j.X}"),
                 Slips = { new Slip { Code = "kept-negative", Typed = () => $"x = {j.X} or x = {j.Other}", Help = "Both make the equation true. But can a group have a negative number of learners?" }, new Slip { Code = "larger-group", Typed = () => $"x = {j.X + j.N}", Help = "That is the group after the others joined." } },
                 Working = () => new[] { $"`{j.Text}`, with `x > 0`", $"Multiply by `x(x+{j.N})`: `{j.C}(x+{j.N}) - {j.C}x = {j.D}x(x+{j.N})`", $"`{j.C * j.N} = {j.D}x^2 + {j.D * j.N}x`", $"`x^2 + {j.N}x - {j.C * j.N / j.D} = 0`, so `(x - {j.X})(x + {j.X + j.N}) = 0`", $"`x = {j.X}`. The other root, `{j.Other}`, is not a number of learners." },
                 Show = See("The blue group is `x`, and the green learners join. What does one learner pay before and after?", j, 0, 4, true), Prove = See($"With {j.X} learners each one saves R{j.D}.", j, 0, j.X, false)
