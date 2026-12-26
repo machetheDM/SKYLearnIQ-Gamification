@@ -55,8 +55,18 @@ For a teacher to check in tile-border: 1.3 proves "increasing" with the first di
  For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
 
-**Trigonometry.** All activities are built. Exam problems next: `exam-trig-double-in-terms` (include tan of an angle = k, as in November 2025) and `exam-trig-compound`, then the others. For a teacher to
-check in `exam-trig-reduction`: 3 marks for the half angle, and Level 3 for the 5-mark expression.
+**Trigonometry** (questions 5 to 7 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
+
+1 double-in-terms: tan 50° = k (November 2025); half angles in p (November 2024); simplify to one ratio, such as (sin 3x + sin x)/(cos 2x + 1) (November 2023); the maximum or minimum of an expression and the x where it
+  occurs (November 2022, 2023, 2024); when a root is real (November 2025); a long product of tan values (June 2025).
+2 compound: derive sin(A ± B) or cos(x + y) from a given formula (November 2023, November 2024, June 2026); sin(A − B) − sin(A + B), then an equation (June 2025); k in sin(60° + 2x) + sin(60° − 2x) = k cos 2x
+  (June 2022); cos(x + y)cos(x − y), then a value (November 2022).
+3 graph-shift, 4 graphs-cross: question 6 of November 2022, June 2023, November 2023 and June 2024 is all graphs, with the number of solutions and inequalities read from the graph.
+5 rule-proof, 6 two-dimensions, 7 tower-letters, 8 net-stage (question 7).
+Equations not placed yet: 3 tan 4x = −2 cos 4x with "show that this is the only solution" (June 2023); an equation inside an arithmetic sequence (November 2025) or exponents with sin x < 0 (June 2026).
+
+For a teacher to check: in trig-reduction, 3 marks for the half angle, and Level 3 for the 5-mark expression; in trig-general-solution, `k ∈ ℤ` is named in the feedback and takes no mark off, and there is no Level 4
+question.
 
 **Functions** (questions 4 to 6 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
