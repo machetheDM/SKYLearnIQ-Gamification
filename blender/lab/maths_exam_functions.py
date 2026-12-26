@@ -124,3 +124,19 @@ def FunctionsExamTheatre():
         homes += [box("window", (1.1, 0.1, 1.3), (x + u, 12.45, z - 9), mat("Flat", "FFE3A3")) for u in (-2.4, 0, 2.4) for z in (3, 5.8) if rnd.random() < 0.7]
     join("Homes", homes)
     join("Sky", [box("sky", (340, 0.1, 190), (0, 90, 40), mat("Flat", "B9B5DE"))])
+
+
+# ---- the kite that folds in half --------------------------------------------------------------------------------------------
+@model
+def FunctionsExamKite():
+    """A kite that flies far behind the plane, about 2 units wide, with its middle at the origin and its nose up to the right."""
+    def cloth(name, points, colour, y):
+        def build(bm):
+            front, back = [bm.verts.new((x, y - 0.01, z)) for x, z in points], [bm.verts.new((x, y + 0.01, z)) for x, z in points]
+            bm.faces.new(front), bm.faces.new(list(reversed(back)))
+        return from_bmesh(name, build, mat("Matte", colour))
+    nose, foot = (0.8, 0.8), (-0.35, -0.35)
+    parts = [cloth("wing", [nose, foot, (-0.95, 0.25)], "2563EB", 0), cloth("wing", [nose, (0.25, -0.95), foot], "F59E0B", 0)]
+    parts += [pipe("spine", [(0.8, 0, 0.8), (-0.35, 0, -0.35)], 0.02, DARK, 6), pipe("spar", [(-0.5, 0, 0.42), (0.42, 0, -0.5)], 0.018, DARK, 6)]
+    parts.append(pipe("tail", [(-0.35 - i * 0.07 + 0.06 * math.sin(i * 0.9), 0, -0.35 - i * 0.1 - 0.06 * math.sin(i * 0.9)) for i in range(18)], 0.022, mat("Matte", "E11D48"), 6))
+    join("Kite", parts, (0, 0, 0))

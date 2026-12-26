@@ -223,5 +223,44 @@ public static partial class LabTests
                 });
             }
         });
+        yield return ("exam-functions-inverse-line: the answers are right when the kite is measured", () =>
+        {
+            var seen = new HashSet<string>(); var shapes = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-inverse-line", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); var given = Notation.Split(e.Problem[1]); var E = NumbersIn(given.First(t => t.StartsWith("E("))); var H = NumbersIn(given.First(t => t.StartsWith("H("))); seen.Add(e.Problem[1]); FunctionsSlips(e, at);
+                var g = FunctionsRead(Q("Equation of a line from a point on its inverse").Reply.Model); var i = FunctionsRead(Q("Equation of the inverse of a line").Reply.Model); Close(g(E.x), E.y, 1e-9, at + "E is on g"); Close(i(H.x), H.y, 1e-9, at + "H is on the inverse"); Close(g(3) - g(2), g(1) - g(0), 1e-9, at + "g is a line");
+                foreach (double v in new[] { -7.3, -1, 0, 2.5, 8 }) { Close(i(g(v)), v, 1e-9, at + "the inverse undoes g"); Close(g(i(v)), v, 1e-9, at + "g undoes the inverse"); }
+                var meet = FunctionsZeros(v => g(v) - i(v)); var A = NumbersIn(Q("Where a line meets its inverse").Reply.Model); Is(meet.Count == 1 && Math.Abs(meet[0] - A.x) < 1e-6, at + "A"); Close(g(A.x), A.y, 1e-9, at + "A is on g");
+                var C = NumbersIn(Q("The x-intercept of the inverse").Reply.Model); Close(C.x, FunctionsZeros(i).Single(), 1e-6, at + "C"); Close(C.y, 0, 1e-9, at + "C"); double B = g(0);
+                var higher = Q("Where a line is above its inverse"); bool above = higher.Ask.Contains(">="); AlgebraTruth(at, higher, v => above ? g(v) >= i(v) - 1e-9 : g(v) <= i(v) + 1e-9); shapes.Add($"{g(1) - g(0) > 1}{A.x > 0}{above}");
+                // Lengths by walking along the edges in small steps, and the area by counting narrow strips of the cloth.
+                double Walk(double x0, double y0, double x1, double y1) { double sum = 0; for (int n = 0; n < 50; n++) sum += Math.Sqrt(Math.Pow((x1 - x0) / 50, 2) + Math.Pow((y1 - y0) / 50, 2)); return sum; }
+                Close(AlgebraAnswer(Q("The length of an edge on g")), Walk(A.x, A.y, 0, B), 1e-9, at + "AB"); Close(AlgebraAnswer(Q("The length between the two intercepts")), Walk(0, B, C.x, 0), 1e-9, at + "BC");
+                double cloth = 0, from = new[] { 0, A.x, C.x }.Min(), to = new[] { 0, A.x, C.x }.Max(); const int strips = 3000; for (int n = 0; n < strips; n++)
+                {   // The three sides cross the strip in two places.
+                    double v = from + (to - from) * (n + 0.5) / strips; var cuts = new List<double>(); foreach (var (p, q) in new[] { ((A.x, A.y), (0.0, B)), ((0.0, B), (C.x, 0.0)), ((C.x, 0.0), (A.x, A.y)) }) if ((p.Item1 - v) * (q.Item1 - v) < 0) cuts.Add(p.Item2 + (q.Item2 - p.Item2) * (v - p.Item1) / (q.Item1 - p.Item1)); cloth += Math.Abs(cuts[0] - cuts[1]) * (to - from) / strips;
+                }
+                double area = AlgebraAnswer(Q("The area of a triangle between a line and its inverse")); Close(cloth, area, area * 2e-3, at + "the area");
+                if (seed > 40) continue;
+                var plane = e.Scene.Planes[0]; foreach (var (x, y) in new[] { (A.x, A.y), (0, B), (C.x, 0), E, H }) Is(plane.Inside(x, y), at + "a point is outside the picture");
+                // When the kite is folded, the bead H lies on the line g, and the reading of P' has the numbers of P in the other order.
+                foreach (var q in e.Questions) Bench.Answer(q); b.Set("fold", 180).Wait(0.04); var bead = e.Scene.Shapes.First(s => s.Colour == "DC2626" && s.Visible && Math.Abs(plane.Of(s.At).x - H.y) < 1e-6 && Math.Abs(plane.Of(s.At).y - H.x) < 1e-6); Close(g(plane.Of(bead.At).x), plane.Of(bead.At).y, 1e-6, at + "the bead lands on g");
+                b.Set("x", E.x).Wait(0.04); var P = NumbersIn(b.Read("P on `g`").Trim('`')); var image = NumbersIn(b.Read("`P'` on `g^-1`").Trim('`')); Is(P == E && image == (E.y, E.x), at + "the readings");
+            }
+            Is(seen.Count > 45 && shapes.Count == 8, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-functions-inverse-line: a wrong g, A or C still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-inverse-line", g = "Equation of a line from a point on its inverse", meet = "Where a line meets its inverse"; double B(Bench b) => FunctionsRead(b.Q(g).Reply.Model)(0); string N(double v) => Exact.Num(v, 6);
+                AlgebraFollows(id, seed, g, "y = 5x + 11", "Equation of the inverse of a line", _ => "y = x/5 - 11/5"); AlgebraFollows(id, seed, g, "y = 5x + 11", "The x-intercept of the inverse", _ => "(11 ; 0)"); AlgebraFollows(id, seed, g, "y = 5x + 11", meet, _ => "(-11/4 ; -11/4)");
+                AlgebraFollows(id, seed, meet, "(20 ; 23)", "Where a line is above its inverse", b => { var f = FunctionsRead(b.Q(g).Reply.Model); return f(1) - f(0) > 1 == b.Q("Where a line is above its inverse").Ask.Contains(">=") ? "x >= 20" : "x <= 20"; });
+                AlgebraFollows(id, seed, meet, "(20 ; 23)", "The length of an edge on g", b => $"sqrt(400 + ({N(23 - B(b))})^2)"); AlgebraFollows(id, seed, "The x-intercept of the inverse", "(20 ; 1)", "The length between the two intercepts", b => $"sqrt(400 + ({N(1 - B(b))})^2)");
+                // The shoelace formula with the learner's A, and the right B and C.
+                AlgebraFollows(id, seed, meet, "(20 ; 23)", "The area of a triangle between a line and its inverse", b => { double c = B(b); return N(Math.Abs(20 * (c - 0) + 0 * (0 - 23) + c * (23 - c)) / 2); });
+            }
+        });
     }
 }
