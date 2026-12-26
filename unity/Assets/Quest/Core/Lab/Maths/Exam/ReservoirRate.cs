@@ -12,7 +12,7 @@ namespace Quest.Lab
     /// </summary>
     public class ReservoirRate : MathsProblem
     {
-        const string InkF = "1D4ED8", InkD = "047857", Mine = "B45309", More = "7C3AED", Good = "16A34A", Bad = "DC2626"; const double Wide = 10.4, High = 4.5, Low = 2.9, Foot = 0.3, Tank = 1.05;
+        const string InkF = "1D4ED8", InkD = "047857", Mine = "B45309", More = "7C3AED", Good = "16A34A", Bad = "DC2626"; const double Wide = 10.4, High = 4.5, Low = 2.9, Foot = 3.5, Under = 3.1, Tank = 1.05;
         int m, p, q, d; bool rise, top, up;                                                                // the questions ask where f increases, for the local maximum, and where f is concave up
         int R => m * p * q; int A => m / 3; int B => -m * (p + q) / 2; Fraction Bend => new Fraction(p + q, 2); Fraction Peak => new Fraction(m * (q - p) * (q - p), 4);       // Peak: how far the turning point of f′ is from the x-axis, with the sign of m
         double F(double x) => ((A * x + B) * x + R) * x + d; double D(double x) => m * (x - p) * (x - q);
@@ -20,7 +20,7 @@ namespace Quest.Lab
         string Outer => $"x < {p} or x > {q}"; string Inner => $"{p} < x < {q}"; string Up => m > 0 ? Outer : Inner; string Down => m > 0 ? Inner : Outer;
 
         Plane level, rate; Curve graph, sketch, bowl, dome, parabola, falls, climbs, more, moreF; Region left, middle, right; Outline link, across; Spot sP, sQ, sR, now, nowD, bend, start; Name nameF, nameUp, nameDown; readonly Handle[] grips = new Handle[3];
-        Shape water, front, arrow; Sign secret; LabSlider x, t, px, py; LabChoice point; Question inc, local, turn, bow, draw, find, never; double x0, x1, y0, y1, v0, v1, ux, from, to; readonly double[] gx = new double[2], gy = new double[2]; bool moving, playing, signs, bows, added;
+        Shape water, front, arrow, needle; Sign secret; LabSlider x, t, px, py; LabChoice point; Question inc, local, turn, bow, draw, find, never; double x0, x1, y0, y1, v0, v1, ux, from, to; readonly double[] gx = new double[2], gy = new double[2]; bool moving, playing, signs, bows, added;
         static readonly string[] Letters = { "A", "B", "C" };
 
         public override string Id => "exam-calculus-derivative-graph";
@@ -50,12 +50,12 @@ namespace Quest.Lab
         protected override void Build()
         {
             Choose(); Scene.Room = "CalculusFarm"; double uy = High / (y1 - y0), uv = Low / (v1 - v0), mid = (x0 + x1) / 2, tank = -Wide / 2 - 0.35 - Tank; Barrel(tank, uy);
-            level = new Plane(Scene, x0, x1, y0, y1, ux, uy, new V3(-mid * ux, Foot - y0 * uy, 0)) { StepX = 1, NameY = "`f(x)`" }; rate = new Plane(Scene, x0, x1, v0, v1, ux, uv, new V3(-mid * ux, -0.1 - v1 * uv, 0)) { StepX = 1, NameY = "`f'(x)`", TextY = _ => "" };
+            level = new Plane(Scene, x0, x1, y0, y1, ux, uy, new V3(-mid * ux, Foot - y0 * uy, 0)) { StepX = 1, NameY = "`f(x)`" }; rate = new Plane(Scene, x0, x1, v0, v1, ux, uv, new V3(-mid * ux, Under - v1 * uv, 0)) { StepX = 1, NameY = "`f'(x)`", TextY = _ => "" };
             left = rate.Region(Good, D, x0, p, 0.35); middle = rate.Region(Good, D, p, q, 0.35); right = rate.Region(Good, D, q, x1, 0.35); left.Colour = right.Colour = m > 0 ? Good : Bad; middle.Colour = m > 0 ? Bad : Good;
             graph = level.Curve(InkF, F); graph.Pixels = 4; sketch = level.Curve(Mine, Sketch); sketch.Pixels = 4; bowl = level.Curve(Good, F); dome = level.Curve(Bad, F); moreF = level.Curve(More, u => F(u) + Math.Sign(m) * t.Value * u); moreF.Dashed = true;
             parabola = rate.Curve(InkD, D); parabola.Pixels = 4; climbs = rate.Curve(Good, D); falls = rate.Curve(Bad, D); more = rate.Curve(More, u => D(u) + Math.Sign(m) * t.Value); more.Dashed = true; foreach (var c in new[] { bowl, dome, climbs, falls }) c.Pixels = 5.5; (m > 0 ? bowl : dome).From = (m > 0 ? climbs : falls).From = (m > 0 ? dome : bowl).To = (m > 0 ? falls : climbs).To = Bend.Value;
             link = level.Line("64748B"); across = level.Line("2563EB"); link.Dashed = across.Dashed = true; link.Pixels = across.Pixels = 2; var linkD = rate.Line("64748B"); linkD.Dashed = true; linkD.Pixels = 2; under = linkD;
-            sP = rate.Spot("0F172A", p, 0, $"`P({p} ; 0)`", m > 0 ? 45 : 135); sQ = rate.Spot("0F172A", q, 0, $"`Q({q} ; 0)`", m > 0 ? 135 : 45); sR = rate.Spot("0F172A", 0, R, $"`R(0 ; {R})`", 0); now = level.Spot(InkF, 0, 0); nowD = rate.Spot(InkD, 0, 0); bend = level.Spot(More, Bend.Value, F(Bend.Value), $"`x = {Bend}`", 0); start = level.Spot(Mine, 0, d, $"`(0 ; {d})`", 0);
+            sP = rate.Spot("0F172A", p, 0, $"`P({p} ; 0)`", m > 0 ? 45 : 60); sQ = rate.Spot("0F172A", q, 0, $"`Q({q} ; 0)`", m > 0 ? 135 : 120); sR = rate.Spot("0F172A", 0, R, $"`R(0 ; {R})`", 20); now = level.Spot(InkF, 0, 0); nowD = rate.Spot(InkD, 0, 0); bend = level.Spot(More, Bend.Value, F(Bend.Value), $"`x = {Bend}`", 0); start = level.Spot(Mine, 0, d, $"`(0 ; {d})`", 0);
             nameF = level.Name("`f`", 0, 0, 0, InkF); nameUp = level.Name("concave up", 0, 0, 0, Good); nameDown = level.Name("concave down", 0, 0, 0, Bad);
 
             x = Slider("x", "Time, `x` hours after midnight", Math.Ceiling(from * 10) / 10, Math.Floor(to * 10) / 10, 0.1, Math.Ceiling(from * 10) / 10, "", () => playing = false);
@@ -66,20 +66,23 @@ namespace Quest.Lab
             gx[0] = Math.Ceiling(x0) + 0.5; gx[1] = Math.Floor(x1) - 0.5; Pick(); Ask();
             Formula = () => find.Closed ? $"`f(x) = {TextF}`" : $"`f'({p}) = 0`, `f'({q}) = 0`, `f(0) = {d}`";
             Read("Time", () => Clock(x.Value)); Read("Rate on the meter", () => find.Closed && never.Closed ? $"{Text.Num(D(x.Value), 1)} cm/h" : "?"); Read("Water level", () => Seen ? $"{Text.Num(F(x.Value), 1)} cm" : "?");
-            Message = "The lower graph shows the RATE at which the level changes, and not the level itself. Move the time, and look at the meter's graph.";
+            Message = "The lower graph shows the RATE at which the level changes, and not the level itself. Move the time. The needle of the meter shows if the rate is positive (+) or negative (−).";
         }
         Outline under;
         static string Clock(double at) { int minutes = (int)Math.Round((at + 48) * 60) % 1440; return $"{minutes / 60:00}:{minutes % 60:00}"; }
 
-        /// <summary>A round tank, cut open. Its floor and its rim are at the bottom and the top of the plane, so that the water stands as high as the graph.</summary>
+        /// <summary>A round tank on legs, cut open, with the meter under it. The floor and the rim of the tank are at the bottom and the top of the plane, so that the water stands as high as the graph.</summary>
         void Barrel(double at, double uy)
         {
             var wall = Scene.Shape("A9B4BC"); water = Scene.Shape("3B9BD4", 0.92, true); front = Scene.Shape("8E9BA5"); arrow = Scene.Shape("FFFFFF", 1, true); var floor = Scene.Shape("7B858D"); var mark = Scene.Shape("DC2626", 1, true);
             V3 Round(double turn, double y, double r) => new V3(at + r * Math.Cos(turn), y, 0.4 - r * Math.Sin(turn) * 0.8); wall.Sheet(24, 1, (u, v) => Round(-Math.PI * u, Foot + High * v, Tank)); front.Sheet(24, 1, (u, v) => Round(Math.PI * (1 - u), Foot + High * v, Tank + 0.02));
             floor.Boxes(new[] { (new V3(at - Tank - 0.12, Foot - 0.3, -0.5), new V3(at + Tank + 0.12, Foot, 1.4)), (new V3(at - Tank - 0.08, Foot, 0.3), new V3(at - Tank, Foot + High + 0.05, 0.5)), (new V3(at + Tank, Foot, 0.3), new V3(at + Tank + 0.08, Foot + High + 0.05, 0.5)) });
+            var legs = Scene.Shape("64707A"); legs.Boxes(new[] { -1.0, 1.0 }.SelectMany(k => new[] { 0.0, 1.0 }.Select(z => (new V3(at + k * (Tank - 0.12) - 0.07, 0, z - 0.07), new V3(at + k * (Tank - 0.12) + 0.07, Foot - 0.3, z + 0.07)))).Append((new V3(at - Tank + 0.1, 0.55, -0.04), new V3(at + Tank - 0.1, 0.67, 0.04))));
+            var pipe = Scene.Shape("2F6FA8"); pipe.Tube(new[] { new V3(at, Foot - 0.3, 0.1), new V3(at, 0, 0.1) }, 0.1, 10); var rim = Scene.Shape("334155"); rim.Ring(0, 0.72); rim.At = new V3(at, Dial, -0.2); var dial = Scene.Shape("F8FAFC", 1, true); dial.Ring(0, 0.62); dial.At = new V3(at, Dial, -0.24); rim.Turn = dial.Turn = new V3(-90, 0, 0); needle = Scene.Shape("DC2626", 1, true);
+            foreach (var (text, k) in new[] { ("+", 1), ("−", -1) }) { var tag = Scene.Label(text, at + 0.3, Dial + 0.36 * k, -0.3, 0.2, "0F172A"); tag.Card = false; tag.Pixels = 14; }
             double zero = Foot - y0 * uy; mark.Boxes(new[] { (new V3(at - Tank, zero - 0.025, 0.24), new V3(at - Tank + 0.45, zero + 0.025, 0.26)), (new V3(at + Tank - 0.45, zero - 0.025, 0.24), new V3(at + Tank, zero + 0.025, 0.26)) }); secret = Scene.Label("?", at, Foot + High * 0.55, -0.7, 0.8, "0F172A"); secret.Pixels = 26; middleX = at;
         }
-        double middleX;
+        double middleX; const double Dial = 1.75;
 
         /// <summary>The level stays hidden until the learner has drawn it and has answered the questions before the drawing.</summary>
         bool Seen => inc.Closed && local.Closed && turn.Closed && bow.Closed && draw.Closed;
@@ -96,16 +99,17 @@ namespace Quest.Lab
 
         protected override void Pose(double dt)
         {
-            Scene.Fit(-Wide / 2 - 0.45 - 2 * Tank, Wide / 2 + 0.05, -0.1 - Low, Foot + High, 66, Scene.ScreenHigh < 400 ? 52 : 62); bool seen = Seen, small = Scene.ScreenHigh < 400;
+            Scene.Fit(-Wide / 2 - 0.45 - 2 * Tank, Wide / 2 + 0.05, Under - Low, Foot + High, 66, Scene.ScreenHigh < 400 ? 52 : 62); bool seen = Seen;
             if (playing) { x.Value = Math.Min(x.Max, x.Value + dt * (x.Max - x.Min) / 9); if (x.Value >= x.Max - 1e-9) playing = false; }
             double u = x.Value, y = F(u), v = D(u), uy = High / (y1 - y0); level.StepY = 10; front.Visible = secret.Visible = !seen; water.Visible = seen;
             if (seen) { double at = Foot + (y - y0) * uy; water.Boxes(new[] { (new V3(middleX - Tank + 0.02, Foot, 0.28), new V3(middleX + Tank - 0.02, at, 0.34)) }); double big = Math.Sign(v) * Math.Min(1.1, 0.3 + 0.9 * Math.Abs(v / Peak.Value)); arrow.Visible = Math.Abs(v) > 0.02 * Math.Abs(Peak.Value); if (arrow.Visible) arrow.Arrow(new V3(middleX, at - 0.08 - Math.Max(0, big), 0.1), new V3(middleX, at - 0.08 - Math.Max(0, big) + big, 0.1), 0.05); } else arrow.Visible = false;
+            double lean = Math.Max(-1.2, Math.Min(1.2, v / Math.Max(Math.Abs(Peak.Value), Math.Abs(R)))); needle.Arrow(new V3(middleX, Dial, -0.28), new V3(middleX + 0.52 * Math.Cos(lean), Dial + 0.52 * Math.Sin(lean), -0.28), 0.03);
             graph.Visible = seen && !bows; sketch.Visible = !seen; bowl.Visible = dome.Visible = nameUp.Visible = nameDown.Visible = seen && bows; bend.Visible = seen && bows; start.Visible = !seen && draw.Closed || seen && u < x.Min + 1e-9; start.Colour = seen ? InkF : Mine;
             parabola.Visible = !bows; climbs.Visible = falls.Visible = bows; left.Visible = middle.Visible = right.Visible = signs; more.Visible = added; moreF.Visible = added && seen && never.Closed;
             now.Visible = across.Visible = link.Visible = seen; now.To(u, y); nowD.To(u, v); nowD.Visible = under.Visible = v > v0 && v < v1; across.To((x0, y), (u, y)); link.To((u, y0), (u, y)); under.To((u, v), (u, v1));
             for (int i = 0; i < 3; i++) { grips[i].Visible = !draw.Closed; level.Put(grips[i], X(i), Y(i)); }
+            bool phone = Scene.ScreenHigh < 400; sP.Name.Text = phone ? "P" : $"`P({p} ; 0)`"; sQ.Name.Text = phone ? "Q" : $"`Q({q} ; 0)`";      // on a phone the numbers on the axis are enough
             nameF.Visible = seen && !bows; double end = to - (to - Math.Max(q, 0)) * 0.3; nameF.To(end, F(end)); nameF.Side = m > 0 ? 180 : 0; double far = (q - p) * 0.42, b = Bend.Value; nameUp.To(m > 0 ? b + far : b - far, F(m > 0 ? b + far : b - far)); nameDown.To(m > 0 ? b - far : b + far, F(m > 0 ? b - far : b + far)); nameUp.Side = -90; nameDown.Side = 90;
-            if (small) sR.Name.Side = R > 0 ? 20 : -20;
         }
 
         Action Look(string say, double at, Action also = null, bool run = false) => () => { signs = bows = added = false; playing = run && Seen; x.Value = playing ? x.Min : Math.Round(Math.Max(x.Min, Math.Min(x.Max, at)), 6); also?.Invoke(); Message = say; };
