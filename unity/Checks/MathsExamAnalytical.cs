@@ -114,5 +114,87 @@ public static partial class LabTests
                 var last = b.Q("From parallelogram to rectangle"); last.Prove(); b.Wait(3); var R = NumbersIn(last.Reply.Model); Is(b.E.Scene.Props.Any(q => q.Model.Name == "AnalyticalPole" && Math.Abs(q.At.X - R.x) < 1e-9 && Math.Abs(q.At.Z - R.y) < 1e-9), $"seed {seed}: the pole ends at the new A");
             }
         });
+        yield return ("exam-analytical-circle-expanded: the answers agree with the map, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); int between = 0, inside = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-circle-expanded", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double V(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double Far((double x, double y) p, (double x, double y) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
+                string given = Notation.Split(e.Problem[0]).First(s => s.Contains("x^2")); seen.Add(e.Problem[0] + e.Problem[1] + e.Problem[2]); var left = Expr.Read(given.Split('=')[0]); double Circle(double x, double y) => left.At(n => n == "x" ? x : y);
+                var H = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("H("))); var E = NumbersIn(Notation.Split(e.Problem[2]).First(s => s.StartsWith("E("))); var W = NumbersIn(Notation.Split(e.Problem[2]).First(s => s.StartsWith("W(")));
+                // The centre and the radius give points on the circle of the problem, all the way round, and the tower stands there.
+                var M = NumbersIn(b.Q("Centre from the expanded form").Reply.Model); double r = V("Radius from the expanded form"); for (int t = 0; t < 360; t += 30) Close(Circle(M.x + r * Math.Cos(t * Math.PI / 180), M.y + r * Math.Sin(t * Math.PI / 180)), 0, 1e-9, at + "the circle");
+                var tower = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamTower"); Is(tower.At.X == M.x && tower.At.Z == M.y, at + "the tower stands at M");
+                // Walk along the road: the sign changes at A and at B, and nowhere else.
+                var roots = new List<double>(); for (int x = -20; x <= 20; x++) if (Math.Abs(Circle(x, 0)) < 1e-9) roots.Add(x); var road = NumbersList(b.Q("Where a circle cuts the x-axis").Reply.Model); Is(roots.Count == 2 && road.Count == 2 && roots.Contains(road[0]) && roots.Contains(road[1]) && road[0] < road[1], at + "A and B");
+                Close(V("Distance from the centre"), Far(H, M), 1e-9, at + "HM"); var club = b.Q("Point inside or outside a circle"); bool isIn = Circle(H.x, H.y) < 0; if (isIn) inside++; Is(club.Options[club.Right].StartsWith(isIn ? "No" : "Yes"), at + "the club"); Is(club.Options.Distinct().Count() == 3, at + "options");
+                // The chord: from E the circle is equally far along the line on both sides.
+                var chord = Expr.Read(b.Q("Equation of a chord with a known midpoint").Reply.Model.Split('=')[1]); double Y(double x) => chord.At(_ => x); Close(Y(E.x), E.y, 1e-9, at + "E is on the chord");
+                double Edge(int s) { double low = 0, high = 40; for (int i = 0; i < 60; i++) { double mid = (low + high) / 2; if (Circle(E.x + s * mid, Y(E.x + s * mid)) < 0) low = mid; else high = mid; } return low; } Close(Edge(1), Edge(-1), 1e-6, at + "E is in the middle of the chord");
+                // The lines through W: the shortest distance from M to the line, against the radius.
+                var miss = b.Q("Lines that miss a circle"); var t2 = NumberLine.Read(miss.Reply.Model); if (miss.Reply.Model.Contains("< t <")) between++; Is(miss.Ask.Contains($"tx {(W.y < 0 ? "-" : "+")} {Math.Abs(W.y)}"), at + "the line passes through W");
+                var small = Expr.Read(Notation.Split(miss.Working()[3])[1].Split('<', '>')[0]); bool less = miss.Working()[3].Contains("<"); var product = Expr.Read(Notation.Split(miss.Working()[4])[1].Split('<', '>')[0]);
+                for (double g = -6; g <= 6; g += 0.0371) { double far = Math.Abs(g * M.x - M.y + W.y) / Math.Sqrt(1 + g * g); if (Math.Abs(far - r) < 1e-6) continue; Is(t2.Has(g) == far > r, $"{at}t = {g}"); double v = small.At(_ => g); Is(less == v < 0 == far > r, at + "the inequality in the solution"); Close(product.At(_ => g), v, 1e-9, at + "the factors in the solution"); }
+                foreach (double end in System.Text.RegularExpressions.Regex.Matches(miss.Reply.Model, @"-?\d+(/\d+)?").Select(m => Expr.Read(m.Value).Value)) Close(Math.Abs(end * M.x - M.y + W.y) / Math.Sqrt(1 + end * end), r, 1e-6, at + "the end values touch the circle");
+            }
+            Is(seen.Count > 120, $"{seen.Count} different problems"); Is(between > 30 && between < 190, $"{between} of 200 between"); Is(inside > 40 && inside < 160, $"{inside} of 200 inside");
+        });
+        yield return ("exam-analytical-circle-expanded: marks that follow from a wrong centre", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-circle-expanded", seed); var e = (ExamProblem)b.E; var M = NumbersIn(b.Q("Centre from the expanded form").Reply.Model); var H = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("H("))); var E = NumbersIn(Notation.Split(e.Problem[2]).First(s => s.StartsWith("E(")));
+                var q = b.Q("Centre from the expanded form"); string wrong = Exact.Point(-M.x, -M.y); q.Type(wrong); q.Type(wrong); Is(q.Closed && q.Missed, $"seed {seed}: {wrong} is wrong");
+                var road = NumbersList(b.Q("Where a circle cuts the x-axis").Reply.Model); b.Q("Where a circle cuts the x-axis").Type($"x = {-road[0]} or x = {-road[1]}"); Is(b.Q("Where a circle cuts the x-axis").Got == 3, $"seed {seed}: the road follows from the centre");
+                long far = (long)((H.x + M.x) * (H.x + M.x) + (H.y + M.y) * (H.y + M.y)); if (far > 0) { b.Q("Distance from the centre").Type(Exact.Root(far)); Is(b.Q("Distance from the centre").Got == 2, $"seed {seed}: HM follows from the centre"); }
+                if (E.y == -M.y || E.x == -M.x) continue; var chord = b.Q("Equation of a chord with a known midpoint"); chord.Type($"y = ({-(E.x + M.x)})/({E.y + M.y}) * (x - ({E.x})) + ({E.y})".Replace("−", "-")); Is(chord.Got == 4, $"seed {seed}: the chord follows from the centre, but {chord.Feedback}");
+            }
+        });
+        yield return ("exam-analytical-circle-expanded: the aircraft flies along the chord from C to D", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-analytical-circle-expanded", seed); var chord = b.Q("Equation of a chord with a known midpoint"); var line = Expr.Read(chord.Reply.Model.Split('=')[1]); chord.Prove(); var craft = b.E.Scene.Props.First(p => p.Model.Name == "AnalyticalExamAircraft");
+                for (int i = 0; i < 8; i++) { b.Wait(0.5); Close(line.At(_ => craft.At.X), craft.At.Z, 1e-9, $"seed {seed}: on the line"); }
+            }
+        });
+        yield return ("exam-analytical-circle-triangle: the answers agree with the picture, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); var angles = new HashSet<string>(); int left = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-circle-triangle", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double V(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double Far((double x, double y) p, (double x, double y) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
+                var pipe = Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('='); var left1 = Expr.Read(pipe[0]); double r2 = Expr.Read(pipe[1]).Value, r = Math.Sqrt(r2); double Circle((double x, double y) p) => left1.At(n => n == "x" ? p.x : p.y) - r2; seen.Add(pipe[0] + e.Problem[1]);
+                // The centre is where the circle's expression is smallest: halfway between points at equal height.
+                (double x, double y) M = ((left1.At(n => n == "x" ? -1 : 0) - left1.At(n => n == "x" ? 1 : 0)) / 4, (left1.At(n => n == "x" ? 0 : -1) - left1.At(n => n == "x" ? 0 : 1)) / 4); Close(Circle(M), -r2, 1e-9, at + "M");
+                var P = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("P("))); Close(Circle(P), 0, 1e-9, at + "P is on the pipe"); Is(M.y > r && M.y < 1.5 * r, at + "the pipe lies above the ground");
+                // The beam passes through P and has no other point in common with the pipe. It meets the ground at D.
+                var beam = Expr.Read(b.Q("Equation of a tangent").Reply.Model.Split('=')[1]); double Y(double x) => beam.At(_ => x); Close(Y(P.x), P.y, 1e-9, at + "the beam at P"); foreach (double g in new[] { -5, -1, -0.01, 0.01, 1, 5 }) Is(Circle((P.x + g, Y(P.x + g))) > 0, at + "the beam stays outside the pipe");
+                var D = Places(b.Q("Where a line cuts the x-axis").Reply.Model); Close(D.y, 0, 0, at + "D is on the ground"); Close(Y(D.x), 0, 1e-9, at + "D is on the beam"); if (D.x < M.x) left++;
+                Close(V("Length of a side"), Far(P, D), 1e-9, at + "PD"); Close(V("Area of a right-angled triangle"), Math.Abs((P.x - M.x) * (D.y - M.y) - (D.x - M.x) * (P.y - M.y)) / 2, 1e-9, at + "area with the coordinates");
+                // T is on MD, one radius from M. The angle comes from the cosine rule in triangle PTM.
+                double md = Far(M, D); (double x, double y) T = (M.x + (D.x - M.x) * r / md, M.y + (D.y - M.y) * r / md); Close(Circle(T), 0, 1e-9, at + "T"); double pt = Far(P, T); Close(V("Angle in a triangle with two radii"), Math.Acos((pt * pt + r2 - r2) / (2 * pt * r)) * 180 / Math.PI, 0.0501, at + "the angle at T"); angles.Add(b.Q("Angle in a triangle with two radii").Reply.Model);
+                var round = b.Q("Circle through the corners of a triangle").Reply.Model.Split('=').Select(Expr.Read).ToArray(); foreach (var c in new[] { M, P, D }) Close(round[0].At(n => n == "x" ? c.x : c.y), round[1].Value, 1e-9, at + "the circle through M, P and D");
+                // The foot of the steel beam and the pipe in the scene, measured in the plane: 1 unit is 0.5 of the scene.
+                var ring = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamPipe"); var steel = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamBeam"); Close(ring.Scale, r / 2, 1e-9, at + "size of the pipe"); double turn = steel.Turn.Z * Math.PI / 180;
+                double off = (ring.At.X - steel.At.X) * -Math.Sin(turn) + (ring.At.Y - steel.At.Y) * Math.Cos(turn); Close(Math.Abs(off), r / 2, 1e-9, at + "the steel beam touches the pipe in the scene");
+            }
+            Is(seen.Count > 100, $"{seen.Count} different pipes"); Is(angles.Count >= 4, $"{angles.Count} different angles"); Is(left > 50 && left < 150, $"{left} beams of 200 go down to the left");
+        });
+        yield return ("exam-analytical-circle-triangle: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-circle-triangle", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; void Wrong(string c, string t) { var q = b.Q(c); q.Type(t); q.Type(t); Is(q.Missed, $"{at}{t} is wrong"); } void Full(string c, string t) { b.Q(c).Type(t); Is(b.Q(c).Got == b.Q(c).Marks, $"{at}{t} follows, but {b.Q(c).Feedback}"); }
+                Wrong("Equation of a tangent", "y = 3x - 20"); Full("Where a line cuts the x-axis", "(20/3 ; 0)");
+                b = new Bench("exam-analytical-circle-triangle", seed); var circle = Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('='); var expr = Expr.Read(circle[0]); double mx = (expr.At(n => n == "x" ? -1 : 0) - expr.At(n => n == "x" ? 1 : 0)) / 4, my = (expr.At(n => n == "x" ? 0 : -1) - expr.At(n => n == "x" ? 0 : 1)) / 4, r = Math.Sqrt(Expr.Read(circle[1]).Value);
+                var P = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("P("))); double x = P.x + 30; Wrong("Where a line cuts the x-axis", $"({Exact.Num(x)} ; 0)"); Full("Length of a side", Exact.Root((long)(900 + P.y * P.y)));
+                Full("Circle through the corners of a triangle", $"(x - ({Exact.Num((mx + x) / 2)}))^2 + (y - {Exact.Num(my / 2)})^2 = {Exact.Num(((x - mx) * (x - mx) + my * my) / 4)}");
+                b = new Bench("exam-analytical-circle-triangle", seed); Wrong("Length of a side", "50"); Full("Area of a right-angled triangle", Exact.Num(25 * r, 2)); Full("Angle in a triangle with two radii", Exact.Num((180 - Math.Atan(50 / r) * 180 / Math.PI) / 2, 1));
+            }
+        });
     }
+
+    /// <summary>A point in a text whose coordinates may be fractions.</summary>
+    static (double x, double y) Places(string text) { var part = text.Trim('(', ')', ' ').Split(';'); return (Expr.Read(part[0]).Value, Expr.Read(part[1]).Value); }
 }
