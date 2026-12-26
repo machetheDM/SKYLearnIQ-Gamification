@@ -70,14 +70,13 @@ question.
 
 **Functions** (questions 4 to 6 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-1 hyperbola-line: a, p and q from the domain and intercepts, or from an axis of symmetry and a point; the range; k for which a line misses or touches the hyperbola; `f(x) + g(x) >= 0`; `a/(x - p) >= -q` from the graph;
-  a line shifted to become an axis of symmetry; the image of a point in it; a triangle on the line with unknown k. Also a parabola and a hyperbola on the same axes, with `f(x)·g(x) <= 0` (November 2023 and 2025, 5).
-2 exponential-parabola: a and q when the asymptote passes through the turning point; `f(x) = k` with two different positive roots; k so that `f(x) - k` is always positive; a domain with an open and a closed end; why
-  is f a function?
+1 parabola-hyperbola (new): a parabola and a hyperbola on the same axes, with `f(x)·g(x) <= 0` and the length between their x-intercepts (November 2023 and 2025, question 5); a right-angled triangle on a line with
+  unknown k.
 3 bridge-cable: show that the equation is right; k for no real roots; where g increases; the tangent at a point.
 4 shift-reflect: describe the change from g to h in words; `f(x + m)` with a line as tangent (5 marks); the largest distance between `-f` and g on an interval; the length AA′ after a reflection.
 5 inverse-line: where g and its inverse meet; the length AB and the area of a triangle; g from a point on its inverse.
 6 log-graph, log-inverse: the base from a point; the image of a point in `y = x`; the inverse of an exponential shifted by q, with its domain and asymptote; y-values of the shifted inverse for a range of x.
 Calculus must have a parabola as the graph of a derivative, from which the cubic is sketched (May/June 2025, 5.3).
 
-For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6.
+For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. In
+functions-exponential-parabola, "f is increasing" accepts only x < p, as the guideline of May/June 2026 (4.2) does.
