@@ -145,7 +145,7 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 200; seed++)
             {
-                var b = new Bench("regression-line", seed); Question Q(string c) => b.Q(c); var lines = Q("The mean point").Ask.Split('\n'); var x = NumbersList(lines[1].Substring(4)); var y = NumbersList(lines[2].Substring(4)); Is(x.Count == 10 && y.Count == 10, "ten pairs");
+                var b = new Bench("regression-line", seed); Question Q(string c) => b.Q(c); var pairs = Q("The mean point").Ask.Split('(').Skip(2).Select(t => NumbersIn(t.Split(')')[0])).ToArray(); var x = pairs.Select(q => q.x).ToList(); var y = pairs.Select(q => q.y).ToList(); Is(x.Count == 10 && y.Count == 10, "ten pairs");
                 // The normal equations, solved with Cramer's rule, and r from the two gradients.
                 double sx = x.Sum(), sy = y.Sum(), sxx = x.Sum(v => v * v), syy = y.Sum(v => v * v), sxy = x.Zip(y, (u, v) => u * v).Sum(), det = 10 * sxx - sx * sx, a = (sy * sxx - sx * sxy) / det, g = (10 * sxy - sx * sy) / det, other = (10 * sxy - sx * sy) / (10 * syy - sy * sy), r = Math.Sign(g) * Math.Sqrt(g * other);
                 var m = NumbersIn(Q("The mean point").Reply.Model); Close(m.x, sx / 10, 1e-9, "mean x"); Close(m.y, sy / 10, 1e-9, "mean y"); Close(a + g * m.x, m.y, 1e-9, "the line passes through M");

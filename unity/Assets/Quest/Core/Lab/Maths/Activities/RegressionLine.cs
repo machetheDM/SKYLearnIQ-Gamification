@@ -101,7 +101,7 @@ namespace Quest.Lab
         // ---- the scene
         protected override void Tick(double dt)
         {
-            StatisticsTool.Frame(Scene, -21.4, 21.6, 1.6, 34.4, 0, 72, 46, 6, 4); double px = Scene.Pixel; int n = data.Length;
+            StatisticsTool.Frame(Scene, -21.4, 21.6, Scene.ScreenHigh < 400 ? 6 : 1.6, 34.4, 0, 72, 46, 6, 4); double px = Scene.Pixel; int n = data.Length;
             for (int i = 0; i < 10; i++)
             {
                 bool on = i < n; dots[i].Visible = on || dt == 0; grips[i].Visible = on; boxes[i].Visible = on && line && squares; if (!on) continue; var (x, y) = data[i]; dots[i].To(x, y); dots[i].Colour = part == Part.Points && i == held ? "9333EA" : PointInk; dots[i].Pixels = part == Part.Points ? 7 : 5; grips[i].At = plane.At(x, y, 9);
@@ -115,7 +115,7 @@ namespace Quest.Lab
             {
                 var (u, v, _) = StatisticsTool.Line(mine); double least = Math.Max(1, mine.Sum(p => Math.Pow(p.y - u - v * p.x, 2))), k = 21 / 12.0, h = Math.Max(0.15, Math.Min(12, Squares / least) * k), most = Math.Min(12, best / least) * k; gauge.Colour = Mix("10B981", "DC2626", (Squares / least - 1.02) / 2);
                 void Block(Shape s, double from, double to, double x0, double x1) => s.Set(new[] { new V3(x0, from, -0.1), new V3(x0, to, -0.1), new V3(x1, to, -0.1), new V3(x1, from, -0.1) }, new[] { 0, 1, 2, 0, 2, 3 });
-                Block(gauge, 10, 10 + h, 18.9, 20.9); low.Visible = part == Part.Lines && best < 1e9; if (low.Visible) Block(low, 10 + most - 1.2 * px, 10 + most + 1.2 * px, 18.5, 21.3); gaugeName.Pixels = 11.5; gaugeName.At = new V3(21.6 - 22 * px, 10 - 17 * px, -0.3);
+                Block(gauge, 10, 10 + h, 18.9, 20.9); low.Visible = part == Part.Lines && best < 1e9; if (low.Visible) Block(low, 10 + most - 1.2 * px, 10 + most + 1.2 * px, 18.5, 21.3); gaugeName.Pixels = 11.5; gaugeName.Text = Scene.ScreenHigh < 400 ? "sum" : "sum of\nsquares"; gaugeName.At = new V3(21.6 - 22 * px, 10 - 17 * px, -0.3);
             }
         }
         (double, double) Clip(double x) { double y = At(x); if (y >= 0 && y <= 120 || Math.Abs(b) < 1e-9) return (x, Math.Max(0, Math.Min(120, y))); double edge = y < 0 ? 0 : 120; return (Math.Max(18, Math.Min(36, (edge - a) / b)), edge); }
@@ -126,7 +126,7 @@ namespace Quest.Lab
         void Ask()
         {
             (double x, double y)[] c; double u, v, r; do { c = Make(10, false); (u, v, r) = StatisticsTool.Line(c); } while (Math.Abs(v) < 2.2 || Math.Abs(r) > 0.955 || Math.Abs(Math.Abs(r) - 0.9) < 0.01); double mx = c.Average(p => p.x), my = c.Average(p => p.y);
-            string xs = StatisticsTool.List(c.Select(p => p.x)), ys = StatisticsTool.List(c.Select(p => p.y)); int at = Enumerable.Range((int)c.Min(p => p.x) + 1, (int)(c.Max(p => p.x) - c.Min(p => p.x)) - 1).Where(x => c.All(p => p.x != x)).OrderBy(_ => Random.Next()).First(); double value = u + v * at; Question own;
+            string pairs = string.Join(", ", c.Select(p => $"({Num(p.x)}\u00a0;\u00a0{Num(p.y)})")); int at = Enumerable.Range((int)c.Min(p => p.x) + 1, (int)(c.Max(p => p.x) - c.Min(p => p.x)) - 1).Where(x => c.All(p => p.x != x)).OrderBy(_ => Random.Next()).First(); double value = u + v * at; Question own;
             var turned = StatisticsTool.Line(c.Select(p => (p.y, p.x)).ToArray());
             Questions.Add(new Question
             {
@@ -138,7 +138,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "The mean point", Marks = 2, Level = 1, Ask = $"A coffee seller works on the same beach front. On ten days the temperature `x` in °C and the number of cups `y` were\n`x`: {xs}\n`y`: {ys}\nCalculate the coordinates of the mean point.",
+                Concept = "The mean point", Marks = 2, Level = 1, Ask = $"A coffee seller works on the same beach front. For ten days, the pairs (temperature in °C ; cups sold) are {pairs}. Calculate the coordinates of the mean point.",
                 Reply = Reply.Point(Point(mx, my)), Slips = { new Slip { Code = "medians-for-means", Typed = () => Point(StatisticsTool.Median(c.Select(p => p.x)) + (StatisticsTool.Median(c.Select(p => p.x)) == mx ? 1 : 0), StatisticsTool.Median(c.Select(p => p.y)) + (StatisticsTool.Median(c.Select(p => p.y)) == my ? 1 : 0)), Help = "Use the means, not the medians. Add all the `x`-values and divide by 10. Do the same for `y`." } },
                 Working = () => new[] { $"`bar(x) = {Num(c.Sum(p => p.x))}/10 = {Num(mx)}`", $"`bar(y) = {Num(c.Sum(p => p.y))}/10 = {Num(my)}`", $"`M{Point(mx, my)}`" },
                 Show = Look("These are the ten days of the coffee seller. Where is the middle of the points?", c, false, false), Prove = Look("M is the mean point.", c, false, true)
