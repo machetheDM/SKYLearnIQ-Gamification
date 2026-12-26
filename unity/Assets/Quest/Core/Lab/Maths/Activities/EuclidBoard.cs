@@ -28,12 +28,15 @@ namespace Quest.Lab
             EqualChords = "equal chords; equal ∠s", EqualCircles = "equal circles; equal chords; equal ∠s", OppCyclic = "opp ∠s of cyclic quad", ConverseOppCyclic = "converse opp ∠s of cyclic quad", ExtCyclic = "ext ∠ of cyclic quad", ConverseExtCyclic = "converse ext ∠ of cyclic quad",
             Tangents = "Tans from same pt", TanChord = "tan chord theorem", ConverseTanChord = "converse tan chord theorem";
         // ---- quadrilaterals
-        public const string QuadSum = "sum of ∠s in quad", ParmSides = "opp sides of ∥m", ParmAngles = "opp ∠s of ∥m", ParmDiags = "diag of ∥m";
+        public const string QuadSum = "sum of ∠s in quad", ParmSides = "opp sides of ∥m", ParmAngles = "opp ∠s of ∥m", ParmDiags = "diag of ∥m", ParmArea = "diag bisect area of ∥m",
+            ConverseParmParallel = "opp sides of quad are ∥", ConverseParmSides = "opp sides of quad are =", ConverseParmAngles = "opp ∠s of quad are =", ConverseParmDiags = "diags of quad bisect each other", ParmPair = "pair of opp sides = and ∥",
+            RhombusDiags = "diags of rhombus", RhombusSides = "sides of rhombus", SquareSides = "sides of square", RectDiags = "diags of rect", KiteDiags = "diags of kite", KiteDiag = "diag of kite";
         // ---- not in section 4.1, but the marking guidelines use them inside proofs
         public const string Given = "given", Radii = "radii", Common = "common", Construction = "construction", Congruent = "≡ Δs", SameHeight = "same height", Proved = "proved";
 
         static readonly string[] fixedOnes = { StraightLine, AdjSupp, RoundPoint, VertOpp, AltEqual, CorrespEqual, CoIntSupp, AngleSum, ExtAngle, OppEqualSides, OppEqualAngles, Pythagoras, ConversePythagoras, SSS, SAS, AAS, RHS, Midpt, ThroughMidpt, PropLine, ConverseProp, Similar, Equiangular, SidesInProp, SameBase, EqualBases,
             TanRadius, TanDiameter, ConverseTanRadius, ToMidpt, PerpToChord, PerpBisector, AtCentre, SemiCircle, ConverseSemiCircle, SameSeg, ConverseSameSeg, EqualChords, EqualCircles, OppCyclic, ConverseOppCyclic, ExtCyclic, ConverseExtCyclic, Tangents, TanChord, ConverseTanChord, QuadSum, ParmSides, ParmAngles, ParmDiags,
+            ParmArea, ConverseParmParallel, ConverseParmSides, ConverseParmAngles, ConverseParmDiags, ParmPair, RhombusDiags, RhombusSides, SquareSides, RectDiags, KiteDiags, KiteDiag,
             Given, Radii, Common, Construction, Congruent, SameHeight, Proved };
         /// <summary>For tests: a text that may stand in the column Reason.</summary>
         public static bool Accepted(string reason) => fixedOnes.Contains(reason) || new[] { Alt(""), Corresp(""), CoInt(""), Prop("") }.Any(s => reason.StartsWith(s) && reason.Contains("∥") && reason.Length > s.Length);

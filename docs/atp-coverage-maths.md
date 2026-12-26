@@ -150,7 +150,7 @@ only its own section.
 | Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`, `exam-euclid-tangent-chord`\*, `exam-euclid-prove-tangent`\* |
 | Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`\*, `exam-euclid-proportion-proof`\* |
 | Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`\*, `exam-euclid-similar-circle`\*, `exam-euclid-similar-proof`\* |
-| Pythagoras by similar triangles; areas of triangles with the same height or base | `pythagoras-similar`\*, `exam-euclid-proportion`\* |
+| Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`\*, `exam-euclid-proportion`\* |
 | The accepted reasons | `chord-and-centre`, `angle-at-centre`, `exam-euclid-circle-angles`\*, `exam-euclid-prove-cyclic`\* |
 
 ## Not examined, so not built as exam problems

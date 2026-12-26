@@ -53,7 +53,7 @@ namespace Quest.Lab
             hh = board.Length(E, H, () => "`h`", EuclidBoard.Green); kk = board.Length(D, K, () => "`k`", EuclidBoard.Amber); p1 = board.Parallel(D, E); p2 = board.Parallel(B, C); m1 = board.Equal(A, D); m2 = board.Equal(D, B); m3 = board.Equal(A, E, 2); m4 = board.Equal(E, C, 2);
 
             Read("AD and DB", () => view == View.Roof ? $"{Num(roofs[now].P * roofs[now].K, 1)} and {Num(roofs[now].Q * roofs[now].K, 1)} m" : view == View.Middle ? "equal" : "any length"); Read("AE and EC", () => view == View.Roof ? $"{Num(e.Value, 1)} and {Num(roofs[now].AC - e.Value, 1)} m" : view == View.Middle ? "equal" : "any length");
-            Formula = () => view == View.Roof ? $"`AD/DB = col({EuclidBoard.OnDarkBlue} ; {Num((double)roofs[now].P / roofs[now].Q, 2)})`, `AE/EC = col({EuclidBoard.OnDarkGreen} ; {(now == 0 || stays ? Num(e.Value / (roofs[now].AC - e.Value), 2) : "?")})`" : view == View.Middle ? "`AD = DB` and `AE = EC`" : view == View.Areas ? $"`AD : DB = {ap} : {aq}`" : "Prove: `AD/DB = AE/EC`";
+            Formula = () => view == View.Roof ? $"`AD/DB = col({EuclidBoard.OnDarkBlue} ; {Num((double)roofs[now].P / roofs[now].Q, 2)})`, `AE/EC = col({EuclidBoard.OnDarkGreen} ; {(now == 0 || stays ? Num(e.Value / (roofs[now].AC - e.Value), 2) : "?")})`" : view == View.Middle ? "`AD = DB` and `AE = EC`" : view == View.Areas ? $"AD : DB = {ap} : {aq}" : "Prove: `AD/DB = AE/EC`";
             Table.Columns = new[] { new Column("AD", "m", 1), new Column("DB", "m", 1), new Column("AE", "m", 1), new Column("EC", "m", 1), new Column("`AD/DB`"), new Column("`AE/EC`") };
             Take(); Ask();
         }
@@ -126,7 +126,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof: line parallel to one side of a triangle", Marks = 5, Level = 3, Ask = "In `tri ABC`, `DE || BC`. Prove that `AD/DB = AE/EC`. Fill the gaps.",
+                Concept = "Proof: line parallel to one side of a triangle", Marks = 5, Level = 1, Ask = "In `tri ABC`, `DE || BC`. Prove that `AD/DB = AE/EC`. Fill the gaps.",
                 Gaps = new Gaps
                 {
                     Rows = new[]
@@ -167,7 +167,7 @@ namespace Quest.Lab
             int whole = ap + aq; var ratio = new Fraction(ap * ap, whole * whole);
             Questions.Add(new Question
             {
-                Concept = "Ratio of areas", Marks = 3, Level = 3, Ask = $"In `tri ABC`, `DE || BC` and `AD : DB = {ap} : {aq}`. Determine `(\"area \" tri ADE)/(\"area \" tri ABC)` as a fraction.",
+                Concept = "Ratio of areas", Marks = 3, Level = 3, Ask = $"In `tri ABC`, `DE || BC` and AD : DB = {ap} : {aq}. Determine `(\"area \" tri ADE)/(\"area \" tri ABC)` as a fraction.",
                 Reply = Reply.Exact(ratio), Slips = { new Slip { Code = "one-ratio-only", Typed = () => new Fraction(ap, whole).ToString(), Help = "That is the ratio of the sides. Both the base and the height become smaller." }, new Slip { Code = "used-db", Typed = () => new Fraction(ap * ap, aq * aq).ToString(), Help = "Compare AD with the whole side AB, not with DB." } },
                 Working = () => new[] { $"`(\"area \" tri ADE)/(\"area \" tri ABE) = AD/AB = {ap}/{whole}` ({R.SameHeight})", $"`(\"area \" tri ABE)/(\"area \" tri ABC) = AE/AC = {ap}/{whole}` ({R.SameHeight}; {R.PropLine})", $"`(\"area \" tri ADE)/(\"area \" tri ABC) = {ap}/{whole} * {ap}/{whole} = {ratio}`" },
                 Show = Look(View.Areas, "Draw BE on paper. Then compare the yellow triangle with ABE first.")
