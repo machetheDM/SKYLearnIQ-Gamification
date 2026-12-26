@@ -136,3 +136,78 @@ def PatternsBall():
             ring.data.transform(Matrix.Rotation(math.pi / 2, 4, turn))
         parts.append(ring)
     join("Ball", parts)
+
+
+@model
+def PatternsPackhouse():
+    """Room: a packhouse for oranges. The belt runs along y = 0 with its top at z = 1, from x = -8 to 7. 1 unit is about half a metre."""
+    floor, wall, frame = mat("Matte", "B7BCBF"), mat("Matte", "DDE4E3"), mat("Paint", "2F6B8E")
+    join("Floor", [box("floor", (90, 40, 0.2), (0, 8, -0.1), floor)] + [box("line", (90, 0.14, 0.02), (0, y, 0.005), YELLOW) for y in (-2.0, 2.4)])
+    parts = [box("wall", (90, 0.3, 14), (0, 9, 7), wall), box("skirt", (90, 0.34, 1.6), (0, 8.95, 0.8), mat("Matte", "8FA9A6"))]
+    for x in range(-30, 34, 6):
+        parts += [box("frame", (3.8, 0.1, 2.4), (x, 8.8, 7.0), WHITE), box("pane", (3.5, 0.12, 2.1), (x, 8.76, 7.0), mat("Flat", "BFE0F2")), box("bar", (0.1, 0.14, 2.1), (x, 8.74, 7.0), WHITE)]
+    join("Wall", parts)
+    belt = [box("belt", (15.2, 1.5, 0.12), (-0.4, 0, 0.94), mat("Matte", "2F343B")), box("side", (15.4, 0.12, 0.34), (-0.4, -0.8, 0.88), frame), box("side", (15.4, 0.12, 0.34), (-0.4, 0.8, 0.88), frame)]
+    belt += [box("leg", (0.18, 0.18, 0.8), (x, y, 0.4), frame) for x in (-7.4, -3.4, 0.6, 4.6, 6.8) for y in (-0.7, 0.7)] + [tube("roll", 0.16, 1.5, (x, 0, 0.9), STEEL, axis="Y", seg=14) for x in (-8.0, 7.2)]
+    join("Belt", belt)
+    racks, wood, fruit = [], mat("Matte", "C49A63"), mat("Matte", "E98A1F")
+    for x in (-17, -11, -4.5, 3.5, 10, 16.5):
+        for level in range(3):
+            racks.append(box("shelf", (5.0, 1.8, 0.14), (x, 7.4, 0.5 + 1.6 * level), mat("Matte", "6C7A86")))
+            for k in range(3):
+                racks += [box("crate", (1.36, 1.3, 0.8), (x - 1.6 + 1.6 * k, 7.3, 0.98 + 1.6 * level), wood), box("top", (1.2, 1.1, 0.16), (x - 1.6 + 1.6 * k, 7.3, 1.42 + 1.6 * level), fruit)]
+        racks += [box("post", (0.14, 0.14, 5.2), (x + s * 2.5, 6.6, 2.6), mat("Matte", "55616B")) for s in (-1, 1)]
+    join("Racks", racks)
+
+
+@model
+def PatternsCrate():
+    """An open wooden crate, 1.2 wide and 0.7 high. It stands on the origin."""
+    wood, dark = mat("Matte", "D1A266"), mat("Matte", "A97B45")
+    parts = [box("base", (1.2, 0.9, 0.06), (0, 0, 0.03), dark)]
+    for z in (0.17, 0.4, 0.62):
+        parts += [box("slat", (1.2, 0.05, 0.17), (0, s * 0.43, z), wood, 0.01) for s in (-1, 1)] + [box("slat", (0.05, 0.82, 0.17), (s * 0.575, 0, z), wood, 0.01) for s in (-1, 1)]
+    parts += [box("post", (0.09, 0.09, 0.7), (sx * 0.52, sy * 0.36, 0.36), dark) for sx in (-1, 1) for sy in (-1, 1)]
+    join("Crate", parts)
+
+
+@model
+def PatternsMachine():
+    """The counting machine at the right end of the belt. A crate comes out of it at x = -1.3, on a belt of height 1. The anchor Screen is the middle of its screen."""
+    shell, dark = mat("Paint", "2F6B8E"), mat("Matte", "22303B")
+    join("Shell", [box("body", (2.6, 2.6, 2.0), (0, 0, 3.0), shell, 0.08), box("back", (2.6, 0.5, 2.2), (0, 1.05, 1.1), shell, 0.04), box("side", (0.4, 2.6, 2.2), (1.1, 0, 1.1), shell, 0.04), box("lip", (0.2, 2.4, 0.3), (-1.25, 0, 2.05), YELLOW)])
+    join("Screen", [box("rim", (2.1, 0.12, 1.3), (0, -1.33, 3.05), dark, 0.03), box("glass", (1.9, 0.06, 1.1), (0, -1.39, 3.05), mat("Matte", "0F1F2B"))])
+    hopper = from_bmesh("hopper", lambda bm: bmesh.ops.create_cone(bm, cap_ends=False, segments=4, radius1=0.8, radius2=1.9, depth=1.2), mat("Metal", "C9CED6"), at=(0, 0, 4.6))
+    hopper.data.transform(Matrix.Rotation(math.pi / 4, 4, "Z"))
+    rnd = random.Random(3)
+    join("Hopper", [hopper] + [from_bmesh("fruit", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.26), mat("Matte", "E98A1F"), at=(rnd.uniform(-0.85, 0.85), rnd.uniform(-0.85, 0.85), 5.0 + rnd.uniform(-0.05, 0.25)), smooth=True) for _ in range(18)])
+    anchor("Screen", 0, -1.45, 3.05)
+
+
+@model
+def PatternsMarket():
+    """Room: a stall that sells cloth in a covered market. The rails for the strips hang at height 7, around x = 0 and y = 0. 1 unit is about 30 cm."""
+    rnd = random.Random(8)
+    join("Floor", [box("floor", (90, 40, 0.2), (0, 6, -0.1), mat("Matte", "A98F72"))] + [box("joint", (90, 0.05, 0.02), (0, y, 0.004), mat("Matte", "93795E")) for y in range(-8, 6, 2)] + [box("joint", (0.05, 16, 0.02), (x, -2, 0.004), mat("Matte", "93795E")) for x in range(-24, 25, 2)])
+    join("Wall", [box("wall", (90, 0.3, 24), (0, 5.2, 12), mat("Matte", "EADFCB")), box("low", (90, 0.36, 1.2), (0, 5.15, 0.6), mat("Matte", "7A5B45"))])
+    shelf, wood = [], mat("Matte", "9B7450")
+    for x0 in (-17.4, 10.4):                        # shelves with rolls of cloth, to the left and right of the strips
+        shelf += [box("side", (0.25, 1.8, 9.6), (x0 + s, 4.0, 4.8), wood) for s in (0, 7)]
+        for level in range(5):
+            shelf.append(box("shelf", (7, 1.8, 0.18), (x0 + 3.5, 4.0, 0.3 + 1.9 * level), wood))
+            for k in range(8):
+                shelf.append(tube("roll", 0.36, 1.5, (x0 + 0.65 + 0.82 * k, 3.7, 0.76 + 1.9 * level), mat("Matte", rnd.choice(("B23A48", "2A6F97", "E0A030", "3E7C59", "6C4A8B", "D96C3B", "ECE3D0"))), axis="Y", seg=14))
+    join("Shelves", shelf)
+    join("Posts", [box("post", (0.3, 0.3, 14), (s * 8.6, 0.3, 7), wood) for s in (-1, 1)] + [box("beam", (17.5, 0.3, 0.3), (0, 0.3, 9.4), wood)])
+    flags = [side_profile("flag", [(-0.55, 0), (0.55, 0), (0, -1.0)], 0.04, mat("Matte", ("D9483B", "E3B23C", "2E7D9A", "3E7C59")[i % 4]), bevel=0.004) for i in range(13)]
+    for i, f in enumerate(flags):
+        f.location = (-7.8 + 1.3 * i, 0.1, 9.25)
+    join("Flags", flags)
+
+
+@model
+def PatternsRail():
+    """A rail of 11 units on which strips of cloth hang. Its middle is the origin."""
+    rail = tube("rail", 0.075, 11.4, (0, 0, 0), mat("Paint", "3B6FC4"), seg=12)
+    rail.data.transform(Matrix.Rotation(math.pi / 2, 4, "Y"))
+    join("Rail", [rail, ball("end", 0.13, (-5.7, 0, 0), BRASS), ball("end", 0.13, (5.7, 0, 0), BRASS)])

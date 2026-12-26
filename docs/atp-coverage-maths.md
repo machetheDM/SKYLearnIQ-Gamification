@@ -37,10 +37,12 @@ only its own section.
 | Arithmetic sequences: T<sub>n</sub>, d, finding n | `stadium-rows`, `exam-patterns-stadium-block`\* |
 | Quadratic patterns: second difference, T<sub>n</sub>, largest or smallest term, first differences as an arithmetic sequence | `tile-pattern`, `exam-patterns-tile-border`\*, `exam-patterns-diver-depth`\* |
 | Geometric sequences: T<sub>n</sub>, r, finding n | `bouncing-ball-series`, `exam-patterns-savings-chain`\* |
-| Sigma notation: reading it, writing it, counting the terms | `sigma-conveyor`\*, `exam-patterns-sigma-shelves`\* |
-| Sum of an arithmetic series: proof and use | `stadium-rows`, `exam-patterns-stadium-block`\*, `exam-patterns-sigma-shelves`\* |
+| Sigma notation: reading it, writing it, counting the terms | `sigma-conveyor`, `exam-patterns-sigma-shelves`\* |
+| Sum of an arithmetic series: proof and use, with S<sub>n</sub> = n/2[2a + (n − 1)d] and with S<sub>n</sub> = n/2(a + l) | `stadium-rows`, `exam-patterns-stadium-block`\*, `exam-patterns-sigma-shelves`\* |
+| T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub>: a term when the sum is given | `sigma-conveyor` |
 | Sum of a geometric series: proof and use | `geometric-strips`\*, `exam-patterns-savings-chain`\* |
-| Convergence, the values of x for which a series converges, the sum to infinity, recurring decimals | `bouncing-ball-series`, `exam-patterns-bounce-forever`\*, `exam-patterns-converge-x`\* |
+| Convergence: the condition −1 < r < 1, and the values of x for which a series converges | `bouncing-ball-series`, `exam-patterns-converge-x`\* |
+| The sum to infinity, recurring decimals | `bouncing-ball-series`, `exam-patterns-bounce-forever`\* |
 | Mixed patterns: an arithmetic and a geometric sequence together | `exam-patterns-two-in-one`\* |
 
 ### Functions and graphs (35 marks)

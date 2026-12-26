@@ -38,7 +38,7 @@ public static partial class LabTests
                 var g = NumbersList(b.Q("General term").Ask).Take(3).ToArray(); var tn = Expr.Read(b.Q("General term").Reply.Model.Split('=')[1]); for (int i = 1; i <= 3; i++) Close(tn.At(_ => i), g[i - 1], 1e-9, at + "T_n");
                 var w = NumbersList(b.Q("Which term").Ask); double seats = w[0]; int row = 1; while (seats < w[3]) { seats += w[1] - w[0]; row++; } Is(seats == w[3] && Model("Which term") == row, at + "which row");
                 var f = NumbersList(b.Q("First term from two terms").Ask); int fits = 0; for (int a = 1; a < 30; a++) for (int d = 1; d < 9; d++) if (a + (f[0] - 1) * d == f[1] && a + (f[2] - 1) * d == f[3]) { fits++; Is(Model("First term from two terms") == a, at + "row 1"); } Is(fits == 1, at + "one block has these two rows");
-                var s = NumbersList(b.Q("Sum of a series").Ask); double sum = 0; for (int k = 0; k < s[0]; k++) sum += s[2] + k * s[3]; Is(Model("Sum of a series") == sum, at + "sum");
+                var s = NumbersList(b.Q("Sum of a series").Ask); double sum = 0; for (int k = 0; k < s[0]; k++) sum += s[2] + k * (s[3] - s[2]) / (s[0] - 1); Is((s[3] - s[2]) % (s[0] - 1) == 0, at + "whole steps"); Is(Math.Abs(Model("Sum of a series") - sum) < 1e-6, at + "sum");
                 var m = NumbersList(b.Q("Number of terms from the sum").Ask); double left = m[3], next = m[1]; int count = 0; while (left > 0) { left -= next; next += m[2]; count++; } Is(left == 0 && Model("Number of terms from the sum") == count, at + "number of rows");
             }
         });
@@ -127,6 +127,44 @@ public static partial class LabTests
                 string d = Notation.Split(b.Q("Recurring decimal").Ask)[1].Substring(2, 2); Close(Model("Recurring decimal"), double.Parse("0." + string.Concat(Enumerable.Repeat(d, 8)), System.Globalization.CultureInfo.InvariantCulture), 1e-14, at + "recurring decimal");
             }
         });
+        yield return ("sigma-conveyor: every order can be packed, and the crates hold what the formula says", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("sigma-conveyor", seed); string at = $"seed {seed}: ";
+                for (int round = 0; round < 3; round++)
+                {
+                    var want = NumbersList(Notation.Split(b.E.Message)[1]); int start = (int)((LabSlider)b.E.Controls.First(c => c.Id == "low")).Value; double step = want[1] - want[0], ratio = want[1] / want[0]; bool powers = want[2] - want[1] != step; int before = b.E.Table.Rows.Count;
+                    b.Press("run").Wait(12); b.E.Record(); Is(b.E.Table.Rows.Count == before, at + "the starting program must not fit");
+                    if (powers) b.Pick("kind", "`a * r^(k - 1)`").Set("a", want[0]).Set("r", ratio); else b.Set("p", step).Set("q", want[0] - step * start);
+                    b.Set("top", start + want.Count - 1); b.E.Record(); Is(b.E.Table.Rows.Count == before, at + "the machine must run first"); b.Press("run").Wait(12).Record(); var row = b.E.Table.Rows[round]; Is(row[2].Number == want.Count && row[3].Number == want.Sum(), at + "the table");
+                    var crates = b.E.Scene.Props.Where(x => x.Model.Name == "PatternsCrate" && x.Visible).ToArray(); Is(crates.Length == want.Count && crates.Zip(crates.Skip(1), (u, v) => v.At.X - u.At.X).All(x => x > 1.3), at + "the crates stand next to each other");
+                    var shown = b.E.Scene.Signs.Where(x => x.Visible && Math.Abs(x.At.Y - 2.25) < 1e-9).OrderBy(x => x.At.X).Select(x => NumbersList(x.Text)[0]).ToArray(); Is(shown.SequenceEqual(want), at + "the numbers on the crates"); Close(SigmaSum(row[1].Text), want.Sum(), 1e-9, at + "the sigma notation in the table");
+                    if (round < 2) b.Press("next").Wait(0.1);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("sigma-conveyor: the answers are right by adding term by term", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("sigma-conveyor", seed); string at = $"seed {seed}: "; SlipsAreWrong(b.E, at); double Model(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                Close(Model("Number of terms"), SigmaSum(b.Q("Number of terms").Ask, true), 1e-9, at + "number of terms"); foreach (var c in new[] { "Sum in sigma notation", "Geometric series in sigma notation" }) Close(Model(c), SigmaSum(b.Q(c).Ask), 1e-9, at + c);
+                var w = b.Q("Write a series in sigma notation"); var t = NumbersList(Notation.Split(w.Ask)[1].Replace("+", ";")); double sum = 0, x = t[0]; int n = 0; while (x <= t[3]) { sum += x; x += t[1] - t[0]; n++; } Is(x - (t[1] - t[0]) == t[3], at + "the last term belongs to the series"); Close(SigmaSum(Notation.Split(w.Why).Last(y => y.Contains("sum"))), sum, 1e-9, at + "the series"); Is(w.Gaps.All[2].Options[w.Gaps.All[2].Right] == n.ToString() && w.Gaps.All[0].Options[w.Gaps.All[0].Right] == (t[1] - t[0]).ToString(), at + "gaps");
+                Is(w.Why.Contains(w.Gaps.All[1].Options[w.Gaps.All[1].Right].Trim('`')), at + "the formula gap");
+                var h = b.Q("The same series with another start"); var same = Notation.Split(h.Ask); Close(SigmaSum(same[3].Replace("T_k", "(" + h.Reply.Model.Split('=')[1] + ")")), SigmaSum(same[1]), 1e-9, at + "the same series"); Close(SigmaSum(same[3].Replace("T_k", "k^0")), SigmaSum(same[1], true), 1e-9, at + "as many terms");
+                var u = b.Q("A term from the sum"); var su = Expr.Read(Notation.Split(u.Ask)[3].Split('=')[1]); int crate = (int)NumbersList(u.Ask.Split(new[] { "crate " }, StringSplitOptions.None)[1])[0]; var one = su.At(_ => 1); double grow = su.At(_ => 2) - 2 * one, crateSum = 0, term = one; for (int k = 1; k <= crate; k++) { crateSum += term; Close(crateSum, su.At(_ => k), 1e-9, at + "an arithmetic series with this sum"); if (k < crate) term += grow; } Close(Model("A term from the sum"), term, 1e-9, at + "a term from the sum"); if (seed <= 20) { u.Show(); b.Wait(9); Is(NumbersList(b.Read("Oranges"))[0] != su.At(_ => 4), at + "Show must not use the order of the question"); }
+                var e = b.Q("Find the mistake"); double right = SigmaSum(e.Ask); var lines = e.Options.Select(o => NumbersList(o.Trim('`').Split('=').Last())[0]).ToArray(); var bounds = NumbersList(Notation.Split(e.Ask)[1].Replace("sum_(k=", "").Replace(")^(", " ; ")); Is(lines[4] != right && e.Right == 2 && lines[2] == bounds[1] - bounds[0] && lines[4] == lines[2] / 2 * (2 * lines[0] + (lines[2] - 1) * lines[1]), at + "only the third line is wrong");
+            }
+        });
+    }
+
+    /// <summary>Adds up the first sigma in a text term by term, or counts its terms.</summary>
+    static double SigmaSum(string text, bool count = false)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(text, @"sum_\(k=(\d+)\)\^\((\d+)\) ([^`]+)"); var of = Expr.Read(m.Groups[3].Value); double sum = 0;
+        for (int k = int.Parse(m.Groups[1].Value); k <= int.Parse(m.Groups[2].Value); k++) sum += count ? 1 : of.At(_ => k); return sum;
     }
 
     /// <summary>The middle of every tile that is shown, on the ground. A tile has nine faces of four corners, and its top comes first.</summary>

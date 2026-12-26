@@ -35,10 +35,10 @@ namespace Quest.Lab
             "Drag the red grip to change row 1, and the blue grip to change how many seats are added in each row. The sliders do the same.",
             "Read the formula under the scene. Where do you see `a`, `d` and `n` in the block?",
             "Finish the three rounds. Work on paper first. It is faster than guessing.",
-            "Press the button to add a second block that is turned round. How long are the rows now?"
+            "Press the button to add a second block that is turned round. Now every row has `a + l` seats, where `l` is the top row. Why?"
         };
         public override string Model => "Real blocks have more aisles, and their rows are often curved. The second block is only there to help you count. Nobody builds it.";
-        public override string[] DataSheet => new[] { "`T_n = a + (n - 1)d`", "`S_n = n/2 [2a + (n - 1)d]`", "`S_n = n/2 (a + T_n)`" };
+        public override string[] DataSheet => new[] { "`T_n = a + (n - 1)d`", "`S_n = n/2 [2a + (n - 1)d]`", "`S_n = n/2 (a + l)`, where `l` is the last term" };
 
         int A => (int)a.Value; int D => (int)d.Value; int N => (int)n.Value;
         static int Term(int a, int d, int k) => a + (k - 1) * d;
@@ -189,16 +189,16 @@ namespace Quest.Lab
                     Lines = new[] { "`S_n = a + (a + d) + ... + [a + (n - 1)d]`", "`S_n = [a + (n - 1)d] + ... + (a + d) + a`", "`2S_n = [2a + (n - 1)d] + [2a + (n - 1)d] + ... (n \"terms\")`", "`2S_n = n[2a + (n - 1)d]`", "`S_n = n/2 [2a + (n - 1)d]`" },
                     Extra = new[] { "`2S_n = 2n[2a + (n - 1)d]`", "`S_n = a + (a + d) + ... + (a + nd)`" }, Rank = new[] { 0, 0, 1, 2, 3 }
                 },
-                Why = "Write the sum forwards and backwards, and add. Each pair makes the same total, `2a + (n - 1)d`, and there are `n` pairs. Two blocks have twice the seats, so we divide by 2.",
+                Why = "Write the sum forwards and backwards, and add. Each pair makes the same total, `2a + (n - 1)d`, and there are `n` pairs. Two blocks have twice the seats, so we divide by 2. The last term is `l = a + (n - 1)d`, so you may also write `S_n = n/2 (a + l)`.",
                 Show = Look("Red and blue is the sum forwards. Yellow is the same sum backwards. What do you see in every row?", 4, 3, 7, true), Prove = Look("Two blocks make a rectangle: `n` rows with `2a + (n - 1)d` seats each.", 4, 3, 9, true)
             });
             int sa = 6 + Random.Next(5), sd = 2 + Random.Next(3), sn = 2 * (9 + Random.Next(7)), ss = Sum(sa, sd, sn);
             Questions.Add(new Question
             {
-                Concept = "Sum of a series", Marks = 2, Level = 2, Ask = $"A block has {sn} rows. Row 1 has {sa} seats, and each next row has {sd} more. How many seats does the block have?",
-                Reply = Whole(ss), Slips = { new Slip { Code = "last-term-only", Typed = () => Term(sa, sd, sn).ToString(), Help = "That is only the top row. Add all the rows." }, new Slip { Code = "forgot-half", Typed = () => (2 * ss).ToString(), Help = "That is two blocks. Which part of the formula takes care of that?" }, new Slip { Code = "n-not-n-minus-1", Typed = () => (sn * (2 * sa + sn * sd) / 2).ToString(), Help = "In the brackets you need `n - 1`, not `n`." } },
-                Working = () => new[] { $"`S_{sn} = {sn}/2 [2({sa}) + ({sn} - 1)({sd})]`", $"`S_{sn} = {sn / 2} * {2 * sa + (sn - 1) * sd} = {ss}`" },
-                Show = Look("These are the first 6 rows and their copy. How long would every row be if there were " + sn + " rows?", sa, sd, 6, true)
+                Concept = "Sum of a series", Marks = 2, Level = 2, Ask = $"A block has {sn} rows. Row 1 has {sa} seats, the top row has {Term(sa, sd, sn)} seats, and the rows grow by the same number each time. How many seats does the block have?",
+                Reply = Whole(ss), Slips = { new Slip { Code = "forgot-half", Typed = () => (2 * ss).ToString(), Help = "That is two blocks. Which part of the formula takes care of that?" }, new Slip { Code = "ends-only", Typed = () => (sa + Term(sa, sd, sn)).ToString(), Help = "That is only the first row and the last row. How many such pairs are there?" }, new Slip { Code = "last-times-n", Typed = () => (sn * Term(sa, sd, sn)).ToString(), Help = "Not every row is as long as the top row." } },
+                Working = () => new[] { "You know the last term `l`, so use `S_n = n/2 (a + l)`.", $"`S_{sn} = {sn}/2 ({sa} + {Term(sa, sd, sn)})`", $"`S_{sn} = {sn / 2} * {sa + Term(sa, sd, sn)} = {ss}`", $"`S_n = n/2 [2a + (n - 1)d]` gives the same, but then you must first find `d = {sd}`." },
+                Show = Look($"These are the first 6 rows and their copy. Every row has `a + l` seats. How long would the rows be with {sn} rows?", sa, sd, 6, true)
             });
             int ba = 3 + Random.Next(5), bd = 2 * (1 + Random.Next(2)), bn = 14 + Random.Next(9), bs = Sum(ba, bd, bn), rest = bd * bn + 2 * ba - bd;
             Questions.Add(new Question
