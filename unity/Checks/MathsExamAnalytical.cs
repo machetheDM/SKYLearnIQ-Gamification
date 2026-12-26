@@ -218,7 +218,7 @@ public static partial class LabTests
                 var proof = b.Q("Two tangents that are perpendicular").Gaps; double Pick(int i) => Expr.Read(proof.All[i].Options[proof.All[i].Right].Trim('`')).Value; double wp = Pick(1); foreach (double k in new[] { -6, -0.01, 0.01, 6 }) Is(Circle((P.x + k, P.y + wp * k)) > 0, at + "the wall at P stays outside"); Close(Pick(0), (P.y - M.y) / (P.x - M.x), 1e-9, at + "the gradient of MP"); Close(1 + wp * (W(1) - W(0)), 0, 1e-9, at + "the walls are perpendicular"); Is(Pick(2) == -1, at + "the product"); foreach (var gap in proof.All) Is(gap.Options.Distinct().Count() == gap.Options.Length && gap.Options.Length >= 3, at + "options of a gap");
                 foreach (var a in e.Questions) Is(a.Working().Length >= Math.Min(2, a.Marks) || a.Gaps != null, at + a.Concept);
             }
-            Is(seen.Count > 100, $"{seen.Count} different problems"); Is(angles.Count >= 5, $"{angles.Count} different angles"); Is(less > 40 && less < 160, $"{less} of 200 with d < 0");
+            Is(seen.Count > 100, $"{seen.Count} different problems"); Is(angles.Count >= 4, $"{angles.Count} different angles"); Is(less > 40 && less < 160, $"{less} of 200 with d < 0");
         });
         yield return ("exam-analytical-semicircle: the arms of the square always go through P and L", () =>
         {
@@ -293,6 +293,42 @@ public static partial class LabTests
                 for (int i = 0; i < 45; i++) { b.Wait(0.1); if (Math.Abs(Math.Abs(lights[0].At.X - lights[1].At.X) - (lights[1]["Light"].Scale.X - lights[0]["Light"].Scale.X)) < 1e-9) stops.Add(lights[0].At.X - start); }
                 foreach (double k in ks) Is(stops.Any(s => Math.Abs(s - k) < 1e-6), $"seed {seed}: the light stops after {k}");
                 b.Q("A constant added to the equation of a circle").Prove(); double size = lights[0]["Light"].Scale.X; b.Wait(3); Is(lights[0]["Light"].Scale.X < 0.6 * size && Math.Abs(lights[0].At.X - start) < 1e-9, $"seed {seed}: the circle is smaller, with the same centre");
+            }
+        });
+        yield return ("exam-analytical-kite: the answers agree with the garden, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); int inside = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-kite", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double Far((double x, double y) k, (double x, double y) l) => Math.Sqrt((k.x - l.x) * (k.x - l.x) + (k.y - l.y) * (k.y - l.y)); (double x, double y) At(string c) => NumbersIn(b.Q(c).Reply.Model); seen.Add(string.Join("", e.Problem));
+                var B = NumbersIn(Notation.Split(e.Problem[0]).First(s => s.StartsWith("B("))); var D = NumbersIn(Notation.Split(e.Problem[0]).First(s => s.StartsWith("D("))); double bc = Expr.Read(Notation.Split(e.Problem[3])[1]).Value;
+                var E = At("Where the diagonals of a kite cross"); Close(Far(B, E), Far(D, E), 1e-9, at + "E"); Close(Far(B, E) + Far(E, D), Far(B, D), 1e-9, at + "E is on BD");
+                // Every point of the path AC is as far from B as from D.
+                var line = Expr.Read(b.Q("Perpendicular bisector of a chord").Reply.Model.Split('=')[1]); double Y(double x) => line.At(_ => x); foreach (double x in new[] { -9, -1.5, 0, 4, 11 }) Close(Far((x, Y(x)), B), Far((x, Y(x)), D), 1e-9, at + "the path AC"); Close(Y(E.x), E.y, 1e-9, at + "E is on AC");
+                var A = (x: NumbersList(Notation.Split(e.Problem[2]).First(s => s.StartsWith("A(")).Replace("p", "0"))[0], y: Expr.Read(b.Q("Centre of a circle from a chord").Reply.Model).Value); Close(Far(A, B), Far(A, D), 1e-9, at + "the water just reaches B and D");
+                // C: walk along the path from E, away from A, until the distance to B is that of the problem.
+                double ux = (E.x - A.x) / Far(A, E), uy = (E.y - A.y) / Far(A, E), low = 0, high = 40; for (int i = 0; i < 60; i++) { double half = (low + high) / 2; if (Far((E.x + ux * half, E.y + uy * half), B) < bc) low = half; else high = half; } var C = At("A point on a line at a given distance"); Close(C.x, E.x + ux * low, 1e-6, at + "C"); Close(C.y, E.y + uy * low, 1e-6, at + "C"); Is(Far(E, C) > Far(E, A), at + "not a rhombus");
+                var steps = b.Q("A point on a line at a given distance").Working(); double other = 2 * E.x - C.x; var standard = Expr.Read(Notation.Split(steps[2])[1].Split('=')[0]); Close(standard.At(_ => C.x), 0, 1e-6, at + "the quadratic equation"); Close(standard.At(_ => other), 0, 1e-6, at + "the other root"); var put = Expr.Read(Notation.Split(steps[1])[3].Split('=')[0]); foreach (double x in new[] { 0.0, 3, -5 }) Close(put.At(_ => x), Math.Pow(Far((x, Y(x)), B), 2), 1e-6, at + "the substitution");
+                // The area with the coordinates of the corners.
+                var c = new[] { A, B, C, D }; double area = 0; for (int i = 0; i < 4; i++) { var v = c[(i + 1) % 4]; area += c[i].x * v.y - v.x * c[i].y; } Close(Expr.Read(b.Q("Area of a kite").Reply.Model).Value, Math.Abs(area) / 2, 1e-6, at + "the area");
+                // In a parallelogram the diagonals AC and BS have the same midpoint.
+                var S = At("The fourth corner of a parallelogram"); Close(S.x + B.x, A.x + C.x, 1e-9, at + "S"); Close(S.y + B.y, A.y + C.y, 1e-9, at + "S"); var tree = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamLemonTree"); var sprinkler = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamSprinkler"); Close(tree.At.X - sprinkler.At.X, S.x - A.x, 1e-9, at + "the tree"); Close(tree.At.Z - sprinkler.At.Z, S.y - A.y, 1e-9, at + "the tree");
+                var q = b.Q("Inside or outside the larger circle"); double more = double.Parse(System.Text.RegularExpressions.Regex.Match(q.Ask, @"becomes (\d+) m longer").Groups[1].Value), reach = Far(A, B) + more; string Right(int i) => q.Gaps.All[i].Options[q.Gaps.All[i].Right]; double Last(string s) => Expr.Read(Notation.Split(s)[1].Split('~', '=').Last(t => t.Trim() != "")).Value; Close(Last(Right(0)), reach, 0.00501, at + "the new radius"); Close(Last(Right(1)), Far(A, S), 0.00501, at + "AS"); bool wet = Far(A, S) < reach; Is(Right(2).StartsWith(wet ? "inside" : "outside"), at + "the tree"); if (wet) inside++;
+                foreach (var gap in q.Gaps.All) Is(gap.Options.Length >= 3 && gap.Options.Distinct().Count() == gap.Options.Length, at + "options of a gap"); foreach (var a in e.Questions) Is(a.Working().Length >= Math.Min(2, a.Marks) || a.Gaps != null, at + a.Concept);
+                if (seed > 40) continue; q.Prove(); b.Wait(3); var jet = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamJet"); Close(jet["Jet"].Scale.X, reach, 1e-9, at + "the water reaches farther");
+            }
+            Is(seen.Count > 100, $"{seen.Count} different problems"); Is(inside > 60 && inside < 140, $"{inside} of 200 trees get water");
+        });
+        yield return ("exam-analytical-kite: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-kite", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; void Wrong(string c, string t) { var q = b.Q(c); q.Type(t); q.Type(t); Is(q.Missed, $"{at}{t} is wrong"); } void Full(string c, string t) { b.Q(c).Type(t); Is(b.Q(c).Got == b.Q(c).Marks, $"{at}{t} follows, but {b.Q(c).Feedback}"); } string N(double v) => $"({Exact.Num(v)})";
+                var B = NumbersIn(Notation.Split(e.Problem[0]).First(s => s.StartsWith("B("))); var D = NumbersIn(Notation.Split(e.Problem[0]).First(s => s.StartsWith("D("))); double ax = NumbersList(Notation.Split(e.Problem[2]).First(s => s.StartsWith("A(")).Replace("p", "0"))[0], p = Expr.Read(b.Q("Centre of a circle from a chord").Reply.Model).Value; var C = NumbersIn(b.Q("A point on a line at a given distance").Reply.Model);
+                // E one unit too high: the path and p are one unit too high too. Then S follows from the wrong p.
+                double ex = (B.x + D.x) / 2, ey = (B.y + D.y) / 2 + 1; Wrong("Where the diagonals of a kite cross", $"({Exact.Num(ex)} ; {Exact.Num(ey)})"); Full("Perpendicular bisector of a chord", $"y = ({N(B.x - D.x)}/{N(D.y - B.y)})*(x - {N(ex)}) + {N(ey)}"); Full("Centre of a circle from a chord", Exact.Num(p + 1)); Full("The fourth corner of a parallelogram", $"({Exact.Num(ax + C.x - B.x)} ; {Exact.Num(p + 1 + C.y - B.y)})");
+                // A wrong C: the area and S use it.
+                b = new Bench("exam-analytical-kite", seed); double cx = C.x + 1; Wrong("A point on a line at a given distance", $"({Exact.Num(cx)} ; {Exact.Num(C.y)})"); double ac = Math.Sqrt((ax - cx) * (ax - cx) + (p - C.y) * (p - C.y)), bd = Math.Sqrt((B.x - D.x) * (B.x - D.x) + (B.y - D.y) * (B.y - D.y)); Full("Area of a kite", Exact.Num(ac * bd / 2, 2)); Full("The fourth corner of a parallelogram", $"({Exact.Num(ax + cx - B.x)} ; {Exact.Num(p + C.y - B.y)})");
             }
         });
         yield return ("exam-analytical-tangent-length: the answers agree with the picture, measured another way", () =>

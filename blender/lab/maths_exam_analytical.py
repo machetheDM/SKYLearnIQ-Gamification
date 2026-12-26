@@ -314,3 +314,67 @@ def AnalyticalExamStoneWall():
             parts.append(box("stone", (w - 0.02, 0.4, 0.17), (x + w / 2, 0.2, 0.09 + k * 0.185), mat("Matte", rnd.choice(("D9BE8E", "CDAF7C", "E2CB9F", "C4A46F"))), 0.015))
             x += w
     join("Wall", parts)
+
+
+# ---- exam-analytical-kite: a school garden with a sprinkler, 1 unit is 1 m ----------------------------------------------------------------
+@model
+def AnalyticalExamSchoolGarden():
+    """Room: the grounds of a school in the North West. The lawn is flat at z = -0.03. Classrooms stand behind y = 17, thorn trees at the sides."""
+    rnd = random.Random(17)
+    parts = [box("veld", (170, 170, 0.2), (0, 30, -0.18), mat("Matte", "D3C48B")), box("lawn", (42, 32, 0.05), (0, 0, -0.055), mat("Matte", "B9CC8E")), box("yard", (60, 14, 0.04), (0, 23, -0.055), mat("Matte", "D9CDB4"))]
+    join("Ground", parts)
+    wall, roof, glass, door = mat("Matte", "C98B5E"), mat("Matte", "7D8F69"), mat("Matte", "5B7F95"), mat("Matte", "1F5F8B")
+    rooms = []
+    for k, x in enumerate((-15, 0, 15)):
+        rooms += [box("room", (13.6, 6, 3), (x, 24, 1.5), wall, 0.05), side_profile("roof", [(-3.7, 0), (3.7, 0), (0, 1.5)], 14.4, roof, bevel=0.02), box("sill", (13.7, 0.2, 0.25), (x, 20.95, 0.9), mat("Matte", "E9DCC3"))]
+        rooms[-2].rotation_euler = (0, 0, math.pi / 2)
+        rooms[-2].location = (x, 24, 3)
+        rooms += [box("window", (1.7, 0.1, 1.1), (x - 5.2 + i * 2.6, 20.96, 1.7), glass) for i in (0, 1, 3, 4)] + [box("door", (1.1, 0.12, 2.1), (x, 20.95, 1.05), door)]
+    join("School", rooms)
+    trees = []
+    for x, y in [(s * rnd.uniform(25, 36), rnd.uniform(-10, 14)) for s in (-1, 1) for _ in range(5)] + [(rnd.uniform(-50, 50), rnd.uniform(36, 60)) for _ in range(16)]:
+        r = rnd.uniform(1.6, 2.6)
+        trees += [lathe("tree", [(0, 2.6), (r, 2.9), (r * 0.8, 3.5), (0, 3.9)], mat("Matte", rnd.choice(("7C8F45", "6B8A45", "8A9A50"))), at=(x, y, 0), seg=12), tube("trunk", 0.14, 2.8, (x, y, 1.4), mat("Matte", "7A5230"), seg=7)]
+    join("Trees", trees)
+
+
+@model
+def AnalyticalExamSprinkler():
+    """A lawn sprinkler on a stand, 0.9 high. It stands at the origin."""
+    green, dark = mat("Paint", "1D4ED8"), mat("Matte", "334155")
+    join("Sprinkler", [pipe("leg", [(0, 0, 0.6), (0.34 * math.cos(a), 0.34 * math.sin(a), 0)], 0.035, dark, 6) for a in (0.3, 2.4, 4.5)] + [tube("stem", 0.05, 0.5, (0, 0, 0.6), dark, seg=10), tube("head", 0.13, 0.12, (0, 0, 0.88), green, seg=16), ball("cap", 0.09, (0, 0, 0.95), green)])
+
+
+@model
+def AnalyticalExamJet():
+    """A jet of water that leaves the origin 0.9 high and lands 1 away on the x-axis. Stretch the part Jet along x."""
+    way = [(i / 24, 0.9 + 1.9 * (i / 24) - 2.8 * (i / 24) ** 2) for i in range(25)]
+    water = mat("Flat", "7DD3FC")
+    join("Jet", [pipe("water", [(x, 0, max(0.02, z)) for x, z in way], 0.045, water, 6)] + [pipe("spray", [(x, s * 0.10 * x, max(0.02, z * 0.93)) for x, z in way[6:]], 0.025, water, 5) for s in (-1, 1)], (0, 0, 0))
+
+
+@model
+def AnalyticalExamPlants():
+    """A clump of spinach and marigolds, 0.7 wide and 0.45 high. It stands at the origin."""
+    rnd = random.Random(3)
+    leaf, gold = mat("Matte", "3F8F46"), mat("Matte", "F59E0B")
+    parts = []
+    for i in range(9):
+        a, d = i * 2.4, 0.09 + 0.03 * i
+        parts.append(lathe("leaf", [(0.03, 0), (0.12, 0.16), (0.09, 0.28), (0, 0.36)], leaf if i % 2 else mat("Matte", "5BA552"), at=(d * math.cos(a), d * math.sin(a), 0), seg=7))
+        if i % 3 == 0:
+            parts.append(ball("flower", 0.075, (d * 1.1 * math.cos(a + 0.8), d * 1.1 * math.sin(a + 0.8), 0.36 + rnd.uniform(0, 0.06)), gold))
+    join("Plants", parts)
+
+
+@model
+def AnalyticalExamLemonTree():
+    """A young lemon tree, 2.4 high. It stands at the origin."""
+    rnd = random.Random(6)
+    parts = [tube("trunk", 0.08, 1.2, (0, 0, 0.6), mat("Matte", "7A5230"), seg=8)]
+    for x, y, z, r in ((0, 0, 1.75, 0.68), (0.35, 0.1, 1.5, 0.42), (-0.35, -0.12, 1.52, 0.44)):
+        parts.append(from_bmesh("crown", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r), mat("Matte", "4F8A3C"), at=(x, y, z)))
+    for _ in range(16):
+        a, t = rnd.uniform(0, math.tau), rnd.uniform(-0.5, 0.8)
+        parts.append(ball("lemon", 0.075, (0.67 * math.cos(a) * math.cos(t), 0.67 * math.sin(a) * math.cos(t), 1.75 + 0.67 * math.sin(t)), mat("Matte", "FACC15")))
+    join("Tree", parts)

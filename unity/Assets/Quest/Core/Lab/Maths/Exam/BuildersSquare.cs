@@ -15,7 +15,7 @@ namespace Quest.Lab
     public class BuildersSquare : MathsProblem
     {
         const string Ink = "1D4ED8", Arms = "B45309", Drain = "047857", Wall = "BE185D", Mark = "DC2626";
-        static readonly int[] Squares = { 10, 20, 25, 40, 45, 50, 50 };
+        static readonly int[] Squares = { 20, 25, 25, 40, 45, 50, 50, 50 };
         int a, b, p, q, u, w, s, size;                                  // M(a ; b), P = M + (p ; q), R = M + (u ; w), and V = M + s(-q ; p), a quarter turn from P
         int r2 => p * p + q * q; double r => Math.Sqrt(r2);
         int Px => a + p; int Py => b + q; int Lx => a - p; int Ly => b - q; int Rx => a + u; int Ry => b + w; int Vx => a - s * q; int Vy => b + s * p; int Tx => Px + Vx - a; int Ty => Py + Vy - b;
@@ -44,7 +44,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            do Choose(); while (!Fits());
+            Choose();
             Scene.Room = "AnalyticalExamSite"; double x0 = Math.Floor(Math.Min(a - r, Tx) - 0.9), x1 = Math.Ceiling(Math.Max(a + r, Tx) + 0.9), y0 = Math.Floor(Math.Min(b - r, Ty) - 0.9), y1 = Math.Ceiling(Math.Max(b + r, Ty) + 0.9), wide = Math.Max(x1 - x0, 1.4 * (y1 - y0));
             midX = (x0 + x1) / 2; midY = (y0 + y1) / 2; plane = new Plane(Scene, Math.Floor(midX - wide / 2), Math.Ceiling(midX + wide / 2), y0, y1, 1, 1, new V3(-midX, 0, -midY), true);
             double Out(double x, double y) => Math.Atan2(y, x) * 180 / Math.PI;
@@ -68,15 +68,21 @@ namespace Quest.Lab
             Hide(); Message = "Push the square along the edge with the slider. Where do its arms go?";
         }
 
+        /// <summary>P and R are points with whole coordinates on a circle of this size. About 1 try in 200 fits.</summary>
         void Choose()
         {
-            size = Squares[Random.Next(Squares.Length)]; p = Random.Next(-7, 8); q = Random.Next(-7, 8); u = Random.Next(-7, 8); w = Random.Next(-7, 8); a = Random.Next(-6, 7); b = Random.Next(-7, 8); s = Random.Next(2) * 2 - 1;
+            size = Squares[Random.Next(Squares.Length)]; var on = (from x in Enumerable.Range(-7, 15) from y in Enumerable.Range(-7, 15) where x * x + y * y == size select (x, y)).ToArray();
+            for (int tries = 0; tries < 100000; tries++)
+            {
+                (p, q) = on[Random.Next(on.Length)]; (u, w) = on[Random.Next(on.Length)]; a = Random.Next(-6, 7); b = Random.Next(-7, 8); s = Random.Next(2) * 2 - 1; if (Fits()) return;
+            }
+            throw new InvalidOperationException($"No numbers for a circle with r^2 = {size}");
         }
 
         /// <summary>Points with whole coordinates on the circle, a drain with a simple equation, and R on the other side of the diameter from V.</summary>
         bool Fits()
         {
-            if (p * p + q * q != size || u * u + w * w != size || p == 0 || q == 0 || a == 0 || b == 0) return false;
+            if (p == 0 || q == 0 || a == 0 || b == 0) return false;
             if (Vx == Px || Vy == Py || Md.Low > 4 || !Cd.IsWhole || Cd == 0 || Math.Abs(Cd.Value) > 25 || Mvt.Low > 4) return false;
             if (p * u + q * w == 0) return false;                                       // then the angle at L is always 45°
             if (s * (p * w - q * u) >= 0 || Rx == Lx || Ry == Ly || Rx == 0 || Math.Sign(Rx) == Math.Sign(a - u) || a - u == 0 || Mlr.Low > 6) return false;
