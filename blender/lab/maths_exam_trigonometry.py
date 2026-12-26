@@ -67,7 +67,7 @@ def TrigonometryWindFarm():
     grass, white = mat("Matte", "9CB97A"), mat("Paint", "F1F5F9")
     join("Ground", [box("ground", (300, 160, 0.4), (0, 50, -0.2), grass), box("road", (300, 1.4, 0.02), (0, 9, 0.01), mat("Matte", "CDBB95"))])
     far = []
-    for x, y, h, t in ((-24, 52, 9, 10), (-13, 60, 9, 50), (14, 58, 9, 80), (27, 50, 9, 35), (40, 62, 9, 100), (-39, 60, 9, 70)):
+    for x, y, h, t in ((-24, 52, 9, 10), (-32, 74, 9, 50), (24, 58, 9, 80), (33, 72, 9, 35), (40, 62, 9, 100), (-39, 60, 9, 70)):
         far += [tube("tower", 0.28, h, (x, y, h / 2), white, seg=10, top=0.16), ball("hub", 0.3, (x, y - 0.4, h), white)]
         for k in range(3):
             a = math.radians(t + 120 * k)

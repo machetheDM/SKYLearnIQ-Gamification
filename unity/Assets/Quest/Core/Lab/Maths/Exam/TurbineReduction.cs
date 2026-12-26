@@ -53,7 +53,7 @@ namespace Quest.Lab
 
         protected override void Pose(double dt)
         {
-            plane.Fill(60, 60, 14); double to = a + turn.Value; shown += (to - shown) * Math.Min(1, dt * 5); if (Math.Abs(to - shown) < 0.2) shown = to; turbine["Rotor"].Turn = new V3(0, 0, shown);
+            plane.Fill(74, 60, 14); double to = a + turn.Value; shown += (to - shown) * Math.Min(1, dt * 5); if (Math.Abs(to - shown) < 0.2) shown = to; turbine["Rotor"].Turn = new V3(0, 0, shown);
             double t = to + ahead, u = Cos(t), v = Sin(t); bool away = turn.Value != 0 || ahead != 0, moved = turn.Value != 0;
             arm2.Visible = legX2.Visible = legY2.Visible = arc2.Visible = name2.Visible = away; arm2.To((0, 0), (u, v)); legX2.To((0, 0), (u, 0)); legY2.To((u, 0), (u, v));
             q.Visible = q.Name.Visible = moved; q.To(u, v); q.Name.Side = t; tipB.Visible = tipB.Name.Visible = tipC.Visible = tipC.Name.Visible = !moved;
@@ -85,7 +85,7 @@ namespace Quest.Lab
                 Number = "1.1.2", Concept = "Co-function and the missing side", Marks = 3, Level = 2, Ask = $"Write `{Angle(f, two)}` in terms of `p`.", Reply = InP(answer),
                 Slips = { new Slip { Code = "sign-of-reduction", Typed = () => Minus(answer), Help = $"The size is right. In which quadrant is {two}°, and which sign does `{f}` have there?".Replace("is -", "is −") }, new Slip { Code = "co-function-missed", Typed = () => minus ? "-p" : "p", Help = "With 90° the ratio changes to its co-function." }, new Slip { Code = "side-without-root", Typed = () => (minus ? "-" : "") + "(1 - p)", Help = "Use Pythagoras: the squares of the two sides add up to 1." } },
                 Working = () => new[] { $"`{Angle(f, two)} = {step} = {(minus ? "-" : "")}{g} {a}°`", $"`{g}^2 {a}° = 1 - {f}^2 {a}° = 1 - p^2`", $"`{Angle(f, two)} = {answer}`" },
-                Show = Look("The two sides of the triangle changed places. Which side of the triangle of A do you need now? The blade is 1 long.", two), Prove = Look("Compare the dashed triangle with the triangle of A: the blue and the green side changed places.", two)
+                Show = Look("Compare the dashed triangle with the triangle of A. Which side of the triangle of A do you need now? The blade is 1 long.", two), Prove = Look("Compare the dashed triangle with the triangle of A: the blue and the green side changed places.", two)
             });
             // 3. Twice the angle.
             int kind = Random.Next(3), twice = 2 * a; string cosTwice = bySin ? "1 - 2p^2" : "2p^2 - 1", rule = bySin ? $"1 - 2sin^2 {a}°" : $"2cos^2 {a}° - 1"; int three = kind == 0 ? -twice : kind == 1 ? 360 - twice : twice; string d = kind == 2 ? "sin" : "cos", right = kind == 2 ? $"2p*{Other}" : cosTwice;
@@ -105,7 +105,7 @@ namespace Quest.Lab
                 Number = "1.1.4", Concept = "Compound angle with a special angle", Marks = 4, Level = 3, Ask = $"Blade {blade} is {on}° further than OA, so it stands at {four}°. Write `{h} {four}°`, the `{(height ? "y" : "x")}`-coordinate of its tip, in terms of `p`.", Reply = InP(compound),
                 Slips = { new Slip { Code = "compound-sign", Typed = () => wrong, Help = "The two parts are right. Check the sign in the formula, and the signs of the special angle." }, new Slip { Code = "ratios-added", Typed = () => $"{first} {(height ? third ? "- sqrt(3)/2" : "+ sqrt(3)/2" : "- 1/2")}", Help = "You can't work out the ratio of each angle on its own and add. Use the compound angle formula." } },
                 Working = () => new[] { $"`{h} {four}° = {h}({a}° + {on}°)`", height ? $"`= sin {a}° * cos {on}° + cos {a}° * sin {on}°`" : $"`= cos {a}° * cos {on}° - sin {a}° * sin {on}°`", $"`= {first} * ({c}) {(height ? "+" : "-")} {second} * {(s.StartsWith("-") ? $"({s})" : s)}`", $"`= {compound}`" },
-                Show = Look($"Look at blade {blade}. Its angle is the angle of OA and {on}° more. {on}° belongs to a special angle.", double.NaN, on), Prove = Look($"The tip of {blade} is {(height ? Sin(four) > 0 ? "above" : "below" : Cos(four) > 0 ? "on the right of" : "on the left of")} the hub, so {h} {four}° is {(Value(h, four) > 0 ? "positive" : "negative")}.", double.NaN, on)
+                Show = Look($"Look at blade {blade}. Its angle is the angle of OA and {on}° more. You can find the ratios of {on}° from a special angle.", double.NaN, on), Prove = Look($"The tip of {blade} is {(height ? Sin(four) > 0 ? "above" : "below" : Cos(four) > 0 ? "on the right of" : "on the left of")} the hub, so {h} {four}° is {(Value(h, four) > 0 ? "positive" : "negative")}.", double.NaN, on)
             });
             // 5. Half of an angle whose cosine is p.
             int whole = bySin ? 90 - a : a, half = whole / 2; bool cosine = Random.Next(2) == 0; string w = cosine ? "cos" : "sin", root = cosine ? "sqrt((1 + p)/2)" : "sqrt((1 - p)/2)";
