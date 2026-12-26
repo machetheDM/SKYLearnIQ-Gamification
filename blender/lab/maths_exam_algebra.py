@@ -119,3 +119,12 @@ def AlgebraExamFerry():
 def AlgebraExamPole():
     """A striped pole in the river. The water is at z = 0; the pole goes 6 down and 1,9 up."""
     join("Pole", [tube("band", 0.09, 0.38, (0, 0, -0.19 + 0.38 * i), mat("Paint", "DC2626" if i % 2 else "F8FAFC"), axis="Z", seg=12) for i in range(-15, 6)])
+
+
+# ---- two dishes with bacteria ---------------------------------------------------------------------------------------------
+@model
+def AlgebraExamDish():
+    """An open round dish for bacteria, 1,4 in radius. The top of the food in it is at z = 0,16. Colour the part Food."""
+    rim = [(0, 0), (1.4, 0), (1.42, 0.03), (1.42, 0.34), (1.38, 0.34), (1.38, 0.05), (0, 0.05)]
+    join("Glass", [lathe("glass", rim, CLEAR, seg=48), lathe("edge", [(1.375, 0.33), (1.43, 0.33), (1.43, 0.36), (1.375, 0.36), (1.375, 0.33)], mat("Matte", "9FB6C4"), seg=48)])
+    join("Food", [lathe("food", [(0, 0.06), (1.37, 0.06), (1.37, 0.16), (0, 0.16)], mat("Matte", "F1E3BE"), seg=48)], (0, 0, 0))

@@ -74,6 +74,32 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-safe-depth", seed, "Deep enough: a negative x²", "-1,5 < x < 22", "The whole boat must fit", b => $"-1,5 < x < {22 - NumbersList(((ExamProblem)b.E).Problem[2])[0]}");
         });
+        yield return ("exam-algebra-hidden-quadratic: every root is found by a search, and the bar in the scene has the right length", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-hidden-quadratic", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; var start = NumbersList(e.Problem[2])[0]; bool triple = e.Problem[1].Contains("3 times");
+                // The numbers in the dishes, hour by hour, from the words of the problem only.
+                var a = new List<double> { 1 }; var c = new List<double> { start }; for (int h = 0; h < 9; h++) { a.Add(a[h] * (triple ? 3 : 2)); c.Add(c[h] / (triple ? 3 : 2)); }
+                var times = b.Q("Go back from k to x"); double total = AlgebraIn(times.Ask).Where(m => m.Contains('=')).Select(m => Expr.Read(m.Split('=')[1]).Value).First(); var hours = Enumerable.Range(0, 10).Where(h => Math.Abs(a[h] + c[h] - total) < 1e-9).Select(h => (double)h).ToArray();
+                Is(hours.Length == 2 && hours.SequenceEqual(AlgebraAnswers(times)) && hours[0] > 1, at + ": the two times");
+                // Dish B in terms of k.
+                var inK = Expr.Read(b.Q("A power in terms of k").Reply.Model); for (int h = 0; h < 6; h++) Close(inK.At(_ => a[h]), c[h], 1e-9, at + ": dish B");
+                List<double> Zeros(string equation, string letter, double from, double to) => AlgebraZeros(AlgebraSides(equation, letter), from, to, 9000);
+                AlgebraSameRoots(at + " k", Zeros(AlgebraIn(b.Q("Multiply by k to get a quadratic").Ask)[1], "k", 0.0137, 300), b.Q("Multiply by k to get a quadratic").Reply.Model);
+                AlgebraSameRoots(at + " exponent", Zeros(AlgebraWith(b.Q("An exponent with 2x: the k-method"), "="), "x", -6.0137, 9), b.Q("An exponent with 2x: the k-method").Reply.Model);
+                AlgebraSameRoots(at + " root", Zeros(AlgebraWith(b.Q("A quadratic in the root of x"), "="), "x", 0.0037, 90), b.Q("A quadratic in the root of x").Reply.Model);
+                double g = triple ? 3 : 2, low = Enumerable.Range(0, 80001).Min(i => { double v = Math.Pow(g, i / 10000.0); return v + start / v; }); Close(Expr.Read(b.Q("The smallest total, with the discriminant").Reply.Model).Value, low, 1e-4, at + ": the smallest total");
+                // The scene: Show never tells the time or a number, and after question 1.3 the bar is as long as the total.
+                foreach (var q in b.E.Questions.Where(q => q.Show != null)) { q.Show(); b.Wait(1); Is(b.E.Controls.OfType<LabSlider>().First(s => s.Id == "x").Max == 1, at + ": the learner can run to the answer"); } if (seed > 30) continue;
+                double Right(string colour) => b.E.Scene.Shapes.First(s => s.Colour == colour).Points.Where((_, i) => i % 3 == 0).Max(); times.Type(times.Reply.Model); Is(times.Got == times.Marks, times.Feedback); b.Wait(0.05);
+                foreach (double h in hours) { b.Set("x", h).Wait(3); Close(Right("EF4444"), Right("0F172A") - 0.02, 0.01, $"{at}: the bar ends at the line after {h} hours"); int Domes(string colour) => b.E.Scene.Shapes.First(s => s.Colour == colour).Points.Length / 24; Is(Domes("2563EB") == a[(int)h] && Domes("DC2626") == c[(int)h], $"{at}: {Domes("2563EB")} and {Domes("DC2626")} dots after {h} hours"); }
+            }
+        });
+        yield return ("exam-algebra-hidden-quadratic: wrong values of k still earn the marks for x", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-hidden-quadratic", seed, "Multiply by k to get a quadratic", ((ExamProblem)new Bench("exam-algebra-hidden-quadratic", seed).E).Problem[1].Contains("3 times") ? "k = 3 or k = -9" : "k = 2 or k = -8", "Go back from k to x", b => "x = 1");
+        });
         yield return ("exam-algebra-two-pumps: a wrong root still earns the marks for pump B", () => { for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-two-pumps", seed, "The quadratic formula", "x = -1,11 or x = 3,33", "Reject a root and answer the question", b => Exact.Fixed(3.33 + NumbersList(((ExamProblem)b.E).Problem[0])[0], 2)); });
     }
 }
