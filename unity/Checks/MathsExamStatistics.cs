@@ -141,5 +141,80 @@ public static partial class LabTests
                 Say("Mean of a list", N(m), 0, true); Say("Standard deviation of a list", N(d), 0, true); Say("Within one standard deviation", $"{x.Count(v => Math.Abs(v - m) < d)}", 2); Say("Percentage within two standard deviations", N(x.Count(v => Math.Abs(v - m) < 2 * d) / 0.12, 1), 3); Say("Every value is multiplied", N(d * (1 + g / 100)), 2); Say("Mean of the values that are added", N((20 * m20 - 12 * m) / 8), 3);
             }
         });
+        yield return ("exam-statistics-histogram: the answers are right when the flats are counted one by one", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-statistics-histogram", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; bool Good(string c, double v) => b.Q(c).Reply.Judge(Quest.Text.Num(v, 3)).Is == Judged.Right; b.Wait(0.05);
+                List<double> Said(string t) => Notation.Split(t).SelectMany(p => NumbersList(p)).ToList();
+                // One number for each flat, as a learner reads it from the problem: the middle of its class.
+                var july = new List<double>(); foreach (var part in e.Problem[1].Substring(5).Split(',')) { var n = Said(part); Is(n.Count == 3 && n[2] == n[1] + 100, at + ": " + part); july.AddRange(Enumerable.Repeat((n[1] + n[2]) / 2, (int)n[0])); } Is(july.Count == 50, at + ": 50 flats in July");
+                var december = new List<double>(); foreach (var part in e.Problem[2].Split(':')[1].Split('.')[0].Split(',')) { var n = Said(part); while (december.Count < n[0]) december.Add(n[1] - 50); } Is(december.Count == 50 && !december.SequenceEqual(july), at + ": 50 flats in December");
+                var gaps = b.Q("Cumulative frequency table").Gaps; for (int i = 0; i < 4; i++) Is(gaps.All[i].Options[gaps.All[i].Right] == $"{july.Count(v => v < 300 + 100 * i)}" && gaps.All[i].Options.Distinct().Count() == 4, at + ": the table"); Is(gaps.Rows[0].EndsWith($"| {july.Count(v => v < 200)}"), at + ": the first row");
+                double mean = july.Average(); Is(Good("Estimated mean", mean), at + ": mean"); var rule = b.Q("Compare the mean with a rule"); var given = Said(rule.Ask); double cable = given[0], share = given[1]; Is(Math.Abs(mean / cable * 100 - share) > 1, at + ": too close to the limit");
+                string says = rule.Options[rule.Right]; Is(says.StartsWith(mean / cable * 100 <= share ? "Yes" : "No") && Said(says)[0] == cable / 100 * share && says.Contains(mean < cable / 100 * share ? "is less" : "is more"), at + ": the rule");
+                double middle = december.Average(), third = december.Sum(v => Math.Pow(v - middle, 3)); var skew = b.Q("Skewness from a histogram"); Is(skew.Options[skew.Right].StartsWith(third > 0 ? "Skewed to the right" : "Skewed to the left"), at + ": skewness"); double Half() { for (double x = 100; ; x += 0.5) if (december.Sum(v => Math.Min(1, Math.Max(0, (x - v + 50) / 100))) >= 25) return x; } Is(Half() < middle == third > 0, at + ": the median says the same");
+                // Take the flats one by one, and let each use less.
+                var move = b.Q("Values that move to another class"); var m = Said(move.Ask); var after = december.ToList(); for (int i = 0; i < m[0]; i++) { int k = after.IndexOf((m[1] + m[2]) / 2); Is(k >= 0, at + ": enough flats"); after[k] = -(after[k] - m[3]); } Is(Good(move.Concept, after.Average(Math.Abs)), at + ": new mean"); Is(after.All(v => Math.Abs(v) > 100), at + ": the class is there");
+                foreach (var q in e.Questions.Where(q => q.Reply != null)) { Is(q.Slips.Select(s => s.Typed()).Distinct().Count() == q.Slips.Count, $"{at}: two slips are the same"); foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}: the slip {s.Code} is marked right"); }
+                // The scene: how many windows have each colour, and how high the bars are.
+                b.AnswerAll(); Is(e.Percent == 100 && e.Total == 19, at + ": 100%"); string[] colours = { "5AA9FF", "3CCB8B", "FFD23F", "FF9640", "F27BB5" }; int[] Windows() { b.Wait(0.05); return colours.Select(c => e.Scene.Shapes.Where(q => q.Visible && q.Bright && q.Colour == c).Sum(q => q.Triangles.Length / 36)).ToArray(); } int[] Count(List<double> x) => Enumerable.Range(0, 5).Select(i => x.Count(v => Math.Abs(v) == 150 + 100 * i)).ToArray();
+                b.Q("Cumulative frequency table").Prove(); Is(Windows().SequenceEqual(Count(july)), at + ": windows of July"); b.Q("Draw a histogram").Prove(); Is(Windows().SequenceEqual(Count(december)), at + ": windows of December"); move.Prove(); Is(Windows().SequenceEqual(Count(after)), at + ": windows with solar geysers");
+            }
+        });
+        yield return ("exam-statistics-histogram: the ogive and the histogram can be drawn, and mistakes get their own help", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                string at = $"seed {seed}"; Bench b = null; Scene s = null; Plane plane = null; int[] f = null, c = null, h = null; void New() { b = new Bench("exam-statistics-histogram", seed); s = b.E.Scene; plane = s.Planes[0]; b.Wait(0.05); var p = ((ExamProblem)b.E).Problem; f = p[1].Substring(5).Split(',').Select(t => (int)NumbersList(t)[0]).ToArray(); c = f.Select((_, i) => f.Take(i + 1).Sum()).ToArray(); h = p[2].Split(':')[1].Split('.')[0].Split(',').Select(t => (int)NumbersList(t)[0]).ToArray(); }
+                void Drag(string id, double x, double y) { b.Wait(0.05); var eye = plane.At(x, y) + new V3(0, 0, -30); s.Drag(id, eye, plane.At(x, y, 8) - eye); }
+                Question Ogive(Func<int, double> x, Func<int, double> y, double x0, double y0) { New(); var q = b.Q("Draw an ogive"); for (int i = 0; i < 5; i++) Drag("p" + i, x(i), y(i)); Drag("p5", x0, y0); q.CheckDrawing(); return q; }
+                var o = Ogive(i => 200 + 100 * i, i => c[i], 100, 0); Is(o.Closed && o.Got == 3, $"{at}: {o.Feedback}"); Is(Ogive(i => 600 - 100 * i, i => c[4 - i] - i % 2, 100, 0).Got == 3, at + ": the letters may stand in any order");
+                void Wrong(string code, Question q) { Is(!q.Closed && q.Codes.Last() == code, $"{at}: {q.Codes.Last()}, not {code}"); }
+                Wrong("not-grounded", Ogive(i => 200 + 100 * i, i => c[i], 0, 0)); o = b.Q("Draw an ogive"); Drag("p5", 100, 0); o.CheckDrawing(); Is(o.Closed && o.Got == 2, at + ": the second time"); Wrong("ogive-at-midpoints", Ogive(i => 150 + 100 * i, i => c[i], 100, 0)); Wrong("ogive-at-lower-limits", Ogive(i => 100 + 100 * i, i => c[i], 0, 0)); Wrong("frequency-for-cumulative", Ogive(i => 200 + 100 * i, i => f[i], 100, 0));
+                Question Bars(Func<int, double> y, int width) { New(); b.Q("Draw a histogram").Show(); for (int i = 0; i < 5; i++) Drag("bar" + i, 150 + 100 * i, y(i)); b.Set("wide", width); var q = b.Q("Draw a histogram"); q.CheckDrawing(); return q; }
+                double Own(int i) => i == 0 ? h[0] : h[i] - h[i - 1]; o = Bars(Own, 100); Is(o.Closed && o.Got == 3, $"{at}: {o.Feedback}"); Wrong("gaps-in-histogram", Bars(Own, 80)); Wrong("cumulative-bars", Bars(i => h[i], 100)); Wrong("heights-of-bars", Bars(i => i == 2 ? Own(i) + 5 : Own(i), 100)); b.Q("Draw a histogram").CheckDrawing(); Is(b.Q("Draw a histogram").Got == 1, at + ": part of the marks");
+                // The curve of the learner goes through the points, and never down.
+                New(); b.AnswerAll(); b.Q("Draw an ogive").Show(); double last = -1; for (int x = 100; x <= 600; x += 10) { b.Set("use", x); b.Wait(0.05); double y = NumbersList(b.Read("Flats with light"))[0]; Is(y >= last && (x % 100 != 0 || y == (x == 100 ? 0 : c[x / 100 - 2])), $"{at}: {y} flats at {x}"); last = y; }
+            }
+        });
+        yield return ("exam-statistics-outlier-line: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-statistics-outlier-line", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; bool Good(string c, double v, int places = 2) => b.Q(c).Reply.Judge(Quest.Text.Num(v, places)).Is == Judged.Right; b.Wait(0.05); var plane = e.Scene.Planes[0];
+                var n = NumbersList(e.Problem[2].Split(':')[1]); var p = Enumerable.Range(0, 10).Select(i => (x: n[2 * i], y: n[2 * i + 1])).ToList(); Is(n.Count == 20 && p.All(q => q.y * 2 == Math.Round(q.y * 2)), at + ": ten pairs");
+                // The melons lie in the order of the pairs, all on one scale. Six points are there at the start, and four are asked.
+                var melons = e.Scene.Props.Where(q => q.Model.Name == "StatisticsExamMelon").OrderBy(q => q.At.X).ToList(); for (int i = 0; i < 10; i++) Close(melons[i].Scale / melons[0].Scale, p[i].x / p[0].x, 1e-9, at + ": the melons"); for (int i = 1; i < 10; i++) Is(melons[i].At.X - melons[i - 1].At.X > (melons[i].Scale + melons[i - 1].Scale) / 2, at + ": the melons don't touch");
+                List<(double, double)> Points() { b.Wait(0.05); return e.Scene.Shapes.Where(q => q.Visible && (q.Colour == "0F172A" || q.Colour == "BE123C" || q.Colour == "B45309" || q.Colour == "0F766E") && q.At.Length > 0.01).Select(q => plane.Of(q.At)).Where(q => q.y > 0.1).Select(q => (Math.Round(q.x, 3), Math.Round(q.y, 3))).OrderBy(q => q).ToList(); }
+                Is(p.Take(6).All(q => Points().Contains(q)) && !p.Skip(6).Any(q => Points().Contains(q)), at + ": six points"); var asked = NumbersList(b.Q("Draw a scatter plot").Ask.Split("are ")[1].Split('.')[0]); Is(asked.SequenceEqual(p.Skip(6).SelectMany(q => new[] { q.x, q.y })), at + ": the last four pairs");
+                // The least squares line by a search: turn it about the mean point until the sum of the squares is smallest.
+                double mx = p.Sum(q => q.x) / 10, my = p.Sum(q => q.y) / 10; double Squares(List<(double x, double y)> d, double g) { double u = d.Average(q => q.x), v = d.Average(q => q.y); return d.Sum(q => Math.Pow(q.y - v - g * (q.x - u), 2)); } double Best(List<(double x, double y)> d) { double lo = -3, hi = 3; for (int i = 0; i < 80; i++) { double u = lo + (hi - lo) / 3, v = hi - (hi - lo) / 3; if (Squares(d, u) < Squares(d, v)) hi = v; else lo = u; } return (lo + hi) / 2; }
+                double g0 = Best(p), a0 = my - g0 * mx; string typed = $"y = {Quest.Text.Num(a0, 2)} + {Quest.Text.Num(g0, 2)}x"; Is(b.Q("Equation of the least squares line").Reply.Judge(typed).Is == Judged.Right, $"{at}: {typed}, not {b.Q("Equation of the least squares line").Reply.Model}"); Is(a0 < -1, at + ": the intercept is negative");
+                double wider = NumbersList(b.Q("Meaning of the gradient").Ask)[0]; Is(Good("Meaning of the gradient", wider * g0) && Good("Meaning of the gradient", wider * Math.Round(g0, 2)), at + ": wider");
+                // Sigma from the differences of all pairs.
+                double sum = 0; for (int i = 0; i < 10; i++) for (int j = 0; j < i; j++) sum += Math.Pow(p[i].y - p[j].y, 2); double sd = Math.Sqrt(sum) / 10; var many = b.Q("More than one standard deviation from the mean"); bool above = many.Ask.Contains("above"); Is(above != many.Ask.Contains("below"), "one side"); var past = p.Where(q => above ? q.y - my > sd : my - q.y > sd).ToList(); Is(past.Count > 0 && Good(many.Concept, past.Count), $"{at}: {past.Count}, not {many.Reply.Model}");
+                Is(p.Count(q => above ? q.y - my > sd * Math.Sqrt(10 / 9.0) : my - q.y > sd * Math.Sqrt(10 / 9.0)) <= past.Count, "the other sigma can't give more");
+                // The outlier is the point furthest from the line, and other melons of its width are heavier.
+                var far = b.Q("Distance of a point below the line"); var said = NumbersList(far.Ask); var odd = p.OrderByDescending(q => Math.Abs(a0 + g0 * q.x - q.y)).First(); Is(said[0] == odd.x && said[1] == odd.y && p.IndexOf(odd) >= 6, at + ": the outlier"); Is(Good(far.Concept, a0 + g0 * odd.x - odd.y) && Good(far.Concept, Math.Round(a0, 2) + Math.Round(g0, 2) * odd.x - odd.y), at + ": how far below");
+                Is(p.Any(q => q.y < odd.y) && p.Any(q => q.x > odd.x) && p.Count(q => q != odd && Math.Abs(q.x - odd.x) <= 2 && q.y > odd.y + 2) >= 2, at + ": why it does not fit"); foreach (var o in b.Q("Why a point does not fit the trend").Options) Is(o.Length > 20, "options");
+                // r^2 is the part of the spread that the line explains. It grows with the right mass.
+                double R(List<(double x, double y)> d) => Math.Sqrt(1 - Squares(d, Best(d)) / Squares(d, 0)); var last = b.Q("Correlation after a correction"); var mended = p.ToList(); mended[p.IndexOf(odd)] = (odd.x, NumbersList(last.Ask)[1]); Is(NumbersList(last.Ask)[0] == p.IndexOf(odd) + 1 && NumbersList(last.Ask)[2] == odd.y, at + ": the watermelon"); double r0 = R(p), r1 = R(mended); Is(r1 > r0 + 0.05 && r1 > 0.95, at + ": stronger"); var two = NumbersList(last.Why.Split("from")[1]); Close(two[0], r0, 0.0051, "r before"); Close(two[1], r1, 0.0051, "r after");
+                foreach (var q in e.Questions.Where(q => q.Reply != null)) { Is(q.Slips.Select(s => s.Typed()).Distinct().Count() == q.Slips.Count, $"{at}: two slips are the same"); foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}: the slip {s.Code} is marked right"); }
+                b.AnswerAll(); Is(e.Percent == 100 && e.Total == 17, at + ": 100%"); many.Prove(); Is(p.All(q => Points().Contains(q)), at + ": all ten points"); Is(e.Scene.Shapes.Count(q => q.Visible && q.Colour == "B45309" && q.At.Length > 0.01) == past.Count, at + ": the orange points"); last.Prove(); Is(mended.All(q => Points().Contains(q)), at + ": the right mass"); Close(NumbersList(b.Read("Correlation, `r`"))[0], r1, 0.0051, at + ": r on the screen");
+            }
+        });
+        yield return ("exam-statistics-outlier-line: points can be drawn in any order, and a wrong line is followed through", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                string at = $"seed {seed}"; Bench b = null; Scene s = null; Plane plane = null; List<double> n = null; void New() { b = new Bench("exam-statistics-outlier-line", seed); s = b.E.Scene; plane = s.Planes[0]; b.Wait(0.05); n = NumbersList(((ExamProblem)b.E).Problem[2].Split(':')[1]); }
+                void Drag(int k, double x, double y) { b.Wait(0.05); var eye = plane.At(x, y) + new V3(0, 0, -30); s.Drag("p" + k, eye, plane.At(x, y, 8) - eye); }
+                New(); var q = b.Q("Draw a scatter plot"); q.CheckDrawing(); Is(!q.Closed && q.Got == 0, "not right at first"); New(); q = b.Q("Draw a scatter plot"); for (int k = 0; k < 4; k++) Drag(k, n[18 - 2 * k], n[19 - 2 * k]); q.CheckDrawing(); Is(q.Closed && q.Got == 3, $"{at}: {q.Feedback}");
+                New(); q = b.Q("Draw a scatter plot"); for (int k = 0; k < 4; k++) Drag(k, n[12 + 2 * k], n[13 + 2 * k] + (k == 1 ? 2 : 0)); q.CheckDrawing(); Is(!q.Closed && q.Feedback.Contains("3 of your four points") && q.Feedback.Contains("widths are right"), $"{at}: {q.Feedback}"); q.CheckDrawing(); Is(q.Closed && q.Got == 1, at + ": part of the marks");
+                void Say(string c, double v, int got) { var w = b.Q(c); w.Type(Quest.Text.Num(v, 2)); Is(w.Closed && w.Got == got, $"{at}: {c} got {w.Got}: {w.Feedback}"); } q = b.Q("Equation of the least squares line"); q.Type("y = -20 + 1,2x"); q.Type("y = -20 + 1,2x"); Is(q.Closed && q.Got == 0, "a wrong line");
+                Say("Meaning of the gradient", 1.2 * NumbersList(b.Q("Meaning of the gradient").Ask)[0], 2); var odd = NumbersList(b.Q("Distance of a point below the line").Ask); Say("Distance of a point below the line", -20 + 1.2 * odd[0] - odd[1], 2);
+            }
+        });
     }
 }
