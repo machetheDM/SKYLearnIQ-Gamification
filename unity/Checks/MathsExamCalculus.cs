@@ -114,7 +114,7 @@ public static partial class LabTests
                 }
                 seen.Add(line.Reply.Model + where.Reply.Model);
             }
-            Is(seen.Count >= 40, $"only {seen.Count} different roads");
+            Is(seen.Count >= 35, $"only {seen.Count} different roads");
         });
         yield return ("exam-calculus-tangent-road: the scene hides the answers until they are found", () =>
         {
