@@ -40,3 +40,24 @@ def FinancePump():
         vines += [tube("stem", 0.03, 0.55, (x, -0.55, 0.33), wood, seg=6), ball("leaf", 0.2, (x, -0.55, 0.68), leaf), ball("leaf", 0.15, (x + 0.17, -0.58, 0.6), leaf), ball("leaf", 0.15, (x - 0.17, -0.53, 0.62), leaf)]
     join("Vines", vines)
     join("Grapes", [ball("grape", 0.05, (x + dx, -0.74, 0.52 - dz), grape) for x in (0.25, 0.85, 1.45) for dx, dz in ((-0.05, 0), (0.05, 0), (0, 0.07))])
+
+
+@model
+def FinanceTrailer():
+    """A white food trailer, 2,9 m long, facing the viewer. Its middle is the origin and its wheels stand on z = 0. Shut is the closed window. Hatch and Food show when it is open."""
+    white, red, glass = mat("Paint", "F8F4EA"), mat("Paint", "C2410C"), mat("Matte", "2B3A4A")
+    parts = [box("body", (2.9, 1.5, 1.55), (0, 0, 1.3), white, 0.1), box("band", (2.92, 1.52, 0.28), (0, 0, 0.72), red, 0.04), box("roof", (2.7, 1.35, 0.1), (0, 0, 2.1), red, 0.03), box("vent", (0.35, 0.35, 0.2), (0.8, 0.1, 2.24), STEEL, 0.03), box("frame", (3.2, 1.2, 0.09), (0.1, 0, 0.48), DARK)]
+    parts += [pipe("bar", [(1.6, 0, 0.48), (2.15, 0, 0.48)], 0.045, DARK, 8), tube("foot", 0.035, 0.45, (2.0, 0, 0.24), STEEL, seg=8), ball("hitch", 0.075, (2.17, 0, 0.5), STEEL), lettering("name", "KOTA & CHIPS", 0.24, (0, -0.79, 1.88), red)]
+    parts += [t for y in (-0.72, 0.72) for t in (tube("tyre", 0.32, 0.2, (-0.15, y, 0.32), RUBBER, "Y", 22), tube("hub", 0.16, 0.22, (-0.15, y, 0.32), STEEL, "Y", 14))]
+    join("Body", parts + [box("window", (1.9, 0.06, 0.66), (-0.1, -0.74, 1.4), glass), box("shelf", (2.0, 0.26, 0.05), (-0.1, -0.86, 1.04), STEEL, 0.01)])
+    join("Shut", [box("shut", (1.94, 0.05, 0.7), (-0.1, -0.78, 1.4), mat("Paint", "E7DCC4"), 0.02)] + [box("line", (1.8, 0.02, 0.02), (-0.1, -0.81, 1.22 + 0.18 * n), mat("Matte", "B8AA8A")) for n in range(3)])
+    hatch = []
+    for n in range(8):
+        a = box("strip", (0.25, 0.75, 0.04), (0, 0, 0), red if n % 2 else WHITE)
+        a.data.transform(Matrix.Rotation(math.radians(18), 4, "X"))
+        a.location = (-0.975 + n * 0.25, -1.1, 1.68)
+        hatch.append(a)
+    join("Hatch", hatch)
+    skin, bread = mat("Matte", "7A4B2E"), mat("Matte", "D69A4E")
+    cook = [ball("head", 0.14, (0.3, -0.8, 1.5), skin), ball("scarf", 0.145, (0.3, -0.77, 1.55), mat("Matte", "F2B441")), box("top", (0.36, 0.1, 0.24), (0.3, -0.76, 1.2), mat("Matte", "0F766E"), 0.04)] + [ball("eye", 0.017, (0.3 + s * 0.05, -0.93, 1.52), BLACK) for s in (-1, 1)]
+    join("Food", cook + [t for x in (-0.85, -0.5, -0.15) for t in (box("bread", (0.2, 0.18, 0.13), (x, -0.88, 1.13), bread, 0.03), box("chips", (0.13, 0.11, 0.08), (x, -0.88, 1.22), mat("Matte", "F5C542"), 0.01))])

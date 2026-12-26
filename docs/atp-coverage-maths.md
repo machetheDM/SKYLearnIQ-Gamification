@@ -66,18 +66,18 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-price-rise`\* |
+| Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-two-banks`, `exam-finance-price-rise`\* |
 | Straight-line and reducing-balance depreciation | `taxi-loses-value`, `exam-finance-tractor`\* |
-| Nominal and effective interest rates | `effective-rate`, `exam-finance-two-banks`\* |
-| Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate`\* |
+| Nominal and effective interest rates | `effective-rate`, `exam-finance-changing-rate`, `exam-finance-two-banks` |
+| Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate` |
 | Where the annuity formulae come from: a geometric series, for F and for P | `savings-jar`, `payment-dates` |
 | When the annuity formulae hold: first payment one period from now; payments that start now, start later or stop early | `payment-dates`, `savings-jar`, `exam-finance-late-start` |
 | Future value annuities and sinking funds: finding F, x and n | `savings-jar`, `payment-dates`, `exam-finance-sinking-fund` |
 | Present value annuities: instalment, loan, outstanding balance, final payment, missed payments | `house-loan`, `exam-finance-home-loan`, `exam-finance-late-start` |
 | Finding n with logarithms | `house-loan`, `exam-finance-tractor`\*, `exam-finance-how-long` |
 | Withdrawals from a fund: how many, the last smaller one, and withdrawals that take only the interest | `exam-finance-how-long` |
-| Total interest paid on a loan: all the payments minus the loan | `loan-offers`, `house-loan` |
-| Comparing loans and investments, and choosing the best offer: rates, terms, compounding, fees | `loan-offers` |
+| Total interest paid on a loan: all the payments minus the loan | `loan-offers`, `house-loan`, `exam-finance-two-banks` |
+| Comparing loans and investments, and choosing the best offer: rates, terms, compounding, fees | `loan-offers`, `exam-finance-two-banks` |
 | Pyramid schemes (taught, not examined) | `pyramid-scheme` |
 
 ### Differential calculus (35 marks)
