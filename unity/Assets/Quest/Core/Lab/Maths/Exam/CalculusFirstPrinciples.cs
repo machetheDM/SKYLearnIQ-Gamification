@@ -194,20 +194,20 @@ namespace Quest.Lab
         /// <summary>Marks for 1.1.2 when it follows from the learner's own f(x + h). There must be an h in every term that is left, or nothing can be divided.</summary>
         Reply FollowQuotient()
         {
-            if (!first.Closed || first.Got > 0) return null; var e = Learners(first.Typed, "x", "h"); if (e == null) return null;
+            if (!first.Missed) return null; var e = Learners(first.Typed, "x", "h"); if (e == null) return null;
             foreach (double x in new[] { 1.0, 2, 5 }) if (Math.Abs(e.At(n => n == "x" ? x : 0) - At(0, x)) > 1e-9) return null;
             return Reply.Expression($"(({After(first.Typed)}) - ({F}))/h");
         }
         Reply FollowDerivative()
         {
-            if (!quotient.Closed || quotient.Got > 0) return null; var e = Learners(quotient.Typed, "x", "h"); if (e == null) return null;
+            if (!quotient.Missed) return null; var e = Learners(quotient.Typed, "x", "h"); if (e == null) return null;
             return IsLine(Zero(quotient.Typed), out double g, out double d) ? Reply.Expression($"{Neat(g)}x + ({Neat(d)})") : null;
         }
         /// <summary>The expression with 0 in the place of h.</summary>
         static Expr Zero(string typed) => Expr.Read(After(typed).Replace("h", "(0)"));
         Reply FollowTouch()
         {
-            if (!derivative.Closed || derivative.Got > 0) return null; var e = Learners(derivative.Typed, "x");
+            if (!derivative.Missed) return null; var e = Learners(derivative.Typed, "x");
             return e != null && IsLine(e, out double g, out double d) && Math.Abs(g) > 1e-9 ? Reply.Exact(Neat((-m - d) / g), rounded: 2) : null;
         }
     }

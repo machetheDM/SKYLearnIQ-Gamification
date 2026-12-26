@@ -11,7 +11,7 @@ namespace Quest.Lab
         /// </summary>
         public static Reply After(Question earlier, Func<string, Reply> make)
         {
-            if (!earlier.Closed || earlier.Got == earlier.Marks || earlier.Typed == "") return null;
+            if (!earlier.Missed || earlier.Typed == "") return null;
             try { return make(earlier.Typed); } catch (MathError) { return null; } catch (ArithmeticException) { return null; }
         }
         /// <summary>The numbers in a point that the learner typed.</summary>

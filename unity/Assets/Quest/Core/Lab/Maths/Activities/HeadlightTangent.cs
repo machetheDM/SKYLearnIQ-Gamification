@@ -180,7 +180,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "Find c from a tangent", Marks = 2, Level = 3, Ask = "Now calculate the value of `c`. The point of contact lies on the line AND on the graph.",
-                Reply = Reply.Exact(c4), Follow = () => findB.Closed && findB.Got == 0 && Expr.Real(findB.TypedValue) ? Reply.Exact(Num(m4 + k4 - a4 - findB.TypedValue, 6)) : null,
+                Reply = Reply.Exact(c4), Follow = () => findB.Missed && Expr.Real(findB.TypedValue) ? Reply.Exact(Num(m4 + k4 - a4 - findB.TypedValue, 6)) : null,
                 Slips = { new Slip { Code = "c-of-the-line", Typed = () => $"{(k4 == c4 ? k4 - 1 : k4)}", Help = "That number belongs to the line. First find `y` at `x = 1` on the line." } },
                 Working = () => new[] { $"On the line: `y = {m4}(1) {(k4 < 0 ? "-" : "+")} {Math.Abs(k4)} = {m4 + k4}`", $"On the graph: `h(1) = {a4} + {Sub(b4)} + c = {m4 + k4}`", $"`c = {c4}`" }
             });

@@ -299,7 +299,7 @@ namespace Quest.Lab
                 Concept = "At least two of three", Marks = 2, Level = 2, Ask = $"One of these {all} learners is chosen at random. Use your `x`. What is the probability that this learner is in at least two of the three clubs?",
                 Reply = Reply.Exact(new Fraction(two + x, all), rounded: 2),
                 Slips = { new Slip { Code = "exactly-two", Typed = () => $"{two}/{all}", Help = "At least two means two or three." }, new Slip { Code = "middle-three-times", Typed = () => $"{two + 3 * x}/{all}", Help = "You counted the learners in the middle three times." } },
-                Follow = () => middle.Closed && middle.Got == 0 && middle.TypedValue is double w && w == Math.Floor(w) && w > 0 && w < Math.Min(sc, Math.Min(sd, cd)) + x ? Reply.Exact(new Fraction(two + 3 * x - 2 * (int)w, all), rounded: 2) : null,
+                Follow = () => middle.Missed && middle.TypedValue is double w && w == Math.Floor(w) && w > 0 && w < Math.Min(sc, Math.Min(sd, cd)) + x ? Reply.Exact(new Fraction(two + 3 * x - 2 * (int)w, all), rounded: 2) : null,
                 Working = () => new[] { $"`({sc + x} - {x}) + ({sd + x} - {x}) + ({cd + x} - {x}) + {x} = {two + x}`", $"`P = {two + x}/{all}{(new Fraction(two + x, all).Low < all ? $" = {new Fraction(two + x, all)}" : "")}`" },
                 Show = () => { Put(big, false, m => "?", "The yellow parts lie in two or three rings. You know the numbers now."); for (int m = 0; m < 8; m++) lit[m] = Rings(m) >= 2; },
                 Prove = () => { Put(big, false, m => $"{big.Many[m]}", $"{sc} + {sd} + {cd} + {x} = {two + x} of the {all} learners.", $"`P = {two + x}/{all}`"); for (int m = 0; m < 8; m++) lit[m] = Rings(m) >= 2; }

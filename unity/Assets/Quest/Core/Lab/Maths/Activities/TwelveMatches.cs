@@ -220,7 +220,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "Area from three sides", Marks = 3, Level = 3, Ask = $"Now calculate the area of {other}'s triangle WITHOUT a calculator. Leave your answer in simplest surd form.", Reply = Reply.Exact(surd, simplest: true),
-                Follow = () => cosine.Closed && cosine.Got == 0 && Expr.Real(cosine.TypedValue) && Math.Abs(cosine.TypedValue) < 1 ? Reply.Exact(Num(0.5 * a * b * Math.Sqrt(1 - cosine.TypedValue * cosine.TypedValue), 6), rounded: 2) : null,
+                Follow = () => cosine.Missed && Expr.Real(cosine.TypedValue) && Math.Abs(cosine.TypedValue) < 1 ? Reply.Exact(Num(0.5 * a * b * Math.Sqrt(1 - cosine.TypedValue * cosine.TypedValue), 6), rounded: 2) : null,
                 Slips = { new Slip { Code = "no-half", Typed = () => Root(4 * under), Help = "The area rule starts with `1/2`." }, new Slip { Code = "cos-for-sin", Typed = () => (new Fraction(a * b, 2) * (cosC.Top < 0 ? -cosC : cosC)).ToString(), Help = "The area rule uses `sin C`. Find it from `cos C` with `sin^2 C + cos^2 C = 1`." } },
                 Working = () => new[] { $"`sin^2 C = 1 - cos^2 C = 1 - {new Fraction(cosC.Top * cosC.Top, cosC.Low * cosC.Low)} = {squareSin}`", $"`sin C = {sinC}`, because `0° < C < 180°`", $"Area `= 1/2 * {a} * {b} * {sinC} = {surd}` square units" },
                 Show = Look("three", "The area rule needs `sin C`, and you have `cos C`. Which identity joins them?", false, ours, true), Prove = Look("three", "`sin C` is positive for every angle of a triangle, also when `cos C` is negative.", true, ours, true)

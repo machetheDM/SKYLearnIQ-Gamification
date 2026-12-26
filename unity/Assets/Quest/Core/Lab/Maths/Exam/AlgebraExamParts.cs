@@ -10,7 +10,7 @@ namespace Quest.Lab
         /// <summary>The answer that follows from the learner's own wrong answer to an earlier question, or null.</summary>
         public static Reply After(Question earlier, Func<string, Reply> make)
         {
-            if (!earlier.Closed || earlier.Got > 0 || earlier.Typed == "") return null;
+            if (!earlier.Missed || earlier.Typed == "") return null;
             try { return make(earlier.Typed); } catch (MathError) { return null; } catch (ArithmeticException) { return null; }
         }
 

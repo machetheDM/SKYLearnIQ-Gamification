@@ -163,7 +163,7 @@ namespace Quest.Lab
         /// <summary>The rate that follows from the learner's own wrong formula for V.</summary>
         static Reply FromOwn(Question q, double deep)
         {
-            if (!q.Closed || q.Got > 0) return null;
+            if (!q.Missed) return null;
             try { string t = q.Typed; int i = t.LastIndexOf('='); var e = Expr.Read(i < 0 ? t : t.Substring(i + 1)); double g = (e.At(_ => deep + 1e-4) - e.At(_ => deep - 1e-4)) / 2e-4; return Expr.Real(g) && g != 0 ? Reply.Rounded(g, 2) : null; } catch (MathError) { return null; }
         }
     }

@@ -172,7 +172,7 @@ namespace Quest.Lab
                 Concept = "Predicting with the line", Marks = 2, Level = 2, Unit = "cups", Ask = $"Use the least squares line to predict how many cups are sold on a day with a temperature of {at} °C. One or two decimals are fine.",
                 Reply = StatisticsTool.About(value, 0.6, 2, "You are close. Use the line with two decimals, and round only at the end.", "a number"),
                 Slips = { new Slip { Code = "sign-of-b", Typed = () => Num(u - v * at, 2), Help = "Look at the sign of `b`. It is negative here." } },
-                Follow = () => { if (!own.Closed || own.Got > 0) return null; try { var (p, q) = StatisticsLineReply.Read(own.Typed); return StatisticsTool.About(p + q * at, 0.6, 2); } catch (MathError) { return null; } },
+                Follow = () => { if (!own.Missed) return null; try { var (p, q) = StatisticsLineReply.Read(own.Typed); return StatisticsTool.About(p + q * at, 0.6, 2); } catch (MathError) { return null; } },
                 Working = () => new[] { $"`hat(y) = {Fixed(u, 2)} - {Fixed(-v, 2)}({at})`", $"`hat(y) = {Fixed(Shown(u) + Shown(v) * at, 2)}`", $"With all the digits of `a` and `b`, the calculator gives {Fixed(value, 2)}. Both answers are right." },
                 Show = Look($"Find {at} °C on the horizontal axis. About how many cups do the points near it have?", c, false, false), Prove = () => { Look("Follow the green line: up from the temperature to the red line, and then across to the number of cups.", c, true, false)(); guide = at; }
             });

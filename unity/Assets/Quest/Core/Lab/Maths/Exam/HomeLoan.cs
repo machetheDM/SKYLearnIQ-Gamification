@@ -146,7 +146,7 @@ namespace Quest.Lab
         /// <summary>The months saved, with the learner's own wrong balance or number of payments.</summary>
         Reply Follow(double rest)
         {
-            bool Wrong(Question q) => q.Closed && q.Got == 0 && !double.IsNaN(q.TypedValue) && q.TypedValue > 0; if (!Wrong(count) && !Wrong(balance)) return null;
+            bool Wrong(Question q) => q.Missed && !double.IsNaN(q.TypedValue) && q.TypedValue > 0; if (!Wrong(count) && !Wrong(balance)) return null;
             double all = Wrong(count) ? Math.Ceiling(count.TypedValue - 1e-7) : n, now = Wrong(balance) ? balance.TypedValue - extra : rest; if (now <= 0 || now * I >= x) return null;
             double saved = all - k - Count(Payments(now, I, x)); return saved > 0 && saved < 999 ? Reply.Rounded(saved, 0) : null;
         }

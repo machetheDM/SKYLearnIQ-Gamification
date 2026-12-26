@@ -94,7 +94,7 @@ namespace Quest.Lab
         /// <summary>The answer with the learner's own OP, when that was wrong. A side can't be longer than the arm.</summary>
         Reply With(Func<string, string> answer)
         {
-            if (!op.Closed || op.Got > 0 || double.IsNaN(op.TypedValue) || op.TypedValue <= Math.Max(Math.Abs(x), Math.Abs(y))) return null;
+            if (!op.Missed || double.IsNaN(op.TypedValue) || op.TypedValue <= Math.Max(Math.Abs(x), Math.Abs(y))) return null;
             return Reply.Exact(answer("(" + Regex.Replace(op.Typed, @"^[^=]*=|\s*(units?|m)\s*$", "") + ")"));
         }
 

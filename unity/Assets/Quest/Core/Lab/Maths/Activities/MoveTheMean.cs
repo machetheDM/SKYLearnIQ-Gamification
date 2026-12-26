@@ -163,12 +163,12 @@ namespace Quest.Lab
                 Slips = { new Slip { Code = "sd-for-variance", Typed = () => Fixed(sd, 2), Help = "That is the standard deviation. The variance is `sigma^2`." }, new Slip { Code = "root-for-square", Typed = () => Fixed(Math.Sqrt(sd), 2), Help = "Square the standard deviation. Don't take a root." } },
                 Working = () => new[] { "The variance is the mean of the SQUARES of the distances to the mean.", $"`sigma^2 = (sum (x - bar(x))^2)/n = {Num(data.Sum(x => (x - mean) * (x - mean)))}/8 = {Fixed(sd * sd, 2)}`", $"Or square the standard deviation: `sigma^2 = ({Fixed(sd, 2)}...)^2`".Replace("...", "") }
             });
-            double Mine(Question q, double right) => q.Closed && q.Got == 0 && !double.IsNaN(q.TypedValue) ? q.TypedValue : right;
+            double Mine(Question q, double right) => q.Missed && !double.IsNaN(q.TypedValue) ? q.TypedValue : right;
             Questions.Add(new Question
             {
                 Concept = "Within one standard deviation", Marks = 2, Level = 2, Ask = "In how many of the eight matches did the goals lie within ONE standard deviation of the mean?",
                 Reply = Reply.Exact(within), Slips = { new Slip { Code = "counted-outside", Typed = () => $"{8 - within}", Help = "You counted the matches outside. Count the values between `bar(x) - sigma` and `bar(x) + sigma`." } },
-                Follow = () => { if (!q1.Closed || !q2.Closed || q1.Got > 0 && q2.Got > 0) return null; double a = Mine(q1, mean), d = Mine(q2, sd); return Reply.Exact(data.Count(x => x > a - d && x < a + d)); },
+                Follow = () => { if (!q1.Closed || !q2.Closed || !q1.Missed && !q2.Missed) return null; double a = Mine(q1, mean), d = Mine(q2, sd); return Reply.Exact(data.Count(x => x > a - d && x < a + d)); },
                 Working = () => new[] { $"`bar(x) - sigma = {Num(mean)} - {Fixed(sd, 2)} = {Fixed(mean - sd, 2)}`", $"`bar(x) + sigma = {Num(mean)} + {Fixed(sd, 2)} = {Fixed(mean + sd, 2)}`", $"Between them lie {StatisticsTool.List(data.Where(x => Math.Abs(x - mean) < sd))}: {within} matches." },
                 Show = Look("The pivot stands at the mean. Go one standard deviation to the left and to the right of it. Which balls do you pass?", () => Put(data, mean, shown: true)), Prove = Look("The balls inside the green bracket are green.", () => Put(data, mean, spread: true))
             });

@@ -292,7 +292,7 @@ namespace Quest.Lab
         /// <summary>The number that follows from the learner's own formula with s and t.</summary>
         static Reply Together(Question q, int at)
         {
-            if (!q.Closed || q.Got > 0) return null;
+            if (!q.Missed) return null;
             try { double v = Expr.Read(q.Typed.Substring(q.Typed.IndexOf('=') + 1)).At(_ => at); return Expr.Real(v) ? Reply.Exact(Num(v, 6), rounded: 2) : null; } catch (MathError) { return null; }
         }
     }

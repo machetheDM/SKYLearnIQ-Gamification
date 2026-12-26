@@ -83,7 +83,8 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
 
 - Give `Slips` for typed answers with `Typed = () => "…"`: the wrong answer as a learner would type it. The marking finds equal forms.
 - `Follow` returns the answer that follows from the learner's own wrong answer to an earlier question, or null. Give it where the
-  marking guidelines give consistent accuracy marks (CA).
+  marking guidelines give consistent accuracy marks (CA). Begin it with `if (!earlier.Missed) return null;`. Don't test `Got`: a point with one
+  right coordinate has a mark, and is still a wrong answer.
 - `Uses = new[] { "k" }` puts the scene's controls under the question. Use it when the learner needs a slider while answering.
 - Use the accepted reasons of the exam guidelines, exactly, such as "tan ⊥ radius", "∠s in the same seg" and "tan chord theorem".
 - Marks follow the marking guidelines, and so does `Working`: one line for each step that earns a mark.

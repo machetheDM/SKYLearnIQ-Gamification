@@ -20,8 +20,6 @@ unrounded a and b both earn full marks. In predict-or-not, the y-intercept is ex
 **Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). All activities are built, except kite-sticks, a small optional one on the properties of quadrilaterals.
 Prescribed proofs are Level 1, as the exam guidelines say. In a problem the learner can move the free points, and the sizes asked for stay hidden until Prove. The exam problems:
 
-1 chord-lengths: water in a round pipe. Proof (midpoint), OM, depth, rising water on both sides of O, circle on OB, radius.  Nov 2023 Q8, Nov 2022 Q9
-2 circle-angles: round window. Diameter, same segment, opp angles, centre, ext angle, equal chords, table of reasons.  Nov 2022 Q8, Jun 2026 Q9, Jun 2022 Q9
 3 centre-proof: clock face. Proof, 30 degree hours, algebra with reflex angle, rhombus OAQB gives 60.  Nov 2025 Q9, Nov 2023 Q8
 4 cyclic-proof: proof, trapezium in a circle in terms of x, AFOD cyclic by same seg.  Jun 2026 Q9, Jun 2023 Q9
 5 tangent-chord: rope and pulley. Proof, two tangents, length, kite gives DB parallel to OS.  Jun 2023 Q8, Nov 2025 Q9
@@ -52,4 +50,16 @@ two-circles, question 1.
 **Trigonometry.** All activities are built. Exam problems next: `exam-trig-double-in-terms` (include tan of an angle = k, as in November 2025) and `exam-trig-compound`, then the others. For a teacher to
 check in `exam-trig-reduction`: 3 marks for the half angle, and Level 3 for the 5-mark expression.
 
-**Functions.** All activities are built. Next: the exam problems. For a teacher to check: `log-ladder` says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy.
+**Functions** (questions 4 to 6 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
+
+1 hyperbola-line: a, p and q from the domain and intercepts, or from an axis of symmetry and a point; the range; k for which a line misses or touches the hyperbola; `f(x) + g(x) >= 0`; `a/(x - p) >= -q` from the graph;
+  a line shifted to become an axis of symmetry; the image of a point in it; a triangle on the line with unknown k. Also a parabola and a hyperbola on the same axes, with `f(x)·g(x) <= 0` (November 2023 and 2025, 5).
+2 exponential-parabola: a and q when the asymptote passes through the turning point; `f(x) = k` with two different positive roots; k so that `f(x) - k` is always positive; a domain with an open and a closed end; why
+  is f a function?
+3 bridge-cable: show that the equation is right; k for no real roots; where g increases; the tangent at a point.
+4 shift-reflect: describe the change from g to h in words; `f(x + m)` with a line as tangent (5 marks); the largest distance between `-f` and g on an interval; the length AA′ after a reflection.
+5 inverse-line: where g and its inverse meet; the length AB and the area of a triangle; g from a point on its inverse.
+6 log-graph, log-inverse: the base from a point; the image of a point in `y = x`; the inverse of an exponential shifted by q, with its domain and asymptote; y-values of the shifted inverse for a range of x.
+Calculus must have a parabola as the graph of a derivative, from which the cubic is sketched (May/June 2025, 5.3).
+
+For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6.

@@ -183,7 +183,7 @@ namespace Quest.Lab
                 Show = Look("Look at the triangle PTM. Where is its right angle, and which side is the longest?", () => Both(false, false)), Prove = Look("PM is the longest side, because it lies opposite the right angle at T.", () => Both(false, true))
             }.Known("distance-to-centre", Exact.Root(q2), "That is the length of PM. Use Pythagoras in the triangle PTM.").Known("added-the-squares", Exact.Root(q2 + R * R), "PM is the longest side, so you must subtract.").Known("less-the-radius", $"{Exact.Root(q2)} - {R}", "That is the shortest way from P to the circle. The tangent goes past it."));
             // A learner's own wrong length still earns the marks that follow from it.
-            Reply Mine(double times) => tangentLength.Closed && tangentLength.Got == 0 && !double.IsNaN(tangentLength.TypedValue) ? Reply.Rounded(tangentLength.TypedValue * times, 2) : null;
+            Reply Mine(double times) => tangentLength.Missed && !double.IsNaN(tangentLength.TypedValue) ? Reply.Rounded(tangentLength.TypedValue * times, 2) : null;
             Questions.Add(new Question
             {
                 Concept = "Two tangents from one point", Marks = 1, Level = 1, Unit = "km", Ask = "The other tangent from P touches the circle at S. Write down the length of PS.", Reply = Reply.Exact(Exact.Root(l2), rounded: 2), Follow = () => Mine(1),

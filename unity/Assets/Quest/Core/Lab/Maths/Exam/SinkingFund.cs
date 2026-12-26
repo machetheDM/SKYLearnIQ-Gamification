@@ -145,7 +145,7 @@ namespace Quest.Lab
             });
         }
 
-        static bool Wrong(Question q) => q.Closed && q.Got == 0 && !double.IsNaN(q.TypedValue) && q.TypedValue > 0;
+        static bool Wrong(Question q) => q.Missed && !double.IsNaN(q.TypedValue) && q.TypedValue > 0;
         /// <summary>The interest, with the learner's own price and deposit.</summary>
         Reply After()
         {

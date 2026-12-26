@@ -172,7 +172,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "What the better offer saves", Marks = 2, Level = 3, Ask = $"How much less does {who} pay in all with Offer B than with Offer A?",
-                Reply = Reply.Money(saved), Follow = () => pay.Closed && pay.Got == 0 && pay.TypedValue is double v && !double.IsNaN(v) && v > 0 && n1 * x1 - n2 * v > 0 ? Reply.Money(n1 * x1 - n2 * v) : null,
+                Reply = Reply.Money(saved), Follow = () => pay.Missed && pay.TypedValue is double v && !double.IsNaN(v) && v > 0 && n1 * x1 - n2 * v > 0 ? Reply.Money(n1 * x1 - n2 * v) : null,
                 Slips = { new Slip { Code = "compared-one-month", Typed = () => Rand(x2 - x1), Help = "That compares one month only. The two loans don't have the same number of payments." }, new Slip { Code = "interest-of-one-offer", Typed = () => Rand(n2 * x2 - p1), Help = "That is the interest on Offer B. Compare it with the interest on Offer A." } },
                 Working = () => new[] { $"Offer B: `{n2} * {Rand(x2)} = {Rand(n2 * x2)}`", $"`{Rand(n1 * x1)} - {Rand(n2 * x2)} = {Rand(saved)}`" },
                 Show = Look("The blue coins are the same in both pans. How many red coins does each offer add?", one, hidden), Prove = Look("Offer B is lighter, although its rate and its monthly payment are higher.", one, two, false)

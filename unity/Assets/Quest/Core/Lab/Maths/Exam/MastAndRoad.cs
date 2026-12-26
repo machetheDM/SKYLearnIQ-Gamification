@@ -206,7 +206,7 @@ namespace Quest.Lab
         /// <summary>The marks for 1.5 when the learner's own equation in 1.4 was wrong, but this angle follows from it.</summary>
         Reply FollowGradient()
         {
-            if (!equation.Closed || equation.Got > 0 || equation.Typed.IndexOf('=') < 0) return null;
+            if (!equation.Missed || equation.Typed.IndexOf('=') < 0) return null;
             try { var e = Expr.Read(equation.Typed.Split('=')[1]); double g = e.At(_ => 1) - e.At(_ => 0), t = Math.Atan(g) * 180 / Math.PI; return Expr.Real(g) ? Reply.Rounded(t < 0 ? t + 180 : t, 1) : null; } catch (MathError) { return null; }
         }
     }

@@ -151,7 +151,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "Interest in the jar", Marks = 2, Level = 2, Ask = $"How much of the money of question 3 is interest?",
-                Reply = Reply.Money(f3 - x3 * n3), Follow = () => total.Closed && total.Got == 0 && FromTotal(total.Typed) is double v && v > x3 * n3 ? Reply.Money(v - x3 * n3) : null,
+                Reply = Reply.Money(f3 - x3 * n3), Follow = () => total.Missed && FromTotal(total.Typed) is double v && v > x3 * n3 ? Reply.Money(v - x3 * n3) : null,
                 Slips = { new Slip { Code = "paid-in", Typed = () => Rand(x3 * n3), Help = "That is what was paid in: the blue coins. The gold coins are the interest." } },
                 Working = () => new[] { $"Paid in: `{n3} * {Rand(x3)} = {Rand(x3 * n3)}`", $"Interest: `{Rand(f3)} - {Rand(x3 * n3)} = {Rand(f3 - x3 * n3)}`" },
                 Show = Look("Gold is interest, and blue is what was paid in.", x3, r3, 12, n3, false, true), Prove = Look("Take the amount that was paid in away from the total.", x3, r3, 12, n3, false, true, false)

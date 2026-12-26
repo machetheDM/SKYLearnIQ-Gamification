@@ -239,7 +239,7 @@ namespace Quest.Lab
             {
                 Concept = "Where two lines meet", Marks = 2, Level = 3, Ask = "Calculate the coordinates of F, the point where the footpath meets Main Road.",
                 Reply = Reply.Point(F.X, F.Y),
-                Follow = () => path.Closed && path.Got == 0 && Typed(path) is (double m, double c) t && Math.Abs(t.m - g1.Value) > 1e-6 ? Reply.Point(Point((t.c - c5.Value) / (g1.Value - t.m), g1.Value * (t.c - c5.Value) / (g1.Value - t.m) + c5.Value, 4), 2) : null,
+                Follow = () => path.Missed && Typed(path) is (double m, double c) t && Math.Abs(t.m - g1.Value) > 1e-6 ? Reply.Point(Point((t.c - c5.Value) / (g1.Value - t.m), g1.Value * (t.c - c5.Value) / (g1.Value - t.m) + c5.Value, 4), 2) : null,
                 Working = () => new[] { $"`{Sum((g1, "x"), (c5, ""))} = {Sum((g2, "x"), (c6, ""))}`", $"`{Sum((g1 - g2, "x"))} = {c6 - c5}`, so `x = {F.X}`", $"`y = {g1} * {Sub(F.X)} {(c5.Top < 0 ? "-" : "+")} {Abs(c5)} = {F.Y}`", $"`F{F.Text}`" },
                 Show = Look("At F both equations are true for the same x and y. So the two y-values are equal.", Cross), Prove = Look("Read the coordinates of the corner on the axes.", () => { Cross(); Join(two, K, F); two.Colour = Green; corner.Points = Corner(F.X.Value, F.Y.Value, (K.X - F.X).Value, (K.Y - F.Y).Value, 1, g1.Value, 0.5); corner.Visible = true; })
             }.Known("y-intercept", Point(0, c5), "That is where the road crosses the `y`-axis."));

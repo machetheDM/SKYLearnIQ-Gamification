@@ -73,7 +73,7 @@ namespace Quest.Lab
         Action Look(string say, double at = -1, bool under = false) => () => { ghost = at >= 0; if (ghost) hours.Value = at; deep = under; Message = say; };
 
         /// <summary>The line that the learner typed, if it was wrong: later answers may follow from it.</summary>
-        (double a, double b)? Mine() { if (own.Closed && own.Got == 0) try { return StatisticsLineReply.Read(own.Typed); } catch (MathError) { } return null; }
+        (double a, double b)? Mine() { if (own.Missed) try { return StatisticsLineReply.Read(own.Typed); } catch (MathError) { } return null; }
         Verdict Drawn()
         {
             bool Near(double l, double g, double h) => Math.Abs(h - l) <= g; bool Fits(double u, double v) => Near(u, 8, left.Value) && Near(u + v * End1, 8, right.Value);
