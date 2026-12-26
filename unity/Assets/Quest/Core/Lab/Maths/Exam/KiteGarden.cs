@@ -43,8 +43,8 @@ namespace Quest.Lab
         protected override void Build()
         {
             int tries = 0; reached = Random.Next(2) == 0; do { Choose(); if (++tries > 1000000) throw new InvalidOperationException("No numbers for a kite"); } while (!Fits());
-            Scene.Room = "AnalyticalExamSchoolGarden"; var w = Window(); double wide = Math.Max(w.x1 - w.x0, 1.4 * (w.y1 - w.y0)); midX = (w.x0 + w.x1) / 2; midY = (w.y0 + w.y1) / 2;
-            plane = new Plane(Scene, Math.Floor(midX - wide / 2), Math.Ceiling(midX + wide / 2), w.y0, w.y1, 1, 1, new V3(-midX, 0, -midY), true);
+            Scene.Room = "AnalyticalExamSchoolGarden"; var w = Window(Wet); midX = (w.x0 + w.x1) / 2; midY = (w.y0 + w.y1) / 2;
+            plane = new Plane(Scene, w.x0, w.x1, w.y0, w.y1, 1, 1, new V3(-midX, 0, -midY), true);
             double ex = Ex.Value, ey = Ey.Value; double Out(double x, double y) => Math.Atan2(y - ey, x - ex) * 180 / Math.PI;
             wet = plane.Circle(Water, ax, ay, Wet, "7DD3FC"); wet.Alpha = 0.4; kite = plane.Polygon(Edge, "4ADE80", (ax, ay), (bx, by), (cx, cy), (dx, dy)); kite.Alpha = 0.45; kite.Pixels = 4;
             spine = plane.Line(Spine, (ax, ay), (cx, cy)); cross = plane.Line(Cross, (bx, by), (dx, dy)); spine.Pixels = cross.Pixels = 4;
@@ -56,7 +56,7 @@ namespace Quest.Lab
             sprinkler = Scene.Add("AnalyticalExamSprinkler", ax - midX, 0, ay - midY); for (int i = 0; i < 3; i++) jets.Add(Scene.Add("AnalyticalExamJet", ax - midX, 0, ay - midY)); tree = Scene.Add("AnalyticalExamLemonTree", Sx - midX, 0, Sy - midY); Plant();
             view = Choice("view", "Look from", new[] { "The school", "Straight above" }); fold = Slider("fold", "Fold the plan along AC", 0, 180, 5, 0, "°"); fold.Visible = () => kite.Visible && spine.Visible;
             Ask();
-            Formula = () => (line.Closed ? $"`{SpineLine}`{Apart}" : "") + $"`BC = {Exact.Root((long)BC2)}`" + (last.Closed ? $"{Apart}`AS = {Exact.Root((long)BC2)}`" : "");
+            Formula = () => (line.Closed ? $"`{SpineLine}`{Apart}" : "") + $"`BC = {Exact.Root((long)BC2)}`";
             Hide(); Message = "Fold the plan along AC with the slider. Where does B land?";
         }
 
@@ -75,10 +75,10 @@ namespace Quest.Lab
                 if (In(x, y) && plants.Count < 70 && Enumerable.Range(0, 4).All(i => FromSegment(x, y, c[i], c[(i + 1) % 4]) > 0.4) && FromSegment(x, y, c[0], c[2]) > 0.55 && FromSegment(x, y, c[1], c[3]) > 0.55 && Far(x, y, ax, ay) > 0.8) plants.Add(Scene.Add("AnalyticalExamPlants", x - midX, 0, y - midY, plants.Count * 77 % 360));
         }
 
-        /// <summary>The part of the ground with the garden, the tree, and the circle after the tap is opened more.</summary>
-        (double x0, double x1, double y0, double y1) Window()
+        /// <summary>The part of the ground with the garden, the tree, and a wet circle with this radius. It is at least 1,4 times as wide as high.</summary>
+        (double x0, double x1, double y0, double y1) Window(double radius)
         {
-            var x = new[] { ax - Reach, ax + Reach, bx, cx, dx, Sx }; var y = new[] { ay - Reach, ay + Reach, by, cy, dy, Sy }; return (Math.Floor(x.Min() - 1), Math.Ceiling(x.Max() + 1), Math.Floor(y.Min() - 1), Math.Ceiling(y.Max() + 1));
+            var x = new[] { ax - radius, ax + radius, bx, cx, dx, Sx }; var y = new[] { ay - radius, ay + radius, by, cy, dy, Sy }; double y0 = Math.Floor(y.Min() - 1), y1 = Math.Ceiling(y.Max() + 1), x0 = x.Min() - 1, x1 = x.Max() + 1, half = Math.Max(x1 - x0, 1.4 * (y1 - y0)) / 2, mid = (x0 + x1) / 2; return (Math.Floor(mid - half), Math.Ceiling(mid + half), y0, y1);
         }
 
         void Choose()
@@ -95,12 +95,14 @@ namespace Quest.Lab
             if (more == 0 || bx == dx || by == dy || Mac.Low > 3 || !Cac.IsWhole || Cac == 0 || ax == 0 || ay == 0 || cx == 0 || cy == 0 || Math.Abs(Cac.Value) > 25) return false;
             if (AB2 < 8 || BC2 > 120 || AC2 < 30 || BD2 < 12 || AC2 < 0.7 * BD2 || Far(ax, ay, Ex.Value, Ey.Value) < 1.3 || Area.Value > 60 || Far(Sx, Sy, dx, dy) < 1.9) return false;
             double gap = Math.Abs(AS - Reach); if (gap < 0.3 || gap > 2.4 || Inside != reached) return false;
-            var w = Window(); return w.y1 - w.y0 <= 21 && w.x1 - w.x0 <= 29;
+            var w = Window(Reach); return w.y1 - w.y0 <= 21 && w.x1 - w.x0 <= 31;
         }
+
+        void See(double radius) { var w = Window(radius); plane.Window(w.x0, w.x1, w.y0, w.y1); }
 
         void Hide()
         {
-            fold.Value = 0; wider = false; time = 0; plane.StepX = plane.StepY = 5; foreach (var o in new Drawn[] { square, half1, half2, toS, fromS, radius, toTree, side }) o.Visible = false; foreach (var o in new Drawn[] { kite, spine, cross, wet, se }) o.Visible = true; se.Name.Visible = true; TreeOn(false);
+            See(Wet); fold.Value = 0; wider = false; time = 0; plane.StepX = plane.StepY = 5; foreach (var o in new Drawn[] { square, half1, half2, toS, fromS, radius, toTree, side }) o.Visible = false; foreach (var o in new Drawn[] { kite, spine, cross, wet, se }) o.Visible = true; se.Name.Visible = true; TreeOn(false);
             sa.Name.Text = value.Closed ? $"`A{Point(ax, ay)}`" : $"`A({ax} ; p)`";
         }
         void TreeOn(bool on) => ss.Visible = ss.Name.Visible = on;
@@ -192,7 +194,7 @@ namespace Quest.Lab
                     }
                 },
                 Why = $"The new radius is {then}, and `AS = {bc} ~= {M(AS)}` m. AS is {(Inside ? "shorter, so S is inside" : "longer, so S is outside")}. (AS = BC, opp sides of parm.)".Replace(IsSquare(BC2) ? $"`AS = {bc} ~= {M(AS)}` m" : "\0", $"`AS = {bc}` m"),
-                Show = Look("How far is the tree from the sprinkler? Compare this distance with the new radius.", () => { TreeOn(last.Closed); toTree.Visible = last.Closed; radius.Visible = true; }), Prove = Look(Inside ? "The wet circle grows, and the tree is inside it now." : "The wet circle grows, but it does not reach the tree.", () => { TreeOn(true); wider = radius.Visible = toTree.Visible = true; })
+                Show = Look("How far is the tree from the sprinkler? Compare this distance with the new radius.", () => { See(Reach); TreeOn(last.Closed); toTree.Visible = last.Closed; radius.Visible = true; }), Prove = Look(Inside ? "The wet circle grows, and the tree is inside it now." : "The wet circle grows, but it does not reach the tree.", () => { See(Reach); TreeOn(true); wider = radius.Visible = toTree.Visible = true; })
             });
         }
 
