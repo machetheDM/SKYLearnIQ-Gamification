@@ -11,6 +11,8 @@ namespace Quest.Lab
             new Model("EuclidExamLibraryWall", new[] { "Frame", "Glass", "Joints", "Stones", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamStationClock", new[] { "Bricks", "Face", "Frame", "Joints", "Numbers", "Surround", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamMosaicWall", new[] { "Middle", "Paint", "Plaster", "Tiles", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidExamSalonWall", new[] { "Hook", "Panel", "Shelf", "Things", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidExamStringBoard", new[] { "Board", "Desk", "Frame", "Spools", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
