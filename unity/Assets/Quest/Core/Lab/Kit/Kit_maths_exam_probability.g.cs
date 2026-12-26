@@ -7,7 +7,8 @@ namespace Quest.Lab
     {
         public static readonly Model[] All =
         {
-
+            new Model("ProbabilityExamBottle", new[] { "Body", "Lid" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamBeach", new[] { "Buoys", "Camp", "Hills", "Sand", "Sea", "Sky" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

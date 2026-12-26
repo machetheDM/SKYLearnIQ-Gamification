@@ -98,9 +98,9 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Venn diagrams for two and three events; P(A or B); complementary events | `venn-field`, `exam-probability-venn-sports`\* |
+| Venn diagrams for two and three events; P(A or B); complementary events | `venn-field`, `exam-probability-venn-sports` |
 | Why P(A and B) is taken away in P(A or B) = P(A) + P(B) − P(A and B): it is counted twice | `venn-field` |
-| Three events with an unknown *x* in the Venn diagram | `venn-field`, `exam-probability-venn-sports`\* |
+| Three events with an unknown *x* in the Venn diagram | `venn-field`, `exam-probability-venn-sports` |
 | Mutually exclusive and independent events: the difference | `venn-field`, `two-way-table`, `exam-probability-events`\* |
 | Tree diagrams, with and without putting back | `tree-roads`, `exam-probability-bag-tree`\*, `exam-probability-rain-traffic`\* |
 | "At least one": 1 − P(none) | `tree-roads` |
