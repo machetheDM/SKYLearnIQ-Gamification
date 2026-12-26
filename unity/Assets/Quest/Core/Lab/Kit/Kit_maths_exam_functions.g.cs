@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Model[] All =
         {
-
+            new Model("FunctionsExamRider", new[] { "Body", "Wheels" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
