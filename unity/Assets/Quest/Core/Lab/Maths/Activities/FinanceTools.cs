@@ -99,7 +99,9 @@ namespace Quest.Lab
             Plane.StepY = (k <= 1 ? 1 : k <= 2 ? 2 : k <= 5 ? 5 : 10) * size / rand; words = top >= 9999 ? "thousand rand" : "rand"; Plane.NameY = words; Again();
         }
         void Again() { change = (change + 1) % 50; Plane.Window(0, Wide + change * 1e-7, 0, High); }   // the axes only look at the window to see if they must be drawn again
-        string TimeText(double u) { double j = Math.Round(u / step) - offset; return j < 0 || j * each > last + 1e-9 || Math.Abs(u / step - Math.Round(u / step)) > 1e-3 ? "" : Quest.Text.Num(j * each); }
+        string TimeText(double u) { double j = Math.Round(u / step) - offset; return j < 0 || j * each > last + 1e-9 || Math.Abs(u / step - Math.Round(u / step)) > 1e-3 || LastUnit != "" && step < 52 * Plane.Pixel && Math.Abs((j + 1) * each - last) < 1e-9 ? "" : Quest.Text.Num(j * each) + (LastUnit != "" && Math.Abs(j * each - last) < 1e-9 ? " " + LastUnit : ""); }
+        /// <summary>Written after the last number, in place of a name at the end of the axis. On a phone, the number before it makes room.</summary>
+        public string LastUnit = "";
         string MoneyText(double v) => Quest.Text.Num(v * rand / (Top >= 9999 ? 1000 : 1), 1);
 
         public double X(double time) => (time / each + offset) * step;
