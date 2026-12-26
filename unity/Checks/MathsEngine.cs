@@ -21,6 +21,7 @@ public static partial class LabTests
             }) Close(Expr.Read(t).Value, v, 1e-9, t);
             foreach (var bad in new[] { "", "2+", "(3", "3)", "*4", "sin", "2..5+", "()", "√" }) { bool ok = false; try { double v = Expr.Read(bad).Value; } catch (MathError) { ok = true; } Is(ok, "should not be read: " + bad); }
             Is(Expr.Same(Expr.Read("2x(x-3)"), Expr.Read("2x^2 - 6x")) && !Expr.Same(Expr.Read("2x(x-3)"), Expr.Read("2x^2 - 6")), "2x(x − 3)");
+            Close(Expr.Read("sin^2 135°").Value, 0.5, 1e-9, "the space after a power ends it"); Close(Expr.Read("2^3 100").Value, 800, 1e-9, "2³ · 100"); Close(Expr.Read("1 250").Value, 1250, 1e-9, "thousands");
             Is(Expr.Same(Expr.Read("sin 2x"), Expr.Read("2sin x cos x")) && Expr.Same(Expr.Read("1/2x"), Expr.Read("x/2")) && Expr.Same(Expr.Read("xy"), Expr.Read("y x")) && Expr.Same(Expr.Read("x^(1/2)"), Expr.Read("√x")), "equal forms");
         });
         yield return ("maths: exact answers", () =>

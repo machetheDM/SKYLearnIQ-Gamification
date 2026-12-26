@@ -51,7 +51,7 @@ namespace Quest.Lab
                 char c = line[i];
                 if (char.IsWhiteSpace(c)) { glued = false; i++; continue; }
                 if (c == '"') { int end = line.IndexOf('"', i + 1); if (end < 0) end = line.Length; Add(TokenKind.Quote, line.Substring(i + 1, end - i - 1)); i = Math.Min(line.Length, end + 1); continue; }
-                if (char.IsDigit(c) && c < 128) { int n = Number(line, i); Add(TokenKind.Number, line.Substring(i, n).Replace(" ", "\u00a0").Replace('.', ',')); i += n; continue; }
+                if (char.IsDigit(c) && c < 128) { int n = Number(line, i); if (all.Count > 0 && all[all.Count - 1].Text == "^") { int gap = line.IndexOfAny(new[] { ' ', '\u00a0' }, i, n); if (gap > 0) n = gap - i; } Add(TokenKind.Number, line.Substring(i, n).Replace(" ", "\u00a0").Replace('.', ',')); i += n; continue; }
                 int up = Raised.IndexOf(c), low = Lowered.IndexOf(c);
                 if (up >= 0 || low >= 0)
                 {
