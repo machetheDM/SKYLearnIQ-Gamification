@@ -13,7 +13,7 @@ namespace Quest.Lab
     /// </summary>
     public class SeatsInARow : MathsActivity
     {
-        const int N = 5; const double Size = 1.4, Gap = 2.6, Front = -4.4;
+        const int N = 5; const double Size = 1.6, Gap = 2.9, Back = 3, Front = -1.4;
         static readonly string[] Warm = { "DC2626", "F59E0B", "DB2777" }, Cool = { "2563EB", "16A34A", "7C3AED", "0891B2", "475569" };
         enum Is { Free, Together, Apart, Ends, Letters }
         /// <summary>A rule for the row. Who are the learners that the rule is about. A, B and Plan are the right numbers and calculation.</summary>
@@ -53,12 +53,12 @@ namespace Quest.Lab
             Scene.Room = "ProbabilityHall";
             for (int i = 0; i < N; i++)
             {
-                int me = i; chairs[i] = Scene.Add("ProbabilityChair", Chair(i).X); chairs[i].Scale = Size; people[i] = new ProbabilityPerson(Scene, i, Size) { Speed = 11 }; people[i].Stand(Home(i)); people[i].Prop.Tap = "learner" + i;
+                int me = i; chairs[i] = Scene.Add("ProbabilityChair", Chair(i).X, 0, Back); chairs[i].Scale = Size; people[i] = new ProbabilityPerson(Scene, i, Size) { Speed = 11 }; people[i].Stand(Home(i)); people[i].Prop.Tap = "learner" + i;
                 chests[i] = new Sign { Id = "chest" + i, Parent = people[i].Prop, At = new V3(0, 0.84, -0.2), Size = 0.36, Colour = "FFFFFF" }; Scene.Signs.Add(chests[i]);
                 var press = Button("learner" + i, "", () => Tap(me)); press.InScene = true; press.Text = () => $"Learner {letters[me]}"; press.Enabled = () => asked;
             }
             for (int i = 0; i < shirts.Length; i++) { shirts[i] = Scene.Add("ProbabilityShirt"); shirts[i].Scale = 1.2; marks[i] = Scene.Display(shirts[i], "Letter", 0.62, "FFFFFF"); }
-            for (int i = 0; i < cells.Length; i++) cells[i] = Scene.Shape("CBD5E1", 1, true); mat = Scene.Shape("FDE68A"); lit = Scene.Shape("0F172A", 1, true); line = Scene.Shape("475569").Tube(new[] { new V3(-12, 3.3, -1.5), new V3(12, 3.3, -1.5) }, 0.04, 6);
+            for (int i = 0; i < cells.Length; i++) cells[i] = Scene.Shape("CBD5E1", 1, true); mat = Scene.Shape("FDE68A"); lit = Scene.Shape("0F172A", 1, true); line = Scene.Shape("475569").Tube(new[] { new V3(-12, 3.3, 1.5), new V3(12, 3.3, 1.5) }, 0.04, 6);
             head = Scene.Label("", 0, 9.1, 5.1); head.Pixels = 14; head.Card = false;
             a = Slider("a", "", 1, 6, 1, 1); a.Visible = () => asked && !open; b = Slider("b", "", 1, 5, 1, 1); b.Visible = () => asked && !open && round > 0;
             plan = Choice("plan", "Calculation", new[] { "`a! * b!`", "`5! - a! * b!`", "`(a!)/(b!)`" }); plan.Visible = () => asked && !open && round > 0;
@@ -111,7 +111,7 @@ namespace Quest.Lab
         bool Twin(int[] o) => Now.Is == Is.Letters && Array.IndexOf(o, Now.Who[0]) > Array.IndexOf(o, Now.Who[1]);
 
         // ---- the learners and the chairs
-        static V3 Chair(int i) => new V3((i - 2) * Gap, 0, 0); static V3 Home(int i) => new V3((i - 2) * Gap, 0, Front); static V3 Lap(int i) => Chair(i) + new V3(0, 0.11 * Size, -0.2 * Size); static readonly V3 Before = new V3(0, 0, -1.3);
+        static V3 Chair(int i) => new V3((i - 2) * Gap, 0, Back); static V3 Home(int i) => new V3((i - 2) * Gap, 0, Front); static V3 Lap(int i) => Chair(i) + new V3(0, 0.11 * Size, -0.2 * Size); static readonly V3 Before = new V3(0, 0, -1.3);
         void Rise() { for (int i = 0; i < N; i++) { int at = Array.IndexOf(seat, i); if (at >= 0 && people[i].Ground.Z > Front) people[i].Go(Chair(at) + Before, Home(i)); else people[i].Go(Home(i)); } for (int i = 0; i < N; i++) seat[i] = -1; }
         void Sit(params int[] row) { for (int i = 0; i < N; i++) { seat[i] = row[i]; if (row[i] >= 0) people[row[i]].Go(Chair(i) + Before, Lap(i)); } }
 
@@ -150,7 +150,7 @@ namespace Quest.Lab
             Message = r.Done; return new Cell[] { r.Short, round == 0 ? "`5!`" : $"`{(r.Plan == 1 ? $"5! - {r.A}! * {r.B}!" : r.Plan == 2 ? $"({r.A}!)/({r.B}!)" : $"{r.A}! * {r.B}!")}`", Count(r) };
         }
 
-        // ---- the scene
+        // ---- the scene: the place of a row on the board, 12 rows in each column
         double RowHigh => (5.9 - (12 / block - 1) * 0.14) / 12;
         V3 Row(int i) => new V3(-7.35 + 1.47 * (i / 12) + 0.095, 8.62 - RowHigh * (i % 12 + 0.5) - 0.14 * (i % 12 / block), 5.2);
 
@@ -159,9 +159,9 @@ namespace Quest.Lab
             Fit(Scene, Box(-7.7, 7.7, 2.3, 9.75, 5.3, 5.3).Concat(Box(-2 * Gap - 0.8, 2 * Gap + 0.8, 0, 1.6 * Size, Front - 0.5, Front)), 0, 19, 60, 56, 6);
             bool wash = word != ""; line.Visible = wash;
             for (int i = 0; i < N; i++) { people[i].Shirt = tints[i]; if (Now.Is == Is.Letters && asked && open && paint.Index == 1 && Now.Who.Contains(i)) people[i].Shirt = Warm[0]; chests[i].Text = $"{letters[i]}"; chests[i].Visible = people[i].Prop.Visible = chairs[i].Visible = !wash; people[i].Step(dt); chairs[i]["Seat"].Colour = asked && Now.Is == Is.Ends && (i == 0 || i == N - 1) ? "F59E0B" : "94A3B8"; }
-            for (int i = 0; i < shirts.Length; i++) { bool on = i < word.Length; shirts[i].Visible = marks[i].Visible = on; if (on) { shirts[i].At = new V3((i - (word.Length - 1) / 2.0) * 2.05, 3.3, -1.5); marks[i].Text = $"{word[i]}"; } }
+            for (int i = 0; i < shirts.Length; i++) { bool on = i < word.Length; shirts[i].Visible = marks[i].Visible = on; if (on) { shirts[i].At = new V3((i - (word.Length - 1) / 2.0) * 2.05, 3.3, 1.5); marks[i].Text = $"{word[i]}"; } }
             // A mat under the block of friends, when they sit together
-            var seats = new List<(V3, V3)>(); foreach (var g in groups.Length > 0 ? groups : asked && (Now.Is == Is.Together || Now.Is == Is.Apart) ? new[] { Now.Who } : new int[0][]) { var at = g.Select(p => Array.IndexOf(seat, p)).ToArray(); if (at.Min() >= 0 && at.Max() - at.Min() == g.Length - 1) seats.Add((Chair(at.Min()) + new V3(-1.15, 0, -1.2), Chair(at.Max()) + new V3(1.15, 0.05, 1))); }
+            var seats = new List<(V3, V3)>(); foreach (var g in groups.Length > 0 ? groups : asked && (Now.Is == Is.Together || Now.Is == Is.Apart) ? new[] { Now.Who } : new int[0][]) { var at = g.Select(p => Array.IndexOf(seat, p)).ToArray(); if (at.Min() >= 0 && at.Max() - at.Min() == g.Length - 1) seats.Add((Chair(at.Min()) + new V3(-1.3, 0, -1.4), Chair(at.Max()) + new V3(1.3, 0.05, 1))); }
             string key = string.Concat(rows.Select(o => (char)('0' + state(o)))) + string.Concat(tints) + block + paint.Index + letters + string.Join("", seats.Select(s => $"{s.Item1.X:0.0}{s.Item2.X:0.0}")) + round + asked;
             if (key != built)
             {
@@ -195,7 +195,7 @@ namespace Quest.Lab
         void Ask()
         {
             long F(int k) => Factorial(k); string Fmt(long v) => Num(v, 0);
-            int n = Random.Next(6, 9); string first = Any(Random, new[] { $"{n} different books stand in a row on a shelf. In how many different orders can they stand?", $"{n} runners finish a race one after the other. In how many different orders can they finish?", $"Naledi plays {n} different songs, each one once. In how many different orders can the songs play?" }); long add = n * (n + 1) / 2;
+            int n = Random.Next(6, 9); string first = Any(Random, new[] { $"On a shelf, {n} different books stand in a row. In how many different orders can they stand?", $"In a race, {n} runners finish one after the other. In how many different orders can they finish?", $"Naledi plays {n} different songs, each one once. In how many different orders can the songs play?" }); long add = n * (n + 1) / 2;
             Questions.Add(new Question
             {
                 Concept = "All in a row", Marks = 1, Level = 1, Ask = first, Reply = Reply.Exact($"{F(n)}"),
@@ -203,29 +203,29 @@ namespace Quest.Lab
                 Working = () => new[] { $"`{n}! = {Product(n)} = {Fmt(F(n))}`" },
                 Show = () => Stage($"Two learners sit, and three are left for the next chair. Every place has one choice less than the place before. How many choices does the first place have in the question?", "? * ? * ? * ...", new[] { 2, 0, -1, -1, -1 }, new int[0])
             });
-            int c = Random.Next(6, 9), t = Random.Next(3, 5), things = c - t + 1; if (things == t) t = 7 - t; things = c - t + 1;
+            int c = Random.Next(6, 9), t = Random.Next(3, 5), things = c - t + 1; if (things == t) t = 7 - t; if (c == 8) t = 4; things = c - t + 1;
             Questions.Add(new Question
             {
-                Concept = "One block", Marks = 3, Level = 2, Ask = $"{c} different cars park next to each other in {c} parking places. {t} of the cars are taxis. The taxis must be next to each other. In how many different ways can the cars park?", Reply = Reply.Exact($"{F(things) * F(t)}"),
+                Concept = "One block", Marks = 3, Level = 2, Ask = $"A row has {c} parking places, and {c} different cars park there. {t} of the cars are taxis. The taxis must be next to each other. In how many different ways can the cars park?", Reply = Reply.Exact($"{F(things) * F(t)}"),
                 Slips = { new Slip { Code = "inside-forgotten", Typed = () => $"{F(things)}", Help = "The taxis can change places inside the block. Count these orders too." }, new Slip { Code = "block-forgotten", Typed = () => $"{F(c - t) * F(t)}", Help = "The block of taxis is a thing in the row too. How many things do you put in a row?" }, new Slip { Code = "rule-forgotten", Typed = () => $"{F(c)}", Help = "That is right without the rule. The taxis must be next to each other." } },
                 Working = () => new[] { $"The taxis are one block. With the other {c - t} cars there are {things} things: `{things}!`", $"The taxis inside the block: `{t}!`", $"`{things}! * {t}! = {Fmt(F(things) * F(t))}`" },
-                Show = () => Stage("The three learners on the mat stay together, like the taxis. The mat is one thing in the row. Inside the mat, the learners can change places.", "\"things in the row\"! * \"inside the block\"!", new[] { 3, 0, 1, 2, 4 }, new[] { 0, 1, 2 }, new[] { new[] { 0, 1, 2 } })
+                Show = () => Stage("The three learners on the mat stay together, like the taxis. The mat is one thing in the row. Inside the mat, the learners can change places.", "(\"things in the row\")! * (\"inside the block\")!", new[] { 3, 0, 1, 2, 4 }, new[] { 0, 1, 2 }, new[] { new[] { 0, 1, 2 } })
             });
             int p = Random.Next(6, 9); var pair = Mixed(Random, new[] { "Lwazi", "Fatima", "Johan", "Zinhle", "Priya", "Kagiso" });
             Questions.Add(new Question
             {
-                Concept = "Not next to each other", Marks = 3, Level = 3, Ask = $"{p} learners stand in a row for a photo. {pair[0]} and {pair[1]} are two of them, and they must not stand next to each other. In how many different ways can the learners stand?", Reply = Reply.Exact($"{F(p) - 2 * F(p - 1)}"),
+                Concept = "Not next to each other", Marks = 3, Level = 3, Ask = $"For a photo, {p} learners stand in a row. {pair[0]} and {pair[1]} are two of them, and they must not stand next to each other. In how many different ways can the learners stand?", Reply = Reply.Exact($"{F(p) - 2 * F(p - 1)}"),
                 Slips = { new Slip { Code = "counted-together", Typed = () => $"{2 * F(p - 1)}", Help = "That is the number of rows in which they do stand next to each other." }, new Slip { Code = "inside-forgotten", Typed = () => $"{F(p) - F(p - 1)}", Help = "When the two stand together, either one of them can be on the left." }, new Slip { Code = "rule-forgotten", Typed = () => $"{F(p)}", Help = "That is right without the rule. Which rows must you take away?" } },
                 Working = () => new[] { $"All the orders: `{p}! = {Fmt(F(p))}`", $"Next to each other, as one block: `{p - 1}! * 2! = {Fmt(2 * F(p - 1))}`", $"`{Fmt(F(p))} - {Fmt(2 * F(p - 1))} = {Fmt(F(p) - 2 * F(p - 1))}`" },
                 Show = () => Stage("Here five learners stand in a row. In the grey rows, the red and the orange one are next to each other. It is easier to count the grey rows than the rows in colour.", "\"all the rows\" - \"the grey rows\"", new[] { 0, 2, 1, 3, 4 }, new[] { 0, 1 }, null, o => Close(o, 0, 1) ? 2 : 1, "Red and orange not together")
             });
-            int g = Random.Next(3, 5), boys = Random.Next(2, 4), all = g + boys; long ends = g * (g - 1) * F(all - 2);
+            int g = Random.Next(3, 5), boys = Random.Next(3, 5), all = g + boys; long ends = g * (g - 1) * F(all - 2);
             Questions.Add(new Question
             {
-                Concept = "A rule for the ends", Marks = 2, Level = 2, Ask = $"{g} girls and {boys} boys sit in a row. There must be a girl at each end. In how many different ways can they sit?", Reply = Reply.Exact($"{ends}"),
+                Concept = "A rule for the ends", Marks = 2, Level = 2, Ask = $"In a row there are {g} girls and {boys} boys. There must be a girl at each end. In how many different ways can they sit?", Reply = Reply.Exact($"{ends}"),
                 Slips = { new Slip { Code = "two-girls-only", Typed = () => $"{2 * F(all - 2)}", Help = $"There are {g} girls. How many choices are there for the first place, and then for the last place?" }, new Slip { Code = "girls-and-boys-apart", Typed = () => $"{F(g) * F(boys)}", Help = "Only the ends must be girls. The other girls and the boys can sit anywhere in the middle." }, new Slip { Code = "used-again", Typed = () => $"{g * g * F(all - 2)}", Help = "The girl on the first chair can't sit on the last chair too." } },
                 Working = () => new[] { $"The ends first: `{g} * {g - 1}`. Then the other {all - 2} in the middle: `{all - 2}!`", $"`{g} * {g - 1} * {all - 2}! = {Fmt(ends)}`" },
-                Show = () => Stage("Three girls have warm colours, and two boys have cool colours. Fill the two ends first. How many girls can you choose from for each end?", "\"first\" * \"last\" * \"middle\"!", new[] { 0, -1, -1, -1, 1 }, new[] { 0, 1, 2 }, null, null, "", "GGGBB")
+                Show = () => Stage("Three girls have warm colours, and two boys have cool colours. Fill the two ends first. How many girls can you choose from for each end?", "\"first\" * \"last\" * (\"middle\")!", new[] { 0, -1, -1, -1, 1 }, new[] { 0, 1, 2 }, null, null, "", "GGGBB")
             });
             string w = Any(Random, new[] { "LIMPOPO", "NAMIBIA", "SESOTHO", "BANANA" }); var twice = w.GroupBy(x => x).Where(x => x.Count() > 1).Select(x => (letter: x.Key, times: x.Count())).ToArray(); int m = w.Length; long same = F(m) / twice.Aggregate(1L, (x, y) => x * F(y.times)), over = F(m) / same; string low = string.Join(" * ", twice.Select(x => $"{x.times}!"));
             var different = new Question
@@ -233,7 +233,7 @@ namespace Quest.Lab
                 Concept = "Equal letters, as different letters", Marks = 1, Level = 1, Ask = $"You make \"words\" with all the letters of {w}. A word need not mean anything. Equal letters are treated as different letters, as if they had different colours. How many different words can you make?", Reply = Reply.Exact($"{F(m)}"),
                 Slips = { new Slip { Code = "used-again", Typed = () => $"{Math.Pow(m, m)}", Help = "Each letter is used once only. How many letters are left for the second place?" }, new Slip { Code = "treated-as-equal", Typed = () => $"{same}", Help = "Here the equal letters are treated as different. Then there is nothing to divide by." } },
                 Working = () => new[] { $"{m} different letters: `{m}! = {Fmt(F(m))}`" },
-                Show = () => Wash(w, false, "Every shirt has its own colour. So two shirts with the same letter are still different.", "\"number of letters\"!")
+                Show = () => Wash(w, false, "Every shirt has its own colour. So two shirts with the same letter are still different.", "(\"number of letters\")!")
             };
             Questions.Add(different);
             Questions.Add(new Question
