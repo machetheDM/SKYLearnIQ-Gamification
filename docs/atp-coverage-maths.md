@@ -69,7 +69,7 @@ only its own section.
 | Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-price-rise`\* |
 | Straight-line and reducing-balance depreciation | `taxi-loses-value`, `exam-finance-tractor`\* |
 | Nominal and effective interest rates | `effective-rate`, `exam-finance-two-banks`\* |
-| Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate`\* |
+| Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate` |
 | Where the annuity formulae come from: a geometric series, for F and for P | `savings-jar`, `payment-dates` |
 | When the annuity formulae hold: first payment one period from now; payments that start now, start later or stop early | `payment-dates`, `savings-jar`, `exam-finance-late-start` |
 | Future value annuities and sinking funds: finding F, x and n | `savings-jar`, `payment-dates`, `exam-finance-sinking-fund` |
