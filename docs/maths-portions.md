@@ -31,9 +31,6 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 
 **Patterns** (questions 2 and 3 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-1 diver-depth: the largest value; when a value comes back a second time; the values of m, added to every term, that make only certain terms negative (May/June 2025 3.3); `T_98` from `T_99` and the first differences
-  (November 2024); x from four terms with x in them (May/June 2026).
-2 sigma-shelves: an unknown lower limit k (November 2025, May/June 2024); an unknown upper limit (November 2022, November 2023); added terms in sigma notation (November 2024).
 3 savings-chain: how many more terms give a sum; r from two terms; a term written as a power.
 4 converge-x: does it converge? Justify; t from three terms with t in them, then `S_∞` (November 2025).
 5 bounce-forever: nested circles and their areas (November 2024); a clock that never reaches a time (May/June 2026); the sum of 1/`T_n`.
