@@ -141,5 +141,42 @@ public static partial class LabTests
                 Say("Mean of a list", N(m), 0, true); Say("Standard deviation of a list", N(d), 0, true); Say("Within one standard deviation", $"{x.Count(v => Math.Abs(v - m) < d)}", 2); Say("Percentage within two standard deviations", N(x.Count(v => Math.Abs(v - m) < 2 * d) / 0.12, 1), 3); Say("Every value is multiplied", N(d * (1 + g / 100)), 2); Say("Mean of the values that are added", N((20 * m20 - 12 * m) / 8), 3);
             }
         });
+        yield return ("exam-statistics-histogram: the answers are right when the flats are counted one by one", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-statistics-histogram", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; bool Good(string c, double v) => b.Q(c).Reply.Judge(Quest.Text.Num(v, 3)).Is == Judged.Right; b.Wait(0.05);
+                List<double> Said(string t) => Notation.Split(t).SelectMany(p => NumbersList(p)).ToList();
+                // One number for each flat, as a learner reads it from the problem: the middle of its class.
+                var july = new List<double>(); foreach (var part in e.Problem[1].Substring(5).Split(',')) { var n = Said(part); Is(n.Count == 3 && n[2] == n[1] + 100, at + ": " + part); july.AddRange(Enumerable.Repeat((n[1] + n[2]) / 2, (int)n[0])); } Is(july.Count == 50, at + ": 50 flats in July");
+                var december = new List<double>(); foreach (var part in e.Problem[2].Split(':')[1].Split('.')[0].Split(',')) { var n = Said(part); while (december.Count < n[0]) december.Add(n[1] - 50); } Is(december.Count == 50 && !december.SequenceEqual(july), at + ": 50 flats in December");
+                var gaps = b.Q("Cumulative frequency table").Gaps; for (int i = 0; i < 4; i++) Is(gaps.All[i].Options[gaps.All[i].Right] == $"{july.Count(v => v < 300 + 100 * i)}" && gaps.All[i].Options.Distinct().Count() == 4, at + ": the table"); Is(gaps.Rows[0].EndsWith($"| {july.Count(v => v < 200)}"), at + ": the first row");
+                double mean = july.Average(); Is(Good("Estimated mean", mean), at + ": mean"); var rule = b.Q("Compare the mean with a rule"); var given = Said(rule.Ask); double cable = given[0], share = given[1]; Is(Math.Abs(mean / cable * 100 - share) > 1, at + ": too close to the limit");
+                string says = rule.Options[rule.Right]; Is(says.StartsWith(mean / cable * 100 <= share ? "Yes" : "No") && Said(says)[0] == cable / 100 * share && says.Contains(mean < cable / 100 * share ? "is less" : "is more"), at + ": the rule");
+                double middle = december.Average(), third = december.Sum(v => Math.Pow(v - middle, 3)); var skew = b.Q("Skewness from a histogram"); Is(skew.Options[skew.Right].StartsWith(third > 0 ? "Skewed to the right" : "Skewed to the left"), at + ": skewness"); double Half() { for (double x = 100; ; x += 0.5) if (december.Sum(v => Math.Min(1, Math.Max(0, (x - v + 50) / 100))) >= 25) return x; } Is(Half() < middle == third > 0, at + ": the median says the same");
+                // Take the flats one by one, and let each use less.
+                var move = b.Q("Values that move to another class"); var m = Said(move.Ask); var after = december.ToList(); for (int i = 0; i < m[0]; i++) { int k = after.IndexOf((m[1] + m[2]) / 2); Is(k >= 0, at + ": enough flats"); after[k] = -(after[k] - m[3]); } Is(Good(move.Concept, after.Average(Math.Abs)), at + ": new mean"); Is(after.All(v => Math.Abs(v) > 100), at + ": the class is there");
+                foreach (var q in e.Questions.Where(q => q.Reply != null)) { Is(q.Slips.Select(s => s.Typed()).Distinct().Count() == q.Slips.Count, $"{at}: two slips are the same"); foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}: the slip {s.Code} is marked right"); }
+                // The scene: how many windows have each colour, and how high the bars are.
+                b.AnswerAll(); Is(e.Percent == 100 && e.Total == 19, at + ": 100%"); string[] colours = { "5AA9FF", "3CCB8B", "FFD23F", "FF9640", "F27BB5" }; int[] Windows() { b.Wait(0.05); return colours.Select(c => e.Scene.Shapes.Where(q => q.Visible && q.Bright && q.Colour == c).Sum(q => q.Triangles.Length / 36)).ToArray(); } int[] Count(List<double> x) => Enumerable.Range(0, 5).Select(i => x.Count(v => Math.Abs(v) == 150 + 100 * i)).ToArray();
+                b.Q("Cumulative frequency table").Prove(); Is(Windows().SequenceEqual(Count(july)), at + ": windows of July"); b.Q("Draw a histogram").Prove(); Is(Windows().SequenceEqual(Count(december)), at + ": windows of December"); move.Prove(); Is(Windows().SequenceEqual(Count(after)), at + ": windows with solar geysers");
+            }
+        });
+        yield return ("exam-statistics-histogram: the ogive and the histogram can be drawn, and mistakes get their own help", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                string at = $"seed {seed}"; Bench b = null; Scene s = null; Plane plane = null; int[] f = null, c = null, h = null; void New() { b = new Bench("exam-statistics-histogram", seed); s = b.E.Scene; plane = s.Planes[0]; b.Wait(0.05); var p = ((ExamProblem)b.E).Problem; f = p[1].Substring(5).Split(',').Select(t => (int)NumbersList(t)[0]).ToArray(); c = f.Select((_, i) => f.Take(i + 1).Sum()).ToArray(); h = p[2].Split(':')[1].Split('.')[0].Split(',').Select(t => (int)NumbersList(t)[0]).ToArray(); }
+                void Drag(string id, double x, double y) { b.Wait(0.05); var eye = plane.At(x, y) + new V3(0, 0, -30); s.Drag(id, eye, plane.At(x, y, 8) - eye); }
+                Question Ogive(Func<int, double> x, Func<int, double> y, double x0, double y0) { New(); var q = b.Q("Draw an ogive"); for (int i = 0; i < 5; i++) Drag("p" + i, x(i), y(i)); Drag("p5", x0, y0); q.CheckDrawing(); return q; }
+                var o = Ogive(i => 200 + 100 * i, i => c[i], 100, 0); Is(o.Closed && o.Got == 3, $"{at}: {o.Feedback}"); Is(Ogive(i => 600 - 100 * i, i => c[4 - i] - i % 2, 100, 0).Got == 3, at + ": the letters may stand in any order");
+                void Wrong(string code, Question q) { Is(!q.Closed && q.Codes.Last() == code, $"{at}: {q.Codes.Last()}, not {code}"); }
+                Wrong("not-grounded", Ogive(i => 200 + 100 * i, i => c[i], 0, 0)); o = b.Q("Draw an ogive"); Drag("p5", 100, 0); o.CheckDrawing(); Is(o.Closed && o.Got == 2, at + ": the second time"); Wrong("ogive-at-midpoints", Ogive(i => 150 + 100 * i, i => c[i], 100, 0)); Wrong("ogive-at-lower-limits", Ogive(i => 100 + 100 * i, i => c[i], 0, 0)); Wrong("frequency-for-cumulative", Ogive(i => 200 + 100 * i, i => f[i], 100, 0));
+                Question Bars(Func<int, double> y, int width) { New(); b.Q("Draw a histogram").Show(); for (int i = 0; i < 5; i++) Drag("bar" + i, 150 + 100 * i, y(i)); b.Set("wide", width); var q = b.Q("Draw a histogram"); q.CheckDrawing(); return q; }
+                double Own(int i) => i == 0 ? h[0] : h[i] - h[i - 1]; o = Bars(Own, 100); Is(o.Closed && o.Got == 3, $"{at}: {o.Feedback}"); Wrong("gaps-in-histogram", Bars(Own, 80)); Wrong("cumulative-bars", Bars(i => h[i], 100)); Wrong("heights-of-bars", Bars(i => i == 2 ? Own(i) + 5 : Own(i), 100)); b.Q("Draw a histogram").CheckDrawing(); Is(b.Q("Draw a histogram").Got == 1, at + ": part of the marks");
+                // The curve of the learner goes through the points, and never down.
+                New(); b.AnswerAll(); b.Q("Draw an ogive").Show(); double last = -1; for (int x = 100; x <= 600; x += 10) { b.Set("use", x); b.Wait(0.05); double y = NumbersList(b.Read("Flats with light"))[0]; Is(y >= last && (x % 100 != 0 || y == (x == 100 ? 0 : c[x / 100 - 2])), $"{at}: {y} flats at {x}"); last = y; }
+            }
+        });
     }
 }

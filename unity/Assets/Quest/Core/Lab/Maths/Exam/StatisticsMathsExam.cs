@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new SpekboomHeights(),
             () => new LongJumpBoxes(),
             () => new AvocadoOgive(),
+            () => new FlatsHistogram(),
         };
     }
 }

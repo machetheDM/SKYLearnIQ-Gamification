@@ -138,3 +138,24 @@ def StatisticsExamSpekboom():
             o.data.transform(Matrix.Translation((0, 0, -0.1)) @ Matrix.Diagonal((0.09, 0.09, 0.1, 1)))
             some.append(o)
         join(f"Leaves{k}", some, (0, 0, 0))
+
+
+# ---- a block of 50 flats beside a white wall. The bottom of the lowest floor is the line where the frequency is 0, and one floor (5 flats) is 1 high
+@model
+def StatisticsExamFlats():
+    """Room: a street with a low garden wall. Its top is at z = 2.6 and its front at y = 0.05. The flats stand on it from x = -10.2 to x = -5.2, with 10 floors of 1 from z = 2.6. The windows are dark, 0.62 wide and 0.6 high, with their glass at y = 0.5. A white wall stands to the right."""
+    brick, slab, glass, frame = mat("Matte", "C98F6B"), mat("Matte", "E9DFCF"), mat("Matte", "26364F"), mat("Matte", "F1ECE2")
+    join("Ground", [box("street", (300, 60, 0.2), (0, -14, -0.1), mat("Matte", "8D9299")), box("grass", (300, 160, 0.2), (0, 96, -0.1), mat("Matte", "86AE5C")), box("path", (300, 8, 0.1), (0, -3, 0.0), mat("Matte", "C9C3B6"))] + [box("line", (5, 0.4, 0.02), (k * 12 - 90, -16, 0.012), WHITE) for k in range(16)])
+    join("Garden", [box("front", (22, 5.6, 2.5), (-0.4, 2.86, 1.25), mat("Flat", "F4F1EA"), 0.05), box("top", (22.3, 5.8, 0.14), (-0.4, 2.9, 2.53), mat("Matte", "CFC3AC"), 0.03)])
+    join("Side", [box("wall", (13.8, 0.3, 12.2), (3.4, 5.0, 8.7), mat("Flat", "FBFCFE")), box("cap", (14.2, 0.6, 0.3), (3.4, 5.0, 14.9), brick, 0.04)])
+    parts = [box("body", (5.3, 1.6, 10.3), (-7.7, 1.42, 7.75), brick), box("roof", (5.6, 1.9, 0.24), (-7.7, 1.4, 12.95), slab, 0.03)] + [box("slab", (5.36, 0.1, 0.09), (-7.7, 0.62, 2.6 + k), slab) for k in range(1, 11)]
+    for floor in range(10):
+        for k in range(5):
+            parts += [box("frame", (0.76, 0.08, 0.74), (-9.7 + k, 0.6, 3.12 + floor), frame), box("glass", (0.62, 0.04, 0.6), (-9.7 + k, 0.54, 3.12 + floor), glass)]
+    parts += [tube("tank", 0.62, 1.0, (-6.6, 1.5, 13.5), mat("Matte", "3F7F5F"), seg=18), pipe("aerial", [(-9.2, 1.4, 13), (-9.2, 1.4, 14.3)], 0.04, STEEL, 6)]
+    join("Flats", parts)
+    trees, purple = [], (mat("Matte", "8E6BBF"), mat("Matte", "7C5AAE"), mat("Matte", "9F7FCB"))
+    for i, x in enumerate((-52, -40, -28, -17, 17, 29, 41, 53)):       # jacarandas
+        y = 22 + 5 * (i % 2)
+        trees += [tube("trunk", 0.5, 6, (x, y, 3), mat("Matte", "5E4634"), seg=8)] + [round_ball("crown", 3.7, (x + d, y, 7.6 + h), purple[(i + k) % 3], 2) for k, (d, h) in enumerate(((-2.4, 0), (2.4, 0.2), (0, 2)))]
+    join("Trees", trees)
