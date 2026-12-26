@@ -1,2 +1,85 @@
 """Models that only the Mathematics exam problems of the topic Trigonometry need. See docs/maths-authoring.md."""
 from .kit import *  # noqa: F401,F403
+
+
+# ---- exam-trig-terminal-arm: a tower crane on a building site, seen from above. The jib reaches 4.6 from its tower.
+@model
+def TrigonometrySite():
+    """Room: a building site with level ground at z = 0. Nothing stands within 8 units of the origin in x, or 6 in y, so that a plane fits there."""
+    earth, track, concrete, steel = mat("Matte", "A8906B"), mat("Matte", "978060"), mat("Matte", "C9C5BC"), mat("Paint", "B4572E")
+    join("Ground", [box("ground", (240, 200, 0.4), (0, 40, -0.2), earth)] + [box("track", (240, 0.5, 0.01), (0, y, 0.004), track) for y in (8.6, 10.0)])
+    parts = []
+    for x, y, floors in ((-15, 17, 3), (3, 20, 4), (20, 16, 2)):
+        for f in range(floors):
+            parts += [box("slab", (8, 5, 0.25), (x, y, 1.7 * (f + 1)), concrete, 0.03)] + [box("column", (0.35, 0.35, 1.5), (x + dx, y + dy, 1.7 * f + 0.8), concrete) for dx in (-3.6, 0, 3.6) for dy in (-2.1, 2.1)]
+        parts += [pipe("bar", [(x + dx, y + dy, 1.7 * floors), (x + dx, y + dy, 1.7 * floors + 0.8)], 0.04, steel, 5) for dx in (-3.6, 0, 3.6) for dy in (-2.1, 2.1)]
+    join("Building", parts)
+    boxes = [box("container", (3.2, 1.4, 1.4), (x, y, 0.7), mat("Paint", c), 0.04) for x, y, c in ((-12, 9.5, "2F6DA8"), (-12, -7.5, "C2552D"), (12.4, 11.5, "3F8F5B"), (13, -6.5, "D9A441"))]
+    boxes += [box("planks", (2.4, 0.9, 0.12), (12.5, 1.5, 0.1 + 0.16 * k), mat("Matte", "C99C5F")) for k in range(4)] + [tube("pipe", 0.18, 2.6, (-12.4 + 0.4 * k, 1.5, 0.18), mat("Matte", "7A8B99"), axis="Y", seg=12) for k in range(4)]
+    join("Things", boxes)
+    join("Far", [side_profile("hill", [(-120, -1), (-90, 6), (-55, 9), (-20, 5), (15, 8), (50, 12), (85, 6), (120, -1)], 1, mat("Matte", "8FA08A"), at=(0, 110, 0), bevel=0.01), box("sky", (500, 0.1, 220), (0, 126, 40), mat("Flat", "CBE6F6"))])
+
+
+def lattice(x0, x1, z, half, m, step):
+    """The open frame of a jib along x: two rails below, one above, and the bars between them."""
+    parts = [pipe("rail", [(x0, s * half, z), (x1, s * half, z)], 0.025, m, 6) for s in (-1, 1)] + [pipe("rail", [(x0, 0, z + half * 1.7), (x1, 0, z + half * 1.7)], 0.025, m, 6)]
+    n = max(1, round((x1 - x0) / step))
+    for i in range(n):
+        a, b = x0 + (x1 - x0) * i / n, x0 + (x1 - x0) * (i + 1) / n
+        for s in (-1, 1):
+            parts += [pipe("bar", [(a, s * half, z), ((a + b) / 2, 0, z + half * 1.7), (b, s * half, z)], 0.013, m, 4)]
+        parts += [pipe("bar", [(a, -half, z), (b, half, z)], 0.013, m, 4)]
+    return parts
+
+
+@model
+def TrigonometryCrane():
+    """A tower crane, drawn low so that it covers little of the map. The tower stands at the origin. Turn the part Jib about y; its hook hangs at x = 4.6."""
+    yellow, dark = mat("Paint", "F2B705"), mat("Paint", "334155")
+    legs = [pipe("leg", [(a * 0.13, b * 0.13, 0), (a * 0.13, b * 0.13, 0.95)], 0.025, yellow, 6) for a in (-1, 1) for b in (-1, 1)]
+    legs += [pipe("bar", [(-0.13, b * 0.13, 0.05 + 0.3 * k), (0.13, b * 0.13, 0.35 + 0.3 * k)], 0.013, yellow, 4) for b in (-1, 1) for k in range(3)]
+    join("Tower", legs + [box("base", (0.7, 0.7, 0.08), (0, 0, 0.04), mat("Matte", "BFBBB2"), 0.02)])
+    jib = lattice(0.1, 4.75, 1.0, 0.1, yellow, 0.36) + lattice(-1.35, -0.1, 1.0, 0.1, yellow, 0.36)
+    jib += [tube("turn", 0.2, 0.09, (0, 0, 0.96), dark, seg=20), box("cab", (0.26, 0.22, 0.24), (0.3, -0.24, 0.94), mat("Paint", "F8FAFC"), 0.03), box("weight", (0.4, 0.34, 0.34), (-1.2, 0, 0.92), mat("Matte", "8F8B83"), 0.03)]
+    jib += [pipe("mast", [(0, 0, 1.0), (0, 0, 1.55)], 0.03, yellow, 6)] + [pipe("rope", [(0, 0, 1.55), (x, 0, 1.17)], 0.01, dark, 4) for x in (-1.2, 2.2, 3.8)]
+    jib += [box("trolley", (0.2, 0.26, 0.07), (4.6, 0, 0.96), dark, 0.02), pipe("cable", [(4.6, 0, 0.95), (4.6, 0, 0.3)], 0.012, dark, 4), tube("hook", 0.05, 0.1, (4.6, 0, 0.28), RED, seg=12)]
+    join("Jib", jib, (0, 0, 0))
+
+
+@model
+def TrigonometryBricks():
+    """A pile of bricks on a pallet, 0.7 wide."""
+    brick, edge = mat("Matte", "B8553A"), mat("Matte", "9C4430")
+    join("Bricks", [box("pallet", (0.74, 0.6, 0.07), (0, 0, 0.035), mat("Matte", "C99C5F"))] + [box("brick", (0.21, 0.26, 0.09), (-0.23 + 0.23 * i, -0.14 + 0.28 * j, 0.12 + 0.1 * k), brick if (i + j + k) % 2 else edge, 0.008) for i in range(3) for j in range(2) for k in range(2)])
+
+
+# ---- exam-trig-reduction: a wind turbine, seen from behind. A blade is 3 long.
+def blade(turn, m, length=3.0):
+    """A blade from the hub, flat to the viewer, turned anticlockwise."""
+    o = side_profile("blade", [(0.1, -0.07), (0.45, -0.14), (0.8, -0.15), (length, -0.012), (length, 0.012), (0.8, 0.07), (0.1, 0.07)], 0.07, m, bevel=0.015)
+    o.data.transform(Matrix.Rotation(-math.radians(turn), 4, "Y"))
+    return o
+
+
+@model
+def TrigonometryWindFarm():
+    """Room: green hills near the coast with a row of wind turbines far away. The ground is at z = 0."""
+    grass, white = mat("Matte", "9CB97A"), mat("Paint", "F1F5F9")
+    join("Ground", [box("ground", (300, 160, 0.4), (0, 50, -0.2), grass), box("road", (300, 1.4, 0.02), (0, 9, 0.01), mat("Matte", "CDBB95"))])
+    far = []
+    for x, y, h, t in ((-24, 52, 9, 10), (-32, 74, 9, 50), (24, 58, 9, 80), (33, 72, 9, 35), (40, 62, 9, 100), (-39, 60, 9, 70)):
+        far += [tube("tower", 0.28, h, (x, y, h / 2), white, seg=10, top=0.16), ball("hub", 0.3, (x, y - 0.4, h), white)]
+        for k in range(3):
+            a = math.radians(t + 120 * k)
+            far.append(pipe("blade", [(x, y - 0.5, h), (x + 5.4 * math.cos(a), y - 0.5, h + 5.4 * math.sin(a))], 0.12, white, 5))
+    join("Turbines", far)
+    join("Hills", [side_profile("hill", [(-150, -1), (-110, 5), (-70, 9), (-30, 5), (0, 7), (35, 11), (75, 6), (110, 8), (150, -1)], 1, mat("Matte", "7FA06A"), at=(0, 90, 0), bevel=0.01), side_profile("sea", [(-150, -1), (-150, 2.4), (150, 2.4), (150, -1)], 1, mat("Matte", "7FB2CF"), at=(0, 94, 0), bevel=0.01), box("sky", (560, 0.1, 260), (0, 120, 60), mat("Flat", "CFE8F7"))])
+    join("Bushes", [ball("bush", r, (x, y, r * 0.6), mat("Matte", "6F9455")) for x, y, r in ((-9, 13, 0.8), (-12.5, 16, 1.1), (8.5, 14, 0.7), (12, 17, 1.2), (17, 13, 0.8), (-18, 14, 0.9))])
+
+
+@model
+def TrigonometryTurbine():
+    """A wind turbine from behind. The hub is the origin and the ground is at z = -5.2. Turn the part Rotor about z: its first blade lies along x and is 3 long."""
+    white, grey = mat("Paint", "F8FAFC"), mat("Paint", "64748B")
+    join("Tower", [tube("tower", 0.26, 5.0, (0, 0.55, -2.7), white, seg=20, top=0.15), box("house", (0.34, 0.8, 0.34), (0, 0.6, 0), mat("Paint", "E2E8F0"), 0.06), tube("base", 0.6, 0.12, (0, 0.55, -5.14), mat("Matte", "BFBBB2"), seg=24)])
+    join("Rotor", [blade(120 * k, mat("Paint", c)) for k, c in enumerate(("F8FAFC", "E2E8F0", "E2E8F0"))] + [tube("hub", 0.2, 0.2, (0, 0, 0), grey, axis="Y", seg=24)], (0, 0, 0))

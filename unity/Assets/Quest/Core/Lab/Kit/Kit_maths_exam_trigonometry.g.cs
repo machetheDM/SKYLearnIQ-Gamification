@@ -7,7 +7,11 @@ namespace Quest.Lab
     {
         public static readonly Model[] All =
         {
-
+            new Model("TrigonometrySite", new[] { "Building", "Far", "Ground", "Things" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryCrane", new[] { "Jib", "Tower" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryBricks", new[] { "Bricks" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryWindFarm", new[] { "Bushes", "Ground", "Hills", "Turbines" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryTurbine", new[] { "Rotor", "Tower" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
