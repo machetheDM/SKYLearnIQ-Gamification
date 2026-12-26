@@ -297,5 +297,37 @@ public static partial class LabTests
                 FunctionsFollows(id, seed, image, b => $"({H(b)} ; 30)", area, b => $"(30 - {H(b)}) * ({b.Q(far).Reply.Model} - {H(b)})/2");
             }
         });
+        yield return ("exam-functions-log-inverse: the answers are right when the soup is measured", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-log-inverse", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); FunctionsSlips(e, at); var given = Notation.Split(e.Problem[1]); var f = FunctionsRead(given.First(t => t.StartsWith("f(x) ="))); double s = Expr.Read(given.First(t => t.StartsWith("x >=")).Substring(4)).Value, top = f(s);
+                double End(Question q, string letter) { var t = q.Reply.Model.Split('='); Is(t[0].Trim() == letter, at + "the letter of the asymptote"); return Expr.Read(t[1]).Value; } double low = End(Q("The asymptote of an exponential function"), "y"); Close(f(40), low, 1e-6, at + "the asymptote of f"); Close(End(Q("The asymptote of the inverse"), "x"), low, 1e-9, at + "the asymptote of the inverse");
+                var B = NumbersIn(Q("The x-intercept of an exponential function").Reply.Model); Close(B.x, FunctionsZeros(f, -6.0137, 12).Single(), 1e-6, at + "B"); Close(B.y, 0, 1e-9, at + "B"); Is(B.x > s, at + "B is on the graph");
+                // The time at a temperature, by a search on f alone. The formula for the inverse must give the same time.
+                double Time(double y) => Seek(f, y, s - 1e-9, 60); var inverse = FunctionsRead(Q("The inverse of an exponential function with a shift").Reply.Model); foreach (double y in new[] { low + 0.02, low + 0.7, low + 1, 0, top / 2, top }) Close(inverse(y), Time(y), 1e-5, at + "the inverse"); Is(!Expr.Real(inverse(low - 0.5)), at + "colder than the freezer");
+                bool Exists(double y) => y > low + 1e-9 && y <= top + 1e-9; AlgebraTruth(at, Q("The domain of the inverse"), y => Exists(y) && Math.Abs(f(Time(y)) - y) < 1e-6);
+                var sign = Q("The sign of the inverse"); bool before = sign.Ask.Contains("< 0"); AlgebraTruth(at, sign, y => Exists(y) && (before ? Time(y) < -1e-6 : Time(y) >= -1e-6));
+                // h: walk over all its points to the right of the given place, and collect the heights.
+                var range = Q("The y-values of the shifted inverse"); double d = double.Parse(range.Ask.Split(new[] { "moved " }, StringSplitOptions.None)[1].Split(' ')[0]); string from = AlgebraIn(range.Ask).Last(); bool open = !from.Contains("="); double start = Expr.Read(from.Split('>')[1].Trim('=', ' ')).Value; var answer = NumberLine.Read(range.Reply.Model.Replace("y", "x"));
+                double most = double.MinValue, least = double.MaxValue; for (int i = 1; i <= 2000; i++) { double y = start - d + (top - start + d) * i / 2000, x = Time(y); most = Math.Max(most, x); least = Math.Min(least, x); if (i < 2000) Is(answer.Has(x), at + "a height of h"); } var piece = answer.Pieces.Single(); Close(piece.Low, least, 1e-4, at + "the lowest"); Close(piece.High, Time(start - d), 1e-5, at + "the highest"); Is(piece.High - most < 0.03 && answer.Has(piece.High) == !open && answer.Has(piece.Low), at + "the ends"); Is(start - d > low + 0.5, at + "the place is on the graph");
+                seen.Add(e.Problem[1] + sign.Ask + range.Ask); kinds.Add($"{before}{open}"); if (seed > 40) continue;
+                // The drawing: before 1.2 nothing can be drawn. Then the three points, placed with the sliders, are images of points on f, and each one earns a mark.
+                var draw = Q("Draw the graph of the inverse"); draw.CheckDrawing(); Is(!draw.Closed && draw.Got == 0 && e.Scene.Handles.Where(h => h.Id != "time").All(h => !h.Visible), at + "the drawing is closed at first"); Bench.Answer(Q("The x-intercept of an exponential function")); Bench.Answer(Q("The asymptote of the inverse")); b.Wait(0.04); Is(e.Scene.Handles.Count(h => h.Visible) == 4, at + "now the learner can draw");
+                b.Pick("point", "J, on the `x`-axis").Set("px", f(0)).Pick("point", "`D'`").Set("px", top).Set("py", s); draw.CheckDrawing(); Is(!draw.Closed && draw.Codes.Last() == "points-wrong", at + "K is still wrong"); b.Pick("point", "K, on the `y`-axis").Set("py", Time(0)); draw.CheckDrawing(); Is(draw.Closed && draw.Got > 0, $"{at}the drawing: {draw.Feedback}");
+                foreach (var q in e.Questions.Where(q => !q.Closed)) Bench.Answer(q); b.Set("t", 0.5).Set("shift", 0).Wait(0.04); var image = NumbersIn(b.Read("On the graph of `f^-1`").Trim('`')); Close(image.x, f(0.5), 0.0051, at + "the reading"); Close(image.y, 0.5, 1e-9, at + "the reading"); Is(b.Read("The clock") == "12:30", at + "the clock"); Is(b.Read("The soup") == Quest.Text.Num(f(0.5) * 10, 0) + " °C", at + "the temperature");
+                foreach (var (x, y) in new[] { (s, top), (top, s), (top + d, s), (B.x, 0), (0, f(0)) }) Is(e.Scene.Planes[0].Inside(x, y), at + "a point is outside the picture");
+            }
+            Is(seen.Count > 45 && kinds.Count == 4, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-functions-log-inverse: a wrong asymptote or a wrong B still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-log-inverse", zero = "The x-intercept of an exponential function"; AlgebraFollows(id, seed, "The asymptote of an exponential function", "y = 9", "The asymptote of the inverse", _ => "x = 9");
+                var b = new Bench(id, seed); b.Q(zero).Type("(1.5 ; 0)"); b.Q(zero).Type("(1.5 ; 0)"); Bench.Answer(b.Q("The asymptote of the inverse")); var draw = b.Q("Draw the graph of the inverse"); draw.Solve(); b.Pick("point", "K, on the `y`-axis").Set("py", 1.5); draw.CheckDrawing(); Is(draw.Got == draw.Marks, $"seed {seed}: K follows from B, but {draw.Feedback}");
+            }
+        });
     }
 }

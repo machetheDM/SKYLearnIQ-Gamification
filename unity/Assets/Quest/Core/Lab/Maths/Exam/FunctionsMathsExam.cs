@@ -14,6 +14,7 @@ namespace Quest.Lab
             () => new TheatreLights(),
             () => new DeltaKite(),
             () => new SteelWave(),
+            () => new SoupFreezer(),
         };
     }
 }
