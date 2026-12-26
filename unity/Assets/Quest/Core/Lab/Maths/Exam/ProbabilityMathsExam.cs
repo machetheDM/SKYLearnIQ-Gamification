@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new LockerCodes(),
             () => new PackhouseCrates(),
             () => new BeadTree(),
+            () => new WaterholePhotos(),
         };
     }
 }

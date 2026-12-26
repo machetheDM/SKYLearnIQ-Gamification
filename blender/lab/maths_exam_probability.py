@@ -136,3 +136,32 @@ def ProbabilityExamCraftTable():
         pots.append(lathe("pot", [(0, 0), (0.9, 0), (1.5, 0.8), (1.55, 1.4), (1.1, 2.0), (1.15, 2.2), (0.95, 2.2), (0.9, 1.9), (1.3, 1.3), (0, 0.4)], clay, at=(x, y, 0), seg=20))
     join("Pots", pots)
     join("Ground", [box("ground", (160, 100, 0.2), (0, 0, -7), mat("Matte", "B8AE93"))])
+
+
+# ---- the waterholes at night -------------------------------------------------------------------------------------------------
+@model
+def ProbabilityExamPhoto():
+    """A photo, 0.86 wide, that lies on z = 0. Colour the parts Paper and Photo, and the paw prints One, Two and Three."""
+    join("Paper", [box("paper", (0.86, 0.86, 0.02), (0, 0, 0.01), mat("Paint", "F8FAFC"))], (0, 0, 0))
+    join("Photo", [box("photo", (0.72, 0.72, 0.01), (0, 0, 0.022), mat("Paint", "1F2937"))], (0, 0, 0))
+    for name, x, y, colour in (("One", -0.17, 0.15, "F87171"), ("Two", 0.17, 0.15, "7DB4FF"), ("Three", 0, -0.19, "4ADE9C")):
+        dots = [tube("pad", 0.085, 0.01, (x, y - 0.035, 0.029), mat("Paint", colour), axis="Z", seg=10)]
+        dots += [tube("toe", 0.04, 0.01, (x + dx, y + dy, 0.029), mat("Paint", colour), axis="Z", seg=7) for dx, dy in ((-0.095, 0.05), (0, 0.1), (0.095, 0.05))]
+        join(name, dots, (0, 0, 0))
+
+
+@model
+def ProbabilityExamLookout():
+    """Room: a table on a wooden lookout above a waterhole in the bushveld. The table is at z = 0. The middle, x -9 to 9 and y -7 to 7, is clear."""
+    wood, dark, grass = mat("Matte", "D9BE93"), mat("Matte", "8A6236"), mat("Matte", "A9A35C")
+    join("Table", [box("plank", (24, 1.96, 0.3), (0, -8 + 2 * i, -0.17), wood, 0.02) for i in range(9)] + [box("under", (24, 18, 0.2), (0, 0, -0.35), dark)])
+    join("Deck", [box("deck", (70, 2.3, 0.3), (0, -16 + 2.4 * i, -7), mat("Matte", "9C7A4F" if i % 2 else "A5835A")) for i in range(14)])
+    rail = [box("rail", (70, 0.5, 0.5), (0, 17.5, z), dark, 0.05) for z in (-1.5, -4)] + [box("post", (0.6, 0.6, 6.5), (x * 7, 17.5, -4.2), dark, 0.05) for x in range(-5, 6)]
+    join("Rail", rail)
+    join("Veld", [box("veld", (420, 220, 0.2), (0, 60, -14), grass)])
+    join("Water", [tube("mud", 27, 0.3, (6, 62, -13.9), mat("Matte", "8C7448"), axis="Z", seg=28), tube("water", 24, 0.3, (6, 62, -13.8), mat("Matte", "5B93AD"), axis="Z", seg=28)])
+    trees = []
+    for x, y, s in ((-34, 48, 1.3), (-20, 84, 1.6), (40, 56, 1.4), (48, 88, 1.8), (-52, 70, 1.6)):
+        trees += [tube("trunk", 0.8 * s, 10 * s, (x, y, -14 + 5 * s), dark, axis="Z", seg=8), tube("crown", 8 * s, 2.6 * s, (x, y, -14 + 11 * s), mat("Matte", "5F7A3A"), axis="Z", seg=12, top=5 * s)]
+    join("Trees", trees)
+    join("Sky", [box("sky", (700, 0.1, 340), (0, 165, 60), mat("Flat", "F3D9B1"))])

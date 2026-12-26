@@ -165,5 +165,40 @@ public static partial class LabTests
                 int k = (int)NumbersList(((ExamProblem)b.E).Problem[2])[0]; var q = b.Q("Find the unknown number of beads"); int mine = int.Parse(q.Reply.Model) + 1; q.Type($"{mine}"); q.Type($"{mine}"); var next = b.Q("First blue, then red"); next.Type($"{mine}/{mine + k} * {k}/{mine + k - 1}"); Is(next.Got == 2, at + next.Feedback);
             }
         });
+        yield return ("exam-probability-events: the answers agree with a search through the numbers, and with counting the photos", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-probability-events", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double[] In(string t) => NumbersList(t.Substring(t.IndexOf("`P(") >= 0 ? t.IndexOf("`P(") : 0)).ToArray();
+                // Camera 1 and 2: try every number of nights for the second event, and build all the nights.
+                var one = In(e.Problem[1]); var two = In(e.Problem[2]); var z = Enumerable.Range(0, 101).Where(k => Math.Abs(one[0] * 100 + k - one[1] * 100) < 1e-6).ToArray(); Is(z.Length == 1 && z[0] >= 21, at + "zebras"); Close(A("P(B) for mutually exclusive events"), z[0] / 100.0, 1e-9, at + "P(Z)");
+                (double or, double orNot, double notBoth) Count(int h) { int a = 0, c = 0, d = 0, el = (int)Math.Round(two[0] * 10); for (int i = 0; i < 100; i++) { bool E = i / 10 < el, H = i % 10 < h; if (E || H) a++; if (E || !H) c++; if (!E || !H) d++; } return (a / 100.0, c / 100.0, d / 100.0); }
+                var hs = Enumerable.Range(0, 11).Where(k => Math.Abs(Count(k).or - two[1]) < 1e-9).ToArray(); Is(hs.Length == 1, at + "hyenas"); Close(A("P(B) for independent events"), hs[0] / 10.0, 1e-9, at + "P(H)"); Close(A("P(A or not B)"), Count(hs[0]).orNot, 1e-9, at + "or not"); Close(A("P(not A or not B)"), Count(hs[0]).notBoth, 1e-9, at + "not or not");
+                // Camera 3: go through every number of nights with only rhinos and with only kudus, and test the two last clues.
+                string p3 = e.Problem[3].Replace("/", " of "); var c3 = NumbersList(p3.Substring(p3.IndexOf("Camera 3") + 8)).ToArray(); int n = (int)c3[0], t = (int)c3[1], G = (int)c3[3], gk = (int)c3[4], s = (int)c3[5], v = (int)c3[6]; Is(c3[2] == n, at + p3); int times = (int)NumbersList(e.Problem[4].Substring(e.Problem[4].IndexOf('=')))[0]; int onlyG = G - gk - s; var fits = new List<(int r, int k)>();
+                for (int r = 0; r <= n; r++) for (int k = 0; k <= n; k++) { int none = n - G - v - r - k; if (none < 1) continue; int R = r + v + s + t; if ((s + t) * n == R * G && k + none == times * none) fits.Add((r, k)); }
+                Is(fits.Count == 1 && onlyG >= 1 && fits[0].r >= 1 && fits[0].k >= 1, $"{at}{fits.Count} answers"); Close(A("Use independence to find a number"), fits[0].r + v + s + t, 0, at + "rhinos"); Close(A("Only the third event"), fits[0].k, 0, at + "kudus");
+                var gaps = b.Q("Fill in a Venn diagram with three events").Gaps; int[] want = { gk - t, onlyG, fits[0].r }; for (int i = 0; i < 3; i++) { var g = gaps.All[i]; Is(g.Options[g.Right] == $"`{want[i]}`" && g.Options.Distinct().Count() == 4, at + "gap " + i); }
+                foreach (var q in b.E.Questions.Where(q => q.Reply != null)) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, $"{at}the slip {slip.Code} is marked right");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 19, at + "all the marks");
+                // Now the photos themselves, with the right values on the sliders.
+                int Photos(Func<bool, bool, bool, bool> f) => b.E.Scene.Props.Count(p => { if (!p.Visible) return false; string back = p["Photo"].Colour; return f(p["One"].Colour != back, p["Two"].Colour != back, p["Three"].Colour != back); });
+                b.Pick("camera", "1").Set("z", z[0]).Wait(0.1); Is(Photos((x, y, w) => x && y) == 0 && Photos((x, y, w) => x || y) == Math.Round(one[1] * 100) && Photos((x, y, w) => x) == Math.Round(one[0] * 100), at + "the photos of camera 1");
+                b.Pick("camera", "2").Set("h", hs[0] / 10.0).Wait(0.1); Close(Photos((x, y, w) => x || !y) / 100.0, A("P(A or not B)"), 1e-9, at + "photos: or not"); Close(Photos((x, y, w) => !x || !y) / 100.0, A("P(not A or not B)"), 1e-9, at + "photos: not or not");
+                b.Pick("camera", "3").Set("k", fits[0].k).Wait(0.1); Is(Photos((x, y, w) => true) == n && Photos((x, y, w) => x && y && w) == t && Photos((x, y, w) => y) == G && Photos((x, y, w) => x && y && !w) == s && Photos((x, y, w) => y && w) == gk && Photos((x, y, w) => x && w && !y) == v, at + "the photos of camera 3");
+                Is(Photos((x, y, w) => x) == A("Use independence to find a number") && Photos((x, y, w) => !x && !y && w) == fits[0].k && Photos((x, y, w) => !x && !y) == times * Photos((x, y, w) => !x && !y && !w), at + "rhinos and kudus in the photos");
+            }
+        });
+        yield return ("exam-probability-events: nothing is given away, and wrong answers are followed through", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("exam-probability-events", seed); string at = $"seed {seed}: "; int Paws(string part) => b.E.Scene.Props.Count(p => p.Visible && p[part].Colour != p["Photo"].Colour); double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                b.Wait(0.1); Is(Paws("Two") != 100 * A("P(B) for mutually exclusive events"), at + "zebras"); b.Pick("camera", "2").Wait(0.1); Is(Paws("Two") != 100 * A("P(B) for independent events"), at + "hyenas"); b.Pick("camera", "3").Wait(0.1); Is(Paws("One") != A("Use independence to find a number") && Paws("Three") == 0, at + "rhinos and kudus");
+                Is(!b.E.Scene.Signs.Any(s => s.Visible && (s.Text == "`K`: kudus" || s.Text.Length > 0 && s.Text.All(char.IsDigit))), at + "a number is given away");
+                double pe = NumbersList(((ExamProblem)b.E).Problem[2].Split(new[] { "`P(E)" }, StringSplitOptions.None)[1])[0]; var h = b.Q("P(B) for independent events"); h.Type("0.45"); h.Type("0.45"); var next = b.Q("P(A or not B)"); next.Type(Exact.Num(1 - (1 - pe) * 0.45, 6)); Is(next.Got == 2, at + next.Feedback); next = b.Q("P(not A or not B)"); next.Type(Exact.Num(1 - pe * 0.45, 6)); Is(next.Got == 2, at + next.Feedback);
+                var r = b.Q("Use independence to find a number"); int times = (int)NumbersList(((ExamProblem)b.E).Problem[4].Split('=')[1])[0], more = times, k = (int)A("Only the third event"); int mine = (int)A("Use independence to find a number") - more; r.Type($"{mine}"); r.Type($"{mine}"); Bench.Answer(b.Q("Fill in a Venn diagram with three events")); b.Wait(0.1); Is(Paws("Three") > 0, at + "no kudus yet"); var last = b.Q("Only the third event"); last.Type($"{k + times - 1}"); Is(last.Got == 3, at + last.Feedback);
+            }
+        });
     }
 }
