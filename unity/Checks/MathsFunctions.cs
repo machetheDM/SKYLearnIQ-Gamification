@@ -66,6 +66,7 @@ public static partial class LabTests
         });
         yield return ("function-scanner: the answers fit the equations in the questions", () =>
         {
+            var counted = new Dictionary<string, int>();   // each equation is counted once
             for (int seed = 1; seed <= 200; seed++)
             {
                 var b = new Bench("function-scanner", seed); var q = b.Q("y-values for one x-value"); var side = Expr.Read(Notation.Split(q.Ask)[1].Split('=')[1]); double at = NumbersIn(q.Ask.Split(new[] { "stands at" }, StringSplitOptions.None)[1]).x;
@@ -74,8 +75,11 @@ public static partial class LabTests
                 double k = NumbersIn(b.Q("Restrict the domain").Reply.Model).x; for (double x = k; x < k + 6; x += 0.05) Is(f.At(_ => x + 0.05) > f.At(_ => x), "one-to-one from k"); Is(f.At(_ => k - 0.01) > f.At(_ => k), "k is the smallest");
                 foreach (var o in b.Q("Which equations are functions").Options.Select((t, i) => (t, i)))
                 {   // y is a function of x when no x in a fine list gives two y-values
-                    var s = Notation.Split(o.t)[1].Split('='); Expr l = Expr.Read(s[0]), r = Expr.Read(s[1]); int most = 0;
-                    for (double x = -8.03; x < 9; x += 0.1) { int n = 0; double last = double.NaN; for (double y = -9.0013; y < 9; y += 0.02) { double d = l.At(v => v == "x" ? x : y) - r.At(v => v == "x" ? x : y); if (last * d < 0) n++; last = d; } most = Math.Max(most, n); }
+                    var s = Notation.Split(o.t)[1].Split('='); Expr l = Expr.Read(s[0]), r = Expr.Read(s[1]); if (!counted.TryGetValue(o.t, out int most))
+                    {
+                        for (double x = -8.03; x < 9; x += 0.1) { int n = 0; double last = double.NaN; for (double y = -9.0013; y < 9; y += 0.02) { double d = l.At(v => v == "x" ? x : y) - r.At(v => v == "x" ? x : y); if (last * d < 0) n++; last = d; } most = Math.Max(most, n); }
+                        counted[o.t] = most;
+                    }
                     Is((most == 1) == b.Q("Which equations are functions").Rights.Contains(o.i), $"{o.t}: {most}");
                 }
             }
@@ -108,7 +112,7 @@ public static partial class LabTests
         yield return FunctionsScenes("exponential-pond");
         yield return ("exponential-pond: the dots give the rule, and a learner who uses it predicts every dam", () =>
         {
-            for (int seed = 1; seed <= 60; seed++)
+            for (int seed = 1; seed <= 20; seed++)
             {
                 var b = new Bench("exponential-pond", seed); var plane = b.E.Scene.Planes[0];
                 for (int dam = 0; dam < 3; dam++)

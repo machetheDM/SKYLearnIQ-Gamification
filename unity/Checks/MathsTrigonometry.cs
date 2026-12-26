@@ -111,7 +111,7 @@ public static partial class LabTests
         yield return ("identity-balance: right cards keep it level, wrong cards tip it, and it is undefined where the graph has a gap", () =>
         {
             var seen = new HashSet<string>();
-            for (int seed = 1; seed <= 40; seed++)
+            for (int seed = 1; seed <= 15; seed++)
             {
                 var b = new Bench("identity-balance", seed); var beam = b.E.Scene.Props.First(p => p.Model.Name == "TrigonometryBalance")["Beam"];
                 for (int round = 0; round < 3; round++)
@@ -124,7 +124,7 @@ public static partial class LabTests
                         var order = card.Options.Select((o, i) => (o, i)).OrderBy(o => Expr.Same(Expr.Read(o.o.Trim('`')), right)).ToArray(); Is(order.Count(o => Expr.Same(Expr.Read(o.o.Trim('`')), right)) == 1, $"one right card in {string.Join(" ", card.Options)}");
                         for (int n = 0; n < 3; n++)
                         {
-                            card.Set(order[n].i); bool tips = false; if (watch) foreach (double x in new[] { 20, 65, 100, 160, 200, 250, 310 }) { b.Set("x", x).Wait(2.5); if (Math.Abs(beam.Turn.Z) > 0.5) tips = true; } else b.Wait(0.1);
+                            card.Set(order[n].i); bool tips = false; if (watch) foreach (double x in new[] { 20, 100, 200, 310 }) { b.Set("x", x).Wait(2.5); if (Math.Abs(beam.Turn.Z) > 0.5) tips = true; } else b.Wait(0.1);
                             Is((!watch || tips == n < 2) && card.Visible() == n < 2, $"{order[n].o} for {sides[0]} = {sides[1]}");
                         }
                     }

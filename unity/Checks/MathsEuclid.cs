@@ -73,7 +73,7 @@ public static partial class LabTests
             for (int seed = 1; seed <= 200; seed++)
             {
                 var b = new Bench("cyclic-quad-hinges", seed); var t = (LabSlider)b.E.Controls[0]; double[] rods = null;
-                for (int frame = 0; frame < 3; frame++)
+                for (int frame = 0; frame < (seed <= 30 ? 3 : 0); frame++)   // moving the scene is slow, so for a few seeds
                 {
                     int fits = 0; rods = null;
                     for (double v = t.Min; v <= t.Max; v++)

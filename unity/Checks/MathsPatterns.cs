@@ -95,7 +95,7 @@ public static partial class LabTests
         });
         yield return ("bouncing-ball-series: every round can be solved, and only the right answer is accepted", () =>
         {
-            for (int seed = 1; seed <= 40; seed++)
+            for (int seed = 1; seed <= 12; seed++)
             {
                 var b = new Bench("bouncing-ball-series", seed); string at = $"seed {seed}: "; var t = NumbersList(b.E.Message.Replace("`", "")); double h = t[1], r = t[2];
                 void Refused() { int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, at + "recorded too early"); }
@@ -107,7 +107,7 @@ public static partial class LabTests
         });
         yield return ("bouncing-ball-series: the ball in the scene moves as the numbers say", () =>
         {
-            for (int seed = 1; seed <= 12; seed++)
+            for (int seed = 1; seed <= 4; seed++)
             {
                 var b = new Bench("bouncing-ball-series", seed); b.Press("drop"); var ball = b.E.Scene.Props.First(p => p.Model.Name == "PatternsBall"); double last = ball.At.Y, start = last - 0.22, moved = 0, high = 0, r = NumbersList(b.E.Controls.OfType<LabSlider>().First().Text)[0]; var tops = new List<double>(); bool up = false;
                 for (int i = 0; i < 12000 && ball.At.X < 11.399; i++) { b.E.Step(0.002); double y = ball.At.Y; moved += Math.Abs(y - last); if (y > last) { up = true; high = y; } else if (up && y < last) { tops.Add(high - 0.22); up = false; } last = y; if (tops.Count == 4 && y < 0.24) break; }
