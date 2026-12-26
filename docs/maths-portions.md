@@ -7,9 +7,8 @@ line. `docs/atp-coverage-maths.md` shows what is built: an id with a star is not
 
 **Algebra** (question 1 of all papers from 2019 to 2026 was read). Order: surd-tiles, drone-net, digits-and-powers. Place these somewhere: `x/√(a − x) = 1` (May/June 2024), the product of two conjugate roots (November 2019), and simultaneous equations with `1/x` (November 2023, May/June 2022).
 
-**Calculus** (Paper 1 from 2022 to 2026 was read). Order: cubic-concave,
-water-tank, rectangle-under-curve with the shortest distance to a curve, motion, filling-dam. The papers also ask, so cover them somewhere:
-the largest vertical distance between f and f′; distance from a given s′(t).
+**Calculus** (Paper 1 from 2022 to 2026 was read). Order: cubic-concave (with the largest vertical distance between f and its own f′, May/June 2022 9.4 and 2025 9.5), motion (with distance from a given s′(t)),
+filling-dam.
 
 **Finance** (question 6 or 7 of all papers from 2019 to 2026 was read). All activities are built. Exam problems next: price-rise and tractor. The same ideas return: finding r; n with logs; sinking funds; missed first
 payments; the final payment; an extra payment that ends a loan earlier; withdrawals from a fund. For a teacher to check: the scale in loan-offers compares total rands only, and says that it leaves out that money now is worth more than money later. In pyramid-scheme, check the law (Consumer Protection Act, section 43, and 20% above the repo rate), and the figures of 63 million people and 8% a year at a bank. The number of payments (n with logs) and the balance are Level 3 in house-loan and Level 2 in exam-finance-home-loan: one of the two should change.
