@@ -46,7 +46,7 @@ sub,sup{font-size:.64em;line-height:0}sub{vertical-align:-.16em}sup{vertical-ali
 .show{color:var(--link);border-color:var(--link);margin:0 0 8px;font-weight:600}.feedback+.show{margin:8px 0 0}#say{background:var(--sky);border-radius:10px;padding:8px 12px;margin:8px 0 0}#say:empty{display:none}
 
 /* ---- mathematics */
-.maths{white-space:normal}.maths svg{display:inline-block;margin:0 .05em;overflow:visible;max-width:100%}.maths svg text{fill:currentColor;font-family:Barlow,Arial,sans-serif;font-weight:500;font-kerning:none;font-variant-numeric:normal}.maths polyline{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
+.maths{white-space:normal}.maths .keep{white-space:nowrap}.maths svg{display:inline-block;margin:0 .05em;overflow:visible;max-width:100%}.maths svg text{fill:currentColor;font-family:Barlow,Arial,sans-serif;font-weight:500;font-kerning:none;font-variant-numeric:normal}.maths polyline{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
 .mathematics #stage{--sky:#dbe7f1}
 #fields:empty{display:none}#subjects .fields-on{flex-basis:100%}#fields button{font-weight:700}
 #formula{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#0f1b2de8;color:#fff;border-radius:10px;padding:5px 16px;font-size:22px;line-height:1.35;width:max-content;max-width:calc(100% - 20px);text-align:center;pointer-events:none}

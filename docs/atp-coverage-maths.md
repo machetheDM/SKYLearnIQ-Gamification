@@ -17,11 +17,11 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Quadratic equations by factors; the product that is zero | `algebra-tiles`, `exam-algebra-garden-path`\* |
-| The quadratic formula, with rounding to a number of decimal places | `roots-and-water-level`, `exam-algebra-picture-frame`\* |
+| Quadratic equations by factors; the product that is zero | `algebra-tiles`, `exam-algebra-garden-path` |
+| The quadratic formula, with rounding to a number of decimal places | `roots-and-water-level`, `exam-algebra-two-pumps` |
 | Nature of roots: real, equal, rational, non-real; values of k | `roots-and-water-level`, `exam-algebra-drone-net`\* |
 | Nature of roots read from a graph: how often the line y = k meets it | `roots-and-water-level`, `paths-that-meet` |
-| Quadratic equations with fractions; the values of x that are not allowed | `share-the-bus` |
+| Quadratic equations with fractions; the values of x that are not allowed | `share-the-bus`, `exam-algebra-two-pumps` |
 | Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`, `exam-algebra-safe-depth`\* |
 | Substitution (the k-method) and equations with exponents | `power-blocks`, `exam-algebra-hidden-quadratic`\* |
 | Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs | `cube-powers`, `power-blocks` |
@@ -83,9 +83,9 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| The limit idea; average gradient that becomes the gradient at a point | `secant-to-tangent`, `exam-calculus-first-principles`\* |
-| The derivative from first principles for ax² + bx + c, ax³, a/x and c | `secant-to-tangent`, `exam-calculus-first-principles`\* |
-| The rules and the notations f′(x), D<sub>x</sub>, dy/dx, y′; negative and fractional powers, with roots and fractions rewritten first | `growing-square`, `exam-calculus-rules`\* |
+| The limit idea; average gradient that becomes the gradient at a point | `secant-to-tangent`, `exam-calculus-first-principles` |
+| The derivative from first principles for ax² + bx + c, ax³, a/x and c | `secant-to-tangent`, `exam-calculus-first-principles` |
+| The rules and the notations f′(x), D<sub>x</sub>, dy/dx, y′; negative and fractional powers, with roots and fractions rewritten first | `growing-square`, `exam-calculus-rules` |
 | f′(a) as the gradient at a point, and f(a) against f′(a); equations of tangents to graphs | `headlight-tangent`, `exam-calculus-tangent-road`\* |
 | Second derivative, concave up and concave down, points of inflection, also where the tangent is horizontal | `cubic-coaster`, `three-graphs`, `exam-calculus-cubic-concave`\* |
 | Remainder and factor theorems; factorising cubics | `factor-theorem-box`, `exam-calculus-cubic-graph`\* |
@@ -131,12 +131,12 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Distance, midpoint, gradient; collinear points | `town-map`, `exam-analytical-triangle-farm`\* |
-| Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`\*, `exam-analytical-parallelogram-roof`\* |
+| Distance, midpoint, gradient; collinear points | `town-map`, `exam-analytical-triangle-farm` |
+| Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`, `exam-analytical-parallelogram-roof` |
 | Median, altitude and perpendicular bisector of a side of a triangle, as equations | `triangle-lines`, `town-map` |
 | Horizontal and vertical lines: gradient 0 or not defined, inclination 0° or 90° | `triangle-lines`, `inclination-boom` |
 | Inclination of a line, and angles between lines | `inclination-boom`, `exam-analytical-inclination`\* |
-| Properties of triangles and quadrilaterals by calculation; area | `shape-prover`, `exam-analytical-parallelogram-roof`\*, `exam-analytical-kite`\* |
+| Properties of triangles and quadrilaterals by calculation; area | `shape-prover`, `exam-analytical-parallelogram-roof`, `exam-analytical-kite`\* |
 | Circle with any centre; from the expanded form to centre and radius | `circle-equation`, `exam-analytical-circle-expanded`\*, `exam-mast-and-road` |
 | Equation of a tangent; tangent ⊥ radius | `tangent-course`, `exam-mast-and-road`, `exam-analytical-circle-triangle`\* |
 | Length of a tangent from an outside point | `tangent-course`, `exam-analytical-tangent-length`\* |
