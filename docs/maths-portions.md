@@ -45,3 +45,7 @@ two-circles, question 1.
 
 **Trigonometry.** Next activities, one per portion: `tower-two-observers`, then `twelve-matches`. Then about 11 exam problems, `exam-trig-…`. No activity asks for a ratio in terms of a letter for a given angle, such as
 sin 40° = p; `reduction-mirrors` has questions in terms of k that must be compared with it. Put it in `exam-trig-reduction`.
+
+**Functions.** Next activities, one per portion: `compare-graphs` (a gannet on a line and a dolphin on a parabola; the learner marks where f ≥ g and where f·g < 0, the longest vertical distance, and f(x) = k; the models
+FunctionsSea, FunctionsDolphin and FunctionsGannet exist), then `average-gradient-road` (the cable of a gondola is the average gradient; FunctionsPass and FunctionsGondola exist). Add a coverage row for the notation
+f(−x), −f(x), f(x + a) and x = f(y). Then the exam problems. For a teacher to check: `log-ladder` says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy.
