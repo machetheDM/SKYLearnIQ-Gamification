@@ -42,7 +42,7 @@ namespace Quest.Lab
             {
                 s = Random.Next(2) * 2 - 1; p = Random.Next(-3, 5); q = p + 3 * (Random.Next(2) * 2 - 1); m = Random.Next(2, 4) * (Random.Next(2) * 2 - 1); c = Random.Next(-8, 9); var all = Turns().Where(x => Math.Abs(x - p) < 5).Concat(new double[] { p, q, R }).ToArray();
                 y0 = Math.Min(0, all.Min(F)) - 1.3; y1 = Math.Max(0, all.Max(F)) + 1.3; x0 = Math.Min(-1, all.Min() - 2); x1 = Math.Max(1, all.Max() + 2);
-            } while (p == 0 || q == 0 || R == 0 || c == 0 || C2 == 0 || B2 == 0 || B1 == 0 || B0 == 0 || F(p) == 0 || F(q) == 0 || F(R) == 0 || Math.Abs(B1) > 16 || Math.Abs(B0) > 16 || y1 - y0 > 11.7 || x1 - x0 > 10);
+            } while (p == 0 || q == 0 || R == 0 || c == 0 || C2 == 0 || B2 == 0 || B1 == 0 || B0 == 0 || F(p) == 0 || F(q) == 0 || F(R) == 0 || F(p) == m || F(R) == m || Math.Abs(B1) > 16 || Math.Abs(B0) > 16 || y1 - y0 > 11.7 || x1 - x0 > 10);
             double more = Math.Max(0, 1.25 * (y1 - y0) - (x1 - x0)) / 2; x0 -= more; x1 += more;
         }
         /// <summary>The x-values where the old road has gradient 0.</summary>
