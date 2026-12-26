@@ -83,3 +83,31 @@ def TrigonometryTurbine():
     white, grey = mat("Paint", "F8FAFC"), mat("Paint", "64748B")
     join("Tower", [tube("tower", 0.26, 5.0, (0, 0.55, -2.7), white, seg=20, top=0.15), box("house", (0.34, 0.8, 0.34), (0, 0.6, 0), mat("Paint", "E2E8F0"), 0.06), tube("base", 0.6, 0.12, (0, 0.55, -5.14), mat("Matte", "BFBBB2"), seg=24)])
     join("Rotor", [blade(120 * k, mat("Paint", c)) for k, c in enumerate(("F8FAFC", "E2E8F0", "E2E8F0"))] + [tube("hub", 0.2, 0.2, (0, 0, 0), grey, axis="Y", seg=24)], (0, 0, 0))
+
+
+# ---- exam-trig-prove-identity: a lighthouse in front of a harbour wall, seen from above. The wall is the line y = 0.
+@model
+def TrigonometrySeaWall():
+    """Room: a harbour. The water lies at z = -0.45 where y < 0. The quay is level with z = 0 where y > 0. Nothing stands in |x| < 8, y < 3."""
+    water, stone, edge, wood = mat("Matte", "A9D3E6"), mat("Matte", "D6D1C6"), mat("Matte", "8C877C"), mat("Matte", "A9744A")
+    join("Water", [box("water", (300, 160, 0.2), (0, -80, -0.55), water)])
+    join("Quay", [box("quay", (300, 60, 1.2), (0, 30.12, -0.62), stone), box("edge", (300, 0.12, 0.7), (0, 0.06, -0.37), edge)] + [box("joint", (0.05, 60, 0.004), (x, 30.2, -0.019), mat("Matte", "C4BEB1")) for x in range(-40, 41, 5)])
+    join("Bollards", [tube("post", 0.13, 0.34, (x, 0.55, 0.15), mat("Paint", "334155"), seg=14, top=0.16) for x in (-17, -13, -9, 9, 13, 17)])
+    sheds = []
+    for x, w, c in ((-15, 6, "B4572E"), (-7, 5, "2F6DA8"), (0.5, 6, "D9A441"), (8, 5, "3F8F5B"), (16, 7, "B4572E")):
+        sheds += [box("shed", (w, 3, 2), (x, 8, 1), mat("Paint", c), 0.03), box("roof", (w + 0.3, 3.3, 0.16), (x, 8, 2.08), mat("Paint", "E2E8F0"), 0.03), box("door", (1.3, 0.06, 1.4), (x, 6.48, 0.7), mat("Paint", "F8FAFC"), 0.02)]
+    join("Sheds", sheds + [box("crate", (0.7, 0.7, 0.7), (x, y, 0.35), wood, 0.03) for x, y in ((-10.5, 4.6), (-9.6, 4.8), (-10.1, 5.5), (10.8, 4.7), (11.7, 5.0), (4.4, 5.2))])
+    boats = []
+    for x, y, c in ((-11.5, -2.2, "C2552D"), (12, -1.6, "1D4ED8"), (13.5, -7.5, "3F8F5B"), (-14, -9, "D9A441")):
+        hull = side_profile("hull", [(-1.5, 0.15), (-1.3, -0.35), (1.1, -0.35), (1.8, 0.25)], 1.1, mat("Paint", c), at=(x, y, -0.2), bevel=0.04)
+        boats += [hull, box("cabin", (0.9, 0.7, 0.6), (x - 0.4, y, 0.2), mat("Paint", "F8FAFC"), 0.04), pipe("mast", [(x + 0.3, y, 0), (x + 0.3, y, 1.8)], 0.03, mat("Paint", "64748B"), 6)]
+    join("Boats", boats)
+    join("Far", [side_profile("hill", [(-120, -1), (-80, 7), (-40, 11), (0, 6), (40, 9), (80, 13), (120, -1)], 1, mat("Matte", "8FA08A"), at=(0, 58, 0), bevel=0.01), box("sky", (500, 0.1, 220), (0, 62, 40), mat("Flat", "CBE6F6"))])
+
+
+@model
+def TrigonometryLighthouse():
+    """A small lighthouse in the water, drawn low so that it covers little of the map. Its middle is the origin. Turn the part Lamp about y; its front window looks away along the blender axis y."""
+    white, red, dark = mat("Paint", "F8FAFC"), mat("Paint", "C62828"), mat("Paint", "334155")
+    join("Tower", [tube("rock", 0.52, 0.5, (0, 0, -0.3), mat("Matte", "8C877C"), seg=18, top=0.4), tube("low", 0.3, 0.26, (0, 0, 0.06), white, seg=28, top=0.28), tube("band", 0.28, 0.22, (0, 0, 0.3), red, seg=28, top=0.26), tube("floor", 0.33, 0.05, (0, 0, 0.43), dark, seg=28)])
+    join("Lamp", [tube("glass", 0.17, 0.2, (0, 0, 0.55), mat("Paint", "FDE68A"), seg=24), tube("roof", 0.21, 0.07, (0, 0, 0.68), red, seg=24, top=0.1)] + [box("window", (0.16, 0.08, 0.14), (0, s * 0.17, 0.55), mat("Paint", "FBBF24"), 0.01) for s in (-1, 1)], (0, 0, 0))
