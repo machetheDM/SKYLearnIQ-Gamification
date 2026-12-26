@@ -16,7 +16,8 @@ namespace Quest.Lab
         {
             public bool Plain;                          // a function f of x, and not a real flight
             public double P, Q, K, C;                    // velocity k(t − p)(t − q), and the height at t = 0
-            public double At(double t) => K * (t * t * t / 3 - (P + Q) * t * t / 2 + P * Q * t) + C;
+            public double Wide = 1;                      // 1 on the plane is so many units on the x-axis
+            public double At(double t) => Wide * K * (t * t * t / 3 - (P + Q) * t * t / 2 + P * Q * t) + C;
             public double Speed(double t) => K * (t - P) * (t - Q); public double Push(double t) => K * (2 * t - P - Q); public double Middle => (P + Q) / 2; public double Peak => Speed(Middle);
             public double Highest => Enumerable.Range(0, 81).Max(i => At(i * 0.05)); public double Fastest => Enumerable.Range(0, 81).Max(i => Math.Abs(Speed(i * 0.05)));
         }
@@ -41,7 +42,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             Scene.Room = "CalculusVillage"; Scene.LowPitch = -10;
-            high = new Plane(Scene, 0, 4, 0, 10, UX, US) { StepX = 1, StepY = 2, NameX = "`t` (s)", BoardAlpha = 0.86, TextY = v => Text.Num(v * sS) }; speed = new Plane(Scene, 0, 4, -9, 9, UX, UV, new V3(0, Low, 0)) { StepX = 1, StepY = 3, NameX = "`t` (s)", BoardAlpha = 0.95, TextY = v => Text.Num(v * sV) };
+            high = new Plane(Scene, 0, 4, 0, 10, UX, US) { StepX = 1, StepY = 2, NameX = "`t` (s)", BoardAlpha = 0.86, TextX = v => Text.Num(v * now.Wide), TextY = v => Text.Num(v * sS) }; speed = new Plane(Scene, 0, 4, -9, 9, UX, UV, new V3(0, Low, 0)) { StepX = 1, StepY = 3, NameX = "`t` (s)", BoardAlpha = 0.95, TextX = v => Text.Num(v * now.Wide), TextY = v => Text.Num(v * sV) };
             path = high.Curve(S, t => now.At(t) / sS); path.Pixels = 4; trace = high.Curve(Mine, t => Own.At(t) / sS); trace.Pixels = 5; tangent = high.Line("DC2626"); tangent.Pixels = 3; lineS = high.Line("64748B"); lineV = speed.Line("64748B"); lineS.Dashed = lineV.Dashed = true; lineS.Pixels = lineV.Pixels = 2;
             velocity = speed.Curve(V, t => Own.Speed(t) / sV); velocity.Pixels = 4; truth = speed.Curve(V, t => now.Speed(t) / sV); truth.Pixels = 4; truth.Visible = false; push = speed.Curve(Acc, t => now.Push(t) / sV); push.Pixels = 4; push.Visible = false;
             dot = high.Spot(S, 0, 0); dotV = speed.Spot(V, 0, 0); drone = Scene.Add("CalculusDrone"); drone.Scale = 1.4; drone.Tap = "play";
@@ -89,9 +90,9 @@ namespace Quest.Lab
             Scene.Fit(-2.5, 4 * UX + 0.35, Low - 9 * UV - 0.15, 10 * US + 0.1, Scene.ScreenHigh < 400 ? 66 : 78, Scene.ScreenHigh < 400 ? 50 : 66);
             bool pushes = below.Index == 1 && !free; velocity.Visible = lower && !pushes; push.Visible = pushes; truth.Visible = !lower && !pushes && !quiet; if (!free) sV = pushes ? 2 : 1;
             bool words = !now.Plain; speed.NameY = !words ? "`f'(x)`" : pushes ? "`a` (m/s²)" : "`v` (m/s)"; high.NameY = words ? "`s` (m)" : "`f(x)`"; high.NameX = speed.NameX = words ? "`t` (s)" : "`x`";
-            high.Scaled(2, sS); speed.Scaled(3, sV); path.Visible = upper; trace.Visible = velocity.Visible && time > 0.02 && upper; trace.To = time; double s = now.At(time) / sS, m = now.Speed(time);
+            high.StepX = speed.StepX = words ? 1 : 0.5; high.Scaled(2, sS); speed.Scaled(3, sV); path.Visible = upper; trace.Visible = velocity.Visible && time > 0.02 && upper; trace.To = time; double s = now.At(time) / sS, m = now.Speed(time), up = m * now.Wide;
             dot.Visible = upper && named; dot.To(time, s); dotV.Visible = named && !quiet; dotV.To(time, (pushes ? now.Push(time) : lower ? Own.Speed(time) : m) / sV); lineS.Visible = lineV.Visible = named; lineS.To((time, 0), (time, 10)); lineV.To((time, -9), (time, 9));
-            double wide = 0.55 / Math.Sqrt(1 + Math.Pow(m / sS * US / UX, 2)); tangent.Visible = upper && named; double from = Math.Max(0, time - wide), to = Math.Min(4, time + wide); tangent.To((from, s + (from - time) * m / sS), (to, s + (to - time) * m / sS));
+            double wide = 0.55 / Math.Sqrt(1 + Math.Pow(up / sS * US / UX, 2)); tangent.Visible = upper && named; double from = Math.Max(0, time - wide), to = Math.Min(4, time + wide); tangent.To((from, s + (from - time) * up / sS), (to, s + (to - time) * up / sS));
             speed.Put(g1, t1.Value, 0); speed.Put(g2, t2.Value, 0); speed.Put(g3, (t1.Value + t2.Value) / 2, peak.Value / sV); g1.Visible = g2.Visible = g3.Visible = velocity.Visible && !playing;
             double fly = lower && !pushes ? Own.At(time) / sS : s; drone.Visible = words && upper; drone.At = new V3(-1.35, Math.Min(11, Math.Max(0.35, fly * US)), 0.1); for (int i = 1; i <= 4; i++) drone["Rotor" + i].Turn = new V3(0, (drone["Rotor" + i].Turn.Y + dt * 900 + i * 0.01) % 360, 0);
         }
@@ -156,20 +157,21 @@ namespace Quest.Lab
                 Working = () => new[] { "The velocity has its turning point where `s''(t) = 0`.", $"`{Poly("t", 2 * k, -k * (p + q))} = 0`", $"`t = {(p + q) / 2}` s" }, Show = Look(f, "Where between the highest and the lowest point is the blue graph steepest?", false, 0, true), Prove = Look(f, "Here is the turning point of the velocity graph, and the point of inflection of the height graph.", false, (p + q) / 2.0)
             });
 
-            int u = Random.Next(2) * 2 - 1, z1 = Random.Next(2), z2 = z1 + 2 + Random.Next(2); var g = new Flight { P = z1, Q = z2, K = u * (z2 - z1 == 2 ? 3 : 1.5), C = 0, Plain = true }; g.C = Math.Ceiling(1 - Enumerable.Range(0, 81).Min(i => g.At(i * 0.05)));
+            // Both zeros lie well inside the window, so that the learner sees the sign of f' on both sides of each one. The plane is 4 wide, and shows x from 0 to 8.
+            int u = Random.Next(2) * 2 - 1, z1 = 1 + Random.Next(3), z2 = z1 + 4 + (z1 < 3 ? Random.Next(2) : 0); var g = new Flight { Wide = 2, P = z1 / 2.0, Q = z2 / 2.0, K = u * 12.0 / ((z2 - z1) * (z2 - z1) / 4.0), Plain = true }; g.C = Math.Ceiling(1 - Enumerable.Range(0, 81).Min(i => g.At(i * 0.05)));
             Questions.Add(new Question
             {
                 Concept = "Read a turning point from the graph of f′", Marks = 2, Level = 3, Ask = "Press Show me. The scene now shows only the graph of `f'`, the DERIVATIVE of a function `f`. For which value of `x` does `f` have a local MAXIMUM?",
                 Reply = Reply.Exact(u > 0 ? z1 : z2), Slips = { new Slip { Code = "minimum-for-maximum", Typed = () => $"{(u > 0 ? z2 : z1)}", Help = "At a local maximum, `f` first increases and then decreases. So `f'` changes from positive to negative." }, new Slip { Code = "turning-point-of-derivative", Typed = () => Num((z1 + z2) / 2.0), Help = "That is the turning point of `f'`. There `f` has a point of inflection." } },
                 Working = () => new[] { $"`f'(x) = 0` at `x = {z1}` and `x = {z2}`.", $"At `x = {(u > 0 ? z1 : z2)}` the graph of `f'` goes from above the `x`-axis to below it.", "So `f` increases before this point and decreases after it: a local maximum." },
-                Show = Look(g, "This is the graph of the derivative, and not of f itself. Where is it 0?", true), Prove = Look(g, "Now the graph of f stands above the graph of its derivative.", false, u > 0 ? z1 : z2)
+                Show = Look(g, "This is the graph of the derivative, and not of f itself. Where is it 0?", true), Prove = Look(g, "Now the graph of f stands above the graph of its derivative.", false, (u > 0 ? z1 : z2) / 2.0)
             });
             Questions.Add(new Question
             {
                 Concept = "Where f increases or decreases", Marks = 2, Level = 3, Ask = $"Use the same graph of `f'`. For which values of `x` does `f` {(u > 0 ? "DECREASE" : "INCREASE")}?",
                 Reply = Reply.Interval($"{z1} < x < {z2}"), Slips = { new Slip { Code = "read-slope-of-derivative", Typed = () => u > 0 ? $"x < {Num((z1 + z2) / 2.0)}" : $"x < {Num((z1 + z2) / 2.0)}", Help = "There the graph of `f'` itself goes one way. But look at its SIGN: does it lie above or below the `x`-axis?" }, new Slip { Code = "other-side", Typed = () => $"x < {z1} or x > {z2}", Help = $"`f` {(u > 0 ? "decreases" : "increases")} where `f'(x) {(u > 0 ? "<" : ">")} 0`." } },
                 Working = () => new[] { $"`f` {(u > 0 ? "decreases" : "increases")} where `f'(x) {(u > 0 ? "<" : ">")} 0`.", $"The graph of `f'` lies {(u > 0 ? "below" : "above")} the `x`-axis for `{z1} < x < {z2}`." },
-                Show = Look(g, "Look where the graph lies above or below the x-axis.", true), Prove = Look(g, "Compare the two graphs between the two zeros.", false, (z1 + z2) / 2.0)
+                Show = Look(g, "Look where the graph lies above or below the x-axis.", true), Prove = Look(g, "Compare the two graphs between the two zeros.", false, (z1 + z2) / 4.0)
             });
         }
     }
