@@ -123,5 +123,47 @@ public static partial class LabTests
                 double left = n - o - (c - mine); if (left < 0) continue; var q3 = b.Q("Probability of one cell"); q3.Type($"{left}/{n}"); Is(q3.Got == 3 && q3.Codes[0] == "follow-through", at + q3.Feedback); var q4 = b.Q("One event or the other"); q4.Type($"{n - left}/{n}"); Is(q4.Got == 2 && q4.Codes[0] == "follow-through", at + q4.Feedback);
             }
         });
+        yield return ("exam-probability-bag-tree: the answers agree with taking every pair of beads", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-probability-bag-tree", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                var bagA = NumbersList(e.Problem[1]); int red = (int)bagA[0], blue = (int)bagA[1], red2 = (int)NumbersList(e.Problem[2])[0]; double both = Expr.Read(e.Problem[2].Split('`').Last(t => t.Any(char.IsDigit))).Value;
+                // The part of all the pairs of beads for which it is true. Beads with a number below r are red.
+                double P(int r, int n, bool back, Func<bool, bool, bool> f) { int yes = 0, all = 0; for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) if (back || i != j) { all++; if (f(i < r, j < r)) yes++; } return (double)yes / all; }
+                int nA = red + blue, x = Enumerable.Range(1, 100).Single(k => Math.Abs(P(red2, red2 + k, false, (i, j) => i && j) - both) < 1e-9);
+                Close(A("One of each, without putting back"), P(red, nA, false, (i, j) => i != j), 1e-9, at + "1.2"); Close(A("At least one, with putting back"), P(red, nA, true, (i, j) => !i || !j), 1e-9, at + "1.3"); Close(A("Find the unknown number of beads"), x, 0, at + "x"); Close(A("First blue, then red"), P(red2, red2 + x, false, (i, j) => !i && j), 1e-9, at + "1.5.3");
+                var inX = Expr.Read(b.Q("A probability in terms of x").Reply.Model); foreach (int k in new[] { 1, 4, 9, 13 }) Close(inX.At(_ => k), P(red2, red2 + k, false, (i, j) => i && j), 1e-9, at + "1.5.1");
+                var g = b.Q("Complete a tree diagram").Gaps.All; for (int f = 0; f < 3; f++)
+                {
+                    int fork = f; double Next(bool want) => fork == 0 ? P(red, nA, false, (i, j) => i == want) : P(red, nA, false, (i, j) => i == (fork == 1) && j == want) / P(red, nA, false, (i, j) => i == (fork == 1));
+                    var pair = g[f].Options[g[f].Right].Split('`'); Close(Expr.Read(pair[1]).Value, Next(true), 1e-9, at + "red at fork " + f); Close(Expr.Read(pair[3]).Value, Next(false), 1e-9, at + "blue at fork " + f); Is(g[f].Options.Distinct().Count() == 4, at + "options");
+                }
+                foreach (var q in b.E.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}the slip {s.Code} of {q.Number} is marked right");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 18, $"{at}{b.E.Got} of {b.E.Total}");
+                // The beads that lie in the three trays give the same numbers as the labels on the branches.
+                void Trays(string say)
+                {
+                    b.Wait(0.1); var labels = b.E.Scene.Signs.Where(s => s.Visible && s.Text.Contains("/") && s.At.X < 4).ToArray(); Is(labels.Length == 6, at + say + labels.Length + " branches");
+                    foreach (var (u, w) in new[] { (-5.6, 0.0), (0.0, 2.9), (0.0, -2.9) })
+                    {
+                        var here = b.E.Scene.Props.Where(p => p.Visible && p.Model.Name == "ProbabilityExamBead" && p.Scale == 1 && Math.Abs(p.At.X - u) < 1.2 && Math.Abs(p.At.Z - w) < 1.1).ToArray(); int r = here.Count(p => p["Bead"].Colour == "DC2626");
+                        var two = labels.Where(l => l.At.X > u && l.At.X < u + 5 && (w == 0 || Math.Sign(l.At.Z) == Math.Sign(w)) && (w != 0 || l.At.X < 0)).OrderByDescending(l => l.At.Z).Select(l => l.Text.Trim('`')).ToArray(); Is(two.Length == 2 && two[0] == $"{r}/{here.Length}" && two[1] == $"{here.Length - r}/{here.Length}", $"{at}{say}{string.Join(" ", two)} but {r} of {here.Length} beads are red");
+                    }
+                    double sum = b.E.Scene.Signs.Where(s => s.Visible && s.Text.Contains("/") && s.At.X > 4).Sum(s => Expr.Read(s.Text.Trim('`')).Value); Close(sum, 1, 1e-9, at + say + "the four ends");
+                }
+                b.Pick("bag", "Bag B").Pick("bag", "Bag A"); foreach (string r in new[] { "Goes back", "Stays out" }) { b.Pick("rule", r); Trays(r + ": "); } b.Pick("bag", "Bag B").Set("x", x == 5 ? 4 : 5); Trays("a guess: "); b.Set("x", x); Trays("bag B: ");
+            }
+        });
+        yield return ("exam-probability-bag-tree: the tree hides the answers, and a wrong x is followed through", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-probability-bag-tree", seed); string at = $"seed {seed}: "; int Hidden() { b.Wait(0.1); return b.E.Scene.Signs.Count(s => s.Visible && s.Text == "?"); }
+                Is(Hidden() == 6, at + "bag A gives the branches away"); b.Pick("bag", "Bag B"); Is(Hidden() == 6, at + "bag B gives the branches away"); b.Q("A probability in terms of x").Type(b.Q("A probability in terms of x").Reply.Model); Is(Hidden() == 0 && b.E.Scene.Signs.Count(s => s.Visible && s.Text.Contains("x")) == 7, at + "the branches in terms of x");
+                var six = b.E.Scene.Signs.Where(s => s.Visible && s.Text.Contains("/")).Select(s => Expr.Read(s.Text.Trim('`')).At(_ => 5)).ToArray(); for (int i = 0; i < 6; i += 2) Close(six[i] + six[i + 1], 1, 1e-9, at + "the branches of fork " + i / 2);
+                int k = (int)NumbersList(((ExamProblem)b.E).Problem[2])[0]; var q = b.Q("Find the unknown number of beads"); int mine = int.Parse(q.Reply.Model) + 1; q.Type($"{mine}"); q.Type($"{mine}"); var next = b.Q("First blue, then red"); next.Type($"{mine}/{mine + k} * {k}/{mine + k - 1}"); Is(next.Got == 2, at + next.Feedback);
+            }
+        });
     }
 }

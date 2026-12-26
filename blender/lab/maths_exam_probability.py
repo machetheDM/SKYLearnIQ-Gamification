@@ -103,3 +103,36 @@ def ProbabilityExamPackhouse():
         stacks += [box("crate", (1.9, 1.9, 0.72), (x, y, 0.55 + 0.78 * k), mat("Matte", rnd.choice(("C99A5B", "B98849", "D6AC70")))) for k in range(h)] + [box("pallet", (2.1, 2.1, 0.16), (x, y, 0.08), mat("Matte", "8A6236"))]
     join("Stacks", stacks)
     join("Sky", [box("lamp", (8, 0.8, 0.2), (x, 9, 14), WHITE) for x in (-14, 0, 14)])
+
+
+# ---- the beads and the tree of threads ----------------------------------------------------------------------------------------
+@model
+def ProbabilityExamBead():
+    """A round bead with a hole, 0.38 wide, that lies on z = 0. Colour the part Bead."""
+    ring = [(0.065 + 0.0625 * (1 - math.cos(a)), 0.11 - 0.11 * math.sin(a)) for a in [2 * math.pi * i / 8 for i in range(9)]]
+    join("Bead", [lathe("bead", ring, mat("Paint", "DC2626"), seg=14)], (0, 0, 0))
+
+
+@model
+def ProbabilityExamTray():
+    """A flat wooden tray, 2.7 wide and 2.2 deep. Its inside is at z = 0.06."""
+    wood, edge = mat("Matte", "E2CFA4"), mat("Matte", "8A5A2E")
+    join("Tray", [box("floor", (2.6, 2.1, 0.06), (0, 0, 0.03), wood)] + [box("edge", (2.74, 0.12, 0.2), (0, y, 0.1), edge, 0.03) for y in (-1.05, 1.05)] + [box("edge", (0.12, 2.2, 0.2), (x, 0, 0.1), edge, 0.03) for x in (-1.31, 1.31)])
+
+
+@model
+def ProbabilityExamCraftTable():
+    """Room: a long table with a cloth at a craft market. The cloth is at z = 0. The middle, x -8 to 8 and y -6.5 to 6.8, is clear."""
+    cloth, dot, band = mat("Matte", "8FB3C2"), mat("Matte", "A9C7D3"), mat("Matte", "1F4E79")
+    join("Table", [box("table", (60, 21, 0.5), (0, 0, -0.38), mat("Matte", "9A6B3F")), box("cloth", (40, 18.4, 0.1), (0, 0, -0.07), cloth)] + [box("band", (40, 0.5, 0.02), (0, y, -0.015), band) for y in (-8.6, 8.6)] + [box("band", (40, 0.14, 0.02), (0, y, -0.015), band) for y in (-8.0, 8.0)])
+    join("Pattern", [box("dot", (0.13, 0.13, 0.01), (-19.4 + 1.85 * i + 0.92 * (k % 2), -7.4 + 1.85 * k, -0.017), dot) for i in range(21) for k in range(9)])
+    spools = []
+    for i, (x, y) in enumerate(((-11.5, 4.6), (-12.9, 1.6), (-11.8, -3.9), (11.8, 4.8), (13.1, 2.0), (11.6, -4.4))):
+        c = mat("Paint", ("DC2626", "F5B81C", "059669", "2563EB", "DB2777", "F97316")[i])
+        spools += [tube("end", 0.72, 0.16, (x, y, z), mat("Matte", "C99A5B"), seg=18) for z in (0.08, 1.52)] + [tube("thread", 0.55, 1.3, (x, y, 0.8), c, seg=18)]
+    join("Spools", spools)
+    pots, clay = [], mat("Matte", "8C4A2F")
+    for x, y in ((-15.5, 5.2), (16, 5)):
+        pots.append(lathe("pot", [(0, 0), (0.9, 0), (1.5, 0.8), (1.55, 1.4), (1.1, 2.0), (1.15, 2.2), (0.95, 2.2), (0.9, 1.9), (1.3, 1.3), (0, 0.4)], clay, at=(x, y, 0), seg=20))
+    join("Pots", pots)
+    join("Ground", [box("ground", (160, 100, 0.2), (0, 0, -7), mat("Matte", "B8AE93"))])
