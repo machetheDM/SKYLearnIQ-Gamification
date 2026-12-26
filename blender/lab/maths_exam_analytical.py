@@ -248,3 +248,69 @@ def AnalyticalExamSwallow():
     wings = [side_profile("wing", [(-0.12, 0.02), (0.14, 0.02), (0.02, 0.34), (-0.34, 0.74), (-0.2, 0.36)], 0.02, blue, bevel=0.004), side_profile("wing2", [(-0.1, -0.02), (0.12, -0.02), (0.0, -0.22), (-0.26, -0.42), (-0.16, -0.2)], 0.02, blue, bevel=0.004)]
     tail = [side_profile("tail", [(-0.36, 0.03), (-0.36, -0.03), (-0.72, s * 0.17), (-0.6, s * 0.06)], 0.02, blue, bevel=0.004) for s in (-1, 1)]
     join("Swallow", [body, ball("head", 0.1, (0.36, 0, 0.02), blue), ball("throat", 0.075, (0.4, -0.03, -0.03), rust)] + wings + tail)
+
+
+# ---- exam-analytical-semicircle: the floor of a round hall, 1 unit is 1 m ------------------------------------------------------------------
+@model
+def AnalyticalExamSite():
+    """Room: a building site in the eastern Free State. The land is flat at z = -0.03. A finished hut, sand and bricks stand outside x = -15 to 15 and y = -11 to 11, sandstone hills far behind."""
+    rnd = random.Random(33)
+    parts = [box("veld", (170, 170, 0.2), (0, 30, -0.17), mat("Matte", "B7BF7E")), box("site", (36, 27, 0.05), (0, 0, -0.055), mat("Matte", "D8C7A0"))]
+    parts += [box("track", (4.5, 40, 0.03), (11, -33, -0.055), mat("Matte", "C9B78E"))]
+    join("Ground", parts)
+    wall, thatch, dark = mat("Matte", "E8CFA6"), mat("Matte", "9A7B45"), mat("Matte", "5B3F2A")
+    huts = []
+    for x, y, r in ((-14, 21, 3.6), (-5, 25, 2.9)):
+        huts += [tube("wall", r, 2.5, (x, y, 1.25), wall, seg=36), tube("band", r + 0.02, 0.5, (x, y, 0.3), mat("Matte", "B4532F"), seg=36), lathe("roof", [(r * 1.22, 2.25), (r * 0.62, 4.0), (0.12, 5.3), (0, 5.4)], thatch, at=(x, y, 0), seg=32), box("door", (1.0, 0.2, 2.0), (x, y - r, 1.0), dark), box("window", (0.7, 0.2, 0.6), (x + r * 0.62, y - r * 0.79, 1.5), dark)]
+    join("Huts", huts)
+    heaps = [lathe("sand", [(2.6, 0), (1.5, 0.9), (0.5, 1.45), (0, 1.5)], mat("Matte", "D9B777"), at=(14, 16.5, 0), seg=20), lathe("stone", [(1.8, 0), (1.0, 0.7), (0, 1.0)], mat("Matte", "9CA3AF"), at=(18.2, 15.5, 0), seg=9, smooth=False)]
+    heaps += [box("bricks", (0.62, 0.5, 0.28), (5 + i * 0.66, 17 + j * 0.54, 0.14 + k * 0.3), mat("Matte", rnd.choice(("B4532F", "A94A2B", "C1623B")))) for i in range(5) for j in range(2) for k in range(4 - (i == 4))]
+    join("Heaps", heaps)
+    trees = []
+    for x, y in [(s * rnd.uniform(24, 38), rnd.uniform(-10, 26)) for s in (-1, 1) for _ in range(8)] + [(rnd.uniform(-50, 50), rnd.uniform(36, 55)) for _ in range(16)]:
+        r = rnd.uniform(1.2, 2.2)
+        trees += [from_bmesh("tree", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r), mat("Matte", rnd.choice(("5E7F3C", "6B8A45", "7E9C56"))), at=(x, y, 1.6 + r * 0.5)), tube("trunk", 0.16, 1.8, (x, y, 0.9), mat("Matte", "7A5230"), seg=7)]
+    join("Trees", trees)
+    hills, x = [], -85
+    while x < 85:
+        w, h = rnd.uniform(13, 22), rnd.uniform(7, 13)
+        hills.append(lathe("hill", [(w * 0.8, -0.2), (w * 0.55, h * 0.45), (w * 0.47, h * 0.55), (w * 0.44, h), (0, h * 1.02)], mat("Matte", rnd.choice(("D0B283", "C5A878", "B9A47F"))), at=(x, 100 + rnd.uniform(-6, 6), 0), seg=16))
+        x += w * 0.85
+    join("Hills", hills)
+
+
+@model
+def AnalyticalExamRing():
+    """The first bricks of a round wall: the inner side has a radius of 1, and it is 1 high. Stretch the part Ring: x and z with the radius, y with the height."""
+    rnd = random.Random(8)
+    parts = []
+    for k in range(3):
+        for i in range(34):
+            a = (i + 0.5 * (k % 2)) * math.tau / 34
+            b = box("brick", (0.06, 0.172, 0.31), (1.031 * math.cos(a), 1.031 * math.sin(a), 0.16 + k / 3), mat("Matte", rnd.choice(("B4532F", "A94A2B", "C1623B", "B85C38"))))
+            b.rotation_euler = (0, 0, a)
+            parts.append(b)
+    join("Ring", parts, (0, 0, 0))
+
+
+@model
+def AnalyticalExamBuildersSquare():
+    """A large builder's square of wood that lies flat. Its corner is the origin, and its arms lie along x and y, 2.2 long, outside the angle."""
+    wood, dark = mat("Matte", "E08A1E"), mat("Matte", "7A4A12")
+    parts = [box("arm", (2.5, 0.3, 0.09), (0.95, -0.15, 0.06), wood), box("arm", (0.3, 2.5, 0.09), (-0.15, 0.95, 0.06), wood)]
+    parts += [box("mark", (0.03, 0.13, 0.012), (0.2 * i, -0.07, 0.107), dark) for i in range(1, 11)] + [box("mark", (0.13, 0.03, 0.012), (-0.07, 0.2 * i, 0.107), dark) for i in range(1, 11)]
+    join("Square", parts)
+
+
+@model
+def AnalyticalExamStoneWall():
+    """One metre of a low garden wall of sandstone. It lies along x from the origin, its face is at y = 0 and it goes back to y = 0.4."""
+    rnd = random.Random(4)
+    parts = [box("core", (1, 0.34, 0.5), (0.5, 0.2, 0.25), mat("Matte", "BFA57A"))]
+    for k in range(3):
+        x = 0.0
+        while x < 0.98:
+            w = min(rnd.uniform(0.22, 0.4), 1 - x)
+            parts.append(box("stone", (w - 0.02, 0.4, 0.17), (x + w / 2, 0.2, 0.09 + k * 0.185), mat("Matte", rnd.choice(("D9BE8E", "CDAF7C", "E2CB9F", "C4A46F"))), 0.015))
+            x += w
+    join("Wall", parts)

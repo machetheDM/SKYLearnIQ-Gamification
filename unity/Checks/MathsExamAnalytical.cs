@@ -193,6 +193,59 @@ public static partial class LabTests
                 b = new Bench("exam-analytical-circle-triangle", seed); Wrong("Length of a side", "50"); Full("Area of a right-angled triangle", Exact.Num(25 * r, 2)); Full("Angle in a triangle with two radii", Exact.Num((180 - Math.Atan(50 / r) * 180 / Math.PI) / 2, 1));
             }
         });
+        yield return ("exam-analytical-semicircle: the answers agree with the plan, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); var angles = new HashSet<string>(); int less = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-semicircle", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double Far((double x, double y) k, (double x, double y) l) => Math.Sqrt((k.x - l.x) * (k.x - l.x) + (k.y - l.y) * (k.y - l.y)); (double x, double y) Point1(string c) => NumbersIn(b.Q(c).Reply.Model);
+                var given = Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('='); var left = Expr.Read(given[0]); double r2 = Expr.Read(given[1]).Value, r = Math.Sqrt(r2); double Circle((double x, double y) k) => left.At(n => n == "x" ? k.x : k.y) - r2; seen.Add(string.Join("", e.Problem));
+                var P = NumbersIn(Notation.Split(e.Problem[0]).First(s => s.StartsWith("P("))); Close(Circle(P), 0, 1e-9, at + "P is on the circle");
+                // L: of all the points of the circle it is the one that is farthest from P.
+                var L = Point1("The other end of a diameter"); Close(Circle(L), 0, 1e-9, at + "L is on the circle"); Close(Far(P, L), 2 * r, 1e-9, at + "PL is a diameter"); (double x, double y) M = ((P.x + L.x) / 2, (P.y + L.y) / 2); Close(Circle(M), -r2, 1e-9, at + "M");
+                double d = Expr.Read(b.Q("An unknown coordinate on a circle").Reply.Model).Value; var R = (x: d, y: NumbersList(Notation.Split(e.Problem[1]).First(s => s.StartsWith("R(")).Replace("d", "0"))[1]); Close(Circle(R), 0, 1e-9, at + "R is on the circle");
+                bool more = e.Problem[1].Contains("`d > 0`"); Is(more == d > 0 && (more || e.Problem[1].Contains("`d < 0`")), at + "the sign of d"); int same = 0; for (int x = -40; x <= 40; x++) if (Math.Abs(Circle((x, R.y))) < 1e-9 && x > 0 == more) same++; Is(same == 1, at + "only one value of d"); if (!more) less++;
+                // The angle at L with the cosine rule, and with the solution's own numbers.
+                double lp = Far(L, P), lr = Far(L, R), pr = Far(P, R), angle = Expr.Read(b.Q("Angle between two chords").Reply.Model).Value; Close(angle, Math.Acos((lp * lp + lr * lr - pr * pr) / (2 * lp * lr)) * 180 / Math.PI, 0.0501, at + "the angle at L"); Close(lr * lr + pr * pr, lp * lp, 1e-6, at + "90° at R"); angles.Add(b.Q("Angle between two chords").Reply.Model);
+                foreach (var (row, end) in new[] { (1, P), (3, R) }) { double t = double.Parse(System.Text.RegularExpressions.Regex.Match(b.Q("Angle between two chords").Working()[row], @"([\d,.]+)°`$").Groups[1].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture) * Math.PI / 180; Close(Math.Sin(t) * (end.x - L.x) - Math.Cos(t) * (end.y - L.y), 0, 0.003, at + "an inclination in the solution"); }
+                // V: walk along the drain, and look for the places where it crosses the edge.
+                var line = Expr.Read(Notation.Split(e.Problem[2]).First(s => s.StartsWith("y =")).Split('=')[1]); double Y(double x) => line.At(_ => x); Close(Y(P.x), P.y, 1e-9, at + "the drain goes through P"); var V = Point1("Where a line cuts a circle again"); var cuts = new List<double>();
+                for (int i = -400; i < 400; i++) { double x0 = i * 0.05 + 0.013, x1 = x0 + 0.05; if (Circle((x0, Y(x0))) > 0 == Circle((x1, Y(x1))) > 0) continue; bool sign = Circle((x0, Y(x0))) > 0; for (int j = 0; j < 45; j++) { double half = (x0 + x1) / 2; if (Circle((half, Y(half))) > 0 == sign) x0 = half; else x1 = half; } cuts.Add(x0); }
+                Is(cuts.Count == 2, at + "the drain crosses the edge twice"); double other = cuts.OrderBy(x => Math.Abs(x - P.x)).Last(); Close(other, V.x, 1e-6, at + "V"); Close(Y(other), V.y, 1e-6, at + "V");
+                var quadratic = Expr.Read(Notation.Split(b.Q("Where a line cuts a circle again").Working()[1])[1].Split('=')[0]); foreach (double x in cuts) Close(quadratic.At(_ => x), 0, 1e-4, at + "the quadratic equation"); var first = Notation.Split(b.Q("Where a line cuts a circle again").Working()[0])[1].Split('='); foreach (double x in new[] { 0.0, 1, -3 }) Close(Expr.Read(first[0]).At(_ => x) - r2, Circle((x, Y(x))), 1e-6, at + "the substitution");
+                // The walls: each has one point in common with the circle, all its other points are outside, and they meet at 90°.
+                var wall = Expr.Read(b.Q("Tangent at the second point").Reply.Model.Split('=')[1]); double W(double x) => wall.At(_ => x); Close(W(V.x), V.y, 1e-9, at + "the wall at V"); foreach (double k in new[] { -6, -1, -0.01, 0.01, 1, 6 }) Is(Circle((V.x + k, W(V.x + k))) > 0, at + "the wall stays outside");
+                var proof = b.Q("Two tangents that are perpendicular").Gaps; double Pick(int i) => Expr.Read(proof.All[i].Options[proof.All[i].Right].Trim('`')).Value; double wp = Pick(1); foreach (double k in new[] { -6, -0.01, 0.01, 6 }) Is(Circle((P.x + k, P.y + wp * k)) > 0, at + "the wall at P stays outside"); Close(Pick(0), (P.y - M.y) / (P.x - M.x), 1e-9, at + "the gradient of MP"); Close(1 + wp * (W(1) - W(0)), 0, 1e-9, at + "the walls are perpendicular"); Is(Pick(2) == -1, at + "the product"); foreach (var gap in proof.All) Is(gap.Options.Distinct().Count() == gap.Options.Length && gap.Options.Length >= 3, at + "options of a gap");
+                foreach (var a in e.Questions) Is(a.Working().Length >= Math.Min(2, a.Marks) || a.Gaps != null, at + a.Concept);
+            }
+            Is(seen.Count > 100, $"{seen.Count} different problems"); Is(angles.Count >= 5, $"{angles.Count} different angles"); Is(less > 40 && less < 160, $"{less} of 200 with d < 0");
+        });
+        yield return ("exam-analytical-semicircle: the arms of the square always go through P and L", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("exam-analytical-semicircle", seed); var push = (LabSlider)b.E.Controls.First(c => c.Id == "push"); var P = NumbersIn(Notation.Split(((ExamProblem)b.E).Problem[0]).First(s => s.StartsWith("P("))); var L = NumbersIn(b.Q("The other end of a diameter").Reply.Model); double cx = (P.x + L.x) / 2, cy = (P.y + L.y) / 2; var square = b.E.Scene.Props.First(p => p.Model.Name == "AnalyticalExamBuildersSquare"); var ring = b.E.Scene.Props.First(p => p.Model.Name == "AnalyticalExamRing");
+                Is(push.Min <= -4 && push.Max >= 4, $"seed {seed}: the square can move both ways"); double radius = Math.Sqrt((P.x - cx) * (P.x - cx) + (P.y - cy) * (P.y - cy));
+                foreach (double v in new[] { push.Min, 0, push.Max })
+                {
+                    b.Set("push", v).Wait(0.1); double x = square.At.X - ring.At.X + cx, y = square.At.Z - ring.At.Z + cy; Close(Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)), radius, 1e-9, $"seed {seed}: the corner stays on the edge"); if (v == 0) Close(x, Expr.Read(b.Q("An unknown coordinate on a circle").Reply.Model).Value, 1e-9, $"seed {seed}: the corner starts at R");
+                    // One arm lies along x of the model, and the other one a quarter turn from it. Each points to one end of the diameter.
+                    bool Hits(V3 arm, (double x, double y) k) { var to = square.Place(arm) - square.At; double tx = k.x - x, ty = k.y - y; return Math.Abs(to.X * ty - to.Z * tx) < 1e-6 && to.X * tx + to.Z * ty > 0; } var one = new V3(1, 0, 0); var two = new V3(0, 0, 1); Is(Hits(one, P) && Hits(two, L) || Hits(one, L) && Hits(two, P), $"seed {seed}: the arms at {v}");
+                }
+            }
+        });
+        yield return ("exam-analytical-semicircle: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-semicircle", seed); string at = $"seed {seed}: "; void Wrong(string c, string t) { var q = b.Q(c); q.Type(t); q.Type(t); Is(q.Missed, $"{at}{t} is wrong"); } void Full(string c, string t) { b.Q(c).Type(t); Is(b.Q(c).Got == b.Q(c).Marks, $"{at}{t} follows, but {b.Q(c).Feedback}"); }
+                var P = NumbersIn(Notation.Split(((ExamProblem)b.E).Problem[0]).First(s => s.StartsWith("P("))); var L = NumbersIn(b.Q("The other end of a diameter").Reply.Model); double ry = NumbersList(Notation.Split(((ExamProblem)b.E).Problem[1]).First(s => s.StartsWith("R(")).Replace("d", "0"))[1], d = Expr.Read(b.Q("An unknown coordinate on a circle").Reply.Model).Value;
+                double Way(double x, double y) => Math.Atan2(y, x) * 180 / Math.PI; double Between(double k, double l) { double t = Math.Abs(k - l) % 360; return t > 180 ? 360 - t : t; }
+                double d2 = d + (d > 0 ? 1 : -1); Wrong("An unknown coordinate on a circle", Exact.Num(d2)); Full("Angle between two chords", Exact.Num(Between(Way(P.x - L.x, P.y - L.y), Way(d2 - L.x, ry - L.y)), 1));
+                // A wrong V: the tangent there is perpendicular to the line from M.
+                var V = NumbersIn(b.Q("Where a line cuts a circle again").Reply.Model); double mx = (P.x + L.x) / 2, my = (P.y + L.y) / 2, vx = V.x + (V.x > mx ? 1 : -1); Wrong("Where a line cuts a circle again", $"({Exact.Num(vx)} ; {Exact.Num(V.y)})"); double m = -(vx - mx) / (V.y - my); Full("Tangent at the second point", $"y = ({Exact.Num(-(vx - mx))})/({Exact.Num(V.y - my)})(x - ({Exact.Num(vx)})) + ({Exact.Num(V.y)})");
+            }
+        });
         yield return ("exam-analytical-two-circles: the answers agree with the stage, measured another way", () =>
         {
             var seen = new HashSet<string>(); int left = 0, across = 0;
