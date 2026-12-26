@@ -91,5 +91,55 @@ public static partial class LabTests
                 Fresh(); Twice(one, "17"); double real = Expr.Read(f.Reply.Model).At(_ => k); Follows(two, Exact.Num(real - 34 * k));
             }
         });
+        yield return ("exam-calculus-tangent-road: the answers agree with the two roads, measured another way", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-tangent-road", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr of = Expr.Read(Notation.Split(e.Problem[0])[1].Split('=')[1]); double F(double x) => of.At(_ => x); double Gradient(double x) => (F(x + 1e-5) - F(x - 1e-5)) / 2e-5;
+                Question line = b.Q("Equation of a tangent to a cubic"), where = b.Q("Where the tangent meets the curve again"), angle = b.Q("Angle of inclination of the tangent"), other = b.Q("Another tangent with the same gradient"), values = b.Q("Lines that cut a cubic three times");
+                double p = NumbersList(Notation.Split(e.Problem[1])[1])[0]; var own = Expr.Read(line.Reply.Model.Split('=')[1]); double G(double x) => own.At(_ => x); double m = G(1) - G(0), c = G(0); double[] Pair(Question q) => q.Reply.Model.Trim('(', ')').Split(';').Select(t => Expr.Read(t).Value).ToArray();
+                Close(G(p), F(p), 1e-9, at + "the tangent passes through P"); Close(m, Gradient(p), 1e-4, at + "the gradient at P");
+                // Every place where the two roads meet: walk along the difference in small steps. It touches 0 at P, and changes its sign at Q only.
+                var cross = new List<double>(); for (int i = -20000; i < 20000; i++) { double x = i / 1000.0 + 0.0005, u = F(x) - G(x), v = F(x + 0.001) - G(x + 0.001); if (u * v <= 0) cross.Add(x + 0.0005); }
+                var q = Pair(where); Is(cross.Count == 1, at + "one more meeting point"); Close(q[0], cross[0], 0.002, at + "Q"); Close(q[1], F(q[0]), 1e-9, at + "Q on the old road"); Close(q[1], G(q[0]), 1e-9, at + "Q on the new road"); Is(q[0] != p, at + "Q is not P");
+                double theta = Expr.Read(angle.Reply.Model).Value, turn = Math.Atan2(m > 0 ? q[1] - F(p) : F(p) - q[1], m > 0 ? q[0] - p : p - q[0]) * 180 / Math.PI; Close(theta, (turn + 360) % 180, 0.0051, at + "theta from P and Q");
+                var r = Pair(other); Close(r[1], F(r[0]), 1e-9, at + "R on the old road"); Close(Gradient(r[0]), m, 1e-4, at + "the gradient at R"); Is(r[0] != p, at + "R is not P"); for (int i = -900; i <= 900; i++) { double x = i / 100.0; if (Math.Abs(x - p) > 0.02 && Math.Abs(x - r[0]) > 0.02) Is(Math.Abs(Gradient(x) - m) > 1e-3, at + "no third place with this gradient"); }
+                // Count the meeting points of each third road, and compare with the interval and with the reading in the scene.
+                var range = NumberLine.Read(values.Reply.Model); foreach (var part in e.Questions) { Bench.Answer(part); part.Prove(); b.Wait(0.05); } b.Pick("mode", "A third road, parallel to the new one"); var k = b.E.Controls.OfType<LabSlider>().First(s => s.Id == "k");
+                for (double v = k.Min; v <= k.Max; v += 0.5)
+                {
+                    int count = 0; double tiny = 0.0001; for (int i = -1000; i < 1000; i++) { double x = i / 50.0 + 0.0071, g = F(x) - m * x - v, h = F(x + 0.02) - m * (x + 0.02) - v; if (g * h < 0) count++; else if (Math.Abs(g) < 0.01 && Math.Abs(Gradient(x) - m) < 0.4) for (int j = 0; j < 200; j++) if (Math.Abs(F(x + j * tiny) - m * (x + j * tiny) - v) < 1e-8) { count++; break; } }
+                    b.Set("k", v); b.Wait(0.02); Is((count == 3) == range.Has(v), $"{at}k = {v}: {count} meeting points"); Is(b.Read("Meeting points with the old road") == $"{count}", $"{at}k = {v}: the scene says {b.Read("Meeting points with the old road")}, not {count}");
+                }
+                seen.Add(line.Reply.Model + where.Reply.Model);
+            }
+            Is(seen.Count >= 40, $"only {seen.Count} different roads");
+        });
+        yield return ("exam-calculus-tangent-road: the scene hides the answers until they are found", () =>
+        {
+            var b = new Bench("exam-calculus-tangent-road", 3); var x = b.E.Controls.OfType<LabSlider>().First(s => s.Id == "x"); var k = b.E.Controls.OfType<LabSlider>().First(s => s.Id == "k"); b.Wait(0.1); var plane = b.E.Scene.Planes[0];
+            Is(b.Read("Gradient under the taxi") == "?" && x.Format(1) == "?" && k.Format(1) == "?" && !plane.Numbers, "hidden at first"); foreach (var q in b.E.Questions) { q.Show(); b.Wait(0.1); Is(!plane.Numbers, "Show hides " + q.Concept); }
+            Bench.Answer(b.E.Questions[1]); b.Wait(0.1); Is(!plane.Numbers, "R is still open"); Bench.Answer(b.E.Questions[0]); Bench.Answer(b.E.Questions[3]); b.Wait(0.1); Is(plane.Numbers && x.Format(1) != "?" && k.Format(1) == "?", "Q and R are found, and k is open"); b.Pick("mode", "A taxi on the old road"); Is(b.Read("Gradient under the taxi") != "?", "the gradient");
+            var fresh = new Bench("exam-calculus-tangent-road", 3); Bench.Answer(fresh.E.Questions[1]); fresh.E.Questions[1].Prove(); fresh.Wait(6); var taxi = fresh.E.Scene.Props.First(p => p.Id.StartsWith("AnalyticalTaxi")); var o = fresh.E.Scene.Planes[0].Of(taxi.At); var want = fresh.E.Questions[1].Reply.Model.Trim('(', ')').Split(';'); Close(o.x, Expr.Read(want[0]).Value, 0.01, "the taxi reaches Q"); Close(o.y, Expr.Read(want[1]).Value, 0.01, "the taxi reaches Q");
+        });
+        yield return ("exam-calculus-tangent-road: wrong answers earn the marks that follow from them", () =>
+        {
+            int points = 0, others = 0;
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                Bench b = null; Question[] q = null; void Fresh() { b = new Bench("exam-calculus-tangent-road", seed); q = b.E.Questions.ToArray(); } void Miss(Question a, string t) { a.Type(t); if (!a.Closed) a.Type(t); Is(a.Closed && a.Missed, $"seed {seed}: {a.Concept}: {t} is wrong"); }
+                void Follows(Question a, string t) { a.Type(t); Is(a.Got == a.Marks && a.Codes.Contains("follow-through"), $"seed {seed}: {a.Concept}: {t} follows: {a.Feedback}"); }
+                Fresh(); Expr of = Expr.Read(Notation.Split(((ExamProblem)b.E).Problem[0])[1].Split('=')[1]); double F(double x) => of.At(_ => x); double p = NumbersList(Notation.Split(((ExamProblem)b.E).Problem[1])[1])[0], y = F(p); string N(double v) => Exact.Num(v, 6);
+                double m = Expr.Read(q[0].Reply.Model.Split('=')[1]).At(_ => 1) - Expr.Read(q[0].Reply.Model.Split('=')[1]).At(_ => 0);
+                Miss(q[0], $"y = {N(m)}x + 11,5"); Follows(q[4], $"{N(Math.Min(11.5, F(R(q[3])) - m * R(q[3])))} < k < {N(Math.Max(11.5, F(R(q[3])) - m * R(q[3])))}");
+                Fresh(); Miss(q[0], $"y = -5x + {N(y + 5 * p)}"); Follows(q[2], "101,31");
+                // With this line through P, the other meeting points are the roots of a quadratic equation: divide by x − p.
+                double s = (F(3) - 3 * F(2) + 3 * F(1) - F(0)) / 6, b2 = (F(1) + F(-1)) / 2 - F(0), b1 = F(1) - F(0) - s - b2, w = b2 + s * p, u = b1 + 5 + w * p, d = w * w - 4 * s * u; if (d > 0.01) { double x = (-w + Math.Sqrt(d)) / (2 * s); if (Math.Abs(x) < 19 && Math.Abs(x - p) > 0.1) { Follows(q[1], $"({Exact.Fixed(x, 2)} ; {Exact.Fixed(-5 * x + y + 5 * p, 2)})"); points++; } }
+                double e2 = b2 * b2 - 3 * s * (b1 + 5); if (e2 > 0.01) { double x = (-b2 - Math.Sqrt(e2)) / (3 * s); if (Math.Abs(x - p) > 0.1) { Follows(q[3], $"({Exact.Fixed(x, 2)} ; {Exact.Fixed(F(x), 2)})"); others++; } }
+                Fresh(); Miss(q[3], "(20 ; 3)"); double c = Expr.Read(q[0].Reply.Model.Split('=')[1]).At(_ => 0), z = 3 - 20 * m; Follows(q[4], $"{N(Math.Min(c, z))} < k < {N(Math.Max(c, z))}");
+            }
+            Is(points > 5 && others > 5, $"{points} and {others} answers were tried"); static double R(Question a) => Expr.Read(a.Reply.Model.Trim('(', ')').Split(';')[0]).Value;
+        });
     }
 }
