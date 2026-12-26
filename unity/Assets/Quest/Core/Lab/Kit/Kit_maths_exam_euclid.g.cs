@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Model[] All =
         {
-
+            new Model("EuclidExamRoadCut", new[] { "Layers", "Light", "Pipe", "Rail", "Sky", "Soil", "Stones", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

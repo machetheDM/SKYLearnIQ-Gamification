@@ -8,6 +8,44 @@ public static partial class LabTests
 {
     public static IEnumerable<(string, Action)> MathsExamEuclid()
     {
-        yield break;
+        yield return ("maths euclid exam: every problem fits, and uses the accepted reasons", () =>
+        {
+            foreach (var make in Catalogue.All.Where(m => m().Topic == MathsTopic.Euclid && m() is MathsProblem)) for (int seed = 1; seed <= 12; seed++)
+            {
+                var e = make(); e.Start(seed); for (int i = 0; i < 5; i++) e.Step(0.02); Apart(e, "at the start"); Fits(e, "at the start"); Is(e.Total >= 14 && e.Total <= 20, $"{e.Id}: {e.Total} marks"); Is(2 * e.Questions.Where(q => q.Reply != null).Sum(q => q.Marks) >= e.Total, e.Id + ": half of the marks must be typed");
+                foreach (var q in e.Questions)
+                {
+                    if (q.Gaps != null && q.Gaps.Heads.Last() == "Reason") foreach (var row in q.Gaps.Rows.Select(row => Gaps.Columns(row).Last())) if (row != "") for (int i = 0; i < q.Gaps.All.Length; i++) if (row == $"[{i}]") foreach (var o in q.Gaps.All[i].Options) Is(EuclidReason.Accepted(o), $"{e.Id}: '{o}' isn't an accepted reason");
+                    q.Show(); for (int i = 0; i < 10; i++) e.Step(0.05); Whole(e, "after Show"); Apart(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept); Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 10; i++) e.Step(0.05); Whole(e, "after Prove"); Apart(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
+                }
+            }
+        });
+        yield return ("exam-euclid-chord-lengths: the lengths are right when the circle is searched for them", () =>
+        {
+            // How far from the centre is the chord of this width in a circle with radius r? Halve the interval, without Pythagoras.
+            double Level(double r, double width) { double lo = 0, hi = Math.PI / 2; for (int i = 0; i < 60; i++) { double a = (lo + hi) / 2; if (EuclidBoard.Length((r * Math.Cos(a), r * Math.Sin(a)), (-r * Math.Cos(a), r * Math.Sin(a))) > width) lo = a; else hi = a; } return r * Math.Sin(lo); }
+            double Value(Question q) => Expr.Read(q.Reply.Model).Value;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-chord-lengths", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; double r = NumbersList(e.Problem[0])[0], ab = NumbersList(e.Problem[1])[0]; Question om = b.Q("Distance from the centre to a chord"), deep = b.Q("Depth from the radius"), rise = b.Q("Two parallel chords on both sides of the centre"), radius = b.Q("Radius from a chord and its distance");
+                double cd = NumbersList(rise.Ask)[0], d = Level(r, ab), up = Math.Round(Level(r, cd), 6); Close(Value(om), d, 1e-6, at + ": OM"); Close(Value(deep), r - d, 1e-6, at + ": depth"); Close(Value(rise), d + up, 1e-6, at + ": rise");
+                // The pins of the scene, before and after the rain.
+                rise.Show(); b.Wait(0.04); var p = Pins(b); foreach (var name in "ABCDT") Close(p[$"{name}"].radius, r, 1e-7, $"{at}: {name} is on the circle"); Close(Far(p["A"], p["B"]), ab, 1e-6, at + ": AB"); Close(Far(p["C"], p["D"]), cd, 1e-6, at + ": CD"); Close(Far(p["M"], p["N"]), Value(rise), 1e-6, at + ": MN"); Close(Far(p["M"], p["T"]), Value(deep), 1e-6, at + ": MT"); Is(p["N"].y > 0 && p["M"].y < 0, at + ": O lies between the chords");
+                // The second pipe: measure the angle and the lengths in the scene, with OK as the scale.
+                radius.Show(); b.Wait(0.04); p = Pins(b); var n = Notation.Split(radius.Ask).Where(t => t.Contains("=")).Select(t => Expr.Read(t.Split('=')[1]).Value).ToArray(); double one = n[1] / Far(p["O"], p["K"]); (double, double) V(string s) => (p[s].x, p[s].y);
+                Close(EuclidBoard.Angle(V("O"), V("K"), V("B")), 90, 1e-7, at + ": the angle at K"); Close(one * Far(p["A"], p["B"]), n[0], 1e-6, at + ": AB of the second pipe"); Close(one * Far(p["O"], p["B"]) / 2, Value(radius), 1e-6, at + ": the radius of the small circle");
+                Close(EuclidBoard.Through(V("O"), V("K"), V("B")).r * one, Value(radius), 1e-6, at + ": the circle through O, K and B");
+                // The scene doesn't show an answer before its question is closed, also not at another level.
+                b.Press("back").Wait(0.04); Is(b.Read("Depth of the water") == "?", at + ": the depth is hidden"); Bench.Answer(b.E.Questions[0]); Bench.Answer(om); Bench.Answer(deep); b.Set("depth", r + up).Wait(0.04); Is(b.Read("Depth of the water") == "?" && b.E.Scene.Signs.All(s => !s.Visible || !s.Text.StartsWith($"{up} ")), at + ": ON is hidden"); Is(b.Read("Width of the surface") == Exact.Num(cd) + " cm", $"{at}: the width at the new level is {b.Read("Width of the surface")}, not {cd}");
+            }
+        });
+        yield return ("exam-euclid-chord-lengths: a wrong OM still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                AlgebraFollows("exam-euclid-chord-lengths", seed, "Distance from the centre to a chord", "10,5", "Depth from the radius", b => Exact.Num(NumbersList(((ExamProblem)b.E).Problem[0])[0] - 10.5));
+                AlgebraFollows("exam-euclid-chord-lengths", seed, "Distance from the centre to a chord", "10,5", "Two parallel chords on both sides of the centre", b => { double r = NumbersList(((ExamProblem)b.E).Problem[0])[0], c = NumbersList(b.Q("Two parallel chords on both sides of the centre").Ask)[0] / 2; return Exact.Num(10.5 + Math.Sqrt(r * r - c * c)); });
+            }
+        });
     }
 }
