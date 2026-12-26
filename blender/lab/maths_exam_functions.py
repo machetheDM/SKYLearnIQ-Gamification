@@ -140,3 +140,57 @@ def FunctionsExamKite():
     parts += [pipe("spine", [(0.8, 0, 0.8), (-0.35, 0, -0.35)], 0.02, DARK, 6), pipe("spar", [(-0.5, 0, 0.42), (0.42, 0, -0.5)], 0.018, DARK, 6)]
     parts.append(pipe("tail", [(-0.35 - i * 0.07 + 0.06 * math.sin(i * 0.9), 0, -0.35 - i * 0.1 - 0.06 * math.sin(i * 0.9)) for i in range(18)], 0.022, mat("Matte", "E11D48"), 6))
     join("Kite", parts, (0, 0, 0))
+
+
+# ---- the steel wave at the beach --------------------------------------------------------------------------------------------
+@model
+def FunctionsExamRover():
+    """A small robot for a beach, about 1 unit high, that stands on z = 0 and drives to the right."""
+    dark, steel, body, glass = mat("Matte", "26323F"), mat("Metal", "C9CED6"), mat("Paint", "F97316"), mat("Paint", "38BDF8")
+    parts = [box("body", (0.86, 0.5, 0.26), (0, 0, 0.4), body, 0.06), box("deck", (0.5, 0.4, 0.05), (-0.08, 0, 0.55), dark, 0.02), pipe("mast", [(0.2, 0, 0.53), (0.2, 0, 0.84)], 0.032, steel, 8)]
+    parts += [box("head", (0.26, 0.3, 0.17), (0.23, 0, 0.92), body, 0.04), tube("eye", 0.055, 0.05, (0.37, -0.07, 0.92), glass, "X", 14), tube("eye", 0.055, 0.05, (0.37, 0.07, 0.92), glass, "X", 14), pipe("wire", [(-0.32, 0, 0.53), (-0.38, 0, 0.98)], 0.014, dark, 6), ball("tip", 0.035, (-0.38, 0, 0.99), mat("Paint", "DC2626"))]
+    for s in (-1, 1):
+        parts += [tube("wheel", 0.17, 0.14, (x, s * 0.3, 0.17), dark, "Y", 18) for x in (-0.32, 0, 0.32)] + [tube("hub", 0.07, 0.16, (x, s * 0.3, 0.17), steel, "Y", 12) for x in (-0.32, 0, 0.32)]
+    join("Rover", parts, (0, 0, 0))
+
+
+# ---- the soup in the freezer -------------------------------------------------------------------------------------------------
+@model
+def FunctionsExamColdRoom():
+    """Room: a kitchen behind the plane. The floor is at z = -7, and the wall stands at y = 3."""
+    wall, line, steel, dark = mat("Matte", "E3EDF2"), mat("Matte", "CEDCE4"), mat("Metal", "C9CED6"), mat("Matte", "5B6B7A")
+    parts = [box("wall", (120, 0.4, 60), (0, 3.2, 8), wall)]
+    parts += [box("line", (120, 0.42, 0.05), (0, 3.18, z * 1.6 - 7), line) for z in range(1, 16)] + [box("line", (0.05, 0.42, 26), (x * 2.4, 3.18, 6), line) for x in range(-20, 21)]
+    join("Wall", parts)
+    join("Floor", [box("floor", (120, 40, 0.3), (0, -13, -7.15), mat("Matte", "B7C2C8")), box("strip", (120, 0.2, 0.5), (0, 2.95, -6.75), dark)])
+    rnd, goods = random.Random(5), []
+    for side in (-1, 1):
+        for z in (-3.4, -0.2, 3.0):
+            goods.append(box("shelf", (9, 1.5, 0.14), (side * 16.5, 2.2, z), steel, 0.02))
+            for i in range(6):
+                x, h = side * 16.5 - 3.6 + i * 1.45, rnd.uniform(0.8, 1.5)
+                if rnd.random() < 0.5:
+                    goods += [tube("pot", 0.5, h * 0.7, (x, 2.2, z + 0.07 + h * 0.35), steel, seg=20), tube("lid", 0.53, 0.07, (x, 2.2, z + 0.1 + h * 0.7), dark, seg=20)]
+                else:
+                    goods.append(box("crate", (1.05, 1.0, h * 0.8), (x, 2.2, z + 0.07 + h * 0.4), mat("Matte", ("E8A33D", "4F9D8E", "D9694F", "7C93B8")[rnd.randrange(4)]), 0.04))
+    join("Shelves", goods)
+
+
+@model
+def FunctionsExamFreezer():
+    """An open freezer, 3.6 wide and 2.7 high, that stands on z = 0. The part Soup can take any colour, and Ice is the frost on the jar. A thermometer has its place at x = 1.15."""
+    steel, inside, frost, dark = mat("Metal", "C9CED6"), mat("Matte", "D6E8F2"), mat("Matte", "F7FCFF"), mat("Matte", "334155")
+    parts = [box("back", (3.4, 0.08, 2.5), (0, 0.5, 1.35), inside), box("top", (3.6, 1.1, 0.13), (0, 0, 2.635), steel, 0.03), box("foot", (3.6, 1.1, 0.16), (0, 0, 0.08), steel, 0.03)]
+    parts += [box("side", (0.13, 1.1, 2.5), (s * 1.735, 0, 1.35), steel, 0.03) for s in (-1, 1)] + [box("snow", (3.34, 0.9, 0.06), (0, 0.05, 0.18), frost, 0.02)]
+    for i in range(14):
+        x = -1.55 + i * 0.24
+        parts.append(tube("icicle", 0.035, 0.12 + 0.1 * (i * 7 % 5) / 4, (x, 0.1, 2.5 - 0.06 - 0.05 * (i * 7 % 5) / 4), frost, seg=6, top=0.012))
+    parts += [box("card", (0.62, 0.06, 2.05), (1.15, 0.1, 1.33), WHITE, 0.03), box("edge", (0.68, 0.05, 2.11), (1.15, 0.13, 1.33), dark, 0.03)]
+    join("Case", parts, (0, 0, 0))
+    join("Soup", [lathe("soup", [(0, 0.22), (0.72, 0.22), (0.8, 0.3), (0.8, 1.42), (0.7, 1.58), (0, 1.58)], mat("Paint", "FFFFFF"), at=(-0.5, 0, 0), seg=32)], (0, 0, 0))
+    join("Lid", [tube("lid", 0.66, 0.2, (-0.5, 0, 1.68), dark, seg=28), tube("ring", 0.71, 0.08, (-0.5, 0, 1.6), steel, seg=28), box("label", (0.8, 0.06, 0.5), (-0.5, -0.79, 0.86), mat("Matte", "FFF7E0"), 0.02)], (0, 0, 0))
+    ice, rnd = [], random.Random(3)
+    for i in range(26):
+        a, z = math.radians(-168 + i * 6.2), rnd.choice((0.34, 0.46, 1.2, 1.32, 1.42)) + rnd.uniform(-0.04, 0.04)
+        ice.append(from_bmesh("ice", lambda bm, r=rnd.uniform(0.07, 0.13): bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), frost, at=(-0.5 + 0.8 * math.cos(a), 0.8 * math.sin(a), z)))
+    join("Ice", ice, (0, 0, 0))

@@ -262,5 +262,72 @@ public static partial class LabTests
                 AlgebraFollows(id, seed, meet, "(20 ; 23)", "The area of a triangle between a line and its inverse", b => { double c = B(b); return N(Math.Abs(20 * (c - 0) + 0 * (0 - 23) + c * (23 - c)) / 2); });
             }
         });
+        yield return ("exam-functions-log-graph: the answers are right when the beach is measured", () =>
+        {
+            var seen = new HashSet<string>(); var signs = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-log-graph", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); FunctionsSlips(e, at); var given = Notation.Split(e.Problem[1]);
+                var B = NumbersIn(given.First(t => t.StartsWith("B("))); double h = Expr.Read(given.First(t => t.StartsWith("P(k")).Split(';')[1].Trim(' ', ')')).Value; var zone = Q("Where a logarithm lies between two values"); var product = Q("The sign of x·f(x)"); seen.Add(e.Problem[1] + zone.Ask); signs.Add(AlgebraIn(product.Ask)[1]);
+                // The base by a search, and then only this f, which is worked out with natural logarithms.
+                double a = Seek(t => Math.Pow(t, B.y) - B.x, 0, 1.01, 20); Close(AlgebraAnswer(Q("The base of a logarithm from a point")), a, 1e-6, at + "the base"); Func<double, double> f = x => x > 0 ? Math.Log(x) / Math.Log(a) : double.NaN; Close(f(B.x), B.y, 1e-6, at + "B is on f");
+                double Where(double height) => Seek(x => f(x) - height, 0, 1e-6, 60); var A = NumbersIn(Q("The x-intercept of a logarithm").Reply.Model); Close(A.x, Where(0), 1e-6, at + "A"); Close(A.y, 0, 1e-9, at + "A"); double k = AlgebraAnswer(Q("A point on a logarithm")); Close(k, Where(h), 1e-5, at + "k");
+                AlgebraTruth(at, Q("Domain of a logarithm"), v => Expr.Real(f(v)));
+                // The mirror y = x stands in the middle between P and its image, and at 90° to the line that joins them.
+                var image = NumbersIn(Q("The image of a point in y = x").Reply.Model); Close((k + image.x) / 2, (h + image.y) / 2, 1e-9, at + "the middle is on the mirror"); Close(image.y - h, -(image.x - k), 1e-9, at + "90° to the mirror"); Is(Math.Abs(image.x - k) > 0.5, at + "P' is P");
+                var g = FunctionsRead(Q("The inverse of a logarithm").Reply.Model); foreach (double v in new[] { -3, -0.4, 0, 1, 2.3 }) { Close(f(g(v)), v, 1e-6, at + "f undoes g"); Is(g(v) > v, at + "the wave does not cut the mirror"); } Close(g(image.x), image.y, 1e-6, at + "P' is on g");
+                var asked = AlgebraIn(zone.Ask).First(t => t.Contains("f(x)")); bool closed = asked.Contains("<="); var ends = asked.Split(new[] { closed ? "<=" : "<" }, StringSplitOptions.None); double low = Expr.Read(ends[0]).Value, high = Expr.Read(ends[2]).Value; Is(low < 0 && high > 0 && low != B.y, at + "the tides");
+                AlgebraTruth(at, zone, v => f(v) > low && f(v) < high, -2.0031, 20, 0.0125); var wet = NumberLine.Read(zone.Reply.Model).Pieces.Single(); Close(wet.Low, Where(low), 1e-5, at + "low tide"); Close(wet.High, Where(high), 1e-5, at + "high tide"); Is(NumberLine.Read(zone.Reply.Model).Has(wet.Low) == closed && NumberLine.Read(zone.Reply.Model).Has(wet.High) == closed, at + "the ends");
+                string sign = AlgebraIn(product.Ask)[1]; AlgebraTruth(at, product, v => { double y = v * f(v); return sign.Contains("<=") ? y <= 1e-12 : sign.Contains(">=") ? y >= -1e-12 : sign.Contains("<") ? y < -1e-12 : y > 1e-12; }, -5, 20, 0.125);
+                // The sail with the shoelace formula, from the place that the text gives for K.
+                var K = (x: image.x, y: h); double sail = Math.Abs(k * (K.y - image.y) + K.x * (image.y - h) + image.x * (h - K.y)) / 2; Close(AlgebraAnswer(Q("The area of a triangle between a graph and its inverse")), sail, 1e-6, at + "the sail"); Is(f(K.x) < h - 0.3, at + "the sail is above the sand");
+                if (seed > 40) continue;
+                var plane = e.Scene.Planes[0]; foreach (var (x, y) in new[] { (A.x, A.y), B, (k, h), image }) Is(plane.Inside(x, y), at + "a point is outside the picture"); foreach (var q in e.Questions) Bench.Answer(q); var rover = e.Scene.Props.First(p => p.Model.Name == "FunctionsExamRover");
+                foreach (double y in new[] { low, 0.5, h }) { b.Set("y", y).Set("tide", y).Wait(0.04); var here = plane.Of(rover.At); Close(f(here.x), y, 1e-6, at + "the robot is on the sand"); Close(here.y, y, 1e-9, at + "the height of the robot"); Close(Expr.Read(b.Read("The sea ends at").Trim('`').Split('=')[1]).Value, Where(y), 1e-3, at + "the edge of the water"); }
+            }
+            Is(seen.Count > 25 && signs.Count == 4, $"only {seen.Count} different problems and {signs.Count} signs");
+        });
+        yield return ("exam-functions-log-graph: a wrong base, k or P' still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-log-graph", first = "The base of a logarithm from a point", far = "A point on a logarithm", image = "The image of a point in y = x", area = "The area of a triangle between a graph and its inverse"; string H(Bench b) => Notation.Split(((ExamProblem)b.E).Problem[1]).First(t => t.StartsWith("P(k")).Split(';')[1].Trim(' ', ')');
+                AlgebraFollows(id, seed, first, "9", far, b => $"9^({H(b)})"); AlgebraFollows(id, seed, first, "9", "The inverse of a logarithm", _ => "y = 9^x"); AlgebraFollows(id, seed, far, "20", image, b => $"({H(b)} ; 20)"); AlgebraFollows(id, seed, far, "20", area, b => $"(20 - {H(b)})^2/2");
+                AlgebraFollows(id, seed, first, "9", "Where a logarithm lies between two values", b => { var t = AlgebraIn(b.Q("Where a logarithm lies between two values").Ask).First(s => s.Contains("f(x)")).Split(' '); return $"9^({t[0]}) {t[1]} x {t[3]} 9^({t[4]})"; });
+                FunctionsFollows(id, seed, image, b => $"({H(b)} ; 30)", area, b => $"(30 - {H(b)}) * ({b.Q(far).Reply.Model} - {H(b)})/2");
+            }
+        });
+        yield return ("exam-functions-log-inverse: the answers are right when the soup is measured", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-log-inverse", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); FunctionsSlips(e, at); var given = Notation.Split(e.Problem[1]); var f = FunctionsRead(given.First(t => t.StartsWith("f(x) ="))); double s = Expr.Read(given.First(t => t.StartsWith("x >=")).Substring(4)).Value, top = f(s);
+                double End(Question q, string letter) { var t = q.Reply.Model.Split('='); Is(t[0].Trim() == letter, at + "the letter of the asymptote"); return Expr.Read(t[1]).Value; } double low = End(Q("The asymptote of an exponential function"), "y"); Close(f(40), low, 1e-6, at + "the asymptote of f"); Close(End(Q("The asymptote of the inverse"), "x"), low, 1e-9, at + "the asymptote of the inverse");
+                var B = NumbersIn(Q("The x-intercept of an exponential function").Reply.Model); Close(B.x, FunctionsZeros(f, -6.0137, 12).Single(), 1e-6, at + "B"); Close(B.y, 0, 1e-9, at + "B"); Is(B.x > s, at + "B is on the graph");
+                // The time at a temperature, by a search on f alone. The formula for the inverse must give the same time.
+                double Time(double y) => Seek(f, y, s - 1e-9, 60); var inverse = FunctionsRead(Q("The inverse of an exponential function with a shift").Reply.Model); foreach (double y in new[] { low + 0.02, low + 0.7, low + 1, 0, top / 2, top }) Close(inverse(y), Time(y), 1e-5, at + "the inverse"); Is(!Expr.Real(inverse(low - 0.5)), at + "colder than the freezer");
+                bool Exists(double y) => y > low + 1e-9 && y <= top + 1e-9; AlgebraTruth(at, Q("The domain of the inverse"), y => Exists(y) && Math.Abs(f(Time(y)) - y) < 1e-6);
+                var sign = Q("The sign of the inverse"); bool before = sign.Ask.Contains("< 0"); AlgebraTruth(at, sign, y => Exists(y) && (before ? Time(y) < -1e-6 : Time(y) >= -1e-6));
+                // h: walk over all its points to the right of the given place, and collect the heights.
+                var range = Q("The y-values of the shifted inverse"); double d = double.Parse(range.Ask.Split(new[] { "moved " }, StringSplitOptions.None)[1].Split(' ')[0]); string from = AlgebraIn(range.Ask).Last(); bool open = !from.Contains("="); double start = Expr.Read(from.Split('>')[1].Trim('=', ' ')).Value; var answer = NumberLine.Read(range.Reply.Model.Replace("y", "x"));
+                double most = double.MinValue, least = double.MaxValue; for (int i = 1; i <= 2000; i++) { double y = start - d + (top - start + d) * i / 2000, x = Time(y); most = Math.Max(most, x); least = Math.Min(least, x); if (i < 2000) Is(answer.Has(x), at + "a height of h"); } var piece = answer.Pieces.Single(); Close(piece.Low, least, 1e-4, at + "the lowest"); Close(piece.High, Time(start - d), 1e-5, at + "the highest"); Is(piece.High - most < 0.03 && answer.Has(piece.High) == !open && answer.Has(piece.Low), at + "the ends"); Is(start - d > low + 0.5, at + "the place is on the graph");
+                seen.Add(e.Problem[1] + sign.Ask + range.Ask); kinds.Add($"{before}{open}"); if (seed > 40) continue;
+                // The drawing: before 1.2 nothing can be drawn. Then the three points, placed with the sliders, are images of points on f, and each one earns a mark.
+                var draw = Q("Draw the graph of the inverse"); draw.CheckDrawing(); Is(!draw.Closed && draw.Got == 0 && e.Scene.Handles.Where(h => h.Id != "time").All(h => !h.Visible), at + "the drawing is closed at first"); Bench.Answer(Q("The x-intercept of an exponential function")); Bench.Answer(Q("The asymptote of the inverse")); b.Wait(0.04); Is(e.Scene.Handles.Count(h => h.Visible) == 4, at + "now the learner can draw");
+                b.Pick("point", "J, on the `x`-axis").Set("px", f(0)).Pick("point", "`D'`").Set("px", top).Set("py", s); draw.CheckDrawing(); Is(!draw.Closed && draw.Codes.Last() == "points-wrong", at + "K is still wrong"); b.Pick("point", "K, on the `y`-axis").Set("py", Time(0)); draw.CheckDrawing(); Is(draw.Closed && draw.Got > 0, $"{at}the drawing: {draw.Feedback}");
+                foreach (var q in e.Questions.Where(q => !q.Closed)) Bench.Answer(q); b.Set("t", 0.5).Set("shift", 0).Wait(0.04); var image = NumbersIn(b.Read("On the graph of `f^-1`").Trim('`')); Close(image.x, f(0.5), 0.0051, at + "the reading"); Close(image.y, 0.5, 1e-9, at + "the reading"); Is(b.Read("The clock") == "12:30", at + "the clock"); Is(b.Read("The soup") == Quest.Text.Num(f(0.5) * 10, 0) + " °C", at + "the temperature");
+                foreach (var (x, y) in new[] { (s, top), (top, s), (top + d, s), (B.x, 0), (0, f(0)) }) Is(e.Scene.Planes[0].Inside(x, y), at + "a point is outside the picture");
+            }
+            Is(seen.Count > 45 && kinds.Count == 4, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-functions-log-inverse: a wrong asymptote or a wrong B still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-log-inverse", zero = "The x-intercept of an exponential function"; AlgebraFollows(id, seed, "The asymptote of an exponential function", "y = 9", "The asymptote of the inverse", _ => "x = 9");
+                var b = new Bench(id, seed); b.Q(zero).Type("(1.5 ; 0)"); b.Q(zero).Type("(1.5 ; 0)"); Bench.Answer(b.Q("The asymptote of the inverse")); var draw = b.Q("Draw the graph of the inverse"); draw.Solve(); b.Pick("point", "K, on the `y`-axis").Set("py", 1.5); draw.CheckDrawing(); Is(draw.Got == draw.Marks, $"seed {seed}: K follows from B, but {draw.Feedback}");
+            }
+        });
     }
 }

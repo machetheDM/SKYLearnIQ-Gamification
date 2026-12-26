@@ -13,6 +13,8 @@ namespace Quest.Lab
             () => new WetlandRoad(),
             () => new TheatreLights(),
             () => new DeltaKite(),
+            () => new SteelWave(),
+            () => new SoupFreezer(),
         };
     }
 }
