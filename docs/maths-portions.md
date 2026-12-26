@@ -55,7 +55,6 @@ two-circles, question 1.
 
 **Trigonometry** (questions 5 to 7 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-3 graph-shift, 4 graphs-cross: question 6 of November 2022, June 2023, November 2023 and June 2024 is all graphs, with the number of solutions and inequalities read from the graph.
 5 rule-proof, 6 two-dimensions, 7 tower-letters, 8 net-stage (question 7).
 Not placed yet: a long product of tan values (June 2025); sin 10° in k (November 2025); half angles in p with 45° (November 2024); 3 tan 4x = −2 cos 4x with "show that this is the only solution" (June 2023); an equation inside an arithmetic sequence (November 2025) or exponents with sin x < 0 (June 2026).
 
