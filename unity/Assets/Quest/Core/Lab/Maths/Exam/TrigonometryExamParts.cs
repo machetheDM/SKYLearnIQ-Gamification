@@ -40,26 +40,28 @@ namespace Quest.Lab
         }
     }
 
-    /// <summary>A white board with the graph of a function of x from 0° to 360°, which takes the place of the scene when a question is about a graph.</summary>
+    /// <summary>A white board with the graph of a function of x from 0°, up to 360° or a smaller angle, which takes the place of the scene when a question is about a graph.</summary>
     class TrigonometryGraph
     {
-        public readonly Plane Plane; public readonly Curve Curve; public readonly List<Spot> Spots = new List<Spot>(); readonly Name name; readonly List<Outline> marks = new List<Outline>(); readonly List<Name> names = new List<Name>();
+        public readonly Plane Plane; public readonly Curve Curve; public readonly List<Spot> Spots = new List<Spot>(); readonly Name name; readonly List<Outline> marks = new List<Outline>(); readonly List<Curve> curves = new List<Curve>(); readonly List<Name> names = new List<Name>();
 
         /// <summary>The board is 7 wide and 4.4 high, with its middle at a place in the scene.</summary>
-        public TrigonometryGraph(Scene scene, V3 middle, string text, Func<double, double> f, double low, double high, double stepX = 90, double stepY = 0)
+        public TrigonometryGraph(Scene scene, V3 middle, string text, Func<double, double> f, double low, double high, double stepX = 90, double end = 360)
         {
-            low = Math.Min(low, 0); high = Math.Max(high, 0); double tall = high - low; low -= 0.18 * tall; high += 0.26 * tall; double ux = 7 / 380.0, uy = 4.4 / (high - low);
-            Plane = new Plane(scene, -10, 370, low, high, ux, uy, middle + new V3(-180 * ux, -(low + high) / 2 * uy, 0)) { StepX = stepX, StepY = stepY, TextX = v => $"{v}°", BoardAlpha = 1 };
-            Curve = Plane.Curve(Red, f); Curve.From = 0; Curve.To = 360; name = Plane.Name(text, 0, 0, 90, Red); names.Add(name);
+            low = Math.Min(low, 0); high = Math.Max(high, 0); double tall = high - low; low -= 0.18 * tall; high += 0.26 * tall; double ux = 7 / (end * 380 / 360), uy = 4.4 / (high - low);
+            Plane = new Plane(scene, -end / 36, end * 37 / 36, low, high, ux, uy, middle + new V3(-end / 2 * ux, -(low + high) / 2 * uy, 0)) { StepX = stepX, TextX = v => $"{v}°", BoardAlpha = 1 };
+            Curve = Plane.Curve(Red, f); Curve.From = 0; Curve.To = end; curves.Add(Curve); name = Plane.Name(text, 0, 0, 90, Red); names.Add(name);
         }
         /// <summary>Puts the name of the graph next to a point of the graph.</summary>
         public TrigonometryGraph Named(double x, double side) { name.To(x, Curve.F(x)); name.Side = side; return this; }
         public Spot Spot(double x, string text, double side, bool open = false) { var s = Plane.Spot(open ? Red : "7C3AED", x, Curve.F(x), text, side); s.Open = open; Spots.Add(s); return s; }
+        /// <summary>A second graph on the same board.</summary>
+        public Curve Also(string colour, string text, Func<double, double> f, double at, double side) { var c = Plane.Curve(colour, f); c.From = 0; c.To = Curve.To; curves.Add(c); names.Add(Plane.Name(text, at, f(at), side, colour)); return c; }
         /// <summary>A thick line on the x-axis.</summary>
         public Outline Mark(double from, double to, string colour) { var l = Plane.Line(colour, (from, 0), (to, 0)); l.Pixels = 6; marks.Add(l); return l; }
         public void See(bool on)
         {
-            Plane.Show(on); Curve.Visible = on; foreach (var n in names) n.Visible = on; foreach (var l in marks) l.Visible = on; foreach (var s in Spots) { s.Visible = on; if (s.Name != null) s.Name.Visible = on; }
+            Plane.Show(on); foreach (var c in curves) c.Visible = on; foreach (var n in names) n.Visible = on; foreach (var l in marks) l.Visible = on; foreach (var s in Spots) { s.Visible = on; if (s.Name != null) s.Name.Visible = on; }
             if (on) Plane.Fill(66, 62, 20);
         }
     }

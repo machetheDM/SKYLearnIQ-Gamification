@@ -216,5 +216,46 @@ public static partial class LabTests
                 string pieces = string.Join(" ∪ ", Regex.Split(root.Reply.Model, " or ").Select(p => { var n = Regex.Matches(p, @"\d+").Cast<Match>().Select(m => m.Value).ToArray(); return $"{(p.Contains("° <=") ? "[" : "(")}{n[0]}° ; {n[1]}°{(p.Contains("x <=") ? "]" : ")")}"; })); Is(root.Reply.Judge("x ∈ " + pieces).Is == Judged.Right, at + pieces);
             }
         });
+        yield return ("exam-trig-compound: every line is equal, and a search finds the same angles and values", () =>
+        {
+            var kinds = new HashSet<string>(); var some = new[] { (a: 17.0, b: 52.0), (111, 23), (163, -40), (201, 77), (256, 131), (349, 12) }; double At(Expr e, double a, double b) => e.At(v => v == "A" || v == "x" ? a : v == "B" || v == "y" ? b : double.NaN);
+            bool Equal(Expr f, Expr g) => some.All(t => Math.Abs(At(f, t.a, t.b) - At(g, t.a, t.b)) < 1e-9); Expr Side(string line) => Expr.Read(line.Trim('`').Split('=')[1]);
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-compound", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: ";
+                // The derivation: every line is equal to the ratio, and the two wrong lines are not. Both formulae are true.
+                var derive = b.Q("Derive a compound angle formula"); var texts = Notation.Split(derive.Ask); kinds.Add(texts[1].Split('=')[0] + texts[3].Split('=')[0]); foreach (int i in new[] { 1, 3 }) Is(Equal(Expr.Read(texts[i].Split('=')[0]), Side(texts[i])), at + texts[i]); Is(!texts[1].StartsWith("cos(A - B)"), at + "the formula of a paper");
+                var target = Expr.Read(texts[3].Split('=')[0]); foreach (var line in derive.Steps.Lines) Is(Equal(Side(line), target), at + line); foreach (var line in derive.Steps.Extra) Is(!Equal(Side(line), target), at + line + " is not wrong"); Is(Regex.Replace(derive.Steps.Lines[3], "[`= ]", "") == Regex.Replace(texts[3].Split('=')[1], " ", ""), at + "the last line");
+                // The two products.
+                foreach (var c in new[] { "Sum or difference of two compound angles", "Two angles as a sum and a difference" })
+                { var q = b.Q(c); string text = Notation.Split(q.Ask)[1]; var left = Expr.Read(text); Is(Equal(left, Expr.Read(q.Reply.Model)), at + text + " = " + q.Reply.Model); Is(q.Reply.Judge(text).Is == Judged.Unread, at + "the question itself"); foreach (var s in q.Slips) Is(!Equal(left, Expr.Read(s.Typed())), at + s.Code + " " + s.Typed()); kinds.Add(Regex.Replace(text, @"\d+", "")); }
+                // The equation, with a search. A solution at 0° is found by its value.
+                var solve = b.Q("Equation from a sum of two ratios"); string equation = Notation.Split(solve.Ask)[1]; var sides = equation.Split('=').Select(Expr.Read).ToArray(); double end = double.Parse(Regex.Match(solve.Ask, @"; (\d+)°\]").Groups[1].Value); double F(double t) => sides[0].At(_ => t) - sides[1].At(_ => t);
+                var found = new List<double>(); if (Math.Abs(F(0)) < 1e-9) found.Add(0); const double step = 0.0503; for (double t = 0.01; t < end - 0.01; t += step) { double u = t, w = Math.Min(end - 0.01, t + step); if (F(u) * F(w) > 0) continue; for (int i = 0; i < 50; i++) { double mid = (u + w) / 2; if (F(u) * F(mid) <= 0) w = mid; else u = mid; } found.Add(u); } Is(Math.Abs(F(end)) > 1e-9, at + "nothing at the end");
+                var said = Regex.Matches(solve.Reply.Model, @"\d+(,\d+)?").Cast<Match>().Select(x => double.Parse(x.Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture)).ToArray(); Is(said.Length == found.Count && said.Zip(found, (u, v) => Math.Abs(u - v)).All(d => d < 0.0051), $"{at}{equation}: {solve.Reply.Model}, but {string.Join(" ", found)}"); Is(said.Length >= 3 && said.Length <= 4, at + said.Length);
+                foreach (var s in solve.Slips) Is(solve.Reply.Judge(s.Typed()).Is == Judged.Wrong, at + s.Code + " " + s.Typed()); Is(!equation.StartsWith("sin 10x - sin 4x"), at + "the equation of a paper"); kinds.Add(Regex.Replace(equation, @"\d+x", "x"));
+                // The number k, from one angle, and the value.
+                var number = b.Q("An unknown number in an identity"); var parts = Notation.Split(number.Ask)[3].Split('='); var whole = Expr.Read(parts[0]); var ratio = Expr.Read(parts[1].Trim().Substring(2)); double k = Expr.Read(number.Reply.Model).Value; foreach (var (a, _) in some) Close(whole.At(_ => a), k * ratio.At(_ => a), 1e-9, at + parts[0]); foreach (var s in number.Slips) Is(number.Reply.Judge(s.Typed()).Is == Judged.Wrong, at + s.Code); kinds.Add(Regex.Replace(parts[0], @"\d*x", "x"));
+                var value = b.Q("A value from a product of compound angles"); var split = Notation.Split(value.Ask); var same = split[1].Split('=').Select(Expr.Read).ToArray(); Is(Equal(same[0], same[1]), at + split[1]); Close(Expr.Read(split[3]).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + split[3]); Is(split[3] != "1 - sin^2 45° - sin^2 15°", at + "the value of a paper"); foreach (var s in value.Slips) Is(value.Reply.Judge(s.Typed()).Is == Judged.Wrong, at + s.Code + " " + s.Typed()); kinds.Add(split[3]);
+                if (seed > 30) continue;
+                // The fan in the scene: its grip has the angle of the middle rib, and the readings are the ratios of the edges.
+                b.Set("middle", 71).Set("open", 33).Wait(5); Close(e.Scene.Props.First(x => x.Model.Name == "TrigonometryFanGrip")["Grip"].Turn.Z, 71, 1e-6, at + "the middle rib"); string f = Notation.Split(b.Q("Sum or difference of two compound angles").Ask)[1].Substring(0, 3); Close(NumbersList(b.Read($"`{f}(A + B)`"))[0], Expr.Read($"{f} 104°").Value, 0.0051, at + "the edge P"); Close(NumbersList(b.Read($"`{f}(A - B)`"))[0], Expr.Read($"{f} 38°").Value, 0.0051, at + "the edge Q");
+            }
+            Is(kinds.Count >= 6 + 4 + 4 + 20 + 20 + 14, $"{kinds.Count} different questions");
+        });
+        yield return ("exam-trig-compound: other forms are right, and own wrong terms still earn the later marks", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("exam-trig-compound", seed); string at = $"seed {seed}: "; var one = b.Q("Sum or difference of two compound angles"); var two = b.Q("Two angles as a sum and a difference"); var solve = b.Q("Equation from a sum of two ratios"); var swap = Regex.Match(one.Reply.Model, @"2(\w+ A) \* (\w+ B)");
+                Is(one.Reply.Judge($"{swap.Groups[2].Value}·2{swap.Groups[1].Value}").Is == Judged.Right, at + "another order"); Is(solve.Reply.Judge(string.Join("; ", Regex.Matches(solve.Reply.Model, @"\d+(,\d+)?").Cast<Match>().Select(x => x.Value).Reverse())).Is == Judged.Right, at + "angles in another order");
+                // The 2 is forgotten twice. Then the next answer without the 2 follows, and so do the solutions of the own equation.
+                string few = one.Slips[1].Typed(); one.Type(few); one.Type(few); string own = two.Reply.Model.Substring(1); two.Type(own); Is(two.Got == 2 && two.Codes[0] == "follow-through", at + own + " follows");
+                string equation = Notation.Split(solve.Ask)[1], right = equation.Split('=')[1]; double end = double.Parse(Regex.Match(solve.Ask, @"; (\d+)°\]").Groups[1].Value); var left = Expr.Read(own); var other = Expr.Read(right); double F(double t) => left.At(_ => t) - other.At(_ => t);
+                // Without the 2, the first ratio must be 1, a root or 0: all the solutions are parts of 90°.
+                var parts = Regex.Matches(own, @"(\d*)x").Cast<Match>().Select(x => x.Groups[1].Value == "" ? 1 : int.Parse(x.Groups[1].Value)); var mine = parts.SelectMany(c => Enumerable.Range(0, 40).Select(i => 90.0 * i / c)).Where(t => t <= end && Math.Abs(F(t)) < 1e-9).OrderBy(t => t).ToList(); mine = mine.Where((t, i) => i == 0 || t - mine[i - 1] > 1e-6).ToList();
+                if (mine.Count == 0 || mine.Count > 8) continue; string typed = string.Join("; ", mine.Select(v => Quest.Text.Num(v, 2))); if (solve.Reply.Judge(typed).Is == Judged.Right) continue; solve.Type(typed); Is(solve.Codes[0] == "follow-through" && solve.Got == 5, $"{at}{own} = {right}: {typed}");
+            }
+        });
     }
 }

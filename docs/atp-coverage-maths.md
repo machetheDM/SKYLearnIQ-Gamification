@@ -152,7 +152,7 @@ only its own section.
 | Definitions in all quadrants; ratios from a diagram without a calculator | `unit-circle-wheel`, `exam-trig-terminal-arm` |
 | Special angles; reduction formulae; negative angles; co-functions | `reduction-mirrors`, `exam-trig-reduction` |
 | Identities: tan = sin/cos, square identity; proving identities and when they are undefined | `identity-balance`, `exam-trig-prove-identity` |
-| Compound angles: deriving and using them | `compound-angle-ladder`, `exam-trig-compound`\* |
+| Compound angles: deriving and using them | `compound-angle-ladder`, `exam-trig-compound` |
 | Double angles | `identity-balance`, `exam-trig-double-in-terms` |
 | General solutions, and solutions in an interval | `general-solution-coil`, `exam-trig-general-solution` |
 | Graphs of sin, cos and tan: amplitude, period, shifts; reading and solving with graphs | `wave-printer`, `exam-trig-graphs-cross`\*, `exam-trig-graph-shift`\* |

@@ -172,3 +172,21 @@ def TrigonometryStarProjector():
     parts = [ball("ball", 0.2, (s * 0.17, 0.8, 0.26), dark) for s in (-1, 1)] + [tube("waist", 0.12, 0.3, (0, 0.8, 0.26), dark, axis="X", seg=16), tube("foot", 0.1, 0.24, (0, 0.8, 0.1), dark, seg=16), tube("base", 0.26, 0.05, (0, 0.8, 0.025), dark, seg=24)]
     parts += [ball("hole", 0.03, (s * 0.17 + 0.17 * math.cos(math.radians(t)), 0.68, 0.26 + 0.17 * math.sin(math.radians(t))), light) for s in (-1, 1) for t in range(20, 180, 40)]
     join("Projector", parts)
+
+
+# ---- exam-trig-compound: a paper fan of a dancer in front of a stage curtain. The pin of the fan is the origin, and a rib is 3.4 long.
+@model
+def TrigonometryDanceStage():
+    """Room: a stage with a pale curtain. The pin of the fan is the origin, and the floor of the stage is at z = -1.3. Everything stands behind y = 0.9."""
+    cloth, fold, wood = mat("Matte", "EAD9D2"), mat("Matte", "DEC8BF"), mat("Matte", "B98B62")
+    join("Curtain", [box("cloth", (120, 0.2, 60), (0, 3.4, 20), cloth)])
+    join("Folds", [box("fold", (0.55, 0.06, 40), (x * 1.3, 3.29, 18.7), fold, 0.02) for x in range(-24, 25)])
+    join("Floor", [box("floor", (120, 6, 0.4), (0, 2.6, -1.5), wood), box("edge", (120, 0.12, 0.5), (0, -0.4, -1.5), mat("Matte", "8A6343"))] + [box("joint", (0.03, 6, 0.004), (x * 1.1, 2.6, -1.297), mat("Matte", "9A7350")) for x in range(-30, 31)])
+    join("Lamps", [tube("lamp", 0.16, 0.2, (x, 1.1, -1.2), mat("Paint", "475569"), seg=16, top=0.2) for x in (-5.4, -4.4, 4.4, 5.4)] + [tube("glass", 0.17, 0.02, (x, 1.1, -1.09), mat("Flat", "FDE68A"), seg=16) for x in (-5.4, -4.4, 4.4, 5.4)])
+
+
+@model
+def TrigonometryFanGrip():
+    """The grip of a paper fan. The pin is the origin. Turn the part Grip about z: at 0 the fan opens along x, and the grip points the other way."""
+    wood, gold = mat("Paint", "8A4B2A"), mat("Paint", "D9A441")
+    join("Grip", [side_profile("grip", [(0.12, -0.05), (-0.15, -0.09), (-0.55, -0.08), (-0.62, 0), (-0.55, 0.08), (-0.15, 0.09), (0.12, 0.05)], 0.08, wood, at=(0, 0.1, 0), bevel=0.02), tube("pin", 0.09, 0.06, (0, 0.02, 0), gold, axis="Y", seg=20), pipe("cord", [(-0.6, 0.1, 0), (-0.75, 0.1, 0.03), (-0.9, 0.1, 0)], 0.02, mat("Paint", "C62828"), 6)], (0, 0, 0))
