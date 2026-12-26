@@ -79,6 +79,21 @@ namespace Quest.Lab
             return Set(points, tri);
         }
 
+        /// <summary>Many boxes in one surface, each from its lowest to its highest corner. The faces stay flat.</summary>
+        public Shape Boxes(IEnumerable<(V3 low, V3 high)> boxes)
+        {
+            var at = new List<V3>(); var tri = new List<int>();
+            void Face(V3 a, V3 b, V3 c, V3 d) { int n = at.Count; at.AddRange(new[] { a, b, c, d }); tri.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 }); }
+            foreach (var (l, h) in boxes)
+            {
+                V3 P(int x, int y, int z) => new V3(x == 0 ? l.X : h.X, y == 0 ? l.Y : h.Y, z == 0 ? l.Z : h.Z);
+                Face(P(0, 0, 0), P(0, 1, 0), P(1, 1, 0), P(1, 0, 0)); Face(P(1, 0, 1), P(1, 1, 1), P(0, 1, 1), P(0, 0, 1));      // front and back
+                Face(P(0, 1, 0), P(0, 1, 1), P(1, 1, 1), P(1, 1, 0)); Face(P(0, 0, 1), P(0, 0, 0), P(1, 0, 0), P(1, 0, 1));      // top and bottom
+                Face(P(0, 0, 1), P(0, 1, 1), P(0, 1, 0), P(0, 0, 0)); Face(P(1, 0, 0), P(1, 1, 0), P(1, 1, 1), P(1, 0, 1));      // left and right
+            }
+            return Set(at, tri);
+        }
+
         /// <summary>A flat shape with these corners. It may have dents, but its edges may not cross.</summary>
         public Shape Fill(IList<V3> corners, V3 face)
         {

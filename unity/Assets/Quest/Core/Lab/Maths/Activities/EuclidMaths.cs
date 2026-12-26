@@ -7,6 +7,10 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
+            () => new ChordAndCentre(),
+            () => new AngleAtCentre(),
+            () => new CyclicQuadHinges(),
+            () => new TangentChordSwing(),
         };
     }
 }

@@ -33,7 +33,8 @@ if (args.Contains("dump"))
 
 void Test(string name, Action body)
 {
-    try { body(); Console.WriteLine("ok    " + name); }
+    var clock = System.Diagnostics.Stopwatch.StartNew();
+    try { body(); Console.WriteLine("ok    " + name + (clock.Elapsed.TotalSeconds > 8 ? $"   SLOW: {clock.Elapsed.TotalSeconds:0} s" : "")); }
     catch (Exception e) { failed++; Console.WriteLine($"FAIL  {name}\n      {e.Message}"); }
 }
 void Is(bool ok, string what) { if (!ok) throw new Exception(what); }
