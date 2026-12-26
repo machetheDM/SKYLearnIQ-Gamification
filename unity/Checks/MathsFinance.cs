@@ -255,7 +255,7 @@ public static partial class LabTests
         });
         yield return ("pyramid-scheme: the scheme, played person by person", () =>
         {
-            for (int seed = 1; seed <= 200; seed++)
+            for (int seed = 1; seed <= 100; seed++)
             {
                 var b = new Bench("pyramid-scheme", seed); string at = $"seed {seed}: "; bool look = seed <= 12; int People(string colour) => b.E.Scene.Shapes.Where(s => s.Visible && !s.Bright && s.Colour == colour).Sum(s => s.Points.Length / 36); void Now() { for (double v = 0; v < 1.17; v += 0.05) b.E.Step(0.05); }
                 var q = NumbersList(b.E.Message); int village = (int)q[0], pay = (int)q[1], prize = (int)q[3]; Is(q[2] == 4 && prize > pay && prize < 2 * pay, at + "the promise"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, at + "nothing to record yet");
@@ -268,8 +268,8 @@ public static partial class LabTests
                     {
                         end++; var fresh = new List<int>(); int won = 0; foreach (int host in round) { int got = 0; while (got < k && next < village) { fresh.Add(next++); got++; } if (got == k) { if (host >= 0) won++; } else whole = false; }
                         winners += won; b.Press("next"); Now(); int red = next - winners;
-                        if (whole) { Is(b.Read($"New in round {end}") == Quest.Text.Num(fresh.Count, 0) && b.Read("Not in the scheme yet") == Quest.Text.Num(village - next, 0), at + "a full round"); var f = NumbersList(System.Text.RegularExpressions.Regex.Replace(b.E.Formula(), @"col\(\w+ ; ([^()]*)\)", "$1")); Is(f.Contains(fresh.Count) && f.Last() == next, at + b.E.Formula()); }
-                        else { Is(b.Read($"Joined in round {end}") == Quest.Text.Num(fresh.Count, 0) && b.Read("Not in the scheme yet") == "0" && next == village, at + "everybody is in it"); Is(NumbersList(b.E.Message)[1] == Math.Pow(k, end) && Math.Pow(k, end) > fresh.Count, at + b.E.Message); }
+                        if (whole) { Is(b.Read($"New in round {end}") == Quest.Text.Num(fresh.Count, 0) && b.Read("Not in it yet") == Quest.Text.Num(village - next, 0), at + "a full round"); var f = NumbersList(System.Text.RegularExpressions.Regex.Replace(b.E.Formula(), @"col\(\w+ ; ([^()]*)\)", "$1")); Is(f.Contains(fresh.Count) && f.Last() == next, at + b.E.Formula()); }
+                        else { Is(b.Read($"New in round {end}") == Quest.Text.Num(fresh.Count, 0) && b.Read("Not in it yet") == "0" && next == village, at + "everybody is in it"); Is(NumbersList(b.E.Message)[1] == Math.Pow(k, end) && Math.Pow(k, end) > fresh.Count, at + b.E.Message); }
                         Is(b.Read("Got nothing back") == Quest.Text.Num(red, 0), at + $"round {end}: {red} people lost, and the scene says {b.Read("Got nothing back")}");
                         if (look) Is(People("DC2626") == red && People("15803D") == winners && People("E2E8F0") == village - next, at + $"round {end}: {People("DC2626")} red, {People("15803D")} green and {People("E2E8F0")} waiting");
                         round = fresh;

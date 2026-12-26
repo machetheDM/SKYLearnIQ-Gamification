@@ -159,7 +159,7 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             clock += dt; Scene.Dots.Clear(); double w = Scene.ScreenWide, h = Scene.ScreenHigh; bool phone = w < 500;
-            Readings[0].Name = stacks ? "At the bank" : broken ? $"Joined in round {rounds + 1}" : rounds == 0 ? "New people" : $"New in round {rounds}"; Readings[1].Name = stacks ? "The advert" : "Not in the scheme yet"; Readings[2].Name = stacks ? "Time" : "Got nothing back";
+            Readings[0].Name = stacks ? "At the bank" : broken ? $"New in round {rounds + 1}" : rounds == 0 ? "New people" : $"New in round {rounds}"; Readings[1].Name = stacks ? "The advert" : "Not in it yet"; Readings[2].Name = stacks ? "Time" : "Got nothing back";
             foreach (var t in new[] { tagLeft, tagRight }) t.Visible = stacks; foreach (var s in own.Concat(more)) s.Clear();
             if (stacks) { Money(w, h); foreach (var s in own.Concat(more)) s.Draw(); return; }
             foreach (var s in own.Concat(more)) s.Draw(false);
@@ -187,15 +187,15 @@ namespace Quest.Lab
             }
 
             double seen = broken && Settled ? Math.Max(Wide, need) : Wide; view = dt > 0 ? Ease(view, seen, 2.5, dt) : seen; const double pitch = 40;
-            double unit = Math.Max(2.24 * view / Math.Max(60, w - 12), (2.2 * view * Math.Sin(pitch * Math.PI / 180) + 2.2) / Math.Max(60, h - (phone ? 150 : 100))); Scene.Look(0, 0.4 + (phone ? 20 : 4) * unit, 0, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), 0, pitch);
+            double lean = Math.Sin(pitch * Math.PI / 180), unit = Math.Max(2.24 * view / Math.Max(60, w - 12), (2 * view * lean + 1.2) / Math.Max(60, h - (phone ? 142 : 170))); Scene.Look(0, 0.4 - (phone ? 2 : 34) * unit, 0, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), 0, pitch);
 
             foreach (var t in new[] { tagNew, tagOld, tagRest, tagTop }) t.Pixels = phone ? 13 : 14;
             void Put(Sign tag, string text, double z, double y) { tag.Text = text; tag.Visible = text != ""; tag.At = new V3(0, y, z); }
-            double up = Size * 1.3; double Mid(int t) => -(Radius(Sum(k, t - 1)) + (t == rounds + 1 ? Radius(people) : Radius(Sum(k, t)))) / 2;
+            double up = Size * 1.3; double Mid(int t) => -(Radius(Sum(k, t - 1)) + (t == rounds + 1 ? Radius(people) : Radius(Sum(k, t)))) / 2; double ring = last == 0 ? 0 : broken ? Radius(people) : Radius(Sum(k, last)); bool small = ring < 95 * unit;   // the names of a small ring stand in front of it
             string fresh = last == 0 ? "" : newest != "" ? newest : broken ? $"Round {last}: {Num(Left, 0)} people" : $"Round {last}: {Num(New(k, last), 0)} people";
-            Put(tagNew, free && broken && newest == "" ? "" : fresh, last == 0 ? 0 : Mid(last), 0.05 + up);
-            Put(tagOld, last < 2 || !Settled || newest == "" && broken && free ? "" : older != "" ? older : broken && !free ? "" : last == 2 ? "Round 1: paid" : $"Rounds 1 to {last - 1}: paid", last < 2 ? 0 : Math.Min(Mid(last - 1), Mid(last) + 24 * unit / Math.Sin(pitch * Math.PI / 180)), Rise + up);
-            Put(tagRest, broken ? $"Round {last} needs {Num(New(k, last), 0)} people" : ask != "" && free ? ask : Left < 0.5 || free ? "" : $"{Num(Left, 0)} people left", broken ? -need : Wide * 0.96, broken ? 0.3 : up + 0.3); tagRest.Colour = broken ? "B91C1C" : Slate; if (broken && !Settled) tagRest.Visible = false;
+            Put(tagNew, free && broken && newest == "" ? "" : fresh, last == 0 ? 0 : small ? -ring - 18 * unit / lean : Mid(last), 0.05 + up);
+            Put(tagOld, last < 2 || small || hide && older == "" || !Settled || newest == "" && broken && free ? "" : older != "" ? older : broken && !free ? "" : last == 2 ? "Round 1: paid" : $"Rounds 1 to {last - 1}: paid", last < 2 ? 0 : Math.Min(Mid(last - 1), Mid(last) + 26 * unit / lean), Rise + up);
+            Put(tagRest, broken ? $"Round {last} needs {Num(New(k, last), 0)} people" : ask != "" && free ? ask : Left < 0.5 || free ? "" : last == 0 ? $"{Num(Left, 0)} people" : $"{Num(Left, 0)} people left", broken ? -need : Wide * 0.96, broken ? 0.3 : up + 0.3); tagRest.Colour = broken ? "B91C1C" : Slate; if (broken && !Settled) tagRest.Visible = false;
             Put(tagTop, top != "" ? top : last == 0 && !free ? "The starter" : "", 0, high + Math.Max(0.55, 1.35 * Size) * 1.4 + 14 * unit);
         }
 
@@ -206,8 +206,8 @@ namespace Quest.Lab
             double tall = 4.2 / Math.Max(bankNow, advertNow), unit = Math.Max(8.6 / Math.Max(60, w - 16), 7.4 / Math.Max(60, h - 120)); Scene.Look(0, 2.3, 0, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), 0, 10); view = Wide;
             for (int s = 0; s < 2; s++)
             {
-                double x = s == 0 ? -2.1 : 2.1, end = hide ? start : s == 0 ? bankNow : advertNow; own[s].Coins(x, 0, 0.9, 0, start * tall, 0.16); more[s].Coins(x, 0, 0.9, start * tall, end * tall, 0.16);
-                var t = s == 0 ? tagLeft : tagRight; t.Pixels = w < 500 ? 13 : 15; t.Text = (s == 0 ? "Bank: " : "Advert: ") + (hide ? s == 1 && advertText == R(advertNow) ? advertText : $"{R(start)} + ?" : s == 0 ? bankText : advertText); t.At = new V3(x, (hide ? start : end) * tall + 0.5, 0);
+                double x = s == 0 ? -2.1 : 2.1, end = hide && !(s == 1 && advertText != "") ? start : s == 0 ? bankNow : advertNow; own[s].Coins(x, 0, 0.9, 0, start * tall, 0.16); more[s].Coins(x, 0, 0.9, start * tall, end * tall, 0.16);
+                var t = s == 0 ? tagLeft : tagRight; t.Pixels = w < 500 ? 13 : 15; t.Text = (s == 0 ? "Bank: " : "Advert: ") + (hide && !(s == 1 && advertText != "") ? $"{R(start)} + ?" : s == 0 ? bankText : advertText); t.At = new V3(x, end * tall + 0.5, 0);
             }
         }
 
@@ -231,7 +231,7 @@ namespace Quest.Lab
                 Reply = Reply.Exact(Whole(t1)),
                 Slips = { new Slip { Code = "added-not-multiplied", Typed = () => Whole(k1 * n1), Help = $"That adds {k1} people in each round. But every new member brings {k1} people." }, new Slip { Code = "one-round-less", Typed = () => Whole(New(k1, n1 - 1)), Help = $"That is round {n1 - 1}. Round 1 already has {k1} people." }, new Slip { Code = "sum-not-term", Typed = () => Whole(Sum(k1, n1)), Help = "That is everybody who joined so far. The question asks for the new people of one round." } },
                 Working = () => new[] { $"The rounds are a geometric sequence with `a = {k1}` and `r = {k1}`.", $"`T_{n1} = {k1} * {k1}^{n1 - 1} = {Num(t1, 0)}`" },
-                Show = Field(k1, n1, $"Each ring has {k1} times as many people as the ring inside it.", $"Round {n1}: ? people", " ", hidden: true), Prove = Field(k1, n1, $"The last ring is much larger than all the other rings together.{(Sum(k1, n1) > 1250 ? " Here one figure stands for several people." : "")}")
+                Show = Field(k1, n1, $"Each ring has {k1} times as many people as the ring inside it.", $"Round {n1}: ? people", hidden: true), Prove = Field(k1, n1, $"The last ring is much larger than all the other rings together.{(Sum(k1, n1) > 1250 ? " Here one figure stands for several people." : "")}")
             });
 
             int k2 = Any(4, 5, 7, 8), n2 = 1; while (New(k2, n2) <= Country) n2++; double log = Math.Log(Country) / Math.Log(k2);
