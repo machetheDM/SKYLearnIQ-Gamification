@@ -43,7 +43,7 @@ namespace Quest.Lab
         {
             Choose(); Scene.Room = "AnalyticalExamStage"; double t = N.Value; var w = Window(); double wide = Math.Max(w.x1 - w.x0, 1.45 * (w.y1 - w.y0)); midX = (w.x0 + w.x1) / 2; midY = (w.y0 + w.y1) / 2;
             plane = new Plane(Scene, Math.Floor(midX - wide / 2), Math.Ceiling(midX + wide / 2), w.y0, w.y1, 1, 1, new V3(-midX, 0, -midY), true);
-            big = plane.Circle(Large, t, b, R, "60A5FA"); edge = plane.Circle(Ink, a, b, r, "FBBF24"); third = plane.Circle(Third, Cx.Value, Cy.Value, R3, "F472B6"); big.Alpha = edge.Alpha = third.Alpha = 0.32;
+            big = plane.Circle(Large, t, b, R, "93C5FD"); edge = plane.Circle(Ink, a, b, r, "FBBF24"); third = plane.Circle(Third, Cx.Value, Cy.Value, R3, "F472B6"); big.Alpha = 0.5; edge.Alpha = 0.45; third.Alpha = 0.32;
             tape = plane.Line(Tape, Across(plane, Ex.Value, Ey.Value, q, -p)); tape.Pixels = 5; toP = plane.Line(Ink, (a, b), (a + p, b + q)); toQ = plane.Line(Large, (t, b), (Qx.Value, Qy.Value)); toP.Dashed = toQ.Dashed = true;
             sq1 = plane.Line(Ink, Corner(a + p, b + q, -p, -q, Ex.Value - a - p, Ey.Value - b - q, 0.5)); sq2 = plane.Line(Large, Corner(Qx.Value, Qy.Value, t - Qx.Value, b - Qy.Value, Ex.Value - Qx.Value, Ey.Value - Qy.Value, 0.5)); sq1.Pixels = sq2.Pixels = 2.5;
             int way = t > a ? 1 : -1; centres = plane.Line(Cut, (a, b), (t, b)); centres.Dashed = true; centres.Pixels = 2; gap = plane.Line("DC2626", (a + way * r, b), (t - way * R, b)); gap.Pixels = 6;
@@ -53,7 +53,7 @@ namespace Quest.Lab
             m = plane.Spot(Ink, a, b, "M", Out(-p, -q)); n = plane.Spot(Large, t, b, "N", Out(t - Qx.Value, b - Qy.Value)); pp = plane.Spot(Ink, a + p, b + q, $"`P{Point(a + p, b + q)}`", Out(p, q)); qq = plane.Spot(Large, Qx.Value, Qy.Value, "Q", Out(Qx.Value - t, Qy.Value - b)); e = plane.Spot(Tape, Ex.Value, Ey.Value, $"`E{Point(Ex, Ey)}`", Out(p, q));
             sa = plane.Spot(Third, ax, ay, $"`A{Point(ax, ay)}`", Out(ax - bx, ay - by)); sb = plane.Spot(Third, bx, by, $"`B{Point(bx, by)}`", Out(bx - ax, by - ay)); sc = plane.Spot(Third, cx, cy, "C", Out(cx - a, cy - b)); cut1 = plane.Spot(Cut, one.x, one.y); cut2 = plane.Spot(Cut, two.x, two.y);
 
-            rail = Scene.Add("AnalyticalExamRail", 0, 0, b - midY); lamp = Light("FBBF24", a, b, r); lampN = Light("93C5FD", t, b, R); lampC = Light("F9A8D4", cx, cy, R3); dancer = Scene.Add("AnalyticalExamDancer", Ex.Value - midX, 0, Ey.Value - midY);
+            rail = Scene.Add("AnalyticalExamRail", 0, 0, b - midY); lamp = Light(a, b, r); lampN = Light(t, b, R); lampC = Light(cx, cy, R3); dancer = Scene.Add("AnalyticalExamDancer", Ex.Value - midX, 0, Ey.Value - midY);
             view = Choice("view", "Look from", new[] { "The hall", "Straight above" });
             double reach = Math.Ceiling(Far1.Value + R - r + 1); k = Slider("k", "`k` of the small light", way > 0 ? -1 : -reach, way > 0 ? reach : 1, 0.25, 0, "units"); k.Visible = () => play == 3;
             Ask();
@@ -61,7 +61,7 @@ namespace Quest.Lab
             Hide(); Message = "Drag to look around. The plan lies on the floor of the stage.";
         }
 
-        Prop Light(string colour, double x, double y, double radius) { var o = Scene.Add("AnalyticalExamSpotlight", x - midX, 0, y - midY); o["Light"].Colour = colour; o["Light"].Scale = new V3(radius, 1, radius); return o; }
+        Prop Light(double x, double y, double radius) { var o = Scene.Add("AnalyticalExamSpotlight", x - midX, 0, y - midY); o["Light"].Scale = new V3(radius, 1, radius); return o; }
 
         /// <summary>The part of the floor with all three circles, and both places where the small light touches from inside.</summary>
         (double x0, double x1, double y0, double y1) Window()
@@ -156,16 +156,16 @@ namespace Quest.Lab
                 Number = "1.3", Concept = "The gap between two circles", Marks = 3, Level = 2, Unit = "units", Ask = "The floor between the two circles is dark. Calculate the shortest distance between the circles. Leave your answer in surd form, or round it to two decimals.",
                 Reply = Reply.Exact(Less(Far1, -(1 + times)), rounded: 2), Follow = OwnGap,
                 Working = () => new[] { $"`NQ = sqrt(({t} - {Sub(Qx)})^2 + ({b} - {Sub(Qy)})^2) = {Rs}`, and `MP = {rs}`", $"`MN = {Far1}`", $"Shortest distance: `{Far1} - {rs} - {Rs} = {Less(Far1, -(1 + times))} ~= {Fixed(wideT - r - R, 2)}`" },
-                Show = Look("Walk along the line from M to N. Which parts of the way are in the light?", () => On(centres)), Prove = Look("The red part is the shortest way between the circles. It lies on the line of centres.", () => { Fine(); On(centres); On(gap); })
+                Show = Look("Walk along the line from M to N. Which parts of the way are in the light?", () => { Off(e); On(centres); }), Prove = Look("The red part is the shortest way between the circles. It lies on the line of centres.", () => { Fine(); Off(e); On(centres); On(gap); })
             }.Known("centres", Far1.ToString(), "That is the distance between the centres. Take away the parts that are inside the circles.").Known("only-large", Less(Far1, -times), "Take away the radius of the small circle too.").Known("only-small", Less(Far1, -1), "Take away the radius of the large circle too.")
              .Known("both-radii", Less(0, 1 + times), "That is the sum of the two radii. How far apart are the centres?").Known("radius-squared", (Far1 - r2 - R2).ToString(), "The number in the equation of a circle is `r^2`. Take its square root."));
 
-            Fraction step = t - a; string low = Less(step, -(times - 1)), high = Less(step, times - 1);
+            Fraction step = t - a; string low = Less(step, -(times - 1)), high = Less(step, times - 1); var both = Reply.Values($"k = {low} or k = {high}", 2); both.Hint = "k = … or k = …";
             Questions.Add(new Question
             {
                 Number = "1.4", Concept = "One circle touches another from inside", Marks = 3, Level = 3, Uses = new[] { "k" },
                 Ask = "The small light slides `k` units along the rail, until its circle touches the large circle from inside. `k` is positive to the right, and negative to the left. Calculate the possible values of `k`. Leave your answers in surd form, or round them to two decimals.",
-                Reply = Reply.Values($"k = {low} or k = {high}", 2), Follow = OwnSlide,
+                Reply = both, Follow = OwnSlide,
                 Working = () => new[] { $"The circles touch from inside when the distance between the centres is `{Rs} - {rs} = {Surds(times - 1)}`.", $"`k = {step} - {Surds(times - 1)}` or `k = {step} + {Surds(times - 1)}`", $"`k ~= {Fixed(step.Value - R + r, 2)}` or `k ~= {Fixed(step.Value + R - r, 2)}`" },
                 Show = Look("Move the slider `k`. How far apart are the centres when the small circle touches the large one from inside? Give the exact values.", () => { NoTape(); play = 3; k.Set(0); }),
                 Prove = Look("The distance between the centres is the difference of the radii. That happens on both sides of N.", () => { NoTape(); play = 1; })
