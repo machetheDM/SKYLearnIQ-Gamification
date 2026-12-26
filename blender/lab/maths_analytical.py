@@ -337,10 +337,10 @@ def AnalyticalBuoy():
 # ---- two-circles: wheels in a workshop, 1 unit is 10 cm. The plane of the wheels stands upright at y = 0 -------------------
 @model
 def AnalyticalWorkshop():
-    """Room: the pale wall and the floor of a workshop. The floor is at z = -6.4 and the wall at y = 2.4."""
+    """Room: the pale wall and the floor of a workshop. The wall lights itself, so that no shadows confuse the picture. The floor is at z = -6.4 and the wall at y = 2.4."""
     rnd = random.Random(9)
-    parts = [box("wall", (70, 0.3, 34), (0, 2.6, 6), mat("Matte", "E6EBEF")), box("skirt", (70, 0.12, 0.5), (0, 2.4, -6.2), mat("Matte", "94A3B8")), box("floor", (70, 30, 0.3), (0, -8, -6.55), mat("Matte", "A9A295"))]
-    parts += [box("band", (70, 0.02, 0.28), (0, 2.44, -4.9), mat("Matte", "F59E0B"))] + [box("joint", (0.04, 0.02, 28), (x * 5.2, 2.44, 8), mat("Matte", "D5DDE4")) for x in range(-6, 7)]
+    parts = [box("wall", (70, 0.3, 34), (0, 2.6, 6), mat("Flat", "E9EEF1")), box("skirt", (70, 0.12, 0.5), (0, 2.4, -6.2), mat("Flat", "94A3B8")), box("floor", (70, 30, 0.3), (0, -8, -6.55), mat("Matte", "A9A295"))]
+    parts += [box("band", (70, 0.02, 0.28), (0, 2.44, -4.9), mat("Flat", "F0B04A"))] + [box("joint", (0.04, 0.02, 28), (x * 5.2, 2.44, 8), mat("Flat", "D7DFE5")) for x in range(-6, 7)]
     join("Wall", parts)
     tools = []
     for s in (-1, 1):
@@ -355,11 +355,11 @@ def AnalyticalWorkshop():
     join("Tools", tools)
 
 
-def _disc(name, r0, r1, depth, m, seg=56, at=0.0):
+def _disc(name, r0, r1, depth, m, seg=56, at=0.0, up=0.0):
     """A flat ring or disc that stands up and faces -y."""
     prof = [(r0, -depth / 2), (r1, -depth / 2), (r1, depth / 2), (r0, depth / 2), (r0, -depth / 2)] if r0 else [(0, -depth / 2), (r1, -depth / 2), (r1, depth / 2), (0, depth / 2)]
     o = lathe(name, prof, m, seg=seg, smooth=False)
-    o.data.transform(Matrix.Rotation(math.pi / 2, 4, "X"))
+    o.data.transform(Matrix.Translation((0, 0, up)) @ Matrix.Rotation(math.pi / 2, 4, "X"))
     o.location = (0, at, 0)
     return o
 
@@ -370,8 +370,7 @@ def AnalyticalWheel():
     paint = mat("Paint", "94A3B8")
     join("Tyre", [_disc("tyre", 0.9, 1.0, 0.3, RUBBER, 72)], (0, 0, 0))
     join("Body", [_disc("rim", 0.8, 0.9, 0.24, paint, 56), _disc("hub", 0, 0.2, 0.3, paint, 28)] + [_spoke(i * math.tau / 5, paint) for i in range(5)], (0, 0, 0))
-    join("Mark", [_disc("dot", 0, 0.07, 0.06, mat("Paint", "FACC15"), 18, -0.12)], (0, 0, 0))
-    bpy.data.objects["Mark"].data.transform(Matrix.Translation((0.0, 0, 0.85)))
+    join("Mark", [_disc("dot", 0, 0.07, 0.06, mat("Paint", "FACC15"), 18, -0.12, 0.85)], (0, 0, 0))
 
 
 def _spoke(a, m):

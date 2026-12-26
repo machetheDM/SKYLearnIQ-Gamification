@@ -40,6 +40,7 @@ namespace Quest.Lab
         {
             Scene.Room = "AnalyticalFields"; plane = new Plane(Scene, -8, 8, -5, 6, ground: true) { StepX = 1, StepY = 1 };
             field = plane.Circle(Green, 0, 0, 3, "6BAA3F"); field.Alpha = 0.6; field.Pixels = 4; wet = plane.Polygon(Green, "2F7A35"); wet.Pixels = 0; wet.Alpha = 0.4; radius = plane.Line(Blue); radius.Dashed = true; radius.Pixels = 3; box = plane.Line("B45309"); box.Dashed = true; box.Pixels = 2.5;
+            corner = plane.Line(Red); corner.Pixels = 2.5; edge3 = plane.Spot("0F172A", 0, 0, "`R`", 90);
             r = plane.Name("`r`", 0, 0, 90, Blue); r.Pixels = 18; centre = plane.Spot(Red, 0, 0, "C", 250); p = plane.Spot("0F172A", 0, 0, "P", 200); q = plane.Spot("0F172A", 0, 0, "Q", 20);
             pivot = Scene.Add("AnalyticalPivot"); for (int i = 0; i < Parts; i++) spans[i] = Scene.Add("AnalyticalSpan"); tap = Scene.Add("AnalyticalTap"); farm = Scene.Add("AnalyticalFarm"); for (int i = 0; i < 2; i++) posts[i] = Scene.Add("AnalyticalPost");
 
@@ -72,7 +73,8 @@ namespace Quest.Lab
         bool example;
         /// <summary>Another circle, with its equation and its numbers, for the learner to compare.</summary>
         void Example(int x, int y, int other) { Field(x == 2 ? 3 : 2, -1, 9, false, "C"); form.Index = other; example = true; }
-        void Clear() { shown = free = example = false; tap.Visible = farm.Visible = posts[0].Visible = posts[1].Visible = p.Visible = q.Visible = box.Visible = false; centre.Name.Text = ""; }
+        (double x, double y)? third; bool square; Outline corner; Spot edge3;
+        void Clear() { shown = free = example = square = false; third = null; tap.Visible = farm.Visible = posts[0].Visible = posts[1].Visible = p.Visible = q.Visible = box.Visible = false; centre.Name.Text = ""; }
         void Field(int x, int y, int k, bool canMove, string name = "") { shown = true; free = canMove; a.Value = x; b.Value = y; r2.Value = k; centre.Name.Text = name; }
         void Mark(Spot s, string name, int x, int y) { s.Visible = true; s.To(x, y); s.Name.Text = $"`{name}{P(x, y)}`"; s.Name.Side = Math.Atan2(y - b.Value, x - a.Value) * 180 / Math.PI; }
         void Stand(Prop o, double x, double y) { o.Visible = true; o.At = new V3(x, 0, y); }
@@ -80,7 +82,7 @@ namespace Quest.Lab
         void Work()
         {
             Clear(); atRounds = true; form.Index = round == 3 ? 0 : form.Index; var w = want[round]; bool done = kept.Contains(round); if (done) Field(w.a, w.b, w.r2, true); else if (round == 1) Field(w.a, w.b, w.r2 > 9 ? 4 : 16, true); else Field(0, round == 0 ? 1 : 0, 9 + round, true);
-            if (round == 1) { Stand(tap, reach.x, reach.y); Mark(p, "T", reach.x, reach.y); }
+            if (round == 1) { Stand(tap, reach.x, reach.y); Mark(p, "T", reach.x, reach.y); p.Name.Side = 270; }
             if (round == 2) { Mark(p, "P", w.a - end.h, w.b - end.v); Mark(q, "Q", w.a + end.h, w.b + end.v); Stand(posts[0], p.X, p.Y); Stand(posts[1], q.X, q.Y); p.Name.Side = Math.Atan2(-end.v, -end.h) * 180 / Math.PI; q.Name.Side = Math.Atan2(end.v, end.h) * 180 / Math.PI; }
             Message = done ? round < 3 ? "This field is done. Press Next field." : "All four fields are done. Answer the questions, or play with the circle."
                 : round == 0 ? $"Field 1. The farmer wants the circle `{Centred(w.a, w.b, w.r2)}`. Where must the centre be, and how long is the radius?" : round == 1 ? $"Field 2. The pivot must stand at `C{P(w.a, w.b)}`, and the water must just reach the tap `T{P(reach.x, reach.y)}`. What is `r^2`?"
@@ -94,6 +96,7 @@ namespace Quest.Lab
             for (int k = 0; k < 16 && !plane.Inside(x + R * Math.Cos(turn * Math.PI / 180), y + R * Math.Sin(turn * Math.PI / 180)); k++) turn += 22.5;
             double ex = x + R * Math.Cos(turn * Math.PI / 180), ey = y + R * Math.Sin(turn * Math.PI / 180); field.Points = Plane.Round(x, y, R); wet.Points = new[] { (x, y) }.Concat(Plane.Round(x, y, R, arm - 75, arm)).ToArray();
             radius.To((x, y), (ex, ey)); r.To((x + ex) / 2, (y + ey) / 2); r.Side = turn + 90; centre.To(x, y); plane.Put(middle, x, y); plane.Put(edge, ex, ey); pivot.At = new V3(x, 0, y);
+            edge3.Visible = third != null; corner.Visible = third != null && square; if (third != null) { var h = third.Value; edge3.To(h.x, h.y); edge3.Name.Side = Math.Atan2(h.y - y, h.x - x) * 180 / Math.PI; corner.Points = Corner(h.x, h.y, p.X - h.x, p.Y - h.y, q.X - h.x, q.Y - h.y, 0.4); radius.Visible = r.Visible = centre.Visible = false; }
             // The arm has as many spans as it needs. Drops fall from it on the crops.
             int n = Math.Max(1, Math.Min(Parts, (int)Math.Ceiling(R / 1.6))); double one = R / n, c = Math.Cos(arm * Math.PI / 180), s = Math.Sin(arm * Math.PI / 180);
             for (int i = 0; i < Parts; i++) { spans[i].Visible = shown && i < n; spans[i].At = new V3(x + c * one * i, 0, y + s * one * i); spans[i].Turn = new V3(0, -arm, 0); spans[i]["Truss"].Scale = new V3(one, 1, 1); spans[i]["Wheels"].Move = new V3(one, 0, 0); }
@@ -135,7 +138,7 @@ namespace Quest.Lab
             {
                 Concept = "Equation from the centre and a point", Marks = 3, Level = 2, Ask = $"A pivot stands at `C{P(cx, cy)}`. The end of its arm passes over the tap `T{P(tx, ty)}`. Determine the equation of the circle in the form `(x - a)^2 + (y - b)^2 = r^2`.",
                 Reply = Reply.Equation(Centred(cx, cy, d)), Working = () => new[] { $"`r^2 = ({tx} - {Sub(cx)})^2 + ({ty} - {Sub(cy)})^2`", $"`r^2 = {(tx - cx) * (tx - cx)} + {(ty - cy) * (ty - cy)} = {d}`", $"`{Centred(cx, cy, d)}`" },
-                Show = Look("CT is a radius. The tap lies on the circle, so its coordinates make the equation true.", () => { Pose(cx, cy); Stand(tap, tx, ty); Mark(p, "T", tx, ty); }), Prove = Look("The circle goes through T.", () => { Field(cx, cy, d, true, $"`C{P(cx, cy)}`"); Stand(tap, tx, ty); Mark(p, "T", tx, ty); })
+                Show = Look("CT is a radius. The tap lies on the circle, so its coordinates make the equation true.", () => { Pose(cx, cy); Stand(tap, tx, ty); Mark(p, "T", tx, ty); p.Name.Side = 270; }), Prove = Look("The circle goes through T.", () => { Field(cx, cy, d, true, $"`C{P(cx, cy)}`"); Stand(tap, tx, ty); Mark(p, "T", tx, ty); turn = Math.Atan2(ty - cy, tx - cx) * 180 / Math.PI; })
             }.Known("centre-signs", Centred(-cx, -cy, d), "`r^2` is right. Check the signs in the brackets: the brackets must be 0 at the centre.").Known("not-squared", $"{Part("x", cx)} + {Part("y", cy)} = {Exact.Root(d)}", "The right side of the equation is `r^2`, not `r`.").Known("t-as-centre", Centred(tx, ty, d), "You used T as the centre. The pivot stands at C."));
 
             int ma, mb, mk, f; do { ma = Pick(-5, 5); mb = Pick(-5, 5); mk = Pick(2, 6); f = mk * mk - ma * ma - mb * mb; } while (ma == 0 || mb == 0 || Math.Abs(ma) == Math.Abs(mb) || f <= 0 || Math.Abs(ma) == 1 || Math.Abs(mb) == 1); int slip = Random.Next(3);
@@ -158,7 +161,7 @@ namespace Quest.Lab
             }.Known("free-number", free0 == 0 ? "0" : Exact.Root(Math.Abs(free0)), "That is the root of the number at the end. First complete the two squares.").Known("r-squared", $"{ek}", "That is `r^2`. Take the root.").Known("wrong-sign", Exact.Root(Math.Abs(ea * ea + eb * eb + free0)), "Take the number to the other side first. Its sign changes."));
 
             int ga, gb, gr, fx, fy, g2; bool inside; do { ga = Pick(-4, 4); gb = Pick(-2, 3); gr = Pick(3, 4); fx = Pick(-7, 7); fy = Pick(-4, 4); g2 = (fx - ga) * (fx - ga) + (fy - gb) * (fy - gb); inside = g2 < gr * gr; } while (ga == 0 || gb == 0 || !Fits(ga, gb, gr * gr) || g2 == gr * gr || IsSquare(g2) || Math.Abs(Math.Sqrt(g2) - gr) > 1.7 || Math.Abs(Math.Sqrt(g2) - gr) < 0.12 || g2 <= gr);
-            int gk = gr * gr; string Cf(string rest) => $"`CF^2 = {g2}`, and that is {rest}"; void Farm(bool can) { Field(ga, gb, gk, can); shown = can; Stand(farm, fx, fy + 0.45); Mark(p, "F", fx, fy); }
+            int gk = gr * gr; string Cf(string rest) => $"`CF^2 = {g2}`, and that is {rest}"; void Farm(bool can) { Field(ga, gb, gk, can); shown = can; Stand(farm, fx, fy + 0.45); Mark(p, "F", fx, fy); p.Name.Side = 270; }
             Questions.Add(new Question
             {
                 Concept = "Inside or outside a circle", Marks = 2, Level = 3, Ask = $"A pivot waters the inside of the circle `{Centred(ga, gb, gk)}`. A farmhouse stands at `F{P(fx, fy)}`. Does the water reach it?",
@@ -167,6 +170,17 @@ namespace Quest.Lab
                 Slips = { new Slip { Option = 1, Code = "square-with-root", Help = "Compare the same kind of number: `CF^2` with `r^2`, or CF with `r`." }, new Slip { Option = 2, Code = "wrong-way", Help = "The comparison is right. If F is that far from the centre, on which side of the edge does it stand?" } },
                 Show = Look("How far is the farmhouse from the centre of the circle? Compare it with the radius.", () => Farm(false)), Prove = Look(inside ? "The arm passes over the house." : "The water stops before the house.", () => Farm(true))
             });
+
+            // The angle in a semicircle: PQ is a diameter, and R is another point on the circle.
+            int oa, ob, u1, u2, v1, v2; do { oa = Pick(-4, 4); ob = Pick(-2, 3); (u1, u2, v1, v2) = new[] { (1, 3, 3, 1), (1, 3, 3, -1), (3, 1, -1, 3), (4, 2, 2, 4), (4, 2, 2, -4), (2, 4, 4, -2), (3, 2, 2, 3), (3, 2, -2, 3), (1, 4, 4, 1), (4, 1, 1, -4) }[Random.Next(10)]; if (Random.Next(2) == 0) { u1 = -u1; v1 = -v1; } if (Random.Next(2) == 0) { v1 = -v1; v2 = -v2; } } while (u1 == v1 || u1 == -v1 || u2 == v2 || u2 == -v2 || !Fits(oa, ob, u1 * u1 + u2 * u2) || oa == 0 || ob == 0);
+            var mp = new Fraction(v2 + u2, v1 + u1); int o2 = u1 * u1 + u2 * u2;                        // P = O - u, Q = O + u, R = O + v
+            void Half(bool all) { Field(oa, ob, o2, false); free = false; Mark(p, "P", oa - u1, ob - u2); Mark(q, "Q", oa + u1, ob + u2); Stand(posts[0], p.X, p.Y); Stand(posts[1], q.X, q.Y); Stand(tap, oa + v1, ob + v2); centre.Visible = false; box.To((p.X, p.Y), (oa + v1, ob + v2), (q.X, q.Y), (p.X, p.Y)); box.Visible = true; third = (oa + v1, ob + v2); square = all; }
+            Questions.Add(new Question
+            {
+                Concept = "Angle in a semicircle", Marks = 2, Level = 3, Ask = $"PQ is a diameter of a round field. A tap R stands on the edge of the field. The gradient of PR is `{mp}`. Use Euclidean geometry to write down the gradient of QR.",
+                Reply = Reply.Exact(-1 / mp), Working = () => new[] { "`P hat(R) Q = 90°` (∠ in semi circle)", $"`m_PR * m_QR = -1`, so `m_QR = {-1 / mp}`" },
+                Show = Look("PQ goes through the centre. What do you know about the angle at R?", () => Half(false)), Prove = Look("The angle at R is 90°, wherever R stands on the circle.", () => Half(true))
+            }.Known("parallel", mp.ToString(), "Then PR and QR would be parallel, but they meet at R.").Known("only-turned-over", (1 / mp).ToString(), "You turned the gradient over, but its sign must change too.").Known("only-sign", (-mp).ToString(), "You changed the sign, but the fraction must be turned over too."));
 
             int side = Random.Next(2) * 2 - 1, up = Random.Next(2) * 2 - 1, size = up > 0 ? Pick(2, 3) : 2; bool ready = false; string where = side > 0 ? (up > 0 ? "first" : "fourth") : up > 0 ? "second" : "third"; string signs = $"`x {(side > 0 ? ">" : "<")} 0` and `y {(up > 0 ? ">" : "<")} 0`";
             Questions.Add(new Question

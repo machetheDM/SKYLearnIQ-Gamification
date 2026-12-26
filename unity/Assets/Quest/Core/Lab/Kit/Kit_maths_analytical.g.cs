@@ -32,6 +32,11 @@ namespace Quest.Lab
             new Model("AnalyticalIsland", new[] { "Island" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalShip", new[] { "Ship" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalBuoy", new[] { "Buoy" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalWorkshop", new[] { "Tools", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalWheel", new[] { "Body", "Mark", "Tyre" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalHoop", new[] { "Hoop" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalMotor", new[] { "Motor" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalAxle", new[] { "Axle" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
