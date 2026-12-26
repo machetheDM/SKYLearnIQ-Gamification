@@ -65,11 +65,11 @@ def AlgebraExamPump():
 # ---- the river at Port St Johns -------------------------------------------------------------------------------------------
 @model
 def AlgebraExamRiver():
-    """Room: the sky and the green hills behind a river. The ground and the water in front of y = 60 are made in code."""
+    """Room: the sky and the green hills behind a river. The ground and the water in front of y = 42 are made in code."""
     rnd = random.Random(12)
-    join("Sky", [box("sky", (340, 0.1, 190), (0, 90, 40), mat("Flat", "CBE7F5"))])
-    hills = [exam_leaf(x, y, -1.5, w, 12, h, mat("Matte", c), fine=4) for x, y, w, h, c in ((-46, 74, 30, 19, "5E8A4C"), (44, 76, 32, 22, "6A9455"), (-20, 82, 26, 12, "7FA56B"), (22, 84, 24, 11, "88AC75"), (0, 78, 22, 16, "93B481"))]
-    hills += [ball("bush", rnd.uniform(1.2, 2.4), (s * rnd.uniform(16, 60), rnd.uniform(56, 63), 0.3), mat("Matte", rnd.choice(("4C7A3C", "587F3F", "3F6D38")))) for s in (-1, 1) for _ in range(16)]
+    join("Sky", [box("sky", (340, 0.1, 190), (0, 74, 40), mat("Flat", "CBE7F5"))])
+    hills = [exam_leaf(x, y, -1.5, w, 7, h, mat("Matte", c), fine=4) for x, y, w, h, c in ((-40, 52, 27, 15, "5E8A4C"), (42, 53, 28, 17, "6A9455"), (-17, 58, 20, 10, "7FA56B"), (21, 59, 21, 9.5, "88AC75"), (2, 64, 22, 9, "93B481"))]
+    hills += [ball("bush", rnd.uniform(1.2, 2.4), (s * rnd.uniform(16, 60), rnd.uniform(39, 44), 0.3), mat("Matte", rnd.choice(("4C7A3C", "587F3F", "3F6D38")))) for s in (-1, 1) for _ in range(16)]
     join("Hills", hills)
 
 

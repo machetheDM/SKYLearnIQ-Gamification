@@ -13,7 +13,7 @@ namespace Quest.Lab
     /// </summary>
     public class SafeDepth : MathsProblem
     {
-        const string Bed = "7C2D12", InkBoat = "B91C1C", InkReed = "047857", LightX = "FBBF24", LightD = "7DB4FF"; const double Tall = 1.35, Front = -0.8, Far = 60, Bank = 0.45; const int Rows = 3;
+        const string Bed = "7C2D12", InkBoat = "B91C1C", InkReed = "047857", LightX = "FBBF24", LightD = "7DB4FF"; const double Tall = 1.35, Front = -0.8, Far = 42, Bank = 0.45; const int Rows = 3;
         int p, q, t, reed, wide, a, b; bool numbers, muddy, sketch, painted, reeds, hideBoat; double need = double.NaN, clock;
         LabSlider x; Plane plane; Curve bed, graph; Outline line; Name lineName, left, right; Region one, two; Prop boat, pole; readonly List<Prop> trees = new List<Prop>(), clumps = new List<Prop>(); Shape soil, grass, front, top; Spot low, high; Question banks, deep, fits;
 
@@ -65,7 +65,7 @@ namespace Quest.Lab
         protected override void Pose(double dt)
         {
             clock += dt; bool river = !sketch; double deepest = -Most - 0.9;
-            plane.Window(-p - 3, q + 3, deepest, 2.7); if (sketch) plane.Window(-4, 10, -3.6, 5.4); plane.Numbers = river && (numbers || fits.Closed); plane.BoardAlpha = sketch ? 0.94 : 0; plane.Grid = plane.Numbers; plane.TextY = v => v < 0 ? Num(-v) + " m" : ""; plane.StepX = plane.StepY = sketch ? 100 : 1; plane.Fill(62, 60); Scene.Pitch = sketch ? 0 : 5;
+            plane.Window(-p - 3, q + 3, deepest, 2.7); if (sketch) plane.Window(-4, 10, -3.6, 5.4); plane.Numbers = river && (numbers || fits.Closed); plane.BoardAlpha = sketch ? 0.94 : 0; plane.Grid = plane.Numbers; plane.TextY = v => v < 0 ? Num(-v) + " m" : ""; plane.StepX = plane.StepY = plane.Numbers ? 1 : 100; plane.Fill(62, 60); Scene.Pitch = sketch ? 0 : 5;
             graph.Visible = sketch; low.Visible = high.Visible = one.Visible = two.Visible = sketch && painted; bed.Visible = river && !muddy; soil.Visible = grass.Visible = top.Visible = front.Visible = pole.Visible = river; foreach (var s in trees) s.Visible = river;
             // Muddy water hides the bottom: then the ground and the water have the same colour under the surface.
             front.Alpha = muddy ? 1 : 0.6; front.Colour = muddy ? "8C7A55" : "7CC4E4"; top.Colour = muddy ? "93865F" : "5FA8C9"; top.Alpha = 0.92; soil.Colour = muddy ? "8C7A55" : "9A7B55";
