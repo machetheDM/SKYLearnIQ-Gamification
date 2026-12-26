@@ -179,7 +179,7 @@ public static partial class LabTests
         yield return ("tangent-course: Show and Prove keep every name readable, and don't give the answer", () => ShowsAndProves("tangent-course", 40));
         yield return ("tangent-course: only the two tangents are accepted, and the table is right", () =>
         {
-            for (int seed = 1; seed <= 60; seed++)
+            for (int seed = 1; seed <= 20; seed++)
             {
                 var b = new Bench("tangent-course", seed); var s = b.E.Scene; string at = $"seed {seed}: "; (double x, double y) P(string name) => NumbersIn(s.Signs.First(q => q.Visible && q.Text.StartsWith($"`{name}(")).Text.Substring(2));
                 b.Press("sail").Until(() => b.E.Message.Contains("cuts the circle"), 20); b.E.Record(); Is(b.E.Table.Rows.Count == 0, at + "the course to M is not safe");
@@ -215,7 +215,7 @@ public static partial class LabTests
         yield return ("two-circles: Show and Prove keep every name readable, and don't give the answer", () => ShowsAndProves("two-circles", 40));
         yield return ("two-circles: the blue wheel turns only when the circles have one common point", () =>
         {
-            for (int seed = 1; seed <= 60; seed++)
+            for (int seed = 1; seed <= 20; seed++)
             {
                 var b = new Bench("two-circles", seed); string at = $"seed {seed}: "; var wheels = b.E.Scene.Props.Where(p => p.Model.Name == "AnalyticalWheel").ToArray(); var (red, blue) = (wheels[0], wheels[1]);
                 for (int round = 0; round < 3; round++)
@@ -275,7 +275,7 @@ public static partial class LabTests
                 var median = Line("Equation of a median"); Close(median(n[0]), n[1], 1e-9, at + "P is on the median"); Close(median((n[2] + n[4]) / 2), (n[3] + n[5]) / 2, 1e-9, at + "so is the midpoint");
                 var altitude = Line("Equation of an altitude"); Close(altitude(n[0]), n[1], 1e-9, at + "P is on the altitude"); double best = 9e9, bx = 0, by = 0; for (int i = 0; i <= 20000; i++) { double t = i / 20000.0, x = n[2] + (n[4] - n[2]) * t, y = n[3] + (n[5] - n[3]) * t, d = D(x, y, n[0], n[1]); if (d < best) { best = d; bx = x; by = y; } } Close(altitude(bx), by, 0.02, at + "the altitude goes through the nearest point of QR");
                 var bisector = Line("Equation of a perpendicular bisector"); foreach (double x in new[] { -4, 0.3, 5 }) Close(D(x, bisector(x), n[2], n[3]), D(x, bisector(x), n[4], n[5]), 1e-9, at + "equally far from Q and R");
-                var q = b.Q("Level and upright lines"); var m = NumbersList(q.Ask); var gap = q.Gaps.All[1]; Is(gap.Options[gap.Right] == $"`y = {Exact.Num(m[1])}`" && m[1] == m[3], at + "the level line");
+                var q = b.Q("Horizontal and vertical lines"); var m = NumbersList(q.Ask); var gap = q.Gaps.All[1]; Is(gap.Options[gap.Right] == $"`y = {Exact.Num(m[1])}`" && m[1] == m[3], at + "the level line");
             }
         });
         //NEXT

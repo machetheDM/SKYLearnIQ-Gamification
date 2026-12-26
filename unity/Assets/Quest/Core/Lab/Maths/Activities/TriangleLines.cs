@@ -141,18 +141,18 @@ namespace Quest.Lab
                 Show = Look("The words tell you two things: perpendicular gives the gradient, and bisector gives a point.", () => Set(2, false)), Prove = Look("Every place E on this line is equally far from Q and R.", () => Set(2, true))
             }.Known("altitude-for-bisector", alt, "That line goes through P. A perpendicular bisector goes through the midpoint of QR.").Known("median-for-bisector", med, "That line goes through P and the midpoint, but it is not perpendicular to QR.").Known("only-turned-over", AnalyticalTools.Line(-n, M.Y + n * M.X), "You turned the gradient over, but its sign must change too."));
 
-            // A side that lies level, so that the altitude stands upright.
+            // A horizontal side, so that the altitude is vertical.
             int y0, l0, r0, x1, y1; do { y0 = Pick(-4, -1); l0 = Pick(-6, -3); r0 = Pick(3, 6); x1 = Pick(-2, 2); y1 = Pick(3, 5); } while (x1 * 2 == l0 + r0 || x1 == 0 || x1 == y0 || (r0 - l0) % 2 != 0); int len = r0 - l0; var level = (new Pt(x1, y1), new Pt(l0, y0), new Pt(r0, y0), len, x1 - l0);
             Questions.Add(new Question
             {
-                Concept = "Level and upright lines", Marks = 4, Level = 2, Ask = $"In another garden, `Q({l0} ; {y0})` and `R({r0} ; {y0})` have the same `y`-value, and P is `({x1} ; {y1})`. Complete the table.",
+                Concept = "Horizontal and vertical lines", Marks = 4, Level = 2, Ask = $"In another garden, `Q({l0} ; {y0})` and `R({r0} ; {y0})` have the same `y`-value, and P is `({x1} ; {y1})`. Complete the table.",
                 Gaps = new Gaps
                 {
                     Heads = new[] { "Line", "Gradient", "Inclination", "Equation" }, Rows = new[] { "QR | [0] | `0°` | [1]", $"altitude from P | [2] | [3] | `x = {x1}`" },
-                    All = new[] { new Gap("`0`", "`1`", "not defined") { Help = "How much does a level line rise?" }, new Gap($"`y = {y0}`", $"`x = {y0}`", $"`y = {y0}x`") { Help = "Every point on QR has the same `y`-value." }, new Gap("not defined", "`0`", "`-1`") { Help = "On an upright line the change in `x` is 0. Can you divide by 0?" }, new Gap("`90°`", "`0°`", "`180°`") { Help = "The altitude is perpendicular to a level line." } }
+                    All = new[] { new Gap("`0`", "`1`", "not defined") { Help = "How much does a horizontal line rise?" }, new Gap($"`y = {y0}`", $"`x = {y0}`", $"`y = {y0}x`") { Help = "Every point on QR has the same `y`-value." }, new Gap("not defined", "`0`", "`-1`") { Help = "On a vertical line the change in `x` is 0. Can you divide by 0?" }, new Gap("`90°`", "`0°`", "`180°`") { Help = "The altitude is perpendicular to a horizontal line." } }
                 },
-                Why = $"A level line has `m = 0` and the equation `y = k`. An upright line has no gradient and the equation `x = k`. Here `m_1 * m_2 = -1` can't be used.",
-                Show = Look("QR lies level. In which direction does the altitude from P run?", () => Land(level, "PQR")), Prove = Look("The altitude stands upright. Its inclination is 90°, and tan 90° is not defined.", () => { Land(level, "PQR"); mode = 1; slide.Value = 2 * (x1 - l0); })
+                Why = $"A horizontal line has `m = 0` and the equation `y = k`. The gradient of a vertical line is not defined, and its equation is `x = k`. Here `m_1 * m_2 = -1` can't be used.",
+                Show = Look("QR is horizontal. In which direction does the altitude from P run?", () => Land(level, "PQR")), Prove = Look("The altitude is vertical. Its inclination is 90°, and tan 90° is not defined.", () => { Land(level, "PQR"); mode = 1; slide.Value = 2 * (x1 - l0); })
             });
         }
     }
