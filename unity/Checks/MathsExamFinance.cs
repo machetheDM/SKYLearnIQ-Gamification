@@ -36,6 +36,31 @@ public static partial class LabTests
                 var q = b.Q("An extra payment ends the loan earlier"); q.Type($"{all - m[0] - n}"); Is(q.Got == q.Marks && q.Codes[0] == "follow-through", $"seed {seed}: {all - m[0] - n} should follow, but {q.Feedback}");
             }
         });
+        yield return ("exam-finance-how-long: the answers are right period by period", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-finance-how-long", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; var p0 = NumbersList(e.Problem[0]); double gift = p0[0], j = p0[1] / 400, goal = NumbersList(e.Problem[1])[0]; var p2 = NumbersList(e.Problem[2]); double i = p2[1] / 1200; var p3 = NumbersList(e.Problem[3]); decimal x = (decimal)p3[0]; int course = 12 * (int)p3[1]; Is(p2[0] == goal, "one goal");
+                // The gift, quarter by quarter, and the account as a bank keeps it.
+                decimal a = (decimal)gift; int n = 0; while (a < (decimal)goal) { a += a * (decimal)j; n++; } Close(Typed(b.Q("How long an amount needs to grow")), n, 0, at + ": quarters"); Cents(b.Q("The value on that day"), (double)a - goal, at + ": books");
+                decimal left = (decimal)goal; int full = 0; while (true) { left += left * (decimal)i; if (left < x) break; left -= x; full++; } Close(Typed(b.Q("How many withdrawals an account can pay")), full, 0, at + ": withdrawals"); Cents(b.Q("The last, smaller withdrawal"), (double)left, at + ": the last one"); Is(full + 1 < course, at + ": the money does not last");
+                Cents(b.Q("Withdrawals that last long enough"), Seek(w => Periods(goal, i, course, -w), 0, 100, 20000), at + ": equal withdrawals"); Cents(b.Q("Withdrawals that never end"), Seek(w => Periods(goal, i, 600, -w), goal, 1, 20000), at + ": for ever");
+                // Show gives nothing away: no amounts, no numbers, and not all the columns.
+                foreach (var s in e.Questions) { s.Show(); b.Wait(0.02); Is(!e.Message.Contains($"{n}") && !e.Message.Contains($"{full}"), at + ": Show hides the numbers"); b.Set(s.Number[2] < '3' ? "quarter" : "month", 11).Wait(0.02); Is(b.Read("In the account") == "?", "Show hides the amount"); if (s.Number[2] < '5') Is(((LabSlider)e.Controls.First(c => c.Id == (s.Number[2] < '3' ? "quarter" : "month"))).Value % (s.Number[2] < '3' ? 4 : 6) == 0, "some columns only"); }
+                if (seed > 30) continue; b.AnswerAll(); Is(e.Percent == 100, "100%"); double Money() { b.Wait(0.02); return NumbersList(b.Read("In the account"))[0]; }
+                b.Q("How long an amount needs to grow").Prove(); Close(Money(), (double)a, 0.006, at + ": the scene at the goal"); b.Set("quarter", n - 1); Is(Money() < goal, at + ": not yet"); b.Q("How many withdrawals an account can pay").Prove(); Is(Money() is var m && m > 0 && m < (double)x && Math.Abs(m * (1 + i) - (double)left) < 0.02, at + ": less than one withdrawal"); b.Q("The last, smaller withdrawal").Prove(); Is(Money() == 0, at + ": empty");
+                b.Q("Withdrawals that last long enough").Prove(); Is(Money() < 0.01 && b.Read("Withdrawal each month") == b.Q("Withdrawals that last long enough").Reply.Model, at + ": empty after the course"); b.Set("month", 20); Close(Money(), Periods(goal, i, 20, -Typed(b.Q("Withdrawals that last long enough"))), 0.2, at + ": month 20"); b.Q("Withdrawals that never end").Prove(); Is(Money() == goal, at + ": the same for ever");
+            }
+        });
+        yield return ("exam-finance-how-long: a wrong number of periods is followed", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-finance-how-long", seed); var e = (ExamProblem)b.E; var p0 = NumbersList(e.Problem[0]); var p2 = NumbersList(e.Problem[2]); double x = NumbersList(e.Problem[3])[0];
+                void Follows(string wrong, int by, string next, Func<int, double> v) { var q = b.Q(wrong); int k = (int)Typed(q) + by; for (int t = 0; t < 2; t++) q.Type($"{k}"); Is(q.Closed && q.Got == 0, $"seed {seed}: {k} is wrong, and got {q.Got}: {q.Feedback}"); var f = b.Q(next); f.Type(Exact.Fixed(v(k), 2)); Is(f.Got == f.Marks && f.Codes[0] == "follow-through", $"seed {seed}: {v(k)} should follow, but {f.Feedback}"); }
+                Follows("How long an amount needs to grow", 2, "The value on that day", k => Periods(p0[0], p0[1] / 400, k) - p2[0]); Follows("How many withdrawals an account can pay", -3, "The last, smaller withdrawal", k => Periods(p2[0], p2[1] / 1200, k, -x) * (1 + p2[1] / 1200));
+            }
+        });
         yield return ("exam-finance-sinking-fund: the answers are right month by month", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
