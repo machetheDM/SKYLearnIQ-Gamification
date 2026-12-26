@@ -38,12 +38,12 @@ namespace Quest.Lab
         protected override void Build()
         {
             Choose(); Scene.Room = "AnalyticalExamField"; double px = Px.Value, nx = Sx + side * u * (double)ns / r, ny = Sy + v * (double)ns / r, dx = -side * v / (double)r, dy = u / (double)r;      // the ray goes up from P in the direction (dx ; dy)
-            near = Frame(Math.Min(Math.Min(px, a - r), 0), Math.Max(Math.Max(px, a + r), 0), G - 0.28 * r, Math.Max(ny + 0.35 * r, 0.6)); wide = Frame(Math.Min(near.x0, a + roll - 1.1 * r), Math.Max(near.x1, a + roll + 1.1 * r), near.y0, near.y1); mid = (near.x0 + near.x1) / 2;
+            near = Frame(Math.Min(Math.Min(Math.Min(px, nx), a - r), 0), Math.Max(Math.Max(Math.Max(px, nx), a + r), 0), G - 0.28 * r, Math.Max(ny + 0.35 * r, 0.6)); wide = Frame(Math.Min(near.x0, a + roll - 1.1 * r), Math.Max(near.x1, a + roll + 1.1 * r), near.y0, near.y1); mid = (near.x0 + near.x1) / 2;
             plane = new Plane(Scene, near.x0, near.x1, near.y0, near.y1, Unit, Unit, new V3(-mid * Unit, -G * Unit, 0)) { BoardAlpha = 0.4 };
             shade = Scene.Add("AnalyticalExamShade"); bale = Scene.Add("AnalyticalExamBale"); bale.Scale = Size; swallow = Scene.Add("AnalyticalExamSwallow"); swallow.At = At(nx, ny, 0.3); sun = Scene.Add("AnalyticalExamSun");
             shade.At = At(Math.Min(a, px), G, 0); shade["Shade"].Scale = new V3(Math.Abs(px - a) * Unit, 1, 1);
             // The ray comes from the edge of the picture, and the sun is there.
-            var ends = Across(plane, px, G, dx, dy); var far = Far(ends[0].x, ends[0].y, px, G) > Far(ends[1].x, ends[1].y, px, G) ? ends[0] : ends[1]; sun.At = At(far.x - dx * 0.25 * r, far.y - dy * 0.25 * r, 4.5); sun.Scale = 0.85;
+            var ends = Across(plane, px, G, dx, dy); var far = Far(ends[0].x, ends[0].y, px, G) > Far(ends[1].x, ends[1].y, px, G) ? ends[0] : ends[1]; sun.At = At(far.x + dx * 0.25 * r, far.y + dy * 0.25 * r, 0.5); sun.Scale = 0.65;
 
             kite = plane.Polygon(Ink, "93C5FD", (px, G), (Sx, Sy), (a, b), (a, G)); kite.Alpha = 0.5; kite.Pixels = 2; wing = plane.Polygon(Bird, "C4B5FD", (nx, ny), (px, G), (Sx, Sy)); wing.Alpha = 0.5; wing.Pixels = 2;
             ground = plane.Line(Ground); ray = plane.Line(Ray, (px, G), far); ground.Pixels = ray.Pixels = 4; edge = plane.Circle(Ink, a, b, r); edge.Pixels = 4; start = plane.Circle(Ink, a, b, r); start.Dashed = true; start.Pixels = 2;
@@ -136,7 +136,7 @@ namespace Quest.Lab
             var ratio = new Fraction(ns, 2 * r);
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Ratio of two areas", Marks = 2, Level = 3, Ask = "NP is drawn. Calculate the ratio `(\"area of\" tri NPS)/(\"area of quadrilateral PSMR\")`. Give your answer as a fraction.",
+                Number = "1.5", Concept = "Ratio of two areas", Marks = 2, Level = 3, Ask = "NP is drawn. Calculate the ratio `(\"area of triangle NPS\")/(\"area of quadrilateral PSMR\")`. Give your answer as a fraction.",
                 Reply = Reply.Exact(ratio),
                 Working = () => new[] { $"`(1/2 * NS * PS)/(1/2 * MS * PS + 1/2 * MR * PR) = (1/2 * {ns} * {Long})/(2 * 1/2 * {r} * {Long})`", $"`= {ns}/{2 * r}{(ratio.Low < 2 * r ? $" = {ratio}" : "")}`" },
                 Show = Look("The triangle and the kite both have right angles at S. Which side do they share?", kite, wing, bird), Prove = Look("PM cuts the kite into two congruent triangles. Each has the height PS, like the triangle NPS.", kite, wing, bird, sq1, sq2)
