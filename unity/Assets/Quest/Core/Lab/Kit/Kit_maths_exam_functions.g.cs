@@ -20,6 +20,8 @@ namespace Quest.Lab
             new Model("FunctionsExamFreezer", new[] { "Case", "Ice", "Lid", "Soup" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("FunctionsExamFishDam", new[] { "Bank", "Baobab", "Koppies", "Sky", "Water" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("FunctionsExamTigerfish", new[] { "Body" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("FunctionsExamSilverTrees", new[] { "Ground", "Mountain", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("FunctionsExamLeaf", new[] { "Leaf" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

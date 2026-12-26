@@ -16,6 +16,7 @@ namespace Quest.Lab
             () => new SteelWave(),
             () => new SoupFreezer(),
             () => new TigerfishDam(),
+            () => new SilverLeaf(),
         };
     }
 }

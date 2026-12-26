@@ -362,5 +362,35 @@ public static partial class LabTests
                 AlgebraFollows(id, seed, first, "(9 ; 11)", shift, b => { var t = AlgebraIn(b.Q(shift).Ask); return $"(9 - ({t[2].Split('=')[1]}) ; {t[1]} - 11)"; }); FunctionsFollows(id, seed, first, b => b.Q(first).Reply.Model.Replace(" ; ", " ; 1"), shift, b => { var t = AlgebraIn(b.Q(shift).Ask); var o = b.Q(first).Reply.Model.Trim('(', ')').Split(';'); return $"({o[0]} - ({t[2].Split('=')[1]}) ; {t[1]} - 1{o[1].Trim()})"; });
             }
         });
+        yield return ("exam-functions-mirror-parabola: the answers are right when the leaf is measured", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-mirror-parabola", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); FunctionsSlips(e, at); var A = NumbersIn(Notation.Split(e.Problem[1]).First(t => t.StartsWith("A(")));
+                // a by a search, and the inverse by a search on f alone, on both halves of the parabola.
+                double a = Seek(t => t * A.x * A.x, A.y, 0, 20); Close(AlgebraAnswer(Q("The number a of the parabola")), a, 1e-9, at + "a"); Func<double, double> f = x => a * x * x; var g = FunctionsRead(Q("The equation of the upper edge").Reply.Model); var other = FunctionsRead(Q("The inverse of the other half").Reply.Model);
+                foreach (double y in new[] { 0.01, 0.5, 1, 2.7, 6 }) { Close(g(y), Seek(f, y, 0, 60), 1e-6, at + "the inverse"); Close(other(y), Seek(f, y, -60, 0), 1e-6, at + "the inverse of the other half"); } Close(g(0), 0, 1e-9, at + "the origin");
+                var L = NumbersIn(Q("Where a parabola meets its inverse").Reply.Model); var meet = FunctionsZeros(x => f(x) - g(x), 0.0137, 30); Is(meet.Count == 1, at + "one tip"); Close(L.x, meet[0], 1e-6, at + "L"); Close(L.y, f(L.x), 1e-9, at + "L is on f");
+                // The strip: walk along it, reflect each point, and collect the x-values of the images.
+                var domain = Q("The domain of the inverse of a part"); var ends = AlgebraIn(domain.Ask).First(t => t.Contains("<= x <=")).Split(new[] { "<= x <=" }, StringSplitOptions.None).Select(t => Expr.Read(t).Value).ToArray(); var images = Enumerable.Range(0, 201).Select(i => f(ends[0] + (ends[1] - ends[0]) * i / 200)).ToArray(); var set = NumberLine.Read(domain.Reply.Model).Pieces.Single();
+                Close(set.Low, images.Min(), 1e-9, at + "the domain"); Close(set.High, images.Max(), 1e-9, at + "the domain"); Is(set.WithLow && set.WithHigh && ends[1] < L.x, at + "the ends of the strip");
+                // The width: the mirror image is found with the line y = x (the middle of PP' is on it, and PP' is at 90° to it), and all the places are tried.
+                double best = 0, place = 0; for (int i = 0; i <= 2000; i++) { double x = L.x * i / 2000, y = f(x), foot = (x + y) / 2, px = 2 * foot - x, py = 2 * foot - y, long_ = Math.Sqrt((px - x) * (px - x) + (py - y) * (py - y)); if (i % 200 == 100) Close(g(px), py, 1e-6, at + "P' is on the inverse"); if (long_ > best) { best = long_; place = x; } }
+                Close(AlgebraAnswer(Q("The widest place of the leaf")), best, 1e-6, at + "the width"); seen.Add(e.Problem[1] + domain.Ask); if (seed > 40) continue;
+                // The scene: the ends of the metal leaf are at the origin and at L, and the readings are the coordinates.
+                foreach (var q in e.Questions) Bench.Answer(q); b.Set("x", Math.Round(place * 4) / 4).Wait(0.04); var P = NumbersIn(b.Read("P").Trim('`')); var P2 = NumbersIn(b.Read("`P'`").Trim('`')); Close(P.y, f(P.x), 0.0051, at + "P"); Is(P2 == (P.y, P.x), at + "P'"); Close(Expr.Read(b.Read("`PP'`").Replace("−", "-")).Value, best, 0.0051, at + "the reading of PP'");
+                var plane = e.Scene.Planes[0]; var leaf = e.Scene.Props.First(p => p.Model.Name == "FunctionsExamLeaf"); foreach (double u in new[] { 0, 0.5, 1 }) { var edge = plane.Of(leaf.Place(new V3(u, u * u, 0))); Close(edge.y, f(edge.x), 0.03 * L.x, at + "the edge of the metal leaf is on f"); } Is(plane.Inside(L.x, L.y) && plane.Inside(A.x, A.y), at + "a point is outside the picture");
+            }
+            Is(seen.Count > 45, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-functions-mirror-parabola: a wrong a still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-mirror-parabola", first = "The number a of the parabola"; void Then(string then, Func<Bench, string> typed) => AlgebraFollows(id, seed, first, "1/16", then, typed); Then("The equation of the upper edge", _ => "y = 4sqrt(x)"); Then("The inverse of the other half", _ => "y = -4sqrt(x)"); Then("Where a parabola meets its inverse", _ => "(16 ; 16)"); Then("The widest place of the leaf", _ => "4sqrt(2)");
+                Then("The domain of the inverse of a part", b => { var t = AlgebraIn(b.Q("The domain of the inverse of a part").Ask).First(o => o.Contains("<= x <=")).Split(new[] { "<= x <=" }, StringSplitOptions.None); return $"({t[0]})^2/16 <= x <= ({t[1]})^2/16"; });
+            }
+        });
     }
 }

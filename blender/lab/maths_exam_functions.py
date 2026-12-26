@@ -252,3 +252,40 @@ def FunctionsExamTigerfish():
             x = 0.73 + k * 0.05
             parts.append(lathe("tooth", [(0.012, 0), (0, 0.05)], white, at=(x, s * (0.084 - k * 0.018), -0.06 + k * 0.008), seg=5))
     join("Body", parts, (0, 0, 0))
+
+
+# ---- the silver leaf ------------------------------------------------------------------------------------------------------
+@model
+def FunctionsExamSilverTrees():
+    """Room: a lawn with silver trees below Table Mountain. The lawn is at z = 0 and is empty for 14 units around the origin."""
+    rnd, bark = random.Random(41), mat("Matte", "8A7F77")
+    join("Ground", [box("lawn", (260, 160, 0.2), (0, 40, -0.12), mat("Matte", "9DBF74"))] + [tube("patch", rnd.uniform(1.5, 4), 0.012, (rnd.uniform(-30, 30), rnd.uniform(-4, 34), -0.012), mat("Matte", ("94B76B", "A6C67E")[i % 2]), axis="Z", seg=16) for i in range(24)])
+    trees = []
+    for i, (x, y, h) in enumerate(((-17, 15, 5.4), (-22, 22, 6.4), (-12, 24, 5.0), (15, 16, 5.6), (21, 20, 6.6), (11, 26, 5.2), (28, 28, 6.4), (-30, 28, 6.0), (1, 31, 4.6))):
+        trees.append(tube("trunk", 0.2, h * 0.6, (x, y, h * 0.3), bark, seg=8))
+        trees += [from_bmesh("crown", lambda bm, r=rnd.uniform(0.9, 1.4): bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), mat("Matte", ("A9BDB4", "9BB2A8", "B9CAC2")[k % 3]), at=(x + rnd.uniform(-0.9, 0.9), y + rnd.uniform(-0.6, 0.6), h * 0.6 + k * h * 0.09)) for k in range(5)]
+    join("Trees", trees)
+    peak = [(-72, 0), (-60, 5), (-52, 11), (-47, 8), (-40, 10), (-33, 19), (-30, 20.2), (-12, 20.6), (6, 20.3), (22, 20.7), (25, 19.5), (29, 12), (35, 9), (42, 13), (47, 12), (56, 5), (74, 0)]
+    slope = [(-80, 0), (-60, 3), (-36, 8), (-10, 9), (18, 8.6), (40, 5.5), (60, 3), (80, 0)]
+    join("Mountain", [side_profile("rock", peak, 4, mat("Matte", "93A0A6"), at=(0, 84, -1), bevel=0), side_profile("slope", slope, 4, mat("Matte", "8AA579"), at=(0, 76, -1), bevel=0)])
+    join("Sky", [box("sky", (460, 0.1, 230), (0, 112, 60), mat("Flat", "D2E9F6"))])
+
+
+@model
+def FunctionsExamLeaf():
+    """A leaf of metal in a flat plane. Its edges are y = x² and x = y², from (0, 0) to (1, 1), so with the scale 1/a it fits y = ax² exactly."""
+    metal, vein, n = mat("Metal", "C3CED2"), mat("Metal", "8C9CA3"), 26
+    low = [(i / n, (i / n) ** 2) for i in range(n + 1)]
+    edge = low + [(z, x) for x, z in reversed(low[1:-1])]
+    leaf = side_profile("leaf", edge, 0.03, metal, bevel=0)
+    parts = [leaf, pipe("rib", [(-0.13, -0.02, -0.16), (0, -0.02, 0), (0.96, -0.02, 0.96)], 0.011, vein, 8)]
+    for k in range(1, 7):
+        s = 0.1 + 0.115 * k
+        t = min(0.97, s + 0.13)
+        x = t * 0.5 + 0.5 * math.sqrt(t) * 0.5 + 0.25 * t
+        # The end of a side vein lies a little inside the edge y = x².
+        x = min(x, 0.97)
+        z = x * x + 0.035
+        if x - z > 0.02:
+            parts += [pipe("vein", [(s, -0.018, s), (x, -0.018, z)], 0.005, vein, 5), pipe("vein", [(s, -0.018, s), (z, -0.018, x)], 0.005, vein, 5)]
+    join("Leaf", parts, (0, 0, 0))
