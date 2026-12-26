@@ -9,6 +9,7 @@ namespace Quest.Lab
         {
             () => new PipeUnderRoad(),
             () => new LibraryWindow(),
+            () => new StationClock(),
         };
     }
 }

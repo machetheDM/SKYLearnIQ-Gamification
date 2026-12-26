@@ -73,5 +73,33 @@ public static partial class LabTests
                 AlgebraFollows("exam-euclid-circle-angles", seed, "Exterior angle of a cyclic quadrilateral", "81,5", "Equal chords", b => Exact.Num(81.5 - NumbersList(((ExamProblem)b.E).Problem[2])[0]));
             }
         });
+        yield return ("exam-euclid-centre-proof: every angle is right when it is measured on the clock", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-centre-proof", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Question proof = b.Q("Proof: angle at the centre"), marks = b.Q("Angle at the centre on the minute marks"), equation = b.Q("Reflex angle at the centre"), wait = b.Q("From an angle to minutes"), opposite = b.Q("Opposite angles in terms of y"), rhombus = b.Q("A rhombus with a corner at the centre");
+                double Right(Question q) => Expr.Read(q.Reply.Model).Value; Dictionary<string, (double x, double y, double radius)> p = null; double Size(string s) => EuclidBoard.Angle((p[$"{s[0]}"].x, p[$"{s[0]}"].y), (p[$"{s[1]}"].x, p[$"{s[1]}"].y), (p[$"{s[2]}"].x, p[$"{s[2]}"].y));
+                double Minute(char k) => (Math.Atan2(p[$"{k}"].x, p[$"{k}"].y) * 30 / Math.PI + 60) % 60;                    // clockwise from the top, as on a clock
+                // Figure 1: the marks of the problem, and O inside the angle at P for every place of the slider.
+                b.Wait(0.04); p = Pins(b); var given = NumbersList(e.Problem[1]); Close(Minute('A'), given[1], 1e-6, at + ": A"); Close(Minute('B'), given[2], 1e-6, at + ": B"); var move = (LabSlider)b.E.Controls.First(c => c.Id == "p"); Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the sizes stay hidden"); Is(b.E.Scene.Signs.All(s => !s.Visible || !s.Text.Contains("°")), at + ": no size in the scene");
+                foreach (double v in new[] { move.Min, move.Value, move.Max }) { b.Set("p", v).Wait(0.04); p = Pins(b); Close(Size("APB"), Right(marks), 1e-6, at + ": APB"); Close(Size("AOB"), 2 * Size("APB"), 1e-6, at + ": AOB"); Close(Size("APO") + Size("OPB"), Size("APB"), 1e-6, at + ": O lies inside the angle at P"); Close(Size("OAP"), Size("APO"), 1e-6, at + ": A = P1"); Close(180 - Size("AOP"), 2 * Size("APO"), 1e-6, at + ": O1 = 2 P1"); }
+                proof.Show(); b.Wait(0.04); p = Pins(b); Close(Size("POQ"), 180, 1e-5, at + ": POQ is straight");
+                // Figure 2: put x into the two expressions, and compare them with the places of D, C and E.
+                equation.Show(); b.Wait(0.04); p = Pins(b); double x = Right(equation); var parts = Notation.Split(equation.Ask).Where(t => t.Contains("=")).Select(t => Expr.Read(t.Split('=')[1].Replace("°", "").Replace("x", $"({x})")).Value).ToArray(); Close(Size("DOE"), parts[0], 1e-6, at + ": DOE"); Is(parts[0] > 90 && parts[0] < 180, at + ": DOE is obtuse");
+                foreach (string end in new[] { "Min", "Max" }) { var c = (LabSlider)b.E.Controls.First(k => k.Id == "c"); b.Set("c", end == "Min" ? c.Min : c.Max).Wait(0.04); p = Pins(b); Close(Size("DCE"), parts[1], 1e-6, at + ": DCE"); Close(360 - Size("DOE"), 2 * Size("DCE"), 1e-6, at + ": reflex"); Is((Minute('C') - Minute('D') + 60) % 60 < Right(wait), at + ": the hand passes C"); }
+                Close((Minute('E') - Minute('D') + 60) % 60, Right(wait), 1e-6, at + ": minutes"); Is(Math.Abs(Minute('D') / 5 % 1 - 0.5) < 0.45 && Math.Abs(Minute('E') / 5 % 1 - 0.5) < 0.45, at + ": not at the hour marks");
+                // Figure 3: only one place of K makes four equal sides, and there the angle at N is y.
+                rhombus.Show(); b.Wait(0.04); p = Pins(b); foreach (var (u, v) in new[] { ("O", "K"), ("K", "L"), ("L", "M"), ("M", "O") }) Close(Far(p[u], p[v]), 5, 1e-7, at + ": a side of the rhombus"); double y = Size("KNM"); Close(y, Right(rhombus), 1e-6, at + ": y"); Close(Size("KLM"), Expr.Read(opposite.Reply.Model.Replace("y", $"({y})")).Value, 1e-6, at + ": KLM"); Close(Size("KOM"), Size("KLM"), 1e-6, at + ": opposite angles of the rhombus");
+                foreach (string k in new[] { "A", "B", "P", "Q", "C", "D", "E", "K", "L", "M", "N" }) Close(p[k].radius, 5, 1e-7, $"{at}: {k} is on the circle"); var open = (LabSlider)b.E.Controls.First(c => c.Id == "k"); int fits = 0; for (double v = open.Min; v <= open.Max + 1e-9; v += open.Step) { b.Set("k", v).Wait(0.02); p = Pins(b); Close(Size("KLM") + Size("KNM"), 180, 1e-6, at + ": cyclic"); if (Math.Abs(Size("KOM") - Size("KLM")) < 1e-6) fits++; } Is(fits == 1, at + ": one rhombus");
+                foreach (var q in new[] { opposite }) foreach (var typed in new[] { "180 - y", "180° - y", "-y + 180°" }) Is(q.Reply.Judge(typed).Is == Judged.Right, $"{typed} is right");
+            }
+        });
+        yield return ("exam-euclid-centre-proof: a wrong x still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-euclid-centre-proof", seed, "Reflex angle at the centre", "12,5", "From an angle to minutes", b =>
+            {
+                string s = Notation.Split(b.Q("Reflex angle at the centre").Ask).First(t => t.Contains("=")).Split('=')[1].Replace("°", ""); return Exact.Num(Expr.Read(s.Replace("x", "(12.5)")).Value / 6, 2);
+            });
+        });
     }
 }

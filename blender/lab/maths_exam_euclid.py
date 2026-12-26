@@ -107,3 +107,38 @@ def EuclidExamLibraryWall():
     join("Stones", stones)
     join("Frame", [exam_ring("frame", 5.03, 5.5, 0.18, 0.7, mat("Matte", "B98B56"))])
     join("Glass", [tube("glass", 5.2, 0.05, (0, 0.6, 0), mat("Flat", "F3F7FA"), axis="Y", seg=64)])
+
+
+# ---- the station clock ----------------------------------------------------------------------------------------------------
+@model
+def EuclidExamStationClock():
+    """Room: the brick wall of a station with a round clock. Its minute marks lie on a circle with radius 5, and the middle is the origin."""
+    rnd = random.Random(8)
+    join("Wall", [exam_wall("wall", 7.2, 40, -30, 30, 0.6, 0.8, mat("Matte", "B4644A"))])
+    rows, m = [], mat("Matte", "D2A08C")
+    for row in range(-11, 12):
+        z = row * 1.1
+        gap = math.sqrt(max(0, 8.05 ** 2 - z * z))
+        for x0, x1 in ((-18, -gap), (gap, 18)):
+            if x1 - x0 > 0.1:
+                rows.append(box("row", (x1 - x0, 0.04, 0.07), ((x0 + x1) / 2, 0.59, z), m))
+        for k in range(-6, 7):
+            x = k * 2.4 + (1.2 if row % 2 else 0)
+            if min(math.hypot(x, z), math.hypot(x, z + 1.1)) > 8.05:
+                rows.append(box("end", (0.07, 0.04, 1.1), (x, 0.59, z + 0.55), m))
+    join("Joints", rows)
+    bricks = []
+    for _ in range(30):
+        row, k = rnd.randint(-10, 9), rnd.randint(-6, 5)
+        x, z = k * 2.4 + (1.2 if row % 2 else 0) + 1.2, row * 1.1 + 0.55
+        if math.hypot(x, z) > 9.4:
+            bricks.append(box("brick", (2.33, 0.03, 1.03), (x, 0.59, z), mat("Matte", rnd.choice(("A5573F", "C0735A", "9A5140")))))
+    join("Bricks", bricks)
+    join("Surround", [exam_ring("stone", 7.2, 8.0, 0.35, 0.9, mat("Matte", "E3D5BA"))])
+    join("Frame", [exam_ring("frame", 6.85, 7.25, 0.1, 0.9, mat("Metal", "2F4A3E"))])
+    join("Face", [tube("face", 6.95, 0.05, (0, 0.3, 0), mat("Flat", "FFFDF5"), axis="Y", seg=72)])
+    ink, marks = mat("Matte", "475569"), []
+    for hour in range(1, 13):
+        a = math.pi / 2 - hour * math.pi / 6
+        marks.append(lettering("number", str(hour), 0.95, (6.25 * math.cos(a), 0.26, 6.25 * math.sin(a)), ink))
+    join("Numbers", marks)
