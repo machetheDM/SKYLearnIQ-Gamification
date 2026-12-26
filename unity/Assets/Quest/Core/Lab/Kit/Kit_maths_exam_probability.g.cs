@@ -17,6 +17,12 @@ namespace Quest.Lab
             new Model("ProbabilityExamBead", new[] { "Bead" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("ProbabilityExamTray", new[] { "Tray" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("ProbabilityExamCraftTable", new[] { "Ground", "Pattern", "Pots", "Spools", "Table" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamPhoto", new[] { "One", "Paper", "Photo", "Three", "Two" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamLookout", new[] { "Deck", "Rail", "Sky", "Table", "Trees", "Veld", "Water" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamTaxi", new[] { "Body", "Glass", "Wheels" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamLamp", new[] { "Lamp", "Rim" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamTrafficLight", new[] { "Amber", "Case", "Green", "Red" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamRank", new[] { "Ground", "Houses", "Kerb", "Puddles", "Shelters", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

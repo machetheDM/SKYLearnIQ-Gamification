@@ -136,3 +136,76 @@ def ProbabilityExamCraftTable():
         pots.append(lathe("pot", [(0, 0), (0.9, 0), (1.5, 0.8), (1.55, 1.4), (1.1, 2.0), (1.15, 2.2), (0.95, 2.2), (0.9, 1.9), (1.3, 1.3), (0, 0.4)], clay, at=(x, y, 0), seg=20))
     join("Pots", pots)
     join("Ground", [box("ground", (160, 100, 0.2), (0, 0, -7), mat("Matte", "B8AE93"))])
+
+
+# ---- the waterholes at night -------------------------------------------------------------------------------------------------
+@model
+def ProbabilityExamPhoto():
+    """A photo, 0.86 wide, that lies on z = 0. Colour the parts Paper and Photo, and the paw prints One, Two and Three."""
+    join("Paper", [box("paper", (0.86, 0.86, 0.02), (0, 0, 0.01), mat("Paint", "F8FAFC"))], (0, 0, 0))
+    join("Photo", [box("photo", (0.72, 0.72, 0.01), (0, 0, 0.022), mat("Paint", "1F2937"))], (0, 0, 0))
+    for name, x, y, colour in (("One", -0.17, 0.15, "F87171"), ("Two", 0.17, 0.15, "7DB4FF"), ("Three", 0, -0.19, "4ADE9C")):
+        dots = [tube("pad", 0.085, 0.01, (x, y - 0.035, 0.029), mat("Paint", colour), axis="Z", seg=10)]
+        dots += [tube("toe", 0.04, 0.01, (x + dx, y + dy, 0.029), mat("Paint", colour), axis="Z", seg=7) for dx, dy in ((-0.095, 0.05), (0, 0.1), (0.095, 0.05))]
+        join(name, dots, (0, 0, 0))
+
+
+@model
+def ProbabilityExamLookout():
+    """Room: a table on a wooden lookout above a waterhole in the bushveld. The table is at z = 0. The middle, x -9 to 9 and y -7 to 7, is clear."""
+    wood, dark, grass = mat("Matte", "D9BE93"), mat("Matte", "8A6236"), mat("Matte", "A9A35C")
+    join("Table", [box("plank", (24, 1.96, 0.3), (0, -8 + 2 * i, -0.17), wood, 0.02) for i in range(9)] + [box("under", (24, 18, 0.2), (0, 0, -0.35), dark)])
+    join("Deck", [box("deck", (70, 2.3, 0.3), (0, -16 + 2.4 * i, -7), mat("Matte", "9C7A4F" if i % 2 else "A5835A")) for i in range(14)])
+    rail = [box("rail", (70, 0.5, 0.5), (0, 17.5, z), dark, 0.05) for z in (-1.5, -4)] + [box("post", (0.6, 0.6, 6.5), (x * 7, 17.5, -4.2), dark, 0.05) for x in range(-5, 6)]
+    join("Rail", rail)
+    join("Veld", [box("veld", (420, 220, 0.2), (0, 60, -14), grass)])
+    join("Water", [tube("mud", 27, 0.3, (6, 62, -13.9), mat("Matte", "8C7448"), axis="Z", seg=28), tube("water", 24, 0.3, (6, 62, -13.8), mat("Matte", "5B93AD"), axis="Z", seg=28)])
+    trees = []
+    for x, y, s in ((-34, 48, 1.3), (-20, 84, 1.6), (40, 56, 1.4), (48, 88, 1.8), (-52, 70, 1.6)):
+        trees += [tube("trunk", 0.8 * s, 10 * s, (x, y, -14 + 5 * s), dark, axis="Z", seg=8), tube("crown", 8 * s, 2.6 * s, (x, y, -14 + 11 * s), mat("Matte", "5F7A3A"), axis="Z", seg=12, top=5 * s)]
+    join("Trees", trees)
+    join("Sky", [box("sky", (700, 0.1, 340), (0, 165, 60), mat("Flat", "F3D9B1"))])
+
+
+# ---- the taxi in the rain ----------------------------------------------------------------------------------------------------
+@model
+def ProbabilityExamTaxi():
+    """A minibus taxi, 0.72 long and 0.36 wide, that stands on z = 0 and looks to y -."""
+    white, glass, dark = mat("Paint", "F8FAFC"), mat("Paint", "1E293B"), mat("Matte", "111827")
+    join("Body", [box("body", (0.34, 0.7, 0.2), (0, 0, 0.16), white, 0.04), box("roof", (0.3, 0.52, 0.12), (0, 0.06, 0.3), white, 0.04), box("stripe", (0.35, 0.6, 0.04), (0, 0.02, 0.15), mat("Paint", "F5B81C"))], (0, 0, 0))
+    join("Glass", [box("front", (0.27, 0.06, 0.09), (0, -0.21, 0.3), glass), box("side", (0.31, 0.4, 0.07), (0, 0.08, 0.3), glass)], (0, 0, 0))
+    join("Wheels", [tube("wheel", 0.065, 0.05, (x, y, 0.065), dark, axis="X", seg=10) for x in (-0.16, 0.16) for y in (-0.21, 0.22)], (0, 0, 0))
+
+
+@model
+def ProbabilityExamLamp():
+    """A round lamp, 0.66 wide, that lies on z = 0. Colour the part Lamp."""
+    join("Rim", [tube("rim", 0.33, 0.06, (0, 0, 0.03), mat("Matte", "1F2937"), axis="Z", seg=20)], (0, 0, 0))
+    join("Lamp", [tube("lamp", 0.26, 0.05, (0, 0, 0.06), mat("Paint", "EF4444"), axis="Z", seg=20)], (0, 0, 0))
+
+
+@model
+def ProbabilityExamTrafficLight():
+    """A traffic light that lies on its back, so that it can be seen from above: 0.62 wide and 1.36 long, around the origin."""
+    join("Case", [box("case", (0.62, 1.36, 0.16), (0, 0, 0.08), mat("Matte", "1F2937"), 0.06), box("pole", (0.14, 0.36, 0.1), (0, -0.82, 0.05), STEEL)], (0, 0, 0))
+    for name, y, colour in (("Red", 0.42, "EF4444"), ("Amber", 0, "F59E0B"), ("Green", -0.42, "22C55E")):
+        join(name, [tube(name.lower(), 0.17, 0.05, (0, y, 0.17), mat("Paint", colour), axis="Z", seg=16)], (0, 0, 0))
+
+
+@model
+def ProbabilityExamRank():
+    """Room: the open square of a taxi rank after rain, in metres. The ground is at z = 0. The middle, x -9 to 9 and y -6.5 to 6.8, is clear."""
+    ground, kerb, grass = mat("Matte", "D5DADF"), mat("Matte", "9AA5B1"), mat("Matte", "7FA26A")
+    join("Ground", [box("ground", (120, 70, 0.2), (0, 0, -0.13), ground)] + [box("joint", (0.05, 70, 0.02), (-28 + 4 * i, 0, -0.022), mat("Matte", "C6CDD4")) for i in range(15)] + [box("joint", (120, 0.05, 0.02), (0, -16 + 4 * i, -0.022), mat("Matte", "C6CDD4")) for i in range(9)])
+    join("Puddles", [tube("puddle", r, 0.02, (x, y, -0.018), mat("Paint", "A9C3D6"), axis="Z", seg=18) for x, y, r in ((-10.4, 5.2, 1.0), (-11.6, 4.4, 0.7), (10.6, -5.6, 1.1), (11.8, -4.7, 0.6), (-10.8, -5.9, 0.8))])
+    join("Kerb", [box("kerb", (120, 0.5, 0.3), (0, 8.6, 0.1), kerb), box("lawn", (120, 6, 0.2), (0, 11.8, 0.05), grass)])
+    roofs = []
+    for x in (-13.5, 13.5):
+        roofs += [box("roof", (4.2, 7, 0.16), (x, 1, 2.6), mat("Matte", "3B7EA1"), 0.02)] + [box("rib", (4.2, 0.1, 0.06), (x, -2 + 1.0 * k, 2.72), mat("Matte", "2F6A89")) for k in range(7)] + [tube("post", 0.09, 2.6, (x + dx, 1 + dy, 1.3), STEEL, axis="Z", seg=8) for dx in (-1.8, 1.8) for dy in (-3, 3)]
+    join("Shelters", roofs)
+    trees = []
+    for i, x in enumerate((-16, -9, -2.5, 4, 10.5, 17)):
+        trees += [tube("trunk", 0.18, 2.2, (x, 11.4, 1.1), mat("Matte", "7A5230"), axis="Z", seg=8), from_bmesh("crown", lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.5), mat("Matte", "4F7F45" if i % 2 else "5D8F4E"), at=(x, 11.4, 3.0), smooth=True)]
+    join("Trees", trees)
+    join("Houses", [box("house", (w, 5, h), (x, 20, h / 2), mat("Matte", c)) for x, w, h, c in ((-24, 9, 6, "E8C9A0"), (-13, 9, 8, "C9D8E2"), (-2, 9, 6.5, "E3B7A0"), (9, 9, 9, "D9DCC3"), (21, 11, 7, "C5CFE0"))])
+    join("Sky", [box("sky", (300, 0.1, 140), (0, 60, 30), mat("Flat", "C9D6E2"))])
