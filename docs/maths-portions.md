@@ -35,7 +35,7 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 
 **Patterns.** All activities are built. Next: the exam problems; the papers must still be read as pictures.
 
-**Analytical.** All activities are built. Next: the exam problems, beginning with triangle-farm. For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
+**Analytical.** All activities are built. Exam problems next: inclination, kite, then the circles (question 4). For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
 
 **Trigonometry.** All activities are built. Next: about 11 exam problems, `exam-trig-…`. No activity asks for a ratio in terms of a letter for a given angle, such as
