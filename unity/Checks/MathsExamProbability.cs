@@ -86,5 +86,42 @@ public static partial class LabTests
                 var next = b.Q("Probability from two counts"); next.Type($"77/{L * 5040}"); Is(next.Got == 2 && next.Codes[0] == "follow-through", at + next.Feedback);
             }
         });
+        yield return ("exam-probability-table: the answers agree with counting the crates in the cells", () =>
+        {
+            int independent = 0, seeds = 200;
+            for (int seed = 1; seed <= seeds; seed++)
+            {
+                var b = new Bench("exam-probability-table", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double[] In(int day) => NumbersList(e.Problem[day]).ToArray(); double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                // Monday: one number of oranges for export fits the probability. Then try every total for export.
+                var mon = In(1); double n = mon[0], o = mon[1]; int a = Enumerable.Range(0, 200).Single(k => Math.Abs(k / n - mon[2]) < 1e-9); int c = Enumerable.Range(a, (int)(n - o) + 1).Single(k => Math.Abs(a / n - k / n * o / n) < 1e-9);
+                Close(A("A number from a probability"), a, 0, at + "a"); Close(A("Find a total from independence"), c, 0, at + "c");
+                // Tuesday: try every number of oranges for export.
+                var tue = In(2); double n2 = tue[0], o2 = tue[1], e2 = tue[2]; int both = Enumerable.Range(0, 200).Single(k => n2 - (o2 + e2 - k) == tue[3]); Close(A("Find a cell from the totals"), both, 0, at + "both"); Close(A("The product of two probabilities"), e2 / n2 * o2 / n2, 1e-9, at + "product");
+                bool free = Math.Abs(both / n2 - e2 / n2 * o2 / n2) < 1e-9; if (free) independent++; var test = b.Q("Test for independent events"); Is(test.Options[test.Right].StartsWith(free ? "Yes" : "No") && test.Options[test.Right].Contains("!=") == !free, at + test.Options[test.Right]);
+                // Wednesday: try every x. The shares of oranges in the two rows are equal for only one.
+                var wed = In(3); double more = Expr.Read(e.Problem[3].Split('`').First(t => t.StartsWith("x + "))).At(_ => 0); int x = Enumerable.Range(1, 300).Single(k => Math.Abs(k / (k + wed[0]) - wed[1] / (wed[1] + k + more)) < 1e-9); Close(A("An equation from independence"), x, 0, at + "x");
+                foreach (var q in b.E.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}the slip {s.Code} of {q.Number} is marked right");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 19, $"{at}{b.E.Got} of {b.E.Total}");
+                // Count the crates that stand in the scene, as the learner can.
+                int Boxes(double u, double w) => b.E.Scene.Shapes.Where(s => s.Tap.StartsWith("cell") && s.Points.Length > 24 && s.Alpha == 1 && Math.Abs(s.Points[0] - u) < 2 && Math.Abs(s.Points[2] - w) < 2).Sum(s => s.Points.Length / 72) / 2; int[] All() => new[] { Boxes(-2.75, 1.9), Boxes(1.05, 1.9), Boxes(-2.75, -2.3), Boxes(1.05, -2.3) };
+                b.Pick("day", "Tuesday"); b.Pick("day", "Monday").Set("c", c).Wait(0.1); var k1 = All(); Is(k1.Sum() == n && k1[0] + k1[2] == o && k1[0] + k1[1] == c && k1[0] == a, at + "Monday's crates " + string.Join(" ", k1)); Close(A("Probability of one cell"), k1[3] / n, 1e-9, at + "lemons for shops"); Close(A("One event or the other"), (k1[0] + k1[1] + k1[2]) / n, 1e-9, at + "or");
+                b.Pick("day", "Tuesday").Wait(0.1); var k2 = All(); Is(k2.Sum() == n2 && k2[0] + k2[2] == o2 && k2[0] + k2[1] == e2 && k2[3] == tue[3], at + "Tuesday's crates " + string.Join(" ", k2));
+                b.Pick("day", "Wednesday").Set("x", x).Wait(0.1); var k3 = All(); Is(k3[0] == x && k3[1] == wed[0] && k3[2] == wed[1] && k3[3] == x + more, at + "Wednesday's crates " + string.Join(" ", k3)); var share = NumbersList(b.Read("Share of oranges")); Is(share[0] == share[1], at + "the shares");
+            }
+            Is(independent > seeds / 4 && independent < seeds * 3 / 4, $"{independent} of {seeds} are independent");
+        });
+        yield return ("exam-probability-table: the table hides the answers, and wrong numbers are followed through", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-probability-table", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var mon = NumbersList(e.Problem[1]); double n = mon[0], o = mon[1]; string[] Signs() { b.Wait(0.1); return b.E.Scene.Signs.Where(s => s.Visible).Select(s => s.Text).ToArray(); }
+                Is(new[] { "a", "b", "c", "d", "e", "f", "g" }.All(l => Signs().Contains($"`{l}`")), at + string.Join(" ", Signs())); Is(b.Read("Share of oranges") == "?", at + "the shares are given away");
+                foreach (string d in new[] { "Tuesday", "Wednesday" }) { b.Pick("day", d); Is(Signs().Count(t => t == "?") == 5, at + d + " " + string.Join(" ", Signs())); }
+                // The slider for c moves lemons only: every total that is given stays the same.
+                b.Pick("day", "Monday"); var q1 = b.Q("A number from a probability"); int a = int.Parse(q1.Reply.Model), mine = a + (int)(o / Exact.Gcd((long)n, (long)o)) ; if (mine >= o) mine = a - (int)(o / Exact.Gcd((long)n, (long)o));
+                if (mine <= 0) continue; q1.Type($"{mine}"); q1.Type($"{mine}"); double c = mine * n / o; var q2 = b.Q("Find a total from independence"); q2.Type($"{c}"); Is(q2.Got == 3 && q2.Codes[0] == "follow-through", at + q2.Feedback);
+                double left = n - o - (c - mine); if (left < 0) continue; var q3 = b.Q("Probability of one cell"); q3.Type($"{left}/{n}"); Is(q3.Got == 3 && q3.Codes[0] == "follow-through", at + q3.Feedback); var q4 = b.Q("One event or the other"); q4.Type($"{n - left}/{n}"); Is(q4.Got == 2 && q4.Codes[0] == "follow-through", at + q4.Feedback);
+            }
+        });
     }
 }

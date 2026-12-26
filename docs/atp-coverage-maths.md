@@ -105,7 +105,7 @@ only its own section.
 | Mutually exclusive and independent events: the difference | `venn-field`, `two-way-table`, `exam-probability-events`\* |
 | Tree diagrams, with and without putting back | `tree-roads`, `exam-probability-bag-tree`\*, `exam-probability-rain-traffic`\* |
 | "At least one": 1 − P(none) | `tree-roads` |
-| Contingency tables; proving that events are independent or not | `two-way-table`, `exam-probability-table`\* |
+| Contingency tables; proving that events are independent or not | `two-way-table`, `exam-probability-table` |
 | Relative frequency in many tries comes close to the probability | `many-tries` |
 | The fundamental counting principle: multiply the choices of the places | `number-plates`, `exam-probability-pin-codes` |
 | Codes, PINs and number plates, with and without repeats (one choice less for each next place) | `number-plates`, `exam-probability-pin-codes` |
