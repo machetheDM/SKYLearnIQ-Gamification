@@ -195,7 +195,7 @@ public static partial class LabTests
                 if (seed > 40) continue;
                 // In the scene: the camera stands where the moves bring it, all in the same scale. Before the questions are closed, it says nothing about t and the place of rest.
                 var cart = b.E.Scene.Props.First(p => p.Model.Name == "PatternsExamCamera"); var animal = b.E.Scene.Props.First(p => p.Model.Name == "AlgebraGiraffe"); double At(int n) { b.Set("n", n).Wait(0.05); return cart.At.X; }
-                double zero = At(0), unit = (At(1) - zero) / move[0]; Close(At(3), zero + (move[0] + move[1] + move[2]) * unit, 1e-6, at + "three moves"); Is(b.Read("Last move") == "?" && b.Read("Distance from O") == "?" && !animal.Visible, at + "the moves are hidden"); b.Set("n", 0).Press("move").Wait(0.5); Is(cart.At.X > zero, at + "the camera moves"); b.Wait(4); Is(b.Read("Moves") == "1", at + "one move");
+                double zero = At(0), unit = (At(1) - zero) / move[0]; Close(At(3), zero + (move[0] + move[1] + move[2]) * unit, 1e-6, at + "three moves"); Is(b.Read("Last move") == "?" && b.Read("Place, from O") == "?" && !animal.Visible, at + "the moves are hidden"); b.Set("n", 0).Press("move").Wait(0.5); Is(cart.At.X > zero, at + "the camera moves"); b.Wait(4); Is(b.Read("Moves") == "1", at + "one move");
                 foreach (var w in b.E.Questions)
                 {
                     w.Show?.Invoke(); b.Wait(0.05); if (w.Number == "1.3") Is(((LabSlider)b.E.Controls.First(c => c.Id == "n")).Max == 4 && !animal.Visible, at + "the place of rest is hidden"); Bench.Answer(w); w.Prove?.Invoke(); b.Wait(0.05);

@@ -18,7 +18,7 @@ namespace Quest.Lab
         static readonly (int k, int u)[] Settings = { (2, 1), (3, 1), (3, 2), (4, 2), (5, 1), (6, 2) };
         int a, t, p, q, s, k, u, c; Fraction r;                 // the first move is a = t + p, then t + q and t + s; in 1.5 and 1.6 the moves are k(x - c) and (x - c)^2, and x = c + u in 1.6
         LabSlider n, x; readonly Shape[] arrows = new Shape[Rows]; Shape links, stop, first, second; Prop cart, giraffe; readonly Sign[] tags = new Sign[4], marks = new Sign[8]; Sign goal; Question letter, sum, path, settings, last;
-        double part; bool moving; int mode; string line;        // mode: 0 the moves, 1 the moves behind each other, 2 the moves for x, 3 only the place of rest in 1.6
+        double part; bool moving; int mode; string line;        // mode: 0 the moves, 1 the moves in one line, 2 the moves for x, 3 only the place of rest in 1.6
 
         public override string Id => "exam-patterns-converge-x";
         public override string Title => "The camera at the waterhole";
@@ -47,18 +47,18 @@ namespace Quest.Lab
             int top, low; (a, top, low) = Plans[Random.Next(Plans.Length)]; r = new Fraction(top, low); do { t = Random.Next(-8, 10); p = a - t; q = (int)T(2).Value - t; s = (int)T(3).Value - t; } while (t == 0 || p == 0 || q == 0 || s == 0 || p + s == 0 || new Fraction(q * q - p * s, p + s) == t);
             (k, u) = Settings[Random.Next(Settings.Length)]; do c = Random.Next(-5, 6); while (c == 0 || c + u == 0 || Math.Abs(c) == k);
 
-            Scene.Room = "PatternsExamWaterhole"; cart = Scene.Add("PatternsExamCamera"); cart.Scale = 1.15; giraffe = Scene.Add("AlgebraGiraffe"); giraffe.Scale = 3.4;
+            Scene.Room = "PatternsExamWaterhole"; cart = Scene.Add("PatternsExamCamera"); cart.Scale = 1.15; giraffe = Scene.Add("AlgebraGiraffe"); giraffe.Scale = 3.4; Scene.Add("AlgebraHippo", -2.6, 0.03, 8.6).Scale = 1.2;
             for (int i = 0; i < Rows; i++) arrows[i] = Scene.Shape(ToRight); links = Scene.Shape("475569"); stop = Scene.Shape(Rest); first = Scene.Shape(ToRight); second = Scene.Shape(ToLeft);
             for (int i = 0; i < 4; i++) { tags[i] = Scene.Label("", 0, 0, 0); tags[i].Pixels = 14; } for (int i = 0; i < 8; i++) { marks[i] = Scene.Label("", 0, 0, 0, 0.2, "334155"); marks[i].Pixels = 12; } goal = Scene.Label("", 0, 0, 0, 0.2, Rest); goal.Pixels = 14;
             n = Slider("n", "Moves of the camera, `n`", 0, 3, 1, 0, "", () => { moving = false; if (mode == 1 || mode == 3) { mode = 0; line = null; } });
-            x = Slider("x", "The setting `x` in question 1.5", c - k - 2, c + k + 2, 0.5, c + 1, "", () => { moving = false; mode = 2; line = null; n.Max = n.Value = Rows; }); x.Visible = () => settings.Closed;
+            x = Slider("x", "The setting `x` in question 1.5", c - k - 2, c + k + 2, 0.5, c - 1, "", () => { moving = false; mode = 2; line = null; n.Max = n.Value = Rows; }); x.Visible = () => last.Closed;
             Button("move", "Next move", () => { if (mode == 1 || mode == 3) { mode = 0; line = null; } moving = true; part = 0; }, true).Enabled = () => !moving && n.Value < Seen;
-            Button("back", "Back to the moves of question 1.1", () => { mode = 0; line = null; moving = false; n.Value = Math.Min(n.Value, Seen); }).Visible = () => mode == 2 && settings.Closed; Ask();
-            Read("Moves", () => mode == 1 || mode == 3 ? "–" : $"{n.Value}"); Read("Last move", () => mode == 1 || mode == 3 || n.Value < 1 ? "–" : mode == 0 && !letter.Closed ? "?" : Metres(Move((int)n.Value))); Read("Distance from O", () => mode == 1 || mode == 3 ? "–" : mode == 0 && !letter.Closed && n.Value > 0 ? "?" : Metres(Place((int)n.Value)));
+            Button("back", "Back to the moves of question 1.1", () => { mode = 0; line = null; moving = false; n.Value = Math.Min(n.Value, Seen); }).Visible = () => mode > 1; Ask();
+            Read("Moves", () => mode == 1 || mode == 3 ? "–" : $"{n.Value}"); Read("Last move", () => mode == 1 || mode == 3 || n.Value < 1 ? "–" : mode == 0 && !letter.Closed ? "?" : Metres(Move((int)n.Value))); Read("Place, from O", () => mode == 1 || mode == 3 ? "–" : mode == 0 && !letter.Closed && n.Value > 0 ? "?" : Math.Abs(Place((int)n.Value)) > Off ? "off the rail" : Metres(Place((int)n.Value)));
             Formula = () => line ?? (mode == 2 ? $"`T_1 = {Num(Move(1), 2)}` and `T_2 = {Num(Move(2), 2)}`" : !letter.Closed ? $"`{Given}`" : $"`{Series(Enumerable.Range(1, Math.Max(3, Math.Min(4, (int)n.Value))).Select(T))}`");
             Message = "Let the camera make its first moves. Each arrow on the ground is one move: blue to the right, and orange to the left.";
         }
-        static string Metres(double v) => Math.Abs(v) > 999 ? "off the rail" : $"{Num(v, 2)} m";
+        static string Metres(double v) => $"{Quest.Text.Num(v, 2)} m";
 
         protected override void Pose(double dt)
         {
@@ -67,35 +67,35 @@ namespace Quest.Lab
             bool known = letter.Closed || mode > 1, rows = mode == 0 || mode == 2, ends = mode == 0 ? sum.Closed : mode == 1 ? path.Closed : mode == 3 || Ends && done >= 3;
 
             // The scale: everything that is shown fits on the rail, from its left end to its right end.
-            double low = 0, high = mode == 1 ? path.Closed ? Way.Value : Place3 : mode == 0 ? a : 0; if (mode > 1) { foreach (double v in rows ? Enumerable.Range(1, Rows).Select(Place).Append(Ends ? Limit : 0) : new[] { Limit }) { low = Math.Min(low, Math.Max(-Off, v)); high = Math.Max(high, Math.Min(Off, v)); } if (last.Closed) high = Math.Max(high, Goal.Value); }
-            double m = Long / (high - low), px = Scene.Pixel; double X(double v) => Left + (Math.Max(low, Math.Min(high, v)) - low) * m; bool phone = Scene.ScreenWide < 480; const double Front = -1.35, Row = 0.56;
+            double low = 0, high = mode == 1 ? path.Closed ? Way.Value : Place3 : mode == 0 ? a : 0; if (mode > 1) { foreach (double v in rows ? Enumerable.Range(1, Rows).Select(Place).Append(Ends ? Limit : 0) : new[] { Limit }) { low = Math.Min(low, Math.Max(-Off, v)); high = Math.Max(high, Math.Min(Off, v)); } if (last.Closed) high = Math.Max(high, Goal.Value); double spare = 0.1 * (high - low); if (high > 0 && high < Off) high += spare; if (low < 0 && low > -Off) low -= spare; }
+            double m = Long / (high - low), px = Scene.Pixel; double X(double v) => Left + (Math.Max(low, Math.Min(high, v)) - low) * m; bool phone = Scene.ScreenWide < 480; double Line(double i) => (phone ? -1.9 : -1.5) - (phone ? 1.05 : 0.8) * (Math.Min(4, i) - 1) - 0.48 * Math.Max(0, i - 4);       // where the arrow of move i lies
 
             double from = Place(done), at = rows && moving ? from + Move(done + 1) * Smooth(part) : mode == 0 || mode == 2 ? from : mode == 1 ? path.Closed ? Halt.Value : 0 : Limit;
-            cart.At = new V3(X(at), 0.3, 0); giraffe.Visible = ends; giraffe.At = new V3(X(mode == 1 ? Halt.Value : Limit), 0, 3.4); giraffe.Turn = new V3(0, 90, 0);
+            cart.At = new V3(X(at), 0.3, 0); giraffe.Visible = ends; giraffe.At = new V3(X(mode == 1 ? Halt.Value : Limit), 0, 3.4); 
             for (int i = 1; i <= Rows; i++)
             {
-                var arrow = arrows[i - 1]; bool on = rows && (i <= done || i == done + 1 && moving); double x0 = X(Place(i - 1)), x1 = i <= done ? X(Place(i)) : X(at), z = Front - Row * (i - 1); arrow.Visible = on && Math.Abs(x1 - x0) > 0.1; if (!arrow.Visible) continue;
+                var arrow = arrows[i - 1]; bool on = rows && (i <= done || i == done + 1 && moving); double x0 = X(Place(i - 1)), x1 = i <= done ? X(Place(i)) : X(at), z = Line(i); arrow.Visible = on && Math.Abs(x1 - x0) > 0.1; if (!arrow.Visible) continue;
                 arrow.Colour = Move(i) > 0 ? ToRight : ToLeft; arrow.Arrow(new V3(x0, 0.08, z), new V3(x1, 0.08, z), 0.055);
             }
-            var down = new List<(V3, V3)>(); if (rows) for (int i = 1; i < Math.Min(Rows, done + (moving ? 1 : 0)); i++) down.Add((new V3(X(Place(i)), 0.04, Front - Row * (i - 1)), new V3(X(Place(i)), 0.04, Front - Row * i))); if (rows) down.Add((new V3(X(0), 0.04, 0), new V3(X(0), 0.04, Front))); links.Strips(down, 0.05, V3.Up);
-            stop.Visible = ends; if (ends) { double g = X(mode == 1 ? Halt.Value : Limit); stop.Boxes(new[] { (new V3(g - 0.035, 0, mode == 1 ? -1.9 : Front - Row * (Rows - 0.4)), new V3(g + 0.035, 0.03, 3)) }); }
+            var down = new List<(V3, V3)>(); if (rows) for (int i = 1; i < Math.Min(Rows, done + (moving ? 1 : 0)); i++) if (Math.Abs(Place(i)) <= Off) down.Add((new V3(X(Place(i)), 0.04, Line(i)), new V3(X(Place(i)), 0.04, Line(i + 1)))); if (rows) down.Add((new V3(X(0), 0.04, 0), new V3(X(0), 0.04, Line(1)))); links.Strips(down, 0.05, V3.Up);
+            stop.Visible = ends; if (ends) { double g = X(mode == 1 ? Halt.Value : Limit); stop.Boxes(new[] { (new V3(g - 0.035, 0, mode == 1 ? -1.9 : Line(Rows + 0.6)), new V3(g + 0.035, 0.03, 3)) }); }
 
-            // All the moves behind each other: how far the camera goes in all.
+            // All the moves in one line: how far the camera goes in all.
             first.Visible = second.Visible = mode == 1; if (mode == 1) { var one = new List<(V3, V3)>(); var two = new List<(V3, V3)>(); double v = 0; for (int i = 1; i <= (path.Closed ? 40 : 3); i++) { double w = a * Math.Pow(Size.Value, i - 1); (i % 2 == 1 ? one : two).Add((new V3(X(v), 0, -3.2), new V3(X(v + w), 0.14, -2.6))); v += w; } first.Boxes(one); second.Boxes(two); }
 
-            void Say(Sign tag, bool on, string text, double sx, double sz, string colour) { tag.Visible = on; if (!on) return; tag.Text = text; tag.Colour = colour; double half = tag.Wide / 2, edge = Scene.SeenWide - 8 * px; tag.At = new V3(Math.Max(-edge + half, Math.Min(edge - half, sx)), 0.25, sz); }
+            void Say(Sign tag, bool on, string text, double sx, double sz, string colour) { tag.Visible = on; if (!on) return; tag.Text = text; tag.Colour = colour; double half = tag.Wide / 2, edge = Scene.SeenWide * (1 + sz * 0.05) - 8 * px; tag.At = new V3(Math.Max(-edge + half, Math.Min(edge - half, sx)), 0.25, sz); }
             double run = 0; for (int i = 1; i <= 4; i++)
             {
-                bool on = rows ? i <= done && Math.Abs(Place(i)) <= Off && (i < 4 || mode == 0) : i <= 3; string text = !on ? "" : mode == 1 ? $"{(i > 1 ? "+ " : "")}{Num(Math.Abs(T(i).Value), 2)}" : known ? $"{Num(Move(i), 2)} m" : $"`{Plus(i == 1 ? p : i == 2 ? q : s)}`"; double size = Math.Abs(on ? Move(i) : 0);
-                if (rows) { double x0 = X(Place(i - 1)), x1 = X(Place(i)); tags[i - 1].Text = text; bool inside = Math.Abs(x1 - x0) > tags[i - 1].Wide + 30 * px; Say(tags[i - 1], on, text, inside ? (x0 + x1) / 2 : Math.Max(x0, x1) + tags[i - 1].Wide / 2 + 10 * px, Front - Row * (i - 1), Move(i) > 0 ? ToRight : ToLeft); }
+                bool on = mode != 3 && (rows ? i <= done && Math.Abs(Place(i)) <= Off && (i < 4 || mode == 0) : i <= 3); string text = !on ? "" : mode == 1 ? $"{(i > 1 ? "+ " : "")}{Num(Math.Abs(T(i).Value), 2)}" : known ? Metres(Move(i)) : $"`{Plus(i == 1 ? p : i == 2 ? q : s)}`"; double size = Math.Abs(on ? Move(i) : 0);
+                if (rows) { double x0 = X(Place(i - 1)), x1 = X(Place(i)); tags[i - 1].Text = text; bool inside = Math.Abs(x1 - x0) > tags[i - 1].Wide + 30 * px; Say(tags[i - 1], on, text, inside ? (x0 + x1) / 2 : Math.Max(x0, x1) + tags[i - 1].Wide / 2 + 10 * px, Line(i), Move(i) > 0 ? ToRight : ToLeft); }
                 else Say(tags[i - 1], on && size * m > 34 * px, text, X(run + size / 2), -3.75, i % 2 == 1 ? ToRight : ToLeft); run += size;
             }
-            Say(goal, ends, mode == 1 ? $"{Shown(Way)} m in all" : $"{Shown(mode == 0 ? Halt : mode == 3 ? Goal : new Fraction((long)Math.Round(Limit * 1000), 1000))} m", mode == 1 ? 0 : X(Limit), mode == 1 ? -4.6 : Front - Row * (Rows + 0.2), Rest);
+            Say(goal, ends, mode == 1 ? $"{Shown(Way)} m in all" : $"{Shown(mode == 0 ? Halt : mode == 3 ? Goal : new Fraction((long)Math.Round(Limit * 1000), 1000))} m".Replace("-", "−"), mode == 1 ? 0 : phone ? X(Limit) + (X(Limit) > 0 ? -1.3 : 1.3) : X(Limit), mode == 1 ? phone ? -5.4 : -4.6 : phone ? 1.5 : Line(Rows + 1.3), Rest);
 
             // Metre marks on the rail, when the learner knows how long the moves are.
             double wide = high - low, step = new[] { 1.0, 2, 4, 5, 10, 20 }.First(v => wide / v <= (phone ? 5 : 7)); int start = (int)Math.Ceiling(low / step - 1e-9);
-            for (int i = 0; i < 8; i++) { double v = (start + i) * step; marks[i].Visible = v <= high + 1e-9 && (known || v == 0) && !(mode == 1 && !path.Closed && v > 0); marks[i].Text = v == 0 ? "O" : $"{Num(v)} m"; marks[i].At = new V3(X(v), 0.1, -0.62); }
-            Frame(Scene, new V3(0, 0.9, -1.4), 15.4, 7.4, 0, 38, 74, 62); Scene.LowPitch = 8; Scene.HighPitch = 88;
+            for (int i = 0; i < 8; i++) { double v = (start + i) * step; marks[i].Visible = v <= high + 1e-9 && (known || v == 0) && !(mode == 1 && !path.Closed && v > 0); marks[i].Text = v == 0 ? "O" : Metres(v); marks[i].At = new V3(X(v), 0.1, -0.62); }
+            Frame(Scene, new V3(0, 0.6, -1.6), 15.8, 8.2, 0, phone ? 54 : 42, 74, 62); Scene.LowPitch = 8; Scene.HighPitch = 88;
         }
         double Place3 => T(1).Value - T(2).Value + T(3).Value;
         static string Shown(Fraction v) => Num(v.Value, 2);
@@ -132,25 +132,25 @@ namespace Quest.Lab
             Questions.Add(path = new Question
             {
                 Number = "1.4", Concept = "The whole distance", Marks = 3, Level = 4, Unit = "m", Ask = "The wheels of the camera roll on the rail in every move, to the right and to the left. Calculate the total distance that the camera moves before it comes to rest.", Reply = Length(Way), Follow = mine((one, ratio) => (one.Top < 0 ? -one : one) / (1 - (ratio.Top < 0 ? -ratio : ratio))),
-                Slips = { new Slip { Code = "used-displacement", Typed = () => Halt.ToString(), Help = "That is how far the camera is from O in the end. But it also rolled back and forth." }, new Slip { Code = "doubled", Typed = () => (Halt * 2).ToString(), Help = "Make a new series with the length of every move. All its terms are positive." } },
+                Slips = { new Slip { Code = "used-displacement", Typed = () => Halt.ToString(), Help = "That is how far the camera is from O in the end. But it also rolled back and forth." }, new Slip { Code = "three-moves-only", Typed = () => (a - second + T(3)).ToString(), Help = "That is the distance of the first three moves only. The camera goes on moving." } },
                 Working = () => new[] { $"All the distances are positive: `{Series(new Fraction[] { a, -second, T(3) })}`", $"This series has `a = {a}` and `r = {Size}`.", $"`S_oo = {a}/(1 - {Size}) = {Way}`, so the camera moves {Shown(Way)} m." },
-                Show = Look("Here the first three moves lie behind each other. Every move makes the way longer, to the left too. What are the signs of the terms now?", 1, 0, "`T_1`, `T_2`, `T_3`: only the lengths"), Prove = Look($"All the moves behind each other are {Shown(Way)} m long. But the camera comes to rest only {Shown(Halt)} m from O, at the green line.", 1, 0, $"`S_oo = {a}/(1 - {Size}) = {Ink(InkCount, Way)}`")
+                Show = Look("Here the first three moves lie in one line, one after the other. Every move makes the way longer, to the left too. What are the signs of the terms now?", 1, 0, "`T_1`, `T_2`, `T_3`: only the lengths"), Prove = Look($"All the moves in one line are {Shown(Way)} m long. But the camera comes to rest only {Shown(Halt)} m from O, at the green line.", 1, 0, $"`S_oo = {a}/(1 - {Size}) = {Ink(InkCount, Way)}`")
             });
-            string one1 = Poly("x", k, -k * c), two2 = Poly("x", 1, -2 * c, c * c), shift = Shift("x", c); int lo = c - k, hi = c + k;
+            string one1 = Poly("x", k, -k * c), two2 = Poly("x", 1, -2 * c, c * c), shift = Shift("x", c); int lo = c - k, hi = c + k, trial = u == 1 ? c - 1 : c + 1;     // the example isn't the answer of 1.6
             var interval = new PatternsInterval($"{lo} < x < {hi}", c);
             Questions.Add(settings = new Question
             {
                 Number = "1.5", Concept = "Values of x for convergence", Marks = 4, Level = 3, Ask = $"Kagiso can change the setting `x` of the camera. Then its first move is `{one1}` metres and its second move is `{two2}` metres, with `x != {c}`. The moves still form a geometric series. Determine the values of `x` for which the camera comes to rest.", Reply = interval,
                 Slips = { new Slip { Code = "interval-for-r", Typed = () => "-1 < x < 1", Help = "That is the interval for `r`. Which values of `x` give such an `r`?" }, new Slip { Code = "forgot-to-move", Typed = () => $"{-k} < x < {k}", Help = $"That is the interval for `{shift}`. What must you still do to get `x`?" }, new Slip { Code = "one-side-only", Typed = () => $"x < {hi}", Help = "`r` must be less than 1, and what else?" } },
                 Working = () => new[] { $"`r = ({two2})/({one1}) = ({shift})^2/({k}({shift}))`", $"`r = ({shift})/{k}`", $"The series converges for `-1 < ({shift})/{k} < 1`", $"`{-k} < {shift} < {k}`, so `{lo} < x < {hi}`" },
-                Show = Look($"This is only one example, with `x = {c + 1}`. Which condition must `r` meet, so that the camera comes to rest? First write `r` in terms of `x`: factorise both moves.", 2, Rows, null, c + 1), Prove = Look($"With `x = {hi + 1}`, the moves get longer and longer, and the camera runs off the rail. Change `x` with the slider. Between {lo} and {hi} the camera comes to rest.", 2, Rows, null, hi + 1)
+                Show = Look($"This is only one example, with `x = {trial}`. Which condition must `r` meet, so that the camera comes to rest? First write `r` in terms of `x`: factorise both moves.", 2, Rows, null, trial), Prove = Look($"With `x = {hi + 1}`, the moves get longer and longer, and the camera runs off the rail. With any `x` between `{lo}` and `{hi}`, the moves get shorter and shorter.", 2, Rows, null, hi + 1)
             });
             Questions.Add(last = new Question
             {
                 Number = "1.6", Concept = "The value of x from the sum to infinity", Marks = 3, Level = 3, Ask = $"With one setting `x` in question 1.5, the camera comes to rest {Shown(Goal)} m to the right of O. Calculate this value of `x`.", Reply = Whole(c + u, "x = …"),
                 Slips = { new Slip { Code = "gave-the-bracket", Typed = () => u.ToString(), Help = $"That is the value of `{shift}`. What is `x`?" } },
                 Working = () => new[] { $"`S_oo = ({k}({shift}))/(1 - ({shift})/{k}) = {Goal}`", $"`{k * k}({shift}) = {Goal} * ({k} - ({shift}))`", $"`({shift})({new Fraction(k * k) + Goal}) = {Goal * k}`, so `{shift} = {u}` and `x = {c + u}`", $"`{lo} < {c + u} < {hi}`, so the series converges." },
-                Show = Look("The green line is the place where the camera comes to rest. Use the first move and `r` from question 1.5 in the formula for `S_oo`.", 3, 0, $"`S_oo = {Goal}`"), Prove = Look($"With `x = {c + u}`, the first moves are {k * u} m and {u * u} m, and the camera comes to rest at the green line.", 2, Rows, $"`S_oo = {k * u}/(1 - {new Fraction(u, k)}) = {Ink(InkCount, Goal)}`", c + u)
+                Show = Look("The green line is the place where the camera comes to rest. Use the first move and `r` from question 1.5 in the formula for `S_oo`.", 3, 0, $"`S_oo = {Goal}`"), Prove = Look($"With `x = {c + u}`, the first moves are {k * u} m and {u * u} m, and the camera comes to rest at the green line. Now you can change `x` with the slider.", 2, Rows, $"`S_oo = {k * u}/(1 - {new Fraction(u, k)}) = {Ink(InkCount, Goal)}`", c + u)
             });
         }
         string Part() => $"`{Size}`";
