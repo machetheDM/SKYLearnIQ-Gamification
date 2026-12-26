@@ -42,7 +42,7 @@ namespace Quest.Lab
             {
                 s = Random.Next(2) * 2 - 1; p = Random.Next(-3, 5); q = p + 3 * (Random.Next(2) * 2 - 1); m = Random.Next(2, 4) * (Random.Next(2) * 2 - 1); c = Random.Next(-8, 9); var all = Turns().Where(x => Math.Abs(x - p) < 5).Concat(new double[] { p, q, R }).ToArray();
                 y0 = Math.Min(0, all.Min(F)) - 1.3; y1 = Math.Max(0, all.Max(F)) + 1.3; x0 = Math.Min(-1, all.Min() - 2); x1 = Math.Max(1, all.Max() + 2);
-            } while (p == 0 || q == 0 || R == 0 || c == 0 || C2 == 0 || B2 == 0 || B1 == 0 || B0 == 0 || F(p) == 0 || Math.Abs(B1) > 16 || Math.Abs(B0) > 16 || y1 - y0 > 11.7 || x1 - x0 > 10);
+            } while (p == 0 || q == 0 || R == 0 || c == 0 || C2 == 0 || B2 == 0 || B1 == 0 || B0 == 0 || F(p) == 0 || F(q) == 0 || F(R) == 0 || Math.Abs(B1) > 16 || Math.Abs(B0) > 16 || y1 - y0 > 11.7 || x1 - x0 > 10);
             double more = Math.Max(0, 1.25 * (y1 - y0) - (x1 - x0)) / 2; x0 -= more; x1 += more;
         }
         /// <summary>The x-values where the old road has gradient 0.</summary>
@@ -54,7 +54,7 @@ namespace Quest.Lab
             plane = new Plane(Scene, x0, x1, y0, y1, 1, 1, new V3(-mx, 0.05, -my), true) { StepX = 1, StepY = 1 };
             var bends = Walk(p, -1).AsEnumerable().Reverse().Concat(Walk(p, 1).Skip(1)).ToList(); Ribbon(old, bends, 0.02); Ribbon(fresh, new List<(double, double)> { (p, G(p)), (q, G(q)) }, 0.035); Country(bends);
             band = plane.Region("F59E0B", x => m * x + Up, x0, x1, 0.4); band.Under = x => m * x + Low;
-            f = plane.Curve(Old, F); f.Pixels = 3.5; g = plane.Line(New, plane.Ends(p, F(p), m)); g.Pixels = 3; way = plane.Line(Old); way.Pixels = 2.5; way.Dashed = true; third = plane.Line(Third); third.Pixels = 4; touch = plane.Line(Third, plane.Ends(R, F(R), m)); touch.Pixels = 3; touch.Dashed = true;
+            f = plane.Curve(Old, F); f.Pixels = 2.5; g = plane.Line(New, plane.Ends(p, F(p), m)); g.Pixels = 3; way = plane.Line(Old); way.Pixels = 2.5; way.Dashed = true; third = plane.Line(Third); third.Pixels = 4; touch = plane.Line(Third, plane.Ends(R, F(R), m)); touch.Pixels = 3; touch.Dashed = true;
             flat = plane.Line("0F172A", (p, F(p)), (p + 1.9, F(p))); flat.Pixels = 2.5; flat.Dashed = true; arc = plane.Line("0F172A", Plane.Round(p, F(p), 1.1, 0, Angle)); arc.Pixels = 3; step = plane.Line("0F172A", (p, F(p)), (p + 1, F(p)), (p + 1, F(p) + m)); step.Pixels = 3.5;
             sP = plane.Spot("0F172A", p, F(p), "P", m > 0 ? 160 : 20); sQ = plane.Spot("0F172A", q, F(q), "Q", m > 0 ? -20 : 200); sR = plane.Spot(Third, R, F(R), $"`R{Point(R, (int)F(R))}`", C2 > c == m > 0 ? 160 : 20);
             nameF = plane.Name("`f`", 0, 0, 0, Old); nameG = plane.Name("`g`", 0, 0, 0, New); nameT = plane.Name("", 0, 0, 0, Third); nameA = plane.Name("`theta`", p + 1.1 * Math.Cos(Angle * Math.PI / 360), F(p) + 1.1 * Math.Sin(Angle * Math.PI / 360), Angle / 2); one = plane.Name("1", p + 0.5, F(p), m > 0 ? -90 : 90); up = plane.Name($"`{m}`", p + 1, F(p) + m / 2.0, 0);
@@ -63,9 +63,9 @@ namespace Quest.Lab
             mode = Choice("mode", "What do you want to move?", new[] { "A taxi on the old road", "A taxi on the new road", "A third road, parallel to the new one" }, () => { Clear(); goal = double.NaN; });
             view = Choice("view", "Look from", new[] { "A hill", "Straight above" });
             double a = Math.Max(x0, bends.First(o => o.y >= y0 && o.y <= y1).x), z = Math.Min(x1, bends.Last(o => o.y >= y0 && o.y <= y1).x);
-            car = Slider("x", "The taxi", Math.Ceiling(a * 20) / 20, Math.Floor(z * 20) / 20, 0.05, p, "", () => goal = double.NaN); car.Visible = () => mode.Index < 2; car.Format = v => Seen ? $"x = {Text.Num(v)}" : "?";
+            car = Slider("x", "The taxi", Math.Ceiling(a * 20) / 20, Math.Floor(z * 20) / 20, 0.05, p, "", () => { goal = double.NaN; step.Visible = one.Visible = up.Visible = false; }); car.Visible = () => mode.Index < 2; car.Format = v => Seen ? $"x = {Text.Num(v)}" : "?";
             k = Slider("k", "`k`", Low - 3, Up + 3, 0.5, Up + 2); k.Visible = () => mode.Index == 2; k.Format = v => values.Closed ? Text.Num(v) : "?";
-            grip = plane.Grip("taxi", "the taxi", p, F(p), (x, y) => car.Set(Math.Max(car.Min, Math.Min(car.Max, x))), 0.05, Old); Ask(); Clear();
+            grip = plane.Grip("taxi", "the taxi", p, F(p), (x, y) => car.Set(Math.Max(car.Min, Math.Min(car.Max, x - Beside))), 0.05, Old); Ask(); Clear();
             Formula = () => mode.Index == 2 ? $"`y = {(line.Closed ? $"{m}x" : "mx")} + k`" : $"`f(x) = col({InkF} ; {TextF})`" + (line.Closed ? $" and `g(x) = col({InkG} ; {TextG})`" : "");
             Read("Gradient under the taxi", () => mode.Index == 2 ? "–" : line.Closed && other.Closed ? Text.Num(mode.Index == 0 ? D(car.Value) : m) : "?"); Read("Meeting points with the old road", () => mode.Index == 2 ? $"{Meets(k.Value)}" : "–");
             Message = "Drive the taxi along the old road. The dashed line shows where it would go if the driver did not turn the wheel.";
@@ -73,6 +73,8 @@ namespace Quest.Lab
 
         /// <summary>The numbers on the axes would give the answers away, so they wait until Q and R are found.</summary>
         bool Seen => where.Closed && other.Closed;
+        /// <summary>The grip is to the right of the taxi, so that it does not cover it.</summary>
+        double Beside => 27 * plane.Pixel;
         /// <summary>How often the line y = mx + k meets the old road.</summary>
         int Meets(double at) => Math.Abs(at - c) < 1e-9 || Math.Abs(at - C2) < 1e-9 ? 2 : at > Low && at < Up ? 3 : 1;
 
@@ -103,11 +105,11 @@ namespace Quest.Lab
 
         protected override void Pose(double dt)
         {
-            plane.Fill(66, 66); if (view.Index == 0) { Scene.Pitch = 58; Scene.Yaw = 0; Scene.Distance *= 1.02; Scene.Target += new V3(0, 0, -0.35); }
+            plane.Fill(66, 66); if (view.Index == 0) { Scene.Pitch = 58; Scene.Yaw = 0; Scene.Distance *= 0.93; Scene.Target += new V3(0, 0, -0.2); }
             plane.Numbers = plane.Grid = Seen || open; int now = mode.Index; double x = car.Value;
             if (!double.IsNaN(goal)) { x += Math.Sign(goal - x) * Math.Min(Math.Abs(goal - x), dt * 1.1); car.Value = x; if (x == goal) goal = double.NaN; }
             if (now == 1) x = Math.Max(Math.Min(p, q), Math.Min(Math.Max(p, q), x)); double y = now == 1 ? G(x) : F(x), slope = now == 1 ? m : D(x);
-            taxi.Visible = grip.Visible = now < 2; var at = plane.At(x, y); taxi.At = new V3(at.X, 0.04, at.Z); taxi.Turn = new V3(0, -Math.Atan(slope) * 180 / Math.PI, 0); taxi.Scale = Math.Max(0.17, 27 * plane.Pixel / 4.2); plane.Put(grip, x, y); grip.Colour = now == 1 ? New : Old;
+            taxi.Visible = now < 2; grip.Visible = now < 2 && !step.Visible; var at = plane.At(x, y); taxi.At = new V3(at.X, 0.04, at.Z); taxi.Turn = new V3(0, -Math.Atan(slope) * 180 / Math.PI, 0); taxi.Scale = Math.Max(0.17, 27 * plane.Pixel / 4.2); plane.Put(grip, x + Beside, y); grip.Colour = now == 1 ? New : Old;
             way.Visible = now == 0; if (now == 0) { double far = 2.6 / Math.Sqrt(1 + slope * slope); way.To((x - far, y - far * slope), (x + far, y + far * slope)); }
             third.Visible = nameT.Visible = now == 2; if (now == 2) { third.Points = plane.Ends(0, k.Value, m); third.Colour = Meets(k.Value) == 3 ? "047857" : Third; nameT.Colour = third.Colour; nameT.Text = values.Closed ? $"`k = {Num(k.Value)}`" : ""; if (third.Points.Length > 1) { var t = third.Points[0]; var u = third.Points[1]; nameT.To(t.x + (u.x - t.x) * 0.2, t.y + (u.y - t.y) * 0.2); } nameT.Side = m > 0 ? 135 : 45; }
             if (now != 2 && touch.Visible) { nameT.Visible = true; nameT.Colour = Third; nameT.Text = other.Closed ? "`y = g(x)`".Replace("g(x)", Poly("x", m, C2)) : ""; var t = touch.Points[C2 > c == m > 0 ? 1 : 0]; nameT.To(t.x + (R - t.x) * 0.2, t.y + (F(R) - t.y) * 0.2); nameT.Side = C2 > c ? 90 : -90; }
@@ -149,7 +151,7 @@ namespace Quest.Lab
                     $"At P and Q: `{TextF} = {TextG}`", $"`{Poly("x", s, B2, B1 - m, B0 - c)} = 0`", $"The road touches at P, so `{Factor("x", p)}^2` is a factor: `{(s < 0 ? "-" : "")}{Factor("x", p)}^2 {Factor("x", q)} = 0`",
                     $"`x = {q}` at Q", $"`y = {m}({q}) {(c < 0 ? "-" : "+")} {Math.Abs(c)} = {G(q)}`, so Q is the point `{Point(q, (int)G(q))}`"
                 },
-                Show = Look(1, (p + q) / 2.0, "The two roads meet at P and at Q. At both points f(x) = g(x). You know one of the solutions of this equation already."),
+                Show = Look(1, (p + q) / 2.0, "The two roads meet at P and at Q. At both points `f(x) = g(x)`. You know one of the solutions of this equation already."),
                 Prove = Look(1, p, "The taxi drives straight from P to Q. Read the coordinates of Q on the axes.", () => { open = true; goal = q; })
             });
             Questions.Add(angle = new Question
@@ -159,7 +161,7 @@ namespace Quest.Lab
                 Slips =
                 {
                     new Slip { Code = "inclination-quadrant", Typed = () => Fixed(m < 0 ? Angle - 180 : 180 - Angle, 2), Help = "The angle starts at the positive `x`-axis and turns to the left, from 0° to 180°. Does the road go up or down from left to right?" },
-                    new Slip { Code = "reference-angle", Typed = () => Fixed(180 - Angle, 2), Help = m < 0 ? "That is the reference angle. The gradient is negative, so `theta` is larger than 90°." : "The gradient is positive, so `theta` is smaller than 90°." }
+                    new Slip { Code = "reference-angle", Typed = () => Fixed(180 - Angle, 2), Help = "That is the reference angle. The gradient is negative, so `theta` is larger than 90°." }
                 },
                 Working = () => m > 0 ? new[] { $"`tan theta = {m}`", $"`theta = {Fixed(Angle, 2)}°`" } : new[] { $"`tan theta = {m}`, so the reference angle is {Fixed(180 - Angle, 2)}°", $"`theta = 180° - {Fixed(180 - Angle, 2)}° = {Fixed(Angle, 2)}°`" },
                 Show = Look(1, q, "`theta` starts at a line to the right, parallel to the x-axis, and turns to the left until it reaches the new road. Is it smaller or larger than 90°?", Turned), Prove = Look(1, q, $"The angle is {Fixed(Angle, 2)}°. Both axes have the same unit, so the angle on the map is the real angle.", Turned)
