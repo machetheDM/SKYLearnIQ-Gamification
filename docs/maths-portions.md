@@ -43,8 +43,6 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 
 **Patterns** (questions 2 and 3 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-3 savings-chain: how many more terms give a sum; r from two terms; a term written as a power.
-4 converge-x: does it converge? Justify; t from three terms with t in them, then `S_∞` (November 2025).
 5 bounce-forever: nested circles and their areas (November 2024); a clock that never reaches a time (May/June 2026); the sum of 1/`T_n`.
 6 two-in-one: two interleaved sequences with x and a sum of 21 terms (May/June 2023); an arithmetic and a geometric sequence with the same first term (November 2023); the sum of the terms that are not powers of 4
   (May/June 2025).
@@ -70,11 +68,8 @@ question.
 
 **Functions** (questions 4 to 6 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-1 parabola-hyperbola (new): a parabola and a hyperbola on the same axes, with `f(x)·g(x) <= 0` and the length between their x-intercepts (November 2023 and 2025, question 5); a right-angled triangle on a line with
-  unknown k.
 3 bridge-cable: show that the equation is right; k for no real roots; where g increases; the tangent at a point.
 4 shift-reflect: describe the change from g to h in words; `f(x + m)` with a line as tangent (5 marks); the largest distance between `-f` and g on an interval; the length AA′ after a reflection.
-5 inverse-line: where g and its inverse meet; the length AB and the area of a triangle; g from a point on its inverse.
 6 log-graph, log-inverse: the base from a point; the image of a point in `y = x`; the inverse of an exponential shifted by q, with its domain and asymptote; y-values of the shifted inverse for a range of x.
 Calculus must have a parabola as the graph of a derivative, from which the cubic is sketched (May/June 2025, 5.3).
 
