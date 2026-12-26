@@ -140,3 +140,15 @@ def FunctionsExamKite():
     parts += [pipe("spine", [(0.8, 0, 0.8), (-0.35, 0, -0.35)], 0.02, DARK, 6), pipe("spar", [(-0.5, 0, 0.42), (0.42, 0, -0.5)], 0.018, DARK, 6)]
     parts.append(pipe("tail", [(-0.35 - i * 0.07 + 0.06 * math.sin(i * 0.9), 0, -0.35 - i * 0.1 - 0.06 * math.sin(i * 0.9)) for i in range(18)], 0.022, mat("Matte", "E11D48"), 6))
     join("Kite", parts, (0, 0, 0))
+
+
+# ---- the steel wave at the beach --------------------------------------------------------------------------------------------
+@model
+def FunctionsExamRover():
+    """A small robot for a beach, about 1 unit high, that stands on z = 0 and drives to the right."""
+    dark, steel, body, glass = mat("Matte", "26323F"), mat("Metal", "C9CED6"), mat("Paint", "F97316"), mat("Paint", "38BDF8")
+    parts = [box("body", (0.86, 0.5, 0.26), (0, 0, 0.4), body, 0.06), box("deck", (0.5, 0.4, 0.05), (-0.08, 0, 0.55), dark, 0.02), pipe("mast", [(0.2, 0, 0.53), (0.2, 0, 0.84)], 0.032, steel, 8)]
+    parts += [box("head", (0.26, 0.3, 0.17), (0.23, 0, 0.92), body, 0.04), tube("eye", 0.055, 0.05, (0.37, -0.07, 0.92), glass, "X", 14), tube("eye", 0.055, 0.05, (0.37, 0.07, 0.92), glass, "X", 14), pipe("wire", [(-0.32, 0, 0.53), (-0.38, 0, 0.98)], 0.014, dark, 6), ball("tip", 0.035, (-0.38, 0, 0.99), mat("Paint", "DC2626"))]
+    for s in (-1, 1):
+        parts += [tube("wheel", 0.17, 0.14, (x, s * 0.3, 0.17), dark, "Y", 18) for x in (-0.32, 0, 0.32)] + [tube("hub", 0.07, 0.16, (x, s * 0.3, 0.17), steel, "Y", 12) for x in (-0.32, 0, 0.32)]
+    join("Rover", parts, (0, 0, 0))
