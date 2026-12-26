@@ -158,5 +158,43 @@ public static partial class LabTests
                 for (int i = 0; i < 8; i++) { b.Wait(0.5); Close(line.At(_ => craft.At.X), craft.At.Z, 1e-9, $"seed {seed}: on the line"); }
             }
         });
+        yield return ("exam-analytical-circle-triangle: the answers agree with the picture, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); var angles = new HashSet<string>(); int left = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-circle-triangle", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double V(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double Far((double x, double y) p, (double x, double y) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
+                var pipe = Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('='); var left1 = Expr.Read(pipe[0]); double r2 = Expr.Read(pipe[1]).Value, r = Math.Sqrt(r2); double Circle((double x, double y) p) => left1.At(n => n == "x" ? p.x : p.y) - r2; seen.Add(pipe[0] + e.Problem[1]);
+                // The centre is where the circle's expression is smallest: halfway between points at equal height.
+                (double x, double y) M = ((left1.At(n => n == "x" ? -1 : 0) - left1.At(n => n == "x" ? 1 : 0)) / 4, (left1.At(n => n == "x" ? 0 : -1) - left1.At(n => n == "x" ? 0 : 1)) / 4); Close(Circle(M), -r2, 1e-9, at + "M");
+                var P = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("P("))); Close(Circle(P), 0, 1e-9, at + "P is on the pipe"); Is(M.y > r && M.y < 1.5 * r, at + "the pipe lies above the ground");
+                // The beam passes through P and has no other point in common with the pipe. It meets the ground at D.
+                var beam = Expr.Read(b.Q("Equation of a tangent").Reply.Model.Split('=')[1]); double Y(double x) => beam.At(_ => x); Close(Y(P.x), P.y, 1e-9, at + "the beam at P"); foreach (double g in new[] { -5, -1, -0.01, 0.01, 1, 5 }) Is(Circle((P.x + g, Y(P.x + g))) > 0, at + "the beam stays outside the pipe");
+                var D = Places(b.Q("Where a line cuts the x-axis").Reply.Model); Close(D.y, 0, 0, at + "D is on the ground"); Close(Y(D.x), 0, 1e-9, at + "D is on the beam"); if (D.x < M.x) left++;
+                Close(V("Length of a side"), Far(P, D), 1e-9, at + "PD"); Close(V("Area of a right-angled triangle"), Math.Abs((P.x - M.x) * (D.y - M.y) - (D.x - M.x) * (P.y - M.y)) / 2, 1e-9, at + "area with the coordinates");
+                // T is on MD, one radius from M. The angle comes from the cosine rule in triangle PTM.
+                double md = Far(M, D); (double x, double y) T = (M.x + (D.x - M.x) * r / md, M.y + (D.y - M.y) * r / md); Close(Circle(T), 0, 1e-9, at + "T"); double pt = Far(P, T); Close(V("Angle in a triangle with two radii"), Math.Acos((pt * pt + r2 - r2) / (2 * pt * r)) * 180 / Math.PI, 0.0501, at + "the angle at T"); angles.Add(b.Q("Angle in a triangle with two radii").Reply.Model);
+                var round = b.Q("Circle through the corners of a triangle").Reply.Model.Split('=').Select(Expr.Read).ToArray(); foreach (var c in new[] { M, P, D }) Close(round[0].At(n => n == "x" ? c.x : c.y), round[1].Value, 1e-9, at + "the circle through M, P and D");
+                // The foot of the steel beam and the pipe in the scene, measured in the plane: 1 unit is 0.5 of the scene.
+                var ring = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamPipe"); var steel = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamBeam"); Close(ring.Scale, r / 2, 1e-9, at + "size of the pipe"); double turn = steel.Turn.Z * Math.PI / 180;
+                double off = (ring.At.X - steel.At.X) * -Math.Sin(turn) + (ring.At.Y - steel.At.Y) * Math.Cos(turn); Close(Math.Abs(off), r / 2, 1e-9, at + "the steel beam touches the pipe in the scene");
+            }
+            Is(seen.Count > 100, $"{seen.Count} different pipes"); Is(angles.Count >= 4, $"{angles.Count} different angles"); Is(left > 50 && left < 150, $"{left} beams of 200 go down to the left");
+        });
+        yield return ("exam-analytical-circle-triangle: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-circle-triangle", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; void Wrong(string c, string t) { var q = b.Q(c); q.Type(t); q.Type(t); Is(q.Missed, $"{at}{t} is wrong"); } void Full(string c, string t) { b.Q(c).Type(t); Is(b.Q(c).Got == b.Q(c).Marks, $"{at}{t} follows, but {b.Q(c).Feedback}"); }
+                Wrong("Equation of a tangent", "y = 3x - 20"); Full("Where a line cuts the x-axis", "(20/3 ; 0)");
+                b = new Bench("exam-analytical-circle-triangle", seed); var circle = Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('='); var expr = Expr.Read(circle[0]); double mx = (expr.At(n => n == "x" ? -1 : 0) - expr.At(n => n == "x" ? 1 : 0)) / 4, my = (expr.At(n => n == "x" ? 0 : -1) - expr.At(n => n == "x" ? 0 : 1)) / 4, r = Math.Sqrt(Expr.Read(circle[1]).Value);
+                var P = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("P("))); double x = P.x + 30; Wrong("Where a line cuts the x-axis", $"({Exact.Num(x)} ; 0)"); Full("Length of a side", Exact.Root((long)(900 + P.y * P.y)));
+                Full("Circle through the corners of a triangle", $"(x - ({Exact.Num((mx + x) / 2)}))^2 + (y - {Exact.Num(my / 2)})^2 = {Exact.Num(((x - mx) * (x - mx) + my * my) / 4)}");
+                b = new Bench("exam-analytical-circle-triangle", seed); Wrong("Length of a side", "50"); Full("Area of a right-angled triangle", Exact.Num(25 * r, 2)); Full("Angle in a triangle with two radii", Exact.Num((180 - Math.Atan(50 / r) * 180 / Math.PI) / 2, 1));
+            }
+        });
     }
+
+    /// <summary>A point in a text whose coordinates may be fractions.</summary>
+    static (double x, double y) Places(string text) { var part = text.Trim('(', ')', ' ').Split(';'); return (Expr.Read(part[0]).Value, Expr.Read(part[1]).Value); }
 }

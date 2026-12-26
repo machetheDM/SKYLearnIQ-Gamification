@@ -129,3 +129,28 @@ def AnalyticalExamDrone():
         for y in (-0.24, 0.24):
             parts += [pipe("arm", [(0, 0, 0.21), (x, y, 0.23)], 0.018, dark, 6), tube("rotor", 0.15, 0.012, (x, y, 0.27), mat("Matte", "94A3B8"), seg=18), tube("motor", 0.03, 0.08, (x, y, 0.24), dark, seg=8), pipe("leg", [(x * 0.4, y * 0.35, 0.18), (x * 0.45, y * 0.42, 0.03)], 0.01, dark, 5)]
     join("Drone", parts)
+
+
+@model
+def AnalyticalExamPipe():
+    """A concrete pipe with an outer radius of 1. The middle of its front end is the origin, and it lies 2.6 units back along y."""
+    pale, dark = mat("Matte", "C9CDD1"), mat("Matte", "7C858E")
+    pipe_ = lathe("pipe", [(0.82, 0), (1, 0), (1, 2.6), (0.82, 2.6), (0.82, 0)], pale, seg=64, smooth=False)
+    inside = lathe("inside", [(0.815, 2.6), (0.815, 0.01)], dark, seg=64)
+    parts = [pipe_, inside]
+    for part in parts:
+        part.rotation_euler = (-math.pi / 2, 0, 0)
+    join("Pipe", parts)
+
+
+@model
+def AnalyticalExamBlock():
+    """A wooden block, 1 wide, 1 high and 2.4 deep. It stands on z = 0 with its front at the origin. Stretch the part Block."""
+    join("Block", [box("block", (1, 2.4, 1), (0, 1.25, 0.5), mat("Matte", "A97B4A"))], (0, 0, 0))
+
+
+@model
+def AnalyticalExamBeam():
+    """A steel I-beam along x, 1 unit long. Its lower side starts at the origin. Stretch the part Beam along x."""
+    steel = mat("Paint", "C2552D")
+    join("Beam", [box("flange", (1, 0.34, 0.05), (0.5, 0.2, z), steel) for z in (0.025, 0.335)] + [box("web", (1, 0.05, 0.28), (0.5, 0.2, 0.18), steel)], (0, 0, 0))

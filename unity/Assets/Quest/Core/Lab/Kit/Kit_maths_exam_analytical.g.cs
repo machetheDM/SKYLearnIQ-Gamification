@@ -17,6 +17,9 @@ namespace Quest.Lab
             new Model("AnalyticalExamTower", new[] { "Tower" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamAircraft", new[] { "Aircraft" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamDrone", new[] { "Drone" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamPipe", new[] { "Pipe" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamBlock", new[] { "Block" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamBeam", new[] { "Beam" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

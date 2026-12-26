@@ -18,5 +18,19 @@ namespace Quest.Lab
             if (!q.Missed) return null; var part = q.Typed.Replace("−", "-").Trim().TrimStart('(').TrimEnd(')').Split(';'); if (part.Length != 2) return null;
             return Expr.TryValue(part[0], out double x) && Expr.TryValue(part[1], out double y) && Math.Abs(x) < 100 && Math.Abs(y) < 100 && x == Math.Round(x) && y == Math.Round(y) ? ((int)x, (int)y) : ((int, int)?)null;
         }
+
+        /// <summary>The same for a point whose coordinates may be fractions.</summary>
+        public static (Fraction x, Fraction y)? WrongPlace(Question q)
+        {
+            if (!q.Missed) return null; var part = q.Typed.Replace("−", "-").Trim().TrimStart('(').TrimEnd(')').Split(';'); if (part.Length != 2) return null;
+            return Expr.TryValue(part[0], out double x) && Expr.TryValue(part[1], out double y) && Near(x) is Fraction a && Near(y) is Fraction b ? (a, b) : ((Fraction, Fraction)?)null;
+        }
+
+        /// <summary>The fraction with a small denominator that is equal to this number, or null.</summary>
+        public static Fraction? Near(double v)
+        {
+            if (!(Math.Abs(v) < 1000)) return null;
+            for (int low = 1; low <= 60; low++) if (Math.Abs(v * low - Math.Round(v * low)) < 1e-7) return new Fraction((long)Math.Round(v * low), low); return null;
+        }
     }
 }
