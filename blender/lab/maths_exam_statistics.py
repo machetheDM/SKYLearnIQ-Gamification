@@ -59,3 +59,46 @@ def StatisticsExamPackhouse():
             o.rotation_euler, o.location = (0, 0, i * 1.3), (x - 2.6 + (i % 5) * 1.3, y - 2 + (i // 5) * 1.0, 4.9 + 0.35 * math.sin(i * 2.1))
             crates.append(o)
     join("Crates", crates)
+
+
+# ---- a sports field with two sand pits for the long jump. The ruler is at y = 0, and a jump of 300 cm ends at x = 0.06
+@model
+def StatisticsExamField():
+    """Room: a sports field with grass at z = 0. 100 cm of a jump are 6 units along x. Two sand pits reach from 150 cm to 470 cm: y = 0 to 5.6 and y = 6.2 to 10.2. The take-off boards are on the left."""
+    def at(cm):
+        return (cm - 299) * 0.06
+    left, right, kerb = at(150), at(470), mat("Matte", "F5F1E6")
+    middle, wide = (left + right) / 2, right - left
+    join("Ground", [box("grass", (300, 200, 0.2), (0, 40, -0.12), mat("Matte", "7FA650"))] + [box("stripe", (10, 200, 0.02), (k * 20 - 90, 40, -0.012), mat("Matte", "88AF58")) for k in range(10)])
+    parts, track = [], mat("Matte", "B4583A")
+    for y0, y1 in ((0, 5.6), (6.2, 10.2)):
+        y, deep = (y0 + y1) / 2, y1 - y0
+        parts += [box("sand", (wide, deep, 0.06), (middle, y, 0.0), mat("Matte", "EBD9AE"))]
+        parts += [box("kerb", (wide + 0.6, 0.3, 0.16), (middle, k, 0.04), kerb, 0.04) for k in (y0 - 0.15, y1 + 0.15)] + [box("kerb", (0.3, deep, 0.16), (k, y, 0.04), kerb, 0.04) for k in (left - 0.15, right + 0.15)]
+        parts += [box("track", (40, 2.6, 0.05), (at(0) - 20, y, 0.0), track), box("board", (1.2, 2.6, 0.08), (at(0) - 0.6, y, 0.01), WHITE)] + [box("lane", (40, 0.1, 0.06), (at(0) - 20, y + s * 1.25, 0.005), WHITE) for s in (-1, 1)]
+    join("Pits", parts)
+    trees = []
+    for i, (x, y) in enumerate(((-34, 24), (-22, 27), (-9, 25), (4, 28), (17, 25), (30, 27), (42, 24))):
+        trees += [tube("trunk", 0.45, 4, (x, y, 2), mat("Matte", "6B4A32"), seg=8), round_ball("crown", 3.6, (x, y, 6.2), mat("Matte", ("4E7F3A", "5C8C3F", "44743A")[i % 3]), 2)]
+    join("Trees", trees)
+    rake = [pipe("handle", [(right + 1.6, 1.2, 0.12), (right + 1.6, 7.6, 0.12)], 0.09, WOOD, 8), box("head", (1.9, 0.22, 0.16), (right + 1.6, 1.1, 0.1), STEEL)]
+    join("Rake", rake)
+
+
+@model
+def StatisticsExamFlag():
+    """A small flag beside two footprints in the sand. The jump is measured to x = 0. The part Cloth can have another colour."""
+    prints, dark = [], mat("Matte", "C2A873")
+    for s in (-1, 1):
+        for x, a, b in ((0.1, 0.1, 0.08), (0.31, 0.13, 0.095)):
+            prints.append(tube("print", 1, 0.02, (0, 0, 0), dark, seg=12))
+            prints[-1].data.transform(Matrix.Translation((x, s * 0.12 - 0.24, 0.045)) @ Matrix.Diagonal((a, b, 1, 1)))
+    join("Prints", prints)
+    join("Pole", [tube("pole", 0.035, 1.2, (0, 0, 0.6), mat("Matte", "475569"), seg=8)])
+
+    def cloth(bm):
+        v = [bm.verts.new(p) for p in ((0, -0.02, 1.2), (0.52, -0.02, 1.0), (0, -0.02, 0.78), (0, 0.02, 1.2), (0.52, 0.02, 1.0), (0, 0.02, 0.78))]
+        for f in ((0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)):
+            bm.faces.new([v[i] for i in f])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    join("Cloth", [from_bmesh("cloth", cloth, mat("Flat", "EA580C"))])

@@ -119,9 +119,9 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Mean, median, quartiles, range, interquartile range | `move-the-mean`, `exam-statistics-box-plots`\* |
+| Mean, median, quartiles, range, interquartile range | `move-the-mean`, `exam-statistics-box-plots` |
 | Standard deviation, and data within one standard deviation of the mean | `move-the-mean`, `exam-statistics-deviation`\* |
-| Five-number summary, box and whisker, outliers, skewness | `box-and-whisker`, `exam-statistics-ogive`, `exam-statistics-box-plots`\* |
+| Five-number summary, box and whisker, outliers, skewness | `box-and-whisker`, `exam-statistics-ogive`, `exam-statistics-box-plots` |
 | Histograms, frequency polygons and ogives; reading a median and quartiles from an ogive | `histogram-to-ogive`, `exam-statistics-ogive`, `exam-statistics-histogram`\* |
 | Scatter plots, the least squares line through the mean point | `regression-line`, `exam-statistics-regression` |
 | The correlation coefficient, strength and direction; correlation is not a cause; the meaning of the gradient and the y-intercept | `regression-line`, `predict-or-not`, `exam-statistics-regression`, `exam-statistics-outlier-line`\* |
