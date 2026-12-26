@@ -35,8 +35,8 @@ namespace Quest.Lab
         public override string[] Problem => new[]
         {
             "A tower crane stands at O on a building site in Polokwane. The plan of the site has its origin at O, and all the lengths are in units of the plan.",
-            $"The long arm of the crane is OP, and its end is above the point `P({x} ; {y})`. The arm has turned through the angle `theta` from the positive `x`-axis to OP, anticlockwise, with `0° < theta < 360°`.",
-            $"A pile of bricks lies at S. The angle from the positive `x`-axis to OS is `beta`, with `{Given}` and {Where}.",
+            $"The long arm of the crane is OP, and its end is above the point `P({x} ; {y})`. The arm has turned through the angle `theta` from the positive `x`-axis to OP, anticlockwise. `theta` is less than 360°.",
+            $"A pile of bricks lies at S. The angle from the positive `x`-axis to OS is `beta`, with `{Given}` and {Where}, as the plan shows.",
             "Answer ALL the questions WITHOUT using a calculator. You may leave a root in the bottom of a fraction."
         };
         public override string[] PastPapers => new[] { "NSC May/June 2025 P2, question 5.1", "NSC November 2024 P2, question 5.1", "NSC November 2023 P2, question 5.1", "NSC November 2022 P2, question 5.1", "NSC May/June 2022 P2, question 5.1" };
@@ -79,7 +79,7 @@ namespace Quest.Lab
 
         protected override void Pose(double dt)
         {
-            plane.Fill(56, 60); if (view.Index == 0) { Scene.Pitch = 46; Scene.Yaw = 8; Scene.Distance *= 1.05; }
+            plane.Fill(76, 60); if (view.Index == 0) { Scene.Pitch = 46; Scene.Yaw = 8; Scene.Distance *= 1.05; }
             double to = A + turn.Value; shown += (to - shown) * Math.Min(1, dt * 5); if (Math.Abs(to - shown) < 0.2) shown = to; crane["Jib"].Turn = new V3(0, -shown, 0);
             bool away = turn.Value != 0; double u = OP * Cos(to), v = OP * Sin(to);
             second.Visible = q.Visible = legX2.Visible = legY2.Visible = arc2.Visible = away; second.To((0, 0), (u, v)); q.To(u, v); q.Name.Side = to; q.Name.Visible = away; legX2.To((0, 0), (u, 0)); legY2.To((u, 0), (u, v));
@@ -148,8 +148,8 @@ namespace Quest.Lab
                 Number = "1.5", Concept = "Compound angle with two arms", Marks = 4, Level = 3, Ask = $"Determine the value of `{name}`.", Reply = Typed(Over(top)), Follow = () => With(r => $"({first + next})/({h}*{r})"),
                 Slips = { new Slip { Code = "compound-sign", Typed = () => Over(new Fraction(first - next, h)), Help = "Look at the sign in the middle of the compound angle formula." }, new Slip { Code = "ratios-subtracted", Typed = () => sinGap ? $"{SinA} - {Sub(Sb)}/{h}" : $"{CosA} - {Sub(Cb)}/{h}", Help = "You can't work out the two ratios on their own and subtract. Use the compound angle formula." } },
                 Working = () => new[] { sinGap ? "`sin(theta - beta) = sin theta * cos beta - cos theta * sin beta`" : "`cos(theta - beta) = cos theta * cos beta + sin theta * sin beta`", sinGap ? $"`= ({SinA})({Cb}/{h}) - ({CosA})({Sb}/{h})`" : $"`= ({CosA})({Cb}/{h}) + ({SinA})({Sb}/{h})`", $"`= ({first} {(next < 0 ? "-" : "+")} {Math.Abs(next)})/({h}sqrt({n}))`", $"`= {Over(top)}`" },
-                Show = Look("Look at the angle between the arm of the crane and OS. You need sin and cos of both angles.", 0, () => between = true),
-                Prove = Look($"The angle between the two arms is {(Apart(A, B) < 90 ? "less" : "more")} than 90°. {(sinGap ? "Its size and direction give the sine." : $"So its cosine is {(top.Top > 0 ? "positive" : "negative")}.")}", 0, () => between = true)
+                Show = Look($"Look at the angle between the arm of the crane and OS. You need sin and cos of both angles.{(A < B ? " Here β is larger than θ, so θ − β is a negative angle." : "")}", 0, () => between = true),
+                Prove = Look(sinGap ? $"θ − β is an angle in the {Quadrant(A - B)}, so its sine is {(top.Top > 0 ? "positive" : "negative")}." : $"θ − β is an angle in the {Quadrant(A - B)}, so its cosine is {(top.Top > 0 ? "positive" : "negative")}.", 0, () => between = true)
             });
             // Twice the coordinate of Q is whole numbers of 1, root 2 or root 3.
             string cos = Exact("cos", phi), sin = Exact("sin", phi), axis = askX ? "x" : "y"; int c = phi > 90 ? -1 : 1, w = phi == 45 || phi == 135 ? 2 : 3, whole, roots;
@@ -158,7 +158,7 @@ namespace Quest.Lab
             string coordinate = whole % 2 == 0 && roots % 2 == 0 ? Sum((whole / 2, ""), (roots / 2, $"sqrt({w})")) : $"({Sum((whole, ""), (roots, $"sqrt({w})"))})/2";
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "Where the arm stops", Marks = 4, Level = 4, Ask = $"From OP, the arm turns {phi}° anticlockwise and stops with its end above Q. Determine the {axis}-coordinate of Q in surd form.", Reply = Typed(coordinate),
+                Number = "1.6", Concept = "Where the arm stops", Marks = 4, Level = 4, Ask = $"From OP, the arm turns {phi}° anticlockwise and stops with its end above Q. Determine the `{axis}`-coordinate of Q in surd form.", Reply = Typed(coordinate),
                 Slips =
                 {
                     new Slip { Code = "ratio-not-coordinate", Typed = () => $"({coordinate})/sqrt({n})", Help = $"That is `{(askX ? "cos" : "sin")}` of the new angle. The coordinate also depends on the length of the arm." },
