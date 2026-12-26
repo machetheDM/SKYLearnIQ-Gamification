@@ -126,6 +126,31 @@ public static partial class LabTests
                 var m = Notation.Split(b.Q("Midpoint theorem").Ask); double x = Right("Midpoint theorem"), de = Expr.Read(m[1].Split('=')[1]).At(_ => x), bc = Expr.Read(m[3].Split('=')[1]).At(_ => x); Is(de > 0, "a length"); Close(bc, 2 * de, 1e-9, "midpoint theorem");
             }
         });
+        yield return ("similar-shadows: one line goes over both tops exactly when the shadows end together, and the ratio stays the same", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("similar-shadows", seed); var random = new Random(seed); var sun = (LabSlider)b.E.Controls[0]; var pole = (LabSlider)b.E.Controls[1]; (double x, double y) V(string k) { var p = Pins(b).First(at => at.Key == k || at.Key.Contains($"hat({k})")).Value; return (p.x, p.y); } double height = Expr.Read(b.Q("Height from similar triangles").Reply.Model).Value;
+                foreach (double s in new[] { 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.4, 2.6, 2.8, 3, 3.2 }.OrderBy(_ => random.Next()).Take(3))
+                {
+                    b.Set("sun", s); int fits = 0, rows = b.E.Table.Rows.Count;
+                    for (double x = pole.Min; x <= pole.Max + 1e-9; x += 0.1)
+                    {
+                        if (seed > 8 && Math.Abs(x - s * (height / 2 - 1)) > 0.25) continue; b.Set("pole", x); b.E.Step(0); var (a, d, t) = (V("A"), V("D"), V("T")); bool line = Math.Abs((a.x - t.x) * (d.y - t.y) - (d.x - t.x) * (a.y - t.y)) < 1e-6; b.E.Record(); Is(b.E.Table.Rows.Count == rows + (line && fits == 0 ? 1 : fits), "only a pole that fits is recorded"); if (!line) continue;
+                        fits++; var r = b.E.Table.Rows[rows]; Close(r[2].Number / r[1].Number, height / 2, 1e-9, "ratio"); Close(Math.Tan(r[0].Number * Math.PI / 180) * r[2].Number, height, 1e-9, "the height by trigonometry"); Close(a.y, height, 1e-9, "the tree in the scene"); Close(EuclidBoard.Angle(a, t, V("B")), r[0].Number, 1e-7, "angle at T");
+                    }
+                    Is(fits == 1, "one place fits");
+                }
+                // The converse: the angles by the cosine rule.
+                var q = b.Q("Converse: sides in proportion"); var n = NumbersList(q.Ask); double Cos(double opposite, double u, double v) => (u * u + v * v - opposite * opposite) / (2 * u * v); double p2 = Cos(n[1], n[0], n[2]); var kl = new Dictionary<string, double> { ["K"] = Cos(n[4], n[3], n[5]), ["L"] = Cos(n[5], n[3], n[4]), ["M"] = Cos(n[3], n[4], n[5]) };
+                double Size(double cos) => Math.Acos(cos) * 180 / Math.PI; var equal = kl.Where(k => Math.Abs(k.Value - p2) < 1e-9).ToArray(); Is(Math.Abs(p2) < 1 && equal.Length == 1, "one equal angle"); double right = Expr.Read(q.Reply.Model).Value; Close(right, Size(p2), 0.5, $"seed {seed}: P"); Close(n[6], Size(kl["K"]), 0.5, "K"); Close(n[7], Size(kl["L"]), 0.5, "L"); if (equal[0].Key == "M") Close(right, 180 - n[6] - n[7], 1e-9, "the angles add up");
+                q.Show(); b.Wait(0.04); Close(EuclidBoard.Angle(V("Q"), V("P"), V("R")), Size(p2), 1e-6, "P in the picture"); Close(EuclidBoard.Angle(V("L"), V("K"), V("M")), Size(kl["K"]), 1e-6, "K in the picture"); Close(EuclidBoard.Angle(V("K"), V("L"), V("M")), Size(kl["L"]), 1e-6, "L in the picture");
+                // The mirror: turn the ray over at the mirror. It must arrive at the eye.
+                var m = b.Q("A mirror and similar triangles"); m.Show(); b.Wait(0.04); var (top, mirror, eye) = (V("A"), V("M"), V("P")); Close((mirror.x - top.x) / top.y, (eye.x - mirror.x) / eye.y, 1e-9, "the ray"); Close(top.y, Expr.Read(m.Reply.Model).Value, 1e-9, "the second tree"); var k2 = NumbersList(m.Ask); Close(k2[0], mirror.x, 1e-9, "BM"); Close(k2[1], eye.x - mirror.x, 1e-9, "MQ");
+                // The cards for the proof: DEF is as large as AXY, and fits on it.
+                var proof = b.Q("Proof: equiangular triangles are similar"); proof.Show(); b.Wait(0.04); var c = Pins(b); foreach (var (u, v, w, z) in new[] { ("A", "X", "D", "E"), ("A", "Y", "D", "F"), ("X", "Y", "E", "F") }) Close(Far(c[u], c[v]), Far(c[w], c[z]), 1e-9, "the small card"); Close(EuclidBoard.Angle(V("E"), V("D"), V("F")), EuclidBoard.Angle(V("B"), V("A"), V("C")), 1e-7, "equal angles");
+            }
+        });
     }
 
     // ---- helpers

@@ -12,6 +12,7 @@ namespace Quest.Lab
             () => new CyclicQuadHinges(),
             () => new TangentChordSwing(),
             () => new ParallelLineRatio(),
+            () => new SimilarShadows(),
         };
     }
 }
