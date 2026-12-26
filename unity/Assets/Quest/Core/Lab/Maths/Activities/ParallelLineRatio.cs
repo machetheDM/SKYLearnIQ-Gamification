@@ -131,8 +131,8 @@ namespace Quest.Lab
                 {
                     Rows = new[]
                     {
-                        $"Join BE and CD. Draw the heights `h` and `k`. | {R.Construction}", "`(\"area\" tri ADE)/(\"area\" tri DBE) = (1/2 AD * h)/(1/2 DB * h) =` [0] | same height `h`", "`(\"area\" tri ADE)/(\"area\" tri DEC) = (1/2 AE * k)/(1/2 EC * k) = AE/EC` | [1]",
-                        "`tri DBE` and `tri DEC` both have the base [2]. | `DE || BC` (given)", "`:. \"area\" tri DBE = \"area\" tri DEC` | [3]", "`:. (\"area\" tri ADE)/(\"area\" tri DBE) = (\"area\" tri ADE)/(\"area\" tri DEC)` |", "`:. AD/DB =` [4] |"
+                        $"Join BE and CD. Draw the heights `h` and `k`. | {R.Construction}", "`(\"area \" tri ADE)/(\"area \" tri DBE) = (1/2 AD * h)/(1/2 DB * h) =` [0] | same height `h`", "`(\"area \" tri ADE)/(\"area \" tri DEC) = (1/2 AE * k)/(1/2 EC * k) = AE/EC` | [1]",
+                        "`tri DBE` and `tri DEC` both have the base [2]. | `DE || BC` (given)", "`:. \"area \" tri DBE = \"area \" tri DEC` | [3]", "`:. (\"area \" tri ADE)/(\"area \" tri DBE) = (\"area \" tri ADE)/(\"area \" tri DEC)` |", "`:. AD/DB =` [4] |"
                     },
                     All = new[]
                     {
@@ -154,7 +154,7 @@ namespace Quest.Lab
             {
                 Concept = "Converse: is the line parallel?", Marks = 2, Level = 2, Ask = $"D is on AB and E is on AC. `AD = {test.ad}`, `DB = {test.db}`, `AE = {test.ae}` and `EC = {test.ec}`. Is `DE || BC`?",
                 Options = new[] { parallel ? $"Yes: `{left2} = {right2}` ({R.ConverseProp})" : $"No: `{left2} != {right2}`", parallel ? $"No: `{left2} != {right2}`" : $"Yes: `{left2} = {right2}` ({R.ConverseProp})", $"Yes, because D and E are on two sides of the triangle ({R.PropLine})", "No, because `AD != AE`" },
-                Why = parallel ? $"`{left2} = {new Fraction(test.ad, test.db)}` and `{right2} = {new Fraction(test.ae, test.ec)}`. The sides are divided in the same ratio, so the lines are parallel." : $"`{left2} = {new Fraction(test.ad, test.db)}` but `{right2} = {new Fraction(test.ae, test.ec)}`. The ratios are different, so the lines are not parallel.",
+                Why = parallel ? $"Both ratios are `{new Fraction(test.ad, test.db)}`. The sides are divided in the same ratio, so the lines are parallel." : $"`{left2} = {Num((double)test.ad / test.db, 2)}` but `{right2} = {Num((double)test.ae / test.ec, 2)}`. The ratios are different, so the lines are not parallel.",
                 Slips = { new Slip { Option = 1, Code = "ratios-not-compared", Help = "Write both ratios in their simplest form, or use a calculator." }, new Slip { Option = 2, Code = "assumed-parallel", Help = "You may use that reason only when you know already that the lines are parallel." } }
             });
             Questions.Add(new Question
@@ -167,9 +167,9 @@ namespace Quest.Lab
             int whole = ap + aq; var ratio = new Fraction(ap * ap, whole * whole);
             Questions.Add(new Question
             {
-                Concept = "Ratio of areas", Marks = 3, Level = 3, Ask = $"In `tri ABC`, `DE || BC` and `AD : DB = {ap} : {aq}`. Determine `(\"area\" tri ADE)/(\"area\" tri ABC)` as a fraction.",
+                Concept = "Ratio of areas", Marks = 3, Level = 3, Ask = $"In `tri ABC`, `DE || BC` and `AD : DB = {ap} : {aq}`. Determine `(\"area \" tri ADE)/(\"area \" tri ABC)` as a fraction.",
                 Reply = Reply.Exact(ratio), Slips = { new Slip { Code = "one-ratio-only", Typed = () => new Fraction(ap, whole).ToString(), Help = "That is the ratio of the sides. Both the base and the height become smaller." }, new Slip { Code = "used-db", Typed = () => new Fraction(ap * ap, aq * aq).ToString(), Help = "Compare AD with the whole side AB, not with DB." } },
-                Working = () => new[] { $"`(\"area\" tri ADE)/(\"area\" tri ABE) = AD/AB = {ap}/{whole}` ({R.SameHeight})", $"`(\"area\" tri ABE)/(\"area\" tri ABC) = AE/AC = {ap}/{whole}` ({R.SameHeight}; {R.PropLine})", $"`(\"area\" tri ADE)/(\"area\" tri ABC) = {ap}/{whole} * {ap}/{whole} = {ratio}`" },
+                Working = () => new[] { $"`(\"area \" tri ADE)/(\"area \" tri ABE) = AD/AB = {ap}/{whole}` ({R.SameHeight})", $"`(\"area \" tri ABE)/(\"area \" tri ABC) = AE/AC = {ap}/{whole}` ({R.SameHeight}; {R.PropLine})", $"`(\"area \" tri ADE)/(\"area \" tri ABC) = {ap}/{whole} * {ap}/{whole} = {ratio}`" },
                 Show = Look(View.Areas, "Draw BE on paper. Then compare the yellow triangle with ABE first.")
             });
         }
