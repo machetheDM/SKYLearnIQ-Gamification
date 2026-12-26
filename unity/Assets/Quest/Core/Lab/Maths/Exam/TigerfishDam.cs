@@ -64,9 +64,9 @@ namespace Quest.Lab
             fish = Scene.Add("FunctionsExamTigerfish"); twin = Scene.Add("FunctionsExamTigerfish"); swallow = Scene.Add("AnalyticalExamSwallow"); twin["Body"].Colour = "C6A988";
 
             mode = Choice("mode", "What do you want to move?", new[] { "The two animals", "The whole jump, sideways" }, () => Clear()); double low = Math.Ceiling((p - Half) * 4) / 4, high = Math.Floor((p + Half) * 4) / 4;
-            x = Slider("x", "Both animals, at `x`", low, high, 0.25, Math.Round((low + p) * 2) / 4); x.Visible = () => mode.Index == 0; x.Format = v => turn.Closed ? Text.Num(v) : "?"; move = Slider("m", "`m`", -7, 7, 0.25, 0); move.Visible = () => mode.Index == 1; move.Format = v => tangent.Closed ? Text.Num(v) : "?";
+            x = Slider("x", "Both animals, at `x`", low, high, 0.25, Math.Round((low + p) * 2) / 4, "", () => Clear()); x.Visible = () => mode.Index == 0; x.Format = v => turn.Closed ? Text.Num(v) : "?"; move = Slider("m", "`m`", -7, 7, 0.25, 0); move.Visible = () => mode.Index == 1; move.Format = v => tangent.Closed ? Text.Num(v) : "?";
             grip = plane.Grip("animals", "both animals", 0, 0, (u, _) => x.Set(u), 0.25, Red); Ask();
-            Formula = () => mode.Index == 1 ? $"`y = f(x + m)`" + (tangent.Closed ? $" with `m = {Num(move.Value)}`" : "") : $"`f(x) = col({LightF} ; {TextF})` and `g(x) = col({LightG} ; {TextG})`" + (rises.Closed ? $" and `h(x) = col({LightH} ; {Poly("x", a, -B, -C)})`" : "");
+            Formula = () => mode.Index == 1 ? $"`y = f(x + m)`" + (tangent.Closed ? $" with `m = {Num(move.Value)}`" : "") : rises.Closed ? $"`g(x) = col({LightG} ; {TextG})` and `h(x) = col({LightH} ; {Poly("x", a, -B, -C)})`" : $"`f(x) = col({LightF} ; {TextF})` and `g(x) = col({LightG} ; {TextG})`";
             ReadAfter(turn, "The fish", () => mode.Index == 0 ? $"{Text.Num(F(x.Value) * 10, 0)} cm high" : "–"); ReadAfter(longest, "PQ", () => mode.Index == 0 ? Text.Num(G(x.Value) + F(x.Value), 3) : "–"); Read("Places where the path meets `g`", () => Meets(mode.Index == 1 ? move.Value : 0).ToString());
             Clear(); Message = "Drag the red circle to move both animals. In the water you see the image of the fish.";
         }
@@ -81,10 +81,10 @@ namespace Quest.Lab
             plane.Fill(66, 62); bool sideways = mode.Index == 1, animals = !sideways; plane.Numbers = plane.Grid = turn.Closed && (animals || tangent.Closed); double v = x.Value, y = F(v), bird = G(v);
             double u0 = (plane.Y0 - K.Value) / M.Value, u1 = (plane.Y1 - K.Value) / M.Value, left = Math.Max(-X, Math.Min(u0, u1)), right = Math.Min(X, Math.Max(u0, u1)); g.To((left, G(left)), (right, G(right)));
             bool image = !sideways; h.Visible = nameH.Visible = image; far[2].Visible = far[3].Visible = image; bool drawn = sideways || extra > 0; other.Visible = nameN.Visible = drawn; f.Pixels = sideways ? 2.5 : 4.5;
-            sP.Visible = sQ.Visible = drop.Visible = grip.Visible = animals; sP.To(v, bird); sQ.To(v, -y); drop.To((v, bird), (v, -y)); plane.Put(grip, v, 0); sP.Name.Side = v > p ? 20 : 160; touch.Visible = sideways && Meets(move.Value) == 1; touch.To((Touch.Value - move.Value), Level.Value);
+            grip.Visible = animals; sP.Visible = sQ.Visible = sP.Name.Visible = sQ.Name.Visible = drop.Visible = animals && extra == 0; sP.To(v, bird); sQ.To(v, -y); drop.To((v, bird), (v, -y)); plane.Put(grip, v, 0); sP.Name.Side = v > p ? 20 : 160; touch.Visible = sideways && Meets(move.Value) == 1; touch.To((Touch.Value - move.Value), Level.Value);
             // The names of the graphs stand at their sides, away from T and from the y-axis.
-            double t = p > 0 ? 1 : -1, side = p + t * Half * 0.72; nameF.To(side, F(side)); nameH.To(side, -F(side)); double end = M.Top * t > 0 ? (t > 0 ? left : right) : (t > 0 ? left : right); nameG.To(end + t * 1.2, G(end + t * 1.2));
-            var top = Top; string text = sideways ? "`y = f(x + m)`" : extra == 1 ? "`r`" : extra == 2 ? "`k`" : "`w`"; nameN.Text = text; double way = top.x < p ? -1 : 1, at = top.x + way * Half * 0.6; if (sideways) at = top.x + way * 0.6; nameN.To(at, New(at)); nameN.Side = way > 0 ? 40 : 140; sN.To(top.x, top.y); sN.Name.Visible = named;
+            double t = p > 0 ? 1 : -1, side = p + t * Half * 0.72; nameF.To(side, F(side)); nameH.To(side, -F(side)); double end = (t > 0 ? left : right) + t * 1.2; if (G(end) > y1 - 2) end = (y1 - 2 - K.Value) / M.Value; nameG.To(end, G(end));
+            var top = Top; string text = sideways ? "`y = f(x + m)`" : extra == 1 ? "`r`" : extra == 2 ? "`k`" : "`w`"; nameN.Text = text; double way = top.x < p ? -1 : 1, at = top.x + way * Half * 0.6; if (sideways) at = top.x + way * 0.6; else if (Math.Abs(at) > X - 1.2) at = top.x - way * Half * 0.6; nameN.To(at, New(at)); nameN.Side = way > 0 ? 40 : 140; sN.To(top.x, top.y); sN.Name.Visible = named;
             // The animals stand a little in front of the plane, but on the screen they are exactly at their points.
             double near = 1 - 0.5 / Math.Max(4, Scene.Distance), k = plane.UnitY / plane.UnitX; V3 Front(double a, double b) { var s = plane.At(a, b); return new V3(Scene.Target.X + (s.X - Scene.Target.X) * near, Scene.Target.Y + (s.Y - Scene.Target.Y) * near, -0.5); }
             fish.Visible = twin.Visible = swallow.Visible = animals; fish.Scale = twin.Scale = Math.Max(0.85, 26 * plane.Pixel); swallow.Scale = Math.Max(0.8, 26 * plane.Pixel); double tilt = Math.Atan(-2 * a.Value * (v - p) * k) * 180 / Math.PI; fish.At = Front(v, y); fish.Turn = new V3(0, 0, tilt); twin.At = Front(v, -y); twin.Turn = new V3(180, 0, tilt); swallow.At = Front(v, bird); swallow.Turn = new V3(0, 0, Math.Atan(M.Value * k) * 180 / Math.PI);
@@ -113,7 +113,7 @@ namespace Quest.Lab
                 Options = new[] { Words(e, d), Words(-e, d), Words(e, -d), Words(p + e, q + d) }, Right = 0,
                 Slips = { new Slip { Option = 1, Code = "shift-direction", Help = $"Where is the turning point of `r`? For which `x` is the bracket `{Factor("x", p + e)}` equal to 0?" }, new Slip { Option = 2, Code = "up-or-down", Help = "Compare the heights of the two turning points." }, new Slip { Option = 3, Code = "counted-from-the-origin", Help = "You gave the place of the new turning point. How far is it from T, the old one?" } },
                 Why = $"T is `{T}`, and the turning point of `r` is `{Point(p + e, q + d)}`. The graph moved {Words(e, d)}.",
-                Show = Look(0, "The green path is the graph of r. Each point of f moved in the same way. Compare the two turning points.", () => Draw(1)), Prove = Look(0, $"The arrows go from T to the turning point of r: {Words(e, d)}.", () => { Draw(1); Arrows(); })
+                Show = Look(0, "The green path is the graph of `r`. Each point of `f` moved in the same way. Compare the two turning points.", () => Draw(1)), Prove = Look(0, $"The arrows go from T to the turning point of `r`: {Words(e, d)}.", () => { Draw(1); Arrows(); })
             });
             Questions.Add(shift = new Question
             {
@@ -125,21 +125,21 @@ namespace Quest.Lab
                     new Slip { Code = "gave-the-new-point", Typed = () => Point(U, V), Help = "That is the new turning point. How far did T move, and in which direction?" }, new Slip { Code = "bracket-of-the-new-graph", Typed = () => Point(-U, V), Help = "These numbers belong in the equation of `k`. But `p` and `q` say how `f` moved, and T was not at the origin." }
                 },
                 Working = () => new[] { $"The turning point moves from `T{T}` to `{Point(U, V)}`.", $"{Size(u)} to the {(u.Top > 0 ? "right" : "left")}, so `p = {-u}`", $"{Size(w)} {(w.Top > 0 ? "up" : "down")}, so `q = {w}`" },
-                Show = Look(0, "The green path is the graph of k. In which direction did it move away from T? Which sign belongs to this direction inside the bracket?", () => Draw(2)), Prove = Look(0, $"T moved {Words(u, w)}. To the {(u.Top > 0 ? "right, so p is negative" : "left, so p is positive")}.", () => { Draw(2); Arrows(); })
+                Show = Look(0, "The green path is the graph of `k`. In which direction did it move away from T? Which sign belongs to this direction inside the bracket?", () => Draw(2)), Prove = Look(0, $"T moved {Words(u, w)}. To the {(u.Top > 0 ? "right, so `p` is negative" : "left, so `p` is positive")}.", () => { Draw(2); Arrows(); })
             });
             Questions.Add(reflect = new Question
             {
                 Number = "1.4", Concept = "The length between a point and its image", Marks = 2, Level = 3, Ask = $"Another fish jumps along the graph of `w(x) = {Poly("x", -a, -B, C)}`. A single transformation changes `f` into `w`, and `T'` is the image of T. Calculate the length of `TT'`.", Reply = Reply.Exact(2 * Math.Abs(p)), Follow = () => After(turn, s => { double o = Math.Abs(Pair(s).x); return o > 0 ? Reply.Exact(Num(2 * o, 6), rounded: 2) : null; }),
                 Slips = { new Slip { Code = "only-one-half", Typed = () => $"{Math.Abs(p)}", Help = "That is the distance from T to the `y`-axis. How far is `T'` on the other side?" }, new Slip { Code = "wrong-axis", Typed = () => $"{2 * q}", Help = "That is the distance after a reflection in the `x`-axis. Which sign is different in `f` and `w`?" }, new Slip { Code = "negative-length", Typed = () => $"{-2 * Math.Abs(p)}", Help = "A length is never negative." } },
                 Working = () => new[] { $"`w(x) = f(-x)`: a reflection in the `y`-axis, so `T'{Point(-p, q)}`", $"`TT' = {Math.Max(p, -p)} - ({Math.Min(p, -p)}) = {2 * Math.Abs(p)}`" },
-                Show = Look(0, "The green path is the graph of w. Compare the equations of f and w. Only the sign in front of x is different. In which line is w the mirror image of f?", () => Draw(3)), Prove = Look(0, $"The y-axis is the mirror. T and T′ are both {Math.Abs(p)} units away from it, at the same height.", () => { Draw(3); named = true; across.To((p, q), (-p, q)); across.Visible = true; })
+                Show = Look(0, "The green path is the graph of `w`. Compare the equations of `f` and `w`. Only one sign is different. In which line is `w` the mirror image of `f`?", () => Draw(3)), Prove = Look(0, $"The `y`-axis is the mirror. T and `T'` are both {Math.Abs(p)} units away from it, at the same height.", () => { Draw(3); named = true; across.To((p, q), (-p, q)); across.Visible = true; })
             });
             Questions.Add(rises = new Question
             {
                 Number = "1.5", Concept = "Where the reflected graph increases", Marks = 1, Level = 1, Uses = new[] { "x" }, Ask = "Write down the values of `x` for which `h` is increasing.", Reply = Hinted(Reply.Increasing($"x > {p}"), "such as x < 9"), Follow = () => After(turn, s => Reply.Increasing($"x > {Num(Pair(s).x, 6)}")),
                 Slips = { new Slip { Code = "used-f", Typed = () => $"x < {p}", Help = "There `f` increases. What happens to its image in the water?" }, new Slip { Code = "used-y-values", Typed = () => $"x > {-q}", Help = "That is the lowest value of `h(x)`. The question asks for values of `x`." } },
                 Working = () => new[] { $"`h` has its lowest point at `{Point(p, -q)}`. To the right of it the graph goes up: `x > {p}`" },
-                Show = At(p - Half * 0.6, "Move the fish slowly to the right, and look only at its image in the water. When does the image go up?"), Prove = At(p + Half * 0.6, $"Now the fish goes down and its image goes up. This happens on the green part of the x-axis, to the right of {Say(p)}.", () => { bars[0].To((p, 0), (X, 0)); bars[0].Visible = true; })
+                Show = At(p - Half * 0.6, "Move the fish slowly to the right, and look only at its image in the water. When does the image go up?"), Prove = At(p + Half * 0.6, $"Now the fish goes down and its image goes up. This happens on the green part of the `x`-axis, to the right of {Say(p)}.", () => { bars[0].To((p, 0), (X, 0)); bars[0].Visible = true; })
             });
             Fraction db = B + M, dc = C + K; double early = Mid.Value > p ? from + 0.25 : to - 0.25;
             Questions.Add(longest = new Question
@@ -151,7 +151,7 @@ namespace Quest.Lab
                     new Slip { Code = "used-f-not-h", Typed = () => $"{Num((Level - (M * Touch + K)).Value, 6)}", Help = "That is the distance between `f` and `g`. Q is on `h`, the image in the water." }, new Slip { Code = "used-an-end", Typed = () => $"{Num(Math.Max(G(from) + F(from), G(to) + F(to)), 6)}", Help = "That is PQ at an end of the interval. PQ is longer somewhere between the ends." }
                 },
                 Working = () => new[] { $"`PQ = g(x) - h(x) = {TextG} - ({Poly("x", a, -B, -C)})`", $"`PQ = {Poly("x", -a, db, dc)}`", $"`(PQ)' = {Poly("x", -2 * a, db)} = 0`, or use `x = -b/(2a)`", $"`x = {Mid}`, and it is between `{from}` and `{to}`", $"`PQ = {Poly("x", -a, db, dc).Replace("x", $"({Mid})")} = {Most}`" },
-                Show = At(early, "The red line is PQ, between the swallow and the image of the fish. Move the animals between the dashed lines. PQ grows, and then it shrinks again. Which height do you subtract from which?", Posts), Prove = At(Mid.Value, $"PQ is longest at x = {Say(Mid.Value)}. There PQ = {Say(Most.Value)}. Move a little to both sides: PQ gets shorter.", Posts)
+                Show = At(early, "The red line is PQ, between the swallow and the image of the fish. Move the animals between the dashed lines. PQ grows, and then it shrinks again. Which height do you subtract from which?", Posts), Prove = At(Mid.Value, $"PQ is longest at `x = {Mid}`. There PQ = {Say(Most.Value)}. Move a little to both sides: PQ gets shorter.", Posts)
             });
             string moved = Bracket(p - m, q); Fraction place = Touch - m;
             Questions.Add(tangent = new Question
@@ -167,7 +167,7 @@ namespace Quest.Lab
                     $"The gradient of `g` is `{M}`. On `f`: `f'(x) = {Poly("x", -2 * a, B)} = {M}`", $"`x = {Touch}` and `f({Touch}) = {Level}`. A move to the side does not change this height.", $"On `g`: `{TextG} = {Level}`, so `x = {place}`",
                     $"The point moves from `x = {Touch}` to `x = {place}`, so `{place} + m = {Touch}`", $"`m = {m}`", $"Or: `f(x + m) = {TextG}` must have equal roots, so `Delta = 0` and `m = {m}`."
                 },
-                Show = Look(1, "Move the green path sideways, and count the places where it meets the line g. The gradient of a tangent is the gradient of the graph at that point. Where on f do you find the gradient of g?", () => move.Value = 0), Prove = Look(1, $"With m = {Say(m.Value)} the path touches g at one point only, at x = {Say(place.Value)}. The height there is {Say(Level.Value)}.", () => move.Value = m.Value)
+                Show = Look(1, "Move the green path sideways, and count the places where it meets the line `g`. The gradient of a tangent is the gradient of the graph at that point. Where on `f` do you find the gradient of `g`?", () => move.Value = 0), Prove = Look(1, $"With `m = {Num(m.Value)}` the path touches `g` at one point only, at `x = {Num(place.Value)}`. The height there is {Say(Level.Value)}.", () => move.Value = m.Value)
             });
         }
     }

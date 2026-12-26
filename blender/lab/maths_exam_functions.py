@@ -204,7 +204,7 @@ def FunctionsExamFishDam():
     deep = [("7FB9CF", 3.2), ("6CA9C2", 3.4), ("5A98B4", 3.8), ("4B88A6", 20)]
     parts, z = [], 0.0
     for colour, high in deep:
-        parts.append(box("water", (150, 0.3, high), (0, 0.9, z - high / 2), mat("Matte", colour)))
+        parts.append(box("water", (150, 0.3, high), (0, 0.9, z - high / 2), mat("Flat", colour)))
         z -= high
     join("Water", parts + [box("surface", (150, 46, 0.1), (0, 24.1, -0.06), mat("Matte", "8CC3D6"))])
     bank = [box("bank", (180, 30, 0.9), (0, 60, 0.35), mat("Matte", "D9BE8B"))]
