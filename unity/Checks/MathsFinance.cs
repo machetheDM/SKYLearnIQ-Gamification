@@ -151,5 +151,57 @@ public static partial class LabTests
                 Q = b.Q("Future value of monthly deposits"); q = NumbersList(Q.Ask); Q.Type("R900000"); Q.Type("R900000"); var I = b.Q("Interest in the jar"); I.Type(Exact.Rand(900000 - q[0] * q[1] * 12)); Is(I.Got == I.Marks, "follow-through");
             }
         });
+        yield return ("house-loan: the payments for 20, 15 and 10 years, paid month by month", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("house-loan", seed); var said = NumbersList(b.E.Message); double loan = said[0], i = said[1] / 1200; var x = (LabSlider)b.E.Controls.First(c => c.Id == "x");
+                foreach (int years in new[] { 10, 20, 15 })
+                {
+                    double pay = x.Min; while (Periods(loan, i, 12 * years, -pay) > 0) pay += 50; Is(pay + 50 <= x.Max, $"seed {seed}: the slider is long enough"); int rows = b.E.Table.Rows.Count; b.Set("x", pay - 50).Wait(0.03); b.E.Record(); Is(b.E.Table.Rows.Count == rows, "one step less is too little");
+                    b.Set("x", pay).Wait(0.03).Record(); var row = b.E.Table.Rows[rows]; decimal owed = (decimal)loan, paid = 0; int n = 0; while (owed > 0) { decimal due = owed * (1 + (decimal)i), give = Math.Min(due, (decimal)pay); owed = due - give; paid += give; n++; if (n % 50 == 1) { b.Set("k", n).Wait(0.03); Close(NumbersList(b.Read("Still owed"))[0], (double)owed, 0.0051, "owed"); Close(NumbersList(b.Read("Paid so far"))[0], (double)paid, 0.0051, "paid"); } }
+                    Close(row[2].Number, n, 0, "number of payments"); Close(row[3].Number, (double)paid - loan, 0.01, "interest"); Is(row[0].Number == years, "years");
+                }
+                b.Set("x", x.Min).Wait(0.03); Is(b.E.Message.Contains("grows"), "a payment that is too small"); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("house-loan: the answers are right month by month", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("house-loan", seed); var Q = b.Q("The monthly instalment"); var q = NumbersList(Q.Ask); double i = q[1] / 1200; Cents(Q, Seek(x => -Periods(q[0], i, (int)q[2] * 12, -x), 0, 0, q[0]), "instalment"); Cents(b.Q("Interest in the first payment"), q[0] * i, "interest");
+                b.Q("Interest in the first payment").Prove(); b.Wait(0.03); Is(b.Read("Interest in the next payment") == b.Q("Interest in the first payment").Reply.Model, "scene");
+                Q = b.Q("The balance that is still owed"); q = NumbersList(Q.Ask); i = q[1] / 1200; Is(q[3] * 12 == q[4], "the years and the payment number"); Cents(Q, Periods(q[0], i, (int)q[4], -q[2]), "balance"); Q.Show(); b.Wait(0.03); Is(b.Read("Still owed") == "?", "hidden"); Q.Prove(); b.Wait(0.03); Is(b.Read("Still owed") == Q.Reply.Model, "scene");
+                double left = q[0]; int n = 0; while (left * (1 + i) > q[2]) { left = left * (1 + i) - q[2]; n++; } Close(Typed(b.Q("The number of payments")), n + 1, 0, "payments"); Cents(b.Q("The last payment"), left * (1 + i), "last payment");
+                Q = b.Q("The number of payments"); Q.Type("100"); Q.Type("100"); var F = b.Q("The last payment"); F.Type(Exact.Rand(Periods(q[0], i, 99, -q[2]) * (1 + i))); Is(F.Got == F.Marks, "follow-through");
+                q = NumbersList(b.Q("A payment that is too small").Ask); Is(q[1] < q[0] - 1, "too small");
+            }
+        });
+        yield return ("payment-dates: the tower is worth all the payments, on every date", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("payment-dates", seed);
+                for (int round = 0; round < 3; round++)
+                {
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round && b.Read("Value of the tower") == "?", "guess first"); b.Press("drop").Wait(0.03); int land = (int)NumbersList(b.Read("Where it stands"))[0]; var f = Shown(b.E); double x = f.First(v => v >= 1000), i = f.First(v => v > 0 && v < 1);
+                    b.Set("move", round == 0 ? 0 : 12).Wait(0.03); if (round == 2) b.Set("move", land + 1).Wait(0.03); b.Record(); var row = b.E.Table.Rows[round]; int first = (int)row[0].Number, last = (int)row[1].Number, at = (int)row[4].Number;
+                    Is(row[3].Number == land && row[5].Number == at - land && (round == 0 ? land == first - 1 : land == last), "the landing place");
+                    foreach (int t in new[] { at, 0, 5, 12 }) { double sum = 0; for (int y = first; y <= last; y++) sum += t >= y ? Periods(x, i, t - y) : Seek(v => Periods(v, i, y - t), x, 0, 2 * x); b.Set("move", t).Wait(0.03); Close(NumbersList(b.Read("Value of the tower"))[0], sum, 0.0051, $"seed {seed}, round {round}: the value in year {t}"); }
+                    if (round < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("payment-dates: the answers are right month by month", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("payment-dates", seed); var Q = b.Q("A loan with a late first payment"); var q = NumbersList(Q.Ask); double After(double x) { double a = q[0]; for (int m = 1; m < q[3] + q[2]; m++) { a *= 1 + q[1] / 1200; if (m >= q[3]) a -= x; } return a; } Cents(Q, Seek(x => -After(x), 0, 0, q[0]), "late payment"); Close(Typed(b.Q("The landing place")), q[3] - 1, 0, "landing");
+                Q.Prove(); b.Wait(0.03); Close(NumbersList(b.Read("Value of the tower"))[0], Periods(q[0], q[1] / 1200, (int)q[3] - 1), 0.0051, "scene");
+                Q = b.Q("Savings that stop early"); q = NumbersList(Q.Ask); Cents(Q, Periods(Periods(0, q[3] / 1200, 12 * (int)q[1], q[0]), q[3] / 1200, 12 * (int)q[2]), "stop early"); Q.Prove(); b.Wait(0.03); Is(b.Read("Value of the tower") == Q.Reply.Model, "scene");
+                Q = b.Q("The number of deposits"); q = NumbersList(Q.Ask); int n = 0; for (double a = 0; a < q[2]; n++) a = a * (1 + q[1] / 1200) + q[0]; Close(Typed(Q), n, 0, "deposits");
+            }
+        });
     }
 }

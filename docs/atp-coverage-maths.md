@@ -65,9 +65,11 @@ only its own section.
 | Straight-line and reducing-balance depreciation | `taxi-loses-value`, `exam-finance-tractor`\* |
 | Nominal and effective interest rates | `effective-rate`, `exam-finance-two-banks`\* |
 | Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate`\* |
-| Future value annuities and sinking funds | `savings-jar`, `exam-finance-sinking-fund`\* |
-| Present value annuities: instalment, loan, outstanding balance, final payment, missed payments | `house-loan`\*, `exam-finance-home-loan`\*, `exam-finance-late-start`\* |
-| Finding n with logarithms | `house-loan`\*, `exam-finance-tractor`\*, `exam-finance-how-long`\* |
+| Where the annuity formulae come from: a geometric series, for F and for P | `savings-jar`, `payment-dates` |
+| When the annuity formulae hold: first payment one period from now; payments that start now, start later or stop early | `payment-dates`, `savings-jar`, `exam-finance-late-start`\* |
+| Future value annuities and sinking funds: finding F, x and n | `savings-jar`, `payment-dates`, `exam-finance-sinking-fund`\* |
+| Present value annuities: instalment, loan, outstanding balance, final payment, missed payments | `house-loan`, `exam-finance-home-loan`\*, `exam-finance-late-start`\* |
+| Finding n with logarithms | `house-loan`, `exam-finance-tractor`\*, `exam-finance-how-long`\* |
 | Comparing loans and investments; pyramid schemes (taught, not examined) | `loan-offers`\*, `pyramid-scheme`\* |
 
 ### Differential calculus (35 marks)
