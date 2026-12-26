@@ -113,15 +113,13 @@ namespace Quest.Lab
         }
 
         Action Look(string say, double at, Action also = null, bool run = false) => () => { signs = bows = added = false; playing = run && Seen; x.Value = playing ? x.Min : Math.Round(Math.Max(x.Min, Math.Min(x.Max, at)), 6); also?.Invoke(); Message = say; };
-        /// <summary>The marking guidelines accept x &lt; 2 and x ≤ 2 for where a graph increases or decreases.</summary>
-        static Reply Either(Func<Question> of, string open) => Reply.Interval(() => of() is Question a && System.Text.RegularExpressions.Regex.IsMatch(a.Typed, @"≤|≥|<=|>=|\[|\]") ? open.Replace("<", "<=").Replace(">", ">=") : open);
 
         void Ask()
         {
             string want = rise ? "INCREASE" : "DECREASE", bowed = up ? "up" : "down"; bool after = m > 0 == up;
             Questions.Add(inc = new Question
             {
-                Number = "1.1", Concept = "Where f increases or decreases, from the graph of f′", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` does `f` {want}?", Reply = Either(() => inc, rise ? Up : Down),
+                Number = "1.1", Concept = "Where f increases or decreases, from the graph of f′", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` does `f` {want}?", Reply = Reply.Increasing(rise ? Up : Down),
                 Slips =
                 {
                     new Slip { Code = "sign-of-derivative", Typed = () => rise ? Down : Up, Help = $"There the graph of `f'` lies {(rise ? "below" : "above")} the `x`-axis. Is the rate positive or negative there?" },

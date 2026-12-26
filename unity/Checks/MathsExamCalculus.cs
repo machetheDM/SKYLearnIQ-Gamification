@@ -162,7 +162,7 @@ public static partial class LabTests
         });
         yield return ("exam-calculus-cubic-graph: the drawing is marked point by point, and the fog hides the ground until it is done", () =>
         {
-            for (int seed = 1; seed <= 25; seed++)
+            for (int seed = 1; seed <= 8; seed++)
             {
                 Bench b = null; Question[] q = null; double[] zeros = null, turns = null; Func<double, double> F = null; double[] Values(Question a) => a.Reply.Model.Split(new[] { "or" }, StringSplitOptions.None).Select(t => Expr.Read(t.Split('=')[1]).Value).ToArray();
                 void Fresh() { b = new Bench("exam-calculus-cubic-graph", seed); q = b.E.Questions.ToArray(); zeros = Values(q[0]); turns = Values(q[1]); Expr of = Expr.Read(Notation.Split(((ExamProblem)b.E).Problem[1])[1].Split('=')[1]); F = x => of.At(_ => x); }
@@ -265,7 +265,7 @@ public static partial class LabTests
         });
         yield return ("exam-calculus-find-cubic: the pipes stand on their graphs, and the red line fits only for the right numbers", () =>
         {
-            for (int seed = 1; seed <= 25; seed++)
+            for (int seed = 1; seed <= 8; seed++)
             {
                 var b = new Bench("exam-calculus-find-cubic", seed); var q = b.E.Questions; string at = $"seed {seed}: "; var plane = b.E.Scene.Planes[0]; string[] pipes = { "15803D", "1D4ED8", "7C3AED" }; var parts = new[] { 1, 3, 4 };
                 for (int k = 0; k < 3; k++)

@@ -7,8 +7,8 @@ line. `docs/atp-coverage-maths.md` shows what is built: an id with a star is not
 
 **Algebra** (question 1 of all papers from 2019 to 2026 was read). Order: surd-tiles, ladder-surd, two-paths, drone-net, digits-and-powers.
 
-**Calculus** (Paper 1 from 2022 to 2026 was read). Order: find-cubic, cubic-concave,
-derivative-graph, water-tank, rectangle-under-curve with the shortest distance to a curve, motion, filling-dam. The papers also ask, so cover them somewhere:
+**Calculus** (Paper 1 from 2022 to 2026 was read). Order: cubic-concave,
+water-tank, rectangle-under-curve with the shortest distance to a curve, motion, filling-dam. The papers also ask, so cover them somewhere:
 the largest vertical distance between f and f′; distance from a given s′(t).
 
 **Finance** (question 6 or 7 of all papers from 2019 to 2026 was read). All activities are built. Exam problems next: changing-rate and two-banks, then price-rise and tractor. The same ideas return: finding r; n with logs; sinking funds; missed first
@@ -83,5 +83,5 @@ question.
 6 log-graph, log-inverse: the base from a point; the image of a point in `y = x`; the inverse of an exponential shifted by q, with its domain and asymptote; y-values of the shifted inverse for a range of x.
 Calculus must have a parabola as the graph of a derivative, from which the cubic is sketched (May/June 2025, 5.3).
 
-For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. In
-functions-exponential-parabola, "f is increasing" accepts only x < p, as the guideline of May/June 2026 (4.2) does.
+For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. "Where is f increasing?" accepts x < p and
+x ≤ p, as the guideline of May/June 2022 does; that of May/June 2026 (4.2) names only x < p.

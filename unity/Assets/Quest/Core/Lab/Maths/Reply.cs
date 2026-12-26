@@ -71,6 +71,9 @@ namespace Quest.Lab
         /// <summary>An interval or inequality: "-1 &lt; x &lt;= 4", "x &lt; 2 or x > 5", "x ∈ (−1 ; 4]" or "x ∈ ℝ".</summary>
         public static Reply Interval(Func<string> right, int rounded = -1) => new IntervalReply { right = right, Places = rounded, Hint = "such as −1 < x ≤ 4", Keys = new[] { "<", "≤", ">", "≥", "≠", "or", "∈", "ℝ", ";", "∞", "/", "−" } };
         public static Reply Interval(string right, int rounded = -1) => Interval(() => right, rounded);
+        /// <summary>Where a function increases or decreases: x &lt; 2 and x ≤ 2 are both right, because the marking guidelines accept both.</summary>
+        public static Reply Increasing(Func<string> right, int rounded = -1) { var r = (IntervalReply)Interval(right, rounded); r.AnyEnds = true; return r; }
+        public static Reply Increasing(string right, int rounded = -1) => Increasing(() => right, rounded);
         /// <summary>A general solution: "x = 30° + k·360° or x = 150° + k·360°".</summary>
         public static Reply General(Func<string> right, int rounded = 2) => new GeneralReply { right = right, Places = rounded, Hint = "x = … + k·360°", Keys = new[] { "x", "=", "°", "k", "·", "or", "±", "θ", "−", "∈", "ℤ" } };
         public static Reply General(string right, int rounded = 2) => General(() => right, rounded);
@@ -336,7 +339,7 @@ namespace Quest.Lab
 
     class IntervalReply : Reply
     {
-        public int Places = -1;
+        public int Places = -1; public bool AnyEnds;
         protected override Verdict Compare(string typed, string right)
         {
             bool No(string s) => Regex.IsMatch(s, @"^\s*(no\b|none|∅)", RegexOptions.IgnoreCase); if (No(typed) || No(right)) return No(typed) == No(right);
@@ -347,7 +350,7 @@ namespace Quest.Lab
             {
                 bool ends = true, signs = true;
                 for (int i = 0; i < a.Pieces.Count; i++) { var p = a.Pieces[i]; var q = b.Pieces[i]; if (!Edge(p.Low, q.Low) || !Edge(p.High, q.High)) ends = false; if (p.WithLow != q.WithLow || p.WithHigh != q.WithHigh) signs = false; }
-                if (ends) return signs ? Verdict.Right() : Verdict.Wrong("end-points", "Your numbers are right. Look again at which end points belong: is it < or ≤?", 0.6);
+                if (ends) return signs || AnyEnds ? Verdict.Right() : Verdict.Wrong("end-points", "Your numbers are right. Look again at which end points belong: is it < or ≤?", 0.6);
             }
             double[] Ends(NumberLine r) => r.Pieces.SelectMany(p => new[] { p.Low, p.High }).Where(v => !double.IsInfinity(v)).Distinct().OrderBy(v => v).ToArray();
             double[] x1 = Ends(a), y1 = Ends(b);

@@ -169,7 +169,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "Where f increases or decreases", Marks = 2, Level = 3, Ask = $"Use the same graph of `f'`. For which values of `x` does `f` {(u > 0 ? "DECREASE" : "INCREASE")}?",
-                Reply = Reply.Interval($"{z1} < x < {z2}"), Slips = { new Slip { Code = "read-slope-of-derivative", Typed = () => u > 0 ? $"x < {Num((z1 + z2) / 2.0)}" : $"x < {Num((z1 + z2) / 2.0)}", Help = "There the graph of `f'` itself goes one way. But look at its SIGN: does it lie above or below the `x`-axis?" }, new Slip { Code = "other-side", Typed = () => $"x < {z1} or x > {z2}", Help = $"`f` {(u > 0 ? "decreases" : "increases")} where `f'(x) {(u > 0 ? "<" : ">")} 0`." } },
+                Reply = Reply.Increasing($"{z1} < x < {z2}"), Slips = { new Slip { Code = "read-slope-of-derivative", Typed = () => u > 0 ? $"x < {Num((z1 + z2) / 2.0)}" : $"x < {Num((z1 + z2) / 2.0)}", Help = "There the graph of `f'` itself goes one way. But look at its SIGN: does it lie above or below the `x`-axis?" }, new Slip { Code = "other-side", Typed = () => $"x < {z1} or x > {z2}", Help = $"`f` {(u > 0 ? "decreases" : "increases")} where `f'(x) {(u > 0 ? "<" : ">")} 0`." } },
                 Working = () => new[] { $"`f` {(u > 0 ? "decreases" : "increases")} where `f'(x) {(u > 0 ? "<" : ">")} 0`.", $"The graph of `f'` lies {(u > 0 ? "below" : "above")} the `x`-axis for `{z1} < x < {z2}`." },
                 Show = Look(g, "Look where the graph lies above or below the x-axis.", true), Prove = Look(g, "Compare the two graphs between the two zeros.", false, (z1 + z2) / 4.0)
             });

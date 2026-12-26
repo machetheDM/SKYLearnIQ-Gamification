@@ -111,7 +111,7 @@ namespace Quest.Lab
             });
             Questions.Add(rising = new Question
             {
-                Number = "1.2", Concept = "Where the arch increases", Marks = 1, Level = 1, Uses = new[] { "x" }, Ask = "Write down the values of `x` for which `f` is increasing. The graph of `f` also goes on under the ground.", Reply = Hinted(Reply.Interval($"x < {P}"), "such as x > 7"), Follow = () => After(turn, s => Reply.Interval($"x < {Num(Pair(s).x)}")),
+                Number = "1.2", Concept = "Where the arch increases", Marks = 1, Level = 1, Uses = new[] { "x" }, Ask = "Write down the values of `x` for which `f` is increasing. The graph of `f` also goes on under the ground.", Reply = Hinted(Reply.Increasing($"x < {P}"), "such as x > 7"), Follow = () => After(turn, s => Reply.Increasing($"x < {Num(Pair(s).x)}")),
                 Slips = { new Slip { Code = "where-it-decreases", Typed = () => $"x > {P}", Help = "There the arch goes down when you move to the right." }, new Slip { Code = "used-y", Typed = () => $"y < {Q}", Help = "The question asks for values of `x`." }, new Slip { Code = "turning-point-included", Typed = () => $"x <= {P}", Help = "At D itself the graph is not going up." } },
                 Working = () => new[] { $"The arch goes up from left to right until D, so `x < {P}`." },
                 Show = Ride("The blue dot on the arch is straight below or above the child. Move the child from left to right. Where does the blue dot go up?", from), Prove = Ride("On the green part of the `x`-axis the arch goes up from left to right.", P, () => { bar.To((plane.X0, 0), (P, 0)); bar.Visible = true; })
