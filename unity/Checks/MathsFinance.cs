@@ -253,5 +253,49 @@ public static partial class LabTests
                 Q = b.Q("The payment of the other offer"); Q.Type("R9000"); Q.Type("R9000"); var S = b.Q("What the better offer saves"); if (sum - n2 * 9000 > 0) { S.Type(Exact.Rand(sum - n2 * 9000)); Is(S.Got == S.Marks, at + "follow-through"); }
             }
         });
+        yield return ("pyramid-scheme: the scheme, played person by person", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("pyramid-scheme", seed); string at = $"seed {seed}: "; bool look = seed <= 12; int People(string colour) => b.E.Scene.Shapes.Where(s => s.Visible && !s.Bright && s.Colour == colour).Sum(s => s.Points.Length / 36); void Now() { for (double v = 0; v < 1.17; v += 0.05) b.E.Step(0.05); }
+                var q = NumbersList(b.E.Message); int village = (int)q[0], pay = (int)q[1], prize = (int)q[3]; Is(q[2] == 4 && prize > pay && prize < 2 * pay, at + "the promise"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, at + "nothing to record yet");
+                var order = new[] { 2, 3, 4, 5 }.OrderBy(v => (v * 7 + seed) % 5).Take(3).ToArray();
+                for (int run = 0; run < 3; run++)
+                {
+                    // Everybody waits in a queue. Every member takes the next k people, and is paid when all k are there.
+                    int k = order[run], next = 0, end = 0, winners = 0; b.Set("bring", k).Set("guess", 4 + seed % 9); var round = new List<int> { -1 }; bool whole = true;
+                    while (whole)
+                    {
+                        end++; var fresh = new List<int>(); int won = 0; foreach (int host in round) { int got = 0; while (got < k && next < village) { fresh.Add(next++); got++; } if (got == k) { if (host >= 0) won++; } else whole = false; }
+                        winners += won; b.Press("next"); Now(); int red = next - winners;
+                        if (whole) { Is(b.Read($"New in round {end}") == Quest.Text.Num(fresh.Count, 0) && b.Read("Not in it yet") == Quest.Text.Num(village - next, 0), at + "a full round"); var f = NumbersList(System.Text.RegularExpressions.Regex.Replace(b.E.Formula(), @"col\(\w+ ; ([^()]*)\)", "$1")); Is(f.Contains(fresh.Count) && f.Last() == next, at + b.E.Formula()); }
+                        else { Is(b.Read($"New in round {end}") == Quest.Text.Num(fresh.Count, 0) && b.Read("Not in it yet") == "0" && next == village, at + "everybody is in it"); Is(NumbersList(b.E.Message)[1] == Math.Pow(k, end) && Math.Pow(k, end) > fresh.Count, at + b.E.Message); }
+                        Is(b.Read("Got nothing back") == Quest.Text.Num(red, 0), at + $"round {end}: {red} people lost, and the scene says {b.Read("Got nothing back")}");
+                        if (look) Is(People("DC2626") == red && People("15803D") == winners && People("E2E8F0") == village - next, at + $"round {end}: {People("DC2626")} red, {People("15803D")} green and {People("E2E8F0")} waiting");
+                        round = fresh;
+                    }
+                    Is(b.E.Table.Rows.Count == run, at + "not recorded yet"); b.Record(); var row = b.E.Table.Rows[run]; Is(row[0].Number == k && row[1].Number == end && row[2].Number == village - winners, at + "the table"); Close(row[3].Number, 100.0 * (village - winners) / village, 1e-9, at + "per cent"); Is(row[3].Number > 100 - 100.0 / k, at + "most people lose");
+                    b.E.Record(); Is(b.E.Table.Rows.Count == run + 1, at + "one row for each number"); if (run < 2) b.Press("again").Wait(0.03);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, at + "100%");
+            }
+        });
+        yield return ("pyramid-scheme: the answers are right round by round", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("pyramid-scheme", seed); string at = $"seed {seed}: "; bool Seen(string text) => b.E.Scene.Signs.Any(s => s.Visible && s.Text.Contains(text)) || b.E.Readings.Any(r => r.Value().Contains(text)) || b.E.Message.Contains(text) || b.E.Formula().Contains(text);
+                void Hidden(Question q, string text) { q.Show(); b.Wait(0.03); Is(!Seen(text), at + "Show gives the answer of " + q.Concept); q.Prove(); b.Wait(0.03); Is(Seen(text), at + "Prove shows the answer of " + q.Concept); }
+                long[] Rounds(int k, int n) { var t = new long[n]; long now = 1; for (int r = 0; r < n; r++) { long more = 0; for (int j = 0; j < k; j++) more += now; t[r] = now = more; } return t; }
+                var Q = b.Q("New people in a round"); var q = NumbersList(Q.Ask); long goal = Rounds((int)q[0], (int)q[4]).Last(); Is(q[0] == q[1] && q[2] == 1 && q[0] == q[3] && q[0] > 5, at + Q.Ask); Is(Typed(Q) == goal, at + "new people"); Hidden(Q, Exact.Num(goal, 0));
+                Q = b.Q("More people than the country has"); q = NumbersList(Q.Ask); int n = 1; while (Rounds((int)q[0], n).Last() <= 63000000) n++; Is(q[4] == 63 && Typed(Q) == n, at + "the country"); var few = Rounds((int)q[0], n); Is(few.Sum() - few.Last() < 63000000, at + "the people of all the rounds before fit in the country, so both ways to count give this round"); Hidden(Q, $"round {n}");
+                Q = b.Q("Money in and money out"); q = NumbersList(Q.Ask); double fee = q[0], prize = q[6]; int by = (int)q[1], last = (int)q[8]; Is(q[2] == by && q[3] == 1 && q[4] == by && q[5] == by && q[7] == 1, at + string.Join(" ", q)); var t = Rounds(by, last); double kept = 0; for (int r = 0; r < last; r++) { kept += t[r] * fee; if (r > 0) kept -= t[r] / by * prize; } Is(prize > fee && prize < by * fee, at + "the promise"); Cents(Q, kept, at + "the starter"); Is(kept > 0, at + "money was lost"); Hidden(Q, FinanceMoney(kept));
+                Q = b.Q("How many members lose"); q = NumbersList(Q.Ask); Is(q[0] == last && q[1] == by, at + Q.Ask); double part = 100.0 * t.Last() / t.Sum(); Close(Typed(Q), part, 0.0501, at + "part"); Is(part > 100 - 100.0 / by && Math.Abs(part * 10 - Math.Floor(part * 10) - 0.5) > 1e-3, at + "more than (k - 1)/k, and easy to round"); Hidden(Q, Exact.Fixed(part, 1) + "%");
+                Q = b.Q("The rate that an advert promises"); q = NumbersList(Q.Ask); double year = Periods(100, q[0] / 100, 12); Close(Typed(Q), year - 100, 0.0501, at + "effective rate"); Q.Show(); b.Wait(0.03); Is(b.Read("The advert") == "?" && b.E.Scene.Signs.Any(s => s.Visible && s.Text.Contains("?")), at + "hidden"); Q.Prove(); b.Wait(0.03); Close(NumbersList(b.Read("The advert"))[0], year, 0.51, at + "scene");
+                Q = b.Q("The same growth at a bank"); q = NumbersList(Q.Ask); double from = q[0], to = q[1], i = q[3] / 1200, x = Seek(m => { int full = (int)m; double a = Periods(from, i, full); return a + (a * Math.Pow(1 + i, m - full) - a); }, to, 0, 400); Close(Typed(Q), x / 12, 0.0501, at + "years"); Is(q[4] == from && q[5] == to && x / 12 > 3 && x / 12 < 15, at + Q.Ask); Hidden(Q, Exact.Fixed(x / 12, 1) + " years");
+                Q = b.Q("What to do"); Is(Q.Options[Q.Right].Contains("against the law"), at + "the law"); Q.Show(); b.Wait(0.03); Q.Prove(); b.Wait(0.03); b.Press("back").Wait(0.03); Is(b.E.Message.Contains("Zanele"), at + "back home");
+            }
+        });
     }
+    static string FinanceMoney(double rands) => "R" + Quest.Text.Num(rands, 0);
 }
