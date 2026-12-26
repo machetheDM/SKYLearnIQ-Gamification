@@ -46,20 +46,20 @@ namespace Quest.Lab
 
             graph = new FinanceGraph(Scene); graph.LastUnit = "years"; graph.Time(years + 1, 1, 0, "", (years + 1) * (14 / LastX - 1)); graph.Money(Late * 1.22);
             later = Stacks(PaleBlue); owed = Stacks(Blue); waitLater = Stacks(PaleOrange); wait = Stacks(Orange); green = Stacks(Green); pump = Scene.Add("FinancePump", 5.5, 0, -1.1); pump.Scale = 0.95;
-            nameLoan = Name("1D4ED8", $"the loan {R(loan)}"); nameFirst = Name("166534", "first payment"); nameMissed = Name("9A3412", $"{missed} payments missed"); nameEnd = Name("334155", $"{years} years"); tag = Name("1E3A8A");
+            nameLoan = Name("1D4ED8", $"the loan {R(loan)}"); nameFirst = Name("166534", "first payment"); nameMissed = Name("9A3412", $"{missed} payments missed"); nameEnd = Name("334155", "end of the plan"); tag = Name("1E3A8A");
             view = Choice("view", "Look at", new[] { "The bank's plan", $"She pays {R(pays)}", "Hail: a new payment", $"Hail: {R(pays)} again" });
             month = Slider("month", "Months after the loan", 0, 12 * (years + 1), 1, 0, ""); month.Format = v => Num(v);
             grip = graph.Plane.Grip("month", "month", 1, 0, (u, y) => month.Set(Math.Round(12 * graph.Time(u))), 0, "047857"); Ask();
             Read("She owes", () => Known ? Rand(Owed(M)) : "?"); Read("Payment this month", () => M < start || Missing(M) ? "none" : !Known && (view.Index == 0 || view.Index > 1 && M > Back) ? "?" : Rand(Paid(M)));
             Formula = () =>
             {
-                string i = Ink(InkI, Rate(rate) + "/12"); if (!Known || M == 0) return "`\"owed now\" = \"owed before\" + \"interest\" - \"payment\"`"; if (Owed(M) < 0.005) return "Nothing is owed any more";
+                string i = Ink(InkI, Rate(rate) + "/12"); if (!Known || M == 0) return "`\"owed\" = \"before\" + \"interest\" - \"payment\"`"; if (Owed(M) < 0.005) return "Nothing is owed any more";
                 if (M < start) return $"`{Ink(InkP, Num(loan))}(1 + {i})^{Ink(InkN, $"{M}")}`"; if (Hail && M > k && M <= Back) return $"`{Ink(InkP, Fixed(Owes, 2))}(1 + {i})^{Ink(InkN, $"{M - k}")}`";
-                return Hail && M > Back ? Two(Grown, Pay(M), M - Back, i) : Two(Late, Pay(M), M - start + 1, i);
+                return Hail && M > Back ? Two(Grown, M - Back, Pay(M), M - Back, i) : Two(loan, M, Pay(M), M - start + 1, i);
             };
             Message = "The columns show what she owes at the end of every month. In the orange months she pays nothing. Move the slider. What happens to the loan before the first payment?";
         }
-        static string Two(double p, double x, int n, string i) => $"`{Ink(InkP, Fixed(p, 2))}(1 + {i})^{Ink(InkN, $"{n}")} - ({Ink(InkX, Amount(x))}((1 + {i})^{Ink(InkN, $"{n}")} - 1))/({i})`";
+        static string Two(double p, int all, double x, int n, string i) => $"`{Ink(InkP, Amount(p))}(1 + {i})^{Ink(InkN, $"{all}")} - ({Ink(InkX, Amount(x))}((1 + {i})^{Ink(InkN, $"{n}")} - 1))/({i})`";
         FinanceStacks Stacks(string colour) => new FinanceStacks(Scene, colour);
         Name Name(string colour, string text = "") { var s = graph.Plane.Name(text, 0, 0, 60, colour); s.Pixels = 14; return s; }
 
@@ -80,10 +80,10 @@ namespace Quest.Lab
         protected override void Pose(double dt)
         {
             graph.Look(-9, 8, 70, 100); foreach (var s in new[] { owed, later, wait, waitLater, green }) s.Clear(); int last = 12 * (years + 1), jump = Jump; if (M > Back && M % jump != 0) month.Value = Math.Round(month.Value / jump) * jump;
-            double wide = LastX / last, w = wide * 0.42;
+            double wide = LastX / last;
             for (int m = 0; m <= last; m++)
             {
-                if (m > Back && m % jump != 0) continue; double u = m * wide - 7, h = graph.Y(Owed(m)); bool done = m <= M, none = m > 0 && m < start || Missing(m);
+                if (m > Back && m % jump != 0) continue; double u = m * wide - 7, w = wide * (m > Back && jump > 1 ? 1.5 : 0.42), h = graph.Y(Owed(m)); bool done = m <= M, none = m > 0 && m < start || Missing(m);
                 (none ? done ? wait : waitLater : done ? owed : later).Block(u - w, u + w, 0, h, -0.65, -0.3); if (done && m >= start && !none) green.Block(u - w, u + w, h, h + graph.Y(Paid(m)), -0.65, -0.3);
             }
             foreach (var s in new[] { owed, later, wait, waitLater, green }) s.Draw(); graph.Front(grip, M / 12.0, 1.0); pump["Grapes"].Visible = M >= start && !Missing(M); pump["Water"].Visible = M > 0;
