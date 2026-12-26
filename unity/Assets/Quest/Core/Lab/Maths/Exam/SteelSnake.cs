@@ -17,9 +17,9 @@ namespace Quest.Lab
         int D => -a * p * p * q; int X2 => p + 2 * (q - p) / 3; int Y2 => a * (X2 - p) * (X2 - p) * (X2 - q); int Top => m * t * t * t + n * (square ? t * t : t);
         double F(double x) => a * (x - p) * (x - p) * (x - q); double G(double x) => m * x * x * x + n * (square ? x * x : x); double H(double x) => ((l * x + r) * x + s) * x + z;
         string TextF => Poly("x", a, -a * (2 * p + q), a * (p * p + 2 * p * q), D); string TextG => square ? Poly("x", m, n, 0, 0) : Poly("x", m, 0, n, 0); string TextH => Poly("x", l, r, s, z);
-        string OpenG => square ? "mx^3 + nx^2" : "mx^3 + nx"; string OpenH => $"{(l == 1 ? "" : l == -1 ? "-" : $"{l}")}x^3 + rx^2 + sx {(z < 0 ? "-" : "+")} {Math.Abs(z)}"; string FactorsF => $"{(a == 1 ? "" : a == -1 ? "-" : $"{a}")}{Factor("x", p)}^2 {Factor("x", q)}"; string In(int v) => v < 0 ? $"({v})" : $"{v}";
+        string OpenG => square ? "mx^3 + nx^2" : "mx^3 + nx"; string OpenH => $"{(l == 1 ? "" : l == -1 ? "-" : $"{l}")}x^3 + rx^2 + sx {(z < 0 ? "-" : "+")} {Math.Abs(z)}"; string FactorsF => $"{(a == 1 ? "" : a == -1 ? "-" : $"{a}")}{Factor("x", p)}^2 {Factor("x", q)}";
 
-        Plane plane; Shape snake, arch, slide, rail, head, eyes; Curve trial; Spot sA, sB, sC, sD, sO, sT, sI; Name name; LabChoice mode; readonly LabSlider[] own = new LabSlider[5]; Question twice, snakes, other, arches, slides; double ux, uy, y0, y1; readonly double[] from = new double[3], to = new double[3]; bool trying; int built = -1;
+        Plane plane; Shape snake, arch, slide, rail, ladder, head, eyes; Curve trial; Spot sA, sB, sC, sD, sO, sT, sI; Name name; LabChoice mode; readonly LabSlider[] own = new LabSlider[5]; Question twice, snakes, other, arches, slides; double ux, uy, y0, y1; readonly double[] from = new double[3], to = new double[3]; bool trying; int built = -1;
 
         public override string Id => "exam-calculus-find-cubic";
         public override string Title => "The steel snake in the park";
@@ -30,7 +30,7 @@ namespace Quest.Lab
             "Refilwe designs three steel pipes for a children's park in Kimberley. A machine bends each pipe along the graph of a cubic function, so Refilwe needs the equations. The `x`-axis is the ground. On the `x`-axis 1 unit is 1 m, and on the `y`-axis 1 unit is 10 cm.",
             $"The SNAKE, `f(x) = ax^3 + bx^2 + cx + d`, touches the ground at `A({p} ; 0)` and goes into the ground at `C({q} ; 0)`. It cuts the `y`-axis at `D(0 ; {D})`. B is its other turning point.",
             $"The ARCH, `g(x) = {OpenG}`, passes through the origin O. The highest point of the arch is the turning point `T({t} ; {Top})`.",
-            $"The SLIDE is a part of the graph of `h(x) = {OpenH}`. It is steepest at `I({i} ; {j})`, which is the point of inflection of `h`."
+            $"The SLIDE is a part of the graph of `h(x) = {OpenH}`. The slide is the orange part. It is steepest at `I({i} ; {j})`, which is the point of inflection of `h`."
         };
         public override string[] PastPapers => new[] { "NSC May/June 2026 P1, question 8", "NSC May/June 2024 P1, question 9.1", "NSC May/June 2022 P1, question 9.1 and 9.2", "NSC November 2021 P1, question 10.1" };
         public override string Model => "A real pipe can't bend as sharply as some of these graphs. The heights are drawn larger than the distances along the ground, and the pipes are thicker than they are.";
@@ -52,7 +52,7 @@ namespace Quest.Lab
         {
             Choose(); Scene.Room = "CalculusExamCoast"; double ground = Low - y0 * uy; var soil = Scene.Shape("A9845C"); var grass = Scene.Shape("86B060"); soil.Boxes(new[] { (new V3(-90, -40, 0.5), new V3(90, ground - 0.12, 60)) }); grass.Boxes(new[] { (new V3(-90, ground - 0.12, 0.45), new V3(90, ground, 60)) });
             plane = new Plane(Scene, from[0], to[0], y0, y1, ux, uy, new V3(0, ground, 0)) { StepX = 1, BoardAlpha = 0.5 }; Trees(ground);
-            snake = Scene.Shape(Snake); arch = Scene.Shape(Arch); rail = Scene.Shape(Slide); slide = Scene.Shape("F59E0B"); head = Scene.Shape("166534"); eyes = Scene.Shape("FFFFFF", 1, true); trial = plane.Curve(Trial, Own); trial.Dashed = true; trial.Pixels = 4;
+            snake = Scene.Shape(Snake); arch = Scene.Shape(Arch); rail = Scene.Shape(Slide); slide = Scene.Shape("F59E0B"); ladder = Scene.Shape("64748B"); head = Scene.Shape("166534"); eyes = Scene.Shape("FFFFFF", 1, true); trial = plane.Curve(Trial, Own); trial.Dashed = true; trial.Pixels = 4;
             sA = plane.Spot(Point0, p, 0, $"`A({p} ; 0)`", -90); sC = plane.Spot(Point0, q, 0, $"`C({q} ; 0)`", q > p ? 45 : 135); sD = plane.Spot(Point0, 0, D, $"`D(0 ; {D})`", q > p ? 160 : 20); sB = plane.Spot(Point0, X2, Y2, "B", 90);
             sO = plane.Spot(Point0, 0, 0, "O", t > 0 ? -135 : -45); sT = plane.Spot(Point0, t, Top, $"`T({t} ; {Top})`", 90); sI = plane.Spot(Point0, i, j, $"`I({i} ; {j})`", l > 0 ? 20 : 160); name = plane.Name("", 0, 0, 0);
 
@@ -69,22 +69,26 @@ namespace Quest.Lab
         bool Done => mode.Index == 0 ? snakes.Closed && other.Closed : mode.Index == 1 ? arches.Closed : slides.Closed;
         /// <summary>The graph for the numbers of the sliders. Every snake touches the ground at A and goes into it at C.</summary>
         double Own(double x) => mode.Index == 0 ? own[0].Value * (x - p) * (x - p) * (x - q) : mode.Index == 1 ? own[1].Value * x * x * x + own[2].Value * (square ? x * x : x) : ((l * x + own[3].Value) * x + own[4].Value) * x + z;
-        void Right() { own[0].Value = a; own[1].Value = m; own[2].Value = n; own[3].Value = r; own[4].Value = s; }
+        void Right() { if (mode.Index == 0) own[0].Value = a; else if (mode.Index == 1) { own[1].Value = m; own[2].Value = n; } else { own[3].Value = r; own[4].Value = s; } }
 
         protected override void Pose(double dt)
         {
             int now = mode.Index; plane.Window(from[now], to[now], y0, y1); plane.Fill(66, 60, 14); plane.Numbers = plane.Grid = Done; if (built != now) Bend(now);
-            snake.Visible = head.Visible = eyes.Visible = now == 0; arch.Visible = now == 1; slide.Visible = rail.Visible = now == 2; sA.Visible = sB.Visible = sC.Visible = sD.Visible = now == 0; sO.Visible = sT.Visible = now == 1; sI.Visible = now == 2; trial.Visible = trying;
+            snake.Visible = head.Visible = eyes.Visible = now == 0; arch.Visible = now == 1; slide.Visible = rail.Visible = ladder.Visible = now == 2; sA.Visible = sB.Visible = sC.Visible = sD.Visible = now == 0; sO.Visible = sT.Visible = now == 1; sI.Visible = now == 2; trial.Visible = trying;
             sB.Name.Text = other.Closed ? $"`B({X2} ; {Y2})`" : "B"; name.Visible = now > 0; name.Text = now == 1 ? "`g`" : "`h`"; name.Colour = now == 1 ? Arch : Slide; double at = now == 1 ? t * 0.45 : i - Math.Sign(l) * e * 0.75; name.To(at, now == 1 ? G(at) : H(at)); name.Side = now == 1 ? t > 0 ? 160 : 20 : l > 0 ? 40 : 140;
         }
 
         /// <summary>Builds the pipe along its graph, as far as the window goes.</summary>
         void Bend(int now)
         {
-            built = now; Func<double, double> f = now == 0 ? F : now == 1 ? G : (Func<double, double>)H; var paths = plane.Trace(f, from[now], to[now]).Select(part => (IList<V3>)part.Select(o => plane.At(o.x, o.y) + new V3(0, 0, -0.16)).ToList()).ToList();
+            built = now; Func<double, double> f = now == 0 ? F : now == 1 ? G : (Func<double, double>)H; var paths = plane.Trace(f, from[now], to[now]).Select(part => (IList<V3>)part.Select(o => plane.At(o.x, o.y) + new V3(0, 0, 0.08)).ToList()).ToList();
             (now == 0 ? snake : now == 1 ? arch : rail).Tubes(paths, now == 2 ? 0.05 : 0.13, 10);
             if (now == 0) { var all = paths.SelectMany(o => o).ToList(); var end = q > p ? all[0] : all[all.Count - 1]; head.Ball(1); head.Scale = new V3(0.3, 0.36, 0.3); head.At = end; double side = q > p ? -0.1 : 0.1; eyes.Boxes(new[] { -0.1, 0.12 }.Select(k => (end + new V3(side + k - 0.045, 0.06, -0.34), end + new V3(side + k + 0.045, 0.17, -0.3)))); }
-            if (now == 2) slide.Sheet(40, 1, (u, v) => { double x = i - e + 2 * e * u; return plane.At(x, H(x)) + new V3(0, 0.02, 0.05 + 1.1 * v); });
+            if (now == 2)
+            {
+                slide.Tubes(new[] { (IList<V3>)Enumerable.Range(0, 61).Select(k => { double x = i - e + 2 * e * k / 60.0; return plane.At(x, H(x)) + new V3(0, 0, 0.08); }).ToList() }, 0.15, 10);
+                var high = plane.At(i - Math.Sign(l) * e, H(i - Math.Sign(l) * e)); double foot = plane.At(0, 0).Y; ladder.Boxes(new[] { -0.28, 0.28 }.Select(k => (new V3(high.X + k - 0.05, foot, 0.4), new V3(high.X + k + 0.05, high.Y + 0.1, 0.5))).Concat(Enumerable.Range(1, 40).Select(k => foot + 0.4 * k).Where(y => y < high.Y).Select(y => (new V3(high.X - 0.28, y - 0.04, 0.42), new V3(high.X + 0.28, y + 0.04, 0.48)))));
+            }
         }
 
         Action Look(int which, string say, bool show = false, bool right = false) => () => { mode.Index = which; trying = show; if (right) Right(); Message = say; };
@@ -139,7 +143,7 @@ namespace Quest.Lab
                     new Slip { Code = "turning-point-for-inflection", Typed = () => $"h(x) = {Poly("x", l, new Fraction(-s, i), 2 * s - 3 * l * flat, z)}", Help = "You used `h'(x) = 0`, but the slide is not level at I. At a point of inflection `h''(x) = 0`." },
                     new Slip { Code = "sign-of-r", Typed = () => $"h(x) = {Poly("x", l, -r, new Fraction(j - z - 4 * l * i * i * i, i), z)}", Help = $"Solve `h''({i}) = 0` again. Look at the signs." }
                 },
-                Working = () => new[] { $"`h''(x) = {Sum((6 * l, "x"), (2, "r"))}`", $"`h''({i}) = 0`: `{6 * l * i} + 2r = 0`, so `r = {r}`", $"`h({i}) = {j}`: `{In(l)}({i})^3 {(r < 0 ? "-" : "+")} {Math.Abs(r)}({i})^2 + s({i}) {(z < 0 ? "-" : "+")} {Math.Abs(z)} = {j}`", $"`s = {s}`, so `h(x) = {TextH}`" },
+                Working = () => new[] { $"`h''(x) = {Sum((6 * l, "x"), (2, "r"))}`", $"`h''({i}) = 0`: `{6 * l * i} + 2r = 0`, so `r = {r}`", $"`h({i}) = {j}`: `{(l == 1 ? "" : l == -1 ? "-" : $"{l}")}({i})^3 {(r < 0 ? "-" : "+")} {Math.Abs(r)}({i})^2 + s({i}) {(z < 0 ? "-" : "+")} {Math.Abs(z)} = {j}`", $"`s = {s}`, so `h(x) = {TextH}`" },
                 Show = Look(2, "Two numbers are unknown, so you need two equations. I is a point on the graph: that is one. What do you know about the second derivative where the slide is steepest?", true), Prove = Look(2, "The red line passes through I and has its point of inflection there. So it lies on the slide.", true, true)
             });
         }
