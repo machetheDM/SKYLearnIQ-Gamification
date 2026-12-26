@@ -13,6 +13,8 @@ namespace Quest.Lab
             () => new SchoolMosaic(),
             () => new SalonMirror(),
             () => new StringArt(),
+            () => new SailAndFlag(),
+            () => new VineyardBlocks(),
         };
     }
 }

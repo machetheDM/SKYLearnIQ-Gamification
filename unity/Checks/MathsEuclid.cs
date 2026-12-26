@@ -199,7 +199,7 @@ public static partial class LabTests
         foreach (var (w, h) in new[] { (390.0, 328.0), (680.0, 584.0) })
         {
             e.Scene.View(w, h); e.Step(0.02); double px = e.Scene.Pixel; var s = e.Scene.Signs.Where(x => x.Visible && x.Text != "" && x.Pixels > 0).ToArray();
-            for (int i = 0; i < s.Length; i++) for (int j = 0; j < i; j++) { double u = (s[i].Wide + s[j].Wide) / 2 / px - Math.Abs(s[i].At.X - s[j].At.X) / px, v = (s[i].Pixels + s[j].Pixels) * 0.45 - Math.Abs(s[i].At.Y - s[j].At.Y) / px; Is(u < 3 || v < 3, $"{e.Id} seed {e.Seed} {when}, {w} wide: '{s[i].Text}' covers '{s[j].Text}' by {u:0} by {v:0}"); }
+            for (int i = 0; i < s.Length; i++) for (int j = 0; j < i; j++) { double u = (s[i].Wide + s[j].Wide) / 2 / px - Math.Abs(s[i].At.X - s[j].At.X) / px, v = (s[i].Pixels + s[j].Pixels) * 0.45 - Math.Abs(e.Scene.Pitch > 80 ? s[i].At.Z - s[j].At.Z : s[i].At.Y - s[j].At.Y) / px; Is(u < 3 || v < 3, $"{e.Id} seed {e.Seed} {when}, {w} wide: '{s[i].Text}' covers '{s[j].Text}' by {u:0} by {v:0}"); }
         }
     }
     static double Far((double x, double y, double) p, (double x, double y, double) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));

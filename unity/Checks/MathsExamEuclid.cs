@@ -182,5 +182,60 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-euclid-prove-cyclic", seed, "Angles in the same segment", "41,5", "The centre of the circle through four points", b => "83");
         });
+        yield return ("exam-euclid-proportion-proof: every length is right when it is measured on the sails and the flag", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-proportion-proof", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; (double x, double y) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2])); double Long(string s) => EuclidBoard.Length(V(s[0]), V(s[1]));
+                LabSlider Of(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double[] Ends(LabSlider c) => new[] { c.Min, c.Value, c.Max }; double Cross(string s, string t) => (V(s[1]).x - V(s[0]).x) * (V(t[1]).y - V(t[0]).y) - (V(s[1]).y - V(s[0]).y) * (V(t[1]).x - V(t[0]).x); double Area(string s) => Math.Abs(Cross($"{s[0]}{s[1]}", $"{s[0]}{s[2]}")) / 2; double Right(Question q) => Expr.Read(q.Reply.Model).Value;
+                Question equation = b.Q("An equation from a ratio"), seam = b.Q("Similar triangles from parallel lines"), midpt = b.Q("Proof with the midpoint theorem"), whole = b.Q("Length on a produced chord"); Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the readings stay hidden");
+                // Figure 1: the steps of the proof, with areas from the corners, for every place of D.
+                foreach (double v in Ends(Of("d"))) { b.Set("d", v).Wait(0.04); p = Pins(b); Close(Cross("DE", "BC"), 0, 1e-7, at + ": DE is parallel to BC"); Close(Size("ADB"), 180, 1e-4, at + ": D on AB"); Close(Size("AEC"), 180, 1e-4, at + ": E on AC"); Close(Area("DBE"), Area("DEC"), 1e-7, at + ": equal areas"); Close(Area("ADE") / Area("DBE"), Long("AD") / Long("DB"), 1e-7, at + ": row 2"); Close(Area("ADE") / Area("DEC"), Long("AE") / Long("EC"), 1e-7, at + ": row 3"); Close(Long("AD") / Long("DB"), Long("AE") / Long("EC"), 1e-7, at + ": the theorem"); }
+                // Figure 2: put x into the two lengths, and compare them with the drawing. QR gives the scale.
+                equation.Show(); b.Wait(0.04); p = Pins(b); var parts = Notation.Split(e.Problem[2]); double Of2(string name) { string t = parts.First(s => s.StartsWith(name + " = ")).Split('=')[1]; return Expr.Read(t.Contains("x") ? System.Text.RegularExpressions.Regex.Replace(t, @"(\d*)x", m => (m.Groups[1].Value == "" ? "1" : m.Groups[1].Value) + $"*({Right(equation)})") : t).Value; }
+                double one = Of2("QR") / Long("QR"); var share = NumbersList(e.Problem[2].Substring(e.Problem[2].IndexOf("SQ ="))).Take(2).ToArray(); Close(one * Long("PT"), Of2("PT"), 1e-6, at + ": PT"); Close(one * Long("PR"), Of2("PR"), 1e-6, at + ": PR"); Close(Long("PS") / Long("SQ"), share[0] / share[1], 1e-9, at + ": PS : SQ"); Close(Cross("ST", "QR"), 0, 1e-7, at + ": ST is parallel to QR"); Close(Size("PTR"), 180, 1e-4, at + ": T on PR"); Close(Size("PSQ"), 180, 1e-4, at + ": S on PQ"); Close(one * Long("ST"), Right(seam), 1e-6, at + ": ST");
+                Is(Right(equation) % 1 == 0 && Of2("PT") >= 2 && Of2("PR") <= 16 && Of2("QR") <= 14 && one * Long("PQ") < 16 && V('P').y > 1, at + ": a sail of a sensible size"); Is(b.E.Scene.Signs.All(s => !s.Visible || !s.Text.EndsWith(" m") || s.Text == Exact.Num(Of2("QR")) + " m"), at + ": no length in the scene gives an answer");
+                // Figure 3: the circle, the chord and the point V, for every place of O. GH gives the scale.
+                whole.Show(); share = NumbersList(e.Problem[3].Substring(e.Problem[3].IndexOf("VW ="))).ToArray(); foreach (double v in Ends(Of("o")))
+                {
+                    b.Set("o", v).Wait(0.04); p = Pins(b); foreach (char k in "FH") Close(Long("O" + k), Long("OG"), 1e-7, $"{at}: {k} is on the circle"); Close(Size("GOF"), 180, 1e-4, at + ": FG is a diameter"); Close(Size("OMG"), 90, 1e-6, at + ": OM is perpendicular to GH"); Close(Size("GHW"), 180, 1e-4, at + ": GH produced"); Close(Long("GM"), Long("MH"), 1e-7, at + ": M"); Close(Cross("OM", "FH"), 0, 1e-7, at + ": OM is parallel to FH"); Close(Long("FH"), 2 * Long("OM"), 1e-7, at + ": FH = 2 OM"); Close(Size("OVW"), 180, 1e-4, at + ": V on OW"); Close(Size("FVH"), 180, 1e-4, at + ": V on FH"); Close(Long("OV") / Long("VW"), share[0] / share[1], 1e-7, at + ": OV : VW"); Close(share[2] / Long("GH") * Long("GW"), Right(whole), 1e-6, at + ": GW");
+                    Is(p.Where(q => "OFGHMVW".Contains(q.Key)).All(q => Math.Abs(q.Value.x) < 6.4 && Math.Abs(q.Value.y) < 4.5) && Math.Abs(V('O').y) + Long("OG") < 4.75 && Math.Abs(V('O').x) + Long("OG") < 6.6, at + ": on the flag");
+                }
+                if (seed == 1) foreach (var typed in new[] { "x = " + equation.Reply.Model, equation.Reply.Model }) Is(equation.Reply.Judge(typed).Is == Judged.Right, typed + " is right");
+            }
+        });
+        yield return ("exam-euclid-proportion-proof: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-proportion-proof", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-proportion: every length, ratio and area is right when it is measured in the vineyards", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-proportion", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; (double x, double y) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2])); double Long(string s) => EuclidBoard.Length(V(s[0]), V(s[1]));
+                LabSlider Of(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double[] Ends(LabSlider c) => new[] { c.Min, c.Value, c.Max }; double Cross(string s, string t) => (V(s[1]).x - V(s[0]).x) * (V(t[1]).y - V(t[0]).y) - (V(s[1]).y - V(s[0]).y) * (V(t[1]).x - V(t[0]).x); double Area(string s) => Math.Abs(Enumerable.Range(0, s.Length).Sum(i => V(s[i]).x * V(s[(i + 1) % s.Length]).y - V(s[i]).y * V(s[(i + 1) % s.Length]).x)) / 2; double Right(Question q) => Expr.Read(q.Reply.Model).Value;
+                Question length = b.Q("Length from a ratio of the whole side"), proof = b.Q("Proof: two sides divided in proportion"), ratio = b.Q("Ratio of two sides of a parallelogram"), area = b.Q("Area of a block as a part of the whole"), part = b.Q("Ratio on another side of the triangle"), cross = b.Q("Ratio from two triangles with parallel lines");
+                // Vineyard 1 at the start: BC gives the scale, and the drawing must agree with every number of the problem.
+                b.Wait(0.04); p = Pins(b); var given = NumbersList(e.Problem[1].Substring(e.Problem[1].IndexOf("DB ="))).ToArray(); double one = (given[3] + given[4]) / Long("BC"); Close(Long("AD") / Long("DB"), given[0] / given[1], 1e-9, at + ": AD : DB"); Close(one * Long("AC"), given[2], 1e-6, at + ": AC"); Close(one * Long("BF"), given[3], 1e-6, at + ": BF"); Close(one * Long("AB"), NumbersList(ratio.Ask)[0], 1e-6, at + ": AB");
+                Close(one * Long("EC"), Right(length), 1e-6, at + ": EC"); Close(Long("DB") / Long("DE"), Right(ratio), 1e-6, at + ": DB : DE"); Close(Area("DBFE") / Area("ABC"), Right(area), 1e-6, at + ": the area of the block"); Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the readings stay hidden"); Is(b.E.Scene.Signs.All(s => !s.Visible || !s.Text.EndsWith(" m") || s.Text == Exact.Num(given[3]) + " m" || s.Text == Exact.Num(given[4]) + " m"), at + ": the scene shows the given lengths only");
+                foreach (double v in Ends(Of("d"))) { b.Set("d", v).Wait(0.04); p = Pins(b); foreach (string s in new[] { "ADB", "AEC", "BFC" }) Close(Size(s), 180, 1e-4, $"{at}: {s} is straight"); Close(Cross("DE", "BC"), 0, 1e-7, at + ": DE is parallel to BC"); Close(Cross("EF", "AB"), 0, 1e-7, at + ": EF is parallel to AB"); Close(Long("CE") / Long("EA"), Long("CF") / Long("FB"), 1e-7, at + ": the ratios"); Is(Area("DBFE") / Area("ABC") < 0.5 + 1e-9, at + ": the block is at most half"); }
+                // Vineyard 2: the two parallel paths and the two ratios, for every place of P.
+                cross.Show(); given = NumbersList(e.Problem[2].Substring(e.Problem[2].IndexOf("SQ ="))).ToArray(); foreach (double v in Ends(Of("p")))
+                {
+                    b.Set("p", v).Wait(0.04); p = Pins(b); foreach (string s in new[] { "PSQ", "QTR", "PVT", "RVS", "QWT" }) Close(Size(s), 180, 1e-4, $"{at}: {s} is straight"); Close(Cross("SW", "PT"), 0, 1e-7, at + ": SW is parallel to PT"); Close(Long("PS") / Long("SQ"), given[0] / given[1], 1e-7, at + ": PS : SQ"); Close(Long("QT") / Long("TR"), given[2] / given[3], 1e-7, at + ": QT : TR");
+                    Close(Long("QW") / Long("WT"), Right(part), 1e-6, at + ": QW : WT"); Close(Long("RV") / Long("VS"), Right(cross), 1e-6, at + ": RV : VS"); Is(p.Values.All(q => Math.Abs(q.x) < 6.6 && Math.Abs(q.y) < 4.45), at + ": on the land");
+                }
+                Is(new[] { ratio, area, cross }.All(q => Right(q) > 0.05 && Right(q) < 20), at + ": ratios of a sensible size");
+                if (seed == 1) foreach (var q in new[] { ratio, area, part, cross }) Is(q.Reply.Judge(Exact.Fixed(Right(q), 2)).Is == Judged.Right, "two decimals are right");
+            }
+        });
+        yield return ("exam-euclid-proportion: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-proportion", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Apart(b.E, "after Show for " + q.Number); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-proportion: a wrong QW/WT still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) foreach (var (typed, r) in new[] { ("7/3", 7.0 / 3), ("2,4", 2.4) }) AlgebraFollows("exam-euclid-proportion", seed, "Ratio on another side of the triangle", typed, "Ratio from two triangles with parallel lines", b => { var given = NumbersList(((ExamProblem)b.E).Problem[2]).TakeLast(2).ToArray(); return Exact.Num(given[1] / (given[0] / (r + 1)), 2); });
+        });
     }
 }
