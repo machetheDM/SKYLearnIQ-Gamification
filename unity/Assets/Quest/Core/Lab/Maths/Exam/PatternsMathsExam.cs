@@ -12,6 +12,7 @@ namespace Quest.Lab
             () => new DiverDepth(),
             () => new SigmaShelves(),
             () => new WaterChain(),
+            () => new WaterholeCamera(),
         };
     }
 }
