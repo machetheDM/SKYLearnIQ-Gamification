@@ -20,6 +20,10 @@ namespace Quest.Lab
             new Model("AnalyticalExamPipe", new[] { "Pipe" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamBlock", new[] { "Block" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamBeam", new[] { "Beam" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamStage", new[] { "Chairs", "Curtain", "Floor" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamSpotlight", new[] { "Lamp", "Light" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamRail", new[] { "Rail" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamDancer", new[] { "Dancer" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

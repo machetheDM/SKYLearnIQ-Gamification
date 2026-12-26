@@ -154,3 +154,41 @@ def AnalyticalExamBeam():
     """A steel I-beam along x, 1 unit long. Its lower side starts at the origin. Stretch the part Beam along x."""
     steel = mat("Paint", "C2552D")
     join("Beam", [box("flange", (1, 0.34, 0.05), (0.5, 0.2, z), steel) for z in (0.025, 0.335)] + [box("web", (1, 0.05, 0.28), (0.5, 0.2, 0.18), steel)], (0, 0, 0))
+
+
+# ---- exam-analytical-two-circles: spotlights on a stage, 1 unit is 50 cm ---------------------------------------------------
+@model
+def AnalyticalExamStage():
+    """The stage of a school hall: a wooden floor at z = -0.03, 44 wide, with red curtains at the back (y = 12) and the dark hall in front. Its middle is the origin."""
+    rnd = random.Random(11)
+    boards = [box("board", (44, 1.16, 0.3), (0, -10.8 + i * 1.2, -0.2), mat("Matte", rnd.choice(("D9BC8C", "D3B483", "DEC394"))), 0.02) for i in range(20)]
+    join("Floor", boards + [box("front", (44, 0.3, 2.4), (0, -11.6, -1.25), mat("Matte", "7A5634")), box("hall", (140, 90, 0.2), (0, 0, -2.6), mat("Matte", "3B4252"))])
+    folds, x = [], -22.0
+    while x < 22:
+        folds.append(tube("fold", 0.62, 13, (x + 0.5, 12.6, 6.3), mat("Matte", rnd.choice(("A61E2E", "B3263A", "99192A"))), seg=10))
+        x += 0.95
+    join("Curtain", folds + [box("top", (45, 0.8, 2.2), (0, 12.0, 13.4), mat("Matte", "7F1424"), 0.1)])
+    join("Chairs", [box("chair", (1.0, 0.9, 0.9), (-18 + i * 1.5, -18 - 2.6 * j, -2.0), mat("Matte", "64748B"), 0.1) for i in range(25) for j in range(3)])
+
+
+@model
+def AnalyticalExamSpotlight():
+    """A stage light that hangs 11 above the floor and shines straight down. Its circle on the floor has a radius of 1: stretch the part Light along x and z."""
+    dark = mat("Matte", "1F2937")
+    join("Lamp", [tube("body", 0.5, 1.1, (0, 0, 11.5), dark, seg=20), lathe("rim", [(0.5, 11.0), (0.66, 10.8), (0.62, 10.8), (0.46, 11.0)], dark, seg=20), tube("lens", 0.45, 0.06, (0, 0, 10.98), mat("Glow", "FEF3C7"), seg=20), box("hook", (0.12, 0.12, 0.6), (0, 0, 12.3), STEEL)])
+    join("Light", [lathe("light", [(0.12, 10.9), (1, 0.03)], mat("Glass", "FDE68A"), seg=48)], (0, 0, 0))
+
+
+@model
+def AnalyticalExamRail():
+    """The rail above the stage on which the lights move. It lies along x, 44 long, at z = 12.6."""
+    join("Rail", [pipe("rail", [(-22, y, z), (22, y, z)], 0.07, STEEL, 8) for y, z in ((-0.3, 12.6), (0.3, 12.6), (0, 13.1))] + [pipe("strut", [(-22 + i, -0.3, 12.6), (-21.5 + i, 0, 13.1), (-21 + i, 0.3, 12.6)], 0.035, STEEL, 5) for i in range(43)])
+
+
+@model
+def AnalyticalExamDancer():
+    """A dancer with one arm up, 3.2 high (1,6 m on this stage). The dancer stands at the origin."""
+    skin, top, skirt = mat("Matte", "7A4B2E"), mat("Matte", "7C3AED"), mat("Matte", "F59E0B")
+    parts = [lathe("skirt", [(0.75, 1.25), (0.3, 1.95), (0.2, 2.0)], skirt, seg=20), lathe("chest", [(0.2, 1.95), (0.27, 2.3), (0.22, 2.55), (0.07, 2.62), (0.07, 2.75)], top, seg=16), ball("head", 0.23, (0, 0, 2.92), skin), ball("hair", 0.235, (0, 0.05, 2.99), BLACK), ball("bun", 0.1, (0, 0.14, 3.24), BLACK)]
+    parts += [pipe("arm", [(-0.2, 0, 2.5), (-0.55, 0, 2.85), (-0.35, 0, 3.4)], 0.065, skin, 8), pipe("arm", [(0.2, 0, 2.5), (0.6, 0, 2.3), (0.95, -0.1, 2.5)], 0.065, skin, 8), pipe("leg", [(-0.1, 0, 1.5), (-0.1, 0, 0.06)], 0.09, skin, 8), pipe("leg", [(0.1, 0, 1.5), (0.4, 0.1, 0.85), (0.02, 0.05, 0.6)], 0.09, skin, 8)]
+    join("Dancer", parts)
