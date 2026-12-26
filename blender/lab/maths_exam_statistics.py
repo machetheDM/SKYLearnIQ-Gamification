@@ -30,3 +30,32 @@ def StatisticsExamCandle():
     join("Wax", [tube("wax", 0.27, 1, (0, 0, 0.5), mat("Matte", "F2E3BC"), seg=18)], (0, 0, 0))
     join("Wick", [tube("pool", 0.2, 0.02, (0, 0, 0.0), mat("Matte", "D8BE84"), seg=16), pipe("wick", [(0, 0, 0), (0.01, 0, 0.16), (0.06, 0, 0.27)], 0.03, BLACK, 6)], (0, 0, 0))
     join("Flame", [lathe("flame", [(0, 0.1), (0.11, 0.24), (0.13, 0.38), (0.07, 0.62), (0, 0.86)], mat("Glow", "FFC24A"), seg=14)], (0, 0, 0))
+
+
+def round_ball(name, r, at, m, cuts=1):
+    """A ball with few faces."""
+    return from_bmesh(name, lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=cuts, radius=r), m, at=at, smooth=True)
+
+
+# ---- a packhouse. The stacks of trays stand behind the plane on a low platform
+@model
+def StatisticsExamPackhouse():
+    """Room: a packhouse with its floor at z = 0. A long platform with a light front has its top at z = 6 and its front at y = 0.05. A white board stands behind it."""
+    steel, orange = mat("Metal", "9AA3AE"), mat("Paint", "E4572E")
+    join("Ground", [box("floor", (300, 160, 0.2), (0, 30, -0.1), mat("Matte", "B7B3AA"))] + [box("lane", (300, 0.5, 0.02), (0, y, 0.012), YELLOW) for y in (-6, 14)])
+    join("Platform", [box("front", (29, 4.4, 5.8), (0, 2.26, 2.96), mat("Flat", "F4F1EA"), 0.05), box("top", (29.3, 4.5, 0.14), (0, 2.3, 5.93), mat("Matte", "D9C7A3"), 0.03), box("band", (29.1, 0.06, 0.4), (0, 0.05, 0.9), orange)])
+    join("Board", [box("panel", (28, 0.3, 19.4), (0, 4.8, 15.6), mat("Flat", "FBFCFE")), box("top", (29, 0.5, 0.5), (0, 4.7, 25.5), steel, 0.04)] + [box("side", (0.5, 0.5, 20), (s * 14.2, 4.7, 15.7), steel, 0.04) for s in (-1, 1)])
+    wall = [box("wall", (300, 1, 90), (0, 40, 45), mat("Matte", "D5DDDA")), box("base", (300, 1.1, 9), (0, 39.9, 4.5), mat("Matte", "7C8F8A"))] + [box("rib", (0.7, 0.5, 80), (k * 7.5 - 146, 39.4, 49), mat("Matte", "C3CDCA")) for k in range(40)]
+    for x in (-46, 46):       # open doors, with the orchard outside
+        wall += [box("sky", (24, 0.3, 30), (x, 39.0, 15), mat("Flat", "CBE7F5")), box("grass", (24, 0.3, 7), (x, 38.8, 3.5), mat("Matte", "86AE5C")), box("head", (27, 1.2, 1.6), (x, 38.6, 30.8), orange)] + [box("post", (1.4, 1.2, 31), (x + s * 12.7, 38.6, 15.5), orange) for s in (-1, 1)]
+        wall += [round_ball("tree", 3.4, (x + d, 38.6, 9), mat("Matte", c), 2) for d, c in ((-7.5, "4E7F3A"), (0, "44743A"), (7.5, "5C8C3F"))]
+    join("Wall", wall)
+    skin, crates = (mat("Matte", "3F6B2F"), mat("Matte", "557F38"), mat("Matte", "2F4F2A")), []
+    for x, y in ((-24, 9), (24, 9), (-33, 16), (33, 16)):
+        crates += [box("crate", (7, 5.6, 0.3), (x, y, 0.6), WOOD)] + [box("slat", (7, 0.25, 1.1), (x, y + s * 2.8, 1.4 + 1.5 * k), WOOD, 0.03) for s in (-1, 1) for k in range(3)] + [box("slat", (0.25, 5.6, 1.1), (x + s * 3.4, y, 1.4 + 1.5 * k), WOOD, 0.03) for s in (-1, 1) for k in range(3)]
+        for i in range(24):
+            o = round_ball("avocado", 0.75, (0, 0, 0), skin[i % 3])
+            o.data.transform(Matrix.Diagonal((1.25, 0.95, 0.9, 1)))
+            o.rotation_euler, o.location = (0, 0, i * 1.3), (x - 2.6 + (i % 5) * 1.3, y - 2 + (i // 5) * 1.0, 4.9 + 0.35 * math.sin(i * 2.1))
+            crates.append(o)
+    join("Crates", crates)
