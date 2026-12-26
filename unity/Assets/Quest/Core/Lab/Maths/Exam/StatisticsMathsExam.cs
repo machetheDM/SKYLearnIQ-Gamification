@@ -12,6 +12,7 @@ namespace Quest.Lab
             () => new LongJumpBoxes(),
             () => new AvocadoOgive(),
             () => new FlatsHistogram(),
+            () => new MelonScatter(),
         };
     }
 }

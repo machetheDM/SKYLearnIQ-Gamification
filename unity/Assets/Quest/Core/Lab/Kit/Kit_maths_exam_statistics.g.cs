@@ -15,6 +15,8 @@ namespace Quest.Lab
             new Model("StatisticsExamNursery", new[] { "Beds", "Bench", "Board", "Ground", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("StatisticsExamSpekboom", new[] { "Leaves0", "Leaves1", "Leaves2", "Leaves3", "Leaves4", "Leaves5", "Leaves6", "Pot", "Stem" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("StatisticsExamFlats", new[] { "Flats", "Garden", "Ground", "Side", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsExamStall", new[] { "Board", "Field", "Ground", "Hills", "Table", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsExamMelon", new[] { "Melon" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

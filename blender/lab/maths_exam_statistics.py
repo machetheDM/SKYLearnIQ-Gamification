@@ -159,3 +159,47 @@ def StatisticsExamFlats():
         y = 22 + 5 * (i % 2)
         trees += [tube("trunk", 0.5, 6, (x, y, 3), mat("Matte", "5E4634"), seg=8)] + [round_ball("crown", 3.7, (x + d, y, 7.6 + h), purple[(i + k) % 3], 2) for k, (d, h) in enumerate(((-2.4, 0), (2.4, 0.2), (0, 2)))]
     join("Trees", trees)
+
+
+# ---- a stall with watermelons. The melons lie on the table, and the white board of the scatter plot stands behind them
+@model
+def StatisticsExamStall():
+    """Room: a stall beside a road. The table has its top at z = 5 and reaches from y = -2.7 to y = 1.3. A white board stands on it at y = 0.6, from z = 5 to z = 19."""
+    pole, cloth = mat("Matte", "7A5236"), mat("Flat", "F4F1EA")
+    join("Ground", [box("sand", (300, 160, 0.2), (0, 20, -0.1), mat("Matte", "D9B98A")), box("road", (300, 9, 0.04), (0, 27, 0.0), mat("Matte", "7C8087"))] + [box("line", (5, 0.4, 0.02), (k * 12 - 138, 27, 0.03), WHITE) for k in range(24)])
+    join("Table", [box("cloth", (28.4, 4, 4.8), (0, -0.7, 2.45), cloth, 0.05), box("top", (28.7, 4.1, 0.14), (0, -0.7, 4.93), mat("Matte", "C9A574"), 0.03), box("hem", (28.5, 0.06, 0.4), (0, -2.72, 0.9), mat("Paint", "DC4C3E"))])
+    join("Board", [box("panel", (28, 0.2, 14), (0, 0.7, 12), mat("Flat", "FBFCFE")), box("top", (28.8, 0.4, 0.4), (0, 0.7, 19.1), pole, 0.04)] + [box("side", (0.4, 0.4, 19.2), (s * 14.2, 0.7, 9.6), pole, 0.04) for s in (-1, 1)])
+    field = [box("field", (300, 40, 0.3), (0, 56, 0), mat("Matte", "7FA650"))] + [box("row", (300, 1.6, 0.5), (0, 40 + 5 * k, 0.2), mat("Matte", "5F8F3C")) for k in range(7)]
+    join("Field", field)
+    hills = [from_bmesh("hill", lambda bm, r=r: bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=r, radius2=r * 0.45, depth=h), mat("Matte", c), at=(x, 92, h / 2)) for x, r, h, c in ((-62, 40, 17, "A98F78"), (8, 46, 12, "B79E86"), (66, 38, 20, "9F8670"))]
+    join("Hills", hills)
+    trees = []
+    for i, (x, y) in enumerate(((-31, 17), (30, 18), (-46, 36), (45, 37))):       # flat thorn trees
+        trees += [tube("trunk", 0.4, 7, (x, y, 3.5), pole, seg=8)]
+        for d, w, z in ((0, 4.6, 7.6), (-2.6, 3, 6.8), (2.7, 3.2, 7.0)):
+            o = round_ball("crown", 1, (0, 0, 0), mat("Matte", ("5E8A3C", "6F9A48")[i % 2]), 2)
+            o.data.transform(Matrix.Diagonal((w, w * 0.9, 1.1, 1)))
+            o.location = (x + d, y, z)
+            trees.append(o)
+    join("Trees", trees)
+
+
+@model
+def StatisticsExamMelon():
+    """A watermelon, 1 wide, that lies on z = 0. Scale it to its width."""
+    def stripes(which):
+        def build(bm):
+            n, m = 32, 12
+            turn = Matrix.Rotation(math.radians(74), 3, "Y") @ Matrix.Rotation(0.12, 3, "X")
+
+            def at(i, k):
+                a, b = math.tau * (i + 0.28 * math.sin(k * 2.2 + i)) / n, math.pi * k / m
+                return turn @ Vector((0.5 * math.sin(b) * math.cos(a), 0.5 * math.sin(b) * math.sin(a), 0.5 * math.cos(b))) + Vector((0, 0, 0.5))
+            for i in range(n):
+                if (i % 4 == 0) == which:
+                    rows = [(bm.verts.new(at(i, k)), bm.verts.new(at((i + 1) % n if i + 1 < n else 0, k))) for k in range(m + 1)]
+                    for k in range(m):
+                        bm.faces.new((rows[k][0], rows[k + 1][0], rows[k + 1][1], rows[k][1]))
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        return build
+    join("Melon", [from_bmesh("light", stripes(False), mat("Matte", "6DA544"), smooth=True), from_bmesh("dark", stripes(True), mat("Matte", "24592B"), smooth=True), pipe("stalk", [(0.47, 0, 0.63), (0.55, 0.01, 0.68), (0.58, 0.02, 0.74)], 0.022, mat("Matte", "8C8A45"), 6)], (0, 0, 0))
