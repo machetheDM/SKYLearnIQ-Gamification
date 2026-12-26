@@ -33,7 +33,18 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 
 **Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. Next: the exam problems.
 
-**Patterns.** All activities are built. Next: the exam problems; the papers must still be read as pictures.
+**Patterns** (questions 2 and 3 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
+
+1 diver-depth: the largest value; when a value comes back a second time; the values of m, added to every term, that make only certain terms negative (May/June 2025 3.3); `T_98` from `T_99` and the first differences
+  (November 2024); x from four terms with x in them (May/June 2026).
+2 sigma-shelves: an unknown lower limit k (November 2025, May/June 2024); an unknown upper limit (November 2022, November 2023); added terms in sigma notation (November 2024).
+3 savings-chain: how many more terms give a sum; r from two terms; a term written as a power.
+4 converge-x: does it converge? Justify; t from three terms with t in them, then `S_∞` (November 2025).
+5 bounce-forever: nested circles and their areas (November 2024); a clock that never reaches a time (May/June 2026); the sum of 1/`T_n`.
+6 two-in-one: two interleaved sequences with x and a sum of 21 terms (May/June 2023); an arithmetic and a geometric sequence with the same first term (November 2023); the sum of the terms that are not powers of 4
+  (May/June 2025).
+
+For a teacher to check in tile-border: 1.3 proves "increasing" with the first differences, where the November 2023 guideline uses the turning point or the derivative.
 
 **Analytical.** All activities are built. Exam problems next: inclination, kite, then the circles (question 4). For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
