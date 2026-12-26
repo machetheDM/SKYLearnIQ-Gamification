@@ -75,7 +75,9 @@ only its own section.
 | Future value annuities and sinking funds: finding F, x and n | `savings-jar`, `payment-dates`, `exam-finance-sinking-fund`\* |
 | Present value annuities: instalment, loan, outstanding balance, final payment, missed payments | `house-loan`, `exam-finance-home-loan`\*, `exam-finance-late-start`\* |
 | Finding n with logarithms | `house-loan`, `exam-finance-tractor`\*, `exam-finance-how-long`\* |
-| Comparing loans and investments; pyramid schemes (taught, not examined) | `loan-offers`\*, `pyramid-scheme`\* |
+| Total interest paid on a loan: all the payments minus the loan | `loan-offers`, `house-loan` |
+| Comparing loans and investments, and choosing the best offer: rates, terms, compounding, fees | `loan-offers` |
+| Pyramid schemes (taught, not examined) | `pyramid-scheme`\* |
 
 ### Differential calculus (35 marks)
 

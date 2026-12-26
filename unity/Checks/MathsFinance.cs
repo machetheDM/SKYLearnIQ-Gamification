@@ -206,5 +206,52 @@ public static partial class LabTests
                 Q = b.Q("The number of deposits"); q = NumbersList(Q.Ask); int n = 0; for (double a = 0; a < q[2]; n++) a = a * (1 + q[1] / 1200) + q[0]; Close(Typed(Q), n, 0, "deposits");
             }
         });
+        yield return ("loan-offers: the rounds, paid month by month", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("loan-offers", seed); string at = $"seed {seed}: "; double[] Terms(string t) => NumbersList(t).ToArray(); bool play = seed <= 40; void Run(double seconds) { for (double v = 0; v < seconds; v += 0.05) b.E.Step(0.05); }
+                double Total(double p, double yearly, int n) => n * Math.Round(Seek(x => -Periods(p, yearly / 1200, n, -x), 0, 0, p), 2);
+                for (int round = 0; round < 3; round++)
+                {
+                    double money = NumbersList(b.E.Message).First(v => v >= 1000); b.E.Record(); Is(b.E.Table.Rows.Count == round && b.Read("Interest: Offer A") == "?", at + "choose first"); b.Pick("guess", seed % 2 == 0 ? "Offer A" : "Offer B").Press("weigh"); Run(1);
+                    if (round < 2) { Is(b.E.Scene.Shapes.Any(s => s.Visible && s.Colour == "DC2626"), at + "red coins"); }
+                    Run(6.8); Is(b.E.Message.Contains("less") || b.E.Message.Contains("more"), at + b.E.Message);
+                    if (round == 1)
+                    {
+                        // The highest rate, found by trying every rate from the bottom. The scale must say the same.
+                        var signs = b.E.Scene.Signs.Where(s => s.Text.Contains("months")).Select(s => Terms(s.Text)).ToArray(); var brief = signs.OrderBy(s => s[1]).First(); var far = signs.OrderBy(s => s[1]).Last(); double goal = Total(money, far[0], (int)far[1]), r = brief[0]; Is(brief[0] > far[0], at + "the short loan has the higher rate"); Is(Total(money, r, (int)brief[1]) < goal, at + "and it is cheaper"); while (Total(money, r + 0.5, (int)brief[1]) < goal) r += 0.5;
+                        Is(r < 34 && r > brief[0] + 1, at + "the slider is long enough: " + r); b.Set("rate", r + 0.5).Wait(0.03); b.E.Record(); Is(b.E.Table.Rows.Count == 1, at + "too high"); b.Set("rate", r - 0.5).Wait(0.03); b.E.Record(); Is(b.E.Table.Rows.Count == 1, at + "too low"); b.Set("rate", r);
+                    }
+                    b.Wait(0.03).Record(); var row = b.E.Table.Rows[round];
+                    for (int s = 0; s < 2; s++)
+                    {
+                        var t = Terms(row[s].Text); int every = !row[s].Text.Contains("months") ? row[s].Text.Contains("monthly") ? 12 : row[s].Text.Contains("quarterly") ? 4 : row[s].Text.Contains("half-yearly") ? 2 : 1 : 0; double interest = every == 0 ? Total(money, t[0], (int)t[1]) - money : Periods(money, t[0] / 100 / every, 5 * every) - money;
+                        Close(row[2 + s].Number, interest, 0.0051, at + "interest"); Close(NumbersList(b.Read("Interest: Offer " + "AB"[s]))[0], interest, 0.0051, at + "reading");
+                        if (every == 0) Close(t[2] * t[1] - money, interest, 0.0051, at + "payment");
+                        // Halfway, as a lender's books show it: the interest so far.
+                        if (every == 0 && play) { decimal owed = (decimal)money, sum = 0; double x = Seek(v => -Periods(money, t[0] / 1200, (int)t[1], -v), 0, 0, money); for (int m = 0; m < 12; m++) { decimal i = owed * (decimal)t[0] / 1200; sum += i; owed += i - (decimal)x; } b.Set("month", 12).Wait(0.03); Close(NumbersList(b.Read("Interest: Offer " + "AB"[s]))[0], (double)sum, 0.07, at + "interest after a year"); b.Set("month", 84).Wait(0.03); }
+                    }
+                    if (round == 0 && play) { var n = new[] { Terms(row[0].Text)[1], Terms(row[1].Text)[1] }; int less = n[0] < n[1] ? 0 : 1; Is(Terms(row[0].Text)[0] == Terms(row[1].Text)[0] && row[2 + less].Number < row[3 - less].Number && Terms(row[less].Text)[2] > Terms(row[1 - less].Text)[2], at + "the smaller payment costs more"); b.Set("month", 12); Run(1.8); double tilt = b.E.Scene.Props[0]["Beam"].Turn.Z; Is(less == 0 ? tilt > 2 : tilt < -2, at + "the short loan is heavier at first"); b.Set("month", 84); Run(1.8); tilt = b.E.Scene.Props[0]["Beam"].Turn.Z; Is(less == 0 ? tilt < -2 : tilt > 2, at + "and lighter at the end"); }
+                    if (round < 2) b.Press("next").Wait(0.03);
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, at + "100%");
+            }
+        });
+        yield return ("loan-offers: the answers are right month by month", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("loan-offers", seed); string at = $"seed {seed}: "; var Q = b.Q("The total interest on a loan"); var q = NumbersList(Q.Ask); double loan = q[0], x1 = q[1]; int n1 = (int)q[2] * 12, n2; double sum = 0; for (int k = 0; k < n1; k++) sum += x1; Cents(Q, sum - loan, at + "interest"); Is(Periods(loan, 0.1 / 12, n1, -x1) < 0 && Periods(loan, 0.16 / 12, n1, -x1) > 0, at + "a normal rate");
+                Q.Show(); b.Wait(0.03); Is(b.Read("Interest: Offer A") == "?" && b.E.Scene.Signs.All(s => !s.Visible || !s.Text.Contains(Q.Reply.Model)), at + "hidden"); Q.Prove(); b.Wait(0.03); Is(b.Read("Interest: Offer A") == Q.Reply.Model, at + "scene");
+                Q = b.Q("The payment of the other offer"); q = NumbersList(Q.Ask); n2 = (int)q[2] * 12; Is(q[0] == loan, "the same loan"); double i = q[1] / 1200, x2 = Seek(x => -Periods(loan, i, n2, -x), 0, 0, loan); Cents(Q, x2, at + "payment"); foreach (var o in new[] { Q, b.Q("What the better offer saves") }) { o.Show(); b.Wait(0.03); Is(b.E.Scene.Signs.All(s => !s.Visible || !s.Text.Contains(Q.Reply.Model)), at + "Show hides the payment"); } Q.Prove(); b.Wait(0.03); Is(b.E.Scene.Signs.Any(s => s.Text.Contains(Q.Reply.Model)) && b.Read("Interest: Offer B") == "?", at + "Prove shows the payment, and not the next answer");
+                Q = b.Q("What the better offer saves"); Cents(Q, sum - n2 * x2, at + "with a payment that is not rounded"); Cents(Q, sum - n2 * Math.Round(x2, 2), at + "with a payment in cents"); Is(sum > n2 * x2, "B saves money");
+                Q.Prove(); b.Wait(0.03); Close(NumbersList(b.Read("Interest: Offer A"))[0] - NumbersList(b.Read("Interest: Offer B"))[0], Typed(Q), 0.0051, at + "scene");
+                Q = b.Q("Loans with different compounding"); q = NumbersList(Q.Ask); int m = Q.Ask.Contains("quarterly") ? 4 : Q.Ask.Contains("half-yearly") ? 2 : throw new Exception(Q.Ask); double e = 100 * Math.Min(Periods(1, q[0] / 1200, 12), Periods(1, q[1] / 100 / m, m)) - 100; Close(Typed(Q), e, 0.0051, at + "effective rate"); Q.Prove(); b.Wait(0.03); Close(Math.Min(NumbersList(b.Read("Interest: Lender P"))[0], NumbersList(b.Read("Interest: Lender Q"))[0]), 10 * e, 0.0051, at + "scene");
+                Q = b.Q("The real cost of an advert"); q = NumbersList(Q.Ask); double paid = q[2]; for (int k = 0; k < q[3]; k++) paid += q[4] + q[5]; Is(q[1] == q[4], "the advert"); Cents(Q, paid - q[0], at + "more than cash"); double rate = 12 * Seek(j => Periods(q[0] - q[2], j, (int)q[3], -q[4]), 0, 0, 0.1); Is(rate > 0.17 && rate < 0.26, at + "a normal rate: " + rate);
+                Q = b.Q("The best offer that you can afford"); q = NumbersList(Q.Ask); double best = double.MaxValue; int fit = 0; for (int k = 2; k < 8; k += 2) if (q[k + 1] <= q[1]) { fit++; best = Math.Min(best, q[k] * q[k + 1] - q[0]); } Is(fit == 2 && q[1] > q[5] + 40 && q[1] < q[7] - 40, at + "two offers fit"); Cents(Q, best, at + "best offer"); Is(q[6] * q[7] - q[0] < best, "the third one is cheaper");
+                Q = b.Q("The payment of the other offer"); Q.Type("R9000"); Q.Type("R9000"); var S = b.Q("What the better offer saves"); if (sum - n2 * 9000 > 0) { S.Type(Exact.Rand(sum - n2 * 9000)); Is(S.Got == S.Marks, at + "follow-through"); }
+            }
+        });
     }
 }
