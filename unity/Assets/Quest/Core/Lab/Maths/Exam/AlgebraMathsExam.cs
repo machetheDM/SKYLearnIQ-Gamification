@@ -14,6 +14,7 @@ namespace Quest.Lab
             () => new LadderSurd(),
             () => new TwoKraals(),
             () => new SpiralTiles(),
+            () => new DroneNet(),
         };
     }
 }
