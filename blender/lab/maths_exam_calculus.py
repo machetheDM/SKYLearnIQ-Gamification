@@ -49,3 +49,30 @@ def CalculusExamCoast():
     for x, z, k in ((-24, 17, 1.2), (-6, 21, 0.9), (13, 18, 1.3), (31, 22, 1.0)):
         puffs += [from_bmesh("puff", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r * k), white, at=(x + dx * k, 88, z + dz * k)) for r, dx, dz in ((1.7, 0, 0), (1.2, -1.9, -0.3), (1.3, 1.9, -0.2), (0.8, 3.2, -0.6))]
     join("Clouds", puffs)
+
+
+# ---- two strips of light on the wall of a school hall ---------------------------------------------------------------------
+@model
+def CalculusExamHallWall():
+    """Room: the outside wall of a school hall in the evening. The graphs hang on it at y = 0, in the middle of the wall. The pavement is at z = -8."""
+    wall, line, band = mat("Matte", "F3DDB8"), mat("Matte", "E3C99C"), mat("Matte", "B4532A")
+    join("Wall", [box("wall", (60, 0.6, 16.4), (0, 0.8, 0.2), wall), box("band", (60, 0.66, 1.2), (0, 0.78, -7.4), band)] + [box("line", (60, 0.04, 0.06), (0, 0.49, z), line) for z in (-5, -2.5, 0, 2.5, 5, 7.2)])
+    roof = [box("gutter", (62, 0.8, 0.4), (0, 0.3, 8.5), mat("Matte", "7A4A34"))]
+    roof += [box("sheet", (1.9, 0.3, 3.4), (x * 2 - 31, 1.7, 10.2), mat("Matte", "8F3F2B" if x % 2 else "9C4731")) for x in range(32)]
+    join("Roof", roof)
+    glass, frame = mat("Flat", "FFE08A"), mat("Matte", "FFFFFF")
+    windows = []
+    for x in (-21.5, -16, 16, 21.5):
+        windows += [box("frame", (3.4, 0.2, 4.6), (x, 0.5, 1.2), frame), box("glass", (3.0, 0.1, 4.2), (x, 0.38, 1.2), glass), box("bar", (0.14, 0.1, 4.2), (x, 0.32, 1.2), frame), box("bar", (3.0, 0.1, 0.14), (x, 0.32, 1.2), frame)]
+    join("Windows", windows)
+    join("Pavement", [box("pave", (90, 9, 0.3), (0, -3.6, -8.15), mat("Matte", "B9B2A6")), box("yard", (160, 60, 0.3), (0, -30, -8.4), mat("Matte", "C9A877")), box("grass", (160, 60, 0.3), (0, 33, -8.4), mat("Matte", "8FA860"))] + [box("joint", (0.06, 9, 0.02), (x * 3 - 45, -3.6, -7.99), mat("Matte", "9E978B")) for x in range(31)])
+    steel, blue, green = mat("Matte", "C98A2B"), mat("Matte", "2563EB"), mat("Matte", "5F8A45")
+    ladder = [box("rail", (0.14, 0.14, 9.5), (x, 0.1, -3.4), steel) for x in (-11.4, -10.2)] + [box("step", (1.2, 0.1, 0.1), (-10.8, 0.06, -7.6 + k * 0.8), steel) for k in range(11)]
+    join("Ladder", ladder)
+    pots = []
+    for x in (-13.5, 11, 13.5):
+        pots += [lathe("pot", [(0.45, 0), (0.7, 1.1), (0.78, 1.1), (0.78, 1.25), (0, 1.25)], mat("Matte", "B4532A"), at=(x, -0.9, -8), seg=16), shrub(x, -0.9, 0.95, green, 0), ]
+        pots[-1].location = (x, -0.9, -6.1)
+    join("Pots", pots)
+    join("Reel", [tube("reel", 0.55, 0.12, (-8.6, -1.2, -7.4), blue, axis="Y", seg=20), tube("reel", 0.55, 0.12, (-8.6, -0.8, -7.4), blue, axis="Y", seg=20), tube("strip", 0.38, 0.4, (-8.6, -1.0, -7.4), mat("Flat", "BFE1FF"), axis="Y", seg=20)])
+    join("Sky", [box("sky", (400, 0.1, 230), (0, 92, 30), mat("Flat", "8FA6D6"))])
