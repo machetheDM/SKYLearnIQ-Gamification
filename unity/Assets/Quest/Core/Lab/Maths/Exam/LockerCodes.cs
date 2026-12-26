@@ -128,7 +128,7 @@ namespace Quest.Lab
                 Show = Look("Two of the rows for digits have a rule of their own. Which of them has the fewest keys left? Fill that row first.", false),
                 Prove = Look($"The last digit is chosen first. Then count the keys in row \"digit 1\", and fill the other rows from the top.", false, $"`{c} * {9 - b} * 8 * 7 * 5 = {N(strictly)}`", Strict, -1, (0, l1), (4, last))
             });
-            double Typed(Question q, long right) => q.Closed && q.Got == 0 ? q.TypedValue : right; bool Count(double v) => v >= 1 && v < 1e7 && v == Math.Floor(v); var part = new Fraction(strictly, differ);
+            double Typed(Question q, long right) => q.Missed ? q.TypedValue : right; bool Count(double v) => v >= 1 && v < 1e7 && v == Math.Floor(v); var part = new Fraction(strictly, differ);
             Questions.Add(new Question
             {
                 Number = "1.4", Concept = "Probability from two counts", Marks = 2, Level = 2, Ask = "The computer chooses a code in which no digit is repeated, as in 1.2. What is the probability that this code follows all the rules of 1.3?", Reply = Reply.Exact(part, rounded: 2),

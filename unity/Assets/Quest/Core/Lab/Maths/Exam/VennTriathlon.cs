@@ -146,7 +146,7 @@ namespace Quest.Lab
                 Show = Look("The eight parts together hold one bottle for each member. Write an equation.", m => true), Prove = Look($"With {x1} bottles in the middle, there are {all} bottles: one for each member.", null, $"`{string.Join(" + ", new[] { 1, 2, 4, 3, 5, 6, 7, 0 }.Select(m => many[m]))} = {all}`", true)
             });
             // The learner's own x, when it was wrong but leaves no part with less than nobody.
-            int? Mine() => solve.Closed && solve.Got == 0 && solve.TypedValue is double w && w == Math.Floor(w) && w >= 0 && w <= Math.Min(sc, Math.Min(sr, cr)) ? (int)w : (int?)null;
+            int? Mine() => solve.Missed && solve.TypedValue is double w && w == Math.Floor(w) && w >= 0 && w <= Math.Min(sc, Math.Min(sr, cr)) ? (int)w : (int?)null;
             Questions.Add(new Question
             {
                 Number = "1.4", Concept = "At least two of three", Marks = 2, Level = 2, Ask = "One member is chosen at random. Calculate the probability that this member did at least two of the three sports.", Reply = Reply.Exact(new Fraction(two, all), rounded: 2),

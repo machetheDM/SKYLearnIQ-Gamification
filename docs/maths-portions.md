@@ -29,7 +29,7 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 9 similar-circle (merge with similar-proof): dam, tangent path and secant paths. Proof, PT^2 = PA.PB, second secant, areas.  Nov 2025 Q11, Jun 2025 Q10, Jun 2022 Q10
 10 last-rider: bisector AD of angle A, tangent at D parallel to BC, AB.AC = AD.AE = AE^2 + BE.EC, DB^2 = DE.DA.  Nov 2024 Q11, Jun 2026 Q11, Nov 2022 Q10
 
-**Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. Next: the exam problems.
+**Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. Exam problems next: table and bag-tree, then the others.
 
 **Patterns** (questions 2 and 3 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
