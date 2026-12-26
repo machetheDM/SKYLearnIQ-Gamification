@@ -42,7 +42,7 @@ events with an unknown x, proving independence, "at least one". Then the exam pr
 **Analytical.** All activities are built. Next: the exam problems, beginning with triangle-farm. For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
 
-**Trigonometry.** Next activities, one per portion: `tower-two-observers`, then `twelve-matches`. Then about 11 exam problems, `exam-trig-…`. No activity asks for a ratio in terms of a letter for a given angle, such as
+**Trigonometry.** Next activity: `twelve-matches`. Then about 11 exam problems, `exam-trig-…`. No activity asks for a ratio in terms of a letter for a given angle, such as
 sin 40° = p; `reduction-mirrors` has questions in terms of k that must be compared with it. Put it in `exam-trig-reduction`.
 
 **Functions.** Next activity: `average-gradient-road` (the cable of a gondola is the average gradient; the models FunctionsPass and FunctionsGondola exist). Then the exam problems. For a teacher to check: `log-ladder` says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy.

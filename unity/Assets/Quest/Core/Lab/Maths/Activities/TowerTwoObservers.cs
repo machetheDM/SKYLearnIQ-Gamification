@@ -139,12 +139,13 @@ namespace Quest.Lab
         void PickRule()
         {
             if (rule.Index < 0 || now == null || asking) return; int r = rule.Index; bool square = now.Fits == Ratio;
-            if (r == now.Fits)
+            bool also = square && r == Sine;   // the sine rule is right in a triangle with a right angle too
+            if (r == now.Fits || also)
             {
-                double v = now.Value(); known[now.Find] = v; used.Add(now); strip = $"`{now.Rule}`"; result = $"`{now.Find} = {Num(v, 1)}` m"; string work = $"{now.Work()}, so {result}. "; var next = jobs[round].Steps.FirstOrDefault(s => !used.Contains(s) && s.Needs.Contains(now.Find)); string side = now.Find; now = null;
+                double v = now.Value(); known[now.Find] = v; used.Add(now); strip = $"`{now.Rule}`"; result = $"`{now.Find} = {Num(v, 1)}` m"; string work = (also ? "The sine rule works here too. Because `sin 90° = 1`, one ratio is shorter: " : "") + $"{now.Work()}, so {result}. "; var next = jobs[round].Steps.FirstOrDefault(s => !used.Contains(s) && s.Needs.Contains(now.Find)); string side = now.Find; now = null;
                 Message = work + (next == null ? "Record it." : $"`{side}` is a common side: {Tri(next.Tri)} has it too. Choose the next triangle."); return;
             }
-            Message = r == Area ? $"The area rule gives an area. You need the side `{now.Find}`." : r == Ratio ? $"{Tri(now.Tri)} has no right angle, so these ratios don't work in it." : square ? "This triangle has a right angle, so one ratio with two sides is quicker. Which choice is that?" : r == Sine ? "The sine rule needs a side and the angle opposite it. You don't have such a pair here." : "The cosine rule needs two sides and the angle between them, or three sides. You have only one side here.";
+            Message = r == Area ? $"The area rule gives an area. You need the side `{now.Find}`." : r == Ratio ? $"{Tri(now.Tri)} has no right angle, so these ratios don't work in it." : r == Sine ? "The sine rule needs a side and the angle opposite it. You don't have such a pair here." : "The cosine rule needs two sides and the angle between them, or three sides. You have only one side here.";
         }
 
         protected override Cell[] Measure()
