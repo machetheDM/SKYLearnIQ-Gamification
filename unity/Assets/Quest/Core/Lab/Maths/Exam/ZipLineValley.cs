@@ -46,6 +46,7 @@ namespace Quest.Lab
             foreach (var (k, gap, past) in new[] { (1, 6, 2), (1, 8, 2), (2, 4, 1), (2, 4, 2), (2, 5, 1), (2, 5, 2), (2, 6, 1), (4, 3, 1), (4, 4, 1) }) for (int low = 1 - gap; low < 0; low++) foreach (bool left in new[] { true, false })
             {
                 int p = left ? low : low + gap, q = left ? low + gap : low, r = left ? q + past : q - past;
+                if (k == 2 && low == -1 && (gap == 4 || gap == 6)) continue;               // two papers have these parabolas
                 if (p + q != 0 && p + r != 0 && r != 0 && k * p * q % 2 == 0 ) all.Add((k, p, q, r));
             }
             (a2, A, B, C) = all[Random.Next(all.Count)];
@@ -61,7 +62,7 @@ namespace Quest.Lab
             for (int i = 0; i < 2; i++) { posts[i] = plane.Line("334155"); posts[i].Pixels = 2.5; posts[i].Dashed = true; bars[i] = plane.Line("10B981"); bars[i].Pixels = 9; }
             sA = plane.Spot("0F172A", A, 0, "A", A < B ? 200 : -20); sB = plane.Spot("0F172A", B, 0, "B", A < B ? -20 : 200); sC = plane.Spot("0F172A", C, Yc.Value, $"`C({C} ; {Yc})`", A < C ? 160 : 20); sD = plane.Spot("0F172A", P.Value, Q.Value, "D", -90);
             sP = plane.Spot(Cable, 0, 0, "P", A < C ? 120 : 60); sQ = plane.Spot(Ground, 0, 0, "Q", -90); nameF = plane.Name("`f`", 0, 0, A < C ? 200 : -20, Ground); nameG = plane.Name("`g`", 0, 0, 90, Cable);
-            rider = Scene.Add("FunctionsExamRider"); rider.Scale = 0.62;
+            rider = Scene.Add("FunctionsExamRider");
 
             mode = Choice("mode", "What do you want to move?", new[] { "The rider", "The cable, straight down", "Both graphs, sideways" });
             x = Slider("x", "The rider, at `x`", x0 + 0.5, x1 - 0.5, 0.25, (A + Mid.Value) / 2); x.Visible = () => mode.Index == 0;
@@ -71,7 +72,7 @@ namespace Quest.Lab
 
             Formula = () => mode.Index == 2 ? $"`f(x + c) = g(x + c)` with `c = {Num(c.Value)}`" : mode.Index == 1 ? $"`y = {(equation.Closed ? $"col({InkG} ; {TextG})" : "g(x)")} - n`" : $"`f(x) = col({InkF} ; {TextF})`" + (equation.Closed ? $" and `g(x) = col({InkG} ; {TextG})`" : "");
             ReadAfter(longest, "PQ", () => mode.Index == 0 && Over ? Text.Num(G(x.Value) - F(x.Value), 3) : "–"); Read("Places where the line meets `f`", () => mode.Index == 1 ? Meets(n.Value).ToString() : "2");
-            Message = "Move the rider from A to C. Watch how far the ground is below the cable.";
+            Message = "Drag the purple circle, and the rider goes from A to C. Watch how far the ground is below the cable.";
         }
 
         double Shift => mode == null || mode.Index != 2 ? 0 : c.Value;
@@ -88,7 +89,7 @@ namespace Quest.Lab
             sA.To(A - s, 0); sB.To(B - s, 0); sC.To(C - s, Yc.Value); sD.To(P.Value - s, Q.Value); sB.Visible = sD.Visible = m != 2; sB.Name.Visible = sD.Name.Visible = m != 2; sA.Name.Text = m == 2 ? "" : "A"; sC.Name.Text = m == 2 ? "" : $"`C({C} ; {Yc})`";
             for (int i = 0; i < 2; i++) { posts[i].Visible = m == 2; double u = (i == 0 ? A : C) - s; posts[i].To((u, i == 0 ? y0 + (y1 - y0) * 0.05 : 0), (u, i == 0 ? 0 : Yc.Value)); }
             bool ride = m == 0; double v = x.Value, p = G(v), q = F(v); sP.Visible = sQ.Visible = drop.Visible = ride && plane.Inside(v, q); sP.To(v, p); sQ.To(v, q); drop.To((v, p), (v, q)); bool apart = Math.Abs(p - q) * uy / plane.Pixel > 34; sP.Name.Visible = sQ.Name.Visible = sP.Visible && apart; sQ.Name.Side = p > q ? -90 : 90;
-            grip.Visible = ride && plane.Inside(v, p); plane.Put(grip, v, Math.Max(y0, Math.Min(y1, p))); rider.Visible = ride && Over && apart; double near = 1 - 0.5 / Math.Max(4, Scene.Distance); var at = plane.At(v, p); rider.At = new V3(Scene.Target.X + (at.X - Scene.Target.X) * near, Scene.Target.Y + (at.Y - Scene.Target.Y) * near, -0.5); rider["Wheels"].Turn = new V3(0, 0, Math.Atan(M.Value * uy / ux) * 180 / Math.PI);
+            grip.Visible = ride; plane.Put(grip, v, 0); double want = Math.Max(0.95, 29 * plane.Pixel), fits = Math.Abs(p - q) * uy / 2; rider.Scale = Math.Min(want, Math.Max(fits, 0.1)); rider.Visible = ride && Over && fits > want * 0.45; double near = 1 - 0.5 / Math.Max(4, Scene.Distance); var at = plane.At(v, p); rider.At = new V3(Scene.Target.X + (at.X - Scene.Target.X) * near, Scene.Target.Y + (at.Y - Scene.Target.Y) * near, -0.5); rider["Wheels"].Turn = new V3(0, 0, Math.Atan(M.Value * uy / ux) * 180 / Math.PI);
             // The letters f and g stand at the sides: f on the slope above B, or on the slope above A, and g on the cable near C.
             double far = A < C ? x0 : x1; while (F(far) > y1 * 0.72) far += A < C ? 0.05 : -0.05; nameF.To(far - s, F(far)); nameG.To(C + (A - C) * 0.24 - s, G(C + (A - C) * 0.24)); nameF.Text = m == 2 ? "`f(x + c)`" : "`f`"; nameG.Text = m == 2 ? "`g(x + c)`" : "`g`"; nameG.Side = A < C ? 135 : 45;
         }
