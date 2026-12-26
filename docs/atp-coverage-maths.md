@@ -140,7 +140,7 @@ only its own section.
 | Properties of triangles and quadrilaterals by calculation; area | `shape-prover`, `exam-analytical-parallelogram-roof`, `exam-analytical-kite`\* |
 | Circle with any centre; from the expanded form to centre and radius | `circle-equation`, `exam-analytical-circle-expanded`, `exam-mast-and-road` |
 | Equation of a tangent; tangent ⊥ radius | `tangent-course`, `exam-mast-and-road`, `exam-analytical-circle-triangle` |
-| Length of a tangent from an outside point | `tangent-course`, `exam-analytical-tangent-length`\* |
+| Length of a tangent from an outside point | `tangent-course`, `exam-analytical-tangent-length` |
 | Position of two circles; lines that cut, touch or miss a circle | `two-circles`, `exam-analytical-two-circles`, `exam-mast-and-road` |
 | Points where a line cuts a circle; equal roots mean a tangent | `two-circles`, `tangent-course` |
 | Euclidean geometry inside analytical problems: angle in a semicircle, tan ⊥ radius, tans from same pt | `circle-equation`, `tangent-course`, `exam-analytical-circle-triangle`, `exam-analytical-semicircle`\* |

@@ -192,3 +192,59 @@ def AnalyticalExamDancer():
     parts = [lathe("skirt", [(0.75, 1.25), (0.3, 1.95), (0.2, 2.0)], skirt, seg=20), lathe("chest", [(0.2, 1.95), (0.27, 2.3), (0.22, 2.55), (0.07, 2.62), (0.07, 2.75)], top, seg=16), ball("head", 0.23, (0, 0, 2.92), skin), ball("hair", 0.235, (0, 0.05, 2.99), BLACK), ball("bun", 0.1, (0, 0.14, 3.24), BLACK)]
     parts += [pipe("arm", [(-0.2, 0, 2.5), (-0.55, 0, 2.85), (-0.35, 0, 3.4)], 0.065, skin, 8), pipe("arm", [(0.2, 0, 2.5), (0.6, 0, 2.3), (0.95, -0.1, 2.5)], 0.065, skin, 8), pipe("leg", [(-0.1, 0, 1.5), (-0.1, 0, 0.06)], 0.09, skin, 8), pipe("leg", [(0.1, 0, 1.5), (0.4, 0.1, 0.85), (0.02, 0.05, 0.6)], 0.09, skin, 8)]
     join("Dancer", parts)
+
+
+# ---- exam-analytical-tangent-length: a round bale in low sunlight. The plane stands upright at y = 0, and the bale has a radius of 3 -------------
+@model
+def AnalyticalExamField():
+    """Room: a mown field in the Free State, cut open at y = 0 so that the soil under the ground shows. The ground is at z = 0, behind y = 0."""
+    rnd = random.Random(21)
+    parts = [box("field", (150, 90, 0.2), (0, 45.2, -0.1), mat("Matte", "D9BE6B")), box("soil", (150, 1, 12), (0, 0.72, -6.2), mat("Matte", "8A6242")), box("turf", (150, 0.02, 0.22), (0, 0.19, -0.11), mat("Matte", "A98F45"))]
+    parts += [box("row", (150, 0.5, 0.05), (0, 2.5 + i * 2.2, 0.0), mat("Matte", rnd.choice(("CDB05C", "E2C97C")))) for i in range(20)]
+    join("Ground", parts)
+    join("Stones", [ball("stone", rnd.uniform(0.07, 0.2), (rnd.uniform(-26, 26), 0.22, rnd.uniform(-6, -0.7)), mat("Matte", "A67C58")) for _ in range(60)])
+    straw, end = mat("Matte", "D2A648"), mat("Matte", "E3C06A")
+    far = []
+    for x, y in ((-19, 26), (-9, 34), (3, 28), (13, 37), (23, 25)):
+        far += [tube("bale", 1.5, 2.2, (x, y, 1.5), straw, axis="Y", seg=20), tube("end", 1.35, 2.24, (x, y, 1.5), end, axis="Y", seg=20)]
+    join("Bales", far)
+    # The flat mountains of the eastern Free State.
+    hills, x = [], -80
+    while x < 80:
+        w, h = rnd.uniform(13, 24), rnd.uniform(5, 10)
+        hills.append(lathe("hill", [(w * 0.75, -0.2), (w * 0.52, h * 0.5), (w * 0.44, h * 0.62), (w * 0.42, h), (0, h)], mat("Matte", rnd.choice(("9C9A7B", "A6A07C", "8F947C"))), at=(x, 96 + rnd.uniform(-6, 6), 0), seg=16))
+        x += w * 0.8
+    join("Hills", hills)
+
+
+@model
+def AnalyticalExamBale():
+    """A round bale of hay with a radius of 1, 1.5 deep. The middle of its front end is the origin. It turns about z in the lab."""
+    straw, pale, dark = mat("Matte", "D2A648"), mat("Matte", "E6C675"), mat("Matte", "B98C35")
+    parts = [tube("side", 1.0, 1.5, (0, 0.77, 0), straw, axis="Y", seg=64), tube("end", 0.985, 0.02, (0, 0.012, 0), pale, axis="Y", seg=64)]
+    # The rolled hay shows as a spiral on the end.
+    turn = [((0.06 + 0.9 * i / 170) * math.cos(i * math.tau / 26), -0.002, (0.06 + 0.9 * i / 170) * math.sin(i * math.tau / 26)) for i in range(171)]
+    join("Bale", parts + [pipe("roll", turn, 0.009, dark, 5)] + [tube("net", 1.004, 0.03, (0, y, 0), mat("Matte", "E7E2C8"), axis="Y", seg=64) for y in (0.3, 0.6, 0.9, 1.2)], (0, 0, 0))
+
+
+@model
+def AnalyticalExamShade():
+    """The shadow on the ground: 1 long to the right, from the origin, and 4.5 deep. Stretch the part Shade along x."""
+    join("Shade", [box("shade", (1, 4.5, 0.03), (0.5, 2.5, 0.035), mat("Flat", "8F7A3E"))], (0, 0, 0))
+
+
+@model
+def AnalyticalExamSun():
+    """The low sun, with a radius of 1. Its middle is the origin."""
+    join("Sun", [ball("sun", 1, (0, 0, 0), mat("Flat", "FDBA3B")), tube("glow", 1.3, 0.02, (0, 0.6, 0), mat("Flat", "FDE9A9"), axis="Y", seg=40)])
+
+
+@model
+def AnalyticalExamSwallow():
+    """A flying swallow, 1.5 wide, seen from below and in front. Its middle is the origin."""
+    blue, white, rust = mat("Matte", "1E3A5F"), mat("Matte", "F8FAFC"), mat("Matte", "B45309")
+    body = lathe("body", [(0, -0.42), (0.06, -0.3), (0.12, 0), (0.1, 0.22), (0.05, 0.36), (0, 0.42)], white, seg=14)
+    body.rotation_euler = (0, math.pi / 2, 0)
+    wings = [side_profile("wing", [(-0.12, 0.02), (0.14, 0.02), (0.02, 0.34), (-0.34, 0.74), (-0.2, 0.36)], 0.02, blue, bevel=0.004), side_profile("wing2", [(-0.1, -0.02), (0.12, -0.02), (0.0, -0.22), (-0.26, -0.42), (-0.16, -0.2)], 0.02, blue, bevel=0.004)]
+    tail = [side_profile("tail", [(-0.36, 0.03), (-0.36, -0.03), (-0.72, s * 0.17), (-0.6, s * 0.06)], 0.02, blue, bevel=0.004) for s in (-1, 1)]
+    join("Swallow", [body, ball("head", 0.1, (0.36, 0, 0.02), blue), ball("throat", 0.075, (0.4, -0.03, -0.03), rust)] + wings + tail)
