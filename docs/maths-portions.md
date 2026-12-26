@@ -42,3 +42,6 @@ events with an unknown x, proving independence, "at least one". Then the exam pr
 
 **Analytical.** All activities are built. Next: the exam problems, beginning with triangle-farm. For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
+
+**Trigonometry.** Next activities, one per portion: `tower-two-observers`, then `twelve-matches`. Then about 11 exam problems, `exam-trig-…`. No activity asks for a ratio in terms of a letter for a given angle, such as
+sin 40° = p; `reduction-mirrors` has questions in terms of k that must be compared with it. Put it in `exam-trig-reduction`.

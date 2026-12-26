@@ -126,7 +126,7 @@ function typed(i, q) {
     + (q.closed ? "" : `<div class="keys-row">${q.keys.map(k => `<button type="button" tabindex="-1" data-key="${plain(k)}" data-in="q-${i}" aria-label="Type ${plain(k)}">${plain(k)}</button>`).join("")}</div>`) + `</div>`;
 }
 function steps(i, q) {
-  if (q.closed) return `<p class="steps-name">The solution</p><ol class="steps mine">${q.order.map(k => `<li><button type="button" disabled>${T(q.lines[k])}</button></li>`).join("")}</ol>`;
+  if (q.closed) return `<p class="steps-name">The solution</p><ol class="steps mine">${q.order.map(k => `<li><button type="button" disabled><span>${T(q.lines[k])}</span></button></li>`).join("")}</ol>`;
   const mine = orders[i] || q.placed, left = q.lines.map((_, k) => k).filter(k => !mine.includes(k));
   return `<p class="steps-name">Your solution${mine.length ? ". Tap a line to take it out." : ": tap the lines below in the right order."}</p><ol class="steps mine">${mine.map(k => `<li><button type="button" id="st-${i}-${k}" data-out="${k}" data-q="${i}"><span>${T(q.lines[k])}</span></button></li>`).join("")}</ol>`
     + (left.length ? `<p class="steps-name">Lines to use</p><ul class="steps">${left.map(k => `<li><button type="button" id="st-${i}-${k}" data-in="${k}" data-q="${i}"><span>${T(q.lines[k])}</span></button></li>`).join("")}</ul>` : "")
