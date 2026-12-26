@@ -72,5 +72,68 @@ public static partial class LabTests
                 AlgebraFollows("exam-patterns-stadium-block", seed, "The number of terms", n.ToString(), "Share the distance fairly", _ => Enumerable.Range(1, n).First(k => 2 * Sum(k) >= Sum(n)).ToString());
             }
         });
+        yield return ("exam-patterns-diver-depth: the answers are right when the dive is built step by step", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-patterns-diver-depth", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; int Model(string concept) => (int)Expr.Read(b.Q(concept).Reply.Model).Value;
+                // Try every x: only one gives four terms with equal second differences.
+                string four = AlgebraIn(e.Problem[1]).Last(); var given = NumbersList(four); int one = (int)given[0], three = (int)given[1], more = (int)given[2]; Is(NumbersList(e.Problem[2]).Last() == more || e.Problem[2].Contains($"was {more} m deeper"), at + "the text");
+                var fits = Enumerable.Range(-200, 400).Where(v => three - v - (v - one) == v + more - three - (three - v)).ToArray(); Is(fits.Length == 1 && fits[0] == Model("Missing terms of a quadratic pattern"), at + "x"); int x = fits[0];
+                // Then add the differences on, until she is at the surface.
+                var dive = new List<int> { 0, one, x, three, x + more }; int step = x + more - three, bend = step - (three - x); Is(bend < 0, at + "the steps get smaller"); while (dive[dive.Count - 1] + (step += bend) > 0) dive.Add(dive[dive.Count - 1] + step);
+                Is(dive.Skip(1).All(v => v > 0 && v <= 40) && dive.Count <= 14, at + "a sensible dive"); var rule = Expr.Read(b.Q("General term with a negative second difference").Reply.Model.Split('=')[1]); for (int n = 1; n < dive.Count; n++) Close(rule.At(_ => n), dive[n], 1e-9, at + "T_n");
+                int most = dive.Max(); Is(Model("The largest term of a quadratic pattern") == most && dive.Count(v => v == most) == 1 && dive.IndexOf(most) > 4, at + "the greatest depth");
+                int turtle = (int)NumbersList(b.Q("Two equal terms of a quadratic pattern").Ask)[0]; Is(dive.LastIndexOf(dive[turtle]) == Model("Two equal terms of a quadratic pattern") && dive.LastIndexOf(dive[turtle]) > turtle, at + "the turtle");
+                // Try many values of m, whole and not whole, and count the positive readings.
+                var add = b.Q("Add a number to every term"); int want = (int)NumbersList(add.Ask)[0]; var good = NumberLine.Read(add.Reply.Model); int some = 0; for (double m = -45; m <= 5; m += 0.25) { bool right = dive.Skip(1).Count(v => v + m > 0) == want; if (right) some++; Is(right == good.Has(m), at + $"m = {m}"); } Is(some > 3, at + "some values of m");
+                // The robot: add its steps one by one, from the last reading back to the first.
+                var ask = b.Q("A term from the next term and the first differences"); var r = NumbersList(AlgebraIn(ask.Ask)[0]); var said = NumbersList(ask.Ask); int last = (int)said[said.Count - 3], depth = (int)said[said.Count - 2]; Is((int)said[said.Count - 1] == last - 1, at + "the reading before"); double jump = r[0]; for (int i = 2; i < last; i++) jump += r[1] - r[0]; Is(depth - jump == Model("A term from the next term and the first differences"), at + "the robot"); double start = depth; for (int i = 1; i < last; i++) start -= r[0] + (i - 1) * (r[1] - r[0]); Is(start > 20 && start < 150 && depth < 4000, at + $"the robot starts at {start} cm");
+                if (seed > 40) continue;
+                // In the scene, the diver's height is the depth of the reading, always in the same scale. Before 1.1 is closed, readings 2 and 4 say nothing.
+                var diver = b.E.Scene.Props.First(p => p.Model.Name == "PatternsExamDiver"); double Y(int n) { b.Set("n", n).Wait(6); return diver.At.Y; }
+                Close(Y(3) / Y(1), (double)three / one, 1e-6, at + "the scale"); b.Set("n", 2).Wait(1); Is(b.Read("Depth").Contains("x") && !b.Read("Depth").Contains(x.ToString()), at + "reading 2 is hidden"); b.Set("n", 9); Is(((LabSlider)b.E.Controls.First(c => c.Id == "n")).Max == 4, at + "the rest of the dive is hidden");
+                foreach (var q in b.E.Questions) { q.Show?.Invoke(); b.Wait(0.1); Bench.Answer(q); q.Prove?.Invoke(); b.Wait(0.1); }
+                Y(2); double unit = Y(1) / one; for (int n = 1; n < dive.Count; n += 3) Close(Y(n), dive[n] * unit, 1e-6, at + "the diver");
+            }
+        });
+        yield return ("exam-patterns-diver-depth: wrong answers still earn the marks after them", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-patterns-diver-depth"; var b = new Bench(id, seed); int top = 0; var rule = Expr.Read(b.Q("General term with a negative second difference").Reply.Model.Split('=')[1]); while (rule.At(_ => top + 1) > rule.At(_ => top)) top++; int most = (int)rule.At(_ => top), x = (int)rule.At(_ => 2), one = (int)rule.At(_ => 1), three = (int)rule.At(_ => 3);
+                // A wrong x gives another pattern through the first three terms.
+                int w = x + 2; double p = (one - 2 * w + three) / 2.0, q = w - one - 3 * p; AlgebraFollows(id, seed, "Missing terms of a quadratic pattern", w.ToString(), "General term with a negative second difference", _ => FormattableString.Invariant($"{p}n^2 + ({q})n + ({one - p - q})"));
+                // A wrong c moves the whole dive down, and keeps its shape.
+                string wrong = b.Q("General term with a negative second difference").Reply.Model + " + 4"; AlgebraFollows(id, seed, "General term with a negative second difference", wrong, "The largest term of a quadratic pattern", _ => (most + 4).ToString());
+                var m = NumbersList(b.Q("Add a number to every term").Reply.Model); AlgebraFollows(id, seed, "General term with a negative second difference", wrong, "Add a number to every term", _ => $"{-Math.Abs(m[0]) - 4} < m <= {-Math.Abs(m[1]) - 4}");
+            }
+        });
+        yield return ("exam-patterns-sigma-shelves: the answers are right when the boxes are counted", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-patterns-sigma-shelves", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; long Model(string concept) => (long)Math.Round(Expr.Read(b.Q(concept).Reply.Model).Value);
+                int shelves = (int)NumbersList(e.Problem[0])[0]; var term = Expr.Read(AlgebraIn(e.Problem[1])[1]); int On(int p) => (int)Math.Round(term.At(_ => p)); int Count(int low, int high) { int v = 0; for (int p = low; p <= high; p++) v += On(p); return v; }
+                Is(Enumerable.Range(1, 30).All(p => On(p) > 0 && On(p + 1) > On(p)), at + "the shelves"); var two = NumbersList(b.Q("The difference between two terms").Ask); Is(two[0] <= shelves && On((int)two[0]) - On((int)two[1]) == Model("The difference between two terms"), at + "two shelves"); Is(Count(1, shelves) == Model("The value of a sum in sigma notation"), at + "all the boxes");
+                // Try every lower value.
+                string pipe = b.Q("An unknown lower value").Ask; Is(pipe.Contains($"to shelf {shelves} get wet"), at + pipe); int wet = (int)NumbersList(AlgebraIn(pipe).First(m => m.Contains("=k"))).Last(); var lows = Enumerable.Range(1, shelves).Where(k => Count(k, shelves) == wet).ToArray(); Is(lows.Length == 1 && lows[0] == Model("An unknown lower value") && lows[0] > 4 && lows[0] < shelves - 2, at + "k");
+                // The equation for the new shelves, from its parts.
+                var g = b.Q("Added terms in sigma notation"); var said = NumbersList(g.Ask); int more = (int)said[1], all = (int)said[2]; Is(all == Count(1, more), at + "the new total"); string Part(int i) => g.Gaps.All[i].Options[g.Gaps.All[i].Right].Trim('`'); Is(int.Parse(Part(0).Split('=')[1]) == shelves + 1 && int.Parse(Part(1)) == more && int.Parse(Part(3).Trim('=', ' ')) == Count(shelves + 1, more), at + "the new shelves"); var inside = Expr.Read(Part(2)); for (int p = 1; p < 9; p++) Close(inside.At(_ => p), On(p), 1e-9, at + "the general term");
+                foreach (var gap in g.Gaps.All) Is(gap.Options.Distinct().Count() == gap.Options.Length, at + "options that are the same");
+                // The advert: add day after day.
+                string net = b.Q("An unknown upper value").Ask; var people = Expr.Read(AlgebraIn(net)[1]); double total = NumbersList(AlgebraIn(net).Last(m => m.Contains("=1"))).Last(), sum = 0; int day = 0; while (sum < total - 0.5) { day++; sum += people.At(_ => day); } Close(sum, total, 1e-6, at + "the people"); Is(day == Model("An unknown upper value"), at + $"{day} days"); Is(total < 60000, at + "too many people");
+                foreach (var w in b.E.Questions) foreach (string row in w.Working()) foreach (string m in AlgebraIn(row)) if (m.Contains("k^2") && m.EndsWith("= 0")) Close(Expr.Read(m.Split('=')[0]).At(_ => lows[0]), 0, 1e-9, at + "the quadratic equation");
+                if (seed > 40) continue;
+                // The boxes in the scene are the boxes in the text. A box has 24 corners.
+                int Drawn(string colour) => b.E.Scene.Shapes.Where(s => s.Visible && s.Colour == colour).Sum(s => s.Points.Length / 72);
+                b.Set("to", 9).Set("from", 5).Wait(0.05); Is(Drawn("2563EB") == Count(5, 9) && Drawn("D9A86C") == Count(1, 4) + Count(10, shelves), at + "the blue boxes"); Is(b.Read("Blue boxes") == "?", at + "the sum must be hidden"); b.Set("from", 11).Wait(0.05); Is(Drawn("2563EB") == On(11), at + "one blue shelf");
+                foreach (var w in b.E.Questions)
+                {
+                    w.Show?.Invoke(); b.Wait(0.05); if (w.Number == "1.3") Is(Drawn("2563EB") != wet, at + "the example gives the answer"); Bench.Answer(w); w.Prove?.Invoke(); b.Wait(0.05);
+                    if (w.Number == "1.1") Is(Drawn("F59E0B") == Model("The difference between two terms"), at + "the orange boxes"); if (w.Number == "1.3") Is(Drawn("2563EB") == wet && b.Read("Blue boxes") == wet.ToString(), at + "the wet boxes"); if (w.Number == "1.4") Is(Drawn("2563EB") == Count(shelves + 1, more) && Drawn("D9A86C") == Count(1, shelves), at + "the new boxes"); if (w.Number == "1.5") Is(Drawn("7C3AED") == day, at + "a bar for each day");
+                }
+            }
+        });
     }
 }
