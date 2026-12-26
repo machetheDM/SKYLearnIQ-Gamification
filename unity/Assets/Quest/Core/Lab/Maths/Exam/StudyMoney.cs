@@ -31,6 +31,8 @@ namespace Quest.Lab
         public override string[] DataSheet => new[] { "`A = P(1 + i)^n`", "`F = (x((1 + i)^n - 1))/i`", "`P = (x(1 - (1 + i)^(-n)))/i`" };
 
         static double Part(double v) => v - Math.Floor(v);
+        /// <summary>The rounded amounts of the working also give the rounded answer.</summary>
+        static bool Tidy(double a, double b) => Math.Abs(Cents(a) - Cents(b) - Cents(a - b)) < 0.001;
         double Grows => Math.Log(goal / gift) / Math.Log(1 + J); double Lasts => Payments(goal, I, x);
 
         protected override void Build()
@@ -40,7 +42,7 @@ namespace Quest.Lab
                 goal = 5000 * Random.Next(32, 45); gift = 1000 * Math.Round(goal * (0.5 + 0.13 * Random.NextDouble()) / 1000); quarterly = Math.Round((7.6 + 0.2 * Random.Next(0, 13)) / 100, 4); monthly = Math.Round((6.3 + 0.3 * Random.Next(0, 10)) / 100, 4); x = 100 * Random.Next(46, 72);
                 n = (int)Math.Ceiling(Grows); full = (int)Math.Floor(Lasts);
             }
-            while (n < 22 || n > 35 || full < 29 || full > 43 || full % 6 == 0 || Part(Grows) < 0.15 || Part(Grows) > 0.85 || Part(Lasts) < 0.15 || Part(Lasts) > 0.85 || quarterly == monthly || Math.Ceiling(goal / x) == full);
+            while (n < 22 || n > 35 || full < 29 || full > 43 || full % 6 == 0 || Part(Grows) < 0.15 || Part(Grows) > 0.85 || Part(Lasts) < 0.15 || Part(Lasts) > 0.85 || quarterly == monthly || Math.Ceiling(goal / x) == full || !Tidy(Compound(goal, I, full), FinanceSums.Future(x, I, full)));
 
             graph = new FinanceGraph(Scene); graph.Money(Math.Max(goal * 1.22, Compound(gift, J, 36) * 1.08));
             ownLater = Stacks(PaleBlue); own = Stacks(Blue); grownLater = Stacks(PaleOrange); grown = Stacks(Orange); leftLater = Stacks(PaleTeal); left = Stacks(Teal); outs = Stacks(Red); student = Scene.Add("FinanceStudent", 5.1, 0, -1.1); student.Scale = 1.9;

@@ -61,6 +61,37 @@ public static partial class LabTests
                 Follows("How long an amount needs to grow", 2, "The value on that day", k => Periods(p0[0], p0[1] / 400, k) - p2[0]); Follows("How many withdrawals an account can pay", -3, "The last, smaller withdrawal", k => Periods(p2[0], p2[1] / 1200, k, -x) * (1 + p2[1] / 1200));
             }
         });
+        yield return ("exam-finance-late-start: the answers are right month by month", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-finance-late-start", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; var p0 = NumbersList(e.Problem[0]); double loan = p0[0], i = p0[1] / 1200; int start = (int)NumbersList(e.Problem[1])[0], end = 12 * (int)NumbersList(e.Problem[2])[0];
+                var o = NumbersList(b.Q("The balance of a loan that started late").Ask); double x = o[0]; int k = 12 * (int)o[1], missed = (int)NumbersList(b.Q("Missed payments").Ask)[0]; Is(k > start && k + missed < end, at + ": the dates");
+                // The loan as a bank keeps it: interest every month, and a payment in the months that have one.
+                double Bank(int to, Func<int, double> pay) { double owed = loan; for (int m = 1; m <= to; m++) owed += owed * i - pay(m); return owed; }
+                int count = 0; for (int m = 1; m <= end; m++) if (m >= start) count++; Close(Typed(b.Q("The number of payments")), count, 0, at + ": payments"); double least = Seek(v => Bank(end, m => m >= start ? v : 0), 0, 100, 100000); Cents(b.Q("A loan with a late first payment"), least, at + ": the plan"); Is(x > least, at + ": she pays more than the bank asks");
+                Cents(b.Q("The balance of a loan that started late"), Bank(k, m => m >= start ? x : 0), at + ": balance"); double Old(int m) => m >= start && (m <= k || m > k + missed) ? x : 0; Cents(b.Q("Missed payments"), Bank(k + missed, Old), at + ": after the hail");
+                double fresh = Seek(v => Bank(end, m => m > k + missed ? v : Old(m)), 0, 100, 100000); Cents(b.Q("A new payment, to end on time"), fresh, at + ": the new payment"); Is(fresh > x, at + ": a larger payment");
+                decimal left = (decimal)loan, last = 0; int month = 0; while (left > 0) { month++; left += left * (decimal)i; decimal pay = Math.Min(left, (decimal)Old(month)); left -= pay; last = pay; Is(month < 300, "the loan ends"); } Cents(b.Q("The last payment"), (double)last, at + ": the last payment"); Is(month > end && (double)last < x && month <= end + 12, at + ": it ends later, inside the scene");
+                foreach (var s in e.Questions) { s.Show(); b.Wait(0.02); Is(b.Read("She owes") is "?" || b.E.Controls.OfType<LabSlider>().First().Value == 0, "Show hides the amount"); Is(!e.Message.Contains($"{count}") && !e.Message.Contains($"{month}"), at + ": Show hides the numbers"); }
+                b.Set("month", month).Wait(0.02); Is(b.E.Controls.OfType<LabSlider>().First().Value % 6 == 0, "the end is hidden");
+                if (seed > 30) continue; b.AnswerAll(); Is(e.Percent == 100, "100%"); double Money(string c) { b.Q(c).Prove(); b.Wait(0.02); return NumbersList(b.Read("She owes"))[0]; }
+                Is(Money("A loan with a late first payment") == 0 && b.Read("Payment this month") == b.Q("A loan with a late first payment").Reply.Model, at + ": the plan ends"); foreach (var c in new[] { "The balance of a loan that started late", "Missed payments" }) Close(Money(c), Typed(b.Q(c)), 0.006, at + ": the scene agrees");
+                Is(Money("A new payment, to end on time") == 0 && b.Read("Payment this month") == b.Q("A new payment, to end on time").Reply.Model, at + ": on time"); Is(Money("The last payment") == 0 && b.Read("Payment this month") == b.Q("The last payment").Reply.Model, at + ": the last payment in the scene");
+                b.Set("month", start - 1).Wait(0.02); Close(NumbersList(b.Read("She owes"))[0], Periods(loan, i, start - 1), 0.006, "before the first payment"); b.Set("month", k + missed + 5).Wait(0.02); Close(NumbersList(b.Read("She owes"))[0], Bank(k + missed + 5, Old), 0.006, "five payments after the hail");
+            }
+        });
+        yield return ("exam-finance-late-start: a wrong count or balance is followed to the end", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-finance-late-start", seed); var e = (ExamProblem)b.E; var p0 = NumbersList(e.Problem[0]); double i = p0[1] / 1200; int start = (int)NumbersList(e.Problem[1])[0], end = 12 * (int)NumbersList(e.Problem[2])[0];
+                void Fail(string c, double v) { var q = b.Q(c); for (int t = 0; t < 2; t++) q.Type(Exact.Fixed(v, 2)); Is(q.Closed && q.Got == 0, $"seed {seed}: {v} is wrong"); } void Follows(string c, double v) { var q = b.Q(c); q.Type(Exact.Fixed(v, 2)); Is(q.Got == q.Marks && q.Codes[0] == "follow-through", $"seed {seed}: {v} should follow, but {q.Feedback}"); }
+                Fail("The number of payments", end - start); Follows("A loan with a late first payment", Seek(v => Periods(Periods(p0[0], i, start - 1), i, end - start, -v), 0, 100, 100000));
+                var o = NumbersList(b.Q("The balance of a loan that started late").Ask); double x = o[0], own = Math.Round(Typed(b.Q("The balance of a loan that started late")) * 0.9); int k = 12 * (int)o[1], missed = (int)NumbersList(b.Q("Missed payments").Ask)[0]; Fail("The balance of a loan that started late", own);
+                double now = Periods(own, i, missed); Follows("Missed payments", now); Follows("A new payment, to end on time", Seek(v => Periods(now, i, end - k - missed, -v), 0, 100, 100000)); double left = now; while (left * (1 + i) > x) left += left * i - x; Follows("The last payment", left * (1 + i));
+            }
+        });
         yield return ("exam-finance-sinking-fund: the answers are right month by month", () =>
         {
             for (int seed = 1; seed <= 200; seed++)

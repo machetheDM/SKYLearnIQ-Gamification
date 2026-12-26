@@ -16,3 +16,27 @@ def FinanceStudent():
     gown += [pipe("sash", [(s * 0.13, -0.17, 1.35), (s * 0.1, -0.29, 1.15), (s * 0.12, -0.31, 0.8)], 0.035, mat("Paint", "B91C1C"), 8) for s in (-1, 1)]
     join("Gown", gown + [pipe("sleeve", [(s * 0.2, 0, 1.31), (s * 0.29, -0.03, 1.08), (s * 0.16, -0.2, 1.0)], 0.075, k, 8) for s in (-1, 1)])
     join("Cap", [tube("band", 0.15, 0.1, (0, 0.01, 1.68), k, seg=18), box("board", (0.42, 0.42, 0.025), (0, 0.01, 1.745), k), pipe("cord", [(0, 0.01, 1.77), (0.18, -0.12, 1.765), (0.2, -0.15, 1.56)], 0.012, mat("Paint", "F5C542"), 6)])
+
+
+@model
+def FinancePump():
+    """A solar pump on a farm: a panel on a post, a water tank on a stand and two rows of vines. 3,6 m wide. Its middle is the origin. Water is the flow from the tank's pipe."""
+    steel, wood, soil, leaf, grape = STEEL, mat("Matte", "7A5638"), mat("Matte", "A9764A"), mat("Matte", "4D8B3B"), mat("Matte", "6B2F7A")
+    tank = [lathe("tank", [(0, 1.3), (0.62, 1.3), (0.65, 1.36), (0.65, 2.3), (0.6, 2.4), (0.25, 2.6), (0.2, 2.68), (0, 2.68)], mat("Paint", "2F7D5B"), at=(-0.95, 0.2, 0), seg=26)]
+    tank += [tube("ring", 0.665, 0.05, (-0.95, 0.2, z), mat("Paint", "276B4D"), seg=26) for z in (1.6, 1.85, 2.1)]
+    stand = [box("top", (1.45, 1.45, 0.08), (-0.95, 0.2, 1.26), wood)] + [box("leg", (0.1, 0.1, 1.24), (-0.95 + a * 0.6, 0.2 + b * 0.6, 0.62), wood) for a in (-1, 1) for b in (-1, 1)] + [box("rail", (1.2, 0.05, 0.08), (-0.95, -0.4, 0.62), wood)]
+    join("Tank", tank + stand + [pipe("pipe", [(-0.3, 0.05, 1.45), (-0.12, 0.0, 1.4), (-0.1, 0, 0.75)], 0.045, steel, 8)])
+    join("Water", [pipe("water", [(-0.1, 0, 0.75), (-0.1, 0, 0.12)], 0.035, mat("Glass", "4DB6E8"), 8)])
+    panel = [tube("post", 0.05, 1.5, (0.95, 0.35, 0.75), steel, seg=10)]
+    face = [box("frame", (1.5, 0.06, 1.0), (0, 0, 0), WHITE, 0.01)] + [box("cell", (0.33, 0.03, 0.44), (-0.54 + 0.36 * a, -0.03, -0.235 + 0.47 * b), mat("Paint", "1E3A6E")) for a in range(4) for b in range(2)]
+    for p in face:
+        x, y, z = p.location
+        t = math.radians(-35)
+        p.location = (0.95 + x, 0.3 + y * math.cos(t) - z * math.sin(t), 1.62 + y * math.sin(t) + z * math.cos(t))
+        p.rotation_euler[0] = t
+    join("Panel", panel + face)
+    vines = [box("bed", (3.6, 1.0, 0.08), (0, -0.55, 0.04), soil, 0.02)]
+    for x in (0.25, 0.85, 1.45):
+        vines += [tube("stem", 0.03, 0.55, (x, -0.55, 0.33), wood, seg=6), ball("leaf", 0.2, (x, -0.55, 0.68), leaf), ball("leaf", 0.15, (x + 0.17, -0.58, 0.6), leaf), ball("leaf", 0.15, (x - 0.17, -0.53, 0.62), leaf)]
+    join("Vines", vines)
+    join("Grapes", [ball("grape", 0.05, (x + dx, -0.74, 0.52 - dz), grape) for x in (0.25, 0.85, 1.45) for dx, dz in ((-0.05, 0), (0.05, 0), (0, 0.07))])
