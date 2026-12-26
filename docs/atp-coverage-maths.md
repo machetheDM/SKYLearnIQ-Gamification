@@ -55,11 +55,12 @@ only its own section.
 | Exponential graph: asymptote, increasing and decreasing | `exponential-pond`, `exam-functions-exponential-parabola`\* |
 | Transformations: f(x) + q, f(x + p), −f(x), f(−x), af(x) | `graph-shifter`, `exam-functions-shift-reflect`\* |
 | Average gradient; where a graph increases or decreases | `average-gradient-road`\*, `exam-functions-bridge-cable`\* |
-| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`\*, `exam-functions-line-parabola`\*, `exam-functions-exponential-parabola`\* |
+| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`\*, `exam-functions-exponential-parabola`\* |
 | Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`, `exam-functions-mirror-parabola`\*, `exam-functions-inverse-line`\* |
 | Definition of a logarithm; graph of y = log<sub>b</sub> x for b > 1 and 0 < b < 1 | `log-ladder`, `exam-functions-log-graph`\*, `exam-functions-log-inverse`\* |
 | Domain, range, intercepts and asymptotes of the inverse next to those of the function; f<sup>−1</sup>(x) against 1/f(x); the inverse written as x = f(y) | `mirror-inverse` |
 | Inequalities solved from a graph, such as log<sub>2</sub> x ≤ 3 or 2<sup>x</sup> > 8; the domain x > 0 in the answer | `log-ladder` |
+| The notation f(−x), −f(x), f(x + a) and f(x) + q: what each one does to a given graph and its turning point, without the equation | `compare-graphs` |
 
 ### Finance, growth and decay (15 marks)
 

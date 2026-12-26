@@ -287,7 +287,7 @@ namespace Quest.Lab
                 Concept = "Formula for the distance PQ", Marks = 2, Level = 2, Ask = $"Again {both}, which meet at {A} and {B}. P lies on `f` and Q lies on `g`, with the same `x`, between A and B. Write the length of PQ in terms of `x`, in the simplest form.",
                 Reply = Reply.Expression(far, Form.NoBrackets), Slips = { new Slip { Code = "lower-minus-upper", Typed = () => Poly("x", p.A, p.B - p.M, p.C - p.K), Help = "That is negative between A and B, and a length can't be negative. Which graph is higher there?" }, new Slip { Code = "brackets", Typed = () => Poly("x", -p.A, p.M + p.B, p.K + p.C), Help = "You subtract all of `f(x)`. Put it in brackets, and then change the sign of every term." } },
                 Working = () => new[] { $"Between A and B, `g` is higher: `PQ = g(x) - f(x) = {G} - ({F})`", $"`PQ = {far}`" },
-                Show = Pose(p, 2, false, "The rope PQ goes from the lower graph to the upper graph. Which one is higher between A and B?", both, Math.Floor(p.Middle)), Prove = Pose(p, 2, true, "Move `x`, and compare the reading PQ with your formula.", $"`PQ = {far}`", mid)
+                Show = Pose(p, 2, false, "The rope PQ goes from the lower graph to the upper graph. Which one is higher between A and B?", both, p.X1 + 1), Prove = Pose(p, 2, true, "Move `x`, and compare the reading PQ with your formula.", $"`PQ = {far}`", p.X1 + 1)
             };
             Questions.Add(distance);
             Questions.Add(new Question
