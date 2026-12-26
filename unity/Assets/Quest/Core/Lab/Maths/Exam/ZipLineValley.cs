@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Quest.Lab.AlgebraExamParts;
 using static Quest.Lab.Exact;
+using static Quest.Lab.FunctionsExamParts;
 
 namespace Quest.Lab
 {
@@ -125,7 +125,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.3", Concept = "Range of a parabola", Marks = 1, Level = 1, Ask = "Write down the range of `f`.", Reply = Hinted(Reply.Interval($"y >= {Q}"), "such as y > 3"), Follow = () => After(turn, s => Reply.Interval($"y >= {Num(Expr.Read(s.Substring(s.IndexOf(';') + 1).TrimEnd(' ', ')')).Value)}")),
+                Number = "1.3", Concept = "Range of a parabola", Marks = 1, Level = 1, Ask = "Write down the range of `f`.", Reply = Hinted(Reply.Interval($"y >= {Q}"), "such as y > 3"), Follow = () => After(turn, s => Reply.Interval($"y >= {Num(Pair(s).y)}")),
                 Slips = { new Slip { Code = "range-upside-down", Typed = () => $"y <= {Q}", Help = "Does the ground go up or down when you leave D?" }, new Slip { Code = "used-x-of-turning-point", Typed = () => $"y >= {P}", Help = "The range is about `y`. Which coordinate of D do you need?" }, new Slip { Code = "equal-left-out", Typed = () => $"y > {Q}", Help = "D itself is a point of the graph." } },
                 Working = () => new[] { $"D is the lowest point, so `y >= {Q}`. In interval notation: `y elem [{Q} ; oo)`." },
                 Show = Ride(early, "The dashed line goes through D. Is there ground below this line? Is there ground above it?", Floor), Prove = Ride(P.Value, $"No point of f is lower than {Say(Q.Value)}. Every larger y is on the graph.", Floor)
@@ -133,7 +133,7 @@ namespace Quest.Lab
             Questions.Add(equation = new Question
             {
                 Number = "1.4", Concept = "Equation of a line through two points", Marks = 3, Level = 2, Ask = "Determine the equation of `g` in the form `y = mx + c`.", Reply = Reply.Equation($"y = {TextG}", "y"),
-                Follow = () => After(roots, s => { var v = Values(s); double r = v.Length < 2 ? C : C > A ? v.Min() : v.Max(); return Math.Abs(r - Math.Round(r)) > 1e-9 || r == C ? null : Reply.Equation($"y = {Sum((Yc / (C - (int)Math.Round(r)), "x"), (-Yc / (C - (int)Math.Round(r)) * (int)Math.Round(r), ""))}", "y"); }),
+                Follow = () => After(roots, s => { var v = AlgebraExamParts.Values(s); double r = v.Length < 2 ? C : C > A ? v.Min() : v.Max(); return Math.Abs(r - Math.Round(r)) > 1e-9 || r == C ? null : Reply.Equation($"y = {Sum((Yc / (C - (int)Math.Round(r)), "x"), (-Yc / (C - (int)Math.Round(r)) * (int)Math.Round(r), ""))}", "y"); }),
                 Slips = { new Slip { Code = "sign-of-c", Typed = () => $"y = {Sum((M, "x"), (-K, ""))}", Help = "The gradient is right. Substitute A again to find `c`." }, new Slip { Code = "sign-of-gradient", Typed = () => $"y = {Sum((-M, "x"), (M * A, ""))}", Help = "Does the cable go up or down from left to right?" }, new Slip { Code = "used-the-other-intercept", Typed = () => $"y = {Sum((Yc / (C - B), "x"), (-Yc / (C - B) * B, ""))}", Help = "That line goes through B and C. At which end is the cable fixed?" } },
                 Working = () => new[] { $"`A({A} ; 0)` and `C({C} ; {Yc})`", $"`m = ({Yc} - 0)/({C} - {Sub(A)}) = {M}`", $"`0 = {(M == 1 ? "" : M == -1 ? "-" : $"{M}")}({A}) + c`, so `c = {K}`", $"`y = {TextG}`" },
                 Show = Ride(A, "The cable is fixed at A and at C. You know both points now."), Prove = Ride(0, $"The rider is at x = 0. Here the line has its y-intercept: {Say(K.Value)}.")
@@ -169,9 +169,7 @@ namespace Quest.Lab
                 Show = Look(2, "Both graphs have moved sideways by the same distance. The dashed lines show the two roots on the x-axis. On which side of the y-axis is each root?", () => c.Value = Math.Abs(Low) > Up ? Low - 1 : Up + 1), Prove = Look(2, $"With c = {Say(Math.Floor(Mid.Value))} there is one root on each side of the y-axis. Move c to {Say(Low)} and to {Say(Up)}: then one root is 0.", () => c.Value = Math.Floor(Mid.Value))
             });
         }
-        static string Say(double v) => Quest.Text.Num(v, 3);
         static string Roots(int p, int q) => $"x = {Math.Min(p, q)} or x = {Math.Max(p, q)}";
-        static Reply Hinted(Reply r, string hint) { r.Hint = hint; return r; }
 
         /// <summary>The longest PQ for the line that the learner found, if that line is above the ground somewhere.</summary>
         Reply OwnLongest(string typed)
