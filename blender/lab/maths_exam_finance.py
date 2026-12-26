@@ -61,3 +61,58 @@ def FinanceTrailer():
     skin, bread = mat("Matte", "7A4B2E"), mat("Matte", "D69A4E")
     cook = [ball("head", 0.14, (0.3, -0.8, 1.5), skin), ball("scarf", 0.145, (0.3, -0.77, 1.55), mat("Matte", "F2B441")), box("top", (0.36, 0.1, 0.24), (0.3, -0.76, 1.2), mat("Matte", "0F766E"), 0.04)] + [ball("eye", 0.017, (0.3 + s * 0.05, -0.93, 1.52), BLACK) for s in (-1, 1)]
     join("Food", cook + [t for x in (-0.85, -0.5, -0.15) for t in (box("bread", (0.2, 0.18, 0.13), (x, -0.88, 1.13), bread, 0.03), box("chips", (0.13, 0.11, 0.08), (x, -0.88, 1.22), mat("Matte", "F5C542"), 0.01))])
+
+
+@model
+def FinanceMarimba():
+    """A marimba on a wooden stand, 2,5 wide and 1,1 high, facing the viewer. Its middle is the origin. Notes shows when the band plays."""
+    wood, dark, beater = mat("Matte", "8A5A33"), mat("Matte", "5B3A22"), mat("Paint", "DC2626")
+    parts = [box("rail", (2.5, 0.07, 0.09), (0, y, 0.9 + 0.6 * y), dark, 0.01) for y in (-0.3, 0.3)]
+    parts += [box("leg", (0.09, 0.08, 0.9 + 0.6 * y), (s * 1.12, y, 0.45 + 0.3 * y), dark, 0.01) for s in (-1, 1) for y in (-0.3, 0.3)] + [box("foot", (0.09, 0.8, 0.08), (s * 1.12, 0, 0.12), dark, 0.01) for s in (-1, 1)]
+    lean = math.radians(32)                                     # the bars lean towards the viewer, so that you can see them from the street
+    colours = ("DC2626", "EA7A17", "F2B441", "16A34A", "0F766E", "2563EB")
+    for n in range(10):
+        x, wide = -1.03 + 0.229 * n, 0.95 - 0.05 * n
+        bar = box("bar", (0.2, wide, 0.05), (0, 0, 0), mat("Paint", ("E0A45C", "C98542")[n % 2]), 0.012)
+        bar.data.transform(Matrix.Rotation(lean, 4, "X"))
+        bar.location = (x, 0, 0.98)
+        parts += [bar, tube("pipe", 0.095, 0.7 - 0.04 * n, (x, -0.2, 0.8 - (0.7 - 0.04 * n) / 2), mat("Paint", colours[n % 6]), seg=12)]
+    for a, b in (((-0.95, -0.7, 0.95), (-0.6, -0.12, 1.0)), ((0.6, -0.7, 0.95), (0.25, -0.12, 1.0))):
+        parts += [pipe("stick", [a, b], 0.016, wood, 6), ball("beater", 0.055, b, beater)]
+    join("Body", parts)
+    note = mat("Paint", "7C3AED")
+    notes = []
+    for x, z in ((-0.7, 1.55), (0.05, 1.8), (0.75, 1.5)):
+        notes += [ball("head", 0.085, (x, -0.1, z), note), box("stem", (0.03, 0.03, 0.42), (x + 0.075, -0.1, z + 0.2), note), box("flag", (0.17, 0.03, 0.07), (x + 0.14, -0.1, z + 0.39), note)]
+    join("Notes", notes)
+
+
+@model
+def FinanceTractor():
+    """A farm tractor in metres, 3,9 m long and 2,7 m high, facing right. Its wheels stand on z = 0. Rust1 to Rust3 show its age."""
+    red, k, glass, rim = mat("Paint", "D62828"), mat("Paint", "2B2F36"), mat("Glass", "9CC3DD"), mat("Paint", "F2B441")
+    parts = [box("bonnet", (1.65, 0.78, 0.62), (0.95, 0, 1.28), red, 0.1), box("grille", (0.08, 0.6, 0.5), (1.79, 0, 1.24), k, 0.02), box("belly", (2.5, 0.42, 0.4), (0.55, 0, 0.82), k, 0.04), box("axle", (0.18, 1.5, 0.16), (1.25, 0, 0.48), k), tube("rear axle", 0.13, 1.7, (-0.85, 0, 0.88), k, "Y", 12)]
+    parts += [tube("exhaust", 0.045, 1.1, (0.65, 0.28, 2.0), k, seg=10), tube("cap", 0.06, 0.12, (0.65, 0.28, 2.55), STEEL, seg=10), box("step", (0.4, 0.3, 0.06), (0.05, -0.62, 0.72), k)] + [box("lamp", (0.05, 0.16, 0.12), (1.8, y, 1.45), LAMP, 0.02) for y in (-0.26, 0.26)]
+    parts += [box("floor", (1.25, 1.2, 0.12), (-0.55, 0, 1.12), red, 0.03), box("back", (0.12, 1.1, 0.5), (-1.12, 0, 1.4), red, 0.03), box("roof", (1.5, 1.35, 0.13), (-0.52, 0, 2.62), red, 0.05), box("seat", (0.4, 0.45, 0.12), (-0.72, 0, 1.5), k, 0.03), box("rest", (0.1, 0.45, 0.5), (-0.92, 0, 1.78), k, 0.03)]
+    parts += [pipe("post", [(x, y, 1.15), (x + dx, y, 2.58)], 0.035, k, 8) for x, dx in ((-1.12, 0.02), (0.08, -0.05)) for y in (-0.56, 0.56)] + [pipe("steer", [(0.0, 0, 1.45), (-0.2, 0, 1.78)], 0.025, k, 8), tube("wheel", 0.17, 0.03, (-0.22, 0, 1.8), k, seg=16), box("screen", (0.03, 1.02, 1.0), (0.06, 0, 2.05), glass)]
+    for y in (-0.72, 0.72):
+        parts += [box("guard", (1.05, 0.4, 0.1), (-0.85, y * 0.98, 1.83), red, 0.04), box("guard", (0.1, 0.4, 0.4), (-0.33, y * 0.98, 1.63), red, 0.03)]
+        for x, r, w in ((-0.85, 0.88, 0.42), (1.25, 0.48, 0.28)):
+            parts += [tube("tyre", r, w, (x, y, r), RUBBER, "Y", 28), tube("rim", r * 0.58, w + 0.03, (x, y, r), rim, "Y", 20), tube("hub", r * 0.2, w + 0.07, (x, y, r), STEEL, "Y", 12)]
+            for n in range(14):
+                a = n * math.tau / 14
+                lug = box("lug", (0.09, w * 0.96, 0.07), (0, 0, 0), RUBBER)
+                lug.data.transform(Matrix.Rotation(-a, 4, "Y"))
+                lug.location = (x + r * math.cos(a), y, r + r * math.sin(a))
+                parts.append(lug)
+    join("Body", parts)
+
+    def patch(name, spots, m):
+        out = []
+        for x, z, r in spots:
+            ring = [(x + r * f * math.cos(i * math.tau / 9), z + r * 0.72 * f * math.sin(i * math.tau / 9)) for i, f in enumerate((1, 0.8, 1.05, 0.75, 1, 0.85, 1.1, 0.8, 0.9))]
+            out.append(side_profile("patch", ring, 0.8, m, bevel=0.004))
+        join(name, out)
+    patch("Rust1", [(1.5, 1.12, 0.17), (0.55, 1.42, 0.13)], mat("Matte", "9A5B34"))
+    patch("Rust2", [(1.0, 1.1, 0.2), (1.45, 1.45, 0.12)], mat("Matte", "8A4F2C"))
+    patch("Rust3", [(0.4, 1.12, 0.18), (1.1, 1.45, 0.15), (0.75, 1.25, 0.12)], mat("Matte", "6F3D22"))
