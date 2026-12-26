@@ -222,5 +222,80 @@ public static partial class LabTests
                 string p = b.Q("Probability from counting").Ask; char start = p.Split(new[] { "starts with " }, StringSplitOptions.None)[1][0]; int some = 0, good = 0; for (int i = 0; i < 10000; i++) { string s = i.ToString("0000"); if (s.Distinct().Count() < 4) continue; some++; if (s[0] == start && (s[3] - '0') % 2 == (p.Contains("an odd") ? 1 : 0)) good++; } Close(A("Probability from counting"), (double)good / some, 1e-9, at + "probability");
             }
         });
+        yield return ("seats-in-a-row: a patient learner makes every order, and the calculation gives the same number", () =>
+        {
+            for (int seed = 1; seed <= 24; seed++)
+            {
+                var b = new Bench("seats-in-a-row", seed); var s = b.E.Scene; string[] warm = { "DC2626", "F59E0B", "DB2777" }, grey = { "DDE1E6", "B4BCC6" };
+                int Cells(Func<string, bool> c) => s.Shapes.Where(x => x.Visible && x.Bright && c(x.Colour) && x.Colour != "0F172A").Sum(x => x.Points.Length / 12);
+                for (int round = 0; round < 5; round++)
+                {
+                    b.E.Step(0.02); string say = b.E.Message; var letters = Enumerable.Range(0, 5).Select(i => s.Signs.First(x => x.Id == "chest" + i).Text[0]).ToArray(); Is(say.StartsWith($"Round {round + 1}."), say);
+                    // Read the rule as a learner does, and judge every order with it.
+                    var named = System.Text.RegularExpressions.Regex.Matches(say.Substring(9), @"\b[A-E]\b").Where(_ => round < 4).Select(m => m.Value[0]).ToArray(); int accepted = 0; var words = new HashSet<string>();
+                    foreach (var o in Arrange("01234"))
+                    {
+                        string row = string.Concat(o.Select(c => letters[c - '0'])); var at = named.Select(c => row.IndexOf(c)).OrderBy(i => i).ToArray();
+                        bool ok = round == 0 || round == 4 || round == 1 && at[2] == at[0] + 2 || round == 2 && at[1] != at[0] + 1 || round == 3 && at[0] == 0 && at[1] == 4;
+                        if (!ok || seed < 4) { foreach (char c in o) b.Press("learner" + c); int now = int.Parse(b.Read("Rows on the board")); Is(now == accepted + (ok ? 1 : 0), $"seed {seed}, {row}: {b.E.Message}"); if (!ok) Is(b.E.Message.Contains("break") || b.E.Message.Contains("does not go"), b.E.Message); if (ok) accepted++; b.Press("clear"); }
+                        if (ok) words.Add(row);
+                    }
+                    Is(named.Length == new[] { 0, 3, 2, 2, 0 }[round], "named: " + say); b.E.Record(); Is(b.E.Table.Rows.Count == round, "nothing to record yet"); int opened = 0; string plan = "";
+                    foreach (int p in new[] { 0, 1, 2 }) for (int x = 1; x <= 6; x++) for (int y = 1; y <= 5; y++)
+                    {
+                        if (opened > 0 || round == 0 && (y > 1 || p > 0)) continue; b.Set("a", x); if (round > 0) { b.Set("b", y); ((LabChoice)b.E.Controls.First(c => c.Id == "plan")).Set(p); } b.Press("open"); if (b.E.Message.StartsWith("The board stays empty")) continue; opened++;
+                        double v = Fact(x) * Fact(y); if (round > 0) v = p == 0 ? v : p == 1 ? 120 - v : (double)Fact(x) / Fact(y); Close(v, words.Count, 0, $"seed {seed}, round {round + 1}: the calculation"); plan = $"{x} {y} {p}";
+                    }
+                    Is(opened == 1, $"round {round + 1}: opened {opened}"); b.Wait(0.1); int shown = Cells(c => !grey.Contains(c));
+                    if (round == 4) { Is(shown == 600 && Cells(c => grey.Contains(c)) == 0, "120 rows in two colours"); b.Pick("paint", "One colour").Wait(0.1); shown = Cells(c => !grey.Contains(c)); }
+                    Is(shown == 5 * words.Count && Cells(c => grey.Contains(c)) == 600 - shown, $"seed {seed}, round {round + 1}: {shown} cells for {words.Count} orders"); if (round > 0) { string f = System.Text.RegularExpressions.Regex.Replace(b.E.Formula().Trim('`'), @"col\(\w+ ; (\d!)\)", "$1"); Close(Expr.Read(f.Split('=')[0]).Value, words.Count, 0, f); Is(f.EndsWith($"= {words.Count}"), f); }
+                    // The dark frame goes round the learner's own row.
+                    if (b.E.Controls.First(c => c.Id == "clear").Visible()) b.Press("clear"); foreach (int i in new[] { 1, 3, 0, 2, 4 }) b.Press("learner" + i); b.Wait(2.5);
+                    var frame = s.Shapes.First(x => x.Colour == "0F172A" && x.Bright); if (frame.Visible) { double Mid(Shape x, int k) { var q = Enumerable.Range(0, x.Points.Length / 3).Select(i => x.Points[3 * i + k]).ToArray(); return (q.Min() + q.Max()) / 2; } double fy = Mid(frame, 1), fx = Mid(frame, 0); var tint = Enumerable.Range(0, 5).Select(i => s.Props.First(q => q.Tap == "learner" + i)["Shirt"].Colour).ToArray(); var inside = new List<(double x, string c)>(); foreach (var x in s.Shapes.Where(q => q.Visible && q.Bright && q != frame && !grey.Contains(q.Colour))) for (int i = 0; i + 11 < x.Points.Length; i += 12) { double cx = (x.Points[i] + x.Points[i + 3] + x.Points[i + 6] + x.Points[i + 9]) / 4, cy = (x.Points[i + 1] + x.Points[i + 4] + x.Points[i + 7] + x.Points[i + 10]) / 4; if (Math.Abs(cy - fy) < 0.1 && Math.Abs(cx - fx) < 0.7) inside.Add((cx, x.Colour)); } if (inside.Count > 0) Is(inside.OrderBy(q => q.x).Select(q => q.c).SequenceEqual(new[] { 1, 3, 0, 2, 4 }.Select(i => tint[i])), $"seed {seed}, round {round + 1}: the frame is round another row"); }
+                    var seated = Enumerable.Range(0, 5).Select(i => s.Props.First(q => q.Tap == "learner" + i)).OrderBy(q => q.At.X).Select(q => q.Tap).ToArray(); Is(string.Concat(seated.Select(q => q.Last())) == "13024", "the learners sit in this order: " + string.Concat(seated)); Is(s.Props.Where(q => q.Tap != "").All(q => q.At.Z > 2 && q.At.Y > 0), "on their chairs");
+                    b.Record(); Close(b.E.Table.Rows[round][2].Number, words.Count, 0, "the table"); if (round < 4) b.Press("next"); else Is(!b.E.Controls.First(c => c.Id == "next").Visible(), "the last round");
+                }
+                b.E.DeleteRow(1); b.Press("next").Wait(0.1); Is(b.E.Message.StartsWith("Round 2."), "a deleted round comes back: " + b.E.Message);
+            }
+        });
+        yield return ("seats-in-a-row: the answers agree with a list of all the orders", () =>
+        {
+            var known = new Dictionary<string, double>(); double Many(string what, Func<double> count) => known.TryGetValue(what, out double v) ? v : known[what] = count();
+            // Every order of n places, without a formula: how many pass the test. The letters a, b, c ... are different people.
+            double Pass(int n, Func<string, bool> ok) => Arrange("abcdefgh".Substring(0, n)).Count(ok); bool Block(string o, string who) { var at = who.Select(c => o.IndexOf(c)).ToArray(); return at.Max() - at.Min() == who.Length - 1; }
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("seats-in-a-row", seed); double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; int[] N(string c) => NumbersList(b.Q(c).Ask).Select(v => (int)v).ToArray(); string at = $"seed {seed}: ";
+                int n = N("All in a row")[0]; Close(A("All in a row"), Many("all" + n, () => Pass(n, _ => true)), 0, at + "all");
+                var c = N("One block"); Is(c[0] == c[1] && c[2] < c[0] - 1, at + "cars"); Close(A("One block"), Many($"cars{c[0]},{c[2]}", () => Pass(c[0], o => Block(o, "abcdefgh".Substring(0, c[2])))), 0, at + "taxis");
+                int p = N("Not next to each other")[0]; Close(A("Not next to each other"), Many("photo" + p, () => Pass(p, o => !o.Contains("ab") && !o.Contains("ba"))), 0, at + "photo");
+                var g = N("A rule for the ends"); Close(A("A rule for the ends"), Many($"girls{g[0]},{g[1]}", () => Pass(g[0] + g[1], o => o[0] - 'a' < g[0] && o[o.Length - 1] - 'a' < g[0])), 0, at + "girls");
+                string word = b.Q("Equal letters, as the same").Ask.Split(' ').First(w => w.Length > 5 && w.All(char.IsUpper)); Is(b.Q("Equal letters, as different letters").Ask.Contains(word), at + word); Close(A("Equal letters, as different letters"), Many("different" + word, () => Pass(word.Length, _ => true)), 0, at + "different"); Close(A("Equal letters, as the same"), Many("same" + word, () => Arrange("abcdefgh".Substring(0, word.Length)).Select(o => string.Concat(o.Select(q => word[q - 'a']))).Distinct().Count()), 0, at + word);
+                var k = N("Probability with blocks"); string all = "abcdefgh"; int d = k[0], e = k[1], s = k[2]; Close(A("Probability with blocks"), Many($"concert{d},{e},{s}", () => Pass(d + e + s, o => Block(o, all.Substring(0, d)) && Block(o, all.Substring(d, e)) && Block(o, all.Substring(d + e, s))) / Pass(d + e + s, _ => true)), 1e-12, at + "concert");
+                Is(b.E.Total == 16, "16 marks"); foreach (var q in b.E.Questions) foreach (var x in q.Slips) foreach (var y in q.Slips) Is(x.Code == y.Code || !q.Reply.Same(x.Typed(), y.Typed()), $"{at}{q.Concept}: {x.Code} and {y.Code} are the same number, so the help may be wrong"); if (seed > 12) continue;
+                // An earlier wrong answer still earns the marks of the division.
+                var q1 = b.Q("Equal letters, as different letters"); var q2 = b.Q("Equal letters, as the same"); int wrong = word.Length == 7 ? 5080 : 744; q1.Type($"{wrong}"); q1.Type($"{wrong}"); q2.Type($"{wrong / (word == "BANANA" ? 12 : 4)}"); Is(q2.Got == 2, $"{at}{word}: {q2.Got} marks, {q2.Feedback}");
+            }
+        });
+        yield return ("seats-in-a-row: the pictures of the questions show what the text says", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("seats-in-a-row", seed); var s = b.E.Scene; int Cells(bool grey) => s.Shapes.Where(x => x.Visible && x.Bright && x.Colour != "0F172A" && (x.Colour == "DDE1E6" || x.Colour == "B4BCC6") == grey).Sum(x => x.Points.Length / 12);
+                void See(string c) { b.Q(c).Show(); b.Wait(4); } string Row() => string.Concat(s.Props.Where(q => q.Tap != "" && q.At.Z > 2).OrderBy(q => q.At.X).Select(q => q.Tap.Last()));
+                See("Not next to each other"); int apart = Arrange("01234").Count(o => !o.Contains("01") && !o.Contains("10")); Is(Cells(false) == 5 * apart && Cells(true) == 600 - 5 * apart, $"{Cells(false)} cells"); Is(Row() == "02134", Row());
+                See("Probability with blocks"); int groups = Arrange("01234").Count(o => (o.Contains("01") || o.Contains("10")) && (o.Contains("23") || o.Contains("32"))); Is(Cells(false) == 5 * groups && Cells(true) == 600 - 5 * groups, $"{Cells(false)} cells"); Is(Row() == "01234", Row());
+                foreach (string c in new[] { "Equal letters, as different letters", "Equal letters, as the same" })
+                {
+                    See(c); var hung = s.Props.Where(q => q.Visible && q.Model.Name == "ProbabilityShirt").OrderBy(q => q.At.X).ToArray(); string word = string.Concat(s.Signs.Where(q => q.Visible && q.Parent?.Model.Name == "ProbabilityShirt").OrderBy(q => q.Parent.At.X).Select(q => q.Text)); Is(b.Q(c).Ask.Contains(word) && hung.Length == word.Length, word);
+                    Is(hung.Select(q => q["Shirt"].Colour).Distinct().Count() == (c.EndsWith("same") ? word.Distinct().Count() : word.Length), "colours"); if (c.EndsWith("same")) for (int i = 0; i < word.Length; i++) for (int j = 0; j < i; j++) Is((word[i] == word[j]) == (hung[i]["Shirt"].Colour == hung[j]["Shirt"].Colour), "equal letters have equal colours");
+                }
+                See("One block"); Is(Row() == "30124" && Cells(false) + Cells(true) == 0, Row()); See("A rule for the ends"); Is(Row() == "01", Row()); See("All in a row"); Is(Row() == "20", Row());
+                b.Press("back").Wait(3); Is(Row() == "" && Cells(false) + Cells(true) == 0 && b.E.Message.StartsWith("Round 1."), "back to the round");
+            }
+        });
     }
+    /// <summary>Every order of these letters, one after the other, made by putting each letter into every place.</summary>
+    static IEnumerable<string> Arrange(string of) => of.Length < 2 ? new[] { of } : Arrange(of.Substring(1)).SelectMany(o => Enumerable.Range(0, of.Length).Select(i => o.Insert(i, of.Substring(0, 1))));
+    static long Fact(int n) => n < 2 ? 1 : n * Fact(n - 1);
 }

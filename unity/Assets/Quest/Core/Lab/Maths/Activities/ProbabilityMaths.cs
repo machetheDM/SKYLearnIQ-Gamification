@@ -12,6 +12,7 @@ namespace Quest.Lab
             () => new TwoWayTable(),
             () => new ManyTries(),
             () => new NumberPlates(),
+            () => new SeatsInARow(),
         };
     }
 }
