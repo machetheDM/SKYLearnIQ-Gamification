@@ -200,5 +200,39 @@ public static partial class LabTests
                 var r = b.Q("Use independence to find a number"); int times = (int)NumbersList(((ExamProblem)b.E).Problem[4].Split('=')[1])[0], more = times, k = (int)A("Only the third event"); int mine = (int)A("Use independence to find a number") - more; r.Type($"{mine}"); r.Type($"{mine}"); Bench.Answer(b.Q("Fill in a Venn diagram with three events")); b.Wait(0.1); Is(Paws("Three") > 0, at + "no kudus yet"); var last = b.Q("Only the third event"); last.Type($"{k + times - 1}"); Is(last.Got == 3, at + last.Feedback);
             }
         });
+        yield return ("exam-probability-rain-traffic: the answers agree with counting mornings, people and tickets", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-probability-rain-traffic", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double A(string c) => Expr.Read(b.Q(c).Reply.Model.Replace("R", "").Replace("\u00a0", "")).Value;
+                // 400 mornings in blocks: 20 rows for the weather, and 20 places in each row.
+                var one = NumbersList(e.Problem[0]); int wet = (int)one[0] / 5, w = (int)one[1] / 5, d = (int)one[2] / 5, good = 0, both = 0; for (int row = 0; row < 20; row++) for (int k = 0; k < 20; k++) { bool rain = row < wet, late = k < (rain ? w : d); if (!late) good++; if (rain && late) both++; }
+                Close(A("P(not) over two routes of a tree"), good / 400.0, 1e-9, at + "not late"); var gaps = b.Q("A tree diagram from percentages").Gaps; double[] first = { wet / 20.0, w / 20.0, d / 20.0 };
+                for (int i = 0; i < 3; i++) { var g = gaps.All[i]; Is(g.Options.Distinct().Count() == 4, at + "options " + i); for (int k = 0; k < 4; k++) { var n = NumbersList(g.Options[k].Replace("0.", "0,")); Is((Math.Abs(n[0] - first[i]) < 1e-9 && Math.Abs(n[1] - 1 + first[i]) < 1e-9) == (k == g.Right), $"{at}gap {i}: {g.Options[k]}"); } }
+                // Tea: try every number of cups on a dry morning, and sell the drinks of 20 mornings.
+                var two = NumbersList(e.Problem[1]); int people = (int)two[0], often = e.Problem[1].Contains(" twice ") ? 2 : e.Problem[1].Contains("three times") ? 3 : 4; var fits = Enumerable.Range(1, people).Where(c => often * c <= people && Math.Abs(wet * often * c + (20 - wet) * c - two[1] * 20 * people) < 1e-6).ToArray(); Is(fits.Length == 1 && fits[0] == A("An unknown x on the branches"), $"{at}cups: {string.Join(", ", fits)}");
+                // Traffic lights: 1 000 journeys, one for each number from 000 to 999. A digit below the limit is a red light.
+                double q = NumbersList(e.Problem[2])[0]; int stop = (int)Math.Round(q * 10); Close(A("At least two out of three"), Enumerable.Range(0, 1000).Count(n => (n / 100 < stop ? 1 : 0) + (n / 10 % 10 < stop ? 1 : 0) + (n % 10 < stop ? 1 : 0) >= 2) / 1000.0, 1e-9, at + "red lights");
+                // Tickets: after all the pay-outs, Nosipho has the part of the money that was planned.
+                var four = NumbersList(e.Problem[3]); double paid = A("Expected number from a probability"), left = four[1] * four[0] - paid * A("Pay-out for a planned profit"); Close(paid, four[1] * both / 400.0, 1e-9, at + "tickets that pay out"); Close(left / (four[1] * four[0]), four[2] / 100, 1e-9, at + "the part that she keeps"); Is(paid >= 10, at + "enough tickets pay out");
+                foreach (var ask in b.E.Questions.Where(k => k.Reply != null)) foreach (var slip in ask.Slips) Is(ask.Reply.Judge(slip.Typed()).Is == Judged.Wrong, $"{at}the slip {slip.Code} ({slip.Typed()}) is not wrong");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 19, at + "all the marks");
+            }
+        });
+        yield return ("exam-probability-rain-traffic: the widths of the roads are the probabilities", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("exam-probability-rain-traffic", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; b.Wait(0.1); Is(b.E.Scene.Signs.Count(s => s.Visible && s.Text == "?") == 6 && !b.E.Scene.Signs.Any(s => s.Visible && s.Text.Any(char.IsDigit)), at + "the tree gives numbers away");
+                // The width of a road at its two ends, from its corner points.
+                (double start, double end, double z)[] Roads() { b.Wait(0.1); return Enumerable.Range(0, 8).Select(i => b.E.Scene.Shapes.FirstOrDefault(s => s.Visible && s.Tap == "road" + i && s.Points.Length > 60)).Where(s => s != null).Select(s => { int n = s.Points.Length; return ((double)s.Points[2] - s.Points[5], (double)s.Points[n - 4] - s.Points[n - 1], (double)s.Points[n - 4]); }).ToArray(); }
+                var one = Roads(); Is(one.Length == 4 && one.All(r => Math.Abs(r.start - r.end) < 1e-4), at + "four roads"); double all = one.Sum(r => r.end); Close((one[1].end + one[3].end) / all, A("P(not) over two routes of a tree"), 1e-4, at + "the roads to On time"); Close(one[0].z - one[0].end, one[2].z, 1e-4, at + "the two roads to Late lie next to each other"); Close(one[0].end / all * NumbersList(e.Problem[3])[1], A("Expected number from a probability"), 0.05, at + "tickets");
+                b.Pick("picture", "Tea stall"); var two = NumbersList(e.Problem[1]); double x = A("An unknown x on the branches") / two[0]; double Teas() { var r = Roads(); return (r[0].end + r[2].end) / r.Sum(k => k.end); } Is(Math.Abs(Teas() - two[1]) > 0.01, at + "the first guess is right"); b.Set("x", x); Close(Teas(), two[1], 1e-4, at + "the roads to the tea");
+                b.Pick("picture", "Traffic lights"); var three = Roads(); Is(three.Length == 8, at + "eight ways"); double red = 0, sum = three.Sum(r => r.end); var lamps = b.E.Scene.Props.Where(p => p.Visible && p.Model.Name == "ProbabilityExamLamp").ToArray(); for (int i = 0; i < 8; i++) if (lamps.Count(p => p.Tap == "road" + i && p["Lamp"].Colour == "EF4444") >= 2) red += three[i].end; Close(red / sum, A("At least two out of three"), 1e-4, at + "the ways with two or three red lamps");
+                // The taxis stay on the roads.
+                b.Pick("picture", "Taxi"); for (int k = 0; k < 40; k++) { b.Wait(0.3); foreach (var t in b.E.Scene.Props.Where(p => p.Visible && p.Model.Name == "ProbabilityExamTaxi")) Is(Math.Abs(t.At.Z) < 3.7 && t.At.X > -6.5 && t.At.X < 4.7, $"{at}a taxi at {t.At.X}, {t.At.Z}"); }
+                var w = b.Q("Expected number from a probability"); int mine = (int)A("Expected number from a probability") + 5; w.Type($"{mine}"); w.Type($"{mine}"); var last = b.Q("Pay-out for a planned profit"); var four = NumbersList(e.Problem[3]); last.Type(Exact.Fixed(four[0] * four[1] * (100 - four[2]) / 100 / mine, 2)); Is(last.Got == 3, at + last.Feedback);
+            }
+        });
     }
 }

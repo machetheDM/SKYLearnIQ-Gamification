@@ -12,6 +12,7 @@ namespace Quest.Lab
             () => new PackhouseCrates(),
             () => new BeadTree(),
             () => new WaterholePhotos(),
+            () => new RainyTaxi(),
         };
     }
 }
