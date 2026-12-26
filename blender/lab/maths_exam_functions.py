@@ -100,3 +100,27 @@ def FunctionsExamTube():
         parts += [pipe("arm", [(-0.1, s * 0.15, 0.56), (0.0, s * 0.3, 0.74), (0.06, s * 0.33, 1.0)], 0.045, skin, 8), ball("hand", 0.055, (0.06, s * 0.33, 1.03), skin)]
     join("Body", parts, (0, 0, 0))
     join("Shirt", [lathe("shirt", [(0, 0.12), (0.17, 0.14), (0.17, 0.4), (0.15, 0.58), (0.06, 0.66), (0, 0.66)], mat("Matte", "FFFFFF"), at=(-0.1, 0, 0), seg=14)], (0, 0, 0))
+
+
+# ---- the lights on the theatre wall ----------------------------------------------------------------------------------------
+@model
+def FunctionsExamTheatre():
+    """Room: the wall of a youth theatre in the evening. The pavement is at z = -9, and the wall stands behind the plane at y = 1.2."""
+    wall, line, trim, dark = mat("Matte", "E8D2B0"), mat("Matte", "DAC19B"), mat("Matte", "8C4A36"), mat("Matte", "33415C")
+    parts = [box("wall", (34, 0.6, 18), (0, 1.5, 0), wall), box("cope", (34.8, 1.0, 0.5), (0, 1.45, 9.2), trim, 0.06), box("foot", (34.3, 0.8, 1.2), (0, 1.45, -8.4), trim)]
+    parts += [box("line", (34, 0.62, 0.05), (0, 1.49, z), line) for z in (-6.4, -4.2, -2, 0.2, 2.4, 4.6, 6.8)]
+    parts += [box("pillar", (1.0, 0.9, 18), (x, 1.4, 0), mat("Matte", "D9BD93"), 0.04) for x in (-16.4, -9.6, 9.6, 16.4)]
+    join("Wall", parts)
+    front = []
+    for x in (-13, 13):
+        front += [box("door", (3.2, 0.2, 3.8), (x, 1.15, -7.1), dark, 0.03), box("gap", (0.06, 0.22, 3.8), (x, 1.12, -7.1), trim), box("roof", (4.4, 1.8, 0.25), (x, 0.5, -4.9), trim, 0.05)]
+        front += [box("window", (1.7, 0.16, 2.6), (x + s * 1.2, 1.16, z), mat("Flat", "FFE3A3"), 0.02) for s in (-1, 1) for z in (0.6, 5.4)]
+    join("Front", front)
+    join("Pavement", [box("pavement", (140, 16, 0.3), (0, -6, -9.15), mat("Matte", "9C9AA3"))] + [box("joint", (0.06, 16, 0.02), (x * 3.0, -6, -8.99), mat("Matte", "86848E")) for x in range(-16, 17)] + [box("back", (140, 40, 0.3), (0, 24, -9.2), mat("Matte", "6E7B62"))])
+    homes, rnd = [], random.Random(8)
+    for i, x in enumerate((-44, -33, -23, 23, 34, 45)):
+        t = rnd.uniform(8, 12)
+        homes.append(box("home", (8.5, 5, t), (x, 15, t / 2 - 9), mat("Matte", ("8A7F9C", "7C7391", "938AA6")[i % 3]), 0.04))
+        homes += [box("window", (1.1, 0.1, 1.3), (x + u, 12.45, z - 9), mat("Flat", "FFE3A3")) for u in (-2.4, 0, 2.4) for z in (3, 5.8) if rnd.random() < 0.7]
+    join("Homes", homes)
+    join("Sky", [box("sky", (340, 0.1, 190), (0, 90, 40), mat("Flat", "B9B5DE"))])

@@ -184,5 +184,44 @@ public static partial class LabTests
                 AlgebraFollows(id, seed, g, "y = 3 * (1/2)^x + 20", "g(x) − k is always positive", _ => "k <= 20");
             }
         });
+        yield return ("exam-functions-parabola-hyperbola: the answers are right when the two graphs are searched", () =>
+        {
+            var seen = new HashSet<string>(); var shapes = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-parabola-hyperbola", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); var g = FunctionsRead(Notation.Split(e.Problem[0]).First(t => t.StartsWith("g(x) ="))); FunctionsSlips(e, at); seen.Add(e.Problem[0] + e.Problem[1]);
+                var D = NumbersIn(Notation.Split(e.Problem[1]).First(t => t.StartsWith("D("))); var f = FunctionsRead(Q("Equation of a parabola from its turning point").Reply.Model); bool left = e.Problem[2].Contains("to the left of P"); Is(left != e.Problem[2].Contains("to the right of P"), at + "the side of M");
+                // The asymptotes, far away and very near, and the turning point, by a search. They must be the same point P.
+                double q = Math.Round(g(1e8), 5), p = Enumerable.Range(-9, 19).First(i => !Expr.Real(g(i)) || Math.Abs(g(i + 1e-7)) > 1e5); double best = 0, place = 0; int way = f(p) > f(p + 1) ? 1 : -1; for (int i = -1200; i <= 1200; i++) if (i == -1200 || way * f(i / 80.0) > best) { best = way * f(i / 80.0); place = i / 80.0; }
+                Close(place, p, 1e-9, at + "the turning point is on the asymptote"); Close(way * best, q, 1e-6, at + "the turning point is on the other asymptote"); Close(f(D.x), D.y, 1e-9, at + "D is on f"); Close(g(D.x), D.y, 1e-9, at + "D is on g"); shapes.Add($"{way}{left}");
+                var domain = NumberLine.Read(Q("Domain of the hyperbola").Reply.Model); for (int i = -9; i <= 9; i++) Is(domain.Has(i) == (i != p), at + "the domain");
+                var range = NumberLine.Read(Q("Range of the parabola").Reply.Model); foreach (double y in new[] { q - 5, q - 0.3, q + 0.3, q + 5 }) Is(range.Has(y) == (FunctionsZeros(v => f(v) - y, step: 0.2).Count == 2), at + "the range"); Is(range.Has(q), at + "P belongs to the range");
+                var below = Q("Where one graph is below the other"); bool under = below.Ask.Contains("<="); AlgebraTruth(at, below, v => Expr.Real(g(v)) && (under ? g(v) <= f(v) + 1e-9 : g(v) >= f(v) - 1e-9));
+                var roots = FunctionsZeros(f); Is(roots.Count == 2, at + "two x-intercepts"); double M = roots.First(r => r < p == left), T = FunctionsZeros(g).Single(); Close(NumbersIn(Q("The x-intercept M of the parabola").Reply.Model).x, M, 1e-6, at + "M"); Close(AlgebraAnswer(Q("The length between two x-intercepts")), Math.Abs(M - T), 1e-6, at + "MT"); Is(T < p != left, at + "T is on the other side of P");
+                AlgebraTruth(at, Q("Where the product of two functions is not positive"), v => Expr.Real(g(v)) && f(v) * g(v) <= 1e-9, -20, 20, 0.125);
+                // The banner: its corners from the text, and its area with the shoelace formula, for every place of the post.
+                var area = Q("A right-angled triangle on a line"); var words = Notation.Split(area.Ask); var h = FunctionsRead(words.First(t => t.StartsWith("h(x) ="))); double size = Expr.Read(area.Ask.Split(new[] { "banner is " }, StringSplitOptions.None)[1].Split(' ')[0]).Value; Close(h(M), 0, 1e-6, at + "h goes through M");
+                double Shoe(double k) => Math.Abs(M * (0 - h(k)) + k * (h(k) - 0) + k * (0 - 0)) / 2; var posts = FunctionsZeros(k => Shoe(k) - size); var own = AlgebraAnswers(area); Is(posts.Count == 2 && own.Length == 2 && Math.Abs(posts[0] - own[0]) < 1e-6 && Math.Abs(posts[1] - own[1]) < 1e-6, $"{at}the banner: {string.Join(", ", posts)}");
+                if (seed > 40) continue;
+                // The scene: the technician stands on the walkway, and the arrows show f and g. The reading of the area is right.
+                var plane = e.Scene.Planes[0]; var man = e.Scene.Props.First(o => o.Model.Name == "FunctionsPerson"); foreach (double v in new[] { p - 0.5, p, p + 0.75 }) { b.Set("x", v).Wait(0.04); var here = plane.Of(man.At); Close(here.x, v, 1e-9, at + "the technician"); Close(here.y, 0, 1e-9, at + "the technician"); }
+                foreach (var o in new[] { M, T, D.x }) Is(plane.Inside(o, 0), at + "a point is outside the picture"); foreach (var o in e.Questions) Bench.Answer(o); b.Pick("mode", "The post of the banner"); foreach (double k in own) { b.Set("k", k).Wait(0.04); Is(b.Read("Area of the banner") == Quest.Text.Num(size) + " m²", at + "the reading of the area"); Is(plane.Inside(k, h(k)), at + "the banner is outside the picture"); }
+            }
+            Is(seen.Count > 45 && shapes.Count == 4, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-functions-parabola-hyperbola: a wrong equation or a wrong M still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-parabola-hyperbola", first = "Equation of a parabola from its turning point", zero = "The x-intercept M of the parabola"; double T(Bench b) => FunctionsZeros(FunctionsRead(Notation.Split(((ExamProblem)b.E).Problem[0]).First(t => t.StartsWith("g(x) =")))).Single(); bool Left(Bench b) => ((ExamProblem)b.E).Problem[2].Contains("to the left of P");
+                AlgebraFollows(id, seed, first, "y = x^2 - 121", zero, b => Left(b) ? "(-11 ; 0)" : "(11 ; 0)");
+                FunctionsFollows(id, seed, zero, b => Left(b) ? "(-15 ; 0)" : "(15 ; 0)", "The length between two x-intercepts", b => Exact.Num(Math.Abs(T(b) + (Left(b) ? 15 : -15)), 6));
+                // With M at ±15 the other intercept is just as far on the other side of the asymptote, and T lies between them.
+                FunctionsFollows(id, seed, zero, b => Left(b) ? "(-15 ; 0)" : "(15 ; 0)", "Where the product of two functions is not positive", b =>
+                {
+                    double p = NumbersIn(b.Q("Domain of the hyperbola").Reply.Model.Replace("x != ", "(") + " ; 0)").x, m = Left(b) ? -15 : 15, n = 2 * p - m, t = T(b); string N(double v) => Exact.Num(v, 6); return Left(b) ? $"x <= {N(m)} or {N(p)} < x <= {N(t)} or x >= {N(n)}" : $"x <= {N(n)} or {N(t)} <= x < {N(p)} or x >= {N(m)}";
+                });
+            }
+        });
     }
 }
