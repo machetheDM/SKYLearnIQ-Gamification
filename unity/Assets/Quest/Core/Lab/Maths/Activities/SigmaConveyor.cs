@@ -54,7 +54,7 @@ namespace Quest.Lab
             low = Slider("low", "Lower value of `k`", 0, 5, 1, 1); top = Slider("top", "Upper value of `k`", 1, 12, 1, 3); low.Enabled = () => free || round != 1;
             kind = Choice("kind", "Formula", new[] { "`pk + q`", "`a * r^(k - 1)`" });
             p = Slider("p", "`p`", 1, 6, 1, 1); q = Slider("q", "`q`", -12, 12, 1, 0); a = Slider("a", "`a`", 1, 6, 1, 1); r = Slider("r", "`r`", 2, 4, 1, 2); p.Visible = q.Visible = () => !Powers; a.Visible = r.Visible = () => Powers;
-            Button("run", "Start the machine", () => { time = 0; told = false; Message = Terms == 0 ? "The upper value is less than the lower value, so no crate comes out." : "The counter runs. For each `k` one crate comes out."; }, true);
+            Button("run", "Start the machine", () => { time = 0; told = false; setting = Setting; Message = Terms == 0 ? "The upper value is less than the lower value, so no crate comes out." : "The counter runs. For each `k` one crate comes out."; }, true);
             Button("next", "Next order", () => { round = Math.Min(2, round + 1); Task(); }, true).Visible = () => !free && round < 2 && kept.Contains(round);
             Button("back", "Back to the order", Task, true).Visible = () => free;
 
@@ -160,7 +160,7 @@ namespace Quest.Lab
                     Heads = new[] { "Part", "Value" }, Rows = new[] { $"common difference `d` | [0]", "formula for `T_k` | [1]", "upper value | [2]" },
                     All = new[]
                     {
-                        new Gap(wd.ToString(), wa.ToString(), (wd + 1).ToString()) { Help = "Subtract a term from the next one." }, new Gap($"`{Line(wd, wa - wd)}`", $"`{Line(wd, wa)}`", $"`{Line(wa, wd - wa)}`") { Help = $"Put `k = 1` into the formula. It must give {wa}." },
+                        new Gap(wd.ToString(), wa.ToString(), (wa + wd).ToString()) { Help = "Subtract a term from the next one." }, new Gap($"`{Line(wd, wa - wd)}`", $"`{Line(wd, wa)}`", $"`{Line(wa, wd - wa)}`") { Help = $"Put `k = 1` into the formula. It must give {wa}." },
                         new Gap(wn.ToString(), (wn - 1).ToString(), last.ToString()) { Help = $"The upper value is the last value of `k`, and not the last term. For which `k` is `T_k = {last}`?" }
                     }
                 },
