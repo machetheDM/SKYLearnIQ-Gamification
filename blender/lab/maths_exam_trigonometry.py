@@ -51,3 +51,35 @@ def TrigonometryBricks():
     """A pile of bricks on a pallet, 0.7 wide."""
     brick, edge = mat("Matte", "B8553A"), mat("Matte", "9C4430")
     join("Bricks", [box("pallet", (0.74, 0.6, 0.07), (0, 0, 0.035), mat("Matte", "C99C5F"))] + [box("brick", (0.21, 0.26, 0.09), (-0.23 + 0.23 * i, -0.14 + 0.28 * j, 0.12 + 0.1 * k), brick if (i + j + k) % 2 else edge, 0.008) for i in range(3) for j in range(2) for k in range(2)])
+
+
+# ---- exam-trig-reduction: a wind turbine, seen from behind. A blade is 3 long.
+def blade(turn, m, length=3.0):
+    """A blade from the hub, flat to the viewer, turned anticlockwise."""
+    o = side_profile("blade", [(0.1, -0.07), (0.45, -0.14), (0.8, -0.15), (length, -0.012), (length, 0.012), (0.8, 0.07), (0.1, 0.07)], 0.07, m, bevel=0.015)
+    o.data.transform(Matrix.Rotation(-math.radians(turn), 4, "Y"))
+    return o
+
+
+@model
+def TrigonometryWindFarm():
+    """Room: green hills near the coast with a row of wind turbines far away. The ground is at z = 0."""
+    grass, white = mat("Matte", "9CB97A"), mat("Paint", "F1F5F9")
+    join("Ground", [box("ground", (300, 160, 0.4), (0, 50, -0.2), grass), box("road", (300, 1.4, 0.02), (0, 9, 0.01), mat("Matte", "CDBB95"))])
+    far = []
+    for x, y, h, t in ((-24, 52, 9, 10), (-13, 60, 9, 50), (14, 58, 9, 80), (27, 50, 9, 35), (40, 62, 9, 100), (-39, 60, 9, 70)):
+        far += [tube("tower", 0.28, h, (x, y, h / 2), white, seg=10, top=0.16), ball("hub", 0.3, (x, y - 0.4, h), white)]
+        for k in range(3):
+            a = math.radians(t + 120 * k)
+            far.append(pipe("blade", [(x, y - 0.5, h), (x + 5.4 * math.cos(a), y - 0.5, h + 5.4 * math.sin(a))], 0.12, white, 5))
+    join("Turbines", far)
+    join("Hills", [side_profile("hill", [(-150, -1), (-110, 5), (-70, 9), (-30, 5), (0, 7), (35, 11), (75, 6), (110, 8), (150, -1)], 1, mat("Matte", "7FA06A"), at=(0, 90, 0), bevel=0.01), side_profile("sea", [(-150, -1), (-150, 2.4), (150, 2.4), (150, -1)], 1, mat("Matte", "7FB2CF"), at=(0, 94, 0), bevel=0.01), box("sky", (560, 0.1, 260), (0, 120, 60), mat("Flat", "CFE8F7"))])
+    join("Bushes", [ball("bush", r, (x, y, r * 0.6), mat("Matte", "6F9455")) for x, y, r in ((-9, 13, 0.8), (-12.5, 16, 1.1), (8.5, 14, 0.7), (12, 17, 1.2), (17, 13, 0.8), (-18, 14, 0.9))])
+
+
+@model
+def TrigonometryTurbine():
+    """A wind turbine from behind. The hub is the origin and the ground is at z = -5.2. Turn the part Rotor about z: its first blade lies along x and is 3 long."""
+    white, grey = mat("Paint", "F8FAFC"), mat("Paint", "64748B")
+    join("Tower", [tube("tower", 0.26, 5.0, (0, 0.55, -2.7), white, seg=20, top=0.15), box("house", (0.34, 0.8, 0.34), (0, 0.6, 0), mat("Paint", "E2E8F0"), 0.06), tube("base", 0.6, 0.12, (0, 0.55, -5.14), mat("Matte", "BFBBB2"), seg=24)])
+    join("Rotor", [blade(120 * k, mat("Paint", c)) for k, c in enumerate(("F8FAFC", "E2E8F0", "E2E8F0"))] + [tube("hub", 0.2, 0.2, (0, 0, 0), grey, axis="Y", seg=24)], (0, 0, 0))

@@ -53,5 +53,36 @@ public static partial class LabTests
                 gap.Type(gap.Reply.Model.Replace($"sqrt({n})", "*12").Replace("/*", "/")); Is(gap.Got == 4 && gap.Codes[0] == "follow-through", $"{at}{gap.Typed} follows from r = 12");
             }
         });
+        yield return ("exam-trig-reduction: the answers agree with a calculator and with the blades", () =>
+        {
+            const double rad = Math.PI / 180; var kinds = new HashSet<string>(); string[] inP = { "Reduction in terms of a letter", "Co-function and the missing side", "Double angle in terms of a letter", "Compound angle with a special angle", "Half of the angle" };
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-reduction", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var given = Notation.Split(e.Problem[2])[1].Split('='); double p = Expr.Read(given[0]).Value, a = NumbersList(given[0])[0]; Is(p > 0 && p < 1 && given[1].Trim() == "p", at + "p");
+                foreach (var c in inP)
+                {
+                    var q = b.Q(c); string asked = Notation.Split(q.Ask)[1]; Close(Expr.Read(q.Reply.Model).At(n => n == "p" ? p : double.NaN), Expr.Read(asked).Value, 1e-9, at + asked + " = " + q.Reply.Model); kinds.Add(c + Regex.Replace(asked, @"\d+", ""));
+                    foreach (var s in q.Slips) Is(Math.Abs(Expr.Read(s.Typed()).At(_ => p) - Expr.Read(asked).Value) > 1e-3, at + s.Code + " is not a wrong answer here");
+                }
+                // The expression with x has the same value for every x.
+                var last = b.Q("Reductions and special angles in one expression"); var whole = Expr.Read(Notation.Split(last.Ask)[3]); double value = Expr.Read(last.Reply.Model).Value; foreach (double x in new[] { 17.0, 100, 203, 311, -50 }) Close(whole.At(_ => x), value, 1e-9, at + last.Ask);
+                Is(!Regex.IsMatch(last.Reply.Model, @"/.*√|/sqrt"), at + "a root below the line");
+                // The tips of the blades in the scene.
+                var turbine = e.Scene.Props.First(t => t.Model.Name == "TrigonometryTurbine"); var plane = e.Scene.Planes[0]; b.Wait(0.1);
+                (double x, double y) Tip(int k) => plane.Of(plane.Origin + new V3(3 * Math.Cos(k * 120 * rad), 3 * Math.Sin(k * 120 * rad), 0).Turned(turbine["Rotor"].Turn));
+                Close(given[0].Contains("sin") ? Tip(0).y : Tip(0).x, p, 1e-9, at + "the tip of A"); var other = b.Q("Compound angle with a special angle"); var tip = Tip(other.Ask.Contains("OB") ? 1 : 2); Close(other.Ask.Contains("`y`") ? tip.y : tip.x, Expr.Read(other.Reply.Model).At(_ => p), 1e-9, at + "the tip of the other blade");
+            }
+            Is(kinds.Count >= 4 + 4 + 2 + 2, $"{kinds.Count} different questions");
+        });
+        yield return ("exam-trig-reduction: other forms of the answers are right", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("exam-trig-reduction", seed); string given = Notation.Split(((ExamProblem)b.E).Problem[2])[1], at = $"seed {seed}: "; bool sin = given.StartsWith("sin");
+                var two = b.Q("Double angle in terms of a letter").Reply; if (!two.Model.Contains("sqrt")) Is(two.Judge(sin ? "(1 - p²) - p²" : "p² - (1 - p²)").Is == Judged.Right, at + "cos² − sin²"); else Is(two.Judge("2√(1 − p²)·p").Is == Judged.Right, at + "2sin·cos");
+                var half = b.Q("Half of the angle").Reply; bool cos = half.Model.Contains("+"); Is(half.Judge(cos ? "√(1/2 + p/2)" : "√(1/2 − p/2)").Is == Judged.Right && half.Judge(cos ? "-√((p+1)/2)" : "-√((1-p)/2)").Is == Judged.Wrong, at + "half");
+                var q = b.Q("Compound angle with a special angle"); string m = q.Reply.Model, first = m.Contains("(-p") ? "p" : "√(1-p²)", second = first == "p" ? "√(1-p²)" : "p"; string sign = Regex.IsMatch(m, @" \+ sqrt\(3\)") ? "+" : "−"; Is(q.Reply.Judge($"{first}·(−1/2) {sign} {second}·√3/2").Is == Judged.Right, at + m);
+            }
+        });
     }
 }
