@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new BoxAndWhisker(),
             () => new HistogramToOgive(),
             () => new RegressionLine(),
+            () => new PredictOrNot(),
         };
     }
 }
