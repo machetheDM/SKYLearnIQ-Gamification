@@ -74,9 +74,9 @@ only its own section.
 | When the annuity formulae hold: first payment one period from now; payments that start now, start later or stop early | `payment-dates`, `savings-jar`, `exam-finance-late-start` |
 | Future value annuities and sinking funds: finding F, x and n | `savings-jar`, `payment-dates`, `exam-finance-sinking-fund` |
 | Present value annuities: instalment, loan, outstanding balance, final payment, missed payments | `house-loan`, `exam-finance-home-loan`, `exam-finance-late-start` |
-| Finding n with logarithms | `house-loan`, `exam-finance-tractor`, `exam-finance-how-long` |
+| Finding n with logarithms | `house-loan`, `exam-finance-price-rise`, `exam-finance-tractor`, `exam-finance-how-long` |
 | Withdrawals from a fund: how many, the last smaller one, and withdrawals that take only the interest | `exam-finance-how-long` |
-| Total interest paid on a loan: all the payments minus the loan | `loan-offers`, `house-loan`, `exam-finance-two-banks` |
+| Total interest paid on a loan: all the payments minus the loan; the interest in only the first years | `loan-offers`, `house-loan`, `exam-finance-two-banks`, `exam-finance-tractor` |
 | Comparing loans and investments, and choosing the best offer: rates, terms, compounding, fees | `loan-offers`, `exam-finance-two-banks` |
 | Pyramid schemes (taught, not examined) | `pyramid-scheme` |
 
