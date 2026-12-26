@@ -16,6 +16,7 @@ namespace Quest.Lab
             new Model("AlgebraExamFerry", new[] { "Cabin", "Deck", "Keel" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AlgebraExamPole", new[] { "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AlgebraExamDish", new[] { "Food", "Glass" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraExamFireStation", new[] { "Engine", "Ground", "Sky", "Station", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
