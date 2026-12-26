@@ -65,7 +65,7 @@ public static partial class LabTests
                 var free = b.Q("Don't divide an inequality by x"); var side = AlgebraWith(free, ">").Split('>'); Expr u = Expr.Read(side[0]), v = Expr.Read(side[1]); AlgebraTruth(at, free, x => u.At(_ => x) > v.At(_ => x) + 1e-9, -9.9973, 11, 0.01);
                 double most = Enumerable.Range(0, 3001).Max(i => D(l + (r - l) * i / 3000)); var none = NumberLine.Read(b.Q("An inequality without a solution").Reply.Model); Is(!none.Has(most - 1e-6) && !none.Has(most) && none.Has(most + 1e-4), $"{at}: the deepest place is {most}");
                 // The scene: before question 1.3 the water hides the bottom, and afterwards the reading is the least depth under the boat.
-                b.Set("x", 0).Wait(0.05); Is(b.E.Scene.Shapes.Any(s => s.Visible && s.Colour == "8C7A55" && s.Alpha == 1), at + ": the water must be muddy"); if (seed > 30) continue;
+                var first = b.Q("Where the product is zero"); first.Type(first.Reply.Model); b.Set("x", 0.5).Wait(0.05); Is(b.E.Scene.Shapes.Any(s => s.Visible && s.Colour == "8C7A55" && s.Alpha == 1), at + ": the water must be muddy"); if (seed > 30) continue;
                 foreach (var q in b.E.Questions) { q.Show(); b.Wait(0.05); Is(b.E.Scene.Planes[0].Numbers == false, at + ": Show gives numbers away in " + q.Number); }
                 var fits = b.Q("The whole boat must fit"); fits.Type(fits.Reply.Model); Is(fits.Closed && fits.Got == fits.Marks, fits.Feedback); fits.Prove(); b.Wait(0.05); double left = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "x").Value; Close(D(left + wide), needs, 1e-9, at + ": the boat touches the ground on its right side");
             }
