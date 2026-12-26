@@ -38,7 +38,7 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 **Analytical.** All activities are built. Exam problems next: inclination, kite, then the circles (question 4). For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
 
-**Trigonometry.** All activities are built. Next: about 11 exam problems, `exam-trig-…`. No activity asks for a ratio in terms of a letter for a given angle, such as
-sin 40° = p; `reduction-mirrors` has questions in terms of k that must be compared with it. Put it in `exam-trig-reduction`.
+**Trigonometry.** All activities are built. Exam problems next: `exam-trig-double-in-terms` (include tan of an angle = k, as in November 2025) and `exam-trig-compound`, then the others. For a teacher to
+check in `exam-trig-reduction`: 3 marks for the half angle, and Level 3 for the 5-mark expression.
 
 **Functions.** All activities are built. Next: the exam problems. For a teacher to check: `log-ladder` says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy.
