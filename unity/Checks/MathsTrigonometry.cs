@@ -216,5 +216,49 @@ public static partial class LabTests
                 var none = b.Q("When an equation has no solution"); var w = Expr.Read(Notation.Split(none.Ask)[3].Split('=')[0]); var no = NumberLine.Read(none.Reply.Model); var ws = Enumerable.Range(0, 361).Select(x => w.At(_ => x)).ToArray(); for (double t = -6; t <= 6; t += 0.25) Is(no.Has(t) == (t > ws.Max() + 1e-9 || t < ws.Min() - 1e-9), $"{at}{none.Ask} {t}");
             }
         });
+        yield return ("triangle-rules: each camp needs the right parts and the right rule, and the results agree with the poles", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("triangle-rules", seed); string at = $"seed {seed}: "; double Far(V3 p, V3 q) => (p - q).Length * 10; double F(double y, double z, double x) => Math.Acos((y * y + z * z - x * x) / (2 * y * z)) / D;
+                var pole = b.E.Scene.Props.Where(p => p.Model.Name == "TrigonometryPole").ToArray();
+                for (int n = 0; n < 3; n++)
+                {
+                    b.Wait(0.05); double c = Far(pole[0].At, pole[1].At), a = Far(pole[1].At, pole[2].At), h = Far(pole[0].At, pole[2].At); string want = b.Read("The farmer asks for"); bool area = want.Contains("area"), angle = want.Contains("angle");
+                    // Every set of three parts, with every rule: what the scene accepts must be exactly what is possible.
+                    string shut = n == 0 ? "aBC" : n == 1 ? "ac" : area ? "c" : "ABC", parts = "abcABC"; int good = 0;
+                    void Press(char p) => b.Press("m" + (parts.IndexOf(p) + 1));
+                    foreach (char p in shut) { Press(p); Is(b.E.Message.Contains("can't measure"), at + "a shut part"); }
+                    var free = parts.Where(p => !shut.Contains(p)).ToArray();
+                    for (int i = 0; i < free.Length; i++) for (int j = i + 1; j < free.Length; j++) for (int k = j + 1; k < free.Length; k++) foreach (var rule in new[] { "sine rule", "cosine rule", "area rule" })
+                    {
+                        char x = free[i], y = free[j], z = free[k]; string set = $"{x}{y}{z}"; int sides = set.Count(char.IsLower); bool pair = set.Any(p => char.IsLower(p) && set.Contains(char.ToUpper(p)));
+                        bool can = rule == "area rule" ? area && sides == 2 && !pair : rule == "cosine rule" ? !area && (angle ? sides == 3 : set == "bcA") : want.Contains("`a`") && sides == 1;
+                        if (can) { good++; continue; } foreach (char p in set) Press(p); b.Pick("rule", rule); b.E.Record(); Is(b.E.Table.Rows.Count == n, $"{at}camp {n + 1}: {set} with the {rule} must not count"); foreach (char p in set) Press(p);
+                    }
+                    Is(good > 0, at + "the camp can be done"); string best = n == 0 ? "bcA" : n == 1 ? "bBC" : area ? "abC" : "abc"; foreach (char p in best) Press(p); b.Pick("rule", n == 1 ? "sine rule" : area ? "area rule" : "cosine rule"); b.Wait(0.05); b.Record();
+                    string text = b.E.Table.Rows[n][3].Text; double got = NumbersList(text.Replace("`", ""))[0], s = (a + h + c) / 2; if (area) Close(got, Math.Sqrt(s * (s - a) * (s - h) * (s - c)), 0.6, at + "area by Heron"); else Close(got, angle ? F(a, h, c) : a, 0.06, at + text); b.Press("next");
+                }
+                // The last camp: count the triangles by walking along the line from A.
+                double A = 0; bool two = false;
+                for (double len = 30; len <= 130; len += 10)
+                {
+                    b.Set("swing", len).Wait(0.05); var sign = NumbersList(b.E.Formula()); A = sign[0]; double side = sign[1]; int fits = 0; double last = 0; for (double x = 0.5; x < 260; x += 0.25) { double d = side * side + x * x - 2 * side * x * Math.Cos(A * D) - len * len; if (x > 0.5 && d * last < 0) fits++; last = d; }
+                    Is(b.Read("Triangles that fit") == fits.ToString(), $"{at}a = {len}: {fits} triangles"); foreach (var p in pole.Where(p => p.Visible)) Is(Math.Abs(p.At.X - b.E.Scene.Target.X) < b.E.Scene.SeenWide, $"{at}a = {len}: a corner is off the screen"); if (fits == 2 && !two) { two = true; b.Record(); var v = NumbersList(b.E.Table.Rows[3][3].Text.Replace("`", "")); Close(v[0] + v[1], 180, 0.11, "two angles"); Close(Math.Sin(v[0] * D) * len, side * Math.Sin(A * D), 0.3, "sine rule"); }
+                }
+                Is(two, at + "two triangles are possible"); b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("triangle-rules: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("triangle-rules", seed); string at = $"seed {seed}: "; var q = b.Q("The ambiguous case"); var n = NumbersList(q.Ask.Replace("`", " ")); double A = n[0], side = n[1], a = n[2];
+                // Build both triangles: B lies on the line from A where the distance to C is a. The angle at B comes from the coordinates.
+                double cx = side * Math.Cos(A * D), cy = side * Math.Sin(A * D), half = Math.Sqrt(a * a - cy * cy); var all = new[] { cx + half, cx - half }.Select(x => { Is(x > 0.3, "a real triangle"); double back = Math.Atan2(0, -x), to = Math.Atan2(cy, cx - x); return Math.Abs(back - to) / D; }).ToArray(); var mine = Expr.Read(q.Reply.Model.Split('o')[0]).Value;
+                Close(all.Min(), mine, 0.06, at + q.Ask); Is(q.Reply.Judge($"{Exact.Fixed(all[0], 1)}° or {Exact.Fixed(all[1], 1)}°").Is == Judged.Right, at + q.Ask);
+                var three = b.Q("An angle from three sides"); n = NumbersList(three.Ask.Replace("`", " ")); double pr = n[0], qr = n[1], pq = n[2], best = 9, angle = 0; for (double t = 1; t < 179; t += 0.005) { double d = Math.Abs(new V3(pr * Math.Cos(t * D) - qr, pr * Math.Sin(t * D), 0).Length - pq); if (d < best) { best = d; angle = t; } } Close(Expr.Read(three.Reply.Model).Value, angle, 0.011, at + three.Ask);
+            }
+        });
     }
 }

@@ -49,12 +49,12 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Room = "TrigonometryVeld"; land = new Plane(Scene, -14, 150, -14, 118, M, M, ground: true); land.Show(false, null);
+            Scene.Room = "TrigonometryVeld"; land = new Plane(Scene, -14, 225, -14, 118, M, M, ground: true); land.Show(false, null);
             inside = land.Polygon(Fence, "F5E6A8"); inside.Pixels = 0; inside.Alpha = 0.55; dam = Scene.Shape(Water, 0.75);
             side_c = land.Line(Fence); side_b = land.Line(Fence); side_a = land.Line(Fence); foreach (var s in new[] { side_a, side_b, side_c }) s.Pixels = 5;
             other = land.Line("BE185D"); other.Dashed = true; other.Pixels = 4; circle = land.Line("BE185D"); circle.Pixels = 2; height = land.Line(Height); height.Dashed = true; square = land.Line(Height); square.Pixels = 1.5;
             foreach (var p in Parts) { var s = Scene.Shape(Given, 0.25, true); s.Tap = "m" + (Array.IndexOf(Parts, p) + 1); touch[p] = s; if (p[0] < 'a') { arcs[p] = land.Line(Given); arcs[p].Pixels = 3; } tags[p] = land.Name("", 0, 0, 0, Ink); }
-            pa = land.Spot(Ink, 0, 0, "A", 200); pb = land.Spot(Ink, 0, 0, "B", 340); pc = land.Spot(Ink, 0, 0, "C", 90); pd = land.Spot(Height, 0, 0, "D", 270); second = land.Spot("BE185D", 0, 0, "", 270); nameH = land.Name("`h`", 0, 0, 0, Height); nameX = land.Name("`x`", 0, 0, 270, Height); nameC = land.Name("`c - x`", 0, 0, 270, Height);
+            pa = land.Spot(Ink, 0, 0, "A", 200); pb = land.Spot(Ink, 0, 0, "B", 340); pc = land.Spot(Ink, 0, 0, "C", 90); pd = land.Spot(Height, 0, 0, "D", 270); second = land.Spot("BE185D", 0, 0, "`B_2`", 300); nameH = land.Name("`h`", 0, 0, 0, Height); nameX = land.Name("`x`", 0, 0, 270, Height); nameC = land.Name("`c - x`", 0, 0, 270, Height);
             for (int i = 0; i < 4; i++) { poles[i] = Scene.Add("TrigonometryPole"); poles[i]["Flag"].Colour = new[] { "DC2626", "2563EB", "F59E0B", "BE185D" }[i]; }
 
             Make(); for (int i = 0; i < 6; i++) { string part = Parts[i]; var b = Button($"m{i + 1}", (i < 3 ? "Side " : "Angle ") + part, () => Measure(part)); b.InScene = true; b.Enabled = () => !asking && !done; }
@@ -63,7 +63,7 @@ namespace Quest.Lab
             Button("next", "Next camp", () => { round++; Begin(); }, true).Visible = () => !asking && Table.Rows.Count > round && round < 3;
             Button("back", "Back to the camps", () => { asking = plain = false; Begin(); }, true).Visible = () => asking;
             Formula = () => plain ? "`h` is the height from C to AB" : asking ? "`tri ABC`" : round == 3 ? $"`A = {Num(now.Ang)}°`, `b = {Num(now.B)}` m, `a = {Num(shownA)}` m" : rule.Index == 0 ? "`a/(sin A) = b/(sin B) = c/(sin C)`" : rule.Index == 1 ? (now.Find == "C" ? "`cos C = (a^2 + b^2 - c^2)/(2ab)`" : "`a^2 = b^2 + c^2 - 2bc cos A`") : rule.Index == 2 ? "Area `= 1/2 ab sin C`" : $"{Wanted} = ?";
-            Read("The farmer asks for", () => asking ? "?" : round == 3 ? "how many triangles fit" : Wanted); Read("Triangles that fit", () => asking || round < 3 ? "1" : Num(Reach.Length)); Readings[1].Name = "Triangles";
+            Read("The farmer asks for", () => asking ? "?" : round == 3 ? "how many triangles fit" : Wanted); Read("Triangles that fit", () => asking ? "?" : round < 3 ? "1" : Num(Reach.Length));
             Table.Columns = new[] { new Column("Camp", "", 0), new Column("Measured"), new Column("Rule"), new Column("Result") }; Table.Needed = 4; Table.MaxRows = 4;
             Begin(); Ask();
         }
@@ -122,19 +122,19 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            Scene.LowPitch = 12; Scene.HighPitch = 90; double w = Scene.ScreenWide, h = Scene.ScreenHigh, unit = Math.Max(15.6 / Math.Max(60, w - 20), 11.6 / Math.Max(60, h - 112)); Scene.Look(6.1, 0, 4.5 + unit * 4, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), 0, 56);
+            Scene.LowPitch = 12; Scene.HighPitch = 90; double w = Scene.ScreenWide, h = Scene.ScreenHigh, wide = Math.Max(17.4, LengthC * M + 4.9), unit = Math.Max(wide / Math.Max(60, w - 20), 11.6 / Math.Max(60, h - 112)); Scene.Look(wide / 2 - 2.6, 0, 4.5 + unit * 4, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), 0, 56);
             double c = LengthC, x = Foot, y = High; bool two = now.Swing > 0, fits = !two || Reach.Length > 0; pa.To(0, 0); pc.To(x, y); pb.To(c, 0); pb.Visible = fits; pd.Visible = plain; pd.To(x, 0);
-            side_b.To((0, 0), (x, y)); if (two && !asking) side_c.To((0, 0), (145, 0)); else side_c.To((0, 0), (c, 0)); if (fits) side_a.To((c, 0), (x, y)); else { double t = -62; side_a.To((x, y), (x + shownA * Cos(t), y + shownA * Sin(t))); }
-            inside.Points = fits ? new[] { (0.0, 0.0), (c, 0), (x, y) } : new (double, double)[0]; inside.Visible = fits; bool both = two && Reach.Length > 1; second.Visible = both; other.Visible = both; if (both) { second.To(Reach[1], 0); other.To((Reach[1], 0), (x, y)); if (second.Name != null) second.Name.Text = "B"; }
+            side_b.To((0, 0), (x, y)); if (two && !asking) side_c.To((0, 0), (220, 0)); else side_c.To((0, 0), (c, 0)); if (fits) side_a.To((c, 0), (x, y)); else { double t = -62; side_a.To((x, y), (x + shownA * Cos(t), y + shownA * Sin(t))); }
+            inside.Points = fits ? new[] { (0.0, 0.0), (c, 0), (x, y) } : new (double, double)[0]; inside.Visible = fits; bool both = two && Reach.Length > 1; second.Visible = both; other.Visible = both; if (both) { second.To(Reach[1], 0); other.To((Reach[1], 0), (x, y)); } pb.Name.Text = both ? "`B_1`" : "B";
             circle.Visible = two; if (two) circle.Points = Plane.Round(x, y, shownA, 200, 340);
             height.Visible = square.Visible = nameH.Visible = nameX.Visible = nameC.Visible = plain; height.To((x, y), (x, 0)); square.To((x + 6, 0), (x + 6, 6), (x, 6)); nameH.To(x, y * 0.45); nameX.To(x / 2, 0); nameC.To((x + c) / 2, 0);
             poles[0].At = land.At(0, 0); poles[1].At = land.At(c, 0); poles[2].At = land.At(x, y); poles[1].Visible = fits; poles[3].Visible = both; if (both) poles[3].At = land.At(Reach[1], 0);
             foreach (var p in Parts)
             {
                 bool side = p[0] >= 'a', shut = !asking && now.Shut.Contains(p), have = known.Contains(p); var (at, from) = p == "a" ? ((x + c) / 2, y / 2) is var m ? (m, 25.0) : default : p == "b" ? ((x / 2, y / 2), 150.0) : p == "c" ? ((c / 2, 0.0), 270.0) : p == "A" ? ((0.0, 0.0), 0.0) : p == "B" ? ((c, 0.0), 180 - Of("B")) : ((x, y), 180 + now.Ang);
-                double size = 17, wide = p == "A" ? now.Ang : side ? 0 : Of(p), half = from + wide / 2; var tag = tags[p];
-                if (side) { tag.To(at.Item1, at.Item2); tag.Side = from; } else { arcs[p].Points = Plane.Round(at.Item1, at.Item2, size, from, from + wide); arcs[p].Visible = fits && (have || two && p == "A"); tag.To(at.Item1 + size * Cos(half), at.Item2 + size * Sin(half)); tag.Side = half; }
-                string sign = side ? p : $"hat({p})"; tag.Text = asking ? (side && !(plain && p == "c") ? $"`{p}`" : "") : have ? $"`{sign} = {Num(Of(p), 1)}{(side ? "" : "°")}`{(side ? " m" : "")}" : done && p == now.Find && round < 3 ? $"`{sign} = {Num(Of(p), 1)}{(side ? "" : "°")}`{(side ? " m" : "")}" : two ? (p == "a" ? $"`a = {Num(shownA)}` m" : "") : p == now.Find ? $"`{sign} = ?`" : $"`{sign}`"; tag.Colour = have ? Given : shut ? "1D4ED8" : done && p == now.Find ? Found : Ink; tag.Visible = fits || p == "b" || p == "A" || p == "a";
+                double size = 17, open = p == "A" ? now.Ang : side ? 0 : Of(p), half = from + open / 2; var tag = tags[p];
+                if (side) { tag.To(at.Item1, at.Item2); tag.Side = from; } else { arcs[p].Points = Plane.Round(at.Item1, at.Item2, size, from, from + open); arcs[p].Visible = fits && (have || two && p == "A"); tag.To(at.Item1 + size * Cos(half), at.Item2 + size * Sin(half)); tag.Side = half; }
+                string sign = side ? p : $"hat({p})"; tag.Text = asking ? (side && !(plain && p == "c") ? $"`{p}`" : "") : have ? $"`{sign} = {Num(Of(p), 1)}{(side ? "" : "°")}`{(side ? " m" : "")}" : done && p == now.Find && round < 3 ? $"`{sign} = {Num(Of(p), 1)}{(side ? "" : "°")}`{(side ? " m" : "")}" : two ? (p == "a" ? $"`a = {Num(shownA)}` m" : "") : p == now.Find ? $"`{sign} = ?`" : $"`{sign}`"; tag.Colour = have ? Given : done && p == now.Find ? Found : shut ? "1D4ED8" : Ink; tag.Visible = (fits || p == "b" || p == "A" || p == "a") && !(both && p == "c");
                 touch[p].Visible = !asking && !two && !done; touch[p].Colour = shut ? Water : Given; touch[p].Alpha = have ? 0.75 : shut ? 0.5 : 0.28;
             }
             string k = $"{round} {asking} {c} {x} {y}"; if (k == key) return; key = k;
