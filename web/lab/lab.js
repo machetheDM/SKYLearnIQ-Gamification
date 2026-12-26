@@ -5,9 +5,19 @@ const plain = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
   .replace(/(\d) (?=(?:kg|g|m|cm|mm|km|N|s|min|h|J|kJ|W|kW|V|Ω|A|C|µC|nC|Hz|K|°C|kPa|mol|dm|cm³|dm³|eV|T)(?![\w]))/g, "$1\u00a0");      // a number stays with its unit
 // Mathematics stands between two ` signs. The lab's own code lays it out, and we keep what it made.
 const made = new Map(), maths = m => { if (!made.has(m)) { if (made.size > 3000) made.clear(); made.set(m, lab.Maths(m)); } return made.get(m); };
-// A full stop or comma after mathematics stays on the same line as the last piece of it.
-const ended = (html, mark) => { const at = html.lastIndexOf("<svg"); return at < 0 ? html + mark : `${html.slice(0, at)}<span class="keep">${html.slice(at).replace(/<\/span>$/, "")}${mark}</span></span>`; };
-const T = s => { s = String(s); if (!s.includes("`")) return plain(s); let mark = ""; return s.split("`").map((p, i, all) => { if (i % 2) { mark = (/^[.,;:?!)]+/.exec(all[i + 1] || "") || [""])[0]; return mark ? ended(maths(p), mark) : maths(p); } p = p.slice(mark.length); mark = ""; return plain(p); }).join(""); };
+// What touches mathematics stays on the same line as it: "(" before it, and a full stop, ")" or the end of "x-axis" after it.
+const keep = (html, before, after) => {
+  const a = html.indexOf("<svg"), b = html.indexOf("</svg>", a) + 6, c = html.lastIndexOf("<svg"), d = html.lastIndexOf("</svg>") + 6, hold = t => `<span class="keep">${t}</span>`;
+  if (a < 0) return before + html + after;
+  if (a === c) return html.slice(0, a) + hold(before + html.slice(a, b) + after) + html.slice(b);
+  return html.slice(0, a) + (before ? hold(before + html.slice(a, b)) : html.slice(a, b)) + html.slice(b, c) + (after ? hold(html.slice(c, d) + after) : html.slice(c, d)) + html.slice(d);
+};
+const T = s => {
+  const all = String(s).split("`"); if (all.length < 2) return plain(s);
+  const before = i => (/[(\[]$/.exec(all[i - 1]) || [""])[0], after = i => (/^(?:-[a-z]+)?[.,;:?!)\]]*/.exec(all[i + 1] || "") || [""])[0];
+  return all.map((p, i) => i % 2 ? (before(i) || after(i) ? keep(maths(p), before(i), after(i)) : maths(p))
+    : plain(p.slice(i ? after(i - 1).length : 0, i < all.length - 1 && before(i + 1) ? -1 : undefined))).join("");
+};
 const words = s => String(s).replace(/`/g, "");                               // for places that show only plain letters
 const put = (e, s) => { if (e.shown !== s) { e.shown = s; e.innerHTML = T(s); } };
 let lab, view, info = null, tab = "prepare", last = 0, shown = "", subject = "All", busy = false, slow = 0;
