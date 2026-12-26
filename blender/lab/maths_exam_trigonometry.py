@@ -111,3 +111,35 @@ def TrigonometryLighthouse():
     white, red, dark = mat("Paint", "F8FAFC"), mat("Paint", "C62828"), mat("Paint", "334155")
     join("Tower", [tube("rock", 0.52, 0.5, (0, 0, -0.3), mat("Matte", "8C877C"), seg=18, top=0.4), tube("low", 0.3, 0.26, (0, 0, 0.06), white, seg=28, top=0.28), tube("band", 0.28, 0.22, (0, 0, 0.3), red, seg=28, top=0.26), tube("floor", 0.33, 0.05, (0, 0, 0.43), dark, seg=28)])
     join("Lamp", [tube("glass", 0.17, 0.2, (0, 0, 0.55), mat("Paint", "FDE68A"), seg=24), tube("roof", 0.21, 0.07, (0, 0, 0.68), red, seg=24, top=0.1)] + [box("window", (0.16, 0.08, 0.14), (0, s * 0.17, 0.55), mat("Paint", "FBBF24"), 0.01) for s in (-1, 1)], (0, 0, 0))
+
+
+# ---- exam-trig-general-solution: a shop window with two wheels and a belt. The big wheel has a radius of 2.2 and the small one 1.1.
+@model
+def TrigonometryShopWindow():
+    """Room: a shop window with a plain back wall. The wheels turn in front of it, around y = 0. The shelf is at z = 0."""
+    wall, wood, frame = mat("Matte", "EDE7DA"), mat("Wood", "B98552"), mat("Paint", "7A4B2A")
+    join("Back", [box("wall", (120, 0.3, 90), (0, 2.6, 20), wall)] + [box("line", (120, 0.02, 0.05), (0, 2.44, z), mat("Matte", "DED5C3")) for z in range(-6, 40, 3)])
+    join("Shelf", [box("shelf", (120, 3.4, 0.3), (0, 0.9, -0.15), wood), box("front", (120, 0.2, 0.7), (0, -0.85, -0.3), frame, 0.03)])
+    toys = [box("block", (0.7, 0.7, 0.7), (x, 1.2, z), mat("Paint", c), 0.05) for x, z, c in ((-7.6, 0.35, "2F6DA8"), (-6.8, 0.35, "D9A441"), (-7.2, 1.05, "3F8F5B"), (11.2, 0.35, "C2552D"), (12.0, 0.35, "2F6DA8"))]
+    toys += [ball("ball", 0.5, (-9.2, 1.1, 0.5), mat("Paint", "C62828")), ball("ball", 0.6, (13.6, 1.1, 0.6), mat("Paint", "F2B705"))]
+    join("Toys", toys)
+
+
+def belt_wheel(radius, colour):
+    """A wheel for a belt, flat to the viewer, with its middle at the origin. Turn the part Wheel about z."""
+    m, pale = mat("Paint", colour), mat("Paint", "F8FAFC")
+    parts = [tube("rim", radius, 0.16, (0, 0, 0), m, axis="Y", seg=64), tube("face", radius * 0.9, 0.02, (0, -0.09, 0), pale, axis="Y", seg=48), tube("hub", 0.15, 0.1, (0, -0.12, 0), mat("Paint", "334155"), axis="Y", seg=20)]
+    parts += [pipe("spoke", [(0, -0.1, 0), (radius * 0.9 * math.cos(math.radians(t)), -0.1, radius * 0.9 * math.sin(math.radians(t)))], 0.035, m, 6) for t in range(0, 360, 45)]
+    join("Wheel", parts, (0, 0, 0))
+
+
+@model
+def TrigonometryBeltWheel():
+    """The big wheel of the shop window. Its middle is the origin and it is flat to the viewer. Turn the part Wheel about z."""
+    belt_wheel(2.2, "E8C9A0")
+
+
+@model
+def TrigonometryBeltWheelSmall():
+    """The small wheel of the shop window, half as wide as the big one. Turn the part Wheel about z."""
+    belt_wheel(1.1, "BFD3E6")
