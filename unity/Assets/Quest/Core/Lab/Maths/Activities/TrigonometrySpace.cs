@@ -90,7 +90,8 @@ namespace Quest.Lab
                     double turn = (side + (k % 16 + 1) / 2 * 22.5 * (k % 2 == 0 ? 1 : -1)) * Rad, gap = 6 + 11 * (k / 16), x = ax + Math.Cos(turn) * (w + gap), y = ay + Math.Sin(turn) * (h + gap), cost = k % 16 * 1.3 + k / 16 * 14;
                     for (int j = 0; j < seen.Count; j++) if (j != i && done[j]) { double u = Math.Min(x + w, put[j].x + put[j].w) - Math.Max(x - w, put[j].x - put[j].w), v = Math.Min(y + h, put[j].y + put[j].h) - Math.Max(y - h, put[j].y - put[j].h); if (u > 0 && v > 0) cost += 200 + u * v * 2; }
                     foreach (var (qx, qy) in way) if (Math.Abs(qx - x) < w && Math.Abs(qy - y) < h) cost += 6;
-                    cost += (Math.Max(0, Math.Abs(x) + w - maxX) + Math.Max(0, Math.Abs(y) + h - maxY)) * 8; if (k == t.Chosen) cost -= 5;
+                    cost += (Math.Max(0, Math.Abs(x) + w - maxX) + Math.Max(0, y + h - maxY) + Math.Max(0, 48 - maxY - y + h)) * 8;      // the formula stands at the foot
+                    if (k == t.Chosen) cost -= 5;
                     if (cost < best) { best = cost; bx = x; by = y; chosen = k; }
                 }
                 t.Chosen = chosen; put[i] = (bx, by, w, h); done[i] = true; double unit = Depth(t.At) / Focus; t.Sign.At = t.At + right * ((bx - ax) * unit) + up * ((by - ay) * unit);

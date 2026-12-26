@@ -36,7 +36,7 @@ namespace Quest.Lab
         static string Tri(string t) => $"`tri {t}`";
         static bool In(string part, string tri) => part.Length == 2 ? part.All(c => tri.Contains(c)) : part.All(c => tri.Contains(c));
 
-        Job[] jobs; int round; double startQ, startAngle; readonly Dictionary<string, double> known = new Dictionary<string, double>(); readonly List<Leg> used = new List<Leg>(); Leg now; string strip = "", result = "";
+        Job[] jobs; int round; double startQ; readonly Dictionary<string, double> known = new Dictionary<string, double>(); readonly List<Leg> used = new List<Leg>(); Leg now; string strip = "", result = "";
         bool asking, corners, straight; Dictionary<string, string> marks = new Dictionary<string, string>();
         TrigonometrySpace space; readonly Shape[] fills = new Shape[4]; readonly Dictionary<string, TrigonometrySpace.Line> edges = new Dictionary<string, TrigonometrySpace.Line>(); readonly Dictionary<string, TrigonometrySpace.Arc> arcs = new Dictionary<string, TrigonometrySpace.Arc>(); readonly Dictionary<string, TrigonometrySpace.Tag> tags = new Dictionary<string, TrigonometrySpace.Tag>();
         readonly Shape[] dots = new Shape[4]; Prop tower, palesa, qhawe; Handle grip; LabChoice triangle, rule, view; LabSlider around, away; string key = "";
@@ -58,7 +58,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Room = "TrigonometryPlain"; space = new TrigonometrySpace(Scene); high = 5 * Random.Next(7, 11); pf = 5 * Random.Next(10, 15); toP = 205; angle = startAngle = 5 * Random.Next(17, 25); do startQ = 5 * Random.Next(8, 17); while (Math.Abs(startQ - pf) < 11); qf = startQ;
+            Scene.Room = "TrigonometryPlain"; space = new TrigonometrySpace(Scene); high = 5 * Random.Next(7, 11); pf = 5 * Random.Next(10, 15); toP = 205; angle = 5 * Random.Next(17, 25); do startQ = 5 * Random.Next(8, 17); while (Math.Abs(startQ - pf) < 11); qf = startQ;
             tower = Scene.Add("TrigonometryTower"); palesa = Scene.Add("TrigonometryObserver"); qhawe = Scene.Add("TrigonometryObserver"); palesa["Shirt"].Colour = "3B82F6"; qhawe["Shirt"].Colour = "EC4899"; palesa.Scale = qhawe.Scale = 0.85;
             for (int i = 0; i < 4; i++) fills[i] = Scene.Shape(Colours[i], 0.1, true);
             foreach (var s in Sides) { edges[s] = space.Edge(s == "TF" ? "DC2626" : "334155", 2.4); tags[s] = space.Name(); }
@@ -73,13 +73,14 @@ namespace Quest.Lab
             around = Slider("around", "Qhawe walks around the tower", 60, 130, 5, angle, "", () => { angle = around.Value; Moved(); }); around.Format = v => $"place {Num((v - 55) / 5)}"; away = Slider("away", "Qhawe walks away from the tower", 40, 80, 5, qf, "", () => { qf = away.Value; Moved(); }); away.Format = v => $"place {Num((v - 35) / 5)}";
             around.Visible = away.Visible = () => !asking && Free;
             Button("again", "Start this job again", Begin).Visible = () => !asking && round > 0 && used.Count > 0 && Table.Rows.Count == round;
-            Button("next", "Next job", () => { round++; Begin(); }, true).Visible = () => !asking && Table.Rows.Count > round && round < 3;
+            Button("next", "Next job", () => { round++; away.Set(starts[round].far); around.Set(starts[round].way); Begin(); }, true).Visible = () => !asking && Table.Rows.Count > round && round < 3;
             Button("back", "Back to the jobs", () => { asking = corners = straight = false; toP = 205; high = home.high; pf = home.pf; Begin(); }, true).Visible = () => asking; home = (high, pf);
+            starts = Enumerable.Range(0, 4).Select(_ => { double far; do far = 5 * Random.Next(8, 17); while (Math.Abs(far - pf) < 6); return (far, 5.0 * Random.Next(14, 25)); }).ToArray();      // Qhawe starts each job at another place
             Formula = () => strip; Read("Find", () => asking ? "?" : round == 0 ? "equal angles" : $"`{jobs[round].Find}`"); Read("Your triangle", () => triangle.Index < 0 ? "none yet" : triangle.Index < 2 ? "vertical" : triangle.Index == 2 ? "horizontal" : "slanting");
             Table.Columns = new[] { new Column("Job", "", 0), new Column("Triangles, in order"), new Column("Common side"), new Column("Result") }; Table.Needed = 4; Table.MaxRows = 4;
             MakeJobs(); Begin(); Ask();
         }
-        (double high, double pf) home;
+        (double high, double pf) home; (double far, double way)[] starts;
 
         // ---- the jobs
         double K(string part) => known[part]; string N(string part) => Num(K(part), 1); string Deg(string part) => Num(K(part), 1) + "°"; static double Arcs(double v) => Math.Acos(v) * 180 / Math.PI;
@@ -162,7 +163,7 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             string t = triangle.Index < 0 ? "" : Triangles[triangle.Index]; bool flat = !asking && view.Index == 2, alone = flat || (asking ? straight : view.Index == 1) && t != ""; if (flat) t = "PFQ";
-            if (alone) { var (yaw, pitch) = TrigonometrySpace.Straight(At(t[0]), At(t[1]), At(t[2])); space.See(t.Select(At).ToArray(), yaw, pitch, side: 70); }
+            if (alone) { var (yaw, pitch) = TrigonometrySpace.Straight(At(t[0]), At(t[1]), At(t[2])); space.See(t.Select(At).ToArray(), yaw, pitch, bottom: 90, side: 70); }
             else if (!asking && Free) space.See(new[] { T, F, P + P.Unit * 0.6, On(80, toP + 60), On(80, toP + 130) }, -20, 17); else space.See(new[] { T, F, P + P.Unit * 0.6, Q + Q.Unit * 0.6 }, asking ? -12 : -20, 17);
             tower["Mast"].Scale = new V3(1, high * M, 1); tower["Head"].Move = new V3(0, high * M, 0); palesa.At = P; palesa.Turn = new V3(0, 180 - toP, 0); qhawe.At = Q; qhawe.Turn = new V3(0, 180 - toP - angle, 0); palesa.Visible = !alone || t.Contains('P'); qhawe.Visible = !alone || t.Contains('Q');
             grip.At = Q; grip.Visible = !asking && Free && (!alone || flat); double px = Scene.Pixel; V3 middle = (T + F + P + Q) * 0.25;
@@ -195,7 +196,7 @@ namespace Quest.Lab
         /// <summary>Puts the figure of a question in the scene. Names are the parts and what to write there.</summary>
         Action Look(string say, (double high, double pf, double qf, double angle) shape, string tri = "", bool square = true, bool front = false, params (string part, string text)[] names) => () =>
         {
-            asking = true; (high, pf, qf, angle) = shape; toP = 252 - angle / 2; now = null; triangle.Index = Array.IndexOf(Triangles, tri); corners = square; straight = front; strip = "`TF` is vertical, and F, P and Q are on level ground"; marks = names.ToDictionary(n => n.part, n => n.text); Message = say;
+            asking = true; (high, pf, qf, angle) = shape; toP = 252 - angle / 2; now = null; triangle.Index = Array.IndexOf(Triangles, tri); corners = square; straight = front; strip = "`TF` is vertical"; marks = names.ToDictionary(n => n.part, n => n.text); Message = say;
         };
         static (string, string) D(string part, double v) => (part, part.Length == 2 ? $"{Num(v)} m" : $"{Num(v)}°");
 
