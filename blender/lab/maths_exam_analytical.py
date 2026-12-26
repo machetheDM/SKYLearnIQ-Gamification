@@ -100,3 +100,32 @@ def AnalyticalTaxi():
     white, dark = mat("Paint", "F8FAFC"), mat("Matte", "2A3642")
     join("Taxi", [box("low", (4.2, 1.6, 0.65), (0, 0, 0.67), white, 0.08), box("cabin", (3.4, 1.5, 0.95), (-0.35, 0, 1.4), white, 0.1), box("glass", (3.0, 1.52, 0.45), (-0.35, 0, 1.45), dark, 0.03), box("front", (0.05, 1.3, 0.5), (1.36, 0, 1.42), dark), box("stripe", (4.22, 1.62, 0.14), (0, 0, 0.82), mat("Paint", "FACC15")), box("rack", (1.8, 1.1, 0.06), (-0.7, 0, 1.92), mat("Metal", "9CA3AF"))]
          + [tube("wheel", 0.33, 0.22, (a * 1.3, b * 0.72, 0.33), RUBBER, axis="Y", seg=16) for a in (-1, 1) for b in (-1, 1)] + [box("lamp", (0.04, 0.3, 0.16), (2.1, b * 0.55, 0.7), mat("Glow", "FEF3C7")) for b in (-1, 1)])
+
+
+@model
+def AnalyticalExamTower():
+    """The control tower of an airfield, with glass all round the top. It stands at the origin and is 1.7 units high, much larger than on the map."""
+    white, glass = mat("Paint", "F8FAFC"), mat("Matte", "2F5D7C")
+    join("Tower", [tube("foot", 0.42, 0.08, (0, 0, 0.03), mat("Matte", "C5C9CE"), seg=24), lathe("shaft", [(0.2, 0.05), (0.14, 0.4), (0.14, 0.95), (0.3, 1.1)], white, seg=20), lathe("glass", [(0.3, 1.1), (0.38, 1.4)], glass, seg=12), lathe("roof", [(0.42, 1.4), (0.42, 1.46), (0.1, 1.53), (0, 1.53)], mat("Paint", "DC2626"), seg=20), tube("aerial", 0.012, 0.26, (0, 0, 1.64), white, seg=6)]
+         + [tube("band", 0.147, 0.09, (0, 0, z), mat("Paint", "DC2626"), seg=20) for z in (0.5, 0.75)])
+
+
+@model
+def AnalyticalExamAircraft():
+    """A small aircraft with a propeller, 1.3 units long. Its middle is the origin and it flies along x."""
+    white, red, dark = mat("Paint", "F8FAFC"), mat("Paint", "7C3AED"), mat("Matte", "334155")
+    body = lathe("body", [(0, -0.62), (0.035, -0.6), (0.06, -0.3), (0.13, 0.05), (0.13, 0.35), (0.08, 0.52), (0, 0.55)], white, seg=16)
+    body.rotation_euler = (0, math.pi / 2, 0)
+    join("Aircraft", [body, box("wing", (0.26, 1.5, 0.03), (0.14, 0, 0.11), red, 0.01), box("tail", (0.15, 0.5, 0.025), (-0.55, 0, 0.03), red, 0.01), box("fin", (0.16, 0.025, 0.24), (-0.56, 0, 0.14), red, 0.01), box("cabin", (0.24, 0.17, 0.12), (0.2, 0, 0.08), dark, 0.03),
+                      box("propeller", (0.015, 0.5, 0.045), (0.57, 0, 0), dark), *[pipe("leg", [(0.15, s * 0.08, -0.08), (0.17, s * 0.2, -0.22)], 0.012, dark, 5) for s in (-1, 1)], *[tube("wheel", 0.05, 0.03, (0.17, s * 0.21, -0.23), RUBBER, axis="Y", seg=12) for s in (-1, 1)]])
+
+
+@model
+def AnalyticalExamDrone():
+    """A drone with four rotors on a small round pad. It stands at the origin and is 0.8 units wide."""
+    dark, red = mat("Matte", "334155"), mat("Paint", "BE123C")
+    parts = [tube("pad", 0.46, 0.03, (0, 0, 0.0), mat("Matte", "E5E7EB"), seg=28), box("body", (0.24, 0.17, 0.09), (0, 0, 0.2), red, 0.03), *[pipe("skid", [(-0.13, s * 0.1, 0.03), (0.13, s * 0.1, 0.03)], 0.012, dark, 5) for s in (-1, 1)]]
+    for x in (-0.24, 0.24):
+        for y in (-0.24, 0.24):
+            parts += [pipe("arm", [(0, 0, 0.21), (x, y, 0.23)], 0.018, dark, 6), tube("rotor", 0.15, 0.012, (x, y, 0.27), mat("Matte", "94A3B8"), seg=18), tube("motor", 0.03, 0.08, (x, y, 0.24), dark, seg=8), pipe("leg", [(x * 0.4, y * 0.35, 0.18), (x * 0.45, y * 0.42, 0.03)], 0.01, dark, 5)]
+    join("Drone", parts)

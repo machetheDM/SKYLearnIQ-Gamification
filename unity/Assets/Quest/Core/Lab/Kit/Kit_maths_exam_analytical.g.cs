@@ -14,6 +14,9 @@ namespace Quest.Lab
             new Model("AnalyticalRankYard", new[] { "Ground", "Shops", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalPole", new[] { "Foot", "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalTaxi", new[] { "Taxi" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamTower", new[] { "Tower" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamAircraft", new[] { "Aircraft" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamDrone", new[] { "Drone" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
