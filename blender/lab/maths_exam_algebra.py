@@ -128,3 +128,27 @@ def AlgebraExamDish():
     rim = [(0, 0), (1.4, 0), (1.42, 0.03), (1.42, 0.34), (1.38, 0.34), (1.38, 0.05), (0, 0.05)]
     join("Glass", [lathe("glass", rim, CLEAR, seg=48), lathe("edge", [(1.375, 0.33), (1.43, 0.33), (1.43, 0.36), (1.375, 0.36), (1.375, 0.33)], mat("Matte", "9FB6C4"), seg=48)])
     join("Food", [lathe("food", [(0, 0.06), (1.37, 0.06), (1.37, 0.16), (0, 0.16)], mat("Matte", "F1E3BE"), seg=48)], (0, 0, 0))
+
+
+# ---- the ladder at the fire station ---------------------------------------------------------------------------------------
+@model
+def AlgebraExamFireStation():
+    """Room: the yard of a fire station. The concrete at z = 0 is empty in front of y = 9."""
+    red, white, dark, glass = mat("Paint", "C81E1E"), mat("Matte", "F1EADB"), mat("Matte", "334155"), mat("Matte", "4B6E8A")
+    join("Ground", [box("yard", (90, 60, 0.2), (0, 0, -0.1), mat("Matte", "C6C4BC")), box("veld", (240, 60, 0.2), (0, 60, -0.12), mat("Matte", "A9B46C"))]
+         + [box("joint", (0.05, 32, 0.01), (x * 6, -1, 0.002), mat("Matte", "B0AEA6")) for x in range(-6, 7)] + [box("joint", (76, 0.05, 0.01), (0, y * 6, 0.002), mat("Matte", "B0AEA6")) for y in range(-2, 3)])
+    hall = [box("hall", (26, 8, 5.4), (-6, 21, 2.7), mat("Matte", "B4644A")), box("band", (26.2, 8.2, 0.7), (-6, 21, 5.2), white), box("office", (12, 7, 3.4), (13, 21.5, 1.7), white), box("roof", (12.6, 7.6, 0.25), (13, 21.5, 3.5), dark)]
+    for i in range(4):
+        x = -15.6 + 6.4 * i
+        hall += [box("frame", (5.2, 0.1, 4.3), (x, 16.97, 2.15), white), box("door", (4.7, 0.1, 4.0), (x, 16.9, 2.0), dark if i == 2 else red)]
+        hall += [] if i == 2 else [box("slot", (4.7, 0.04, 0.06), (x, 16.84, 0.8 * k), mat("Matte", "8F1414")) for k in range(1, 5)]
+    hall += [box("window", (2.2, 0.08, 1.2), (9.6 + 3.4 * i, 17.95, 1.9), glass) for i in range(3)]
+    join("Station", hall)
+    engine = [box("body", (3.6, 4, 2.0), (-2.8, 15.6, 1.65), red, 0.12), box("screen", (3.0, 0.06, 0.9), (-2.8, 13.58, 2.05), glass, 0.05), box("bumper", (3.7, 0.3, 0.4), (-2.8, 13.5, 0.7), white, 0.05), box("lights", (2.2, 0.4, 0.22), (-2.8, 14.2, 2.75), mat("Paint", "2563EB"), 0.06)]
+    engine += [tube("wheel", 0.5, 0.4, (-2.8 + s * 1.45, 14.6, 0.5), mat("Matte", "17191D"), axis="X", seg=16) for s in (-1, 1)] + [ball("lamp", 0.17, (-2.8 + s * 1.35, 13.5, 1.15), mat("Paint", "FDE68A")) for s in (-1, 1)]
+    join("Engine", engine)
+    rnd, bark, trees = random.Random(3), mat("Matte", "6B4A2F"), []
+    for x, y, h, c in ((23, 20, 6, "5C8C3F"), (-24, 22, 6.6, "4E7F3A"), (29, 26, 7, "4E7F3A")):
+        trees += [tube("trunk", 0.26, h * 0.6, (x, y, h * 0.3), bark, axis="Z", seg=10)] + [ball("crown", rnd.uniform(1.2, 1.8), (x + rnd.uniform(-1.2, 1.2), y + rnd.uniform(-1, 1), h * 0.72 + rnd.uniform(-0.6, 0.9)), mat("Matte", c)) for _ in range(6)]
+    join("Trees", trees)
+    join("Sky", [box("sky", (340, 0.1, 190), (0, 74, 40), mat("Flat", "CBE7F5"))])

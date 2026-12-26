@@ -26,7 +26,7 @@ only its own section.
 | Substitution (the k-method) and equations with exponents | `power-blocks`, `exam-algebra-hidden-quadratic` |
 | Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs | `cube-powers`, `power-blocks` |
 | Exponential laws; surds; simplifying without a calculator | `power-blocks`, `surd-squares`, `exam-algebra-surd-tiles`\* |
-| Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd`\* |
+| Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd` |
 | Simultaneous equations, one linear and one quadratic | `paths-that-meet`, `exam-algebra-two-paths`\* |
 | Problem solving with number facts and equations | `exam-algebra-digits-and-powers`\* |
 

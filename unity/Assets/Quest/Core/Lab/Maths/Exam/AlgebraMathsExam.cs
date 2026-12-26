@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new TwoPumps(),
             () => new SafeDepth(),
             () => new HiddenQuadratic(),
+            () => new LadderSurd(),
         };
     }
 }

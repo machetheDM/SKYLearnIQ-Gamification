@@ -101,5 +101,24 @@ public static partial class LabTests
             for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-hidden-quadratic", seed, "Multiply by k to get a quadratic", ((ExamProblem)new Bench("exam-algebra-hidden-quadratic", seed).E).Problem[1].Contains("3 times") ? "k = 3 or k = -9" : "k = 2 or k = -8", "Go back from k to x", b => "x = 1");
         });
         yield return ("exam-algebra-two-pumps: a wrong root still earns the marks for pump B", () => { for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-two-pumps", seed, "The quadratic formula", "x = -1,11 or x = 3,33", "Reject a root and answer the question", b => Exact.Fixed(3.33 + NumbersList(((ExamProblem)b.E).Problem[0])[0], 2)); });
+        yield return ("exam-algebra-ladder-surd: the height is found by a search with a real ladder, and every root is tested", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-ladder-surd", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; double longer = NumbersList(e.Problem[1])[0], rule = NumbersList(e.Problem[2])[0]; bool less = e.Problem[2].Contains("less than");
+                // The foot is moved along the ground until a ladder of the right length reaches the height.
+                double Foot(double h) => Seek(f => Math.Sqrt(h * h + f * f) - h - longer, 0, 0, 40); double Wanted(double h) => less ? h - rule : rule - h;
+                var fits = new List<double>(); for (double h = 0.5; h <= 60; h += 0.5) if (Math.Abs(Foot(h) - Wanted(h)) < 1e-6) fits.Add(h); var solve = b.Q("Square both sides and test the roots"); Is(fits.Count == 1, at + ": one height"); Close(AlgebraAnswer(solve), fits[0], 1e-9, at + ": the height"); AlgebraSameRoots(at, AlgebraZeros(AlgebraSides(AlgebraWith(solve, "=")), 0.0037, 80), solve.Reply.Model);
+                AlgebraTruth(at, b.Q("A root is never negative"), h => Wanted(h) >= 0); var show = b.Q("An equation with a root from Pythagoras"); var root = Expr.Read(AlgebraWith(show, "f =").Split('=')[1]); foreach (double h in new[] { 1.5, 4, 13 }) Close(root.At(_ => h), Foot(h), 1e-6, at + ": f");
+                foreach (string name in new[] { "Get the root alone first", "A root inside a root" }) { var q = b.Q(name); double from = name.StartsWith("Get") ? -8 : 0.0021; AlgebraSameRoots(at + " " + name, AlgebraZeros(AlgebraSides(AlgebraWith(q, "=")), from, name.StartsWith("Get") ? 92 : 2, 20000), q.Reply.Model); }
+                // Show never lets the learner slide the foot to the post.
+                var slider = b.E.Controls.OfType<LabSlider>().First(); foreach (var q in b.E.Questions.Where(q => q.Show != null)) { q.Show(); b.Wait(0.05); bool post = b.E.Scene.Shapes.Any(s => s.Visible && s.Colour == "10B981" && s.Alpha == 1); Is(!post || fits[0] < slider.Min || fits[0] > slider.Max, at + ": the learner can slide to the answer"); Is(!b.E.Scene.Signs.Any(l => l.Visible && l.Text.Contains("f =")), at + ": a label gives f"); }
+                if (seed > 40) continue;
+                double Edge(string colour, bool most) { var x = b.E.Scene.Shapes.Where(s => s.Colour == colour && s.Alpha == 1).SelectMany(s => s.Points.Where((_, i) => i % 3 == 0)); return most ? x.Max() : x.Min(); }
+                solve.Type(solve.Reply.Model); Is(solve.Got == solve.Marks, solve.Feedback); solve.Prove(); b.Wait(0.05); Close(slider.Value, fits[0], 1e-9, at + ": Prove"); Close(Edge("F59E0B", false), Edge("10B981", false), 0.08, at + ": the foot is at the post");
+                // At the rejected root the post is as far from the wall as the foot, but on the other side.
+                var why = b.Q("Why a root is rejected"); why.Pick(why.Right); why.Prove(); b.Wait(0.05); double no = slider.Value; Is(no != fits[0], at + ": the other root"); Close(Foot(no), -Wanted(no), 1e-6, at + ": opposite signs"); Close(Edge("F59E0B", false), -Edge("10B981", true), 0.08, at + ": equal distances"); Is(Edge("10B981", true) > 0.5, at + ": the other side of the wall"); Is(b.E.Scene.Shapes.Count(s => s.Visible && s.Alpha == 0.55) == 2, at + ": two squares");
+            }
+        });
     }
 }
