@@ -257,5 +257,112 @@ public static partial class LabTests
                 if (mine.Count == 0 || mine.Count > 8) continue; string typed = string.Join("; ", mine.Select(v => Quest.Text.Num(v, 2))); if (solve.Reply.Judge(typed).Is == Judged.Right) continue; solve.Type(typed); Is(solve.Codes[0] == "follow-through" && solve.Got == 5, $"{at}{own} = {right}: {typed}");
             }
         });
+        // ---- exam-trig-graph-shift
+        yield return ("exam-trig-graph-shift: tables of values give the same answers as the questions", () =>
+        {
+            var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-graph-shift", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr Of(string name) => Expr.Read(Notation.Split(e.Problem.First(t => t.Contains($"`{name}(x) = "))).First(t => t.StartsWith(name + "(x) = ")).Substring(7)); var f = Of("f"); var g = Of("g"); double F(double v) => f.At(_ => v); double G(double v) => g.At(_ => v); var (low, high) = Limits(e.Problem.Last());
+                string both = e.Problem[1] + e.Problem[2]; Is(!both.Contains("tan(x - 45°)") && !(low == -90 && high == 180 && both.Contains("`g(x) = -cos 2x`")), at + "the graphs of a paper"); kinds.Add(both + low + high);
+                // The period: the values come back after it, and not after a half or a third of it.
+                var one = b.Q("Period of a graph"); double period = Expr.Read(one.Reply.Model).Value; Func<double, double> of = one.Ask.Contains("`g`") ? G : F; bool Back(double d) => Enumerable.Range(0, 60).All(i => Math.Abs(of(i * 7.3 + 0.17 + d) - of(i * 7.3 + 0.17)) < 1e-6); Is(Back(period) && !Back(period / 2) && !Back(period / 3), at + one.Ask);
+                // The range, from a table of values with the equation of the question.
+                var range = b.Q("Range after a change"); var y = Notation.Split(range.Ask)[1].Substring(4).Split(new[] { "g(x)" }, StringSplitOptions.None); var values = Enumerable.Range(-1440, 2881).Select(i => Expr.Read($"{y[0]} ({Exact.Num(G(i / 4.0), 12)}) {y[1]}").Value).ToArray(); var ends = range.Reply.Model.Split(new[] { "<= y <=" }, StringSplitOptions.None).Select(t => Expr.Read(t).Value).ToArray(); Close(ends[0], values.Min(), 1e-6, at + range.Ask); Close(ends[1], values.Max(), 1e-6, at + range.Ask);
+                // The shift: h has at every x the height that g has so many degrees earlier or later.
+                var shift = b.Q("Equation after a shift"); double by = Moves(shift.Ask); var h = Expr.Read(shift.Reply.Model); foreach (double v in new[] { -71.0, 13, 38, 104, 155 }) Close(h.At(_ => v + by), G(v), 1e-9, at + shift.Ask); Is(!shift.Reply.Model.Contains("+") && !shift.Reply.Model.Contains("°"), at + shift.Reply.Model); kinds.Add(shift.Reply.Model + by);
+                // The two inequalities, tested at every quarter of a degree.
+                var tan = b.Q("Inequality with tan from the graph"); var (l1, h1) = Limits(tan.Ask); var said = Notation.Split(tan.Ask).First(t => t.StartsWith("f(x) ")).Substring(5).Split(' '); Is(True(said[0]), at + tan.Ask); bool True(string sign) { double c = Expr.Read(said[1]).Value; return Same(tan.Reply.Model, l1, h1, v => Holds(F(v), sign, c), at + tan.Ask); }
+                var wave = b.Q("Trigonometric inequality with a graph"); var (l2, h2) = Limits(wave.Ask); string text = Notation.Split(wave.Ask).Last(t => t.EndsWith(" 0")); var word = text.Split(' '); var left = Expr.Read(string.Join(" ", word.Take(word.Length - 2))); Same(wave.Reply.Model, l2, h2, v => Holds(left.At(_ => v), word[word.Length - 2], 0), at + wave.Ask); Is(!text.StartsWith("2cos 2x - 1"), at + "the inequality of a paper"); kinds.Add(text + l2 + h2);
+                // The asymptotes: the shifted function is larger than a million there, on both sides, and nowhere else.
+                var gone = b.Q("Asymptotes after a shift"); double d = Moves(gone.Ask); var walls = Enumerable.Range((int)low, (int)(high - low) + 1).Where(v => Math.Abs(F(v - d + 1e-5)) > 1e6 && Math.Abs(F(v - d - 1e-5)) > 1e6).ToArray(); Is(NumbersList(gone.Reply.Model.Replace("°", " ")).OrderBy(v => v).SequenceEqual(walls.Select(v => (double)v)) && walls.Length == 2, $"{at}{gone.Ask} {gone.Reply.Model} {string.Join(" ", walls)}");
+                foreach (var q in e.Questions) if (q.Reply != null) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is == Judged.Wrong, at + s.Code + " " + s.Typed());
+            }
+            Is(kinds.Count > 300, $"only {kinds.Count} different questions");
+        });
+        yield return ("exam-trig-graph-shift: the drawing is marked by its shape, and the machines agree with the graphs", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-graph-shift", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var plane = e.Scene.Planes[0]; string text = Notation.Split(e.Problem[2]).First(t => t.StartsWith("g(x) = ")).Substring(7); var g = Expr.Read(text); double G(double v) => g.At(_ => v); var (low, high) = Limits(e.Problem.Last());
+                // The turning points, found on a table of values: higher or lower than both neighbours.
+                var turns = Enumerable.Range((int)low / 15, (int)(high - low) / 15 + 1).Select(i => i * 15.0).Where(v => (G(v) - G(v - 1)) * (G(v) - G(v + 1)) > 1e-9).ToArray(); var draw = b.Q("Draw a sine or cosine graph"); void Drag(int i, double u, double v) => e.Scene.Handles[i].Moved(plane.At(u, v)); void Again(string what, string code) { draw.CheckDrawing(); Is(draw.Codes.Last() == code, $"{at}{what}: {draw.Codes.Last()} {draw.Feedback}"); }
+                b.Pick("mode", "The lamp: `g`"); int k = turns.Length - 2; double half = turns[1] - turns[0];
+                int way = seed % 6; if (way == 0) { Drag(0, turns[0], -G(turns[0])); Drag(1, turns[1], -G(turns[1])); Again("upside down", "upside-down"); }
+                if (way == 1) { double u = turns[k] - 15; Drag(0, u, G(turns[k])); Drag(1, u + half, G(turns[k + 1])); Again("moved", "intercepts"); }
+                if (way == 2) { Drag(0, turns[0], G(turns[0]) / 2); Drag(1, turns[1], G(turns[1]) / 2); Again("too small", "amplitude"); }
+                if (way == 3 && half == 60) { Drag(0, turns[0], G(turns[0])); Drag(1, turns[0] + 90, G(turns[1])); Again("too wide", "period"); }
+                if (way == 4) { Drag(0, 0, 1); Drag(1, 0, -1); draw.CheckDrawing(); Is(draw.Codes.Count == 0, at + "a drawing that can't be read costs nothing"); }
+                int tries = draw.Codes.Count; Drag(1, turns[k], G(turns[k])); Drag(0, turns[k + 1], G(turns[k + 1])); draw.CheckDrawing(); Is(draw.Got == (tries == 0 ? 3 : 2), $"{at}{text}: two other turning points are right too: {draw.Feedback}");
+                if (seed > 40) continue;
+                // The lamp in the scene has the height of g, and the light on the screen the height of f.
+                foreach (double v in new[] { -75.0, 20, 85 }) { b.Set("x", v).Wait(0.1); var wheel = e.Scene.Props.First(q => q.Model.Name == "TrigonometryLampWheel"); Close(wheel.Scale * Math.Sin(wheel["Wheel"].Turn.Z * Math.PI / 180), G(v), 1e-9, at + "the lamp"); Close(NumbersList(b.Read("`g(x)`"))[0], G(v), 0.0051, at + "the reading"); }
+                b.Pick("mode", "The laser: `f`"); var f = Expr.Read(Notation.Split(e.Problem[1]).First(t => t.StartsWith("f(x) = ")).Substring(7)); foreach (double v in new[] { -80.0, 5, 70 }) { b.Set("x", v).Wait(0.1); double turn = e.Scene.Props.First(q => q.Model.Name == "TrigonometryLaser")["Tube"].Turn.Z * Math.PI / 180, y = Math.Tan(turn); if (Math.Abs(y) < 1e6) Close(NumbersList(b.Read("`f(x)`"))[0], y, 0.0051, at + "the light"); Is(Math.Abs(y) > 1e6 || Math.Abs(y - f.At(_ => v)) < 1e-9, at + "the beam"); }
+            }
+        });
+        yield return ("exam-trig-graph-shift: other ways to write the answers", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("exam-trig-graph-shift", seed); string at = $"seed {seed}: "; var shift = b.Q("Equation after a shift"); Is(shift.Reply.Judge("h(x) = " + shift.Reply.Model).Is == Judged.Right, at + "with h(x) ="); string brackets = Regex.Match(string.Join(" ", shift.Working()), @"= ([^=`]*\(\dx [+-] \d+°\))`").Groups[1].Value;
+                Is(shift.Reply.Judge(brackets).Is == Judged.Unread, $"{at}{brackets} is equal, but not simple yet"); shift.Type(shift.Slips.First(s => s.Code == "shift-not-multiplied").Typed()); Is(shift.Codes[0] == "shift-not-multiplied", at + shift.Codes[0]);
+                var tan = b.Q("Inequality with tan from the graph"); var m = Regex.Match(tan.Reply.Model, @"^(-?\d+)° (<=?) x (<=?) (-?\d+)°$"); Is(tan.Reply.Judge($"x ∈ {(m.Groups[2].Value == "<" ? "(" : "[")}{m.Groups[1].Value}; {m.Groups[4].Value}{(m.Groups[3].Value == "<" ? ")" : "]")}").Is == Judged.Right, at + tan.Reply.Model);
+            }
+        });
+        // ---- exam-trig-graphs-cross
+        yield return ("exam-trig-graphs-cross: a search on the graphs finds the same answers", () =>
+        {
+            var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-graphs-cross", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; string Text(string start) => Notation.Split(e.Problem[1]).First(t => t.StartsWith(start)).Substring(7);
+                var letter = b.Q("The shift of a graph"); double a = Expr.Read(letter.Reply.Model).Value; var f = Expr.Read(Text("f(x) = ")); var g = Expr.Read(Text("g(x) = ")); double F(double v) => f.At(n => n == "a" ? a : v); double G(double v) => g.At(_ => v);
+                // P is a turning point, and no other a between -90 and 90 puts one there.
+                var P = NumbersIn(Notation.Split(e.Problem[2]).First(t => t.StartsWith("P(")).Substring(1)); Close(F(P.x), P.y, 1e-9, at + "P"); Is(Enumerable.Range(-89, 179).Count(c => Math.Abs(f.At(n => n == "a" ? c : P.x) - P.y) < 1e-9) == 1 && Math.Abs(P.y) >= Math.Abs(F(P.x + 1)) && Math.Abs(P.y) >= Math.Abs(F(P.x - 1)), at + "the turning point"); Is(!(Math.Abs(F(45) - 1) < 1e-9 && Text("g(x) = ") == "sin 2x"), at + "the graphs of a paper");
+                double xB = NumbersList(Notation.Split(e.Problem[2]).First(t => t.StartsWith("B(")).Substring(1))[0], k = Expr.Read(b.Q("The height of a point where graphs meet").Reply.Model).Value; Close(F(xB), k, 1e-9, at + "B on f"); Close(G(xB), k, 1e-9, at + "B on g");
+                // All the points where the graphs meet: where the difference is smallest, on steps of a tenth of a degree.
+                double[] Zeros(Func<double, double> d, double low, double high) { var all = new List<double>(); for (int i = (int)(low * 10); i <= (int)(high * 10); i++) if (Math.Abs(d(i / 10.0)) < 1e-9) all.Add(i / 10.0); for (double v = low; v < high; v += 0.1) { double u = Math.Round(v, 1) + 0.03, w = u + 0.1; if (w < high && d(u) * d(w) < 0) Is(all.Any(z => z > u && z < w), $"{at}a zero between {u} and {w} is not a tenth of a degree"); } return all.ToArray(); }
+                double[] Said(Question q) => NumbersList(q.Reply.Model.Replace("°", " ").Replace("x = ", "")).OrderBy(v => v).ToArray(); var cross = b.Q("Where two trigonometric graphs meet"); var meet = Zeros(v => F(v) - G(v), -180, 180); Is(Said(cross).SequenceEqual(meet) && meet.Length >= 3, $"{at}{cross.Reply.Model}, but {string.Join(" ", meet)}"); Is(Zeros(v => F(v) - G(v), -180, 180).Contains(xB), at + "B is one of them"); kinds.Add(e.Problem[1] + a);
+                // The lines of the solution: both sides of the second line are the sides of the first, and x fits the general solution.
+                var lines = cross.Working().Select(l => Notation.Split(l)).ToArray(); var second = lines[1][1].Split('=').Select(t => Expr.Read(t)).ToArray(); var firstLine = lines[0][3].Split('=').Select(t => Expr.Read(t)).ToArray(); foreach (double v in new[] { -133.0, -20, 57, 171 }) for (int i = 0; i < 2; i++) Close(second[i].At(_ => v), firstLine[i].At(_ => v), 1e-9, at + lines[1][1]);
+                var general = lines[3].Where(t => t.StartsWith("x = ")).Select(t => Expr.Read(t.Substring(4))).ToArray(); Is(general.Length == 2 && Enumerable.Range(-5, 11).SelectMany(n => general.Select(x => x.At(_ => n))).Where(v => Math.Abs(v) <= 180).Distinct().OrderBy(v => v).SequenceEqual(meet), at + string.Join(" ", lines[3])); foreach (var t in new[] { lines[2][1], lines[2][3] }) { var two = t.Split('=').Select(Expr.Read).ToArray(); Is(meet.Any(v => Enumerable.Range(-3, 7).Any(n => Math.Abs(two[0].At(_ => v) - two[1].At(m => m == "k" ? n : v)) < 1e-9)), at + t); }
+                // Increasing or decreasing, and which graph is above: at every quarter of a degree.
+                var slope = b.Q("Where a graph increases or decreases"); double sign = slope.Ask.Contains("increasing") ? 1 : -1; Same(slope.Reply.Model, -180, 180, v => sign * (F(v + 1e-3) - F(v - 1e-3)) > 1e-9, at + slope.Ask);
+                var above = b.Q("Where one graph is above the other"); var (l1, h1) = Limits(above.Ask); string says = Notation.Split(above.Ask).First(t => t.StartsWith("f(x) ")).Split(' ')[1]; Same(above.Reply.Model, l1, h1, v => Holds(F(v) - G(v), says, 0), at + above.Ask); kinds.Add(above.Reply.Model + says);
+                var shift = b.Q("Solutions after a shift of both graphs"); var (l2, h2) = Limits(shift.Ask); double by = NumbersList(Regex.Match(shift.Ask, @"f\(x ([+-] \d+)°\)").Groups[1].Value.Replace(" ", "").Replace("+", ""))[0]; var found = Zeros(v => F(v + by) - G(v + by), l2, h2); Is(Said(shift).SequenceEqual(found) && found.Length == 2, $"{at}{shift.Ask} {shift.Reply.Model}"); kinds.Add(shift.Reply.Model + by);
+                // The values of p: count the solutions for many heights of the level line.
+                var roots = b.Q("The number of solutions from a graph"); var side = Expr.Read(Notation.Split(roots.Ask).First(t => t.EndsWith(" = p")).Replace(" = p", "")); double size = Enumerable.Range(0, 361).Max(v => side.At(_ => v)); int want = roots.Ask.Contains("NO") ? 0 : roots.Ask.Contains("TWO") ? 2 : 3; var model = roots.Reply.Model.Replace("p", "").Replace("=", ""); double[] table = Enumerable.Range(-1800, 3601).Select(i => side.At(_ => i / 10.0)).ToArray();
+                for (int i = -24; i <= 24; i++) { double p = size * i / 20; int n = 0; for (int j = 0; j < table.Length; j++) { if (Math.Abs(table[j] - p) < 1e-9) n++; else if (j > 0 && Math.Abs(table[j - 1] - p) > 1e-9 && (table[j - 1] - p) * (table[j] - p) < 0) n++; } bool inside = want == 0 ? Math.Abs(p) > NumbersList(model).Max() + 1e-9 : NumbersList(model).Any(v => Math.Abs(v - p) < 1e-9); Is(inside == (n == want), $"{at}{roots.Ask} {roots.Reply.Model}: {n} solutions for p = {p}"); }
+                kinds.Add(roots.Ask); foreach (var q in e.Questions) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is == Judged.Wrong, $"{at}{q.Number} {s.Code} {s.Typed()}");
+                if (seed > 40) continue;
+                foreach (double v in new[] { -120.0, xB, 95 }) { b.Set("x", Math.Round(v / 5) * 5 + 5).Set("x", v).Wait(0.1); V3 At(string name) => e.Scene.Props.First(q => q.Model.Name == name).At; double unit = e.Scene.Planes[0].UnitY; Close((At("TrigonometryNeedle").Y - 3.9) / unit, F(v), 1e-9, at + "the needle"); Close((At("TrigonometryThreadLever").Y - 3.9) / unit, G(v), 1e-9, at + "the lever"); }
+            }
+            Is(kinds.Count > 200, $"only {kinds.Count} different questions");
+        });
+        yield return ("exam-trig-graphs-cross: marks for going on with an own wrong angle", () =>
+        {
+            int used = 0; for (int seed = 1; seed <= 80; seed++)
+            {
+                var b = new Bench("exam-trig-graphs-cross", seed); string at = $"seed {seed}: "; var letter = b.Q("The shift of a graph"); var cross = b.Q("Where two trigonometric graphs meet"); double wrong = -Expr.Read(letter.Reply.Model).Value; letter.Type($"{wrong}"); letter.Type($"{wrong}"); var problem = ((ExamProblem)b.E).Problem[1]; string Text(string start) => Notation.Split(problem).First(t => t.StartsWith(start)).Substring(7); var f = Expr.Read(Text("f(x) = ")); var g = Expr.Read(Text("g(x) = "));
+                var own = Enumerable.Range(-180, 361).Where(v => Math.Abs(f.At(n => n == "a" ? wrong : v) - g.At(_ => v)) < 1e-9).ToArray(); cross.Type(string.Join("; ", own.Select(v => $"{v}°"))); Is(cross.Codes[0] == "follow-through" && cross.Got == 5 && cross.Missed, $"{at}{string.Join(" ", own)}: {cross.Feedback}");
+                // Then every later answer uses the own angles.
+                var right = NumbersList(cross.Reply.Model.Replace("°", " ").Replace("x = ", "")).OrderBy(v => v).ToArray(); if (right.Length != own.Length) continue; var above = b.Q("Where one graph is above the other"); string mine = Regex.Replace(above.Reply.Model, @"-?\d+(?=°)", m => { int i = Array.IndexOf(right, double.Parse(m.Value)); return i < 0 ? m.Value : $"{own[i]}"; }); var ends = Regex.Matches(mine, @"-?\d+(?=°)"); if (int.Parse(ends[0].Value) < int.Parse(ends[1].Value) && above.Reply.Judge(mine).Is == Judged.Wrong) { above.Type(mine); Is(above.Codes[0] == "follow-through", at + mine); used++; }
+                var shift = b.Q("Solutions after a shift of both graphs"); var (low, high) = Limits(shift.Ask); double by = Moves(string.Join(" ", shift.Working())); string moved = string.Join("; ", own.SelectMany(v => new[] { v + by - 360, v + by, v + by + 360 }).Where(v => v >= low && v <= high)); if (moved != "" && shift.Reply.Judge(moved).Is == Judged.Wrong) { shift.Type(moved); Is(shift.Codes[0] == "follow-through", at + moved); used++; }
+            }
+            Is(used > 20, $"only {used} answers followed");
+        });
+    }
+
+    /// <summary>The limits of the last interval in a text, such as x elem [-90° ; 180°].</summary>
+    static (double low, double high) Limits(string text) { var m = Regex.Match(text, @"x elem \[(-?\d+)° ; (-?\d+)°\]", RegexOptions.RightToLeft); return (double.Parse(m.Groups[1].Value), double.Parse(m.Groups[2].Value)); }
+    /// <summary>How far a graph moves, from the words: 30° to the left is -30.</summary>
+    static double Moves(string text) { var m = Regex.Match(text, @"(\d+)° to the (left|right)"); return double.Parse(m.Groups[1].Value) * (m.Groups[2].Value == "left" ? -1 : 1); }
+    static bool Holds(double y, string sign, double than) => Expr.Real(y) && (Math.Abs(y - than) < 1e-9 ? sign.EndsWith("=") : sign[0] == '>' ? y > than : y < than);
+    /// <summary>At every quarter of a degree in the interval, a statement is true if and only if the answer has this angle in it.</summary>
+    static bool Same(string answer, double low, double high, Func<double, bool> says, string what)
+    {
+        var parts = Regex.Matches(answer, @"(-?\d+)° (<=?) x (<=?) (-?\d+)°").Cast<Match>().Select(m => (a: double.Parse(m.Groups[1].Value), with: m.Groups[2].Value == "<=", to: m.Groups[3].Value == "<=", b: double.Parse(m.Groups[4].Value))).ToArray(); Is(parts.Length > 0, what + " " + answer);
+        for (double v = low; v <= high; v += 0.25) { bool inside = parts.Any(p => (v > p.a || p.with && v == p.a) && (v < p.b || p.to && v == p.b)); Is(inside == says(v), $"{what} {answer} at {v}°"); }
+        return parts.All(p => p.a >= low && p.b <= high);
     }
 }

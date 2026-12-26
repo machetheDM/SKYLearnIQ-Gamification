@@ -10,14 +10,19 @@ namespace Quest.Lab
     {
         /// <summary>An expression in x that must be written with only one sin, cos or tan.</summary>
         public static Reply OneRatio(string right) => new OneRatioReply(right);
+        /// <summary>The same, and no angle may be added inside the brackets: -sin 2x, and not cos(2x + 90°).</summary>
+        public static Reply SimplestWave(string right) => new OneRatioReply(right) { Plain = true, Keys = new[] { "h(x) =", "sin", "cos", "x", "°", "(", ")", "+", "−" } };
 
         class OneRatioReply : ExpressionReply
         {
+            public bool Plain;
             public OneRatioReply(string model) { right = () => model; Hint = "one ratio"; Keys = new[] { "sin", "cos", "tan", "x", "/", "^", "(", ")", "−" }; }
             protected override Verdict Compare(string typed, string right)
             {
                 var v = base.Compare(typed, right); if (v.Is != Judged.Right) return v;
                 int n = 0, powers = 0; Expr.Read(typed.Substring(typed.LastIndexOf('=') + 1)).Walk(e => { if (e.Op == "sin" || e.Op == "cos" || e.Op == "tan") n++; if (e.Op == "^") powers++; });
+                bool added = false; if (Plain && right == Model) Expr.Read(typed.Substring(typed.LastIndexOf('=') + 1)).Walk(e => { if (e.Op == "sin" || e.Op == "cos" || e.Op == "tan") e.Walk(u => { if (u.Op == "+") added = true; }); });
+                if (added) return Verdict.Unread("That is equal to the right answer. Now simplify it, so that no angle is added to x.");
                 return n > 1 || powers > 0 ? Verdict.Unread("That is equal to the right answer. Now write it with only one sin, cos or tan.") : v;
             }
         }
@@ -38,6 +43,35 @@ namespace Quest.Lab
             }
             return parts.Count == 0 ? null : string.Join(" or ", parts);
         }
+
+        /// <summary>
+        /// The part of an interval where a function of the angle is positive, or not negative, as an inequality in x. It is null when there is none, when an end is
+        /// not a whole number of degrees, or when a single angle stands alone. Where the function has no value, it is not positive.
+        /// </summary>
+        public static string Where(Func<double, double> f, int low, int high, bool orZero = false)
+        {
+            bool Up(int t) => t >= low && t < high && f(t + 0.5) > 0; bool Zero(int t) => Math.Abs(f(t)) < 1e-9; bool Has(int t) => Expr.Real(f(t)) && (Zero(t) ? orZero : f(t) > 0); var parts = new List<string>();
+            for (int t = low; t <= high; t++)
+            {
+                if (t > low && t < high && Up(t - 1) != Up(t) && Expr.Real(f(t)) && !Zero(t)) return null; if (!Up(t)) { if (Has(t) && (t == low || !Up(t - 1))) return null; continue; }
+                int end = t + 1; while (end < high && Has(end) && Up(end)) end++; parts.Add($"{t}° {(Has(t) ? "<=" : "<")} x {(Has(end) ? "<=" : "<")} {end}°"); t = end - 1; if (end == high) break;
+            }
+            return parts.Count == 0 ? null : string.Join(" or ", parts);
+        }
+
+        /// <summary>A sine, cosine or tangent as a person writes it: -2cos 3x, or tan(x - 30°).</summary>
+        public static string Wave(Fraction a, string f, int k, int add = 0)
+        {
+            var size = a.Top < 0 ? -a : a; string x = k == 1 ? "x" : $"{k}x"; return (a.Top < 0 ? "-" : "") + (size == 1 ? "" : size.IsWhole ? $"{size}" : $"{size} ") + f + (add == 0 ? $" {x}" : $"({x} {(add > 0 ? "+" : "-")} {Math.Abs(add)}°)");
+        }
+        /// <summary>A sine or cosine of kx + add, where add is a multiple of 90°, without the angle that was added: (-1, "sin") for cos(2x + 90°).</summary>
+        public static (int sign, string f) Simpler(string f, int add)
+        {
+            foreach (var g in new[] { "sin", "cos" }) foreach (int s in new[] { 1, -1 }) if (Math.Abs(Value(f, add) - s * Value(g, 0)) < 1e-9 && Math.Abs(Value(f, 90 + add) - s * Value(g, 90)) < 1e-9) return (s, g);
+            throw new ArgumentException($"{add}° is not a multiple of 90°");
+        }
+        /// <summary>A fraction times a root: 3sqrt(3)/2.</summary>
+        public static string Times(Fraction c, int root) { if (root == 1) return c.ToString(); long top = Math.Abs(c.Top); return $"{(c.Top < 0 ? "-" : "")}{(top == 1 ? "" : $"{top}")}sqrt({root}){(c.Low == 1 ? "" : $"/{c.Low}")}"; }
     }
 
     /// <summary>A white board with the graph of a function of x from 0°, up to 360° or a smaller angle, which takes the place of the scene when a question is about a graph.</summary>
