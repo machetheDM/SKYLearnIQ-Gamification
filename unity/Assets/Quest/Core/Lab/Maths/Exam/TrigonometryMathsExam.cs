@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
-            () => new CraneTerminalArm(), () => new TurbineReduction()
+            () => new CraneTerminalArm(), () => new TurbineReduction(), () => new LighthouseIdentity(), () => new BeltWheels()
         };
     }
 }
