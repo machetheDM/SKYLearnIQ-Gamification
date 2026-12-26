@@ -41,7 +41,7 @@ namespace Quest.Lab
             bool Mine(string letters) => alone == null || letters.All(c => alone.Corners.Contains(c) || with.Contains(c)); V3 Middle(IEnumerable<char> of) { var all = of.Select(c => At[c]).ToArray(); return all.Aggregate(V3.Zero, (a, b) => a + b) * (1.0 / all.Length); }
             V3 middle = Middle(alone == null ? At.Keys.Where(c => !Hidden.Contains(c)) : alone.Corners);
             if (alone != null) { var (yaw, pitch) = TrigonometrySpace.Straight(At[alone.Corners[0]], At[alone.Corners[1]], At[alone.Corners[2]]); space.See((alone.Corners + with).Select(c => At[c]).ToArray(), yaw, pitch, 94, 90, 70); }
-            else space.See(At.Values.ToArray(), Yaw, Pitch, 82, 84, 50);
+            else space.See(At.Values.ToArray(), Yaw, Pitch, 94, 84, 50);
             double px = scene.Pixel;
             foreach (char c in At.Keys) { bool on = !Hidden.Contains(c) && Mine(c.ToString()); dots[c].At = At[c]; dots[c].Scale = V3.One * (4 * px); dots[c].Visible = names[c].Visible = on; names[c].At = At[c]; names[c].From = middle; }
             foreach (var s in sides)

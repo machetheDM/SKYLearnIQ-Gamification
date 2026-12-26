@@ -406,3 +406,29 @@ def TrigonometryPeg():
     """A steel peg with a ring in the ground. The ring touches the origin."""
     orange, steel = mat("Paint", "EA7317"), mat("Paint", "64748B")
     join("Peg", [tube("plate", 0.13, 0.03, (0, 0, 0.012), steel, seg=16), tube("peg", 0.045, 0.1, (0, 0, 0.05), orange, seg=12)])
+
+
+# ---- exam-trig-net-stage: a film screen in the same school park. 1 unit is 2 m.
+@model
+def TrigonometryFilmScreen():
+    """A screen that stands in the plane y = 0. The parts Cloth, Left and Right are 1 unit high and the Cloth is 1 unit wide from x = 0: stretch them. Move Right and FootRight to the other side."""
+    dark, white = mat("Paint", "334155"), mat("Matte", "F8FAFC")
+    join("Cloth", [box("cloth", (1, 0.02, 1), (0.5, 0.03, 0.5), white)], (0, 0, 0))
+    for name in ("Left", "Right"):
+        join(name, [tube("post", 0.035, 1, (0, 0.06, 0.5), dark, seg=12)], (0, 0, 0))
+    for name in ("FootLeft", "FootRight"):
+        join(name, [box("foot", (0.1, 0.9, 0.05), (0, 0.3, 0.025), dark, 0.01)], (0, 0, 0))
+
+
+@model
+def TrigonometryProjector():
+    """A film projector on a low box. The origin is on the ground in the middle of it, and the lens looks along the blender axis y."""
+    dark, body = mat("Matte", "1F2937"), mat("Paint", "F8FAFC")
+    join("Projector", [box("crate", (0.34, 0.3, 0.16), (0, 0, 0.08), mat("Matte", "C99C5F"), 0.015), box("body", (0.3, 0.24, 0.11), (0, 0, 0.215), body, 0.02), tube("lens", 0.045, 0.08, (0.06, 0.14, 0.22), dark, axis="Y", seg=16), box("slots", (0.12, 0.245, 0.04), (-0.07, 0, 0.215), dark, 0.005)])
+
+
+@model
+def TrigonometryCampChair():
+    """A folding chair for a person who watches a film. It stands on the origin and looks along the blender axis y."""
+    frame, cloth = mat("Paint", "64748B"), mat("Matte", "C2552D")
+    join("Chair", [box("seat", (0.28, 0.26, 0.025), (0, 0, 0.24), cloth, 0.008), box("back", (0.28, 0.025, 0.24), (0, -0.14, 0.42), cloth, 0.008)] + [pipe("leg", [(s * 0.14, -0.14, 0.54), (s * 0.14, -0.14, 0.0)], 0.013, frame, 6) for s in (-1, 1)] + [pipe("leg", [(s * 0.14, 0.13, 0.24), (s * 0.14, 0.13, 0.0)], 0.013, frame, 6) for s in (-1, 1)])

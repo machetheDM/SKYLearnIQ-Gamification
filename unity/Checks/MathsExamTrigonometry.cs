@@ -467,6 +467,51 @@ public static partial class LabTests
             foreach (var t in new[] { "1/2 (h/(tan y))^2 sin(2x)", "(h^2 sin x cos x)/(tan^2 y)", "h² sin 2x/(2 tan² y)", "(h^2 sin(180° - 2x))/(2 tan^2 y)" }) Is(q3.Reply.Judge(t).Is == Judged.Right, t); Is(q3.Reply.Judge("1/2 h^2 sin 2x").Is == Judged.Wrong, "no tan");
             q1.Type("h tan y"); Is(q1.Codes[0] == "tan-upside-down", q1.Codes[0]); q1.Type("h tan y"); q3.Type("1/2 h^2 tan^2 y sin 2x"); Is(q3.Got == 3 && q3.Codes[0] == "follow-through", q3.Feedback);
         });
+        // ---- exam-trig-net-stage: the figure is built from the words of the problem with searches, and then measured
+        yield return ("exam-trig-net-stage: the answers agree with a figure that is built from the problem", () =>
+        {
+            const double D = Math.PI / 180; static bool Ok(Question q, double v) => q.Reply.Judge(Quest.Text.Num(v, 2)).Is == Judged.Right; static double Two(double v) => Math.Round(v, 2, MidpointRounding.AwayFromZero); int early = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-net-stage", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var one = NumbersList(e.Problem[1]); double area = one[0], times = one[1], atK = NumbersList(e.Problem[2])[0]; var three = NumbersList(e.Problem[3]); double atC = three[0], bl = three[1];
+                double lo = 0, hi = 50; for (int i = 0; i < 60; i++) { double m = (lo + hi) / 2; if (m * m * times < area) lo = m; else hi = m; } double ab = lo, bc = times * ab;
+                // K turns around B, on the circle through C, until it sees BC at the given angle.
+                V3 B = V3.Zero, C = new V3(bc, 0, 0), A = V3.Up * ab, D4 = C + A, K = B; lo = 1; hi = 179; for (int i = 0; i < 60; i++) { double m = (lo + hi) / 2; K = new V3(bc * Math.Cos(m * D), 0, -bc * Math.Sin(m * D)); if (At(B, K, C) > atK) lo = m; else hi = m; }
+                V3 way = new V3(-Math.Cos(atC * D), 0, -Math.Sin(atC * D)); lo = 0; hi = 50; for (int i = 0; i < 60; i++) { double m = (lo + hi) / 2; if ((C + way * m - B).Length < bl) lo = m; else hi = m; } double cl = lo; Close(At(B, C, C + way * cl), atC, 1e-6, at + "C"); Is((C - B).Length < bl, at + "only one place for L");
+                Question q2 = b.Q("A side from an area and a ratio"), q3 = b.Q("Pythagoras in a vertical triangle"), q4 = b.Q("The sine rule on the ground"), q5 = b.Q("An angle in a sloping triangle"), q6 = b.Q("A quadratic equation from the cosine rule");
+                Is(q2.Reply.Judge(Quest.Text.Num(ab, 2)).Is == Judged.Right && q2.Reply.Judge($"{Exact.Num(Math.Round(ab, 3), 2)}").Is == Judged.Right, $"{at}AB {ab} {q2.Reply.Model}"); Is(Ok(q3, (A - C).Length), $"{at}AC {q3.Reply.Model}"); Is(Ok(q4, (K - C).Length), $"{at}KC {(K - C).Length} {q4.Reply.Model}"); Is(Ok(q5, At(K, A, C)), $"{at}KAC {At(K, A, C)} {q5.Reply.Model}"); Is(Ok(q6, cl), $"{at}CL {cl} {q6.Reply.Model}"); Is(q6.Ask.Contains($"= {atC}°") && NumbersList(q6.Ask.Split("BL")[1])[0] == bl, at + q6.Ask);
+                // The angle with lengths that are rounded on the way, as a learner writes them down.
+                double r1 = Two((A - C).Length), r2 = Two((K - C).Length), early5 = Math.Acos((2 * r1 * r1 - r2 * r2) / (2 * r1 * r1)) / D; Is(Ok(q5, early5), at + "rounded on the way"); if (Two(early5) != Two(At(K, A, C))) early++; Is(!Ok(q5, At(K, A, C) + 0.12), at + "too far away");
+                // The proof: every right option is true in this figure with KE perpendicular to BC, and the others are false.
+                double k = bc, c = bc, side = (K - C).Length, be = K.X, ke = -K.Z; double Of(string s) => Expr.Read(s.Trim('`').Replace("BE", $"({be.ToString("0.############", System.Globalization.CultureInfo.InvariantCulture)})")).At(n => n == "k" ? k : n == "c" ? c : n == "b" ? side : At(K, B, C)); var gaps = e.Questions[0].Gaps.All; double[] value = { 0, ke * ke, bc - be, side * side, be };
+                Is(At(K, B, C) < 89 && At(K, C, B) < 89 && atK < 89, at + "acute"); foreach (int g in new[] { 1, 2, 3 }) for (int i = 0; i < 3; i++) Is(Math.Abs(Of(gaps[g].Options[i]) - value[g]) < 1e-6 == (i == gaps[g].Right), $"{at}{gaps[g].Options[i]}"); Close(Of(gaps[4].Options[gaps[4].Right]), be, 1e-6, at + "BE"); Is(gaps[4].Options[gaps[4].Right].Contains("c cos"), at + "BE in the triangle BKE"); Close(Of("c^2 + k^2 - 2 c k cos B"), side * side, 1e-6, at + "the cosine rule");
+                // The scene has the same figure.
+                b.Wait(0.02); var p = Points3(b); double Far(string s) => (p[$"{s[0]}"] - p[$"{s[1]}"]).Length * 2; foreach (var (name, v) in new[] { ("AB", ab), ("BC", bc), ("CD", ab), ("AD", bc), ("AC", (A - C).Length), ("AK", (A - K).Length), ("BK", bc), ("CK", side) }) Close(Far(name), v, 1e-6, at + name + " in the scene"); Close(At(p["K"], p["A"], p["C"]), At(K, A, C), 1e-6, at + "KAC in the scene"); Close(At(p["B"], p["C"], p["L"]), atC, 1e-6, at + "BCL in the scene"); Close(At(p["K"], p["E"], p["C"]), 90, 1e-6, at + "E"); Is("BCKL".All(n => Math.Abs(p[$"{n}"].Y) < 1e-9), at + "level ground");
+                b.Pick("view", "Straight at `tri BCL` (on the ground)"); if (seed <= 40) for (double w = 2; w <= 9; w += 0.5) { b.Set("walk", w).Wait(0.02); p = Points3(b); Is(Math.Abs(Far("BL") - bl) > 0.02, at + "the slider doesn't give the answer"); }
+                foreach (var q in e.Questions) Bench.Answer(q); Is(e.Total == 20 && e.Percent == 100, $"{at}{e.Got} of {e.Total}"); q6.Prove(); b.Wait(0.02); p = Points3(b); Close(Far("BL"), bl, 1e-6, at + "BL at the end"); Close(Far("CL"), cl, 1e-6, at + "CL at the end");
+            }
+            Is(early > 5, $"{early} sets where the rounded values give another last digit");
+        });
+        yield return ("exam-trig-net-stage: names stay apart in every view, and each face is seen straight on", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("exam-trig-net-stage", seed); var e = (ExamProblem)b.E; Straight3(b, $"seed {seed}: "); foreach (var q in e.Questions) { q.Show(); Apart(b, $"seed {seed}: {q.Number} Show: "); Bench.Answer(q); q.Prove(); Apart(b, $"seed {seed}: {q.Number} Prove: "); }
+                Straight3(b, $"seed {seed}, at the end: "); foreach (double w in new[] { 2.0, 9 }) { b.Set("walk", w); Straight3(b, $"seed {seed}, {w} m: "); }
+            }
+        });
+        yield return ("exam-trig-net-stage: marks for going on with an own wrong height or length", () =>
+        {
+            const double D = Math.PI / 180;
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-trig-net-stage", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var q = e.Questions; double times = NumbersList(e.Problem[1])[1], atK = NumbersList(e.Problem[2])[0], atC = NumbersList(e.Problem[3])[0], bl = NumbersList(e.Problem[3])[1];
+                void Mine(Question x, double v) { string s = Quest.Text.Num(v, 2); x.Type(s); if (!x.Closed) x.Type(s); }
+                double h = Expr.Read(q[1].Reply.Model).Value - 0.3, w = times * h; Mine(q[1], h); Is(q[1].Missed, at + "AB is wrong"); double ac = Math.Round(Math.Sqrt(h * h + w * w), 2); Mine(q[2], ac); Is(q[2].Got == 2 && q[2].Codes[0] == "follow-through", $"{at}AC follows"); double kc = Math.Round(w * Math.Sin((180 - 2 * atK) * D) / Math.Sin(atK * D), 2); Mine(q[3], kc); Is(q[3].Got == 3, at + "KC follows");
+                double ak = Math.Sqrt(h * h + w * w), angle = Math.Acos((ak * ak + ac * ac - kc * kc) / (2 * ak * ac)) / D; Mine(q[4], angle); Is(q[4].Got == 4, $"{at}the angle follows: {angle} {q[4].Feedback}"); double lo = 0, hi = 50; for (int i = 0; i < 60; i++) { double m = (lo + hi) / 2; if (Math.Sqrt(w * w + m * m - 2 * w * m * Math.Cos(atC * D)) < bl) lo = m; else hi = m; } Mine(q[5], lo); Is(q[5].Got == 4, $"{at}CL follows: {lo} {q[5].Feedback}");
+                b = new Bench("exam-trig-net-stage", seed); q = b.E.Questions; kc = Expr.Read(q[3].Reply.Model).Value + 0.5; Mine(q[3], kc); ak = Expr.Read(q[2].Reply.Model).Value; angle = Math.Acos(1 - kc * kc / (2 * ak * ak)) / D; if (Math.Abs(angle - Expr.Read(q[4].Reply.Model).Value) > 0.2 && !new[] { angle }.Any(double.IsNaN)) { var exact = Math.Sqrt(Math.Pow(NumbersList(((ExamProblem)b.E).Problem[1])[0] / times, 1) * (1 + times * times)); Mine(q[4], Math.Acos(1 - kc * kc / (2 * exact * exact)) / D); Is(q[4].Got == 4, $"{at}only KC was wrong: {q[4].Feedback}"); }
+            }
+        });
     }
 
     /// <summary>The places in the scene of the letters of a figure in three dimensions: the dots, in the order in which their names were made.</summary>

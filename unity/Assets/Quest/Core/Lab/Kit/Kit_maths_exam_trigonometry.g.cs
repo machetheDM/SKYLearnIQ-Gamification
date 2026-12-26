@@ -38,6 +38,9 @@ namespace Quest.Lab
             new Model("TrigonometrySchoolPark", new[] { "Ground", "Hills", "School", "Sky", "Swings", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryMast", new[] { "Base", "Head", "Mast" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryPeg", new[] { "Peg" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryFilmScreen", new[] { "Cloth", "FootLeft", "FootRight", "Left", "Right" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryProjector", new[] { "Projector" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryCampChair", new[] { "Chair" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
