@@ -180,3 +180,13 @@ the browser and Unity draw them, like everything else.
 
 Results stay on the learner's own device, and the page says so. It must still work when the device can't keep them. A learner can clear them. The page never claims
 that a learner will pass or get a certain mark.
+
+## 8. Small portions (asked for by the owner on 26 December 2026)
+
+The usage limit stops the threads every few hours. Half-finished work costs double, because a new thread must read everything again. So:
+
+1. A **portion** is one activity, or one or two exam problems, for each thread. At most four threads run at a time.
+2. A thread finishes its portion completely (tests, pictures at both sizes, coverage table), commits it, reports in a few lines and stops. A new portion gets a
+   new thread with a short brief: long conversations cost more with every step.
+3. The coordinator merges, runs the checks, and pushes after every portion, and updates the online page when there are about eight new items.
+4. Don't start a portion when the limit is close. Note in the coverage table what is finished: an id with a star still has to be built.

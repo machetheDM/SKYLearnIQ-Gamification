@@ -12,4 +12,5 @@
 - Mathematics activities and exam problems are in `Core/Lab/Maths`. Read `docs/maths-authoring.md`; `docs/atp-coverage-maths.md` shows what covers each line of the ATP.
 - `docs/mathematics-master-prompt.md` is the plan for the Grade 12 Mathematics half. `tools/` has the set-up and checking scripts (see its README).
 - After changing rules, run `dotnet run --project unity/Checks` and the comparison in `unity/README.md`. The browser and Unity versions must agree.
+- **Build in small portions.** The usage limit stops cloud sessions, and the owner can't afford to do things twice. A portion is one activity, or one or two exam problems, for each thread, with at most four threads at a time. Finish, test, commit, merge and push each portion before the next one starts. See `docs/mathematics-master-prompt.md`, section 8.
 - The owner wants high effort in every session and subagent. `.claude/settings.json` sets the default.
