@@ -45,15 +45,14 @@ namespace Quest.Lab
             places = Enumerable.Range(0, N).ToArray(); for (int i = N - 1; i > 0; i--) { int j = Random.Next(i + 1); (places[i], places[j]) = (places[j], places[i]); }
             Sign Tag(string text, double px, double py, double pz, string c) { var s = Scene.Label(text, px, py, pz, 0.2, c); s.Pixels = 16; return s; }
             tagA = Tag("dish A", -Apart, 0.3, 1.75, InkA); tagB = Tag("dish B", Apart, 0.3, 1.75, InkB); tagBar = Tag("A and B together", 0, 0.1, BarZ - 0.6, "334155"); tagMark = Tag($"{S} thousand", 0, 0.3, BarZ + 0.5, "0F172A");
-            x = Slider("x", "Time, `x`", 0, 1, 0.25, 0, "h", () => swing = false); Ask();
-            Read("Time", () => unknown && !times.Closed ? "?" : $"{Num(x.Value)} h"); ReadAfter(times, "Dish A", () => Count(A)); ReadAfter(times, "Dish B", () => Count(B)); ReadAfter(times, "Together", () => Count(A + B));
+            x = Slider("x", "Time, `x`", 0, 1, 0.25, 0, "h", () => swing = unknown = false); Ask();
+            Read("Time", () => unknown && !least.Closed ? "?" : $"{Num(shown, 1)} h"); ReadAfter(least, "A + B, in thousands", () => { double u = Math.Round(A, 1), v = Math.Round(B, 1); return $"{Num(u, 1)} + {Num(v, 1)} = {Num(u + v, 1)}"; });
             Formula = () => $"`\"together\" = col({LightA} ; {b}^x) + col({LightB} ; {b}^({n}-x))`"; Message = "Move the time to 1 hour. What happens in each dish?";
         }
-        static string Count(double v) => Num(v, 1) + " thousand";
 
         protected override void Pose(double dt)
         {
-            clock += dt; if (times.Closed && x.Max < n) x.Max = n; double want = swing ? n / 2.0 * (1 - Math.Cos(clock * 0.7)) : x.Value; shown = dt == 0 || swing || Math.Abs(want - shown) < 0.004 ? want : shown + (want - shown) * (1 - Math.Exp(-6 * dt));
+            clock += dt; Open(); double want = swing ? n / 2.0 * (1 - Math.Cos(clock * 0.7)) : x.Value; shown = dt == 0 || swing || Math.Abs(want - shown) < 0.004 ? want : shown + (want - shown) * (1 - Math.Exp(-6 * dt));
             if (swing) x.Value = Math.Min(x.Max, Math.Max(0, Math.Round(shown * 4) / 4));
             string key = $"{shown:0.###}"; if (key != drawn) { drawn = key; Dots(dotsA, A, -Apart); Dots(dotsB, B, Apart); Bar(); }
             mark.Visible = tagMark.Visible = !swing;
@@ -74,7 +73,9 @@ namespace Quest.Lab
             double one = Long / (N + 1), left = -Long / 2, a = left + A * one, c = a + B * one; barA.Boxes(new[] { (new V3(left, 0, BarZ - 0.16), new V3(a, 0.2, BarZ + 0.16)) }); barB.Boxes(new[] { (new V3(a, 0, BarZ - 0.16), new V3(c, 0.2, BarZ + 0.16)) });
             double at = left + S * one; mark.Boxes(new[] { (new V3(at - 0.02, 0, BarZ - 0.3), new V3(at + 0.02, 0.24, BarZ + 0.3)) }); tagMark.At = new V3(at, 0.3, BarZ + 0.55);
         }
-        Action Look(string say, double at, bool swings = false) => () => { swing = swings; unknown = swings; clock = 0; if (!swings) x.Value = Math.Min(x.Max, at); Message = say; };
+        /// <summary>The learner can only look at the first hour, until the two times are found.</summary>
+        void Open() { if (times.Closed) x.Max = n; }
+        Action Look(string say, double at, bool swings = false) => () => { swing = swings; unknown = swings; clock = 0; Open(); if (!swings) x.Value = Math.Min(x.Max, at); Message = say; };
 
         void Ask()
         {
@@ -89,7 +90,7 @@ namespace Quest.Lab
                 Number = "1.2", Concept = "Multiply by k to get a quadratic", Marks = 3, Level = 2, Ask = $"Solve for `k`: `k + {N}/k = {S}`.", Reply = Reply.Values($"k = {Small} or k = {Large}"),
                 Slips = { new Slip { Code = "sign-of-roots", Typed = () => $"k = -{Large} or k = -{Small}", Help = "Which `k` makes each bracket 0?" }, new Slip { Code = "found-x", Typed = () => $"k = {p} or k = {n - p}", Help = $"Test your numbers in the equation. Is `{p} + {N}/{p}` equal to {S}?" } },
                 Working = () => new[] { $"`k^2 + {N} = {S}k`", $"`(k - {Small})(k - {Large}) = 0`", $"`k = {Small}` or `k = {Large}`" },
-                Show = Look($"The blue part of the bar is `k`, and the red part is `{N}/k`. The black line is at {S} thousand. The bar must end there.", 0)
+                Show = Look($"The blue part of the bar is `k`, and the red part is `{N}/k`. The black line is at {S} thousand. With the right `k`, the bar ends there.", 0)
             });
             Questions.Add(times = new Question
             {
