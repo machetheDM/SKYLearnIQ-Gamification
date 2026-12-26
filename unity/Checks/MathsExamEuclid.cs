@@ -73,5 +73,62 @@ public static partial class LabTests
                 AlgebraFollows("exam-euclid-circle-angles", seed, "Exterior angle of a cyclic quadrilateral", "81,5", "Equal chords", b => Exact.Num(81.5 - NumbersList(((ExamProblem)b.E).Problem[2])[0]));
             }
         });
+        yield return ("exam-euclid-centre-proof: every angle is right when it is measured on the clock", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-centre-proof", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Question proof = b.Q("Proof: angle at the centre"), marks = b.Q("Angle at the centre on the minute marks"), equation = b.Q("Reflex angle at the centre"), wait = b.Q("From an angle to minutes"), opposite = b.Q("Opposite angles in terms of y"), rhombus = b.Q("A rhombus with a corner at the centre");
+                double Right(Question q) => Expr.Read(q.Reply.Model).Value; Dictionary<string, (double x, double y, double radius)> p = null; double Size(string s) => EuclidBoard.Angle((p[$"{s[0]}"].x, p[$"{s[0]}"].y), (p[$"{s[1]}"].x, p[$"{s[1]}"].y), (p[$"{s[2]}"].x, p[$"{s[2]}"].y));
+                double Minute(char k) => (Math.Atan2(p[$"{k}"].x, p[$"{k}"].y) * 30 / Math.PI + 60) % 60;                    // clockwise from the top, as on a clock
+                // Figure 1: the marks of the problem, and O inside the angle at P for every place of the slider.
+                b.Wait(0.04); p = Pins(b); var given = NumbersList(e.Problem[1]); Close(Minute('A'), given[1], 1e-6, at + ": A"); Close(Minute('B'), given[2], 1e-6, at + ": B"); var move = (LabSlider)b.E.Controls.First(c => c.Id == "p"); Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the sizes stay hidden"); Is(b.E.Scene.Signs.All(s => !s.Visible || !s.Text.Contains("°")), at + ": no size in the scene");
+                foreach (double v in new[] { move.Min, move.Value, move.Max }) { b.Set("p", v).Wait(0.04); p = Pins(b); Close(Size("APB"), Right(marks), 1e-6, at + ": APB"); Close(Size("AOB"), 2 * Size("APB"), 1e-6, at + ": AOB"); Close(Size("APO") + Size("OPB"), Size("APB"), 1e-6, at + ": O lies inside the angle at P"); Close(Size("OAP"), Size("APO"), 1e-6, at + ": A = P1"); Close(180 - Size("AOP"), 2 * Size("APO"), 1e-6, at + ": O1 = 2 P1"); }
+                proof.Show(); b.Wait(0.04); p = Pins(b); Close(Size("POQ"), 180, 1e-5, at + ": POQ is straight");
+                // Figure 2: put x into the two expressions, and compare them with the places of D, C and E.
+                equation.Show(); b.Wait(0.04); p = Pins(b); double x = Right(equation); var parts = Notation.Split(equation.Ask).Where(t => t.Contains("=")).Select(t => Expr.Read(t.Split('=')[1].Replace("°", "").Replace("x", $"({x})")).Value).ToArray(); Close(Size("DOE"), parts[0], 1e-6, at + ": DOE"); Is(parts[0] > 90 && parts[0] < 180, at + ": DOE is obtuse");
+                foreach (string end in new[] { "Min", "Max" }) { var c = (LabSlider)b.E.Controls.First(k => k.Id == "c"); b.Set("c", end == "Min" ? c.Min : c.Max).Wait(0.04); p = Pins(b); Close(Size("DCE"), parts[1], 1e-6, at + ": DCE"); Close(360 - Size("DOE"), 2 * Size("DCE"), 1e-6, at + ": reflex"); Is((Minute('C') - Minute('D') + 60) % 60 < Right(wait), at + ": the hand passes C"); }
+                Close((Minute('E') - Minute('D') + 60) % 60, Right(wait), 1e-6, at + ": minutes"); Is(Math.Abs(Minute('D') / 5 % 1 - 0.5) < 0.45 && Math.Abs(Minute('E') / 5 % 1 - 0.5) < 0.45, at + ": not at the hour marks");
+                // Figure 3: only one place of K makes four equal sides, and there the angle at N is y.
+                rhombus.Show(); b.Wait(0.04); p = Pins(b); foreach (var (u, v) in new[] { ("O", "K"), ("K", "L"), ("L", "M"), ("M", "O") }) Close(Far(p[u], p[v]), 5, 1e-7, at + ": a side of the rhombus"); double y = Size("KNM"); Close(y, Right(rhombus), 1e-6, at + ": y"); Close(Size("KLM"), Expr.Read(opposite.Reply.Model.Replace("y", $"({y})")).Value, 1e-6, at + ": KLM"); Close(Size("KOM"), Size("KLM"), 1e-6, at + ": opposite angles of the rhombus");
+                foreach (string k in new[] { "A", "B", "P", "Q", "C", "D", "E", "K", "L", "M", "N" }) Close(p[k].radius, 5, 1e-7, $"{at}: {k} is on the circle"); var open = (LabSlider)b.E.Controls.First(c => c.Id == "k"); int fits = 0; for (double v = open.Min; v <= open.Max + 1e-9; v += open.Step) { b.Set("k", v).Wait(0.02); p = Pins(b); Close(Size("KLM") + Size("KNM"), 180, 1e-6, at + ": cyclic"); if (Math.Abs(Size("KOM") - Size("KLM")) < 1e-6) fits++; } Is(fits == 1, at + ": one rhombus");
+                foreach (var q in new[] { opposite }) foreach (var typed in new[] { "180 - y", "180° - y", "-y + 180°" }) Is(q.Reply.Judge(typed).Is == Judged.Right, $"{typed} is right");
+            }
+        });
+        yield return ("exam-euclid-centre-proof: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-centre-proof", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-centre-proof: a wrong x still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-euclid-centre-proof", seed, "Reflex angle at the centre", "12,5", "From an angle to minutes", b =>
+            {
+                string s = Notation.Split(b.Q("Reflex angle at the centre").Ask).First(t => t.Contains("=")).Split('=')[1].Replace("°", ""); return Exact.Num(Expr.Read(s.Replace("x", "(12.5)")).Value / 6, 2);
+            });
+        });
+        yield return ("exam-euclid-cyclic-proof: every angle is right when it is measured on the circle", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-cyclic-proof", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; double Size(string s) => EuclidBoard.Angle((p[$"{s[0]}"].x, p[$"{s[0]}"].y), (p[$"{s[1]}"].x, p[$"{s[1]}"].y), (p[$"{s[2]}"].x, p[$"{s[2]}"].y));
+                LabSlider Of(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double z = NumbersList(e.Problem[3]).Last(); Question corner = b.Q("Opposite angles in terms of x"), cross = b.Q("Angle between the diagonals"), centre = b.Q("Angle at the centre in terms of x"), cyclic = b.Q("Proof: a cyclic quadrilateral through the centre"), last = b.Q("Equal lines give the value of x");
+                // Figure 1: the steps of the proof hold for every place of N.
+                foreach (double v in new[] { Of("n").Min, Of("n").Value, Of("n").Max }) { b.Set("n", v).Wait(0.04); p = Pins(b); Close(Size("KOM"), 2 * Size("KNM"), 1e-6, at + ": O1 = 2N"); Close(360 - Size("KOM"), 2 * Size("KLM"), 1e-6, at + ": O2 = 2L"); Close(Size("KLM") + Size("KNM"), 180, 1e-6, at + ": L + N"); Is(Size("KOM") < 170, at + ": angle 1 is on the side of L"); foreach (string k in new[] { "K", "L", "M", "N" }) Close(p[k].radius, 5, 1e-9, at + ": on the circle"); }
+                // Figure 2: put the measured x into the answers, for every place of D.
+                cross.Show(); double Value(Question q, double x) => Expr.Read(q.Reply.Model.Replace("°", "").Replace("x", $"*({x:R})").Replace("- *", "- ").TrimStart('*')).Value; int equal = 0;
+                for (double v = Of("d").Min; v <= Of("d").Max + 1e-9; v += Of("d").Step)
+                {
+                    b.Set("d", v).Wait(0.02); p = Pins(b); double x = Size("ACD"); Close(Size("ACB"), z, 1e-6, at + ": ACB"); Close((p["B"].x - p["A"].x) * (p["C"].y - p["D"].y) - (p["B"].y - p["A"].y) * (p["C"].x - p["D"].x), 0, 1e-7, at + ": AB and DC are parallel"); foreach (string k in new[] { "A", "B", "C", "D" }) Close(p[k].radius, 5, 1e-9, at + ": on the circle");
+                    Close(Size("AFC"), 180, 1e-4, at + ": F on AC"); Close(Size("BFD"), 180, 1e-4, at + ": F on BD"); Close(Size("DAB"), Value(corner, x), 1e-6, at + ": DAB"); Close(Size("AFD"), Value(cross, x), 1e-6, at + ": AFD"); Close(Size("AOD"), Value(centre, x), 1e-6, at + ": AOD"); Close(Size("BDC"), x, 1e-6, at + ": BDC");
+                    var (cx, cy, r) = EuclidBoard.Through((p["A"].x, p["A"].y), (p["F"].x, p["F"].y), (p["D"].x, p["D"].y)); Close(Math.Sqrt(cx * cx + cy * cy), r, 1e-6, at + ": O is on the circle through A, F and D"); Is(Size("AFO") + Size("ADO") > 179.999 && Size("AFO") + Size("ADO") < 180.001 && Far(p["F"], p["O"]) > 0.8, at + ": AFOD is a quadrilateral in this order");
+                    if (Math.Abs(Far(p["A"], p["C"]) - Far(p["D"], p["C"])) < 1e-6) { equal++; Close(x, Expr.Read(last.Reply.Model).Value, 1e-6, at + ": x"); Is(Of("d").Text == "AC = DC", at + ": the slider says so"); } else Is(Of("d").Text == (Far(p["A"], p["C"]) < Far(p["D"], p["C"]) ? "AC is shorter than DC" : "AC is longer than DC"), $"{at}: {Of("d").Text}");
+                }
+                Is(equal == 1, at + ": AC = DC at one place"); last.Show(); b.Wait(0.04); p = Pins(b); Close(Far(p["A"], p["C"]), Far(p["D"], p["C"]), 1e-7, at + ": AC = DC"); Is(b.E.Readings.Skip(1).All(r => r.Value() == "?") && b.E.Scene.Signs.All(s => !s.Visible || !s.Text.Contains("°") || s.Text == $"{z}°"), at + ": the sizes stay hidden");
+                if (seed == 1) { foreach (var typed in new[] { $"{180 - z} - x", $"-x + {180 - z}°", $"180° - (x + {z}°)", $"180 - x - {z}" }) Is(corner.Reply.Judge(typed).Is != Judged.Wrong, typed + " isn't wrong"); foreach (var typed in new[] { "2x", "2*x", "x + x" }) Is(cross.Reply.Judge(typed).Is != Judged.Wrong, typed + " isn't wrong"); }
+            }
+        });
+        yield return ("exam-euclid-cyclic-proof: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-cyclic-proof", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
     }
 }
