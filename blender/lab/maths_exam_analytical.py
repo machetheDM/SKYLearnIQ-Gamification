@@ -62,3 +62,41 @@ def AnalyticalGate():
     white, wood = mat("Paint", "F8FAFC"), mat("Matte", "7A5230")
     join("Gate", [tube("post", 0.06, 0.62, (s * 0.3, 0, 0.27), wood, seg=10) for s in (-1, 1)] + [box("bar", (0.54, 0.03, 0.05), (0, 0, z), white) for z in (0.12, 0.25, 0.38)]
          + [pipe("brace", [(-0.26, -0.02, 0.1), (0.26, -0.02, 0.4)], 0.018, white, 6)] + [box("side", (0.035, 0.035, 0.33), (s * 0.25, 0, 0.25), white) for s in (-1, 1)])
+
+
+@model
+def AnalyticalRankYard():
+    """Room: the paved yard of a taxi rank from above, 1 unit is 1 m. It is flat and pale from -12 to 12 and -9 to 10. Shops stand at the back and trees at the sides."""
+    rnd = random.Random(12)
+    parts = [box("land", (120, 120, 0.2), (0, 6, -0.17), mat("Matte", "BCC79A")), box("yard", (31, 24, 0.06), (0, 0.5, -0.05), mat("Matte", "D3D5D3")), box("street", (120, 7, 0.04), (0, -15.5, -0.05), mat("Matte", "8C9299"))]
+    for i in range(-5, 6):
+        for j in range(-4, 5):
+            if rnd.random() < 0.5:
+                parts.append(box("slab", (2.7, 2.5, 0.01), (i * 2.8, 0.5 + j * 2.6, -0.018), mat("Matte", rnd.choice(("DADCD9", "CCCFCE", "D8D6CF")))))
+    parts += [box("line", (2, 0.16, 0.01), (x, -15.5, -0.02), mat("Matte", "F5F6F7")) for x in range(-40, 41, 5)]
+    join("Ground", parts)
+    shops = []
+    for i, (wall, sign) in enumerate((("F1E3C8", "DC2626"), ("DCE8EC", "2563EB"), ("F3D9C4", "047857"), ("EFE6D2", "D97706"), ("DDE5D5", "7C3AED"))):
+        x = -14 + i * 7
+        shops += [box("shop", (6.4, 4, 3.2), (x, 17, 1.6), mat("Matte", wall)), box("sign", (5.6, 0.12, 0.7), (x, 14.94, 2.7), mat("Paint", sign)), box("window", (3.2, 0.08, 1.3), (x - 1, 14.96, 1.2), mat("Matte", "5B7F95")), box("door", (1.0, 0.08, 1.9), (x + 1.9, 14.96, 0.95), mat("Matte", "6B4A2F")), box("roof", (6.6, 4.3, 0.15), (x, 17, 3.27), mat("Matte", "9AA3AA"))]
+    join("Shops", shops)
+    trees = []
+    for x, y in [(s * rnd.uniform(18, 25), rnd.uniform(-10, 13)) for s in (-1, 1) for _ in range(9)] + [(rnd.uniform(-34, 34), rnd.uniform(24, 34)) for _ in range(16)]:
+        r = rnd.uniform(0.9, 1.5)
+        trees += [from_bmesh("tree", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r), mat("Matte", rnd.choice(("5E7F3C", "6B8A45", "7E9C56"))), at=(x, y, 1.6 + r * 0.5)), tube("trunk", 0.14, 1.7, (x, y, 0.8), mat("Matte", "7A5230"), seg=7)]
+    join("Trees", trees)
+
+
+@model
+def AnalyticalPole():
+    """A steel pole with a foot. It stands at the origin and is 1 unit high. Stretch the part Pole upwards."""
+    join("Pole", [tube("pole", 0.09, 1, (0, 0, 0.5), mat("Paint", "475569"), seg=12)], (0, 0, 0))
+    join("Foot", [box("foot", (0.42, 0.42, 0.1), (0, 0, 0.04), mat("Matte", "A3A8AD"), 0.02)])
+
+
+@model
+def AnalyticalTaxi():
+    """A white minibus taxi in real size, 4.2 m long. It stands at the origin and looks along x."""
+    white, dark = mat("Paint", "F8FAFC"), mat("Matte", "2A3642")
+    join("Taxi", [box("low", (4.2, 1.6, 0.65), (0, 0, 0.67), white, 0.08), box("cabin", (3.4, 1.5, 0.95), (-0.35, 0, 1.4), white, 0.1), box("glass", (3.0, 1.52, 0.45), (-0.35, 0, 1.45), dark, 0.03), box("front", (0.05, 1.3, 0.5), (1.36, 0, 1.42), dark), box("stripe", (4.22, 1.62, 0.14), (0, 0, 0.82), mat("Paint", "FACC15")), box("rack", (1.8, 1.1, 0.06), (-0.7, 0, 1.92), mat("Metal", "9CA3AF"))]
+         + [tube("wheel", 0.33, 0.22, (a * 1.3, b * 0.72, 0.33), RUBBER, axis="Y", seg=16) for a in (-1, 1) for b in (-1, 1)] + [box("lamp", (0.04, 0.3, 0.16), (2.1, b * 0.55, 0.7), mat("Glow", "FEF3C7")) for b in (-1, 1)])
