@@ -15,8 +15,8 @@ namespace Quest.Lab
     {
         const int N = 6; const string One = "2563EB", Two = "D97706", Three = "059669", Lit = "DC2626"; const double Yaw = 27, Size = 0.33;
         static readonly string[] Slabs = { "60A5FA", "93C5FD", "60A5FA", "93C5FD", "60A5FA", "93C5FD" };
-        /// <summary>A rule for the plates. Last is the test for the digit in the third place, and Choices is how many choices each place has, in the order in which they are filled.</summary>
-        class Rule { public string Words, Short; public bool Again; public Func<int, bool> Last = _ => true; public int Many = N; public string Ends = "", Done; public bool Ok(int a, int b, int c) => Last(c) && (Again || a != b && b != c && a != c); }
+        /// <summary>A rule for the plates. Last is the test for the digit in the third place, and Many is how many digits pass it. NoZero: a plate can't start with 0.</summary>
+        class Rule { public string Words, Short; public bool Again, NoZero; public Func<int, bool> Last = _ => true; public int Many = N; public string Ends = "", Done; public bool Ok(int a, int b, int c) => Last(c) && !(NoZero && a == 0) && (Again || a != b && b != c && a != c); }
 
         Rule[] rounds; int round; bool asked = true, open; readonly int[] plate = { -1, -1, -1 }; int place;
         Func<int, int, int, int> group; string[] tints; string formula = ""; string built = ""; double spread, grow;
@@ -32,7 +32,7 @@ namespace Quest.Lab
             "Read the rule of the round. Tap the tiles to make a few plates. How many tiles can you choose from at each place?",
             "Set the number of choices for the three places. Multiply them.",
             "Open the store. It has one box for every plate. If your numbers are right, the boxes fit.",
-            "Pull the slabs of boxes apart and look at one slab. Record the round, and do all three."
+            "Pull the slabs of boxes apart and look at one slab. Record the round, and do all four."
         };
         public override string Model => "Real number plates in South Africa have letters and more places, so there are millions of them. Three places and the digits 0 to 5 are enough to see how the counting works.";
         public override string[] DataSheet => new[] { "Counting principle: multiply the numbers of choices.", "A place with a rule: fill it first.", "`P(A) = (n(A))/(n(S))`" };
@@ -55,7 +55,7 @@ namespace Quest.Lab
             Button("open", "Open the store", Open, true).Visible = () => asked && !open;
             Button("clear", "Clear the plate", () => { for (int i = 0; i < 3; i++) plate[i] = -1; place = 0; }).Visible = () => plate.Any(p => p >= 0);
             pull = Slider("pull", "Pull the slabs apart", 0, 1, 0.1, 0); pull.Visible = () => open || !asked; pull.Format = v => v == 0 ? "together" : Num(v, 1);
-            Button("next", "Next round", () => { round = Math.Min(round + 1, 2); Task(); }, true).Visible = () => asked && round < 2 && Kept;
+            Button("next", "Next round", () => { round = Math.Min(round + 1, rounds.Length - 1); Task(); }, true).Visible = () => asked && round < rounds.Length - 1 && Kept;
             Button("back", "Back to the round", Task, true).Visible = () => !asked;
             Read("Boxes in the store", () => asked && open ? $"{Count(rounds[round])}" : "?");
             Formula = () => asked ? $"`col(7DB4FF ; {ways[0].Value}) * col(FBBF24 ; {ways[1].Value}) * col(4ADE9C ; {ways[2].Value}) = {(open ? $"{Product()}" : "?")}`" : formula;
@@ -70,7 +70,8 @@ namespace Quest.Lab
             {
                 new Rule { Words = "The digits are 0 to 5, and a digit may be used again.", Short = "digits may repeat", Again = true, Done = "The block is full: 6 slabs, 6 stacks in every slab, and 6 boxes in every stack. Every choice can go with every other choice, so you multiply." },
                 new Rule { Words = "No digit may be used twice on a plate.", Short = "no repeats", Done = "Every gap is a plate with a digit that is there twice. Pull the slabs apart: 6 slabs, 5 stacks in each slab, and 4 boxes in each stack. A used digit is gone, so there is one choice less each time." },
-                new Rule { Words = $"No digit may be used twice, and the last digit must be {last.Item1}.", Short = $"no repeats, last digit is {last.Item1}", Last = last.Item2, Many = k, Ends = last.Item1, Done = $"Only {k} floors of the block are left. The place with the rule gets {k} choices. Then 5 and 4 digits are left for the other two places." }
+                new Rule { Words = $"No digit may be used twice, and the last digit must be {last.Item1}.", Short = $"no repeats, last digit is {last.Item1}", Last = last.Item2, Many = k, Ends = last.Item1, Done = $"Only {k} floors of the block are left. The place with the rule gets {k} choices. Then 5 and 4 digits are left for the other two places." },
+                new Rule { Words = "No digit may be used twice, and a plate can't start with 0.", Short = "no repeats, no 0 in front", NoZero = true, Done = "The slab of 0 is gone, so 5 slabs are left. Every slab still has 5 stacks: one digit is used, but the 0 may stand in the 2nd place. Then 4 digits are left for the 3rd place." }
             };
         }
         int Count(Rule r) => Every().Count(p => r.Ok(p.a, p.b, p.c));
@@ -84,15 +85,15 @@ namespace Quest.Lab
             if (Kept) { var w = Right(r); for (int i = 0; i < 3; i++) ways[i].Value = w[i]; Message = r.Done; }
             else { foreach (var w in ways) w.Value = 1; Message = $"Round {round + 1}. {r.Words} How many different plates can be made? Tap tiles to try some."; }
         }
-        static int[] Right(Rule r) => r.Again ? new[] { 6, 6, 6 } : r.Many == N ? new[] { 6, 5, 4 } : new[] { 5, 4, r.Many };
+        static int[] Right(Rule r) => r.Again ? new[] { 6, 6, 6 } : r.NoZero ? new[] { 5, 5, 4 } : r.Many == N ? new[] { 6, 5, 4 } : new[] { 5, 4, r.Many };
 
         /// <summary>May this digit stand in the next empty place?</summary>
-        bool Fits(int digit) { var r = asked ? rounds[round] : rounds[0]; return place < 3 && (r.Again || Array.IndexOf(plate, digit) < 0) && (place < 2 || r.Last(digit)); }
+        bool Fits(int digit) { var r = asked ? rounds[round] : rounds[0]; return place < 3 && !(r.NoZero && place == 0 && digit == 0) && (r.Again || Array.IndexOf(plate, digit) < 0) && (place < 2 || r.Last(digit)); }
         void Put(int digit)
         {
             if (place > 2) { for (int i = 0; i < 3; i++) plate[i] = -1; place = 0; }
             var r = asked ? rounds[round] : rounds[0];
-            if (!Fits(digit)) { Message = !r.Again && Array.IndexOf(plate, digit) >= 0 ? $"The digit {digit} is on this plate already. It may not be used twice." : $"The last digit must be {r.Ends}."; return; }
+            if (!Fits(digit)) { Message = !r.Again && Array.IndexOf(plate, digit) >= 0 ? $"The digit {digit} is on this plate already. It may not be used twice." : r.NoZero ? "In this round a plate can't start with 0. The 0 may stand in the other places." : $"The last digit must be {r.Ends}."; return; }
             plate[place++] = digit;
             if (asked && !open) Message = place < 3 ? $"Now the {(place == 1 ? "2nd" : "3rd")} place. How many tiles can you still choose from?" : r.Ends != "" ? "This plate is allowed. Make another one that starts with other digits. Do you always have the same number of tiles for the last place?" : "This plate is allowed. Tap a tile to start another one, or set the choices.";
         }
@@ -100,9 +101,10 @@ namespace Quest.Lab
         void Open()
         {
             var r = rounds[round]; int[] w = ways.Select(s => (int)s.Value).ToArray(), right = Right(r);
-            bool ok = r.Many < N ? w[2] == r.Many && (w[0] == 5 && w[1] == 4 || w[0] == 4 && w[1] == 5) : w.OrderByDescending(v => v).SequenceEqual(right);
+            bool ok = r.NoZero ? w[0] == 5 && (w[1] == 5 && w[2] == 4 || w[1] == 4 && w[2] == 5) : r.Many < N ? w[2] == r.Many && (w[0] == 5 && w[1] == 4 || w[0] == 4 && w[1] == 5) : w.OrderByDescending(v => v).SequenceEqual(right);
             if (ok) { open = true; grow = 0; Message = r.Done; return; }
             Message = "The store stays closed. " + (r.Again ? (w.All(v => v == 5) ? "Count the tiles again. The 0 is a digit too." : "How many tiles can stand in each place? Every tile comes back after you use it.")
+                : r.NoZero ? (w[0] != 5 ? "Start with the 1st place, because it has a rule. How many tiles can stand there?" : "The 1st place is right. One digit is used now. How many tiles are left for the 2nd place? Look at the 0 as well.")
                 : r.Many == N ? (w.All(v => v == 6) ? "A digit that is on the plate can't be used again. How many tiles are left for the next place?" : "Make a plate. Count the tiles that you can choose from before each tap.")
                 : w[2] != r.Many ? $"Start with the last place, because it has a rule. How many tiles are {(r.Ends.StartsWith("a 4") ? "a 4 or a 5" : r.Ends.Replace("an ", "").Replace("a ", "").Replace("digit", "digits"))}?"
                 : "The last place is right. One digit is used there. How many digits are left for the 1st place, and then for the 2nd?");
@@ -111,7 +113,7 @@ namespace Quest.Lab
         protected override Cell[] Measure()
         {
             var r = rounds[round]; if (!asked) { Message = "Go back to the round first."; return null; }
-            if (Kept) { Message = round < 2 ? "This round is recorded already. Press Next round." : "All three rounds are recorded. Go to the questions."; return null; }
+            if (Kept) { Message = round < rounds.Length - 1 ? "This round is recorded already. Press Next round." : "All four rounds are recorded. Go to the questions."; return null; }
             if (!open) { Message = "Set the choices and open the store first."; return null; }
             Message = r.Done; return new Cell[] { r.Short, $"`{ways[0].Value} * {ways[1].Value} * {ways[2].Value}`", Count(r) };
         }
@@ -189,7 +191,7 @@ namespace Quest.Lab
             int kind = Random.Next(3); string number = kind == 0 ? "even three-digit numbers" : kind == 1 ? "three-digit numbers that can be divided by 5" : "even numbers greater than 300"; string first = kind < 2 ? "It ends in 0" : "It starts with 4", second = kind == 0 ? "It ends in 2 or 4" : kind == 1 ? "It ends in 5" : "It starts with 3 or 5";
             bool Good(int a, int b, int c) => a != b && b != c && a != c && (kind == 0 ? a > 0 && c % 2 == 0 : kind == 1 ? a > 0 && c % 5 == 0 : a >= 3 && c % 2 == 0); bool Case(int a, int c) => kind < 2 ? c == 0 : a == 4;
             int all = Every().Count(p => Good(p.a, p.b, p.c)), one = Every().Count(p => Good(p.a, p.b, p.c) && Case(p.a, p.c)), two = all - one;
-            string by1 = kind < 2 ? "5 * 4 * 1" : "1 * 4 * 2", by2 = kind == 0 ? "4 * 4 * 2" : kind == 1 ? "4 * 4 * 1" : "2 * 4 * 3"; string[] teal = { "2563EB", "F59E0B" };
+            string by1 = kind < 2 ? "5 * 4 * 1" : "1 * 4 * 2", by2 = kind == 0 ? "4 * 4 * 2" : kind == 1 ? "4 * 4 * 1" : "2 * 4 * 3"; string[] pair = { "2563EB", "F59E0B" };
             Questions.Add(new Question
             {
                 Concept = "Two rules that disturb each other", Marks = 4, Level = 4, Uses = new[] { "pull" }, Ask = $"You make three-digit numbers with the digits 0, 1, 2, 3, 4 and 5. No digit may be repeated, and a number can't start with 0. How many {number} can you make?",
@@ -201,15 +203,16 @@ namespace Quest.Lab
                 },
                 Working = () => new[] { $"{first}: `{by1} = {one}`", $"{second}: `{by2} = {two}`", $"Together: `{one} + {two} = {all}`" },
                 Show = () => Store($"These are the boxes that are left. The gaps are different from slab to slab. So make two groups. Group 1: {first.ToLowerInvariant()}. Group 2: {second.ToLowerInvariant()}.", "? + ? = ?", (a, b, c) => Good(a, b, c) ? 0 : -1, null, 0.5),
-                Prove = () => Store($"Blue: {first.ToLowerInvariant()}. Orange: {second.ToLowerInvariant()}. Count the boxes in the slabs.", $"{by1} + {by2} = {all}", (a, b, c) => !Good(a, b, c) ? -1 : Case(a, c) ? 0 : 1, teal, 1)
+                Prove = () => Store($"Blue: {first.ToLowerInvariant()}. Orange: {second.ToLowerInvariant()}. Count the boxes in the slabs.", $"{by1} + {by2} = {all}", (a, b, c) => !Good(a, b, c) ? -1 : Case(a, c) ? 0 : 1, pair, 1)
             });
-            int s0 = Random.Next(1, 10); bool odd = Random.Next(2) == 0; int e2 = (s0 % 2 == 1) == odd ? 4 : 5; int hit = 8 * 7 * e2;
+            int s0 = Random.Next(1, 10); bool odd = Random.Next(2) == 0; int e2 = (s0 % 2 == 1) == odd ? 4 : 5; int hit = 8 * 7 * e2, s1 = 2 + s0 % 2;
             Questions.Add(new Question
             {
                 Concept = "Probability from counting", Marks = 3, Level = 3, Ask = $"A computer makes a code of four different digits, from 0 to 9, at random. What is the probability that the code starts with {s0} and ends with an {(odd ? "odd" : "even")} digit?",
                 Reply = Reply.Exact(new Fraction(hit, 5040), rounded: 3),
                 Slips = { new Slip { Code = "used-digit-counted", Typed = () => $"{8 * 7 * (9 - e2)}/5040", Help = $"Is {s0} itself an {(odd ? "odd" : "even")} digit? How many choices are left for the last place?" }, new Slip { Code = "used-repeats", Typed = () => $"{500}/10000", Help = "The four digits are different." } },
-                Working = () => new[] { "`n(S) = 10 * 9 * 8 * 7 = 5040`", $"First digit: 1 choice. Last digit: {e2} choices. The other two: 8 and 7 choices.", $"`n(A) = 1 * 8 * 7 * {e2} = {hit}`", $"`P(A) = {hit}/5040 = {new Fraction(hit, 5040)}`" }
+                Working = () => new[] { "`n(S) = 10 * 9 * 8 * 7 = 5040`", $"First digit: 1 choice. Last digit: {e2} choices. The other two: 8 and 7 choices.", $"`n(A) = 1 * 8 * 7 * {e2} = {hit}`", $"`P(A) = {hit}/5040 = {new Fraction(hit, 5040)}`" },
+                Show = () => Store($"A smaller store: three different digits from 0 to 5. Every box has the same chance. The orange boxes start with {s1} and end with an {(odd ? "odd" : "even")} digit. Count your codes in the same way.", "P(A) = \"orange boxes\"/\"all the boxes\"", (a, b, c) => !rounds[1].Ok(a, b, c) ? -1 : a == s1 && (c % 2 == 1) == odd ? 1 : 0, pair, 1)
             });
         }
     }
