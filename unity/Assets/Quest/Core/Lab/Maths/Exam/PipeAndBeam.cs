@@ -11,7 +11,7 @@ namespace Quest.Lab
     /// </summary>
     public class PipeAndBeam : MathsProblem
     {
-        const string Ink = "1D4ED8", Radius = "B45309", Beam = "BE123C", Join = "7C3AED", Round = "047857"; const double Size = 0.5;
+        const string Ink = "1D4ED8", Radius = "B45309", Beam = "BE123C", Join = "7C3AED", Round = "047857"; const double Size = 0.5, Low = -0.9;
         int a, b, p, q, s;                                   // M(a ; b); P = M + (s·p ; q); the beam goes down to D on the side s
         int R2 => p * p + q * q; double R => Math.Sqrt(R2); int Px => a + s * p; int Py => b + q;
         Fraction K => new Fraction(Py, p);                   // PD = K·r, so tan PMD = K
@@ -20,7 +20,7 @@ namespace Quest.Lab
         static double Deg(double tan) => Math.Atan(tan) * 180 / Math.PI; static double AtT(double tan) => (180 - Deg(tan)) / 2;
         string Pipe => Centred(a, b, R2); string BeamLine => Line(M2, C);
 
-        Plane plane; Outline edge, beam, toP, toD, square, triangle, chord, round; Spot m, pp, d, t, mid; LabChoice view; Question line, foot, length;
+        Plane plane; Outline edge, beam, toP, toD, square, triangle, chord, round; Spot m, pp, d, t, mid; LabChoice view; (double x0, double x1, double high) window; Question line, foot, length;
 
         public override string Id => "exam-analytical-circle-triangle";
         public override string Title => "The beam on the pipe";
@@ -39,8 +39,8 @@ namespace Quest.Lab
         protected override void Build()
         {
             Choose(); Scene.Room = "EnergySite"; double r = R, dx = D.Value, far = R * K.Value, over = Math.Min(0.4 * far, 4), topX = Px - s * q / r * over, topY = Py + p / r * over;
-            double left = Math.Min(Math.Min(a - r, dx), 0) - 1.4, right = Math.Max(Math.Max(a + r, dx), 0) + 1.4, high = Math.Max(b + r, topY) + 1.2, wide = Math.Max(right - left, 1.45 * (high + 1.4)); double mean = (left + right) / 2;
-            double x0 = Math.Floor(mean - wide / 2), x1 = Math.Ceiling(mean + wide / 2); plane = new Plane(Scene, x0, x1, -1.4, high, Size, Size, new V3(-mean * Size, 0, 0)) { StepX = 1, StepY = 1, BoardAlpha = 0.62 };
+            double left = Math.Min(Math.Min(a - r, dx), 0) - 1.4, right = Math.Max(Math.Max(a + r, dx), 0) + 1.4, high = Math.Max(b + r, topY) + 1.2, wide = Math.Max(right - left, 1.45 * (high - Low)); double mean = (left + right) / 2;
+            double x0 = Math.Floor(mean - wide / 2), x1 = Math.Ceiling(mean + wide / 2); window = (x0, x1, high); plane = new Plane(Scene, x0, x1, Low, high, Size, Size, new V3(-mean * Size, 0, 0)) { StepX = 1, StepY = 1, BoardAlpha = 0.45 };
             V3 At(double x, double y) => new V3((x - mean) * Size, y * Size, 0.02);
             Scene.Add("AnalyticalExamPipe").At = At(a, b); Scene.Props[Scene.Props.Count - 1].Scale = r * Size;
             // Each block reaches from the ground to the underside of the pipe.
@@ -66,13 +66,19 @@ namespace Quest.Lab
         bool Fits()
         {
             double r = R, lift = b - r; if (r < 3.1 || r > 7.3 || lift < 0.15 || lift > 0.45 * r || Gcd(p, q) == 1 && Math.Min(p, q) == 1 && Math.Max(p, q) > 5) return false;
-            double k = K.Value; if (k < 1.3 || k > 3.3 || K.Low > 3 || D.Low > 2 || M2.Low > 4 || C.Low > 3 || a == 0 || D == 0 || Px == 0) return false;
+            double k = K.Value; if (k < 1.3 || k > 3.3 || K.Low > 3 || !D.IsWhole || M2.Low > 4 || C.Low > 3 || a == 0 || D == 0 || Px == 0) return false;
             double left = Math.Min(Math.Min(a - r, D.Value), 0), right = Math.Max(Math.Max(a + r, D.Value), 0); return right - left < 23 && Math.Abs(D.Value) > 1.4 && Math.Abs(Px) > 0.5;
         }
 
-        void Hide() { foreach (var o in new Drawn[] { triangle, toP, toD, square, chord, round, t, mid }) o.Visible = false; t.Name.Visible = false; toD.Visible = t.Visible = t.Name.Visible = true; d.Name.Text = foot.Closed ? $"`D{Point(D, 0)}`" : "D"; }
+        void Hide() { foreach (var o in new Drawn[] { triangle, toP, toD, square, chord, round, t, mid }) o.Visible = false; t.Name.Visible = false; toD.Visible = t.Visible = t.Name.Visible = true; plane.Window(window.x0, window.x1, Low, window.high); d.Name.Text = foot.Closed ? $"`D{Point(D, 0)}`" : "D"; }
         Action Look(string say, Action also = null) => () => { Hide(); view.Index = 1; also?.Invoke(); Message = say; };
         void Triangle() { triangle.Visible = toP.Visible = square.Visible = true; }
+
+        /// <summary>Makes the window large enough for the circle through M, P and D. The part below the ground stays hidden.</summary>
+        void All()
+        {
+            double md = Math.Sqrt(MD2.Value) / 2, x = (a + D.Value) / 2, y = b / 2.0; plane.Window(Math.Min(window.x0, Math.Floor(x - md)), Math.Max(window.x1, Math.Ceiling(x + md)), Low, Math.Max(window.high, y + md + 0.4));
+        }
 
         protected override void Pose(double dt)
         {
@@ -85,7 +91,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Number = "1.1", Concept = "Tangent and radius", Marks = 1, Level = 1, Ask = "What is the size of `M hat(P) D`? Choose the size with the right reason.",
-                Options = new[] { "90°, because tan `perp` radius", "90°, because it is an ∠ in a semi circle", "60°, because the triangle MPD is equilateral", "It cannot be known without the coordinates of D" },
+                Options = new[] { "90°, because tan `perp` radius", "90°, because it is one of the ∠s in semi-circle", "60°, because the triangle MPD is equilateral", "It cannot be known without the coordinates of D" },
                 Why = "The beam is a tangent, and MP is the radius to the point of contact.",
                 Slips = { new Slip { Option = 1, Code = "wrong-reason", Help = "The size is right. For that reason you need a diameter that you already know. What is the beam to the circle, and what is MP?" } },
                 Show = Look("Look at the corner at P, between the radius and the beam.", () => toP.Visible = true), Prove = Look("The radius to the point of contact is perpendicular to the tangent.", () => toP.Visible = square.Visible = true)
@@ -141,8 +147,8 @@ namespace Quest.Lab
                 Number = "1.7", Concept = "Circle through the corners of a triangle", Marks = 4, Level = 4, Ask = "Determine the equation of the circle that passes through M, P and D. Write it in the form `(x - a)^2 + (y - b)^2 = r^2`.",
                 Reply = Reply.Equation(Centred(cx, cy, quarter)),
                 Follow = () => WrongPlace(foot) is (Fraction, Fraction) w ? Reply.Equation(Centred((a + w.x) / 2, (b + w.y) / 2, Far2(a, b, w.x, w.y) / 4)) : null,
-                Working = () => new[] { "`M hat(P) D = 90°`, so MD is a diameter (converse ∠ in semi circle)", $"The centre is the midpoint of MD: `(({a} + {Sub(D)})/2 ; ({b} + 0)/2) = {Point(cx, cy)}`", $"`MD^2 = ({D} - {Sub(a)})^2 + (0 - {b})^2 = {MD2}`, so `r^2 = {MD2}/4 = {quarter}`".Replace($"{MD2}/4", MD2.IsWhole ? $"{MD2}/4" : $"1/4 * {MD2}"), $"`{Centred(cx, cy, quarter)}`" },
-                Show = Look("The angle at P is 90°. What must MD be in the circle through M, P and D?", Triangle), Prove = Look("MD is a diameter of the green circle, and its centre is the midpoint of MD.", () => { Triangle(); round.Visible = mid.Visible = true; })
+                Working = () => new[] { "`M hat(P) D = 90°`, so MD is a diameter (converse ∠s in semi-circle)", $"The centre is the midpoint of MD: `(({a} + {Sub(D)})/2 ; ({b} + 0)/2) = {Point(cx, cy)}`", $"`MD^2 = ({D} - {Sub(a)})^2 + (0 - {b})^2 = {MD2}`, so `r^2 = {MD2}/4 = {quarter}`".Replace($"{MD2}/4", MD2.IsWhole ? $"{MD2}/4" : $"1/4 * {MD2}"), $"`{Centred(cx, cy, quarter)}`" },
+                Show = Look("The angle at P is 90°. What must MD be in the circle through M, P and D?", Triangle), Prove = Look("MD is a diameter of the green circle, and its centre is the midpoint of MD. The ground hides the lower part of the circle.", () => { Triangle(); round.Visible = mid.Visible = true; All(); })
             }.Known("diameter-as-radius", Centred(cx, cy, MD2), "The centre is right. You used the diameter MD as the radius.").Known("half-of-the-square", Centred(cx, cy, MD2 / 2), "The centre is right. The radius is half of MD, so `r^2` is `MD^2` divided by 4.")
              .Known("signs-of-centre", Centred(-cx, -cy, quarter), "The radius is right. Check the signs in the brackets.").Known("pd-as-diameter", Centred((Px + D) / 2, new Fraction(Py, 2), PD2 / 4), "That circle has PD as a diameter. Which side lies opposite the right angle?"));
         }
