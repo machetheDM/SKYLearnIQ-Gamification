@@ -48,7 +48,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             Choose(); Scene.Room = "TrigonometrySchoolPark"; screen = Scene.Add("TrigonometryFilmScreen"); projector = Scene.Add("TrigonometryProjector"); chair = Scene.Add("TrigonometryCampChair");
-            solid = new TrigonometrySolid(Scene, "ABCDKLE") { Hidden = "E", Yaw = -22, Pitch = 24 }; faces = new[] { solid.Add("ABCD", Blue, "vertical", 0.12), solid.Add("ABK", Blue, "vertical", 0.1), solid.Add("BCK", Amber, "horizontal", 0.3), solid.Add("BCL", Green, "horizontal", 0.22), solid.Add("AKC", Purple, "sloping", 0.26) };
+            solid = new TrigonometrySolid(Scene, "ABCDKLE") { Hidden = "E", Yaw = -22, Pitch = 20 }; faces = new[] { solid.Add("ABCD", Blue, "vertical", 0.12), solid.Add("ABK", Blue, "vertical", 0.1), solid.Add("BCK", "D97706", "horizontal", 0.5), solid.Add("BCL", Green, "horizontal", 0.3), solid.Add("AKC", "9333EA", "sloping", 0.24) };
             string M(double v, int places) => $"`{Fixed(v, places)}` m"; string Own(double v) => $"`{Num(v, 2)}` m";
             solid.Join("AB", Red, () => height.Closed ? Own(ab) : "").Pixels = 3; solid.Join("CD", Ink); solid.Join("AD", Ink); var low = solid.Join("BC", Ink, () => letters ? "`k`" : height.Closed ? Own(bc) : ""); low.Tick = true; var near = solid.Join("BK", Ink, () => letters ? "`c`" : ""); near.Tick = true;
             solid.Join("CK", Ink, () => letters ? "`b`" : ground.Closed ? M(kc, 2) : ""); solid.Join("AC", Slate, () => diagonal.Closed ? M(ac, 2) : ""); solid.Join("AK", Slate, () => slope.Closed ? M(ac, 2) : ""); solid.Join("CL", Ink, () => view.Index == Chair ? M(Cl, solved ? 2 : 1) : ""); solid.Join("BL", Ink, () => view.Index == Chair ? M(solid.Length("BL") / Unit, 2) : "");
@@ -88,9 +88,10 @@ namespace Quest.Lab
         }
         protected override void Pose(double dt)
         {
+            // The things stand just behind their points, so that the learner sees the points and the angles.
             Place(); solid.Hidden = Foot ? "" : "E"; var face = view.Index == Whole ? null : faces[view.Index - 1]; solid.Update(face, Foot ? "E" : "");
             var at = solid.At; double wide = bc * Unit, high = ab * Unit; screen.At = at['B']; screen["Cloth"].Scale = new V3(wide, high, 1); screen["Left"].Scale = screen["Right"].Scale = new V3(1, high, 1); screen["Right"].Move = screen["FootRight"].Move = new V3(wide, 0, 0); screen.Visible = face == null || view.Index == Screen;
-            V3 to = (at['B'] + at['C']) * 0.5; double Turned(V3 from) => Math.Atan2(to.X - from.X, to.Z - from.Z) * 180 / Math.PI; projector.At = at['K']; projector.Turn = new V3(0, Turned(at['K']), 0); chair.At = at['L']; chair.Turn = new V3(0, Turned(at['L']), 0); projector.Visible = face == null; chair.Visible = face == null;
+            V3 to = (at['B'] + at['C']) * 0.5; double Turned(V3 from) => Math.Atan2(to.X - from.X, to.Z - from.Z) * 180 / Math.PI; V3 Behind(V3 p, double by) => p + (p - to).Unit * by; projector.Scale = 0.8; projector.At = Behind(at['K'], 0.22); projector.Turn = new V3(0, Turned(at['K']), 0); chair.At = Behind(at['L'], 0.2); chair.Turn = new V3(0, Turned(at['L']), 0); projector.Visible = face == null; chair.Visible = face == null;
         }
 
         // ---- the learner's own wrong values, for the answers that follow from them
@@ -121,7 +122,7 @@ namespace Quest.Lab
 
             Questions.Add(height = new Question
             {
-                Number = "1.2", Concept = "A side from an area and a ratio", Marks = 2, Level = 2, Unit = "m", Ask = "Calculate the length of AB, the height of the screen.", Reply = Reply.Rounded(ab, 2),
+                Number = "1.2", Concept = "A side from an area and a ratio", Marks = 2, Level = 2, Unit = "m", Ask = "Calculate the length of AB, the height of the screen.", Reply = Reply.Exact(Num(ab, 2).Replace(",", ".")),
                 Slips =
                 {
                     new Slip { Code = "other-side", Typed = () => Fixed(bc, 2), Help = "That is the length of BC. The question asks for the height AB." }, new Slip { Code = "no-root", Typed = () => Fixed(ab * ab, 2), Help = "That is `AB^2`. One step is missing." },
@@ -144,8 +145,8 @@ namespace Quest.Lab
                 Number = "1.4", Concept = "The sine rule on the ground", Marks = 3, Level = 2, Unit = "m", Ask = "Calculate the length of KC. Round your answer to TWO decimal places.", Reply = Reply.Rounded(kc, 2), Follow = () => height.Missed ? Sensible(ratio * height.TypedValue * Sin(atB) / Sin(atK), 99) : null,
                 Slips =
                 {
-                    new Slip { Code = "rule-upside-down", Typed = () => Fixed(bc * Sin(atK) / Sin(atB), 2), Help = "Put each side above the sine of the angle opposite it. KC lies opposite `K hat(B) C`." }, new Slip { Code = "equilateral", Typed = () => Fixed(bc, 2), Help = $"Only two sides are equal, because the angle at K is {atK}° and not 60°." },
-                    new Slip { Code = "wrong-angle", Typed = () => Fixed(bc * Sin(180 - atK) / Sin(atK), 2), Help = "Two angles of the triangle are equal. Subtract both of them from 180°." }, new Slip { Code = "right-angle", Typed = () => Fixed(bc * Math.Sqrt(2), 2), Help = "`tri BCK` has no angle of 90°. It lies on the ground." }
+                    new Slip { Code = "rule-upside-down", Typed = () => Fixed(bc * Sin(atK) / Sin(atB), 2), Help = "Put each side above the sine of the angle opposite it. KC lies opposite `K hat(B) C`." }, new Slip { Code = "equilateral", Typed = () => Fixed(bc, 2), Help = $"Only BK and BC are equal, because the angle at K is {atK}° and not 60°. To find the angle at B, subtract both equal angles from 180°." },
+                    new Slip { Code = "right-angle", Typed = () => Fixed(bc * Math.Sqrt(2), 2), Help = "`tri BCK` has no angle of 90°. It lies on the ground." }
                 },
                 Working = () => new[] { $"`BK = BC`, so `B hat(C) K = {atK}°` and `K hat(B) C = 180° - 2 * {atK}° = {atB}°`", $"`(KC)/(sin {atB}°) = {b}/(sin {atK}°)`", $"`KC = ({b} * sin {atB}°)/(sin {atK}°) = {Fixed(kc, 2)}` m" },
                 Why = "The cosine rule in 1.1 gives the same length.",
