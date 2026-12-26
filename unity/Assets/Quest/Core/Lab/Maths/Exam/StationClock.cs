@@ -92,6 +92,8 @@ namespace Quest.Lab
             foreach (var q in new[] { A, B, P }) q.Visible = one; Q.Visible = pq.Visible = one && join; foreach (var q in new[] { C, D, E }) q.Visible = two; foreach (var q in new[] { K, L, M, N }) q.Visible = three;
             foreach (var w in new[] { oa, ob, pa, pb }) w.Visible = one; foreach (var w in new[] { od, oe, cd, ce }) w.Visible = two; foreach (var w in new[] { ok, kl, lm, mo, nk, nm }) w.Visible = three; ol.Visible = three && rhombus.Closed; pointer.Visible = two && pointing;
             atO.Visible = atP.Visible = one && !join; foreach (var g in new[] { p1, p2, atA, atB, o1, o2 }) g.Visible = one && join; doe.Visible = turn.Visible = dce.Visible = two; kom.Visible = klm.Visible = knm.Visible = three; foreach (var m in equal) m.Visible = three && IsRhombus;
+            // equal colours show equal angles only after the proof
+            atA.Colour = proof.Closed ? EuclidBoard.Red : EuclidBoard.Grey; atB.Colour = proof.Closed ? EuclidBoard.Blue : EuclidBoard.Grey; o1.Colour = proof.Closed ? EuclidBoard.Red : EuclidBoard.Green; o2.Colour = proof.Closed ? EuclidBoard.Blue : EuclidBoard.Amber;
             double at = At(d + (e - d) * hand) * Math.PI / 180; tip.To(4.4 * Math.Cos(at), 4.4 * Math.Sin(at)); board.Update(); Marks(one || two && wait.Closed || three && rhombus.Closed); Light();
         }
         bool pointing => sweep || Message == Hand;

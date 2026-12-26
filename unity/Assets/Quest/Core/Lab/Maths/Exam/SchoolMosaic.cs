@@ -50,7 +50,7 @@ namespace Quest.Lab
             string Size(EuclidAngle g) => $"{Num(g.Size, 0)}°";
             // before the last question an angle is named in terms of x, and after it the angle shows its size
             EuclidAngle Named(EuclidPin u, EuclidPin v, EuclidPin w, string colour, Func<Question> of, string name) { EuclidAngle g = null; g = board.Angle(u, v, w, colour, () => last.Closed ? Size(g) : of == null || of().Closed ? $"`{name}`" : "?"); return g; }
-            atN = board.Angle(K, N, M, EuclidBoard.Red, () => proof.Closed ? "`s`" : ""); atL = board.Angle(K, L, M, EuclidBoard.Blue, () => proof.Closed ? "`t`" : ""); o1 = board.Angle(K, O, M, EuclidBoard.Red, () => proof.Closed ? "`2s`" : "1"); o2 = board.Angle(K, O, M, EuclidBoard.Blue, () => proof.Closed ? "`2t`" : "2"); o2.Reflex = true; o2.Reach = 32;
+            atN = board.Angle(K, N, M, EuclidBoard.Red, () => proof.Closed ? "`s`" : ""); atL = board.Angle(K, L, M, EuclidBoard.Blue, () => proof.Closed ? "`t`" : ""); o1 = board.Angle(K, O, M, EuclidBoard.Red, () => proof.Closed ? "`2s`" : "1"); o2 = board.Angle(K, O, M, EuclidBoard.Blue, () => proof.Closed ? "`2t`" : "2"); o2.Reflex = true; o1.Reach = 28;
             acd = Named(A, C, D, EuclidBoard.Red, null, "x"); acb = board.Angle(A, C, B, EuclidBoard.Blue, () => $"{z}°"); acb.Reach = 40; acd.Reach = 34; dab = Named(D, A, B, EuclidBoard.Green, () => corner, $"{180 - z}° - x"); bac = Named(B, A, C, EuclidBoard.Red, () => cross, "x"); bdc = Named(B, D, C, EuclidBoard.Red, () => cross, "x"); bac.Reach = bdc.Reach = 34;
             afd = Named(A, F, D, EuclidBoard.Green, () => cross, "2x"); aod = Named(A, O, D, EuclidBoard.Purple, () => centre, "2x"); dac = Named(D, A, C, EuclidBoard.Green, () => last, "x"); adc = Named(A, D, C, EuclidBoard.Green, () => last, "x");
             p1 = board.Parallel(A, B); p2 = board.Parallel(D, C); p2.At = 0.42; e1 = board.Equal(A, C, 2); e1.At = 0.75; e2 = board.Equal(D, C, 2); e2.At = 0.62;
@@ -76,6 +76,8 @@ namespace Quest.Lab
             foreach (var w in strips) { bool on = needed.Contains(w); w.Visible = two; w.Line.Pixels = about == 0 ? 3.5 : on ? 4.5 : 2; w.Colour = on ? EuclidBoard.Ink : Dim; }
             atL.Visible = atN.Visible = o1.Visible = o2.Visible = First; acd.Visible = two && about != 5; acb.Visible = two && (about == 0 || about == 2 || about == 6); dab.Visible = two && about == 2; bac.Visible = bdc.Visible = two && about == 3 && cross.Closed; afd.Visible = two && (about == 3 || about == 5); aod.Visible = two && (about == 4 || about == 5);
             dac.Visible = adc.Visible = two && about == 6; p1.Visible = p2.Visible = two; e1.Visible = e2.Visible = two && about == 6 && X == x;
+            // equal colours show which angles belong together only after the proof. The radii OA and OD are drawn where they are needed
+            o1.Colour = proof.Closed ? EuclidBoard.Red : EuclidBoard.Green; o2.Colour = proof.Closed ? EuclidBoard.Blue : EuclidBoard.Purple; oa.Visible = od.Visible = two && (about == 0 || about == 4 || about == 5);
             extra.Visible = two && about == 5 && cyclic.Closed; if (extra.Visible) (extra.X, extra.Y, extra.R) = EuclidBoard.Through(A.At, F.At, D.At);
             board.Update();
         }
@@ -96,7 +98,7 @@ namespace Quest.Lab
                     }
                 },
                 Why = $"From now on you may use this theorem with the reason \"{R.OppCyclic}\".",
-                Show = One("The dashed radii make two angles at O: angle 1, and the reflex angle 2. Which one has the same colour as angle N, and why?"), Prove = One("Angle O₁ is `2s`, and angle O₂ is `2t`. Together they go once around O. Drag N: angle N stays `s`.")
+                Show = One("The dashed radii make two angles at O: angle 1, and the reflex angle 2. Follow the arms of angle N to the circle. Which angle at O stands on the same arc?"), Prove = One("Angle O₁ is `2s`, and angle O₂ is `2t`. Together they go once around O. Drag N: angle N stays `s`.")
             });
 
             Questions.Add(corner = new Question
