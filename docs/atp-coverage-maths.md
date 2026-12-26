@@ -18,10 +18,10 @@ only its own section.
 | Concept | Where |
 | --- | --- |
 | Quadratic equations by factors; the product that is zero | `algebra-tiles`, `exam-algebra-garden-path` |
-| The quadratic formula, with rounding to a number of decimal places | `roots-and-water-level`, `exam-algebra-two-pumps`\* |
+| The quadratic formula, with rounding to a number of decimal places | `roots-and-water-level`, `exam-algebra-two-pumps` |
 | Nature of roots: real, equal, rational, non-real; values of k | `roots-and-water-level`, `exam-algebra-drone-net`\* |
 | Nature of roots read from a graph: how often the line y = k meets it | `roots-and-water-level`, `paths-that-meet` |
-| Quadratic equations with fractions; the values of x that are not allowed | `share-the-bus`, `exam-algebra-two-pumps`\* |
+| Quadratic equations with fractions; the values of x that are not allowed | `share-the-bus`, `exam-algebra-two-pumps` |
 | Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`, `exam-algebra-safe-depth`\* |
 | Substitution (the k-method) and equations with exponents | `power-blocks`, `exam-algebra-hidden-quadratic`\* |
 | Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs | `cube-powers`, `power-blocks` |

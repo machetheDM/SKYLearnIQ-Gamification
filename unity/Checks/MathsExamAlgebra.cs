@@ -34,5 +34,23 @@ public static partial class LabTests
                 b.Set("x", 1).Wait(0.05); var plants = b.E.Scene.Props.Where(p => p.Visible).ToArray(); Is(plants.Length > 3 && plants.Length < 96, $"{at}: {plants.Length} plants"); double unit = Math.Min(12.4 / l, 9.6 / w); Is(plants.All(p => Math.Abs(p.At.X) < (l / 2 - 1) * unit), at + ": the plants stand on the path");
             }
         });
+        yield return ("exam-algebra-two-pumps: the dam is full at the right time, and only allowed roots are kept", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-two-pumps", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; double d = NumbersList(e.Problem[0])[0], t = NumbersList(e.Problem[1])[0];
+                double After(double x, double hours) => hours / x + hours / (x + d); double x = Seek(v => After(v, t), 1, t / 2, 10 * t);
+                Close(AlgebraAnswers(b.Q("The quadratic formula"))[1], x, 0.0051, at + ": pump A"); Close(AlgebraAnswer(b.Q("Reject a root and answer the question")), x + d, 0.0051, at + ": pump B"); AlgebraSameRoots(at, AlgebraZeros(AlgebraSides(AlgebraWith(b.Q("The quadratic formula"), "="))), b.Q("The quadratic formula").Reply.Model, 0.0051);
+                foreach (double v in AlgebraAnswers(b.Q("Values that are not allowed"))) Is(v == 0 || v + d == 0, at + ": not allowed");
+                // Every number that makes the equation true, found by a search, is in the answer; the root of the simplified equation that is not allowed is not.
+                var sides = AlgebraWith(b.Q("A root that makes a denominator zero"), "=").Split('='); Expr l = Expr.Read(sides[0]), r = Expr.Read(sides[1]); double F(double v) => l.At(_ => v) - r.At(_ => v); double only = AlgebraAnswer(b.Q("A root that makes a denominator zero")); Close(F(only), 0, 1e-9, at + ": the root");
+                for (int i = -400; i <= 400; i++) { double v = i / 20.0 + 0.0003, w = F(v), z = F(v + 0.05); if (Expr.Real(w) && Expr.Real(z) && Math.Abs(w - z) < 1 && w * z < 0) Close(v, only, 0.06, at + ": another root"); }
+                // The proof: the discriminant of the equation in the question is positive for every k.
+                string text = AlgebraIn(b.Q("Prove that roots are always real").Ask).Last(m => m.Contains('=')).Split('=')[0]; var g = Expr.Read(text); foreach (double k in new[] { 0.01, 0.5, d / 2, 1, 3, 20 }) { double G(double v) => g.At(n => n == "k" ? k : v); double c = G(0), a = (G(1) + G(-1)) / 2 - c, m = (G(1) - G(-1)) / 2; Close(m * m - 4 * a * c, d * d + 4 * k * k, 1e-6 * (1 + k * k), at + ": Delta"); }
+                if (seed > 20) continue;
+                b.Set("x", Math.Round(x, 1)).Set("time", t).Wait(0.1); double top = b.E.Scene.Shapes.Where(s => s.Visible && (s.Colour == "3B82F6" || s.Colour == "14B8A6")).Max(s => s.Points.Where((_, i) => i % 3 == 1).Max()); Close(top, 4.3, 0.2, at + ": the dam is full");
+            }
+        });
+        yield return ("exam-algebra-two-pumps: a wrong root still earns the marks for pump B", () => { for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-two-pumps", seed, "The quadratic formula", "x = -1,11 or x = 3,33", "Reject a root and answer the question", b => Exact.Fixed(3.33 + NumbersList(((ExamProblem)b.E).Problem[0])[0], 2)); });
     }
 }
