@@ -51,14 +51,14 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Room = "PatternsMarket"; railOne = Scene.Add("PatternsRail"); railTwo = Scene.Add("PatternsRail"); railTwo["Rail"].Colour = "D98A0B";
-            red = Scene.Shape(First); blue = Scene.Shape("3B82F6"); amber = Scene.Shape(Amber); dots = Scene.Shape("FFFFFF"); ropes = Scene.Shape("8A6B4F");
+            Scene.Room = "PatternsMarket"; railOne = Scene.Add("PatternsRail"); railTwo = Scene.Add("PatternsRail"); railTwo["Rail"].Colour = "E0A800";
+            red = Scene.Shape(First); blue = Scene.Shape("3B82F6"); amber = Scene.Shape("FBBF24"); dots = Scene.Shape("FFFFFF"); ropes = Scene.Shape("8A6B4F");
             for (int i = 0; i < Most; i++) { one[i] = Scene.Label("", 0, 0, 0); two[i] = Scene.Label("", 0, 0, 0, 0.2, "92400E"); one[i].Colour = i == 0 ? First : Change; }
             nameOne = Scene.Label("", 0, 0, 0, 0.2, Change); nameTwo = Scene.Label("", 0, 0, 0, 0.2, "92400E"); nameOne.Pixels = nameTwo.Pixels = 15;
 
             n = Slider("n", "`n`: strips in each row", 2, Most, 1, 4); n.Enabled = () => !asked && (free || round > 0); n.Changed = Down;
             slide = Slider("slide", "Places that the yellow row moves to the right", 0, 2, 0.05, 0); slide.Changed = () => { Down(); if (!free && Shift == 1 && Placed) Message = "Equal strips hang next to each other now. Roll up the equal pairs."; }; slide.Format = v => Num(v, 2);
-            grip = Scene.Handle("grip", "yellow row", V3.Zero, p => { double to = (p.X - Left) / Slot - N, near = Math.Round(to); slide.Set(Math.Abs(to - near) < 0.13 ? near : to); }, "D98A0B");
+            grip = Scene.Handle("grip", "yellow row", V3.Zero, p => { double to = (p.X - Left) / Slot - N, near = Math.Round(to); slide.Set(Math.Abs(to - near) < 0.13 ? near : to); }, "E0A800");
             roll = Button("roll", "", Roll, true); roll.Text = () => rolled ? "Let the strips down again" : "Roll up the equal pairs";
             words = Choice("words", "Words on the strips", new[] { "Length in cm", "`a` and `r`" });
             other = Choice("other", "Strips", new[] { "The strips of round 3" }.Concat(Sets.Select(s => $"`{Row(Enumerable.Range(0, 3).Select(k => Say(s.a * Pow(s.r, k))))}`")).ToArray(), () =>
@@ -69,7 +69,7 @@ namespace Quest.Lab
             Button("back", "Back to the round", Task, true).Visible = () => asked;
 
             Formula = Live;
-            Read("Goal", () => free ? "none" : rounds[round].Goal);
+            Read("Goal", () => asked ? "answer the question" : free ? "try other strips" : rounds[round].Goal);
             Read("All the strips of `S_n`", () => Known ? $"{Say(Sum(a, r, N))} cm" : "?");
             Table.Columns = new[] { new Column("Round", "", 0), new Column("`a`", "cm", 0), new Column("`r`", "", 1), new Column("`n`", "", 0), new Column("`ar^n`", "cm", 1), new Column("`S_n`", "cm", 1) };
             MakeRounds(); Task(); Ask();
@@ -140,7 +140,7 @@ namespace Quest.Lab
         {
             fit = dt <= 0 ? (rolled ? 1 : 0) : Math.Min(1, Math.Max(0, fit + (rolled ? dt : -dt) / 1.2)); Hang();
             double wide = (N + 1.4 + Math.Max(0, S - 1)) * Slot, middle = Math.Max(0, S - 1) * Slot / 2;
-            Frame(Scene, new V3(middle - 0.1, 4.5, 0), wide, 7.6, 0, 3, 70, 66, 30, 20); Scene.LowPitch = 0; Scene.HighPitch = 40;
+            Frame(Scene, new V3(middle - 0.1, 4.5, 0), wide, 7.6, 0, 3, 70, 66, 30, 36); Scene.LowPitch = 0; Scene.HighPitch = 40;
             double px = Scene.Pixel, letters = Math.Max(10, Math.Min(15, Slot / 2 / px * 0.46));
             railOne.At = new V3(Left + N * Slot / 2, Rail, 0); railTwo.At = new V3(Left + (S + N / 2.0) * Slot + 0.25, High, -0.3); railOne["Rail"].Scale = railTwo["Rail"].Scale = new V3((N * Slot + 0.1) / 11.4, 1, 1);
             for (int k = 1; k <= Most; k++) foreach (bool second in new[] { false, true })
@@ -148,7 +148,7 @@ namespace Quest.Lab
                 var s = (second ? two : one)[k - 1]; bool pair = Pair(second ? k + Shift : k); s.Visible = k <= N && !(pair && fit > 0); if (!s.Visible) continue;
                 int power = second ? k : k - 1; s.Text = Letters ? $"`{Name(power)}`" : Name(power); s.Pixels = letters; s.At = new V3(X(second, k), Rail - Length(power) - 12 * px, second ? -0.35 : -0.1);
             }
-            nameOne.Text = $"`S_{N}`"; nameTwo.Text = $"`{Second}`"; nameOne.At = new V3(Left - 6 * px - nameOne.Wide / 2, Rail, -0.1); nameTwo.At = new V3(Left + S * Slot + 0.2 - 6 * px - nameTwo.Wide / 2, High, -0.35);
+            nameOne.Text = $"`S_{N}`"; nameTwo.Text = $"`{Second}`"; nameOne.At = new V3(Left - 6 * px - nameOne.Wide / 2, Math.Min(Rail, High - (Letters || r.IsWhole ? 25 : 33) * px), -0.1); nameTwo.At = new V3(Left + S * Slot + 0.2 - 6 * px - nameTwo.Wide / 2, High, -0.35);
             grip.At = new V3(Left + (S + N) * Slot, High, -0.45);
         }
 
@@ -217,7 +217,7 @@ namespace Quest.Lab
             {
                 Concept = "Number of terms from the sum", Marks = 3, Level = 3, Ask = $"`{Series(Enumerable.Range(0, 3).Select(k => fa * Pow(fr, k)))}` is a geometric series. The sum of the first `n` terms is {Num(fs)}. Calculate `n`.",
                 Reply = Whole(fn), Slips = { new Slip { Code = "n-minus-1", Typed = () => (fn + 1).ToString(), Help = "Test your answer in the formula. Is the power in `S_n` equal to `n` or to `n - 1`?" }, new Slip { Code = "gave-power", Typed = () => full.ToString(), Help = $"That is `{fr}^n`. Now find the power `n`." } },
-                Working = () => new[] { $"`({fa}({fr}^n - 1))/({fr} - 1) = {fs}`", $"`{fr}^n = {full}`", $"`n = log_{fr} {full} = {fn}`" },
+                Working = () => new[] { $"`({fa}({fr}^n - 1))/({fr} - 1) = {fs}`", $"`{fr}^n = {full}`", $"`n = log_({fr}) ({full}) = {fn}`" },
                 Show = Look($"With 3 strips in each row, `a` and `ar^3` are left. Use `n` strips, and put `S_n` equal to {Num(fs)}.", fa, fr, 3, 1, true, true, false)
             });
             int ca, part, metres; double real; do { ca = 5 * (4 + Random.Next(5)); part = 5 * (2 + Random.Next(3)); metres = 10 + Random.Next(21); real = Math.Log(1 + metres * 100.0 * part / 100 / ca) / Math.Log(1 + part / 100.0); } while (real - Math.Floor(real) < 0.15 || real - Math.Floor(real) > 0.85);
@@ -231,7 +231,7 @@ namespace Quest.Lab
                     new Slip { Code = "equal-strips", Typed = () => (metres * 100 / ca).ToString(), Help = "The strips are not equally long. Each one is longer than the one before it." },
                     new Slip { Code = "not-rounded", Typed = () => Num(real, 2), Help = "Your calculation is good. But how many whole strips is that?" }
                 },
-                Working = () => new[] { $"`a = {ca}` and `r = 1 + {Num(part / 100.0)} = {cr}`. The roll is {Num(metres * 100)} cm.", $"`({ca}({cr}^n - 1))/({cr} - 1) <= {metres * 100}`", $"`{cr}^n <= {Num(reach, 4)}`", $"`n <= log_({cr}) {Num(reach, 4)} = {Num(real, 2)}`, so Zanele can cut {cn} strips" },
+                Working = () => new[] { $"`a = {ca}` and `r = 1 + {Num(part / 100.0)} = {cr}`. The roll is {Num(metres * 100)} cm.", $"`({ca}({cr}^n - 1))/({cr} - 1) <= {metres * 100}`", $"`{cr}^n <= {Num(reach, 4)}`", $"`n <= log_({cr}) ({Num(reach, 4)}) = {Num(real, 2)}`, so Zanele can cut {cn} strips" },
                 Show = Look("Each strip is longer than the one before it. Is the length of the roll one term, or the sum of the terms? Use the same unit for all the lengths.", 32, OneHalf, 4, known: false)
             });
         }
