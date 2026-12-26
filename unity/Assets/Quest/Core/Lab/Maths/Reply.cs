@@ -113,7 +113,8 @@ namespace Quest.Lab
             if (!Expr.Real(v)) return Verdict.Unread("Your answer is not a real number.");
             if (Math.Abs(v - r) <= unit * 0.5 * (1 + 1e-6)) return Verdict.Right();
             if (IsMoney && Math.Abs(v - r) <= Math.Max(0.011, Math.Abs(r) * 2e-7)) return Verdict.Right();
-            if (Close(v, r, Places)) return Verdict.Wrong("rounded-early", "You are very close. Keep all the digits in your calculator, and round only the last answer.", 0.5);
+            // A number of payments or years that is wrong by 1 is wrong, and not rounded too early.
+            if (Places > 0 && Close(v, r, Places)) return Verdict.Wrong("rounded-early", "You are very close. Keep all the digits in your calculator, and round only the last answer.", 0.5);
             return Math.Abs(v + r) <= unit * 0.5 ? Verdict.Wrong("sign", "Check the sign of your answer.", 0.5) : Verdict.Wrong();
         }
     }
