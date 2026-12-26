@@ -178,5 +178,38 @@ public static partial class LabTests
                 var q = b.Q("Two dice"); q.Show(); b.Wait(0.1); Is(Dots("94A3B8") == 36 && Dots("DC2626") == 0, "36 grey dots"); q.Prove(); b.Wait(0.1); int red = Dots("DC2626"); Is(red + Dots("94A3B8") == 36, "36 dots"); Close(red / 36.0, Expr.Read(q.Reply.Model).Value, 1e-9, "the red dots"); b.Press("back").Wait(0.1); Is(Dots("DC2626") == 0, "back to the graph");
             }
         });
+        // number-plates is a draft: add it to ProbabilityMaths.cs, and take this line away.
+        if (!Catalogue.All.Any(m => m().Id == "number-plates")) yield break;
+        yield return ("number-plates: the store has one box for every plate that the rule allows", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("number-plates", seed); var s = b.E.Scene; int Boxes() => s.Shapes.Where(x => x.Visible && x.Colour != "DC2626" && x.Triangles.Length % 36 == 0 && x.Points.Length == x.Triangles.Length * 2 && x.Scale.Y > 0.5).Sum(x => x.Triangles.Length / 36);
+                for (int round = 0; round < 3; round++)
+                {
+                    // Make every plate with the tiles, as a very patient learner would, and count those that are accepted.
+                    string text = b.E.Message; var made = new HashSet<string>(); string Plate() => string.Concat(s.Signs.Where(x => x.Parent?.Model.Name == "ProbabilityPlate").Select(x => x.Text));
+                    if (seed < 6 || round == 2) for (int i = 0; i < 216; i++) { if (s.Signs.Any(x => x.Parent?.Model.Name == "ProbabilityPlate" && x.Text != "" && x.Text != "_")) b.Press("clear"); foreach (int d in new[] { i / 36, i / 6 % 6, i % 6 }) b.Press("tile" + d); b.E.Step(0.01); string p = Plate(); if (p.Length == 3 && !p.Contains("_")) { made.Add(p); Is(p == $"{i / 36}{i / 6 % 6}{i % 6}", p); } }
+                    else for (int i = 0; i < 216; i++) if (round == 0 || i / 36 != i / 6 % 6 && i / 6 % 6 != i % 6 && i / 36 != i % 6) made.Add($"{i}");
+                    b.Set("ways1", 6).Set("ways2", 6).Set("ways3", 5).Press("open"); Is(b.E.Message.StartsWith("The store stays closed"), "wrong numbers must not open the store"); b.E.Record(); Is(b.E.Table.Rows.Count == round, "closed");
+                    int[] w = round == 0 ? new[] { 6, 6, 6 } : round == 1 ? new[] { 4, 5, 6 } : new[] { 5, 4, made.Count / 20 }; for (int i = 0; i < 3; i++) b.Set("ways" + (i + 1), w[i]); b.Press("open").Wait(2);
+                    Is(Boxes() == made.Count, $"seed {seed}, round {round + 1}: {Boxes()} boxes for {made.Count} plates"); b.Record(); Close(b.E.Table.Rows[round][2].Number, made.Count, 0, "the table"); Close(Expr.Read(b.E.Formula().Replace("col(7DB4FF ; ", "(").Replace("col(FBBF24 ; ", "(").Replace("col(4ADE9C ; ", "(").Trim('`').Split('=')[0]).Value, made.Count, 0, "the formula");
+                    if (round < 2) b.Press("next");
+                }
+            }
+        });
+        yield return ("number-plates: the answers agree with a list of all the codes", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("number-plates", seed); double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; List<double> N(string c) => NumbersList(b.Q(c).Ask); string at = $"seed {seed}: ";
+                int k = (int)N("Counting with repeats")[0]; Close(Math.Log10(A("Counting with repeats")), k, 1e-9, at + "PIN");
+                int m = (int)N("Counting without repeats")[0], n = 0, top = (int)Math.Pow(10, m); if (seed <= 12) { for (int i = 0; i < top; i++) { int used = 0, v = i; bool ok = true; for (int j = 0; j < m; j++, v /= 10) { if ((used >> v % 10 & 1) == 1) { ok = false; break; } used |= 1 << v % 10; } if (ok) n++; } Close(A("Counting without repeats"), n, 0, at + "safe"); }
+                string plate = b.Q("Letters and digits").Ask; int letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".Count(c => !"AEIOU".Contains(c)); double all = 1; for (int i = 0; i < (plate.Contains("two letters") ? 2 : 3); i++) all *= letters; for (int i = 0; i < (plate.Contains("two digits") ? 2 : 3); i++) all *= 10; Is(plate.Contains("two letters") != plate.Contains("two digits"), at + plate); Close(A("Letters and digits"), all, 0, at + "plates");
+                string t = b.Q("Fill the place with a rule first").Ask; int pairs = 0, digits = 0; for (int i = 0; i < 26; i++) for (int j = 0; j < 26; j++) if (i != j) pairs++; for (int i = 0; i < 1000; i++) { int x = i / 100, y = i / 10 % 10, z = i % 10; if (x != y && y != z && x != z && (t.Contains("odd") ? z % 2 == 1 : t.Contains("more than 5") ? z > 5 : z < 3)) digits++; } Close(A("Fill the place with a rule first"), pairs * digits, 0, at + "tickets");
+                string q = b.Q("Two rules that disturb each other").Ask; int hits = 0; for (int i = 100; i < 1000; i++) { string s = $"{i}"; if (s.Distinct().Count() == 3 && s.All(c => c <= '5') && (q.Contains("divided by 5") ? i % 5 == 0 : i % 2 == 0) && (!q.Contains("greater than 300") || i > 300)) hits++; } Close(A("Two rules that disturb each other"), hits, 0, at + q);
+                string p = b.Q("Probability from counting").Ask; char start = p.Split(new[] { "starts with " }, StringSplitOptions.None)[1][0]; int some = 0, good = 0; for (int i = 0; i < 10000; i++) { string s = i.ToString("0000"); if (s.Distinct().Count() < 4) continue; some++; if (s[0] == start && (s[3] - '0') % 2 == (p.Contains("an odd") ? 1 : 0)) good++; } Close(A("Probability from counting"), (double)good / some, 1e-9, at + "probability");
+            }
+        });
     }
 }
