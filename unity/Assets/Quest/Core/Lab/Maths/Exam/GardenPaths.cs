@@ -56,7 +56,7 @@ namespace Quest.Lab
             fold = plane.Line(Fold, (p - 6.2, q - S * 6.2), (p + 6.2, q + S * 6.2)); fold.Pixels = 4; reach = plane.Line(Reach); reach.Pixels = 4;
             for (int i = 0; i < 6; i++) { pairs[i] = plane.Line("475569"); pairs[i].Pixels = 2; pairs[i].Dashed = true; } for (int i = 0; i < 2; i++) { bars[i] = plane.Line("10B981"); bars[i].Pixels = 9; }
             sM = plane.Spot("0F172A", p, q, "M", S > 0 ? 135 : 45); sC = plane.Spot("0F172A", Zero.Value, 0, "C", q > 0 ? -60 : 60); sA = plane.Spot(Reach, p + k, q + S * k, "A", S > 0 ? 45 : -45); sN = plane.Spot(Other, p - u, q + w, "N", 45);
-            double far = p - S * 5.5 * Math.Sign(q) * S; nameG = plane.Name("`g`", far, G(far), 90, Bed); nameCopy = plane.Name("`h`", 0, 0, 90, Other);
+            double far = p + 5.5 * S * Math.Sign(q); nameG = plane.Name("`g`", far, G(far), G(far) > q ? 90 : -90, Bed); nameCopy = plane.Name("`h`", 0, 0, 90, Other);
             Plant(); tap = Scene.Add("AnalyticalTap", Zero.Value - p, 0, -q); tap.Scale = 1.5; person = Scene.Add("FunctionsPerson"); person["Shirt"].Colour = "FACC15";
 
             view = Choice("view", "Look from", new[] { "The hill", "Straight above" });
@@ -90,9 +90,9 @@ namespace Quest.Lab
 
         protected override void Pose(double dt)
         {
-            plane.Fill(62, 60); if (view.Index == 0) { Scene.Pitch = 48; Scene.Yaw = 8; Scene.Distance *= 1.05; Scene.Target += new V3(0, 0, -0.5); }
-            plane.Numbers = plane.Grid = zero.Closed; double v = x.Value, y = G(v); person.At = plane.At(v, y); person.Scale = 0.8; reach.To((p, q), (v, y));
-            copy.Visible = nameCopy.Visible = show > 0; newX.Visible = newY.Visible = sN.Visible = sN.Name.Visible = show == 1; nameCopy.Text = show == 1 ? "`h`" : "`k`"; double c = show == 1 ? p - u + 4.5 : p + 4.5; if (show > 0) nameCopy.To(c, copy.F(c)); sA.Visible = sA.Name.Visible = nearest.Closed;
+            plane.Fill(62, 60); if (view.Index == 0) { Scene.Pitch = 40; Scene.Yaw = 8; Scene.Distance *= 0.98; Scene.Target += new V3(0, 0, -0.3); }
+            plane.Numbers = plane.Grid = zero.Closed; double v = x.Value, y = G(v); person.At = plane.At(v, y); person.Scale = 1.1; reach.To((p, q), (v, y));
+            copy.Visible = nameCopy.Visible = show > 0; newX.Visible = newY.Visible = sN.Visible = sN.Name.Visible = show == 1; nameCopy.Text = show == 1 ? "`h`" : "`k`"; double c = show == 1 ? p - u + 4.5 : p + 4.5; if (show > 0) { nameCopy.To(c, copy.F(c)); nameCopy.Side = copy.F(c) > (show == 1 ? q + w : q) ? 90 : -90; } sA.Visible = sA.Name.Visible = nearest.Closed;
         }
 
         void Clear() { show = 0; fold.Visible = reach.Visible = bars[0].Visible = bars[1].Visible = false; foreach (var o in pairs) o.Visible = false; }
@@ -146,7 +146,7 @@ namespace Quest.Lab
                 Follow = () => After(middle, s => { var m = Pair(s); return Reply.Equation($"y = {(S > 0 ? "" : "-")}(x - ({Num(m.x)})) + ({Num(m.y)})", "y"); }),
                 Slips = { new Slip { Code = "other-axis", Typed = () => $"y = {Sum((-S, "x"), (q + S * p, ""))}", Help = "That is the other axis of symmetry. Which gradient does the question ask for?" }, new Slip { Code = "forgot-the-shift", Typed = () => S > 0 ? "y = x" : "y = -x", Help = "The axis of symmetry goes through M, and not through the origin." }, new Slip { Code = "sign-of-c", Typed = () => $"y = {Sum((S, "x"), (S * p - q, ""))}", Help = "The gradient is right. Substitute M again to find `c`." } },
                 Working = () => new[] { $"The gradient is `{S}`, and the axis goes through `M{Point(p, q)}`.", $"`{q} = {(S > 0 ? "" : "-")}({p}) + c`, so `c = {q - S * p}`", $"`{Fold1}`" },
-                Show = Look("Think of folding the plan, so that one path falls exactly on the other one. Through which point does the fold go?", true), Prove = Look("The purple line is the fold. Each flower on one side has a partner on the other side, at the same distance.", true, () => { fold.Visible = true; Mirror((s, t) => { double d = S * (t - q) - (s - p); return (s + d, t - S * d); }, 1.2 * k, 2 * k, 2.8 * k); })
+                Show = Look("Think of folding the plan, so that one path falls exactly on the other one. Through which point does the fold go?", true), Prove = Look("The purple line is the fold. Each flower on one side has a partner on the other side, at the same distance.", true, () => { fold.Visible = true; Mirror((s, t) => { double d = S * (t - q) - (s - p); return (s + d, t - S * d); }, 1.3 * k, 1.65 * k, 2 * k); })
             });
             Questions.Add(nearest = new Question
             {
