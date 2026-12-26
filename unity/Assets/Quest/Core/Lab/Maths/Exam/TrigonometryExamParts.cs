@@ -13,6 +13,22 @@ namespace Quest.Lab
         /// <summary>The same, and no angle may be added inside the brackets: -sin 2x, and not cos(2x + 90°).</summary>
         public static Reply SimplestWave(string right) => new OneRatioReply(right) { Plain = true, Keys = new[] { "h(x) =", "sin", "cos", "x", "°", "(", ")", "+", "−" } };
 
+        /// <summary>
+        /// A rounded number that is calculated from earlier answers. As in the marking guidelines, it is also right when the learner went on with the earlier
+        /// answers rounded as they were asked: others are the values that this gives.
+        /// </summary>
+        public static Reply Chained(double right, int places, IEnumerable<double> others) { var r = (RoundedReply)Reply.Rounded(right, places); return new ChainedReply { From = right, Others = others.ToArray(), Target = r.Target, Places = places, Hint = r.Hint, Keys = r.Keys }; }
+
+        class ChainedReply : RoundedReply
+        {
+            public double[] Others; public double From { set { right = () => Lab.Exact.Fixed(value, Places); } }
+            protected override Verdict Compare(string typed, string right)
+            {
+                var v = base.Compare(typed, right); if (v.Is != Judged.Wrong || right != Model) return v;
+                return Expr.TryValue(typed.Substring(typed.LastIndexOf('=') + 1), out double t) && Others.Any(o => Math.Abs(t - o) <= 0.5 * Math.Pow(10, -Places) * (1 + 1e-6)) ? Verdict.Right() : v;
+            }
+        }
+
         class OneRatioReply : ExpressionReply
         {
             public bool Plain;

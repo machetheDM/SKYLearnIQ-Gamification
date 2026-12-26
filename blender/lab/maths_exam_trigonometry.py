@@ -281,3 +281,77 @@ def TrigonometryThreadLever():
     """The thread lever of a sewing machine. The origin is its eye, whose height is measured."""
     steel, dark = mat("Paint", "94A3B8"), mat("Paint", "475569")
     join("Lever", [box("slide", (0.32, 0.24, 0.36), (0.1, 0.5, 0), dark, 0.04), pipe("arm", [(0.1, 0.45, 0), (0.02, 0.2, 0), (-0.12, 0.12, 0)], 0.045, steel, 8)])
+
+
+# ---- exam-trig-rule-proof: the painted gable of a house, straight in front. The bottom of the gable is z = 0 and the ground is at z = -2.4.
+@model
+def TrigonometryPaintedVillage():
+    """Room: a village street on level ground at z = -2.4, with low painted walls and houses far behind the gable. Nothing stands in |x| < 7, y < 9."""
+    earth, white, black = mat("Matte", "D9BE93"), mat("Matte", "FBF7EE"), mat("Matte", "3F3A36")
+    join("Ground", [box("ground", (300, 160, 0.4), (0, 60, -2.6), earth), box("path", (300, 2.2, 0.02), (0, -2.6, -2.39), mat("Matte", "C9AB7C"))])
+    parts = []
+    for x, w, c in ((-19, 9, "2F7FA8"), (-8.5, 7, "C2552D"), (2, 9, "3F8F5B"), (13, 8, "D9A441"), (24, 9, "2F7FA8")):
+        parts += [box("wall", (w, 0.4, 1.7), (x, 13, -1.55), white), box("cap", (w + 0.2, 0.6, 0.16), (x, 13, -0.66), black)]
+        n = int(w / 1.5)
+        for k in range(n):                                  # a row of stepped triangles on each wall
+            at = x + (k - (n - 1) / 2) * 1.4
+            parts += [box("step", (1.2 - 0.36 * j, 0.03, 0.3), (at, 12.78, -2.1 + 0.32 * j), mat("Matte", (c, "3F3A36", "F2C14E")[j])) for j in range(3)]
+    join("Walls", parts)
+    homes = []
+    for x, y, c in ((-24, 24, "F1E3C6"), (-11, 28, "EBD3B0"), (6, 26, "F1E3C6"), (22, 25, "EBD3B0")):
+        homes += [box("house", (6, 4, 2.6), (x, y, -1.1), mat("Matte", c)), side_profile("roof", [(-3.6, 0), (0, 2.4), (3.6, 0)], 4.8, mat("Matte", "9B7446"), at=(x, y, 0.2), bevel=0.02), box("door", (1, 0.06, 1.8), (x, y - 2.02, -1.5), mat("Matte", "7A4B2A"))]
+    join("Houses", homes)
+    trees = [ball("crown", r, (x, y, 0.3 + r * 0.4), mat("Matte", "7F9A5A")) for x, y, r in ((-15, 20, 1.7), (13.5, 21, 1.5), (30, 22, 2.0), (-31, 21, 1.8))]
+    join("Trees", trees + [tube("trunk", 0.16, 2.6, (x, y, -1.1), mat("Matte", "7A5A3A"), seg=8) for x, y in ((-15, 20), (13.5, 21), (30, 22), (-31, 21))])
+    join("Far", [side_profile("hill", [(-160, -4), (-110, 5), (-60, 9), (-15, 5), (30, 8), (80, 12), (120, 6), (160, -4)], 1, mat("Matte", "A9B58C"), at=(0, 100, 0), bevel=0.01)])
+
+
+@model
+def TrigonometryGableFront():
+    """The door, the windows and the painted pattern on the wall below a gable. The wall is the plane y = 0 and the ground is z = 0. It is 6.4 wide."""
+    black, white, wood = mat("Matte", "2B2A29"), mat("Matte", "FFFDF7"), mat("Paint", "2F7FA8")
+    parts = [box("frame", (1.24, 0.05, 1.72), (0, -0.02, 0.86), black), box("door", (1.04, 0.08, 1.6), (0, -0.03, 0.8), wood, 0.02), ball("knob", 0.05, (0.38, -0.1, 0.8), mat("Paint", "F2C14E"))]
+    for x in (-2.1, 2.1):
+        parts += [box("frame", (1.3, 0.05, 0.96), (x, -0.02, 1.2), black), box("glass", (1.1, 0.07, 0.76), (x, -0.03, 1.2), mat("Paint", "CFE8F3")), box("bar", (0.06, 0.09, 0.76), (x, -0.04, 1.2), white), box("bar", (1.1, 0.09, 0.06), (x, -0.04, 1.2), white)]
+    join("Openings", parts)
+    band = []
+    for k in range(8):
+        x, c = -2.8 + 0.8 * k, ("C2552D", "3F8F5B", "F2C14E", "2F7FA8")[k % 4]
+        band += [side_profile("edge", [(-0.38, 0), (0, 0.36), (0.38, 0)], 0.03, black, at=(x, -0.015, 1.86), bevel=0.002), side_profile("fill", [(-0.24, 0), (0, 0.23), (0.24, 0)], 0.08, mat("Matte", c), at=(x, -0.06, 1.9), bevel=0.002)]
+    join("Pattern", band)
+
+
+@model
+def TrigonometryPlumbBob():
+    """The weight of a plumb line. The string ends at the origin, and the point hangs 0.3 lower."""
+    brass, steel = mat("Paint", "D4A017"), mat("Paint", "475569")
+    join("Bob", [tube("cap", 0.05, 0.05, (0, 0, -0.025), steel, seg=16), tube("body", 0.1, 0.12, (0, 0, -0.11), brass, seg=24), tube("tip", 0.012, 0.14, (0, 0, -0.24), brass, seg=24, top=0.1)])
+
+
+# ---- exam-trig-two-dimensions: a robot on the floor of a school hall, seen from above. The floor is z = 0.
+@model
+def TrigonometrySchoolHall():
+    """Room: a hall with a light wooden floor at z = 0. Nothing stands within 9 units of the origin in x, or 7 in y, so that a plane fits there."""
+    wood, joint, wall, dark = mat("Matte", "E9D3AE"), mat("Matte", "DFC69C"), mat("Matte", "F4EFE4"), mat("Matte", "8A6343")
+    join("Floor", [box("floor", (60, 44, 0.3), (0, 0, -0.15), wood)] + [box("joint", (60, 0.03, 0.004), (0, y * 1.1, 0.001), joint) for y in range(-19, 20)])
+    join("Walls", [box("wall", (60, 0.4, 8), (0, 22, 4), wall), box("wall", (0.4, 44, 8), (-30, 0, 4), wall), box("wall", (0.4, 44, 8), (30, 0, 4), wall), box("band", (60, 0.1, 1.2), (0, 21.75, 0.6), mat("Matte", "2F6DA8"))])
+    seats = [box("bench", (3.6, 0.5, 0.12), (x, y, 0.5), mat("Paint", c), 0.04) for x, y, c in ((-6, 9.6, "2F6DA8"), (-1.5, 9.6, "D9A441"), (3, 9.6, "2F6DA8"), (7.5, 9.6, "3F8F5B"), (-4, -9.6, "3F8F5B"), (2, -9.6, "2F6DA8"))]
+    seats += [box("leg", (0.12, 0.4, 0.46), (x + dx, y, 0.23), dark) for x, y in ((-6, 9.6), (-1.5, 9.6), (3, 9.6), (7.5, 9.6), (-4, -9.6), (2, -9.6)) for dx in (-1.5, 1.5)]
+    seats += [box("mat", (2.4, 4.2, 0.2), (x, y, 0.1), mat("Matte", c), 0.05) for x, y, c in ((-13, 1, "7FA3C7"), (13.2, 3, "C77F7F"), (13.2, -4, "7FA3C7"))]
+    join("Things", seats)
+
+
+@model
+def TrigonometryRobot():
+    """A small robot that drives along the blender axis x. Its middle is the origin and it stands on z = 0. It is 0.8 long."""
+    dark, body, screen = mat("Matte", "1F2937"), mat("Paint", "F2B705"), mat("Paint", "334155")
+    parts = [box("body", (0.62, 0.4, 0.16), (0, 0, 0.2), body, 0.05), box("screen", (0.2, 0.26, 0.06), (-0.12, 0, 0.3), screen, 0.02), box("nose", (0.1, 0.3, 0.1), (0.34, 0, 0.18), mat("Paint", "C62828"), 0.03)]
+    parts += [tube("wheel", 0.13, 0.1, (x, y, 0.13), dark, axis="Y", seg=20) for x in (-0.2, 0.2) for y in (-0.26, 0.26)] + [tube("eye", 0.04, 0.06, (0.16, y, 0.3), mat("Paint", "7DD3FC"), seg=12) for y in (-0.08, 0.08)]
+    join("Robot", parts)
+
+
+@model
+def TrigonometryBeacon():
+    """A small beacon on three legs. Its middle is the origin and it stands on z = 0."""
+    dark, red = mat("Paint", "334155"), mat("Paint", "DC2626")
+    join("Beacon", [pipe("leg", [(0, 0, 0.5), (0.3 * math.cos(math.tau * k / 3 + 0.5), 0.3 * math.sin(math.tau * k / 3 + 0.5), 0)], 0.03, dark, 6) for k in range(3)] + [tube("box", 0.17, 0.2, (0, 0, 0.56), mat("Paint", "F8FAFC"), seg=20), tube("lamp", 0.1, 0.12, (0, 0, 0.72), red, seg=20)])
