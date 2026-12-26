@@ -337,10 +337,10 @@ def AnalyticalBuoy():
 # ---- two-circles: wheels in a workshop, 1 unit is 10 cm. The plane of the wheels stands upright at y = 0 -------------------
 @model
 def AnalyticalWorkshop():
-    """Room: the pale wall and the floor of a workshop. The floor is at z = -6.4 and the wall at y = 2.4."""
+    """Room: the pale wall and the floor of a workshop. The wall lights itself, so that no shadows confuse the picture. The floor is at z = -6.4 and the wall at y = 2.4."""
     rnd = random.Random(9)
-    parts = [box("wall", (70, 0.3, 34), (0, 2.6, 6), mat("Matte", "E6EBEF")), box("skirt", (70, 0.12, 0.5), (0, 2.4, -6.2), mat("Matte", "94A3B8")), box("floor", (70, 30, 0.3), (0, -8, -6.55), mat("Matte", "A9A295"))]
-    parts += [box("band", (70, 0.02, 0.28), (0, 2.44, -4.9), mat("Matte", "F59E0B"))] + [box("joint", (0.04, 0.02, 28), (x * 5.2, 2.44, 8), mat("Matte", "D5DDE4")) for x in range(-6, 7)]
+    parts = [box("wall", (70, 0.3, 34), (0, 2.6, 6), mat("Flat", "E9EEF1")), box("skirt", (70, 0.12, 0.5), (0, 2.4, -6.2), mat("Flat", "94A3B8")), box("floor", (70, 30, 0.3), (0, -8, -6.55), mat("Matte", "A9A295"))]
+    parts += [box("band", (70, 0.02, 0.28), (0, 2.44, -4.9), mat("Flat", "F0B04A"))] + [box("joint", (0.04, 0.02, 28), (x * 5.2, 2.44, 8), mat("Flat", "D7DFE5")) for x in range(-6, 7)]
     join("Wall", parts)
     tools = []
     for s in (-1, 1):

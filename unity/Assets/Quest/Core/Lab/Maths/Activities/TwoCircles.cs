@@ -73,7 +73,7 @@ namespace Quest.Lab
 
         // ---- the scene
         void Wheels(Fraction a, Fraction b, Fraction big1, Fraction c, Fraction d, Fraction little, bool isRing) { mx = a; my = b; R = big1; nx = c; ny = d; radius.Value = little.Value; ring = isRing; place.Value = c.Value; }
-        void Clear() { on = jam = showN = false; surdBig = surdSmall = 0; free = 0; known = true; line = null; rail.Visible = false; both = true; formula = () => ""; m.Name.Text = "`M`"; n.Name.Text = "`N`"; }
+        void Clear() { on = jam = showN = false; surdBig = surdSmall = 0; free = 0; known = true; line = null; rail.Visible = false; rail.Dashed = true; rail.Pixels = 2.5; both = true; formula = () => ""; m.Name.Text = "`M`"; n.Name.Text = "`N`"; }
         (Fraction g, Fraction c)? line; bool both, showN;
         void Off() { on = jam = false; }
 
@@ -110,7 +110,7 @@ namespace Quest.Lab
             {
                 cuts[i].Visible = false; if (line != null || !ways || !Cutting) continue; double along = (d * d + rr * rr - r * r) / (2 * d), off = Math.Sqrt(Math.Max(0, rr * rr - along * along)) * (i == 0 ? 1 : -1); cuts[i].Visible = true; cuts[i].To(X + ux * along - uy * off, Y + uy * along + ux * off); cuts[i].Name.Side = Math.Atan2(ux * off, -uy * off) * 180 / Math.PI;
             }
-            if (line != null) { var (g, c) = line.Value; rail.Points = Across(plane, 0, c.Value, 1, g.Value); rail.Visible = true; if (known) { double k = Y - c.Value - g.Value * X, w = 1 + g.Value * g.Value, foot = X + g.Value * k / w, half = Math.Sqrt(Math.Max(0, rr * rr / w - k * k / (w * w))); for (int i = 0; i < 2; i++) { double at = foot + (i == 0 ? -half : half); cuts[i].Visible = true; cuts[i].To(at, g.Value * at + c.Value); cuts[i].Name.Side = i == 0 ? 160 : -20; } } }
+            if (line != null) { var (g, c) = line.Value; rail.Points = Across(plane, 0, c.Value, 1, g.Value); rail.Visible = true; rail.Dashed = false; rail.Pixels = 4; if (known) { double k = Y - c.Value - g.Value * X, w = 1 + g.Value * g.Value, foot = X + g.Value * k / w, half = Math.Sqrt(Math.Max(0, rr * rr / w - k * k / (w * w))); for (int i = 0; i < 2; i++) { double at = foot + (i == 0 ? -half : half); cuts[i].Visible = true; cuts[i].To(at, g.Value * at + c.Value); cuts[i].Name.Side = i == 0 ? 160 : -20; } } }
             grip.Visible = free == 2; plane.Put(grip, x, y);
         }
 
@@ -141,7 +141,7 @@ namespace Quest.Lab
             // Two circles from their equations: the distance first, and then the conclusion.
             int a, b, c, d, r1, r2, d2, kind = Random.Next(4); bool Good() { double mn = Math.Sqrt(d2); return kind == 0 ? d2 == (r1 + r2) * (r1 + r2) : kind == 1 ? d2 == (r1 - r2) * (r1 - r2) : kind == 2 ? mn < r1 + r2 - 0.25 && mn > r1 - r2 + 0.25 : mn > r1 + r2 + 0.25 && mn < r1 + r2 + 2; }
             do { a = Pick(-5, 5); b = Pick(-3, 4); c = Pick(-6, 6); d = Pick(-4, 5); r1 = Pick(2, 6); r2 = Pick(1, 3); d2 = (a - c) * (a - c) + (b - d) * (b - d); } while (r1 <= r2 || a == c && kind != 1 || b == d && kind != 1 || a == 0 || c == 0 || d2 == 0 || !Good() || Math.Abs(a) + r1 > 7.8 || b - r1 < -5.3 || b + r1 > 5.9 || Math.Abs(c) + r2 > 7.8 || d - r2 < -5.3 || d + r2 > 5.9 || kind > 1 && (IsSquare(d2) || Surd(d2).outside > 1));
-            string what = $"`{Circle(a, b, r1 * r1)}` and `{Circle(c, d, r2 * r2)}`"; void Centres(bool named) { Wheels(a, b, r1, c, d, r2, kind == 1); known = named; both = false; showN = true; if (named) m.Name.Text = $"`M{P(a, b)}`"; } void Pair(bool all) { Wheels(a, b, r1, c, d, r2, kind == 1); known = both = all; showN = !all; if (all) formula = () => Compare(kind == 1); }
+            string what = $"`{Circle(a, b, r1 * r1)}` and `{Circle(c, d, r2 * r2)}`"; void Centres(bool named) { Wheels(a, b, r1, c, d, r2, kind == 1); known = named; both = false; showN = true; if (named) m.Name.Text = $"`M{P(a, b)}`"; } void Pair(bool all) { Wheels(a, b, r1, c, d, r2, kind == 1); known = both = all; showN = !all; if (all) formula = kind == 2 ? () => $"`{Ink(InkOne, r1)} - {Ink(InkTwo, r2)} < {Num(Math.Sqrt(d2), 2)} < {Ink(InkOne, r1)} + {Ink(InkTwo, r2)}`" : (Func<string>)(() => Compare(kind == 1)); }
             Questions.Add(new Question
             {
                 Concept = "Distance between the centres", Marks = 2, Level = 2, Unit = "units", Ask = $"Two circles have the equations {what}. Calculate the distance between their centres. Leave your answer in simplest surd form if necessary.",
@@ -177,7 +177,7 @@ namespace Quest.Lab
             {
                 Concept = "Values of r for which circles cut", Marks = 3, Level = 4, Uses = new[] { "radius" }, Ask = $"The circle with centre `M{P(f, g)}` has a radius of {big1}. Another circle has its centre at `N{P(h, l)}` and the radius `r`. For which values of `r` do the two circles cut in two points?",
                 Reply = Reply.Interval($"{5 - big1} < r < {5 + big1}"), Working = () => new[] { $"`MN = sqrt({(h - f) * (h - f)} + {(l - g) * (l - g)}) = 5`", $"They touch from outside if `r = 5 - {big1} = {5 - big1}`.", $"They touch from inside if `r = 5 + {big1} = {5 + big1}`.", $"`{5 - big1} < r < {5 + big1}`" },
-                Show = Look("Let the blue wheel grow slowly. When does it touch the red circle for the first time, and when for the last time?", () => { Wheels(f, g, big1, h, l, new Fraction(1, 2), false); free = 1; }), Prove = Look("Between the two values the circles have two common points.", () => { Wheels(f, g, big1, h, l, 5, false); free = 1; })
+                Show = Look("Let the blue wheel grow slowly. When does it touch the red circle for the first time, and when for the last time?", () => { Wheels(f, g, big1, h, l, new Fraction(1, 2), false); free = 1; }), Prove = Look("Between the two values the circles have two common points.", () => { Wheels(f, g, big1, h, l, 5 - big1 + new Fraction(1, 2), false); free = 1; })
             }.Known("touching-included", $"{5 - big1} <= r <= {5 + big1}", "Your numbers are right. How many common points are there at the end values?").Known("only-outside", $"r > {5 - big1}", "If `r` becomes very large, the red circle lies inside the other one. So there is a largest value too."));
 
             // A belt along y = x + k that cuts a wheel in two points with whole coordinates.
