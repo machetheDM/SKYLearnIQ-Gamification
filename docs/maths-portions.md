@@ -65,8 +65,7 @@ question.
 
 3 bridge-cable: show that the equation is right; k for no real roots; where g increases; the tangent at a point.
 4 shift-reflect: describe the change from g to h in words; `f(x + m)` with a line as tangent (5 marks); the largest distance between `-f` and g on an interval; the length AA′ after a reflection.
-6 log-graph, log-inverse: the base from a point; the image of a point in `y = x`; the inverse of an exponential shifted by q, with its domain and asymptote; y-values of the shifted inverse for a range of x.
-Calculus must have a parabola as the graph of a derivative, from which the cubic is sketched (May/June 2025, 5.3).
+5 mirror-parabola: a parabola with a restricted domain, and its inverse.
 
 For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. "Where is f increasing?" accepts x < p and
 x ≤ p, as the guideline of May/June 2022 does; that of May/June 2026 (4.2) names only x < p.
