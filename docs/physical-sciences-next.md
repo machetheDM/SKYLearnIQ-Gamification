@@ -5,7 +5,10 @@ Add new points at the end of the list, with the owner's words, and mark an item 
 
 | No. | Topic | What | Asked on | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | To do |
+| 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | To do, design agreed |
+| 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | To do |
+| 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | To do |
+| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | To do; do step A first |
 
 ## 1. Chemical equilibrium: recreate the graph
 
@@ -19,7 +22,7 @@ changing variables/factors in every disturbance time like the one in this image.
 t₁, t₂ and t₃ on the upper screen, and the learner's own test on the lower screen. There the learner tries one change at a time,
 and nothing checks whether the two graphs match. The new activity goes further: the learner builds the whole graph.
 
-### Suggested design (to confirm when we build it)
+### Design (agreed by the owner on 26 December 2026)
 
 1. The learner sees the balanced equation, the sign of ΔH and a finished graph with a disturbance at t₁, t₂ and t₃.
 2. For each time, the learner chooses the factor and its direction: add or remove a substance, make the volume smaller or
@@ -52,3 +55,115 @@ equilibrium code in `RatesEquilibriumTools.cs` and `KcSimulation.cs`.
 - Compare the learner's choices and the shape of the graph, not single points on the curves.
 - Sometimes two different changes give a similar graph. Accept every correct one, or make the given graph clear enough.
 - Both graphs must be readable on a phone. In the owner's picture they are small, so give the graph more room here.
+
+## 2. Acids and bases: a clear titration lab
+
+**What the owner asked for.** "A clear titration lab needs to be there where there is end point, labelling of instruments, and
+their titration calculation (I don't know what's the best approach to this)."
+
+**What we have.** `titration-oxalic` (formal), `titration-vinegar`, `standard-solution` and `indicator-choice`. They show the
+end point and mark the calculation. **What is missing:** the instruments have no names in the scene and no activity asks for
+them, although the exam guidelines say that learners must "identify the apparatus from a diagram". The calculation is only in
+the Questions tab, away from the scene.
+
+**Suggested design.** Improve `titration-oxalic` with three parts, so that there is one clear titration lab and not a fifth one.
+
+1. **Know your instruments.** The learner puts name cards on the burette, tap, retort stand and clamp, pipette, conical flask,
+   white tile, funnel and volumetric flask, and then says what each one is for. After that the names can be switched on or off.
+2. **Do the titration.** Rinse, fill, read the meniscus, add drops, swirl. The scene shows the moment of the end point (the
+   indicator changes) next to the equivalence point (acid and base have reacted completely). Going past the end point is
+   possible, and shows what it does to the answer. Safety and reliable results: a rough run, then runs that agree.
+3. **Calculate next to the scene.** Recommended approach: the same five steps every time, each marked on its own.
+   1. Write the balanced equation.
+   2. Write what is given under each substance: c, V in dm³, n.
+   3. Calculate n of the substance with both c and V known: n = cV.
+   4. Use the mole ratio of the equation.
+   5. Calculate what is asked: c, m, percentage purity or x in a hydrate.
+
+   A board shows the moles as beads that pair up in the ratio, so that the learner sees why step 4 is needed. Help fades: first
+   a worked example, then some steps filled in, then none. The formula c<sub>a</sub>V<sub>a</sub>/c<sub>b</sub>V<sub>b</sub> =
+   n<sub>a</sub>/n<sub>b</sub> comes second, as a check, because it does not work when a reactant is in excess (item 3).
+
+Combinations from the guidelines: strong acid with strong base, strong acid with weak base, weak acid with strong base.
+
+## 3. Acids and bases: the two-step titration
+
+**What the owner asked for.** "The two step titration practical work too": the first reaction takes place, and the excess reagent
+is then neutralised in another reaction. "That's two chemical reactions calculation, and its demonstration on the lab for
+learners to easily get what's happening here."
+
+**What we have.** One exam problem, `exam-acids-antacid`, tells this story with beads. There is no practical that the learner
+does by hand. Our table of past papers has this kind of question in November 2020, June 2021, November 2023 and June 2026.
+
+**Suggested design.** A new experiment. Books call it a back titration; the page explains the name once.
+
+1. **Reaction 1.** The learner weighs an impure solid (limestone, eggshell or a tablet) and adds a known amount of acid, more than
+   enough. Bubbles come and stop. Some acid is left, and the learner must say how we know.
+2. **Reaction 2.** The learner titrates the acid that is left with a base, to the end point.
+3. **One bar holds the idea**: n(acid added) = n(used in reaction 1) + n(left for reaction 2). It fills with colours while the two
+   reactions run, first in pictures and then with the learner's own numbers.
+4. **The calculation has two columns**, one for each reaction, in the colours of the bar:
+   n added → n left (from reaction 2) → n used = added − left → ratio of reaction 1 → mass or percentage purity.
+
+Example with checked numbers: 50 cm³ of 0,4 mol·dm⁻³ HCl is 0,02 mol. The acid left needs 20 cm³ of 0,25 mol·dm⁻³ NaOH, so
+0,005 mol is left and 0,015 mol was used. CaCO<sub>3</sub> : HCl is 1 : 2, so there was 0,0075 mol or 0,75 g of
+CaCO<sub>3</sub>. In a sample of 1 g that is 75 %.
+
+**Then the variations of the papers:** a diprotic acid; a base in excess that is titrated with acid; the pH of the excess instead of
+a titration; a sample taken from a larger flask; find M and name the unknown metal.
+
+**Mistakes to catch with a hint:** forgets to subtract; uses the ratio of the wrong reaction; uses the acid left as the acid used;
+cm³ and dm³; forgets that only a sample was titrated.
+
+## 4. Acids and bases: the whole topic, planned from the data
+
+**What the owner asked for.** pH, the types of acids and bases and their strengths, monoprotic and diprotic, and ionisation
+reactions, "scaled to CAPS ATP and exam guidelines while looking at the previous question papers so you can spot the pattern of
+how the questions appear". Group the information from all the papers like a data scientist, "so we can decide the kind of work
+that can make learners easily understand this topic and ace its exam with stars. Make sure all the points on the ATP are covered."
+
+### Step A. The data, before anything is built
+
+`docs/exam-scenarios/acids.md` already groups 27 sittings of Paper 2 (February 2014 to June 2026) by kind of scenario. It
+counts sittings only. Go one level deeper, with **one row for each sub-question**:
+
+| Column | Examples |
+| --- | --- |
+| Sitting, number, marks | November 2024, 7.2.1, 3 marks |
+| Line of the ATP or guidelines | Conjugate pairs; K<sub>w</sub>; hydrolysis |
+| How it is asked | Define; give a reason; write an equation; calculate; choose; read a graph |
+| Given and asked | Given pH, asked mass |
+| Steps, and what makes it hard | 5 steps; ratio 1 : 2; excess; total volume |
+| Cognitive level | 1 to 4, as in the guidelines |
+| What learners got wrong | From the marking guidelines, and the DBE diagnostic reports if we can get them |
+
+Then answer with counts and graphs: which ideas come every year, how many marks each is worth, which come together in one question,
+what is new since 2021, and what was never asked. Each count must be checked a second time against the papers. Rank the work by
+marks × how often × how badly it is answered. Show the owner a one-page summary and agree on the list before building. The table
+holds our own words only: no text, diagrams or values from a paper.
+
+### Step B. A path for the learner
+
+Every line of the guidelines on acids and bases is in one of these steps. "To add" is our first idea; the data decides.
+
+| Step | Lines of the ATP and guidelines | We have | To add |
+| --- | --- | --- | --- |
+| 1 | Arrhenius and Lowry–Brønsted definitions | `neutralisation`, `exam-acids-antacid`, `exam-acids-limestone` | Fast practice of the exact definitions |
+| 2 | Ionisation and dissociation equations; monoprotic and diprotic acids | `neutralisation`, `exam-acids-water` | **Acid builder**: choose an acid, let it give its protons to water one at a time, and write each equation. Monoprotic and diprotic side by side |
+| 3 | Conjugate pairs; ampholytes | `neutralisation`, `exam-acids-water`, `exam-acids-cleaner` | Pairs game, with both equations of an ampholyte |
+| 4 | Strong or weak, against concentrated or dilute | `strong-weak-acids`, `exam-acids-lamps` | Sort the listed acids and bases on a 2 × 2 board |
+| 5 | K<sub>a</sub> and K<sub>b</sub>; pH, conductivity and reaction rate compared | `ph-scale`, `strong-weak-acids`, `exam-acids-lamps` | Equal concentrations of HCl, H₂SO₄ and CH₃COOH: predict the order of the pH |
+| 6 | Auto-ionisation, K<sub>w</sub>, the pH scale | `ph-scale`, `exam-acids-water` | Decide after the data |
+| 7 | pH of strong acids and strong bases | `ph-scale`, `exam-acids-mixture`, `exam-acids-barium` | **pH trainer**: forwards and backwards, with 2H₃O⁺ from H₂SO₄ and 2OH⁻ from Ba(OH)₂ |
+| 8 | Neutralisation equations | `neutralisation` | Practice with the reactions listed in the guidelines |
+| 9 | Hydrolysis of salts | `hydrolysis-salts`, `exam-acids-cleaner`, `exam-acids-limestone` | Decide after the data |
+| 10 | Titration: indicator, end point and equivalence point, apparatus, standard solution, calculation, purity | The four titration labs | Items 2 and 3 |
+| 11 | Excess: concentration or pH after mixing | `exam-acids-mixture`, `exam-acids-barium` | Item 3, then the same five steps for mixtures |
+
+The path ends with **exam practice**: new questions in the proportions that the data shows, marked like the NSC, with stars for each
+step and a list of what to practise again.
+
+**Stay inside the scope.** pH calculations are for strong acids and strong bases. For weak ones, learners compare and interpret
+K<sub>a</sub> and K<sub>b</sub>. Check at step A what the papers do beyond this.
+
+**Suggested order:** step A, then item 2, item 3, and the rest of the path.

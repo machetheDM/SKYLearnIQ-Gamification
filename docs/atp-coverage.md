@@ -101,3 +101,8 @@ experiments and demonstrations. A test checks that every id in this table exists
 
 `slime` (polymers), `haber-process` as an industry, `aluminium-smelter`, `rusting-protection` and `mine-drainage` show real
 uses of the chemistry. They are extra.
+
+## Known gap
+
+The exam guidelines say that learners must identify the titration apparatus from a diagram. The labs use the apparatus, but don't
+name it in the scene or ask for the names. This is planned: see `docs/physical-sciences-next.md`, item 2.
