@@ -29,6 +29,15 @@ namespace Quest.Lab
             new Model("AnalyticalExamShade", new[] { "Shade" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamSun", new[] { "Sun" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamSwallow", new[] { "Swallow" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamSite", new[] { "Ground", "Heaps", "Hills", "Huts", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamRing", new[] { "Ring" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamBuildersSquare", new[] { "Square" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamStoneWall", new[] { "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamSchoolGarden", new[] { "Ground", "School", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamSprinkler", new[] { "Sprinkler" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamJet", new[] { "Jet" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamPlants", new[] { "Plants" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamLemonTree", new[] { "Tree" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
