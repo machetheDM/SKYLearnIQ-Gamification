@@ -9,6 +9,7 @@ namespace Quest.Lab
         {
             () => new ZipLineValley(),
             () => new GardenPaths(),
+            () => new WetlandRoad(),
         };
     }
 }
