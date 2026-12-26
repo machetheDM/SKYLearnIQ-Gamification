@@ -78,7 +78,7 @@ namespace Quest.Lab
             }
             if (g)
             {
-                plane.Fill(62, 60); level.Points = new[] { (-24.0, (double)now.D), (21.0, (double)now.D) }; zero.Points = new[] { (0.0, -90.0), (0.0, 130.0) }; minus.Points = new[] { (-(double)now.N, -90.0), (-(double)now.N, 130.0) }; nameMinus.Text = $"`x != -{now.N}`"; nameMinus.To(-now.N, 105);
+                plane.Fill(84, 60); level.Points = new[] { (-24.0, (double)now.D), (21.0, (double)now.D) }; zero.Points = new[] { (0.0, -90.0), (0.0, 130.0) }; minus.Points = new[] { (-(double)now.N, -90.0), (-(double)now.N, 130.0) }; nameMinus.Text = $"`x != -{now.N}`"; nameMinus.To(-now.N, 105);
                 double y = Bad ? 0 : now.F(X); here.Points = Bad ? new (double, double)[0] : new[] { ((double)X, 0.0), (X, Math.Max(-90, Math.Min(130, y))) }; spot.Visible &= !Bad && y > -90 && y < 130; spot.To(X, y); spot.Name.Text = Bad ? " " : $"`({X} ; {Rnd(y)})`"; plane.Put(grip, X, 0); foreach (var s in signs) s.Visible = false; barA.Visible = barB.Visible = saved.Visible = false; return;
             }
             // Two columns of money, as high as one learner's share. The orange part is the saving.

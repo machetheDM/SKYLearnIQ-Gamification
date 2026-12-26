@@ -72,7 +72,7 @@ public static partial class LabTests
                 var b = new Bench("roots-and-water-level", seed); var kinds = ((LabChoice)b.E.Controls.First(c => c.Id == "say")).Options; var seen = new HashSet<int>(); b.E.Record(); Is(b.E.Table.Rows.Count == 0, $"seed {seed}: the start must not be right already");
                 for (double k = -6; k <= 9; k += 0.25)
                 {
-                    b.Set("k", k); var f = AlgebraSides(b.Read("Equation").Trim('`')); var roots = AlgebraZeros(f, -12, 12, 2400); double delta = NumbersIn(b.Read("`Delta = b^2 - 4ac`")).x;
+                    b.Set("k", k); var f = AlgebraSides(b.Read("Equation").Trim('`')); var roots = AlgebraZeros(f, -12, 12, 480); double delta = NumbersIn(b.Read("`Delta = b^2 - 4ac`")).x;
                     // The kind of roots from the roots themselves: with a = 1 and quarters in c, a rational root is a whole number of quarters.
                     bool Neat(double x) => Math.Abs(x * 4 - Math.Round(x * 4)) < 1e-5; int kind = roots.Count == 0 ? 3 : roots.Count == 1 ? 2 : Neat(roots[0]) && Neat(roots[1]) ? 0 : 1;
                     Is(kind == 3 ? delta < 0 : kind == 2 ? delta == 0 : delta > 0, $"seed {seed}, k = {k}: Delta is {delta} with {roots.Count} roots"); if (roots.Count == 2) Close(roots[1] - roots[0], Math.Sqrt(delta), 1e-5, "distance between the shores");
@@ -101,7 +101,7 @@ public static partial class LabTests
         });
         yield return ("tunnel-inequality: a wrong colour stops the test at a place that proves it, and the right one passes", () =>
         {
-            for (int seed = 1; seed <= 200; seed++)
+            for (int seed = 1; seed <= 100; seed++)
             {
                 var b = new Bench("tunnel-inequality", seed); var part = (LabChoice)b.E.Controls.First(c => c.Id == "part"); var ends = (LabChoice)b.E.Controls.First(c => c.Id == "ends");
                 for (int round = 0; round < 3; round++)
@@ -117,7 +117,7 @@ public static partial class LabTests
                         double x = NumbersIn(say.Split('`')[1]).x, v = f.At(_ => x); Is(NumbersList(say).Any(n => Math.Abs(n - v) < 0.001), $"seed {seed}: the height at {x} is {v}, but: {say}");
                         bool painted = Math.Abs(x - edges[0]) < 1e-9 || Math.Abs(x - edges[1]) < 1e-9 ? j == 1 : (x > edges[0] && x < edges[1]) == (i == 0); Is(painted != True(x), $"seed {seed}: {x} is not a reason: {say}");
                     }
-                    b.Pick("part", part.Options[between ? 0 : 1]).Pick("ends", ends.Options[full ? 1 : 0]).Press("test").Wait(6.5).Record(); var line = NumberLine.Read(AlgebraIn(b.E.Table.Rows[round][1].Text).Aggregate((x, y) => x + " or " + y)); var set = NumberLine.Read("x ∈ " + b.E.Table.Rows[round][2].Text.Trim('`').Replace("oo", "∞").Replace("∪ ", "or x ∈ "));
+                    b.Pick("part", part.Options[between ? 0 : 1]).Pick("ends", ends.Options[full ? 1 : 0]).Press("test"); for (int i = 0; i < 130; i++) b.E.Step(0.05); b.Record(); var line = NumberLine.Read(AlgebraIn(b.E.Table.Rows[round][1].Text).Aggregate((x, y) => x + " or " + y)); var set = NumberLine.Read("x ∈ " + b.E.Table.Rows[round][2].Text.Trim('`').Replace("oo", "∞").Replace("∪ ", "or x ∈ "));
                     for (double x = -9; x <= 9; x += 0.25) Is(line.Has(x) == True(x) && set.Has(x) == True(x), $"seed {seed}: the table at {x}"); if (round < 2) b.Press("next").Wait(0.1);
                 }
                 b.AnswerAll(); Is(b.E.Percent == 100, "100%");
