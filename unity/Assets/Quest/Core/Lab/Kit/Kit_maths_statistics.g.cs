@@ -7,7 +7,15 @@ namespace Quest.Lab
     {
         public static readonly Model[] All =
         {
-
+            new Model("StatisticsCourt", new[] { "Ground", "Hills", "Posts", "School", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsBeam", new[] { "Beam" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsPivot", new[] { "Cap", "Stand" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsNetball", new[] { "Seams", "Skin" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsRank", new[] { "Shelter", "Sky", "Street", "Town", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsTaxi", new[] { "Body", "Stripe" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsRun", new[] { "Board", "Finish", "Flags", "Ground", "Hills", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsRunner", new[] { "Body", "LegA", "LegB", "Shirt" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsBeach", new[] { "Board", "Cart", "Ground", "Palms", "Shades", "Sky" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

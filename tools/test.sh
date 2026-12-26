@@ -9,6 +9,6 @@ tools/heavy dotnet build unity/Checks -v q -c Release -o "$W/bin" >"$W/build" 2>
 export SKYLEARN_ROOT=$PWD
 if [ $# -gt 0 ]; then tools/heavy dotnet "$W/bin/Checks.dll" "$@"; exit; fi
 for n in 1 2 3 4; do tools/heavy dotnet "$W/bin/Checks.dll" part $n/4 >"$W/$n" 2>&1 & done; wait
-grep -h -A1 "^FAIL" "$W"/[1-4]
+grep -h "SLOW" "$W"/[1-4]; grep -h -A1 "^FAIL" "$W"/[1-4]
 echo "$(cat "$W"/[1-4] | grep "^ok" | sort -u | wc -l) tests passed"
 [ "$(cat "$W"/[1-4] | grep -c "^All tests passed")" = 4 ] || { echo "Some tests did not pass."; tail -qn2 "$W"/[1-4]; exit 1; }
