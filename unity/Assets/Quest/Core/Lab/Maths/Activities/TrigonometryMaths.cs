@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
-            () => new BigWheelRatios(), () => new ReductionMirrors(), () => new CompoundLadder(), () => new IdentityBalance(), () => new CoilSolutions(), () => new WavePrinter(),
+            () => new BigWheelRatios(), () => new ReductionMirrors(), () => new CompoundLadder(), () => new IdentityBalance(), () => new CoilSolutions(), () => new WavePrinter(), () => new TriangleCamp(),
         };
     }
 }

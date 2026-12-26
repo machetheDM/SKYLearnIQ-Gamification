@@ -19,6 +19,8 @@ namespace Quest.Lab
             new Model("TrigonometryPlinth", new[] { "Plinth" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryWorkshop", new[] { "Floor", "Rolls", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryPrinter", new[] { "Arm", "Frame", "Pen" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryVeld", new[] { "Bushes", "Ground", "Hills", "House", "Sheep", "Sky", "WindPump" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryPole", new[] { "Flag", "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
