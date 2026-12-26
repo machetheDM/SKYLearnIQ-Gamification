@@ -167,3 +167,73 @@ def PatternsExamStoreroom():
     ladder = [pipe("side", [(13.2 + x, -0.9, 0), (13.2 + x, 0.4, 6.6)], 0.07, WOOD, seg=8) for x in (0, 1.3)] + [box("rung", (1.3, 0.12, 0.08), (13.85, -0.9 + 1.3 * k / 9, 6.6 * k / 9), WOOD) for k in range(1, 9)]
     join("Side", side + ladder)
     join("Lamps", [box("lamp", (4, 0.5, 0.14), (x, -2.5, 11), mat("Flat", "FFF7D6")) for x in (-7, 0, 7)] + [tube("cord", 0.02, 2, (x, -2.5, 12), dark, seg=6) for x in (-7, 0, 7)])
+
+
+# ---- the water-saving chain -----------------------------------------------------------------------------------------------
+@model
+def PatternsExamTown():
+    """Room: a dry open field between houses, at z = 0. A circle with radius 7.4 round the origin is empty. Behind it stands a water tower."""
+    dry, road, line = mat("Matte", "D9C08C"), mat("Matte", "8B8E93"), mat("Matte", "F3EFE6")
+    join("Ground", [box("veld", (200, 200, 0.2), (0, 0, -0.12), dry), tube("field", 7.4, 0.04, (0, 0, -0.012), mat("Matte", "CDB27A"), seg=64)])
+    join("Roads", [box("road", (200, 2.6, 0.04), (0, y, -0.01), road) for y in (15.5, -15.5)] + [box("road", (2.6, 200, 0.04), (x, 0, -0.012), road) for x in (-17, 17)] + [box("dash", (1.1, 0.12, 0.02), (x, y, 0.02), line) for y in (15.5, -15.5) for x in range(-60, 62, 3)])
+    rnd = random.Random(8)
+    walls, roofs, tanks, green = [], [], [], []
+    for x in range(-32, 33, 6):
+        for y in (-26, -20.5, -11, 11.2, 20.5, 26, 32):
+            if abs(abs(x) - 17) < 3.4 or (abs(x) < 9 and abs(y) < 12) and x * x + y * y < 120:
+                continue
+            cx, cy, w, d, h = x + rnd.uniform(-0.6, 0.6), y + rnd.uniform(-0.4, 0.4), rnd.uniform(2.6, 3.4), rnd.uniform(2.0, 2.6), rnd.uniform(1.1, 1.4)
+            walls += [box("wall", (w, d, h), (cx, cy, h / 2), mat("Matte", rnd.choice(("F1E3C6", "E7C9A9", "D8E3E0", "F4F1E8", "E9B7A0")))), box("door", (0.5, 0.06, 0.85), (cx - 0.3, cy - d / 2, 0.42), mat("Matte", "7C4A2D")), box("pane", (0.6, 0.06, 0.45), (cx + 0.6, cy - d / 2, 0.75), mat("Matte", "5B7F99"))]
+            roofs += [side_profile("roof", [(-w / 2 - 0.2, 0), (0, 0.75), (w / 2 + 0.2, 0)], d + 0.4, mat("Matte", rnd.choice(("9A4B33", "7F8A94", "5E7F5B", "A65D3A"))), at=(cx, cy, h), bevel=0.01)]
+            tanks += [tube("tank", 0.38, 1.0, (cx + w / 2 + 0.55, cy, 0.5), mat("Matte", "2F6B4F"), seg=14), tube("lid", 0.2, 0.1, (cx + w / 2 + 0.55, cy, 1.05), mat("Matte", "24543E"), seg=10)]
+            if rnd.random() < 0.6:
+                gx, gy = cx - w / 2 - 0.8, cy + rnd.uniform(-1, 1)
+                green += [tube("trunk", 0.08, 0.8, (gx, gy, 0.4), WOOD, seg=6)] + [lathe("leaf", [(0, 0.6), (0.62, 0.9), (0.7, 1.3), (0.4, 1.7), (0, 1.85)], mat("Matte", rnd.choice(("6E8B4A", "7D9450", "5F7F45"))), at=(gx, gy, 0), seg=9)]
+    join("Walls", walls)
+    join("Roofs", roofs)
+    join("Tanks", tanks)
+    join("Trees", green)
+    tower = [lathe("bowl", [(0, 4.4), (0.5, 4.5), (1.7, 5.6), (1.7, 7.0), (0, 7.7)], mat("Matte", "DCE5EA"), at=(-12.2, 9.5, 0), seg=24), tube("core", 0.45, 4.8, (-12.2, 9.5, 2.4), mat("Matte", "C2CCD3"), seg=14), tube("band", 1.74, 0.3, (-12.2, 9.5, 6.2), mat("Matte", "1D4ED8"), seg=24)]
+    join("Tower", tower)
+    join("Sky", [box("sky", (460, 0.1, 240), (0, 98, 40), mat("Flat", "BFE1F5"))])
+
+
+# ---- the camera at the waterhole ------------------------------------------------------------------------------------------
+@model
+def PatternsExamWaterhole():
+    """Room: a waterhole in the bushveld. A rail lies from x = -7.4 to 7.4 at y = 0, with its top at z = 0.3. The ground in front of it is empty to y = -7, and the water lies behind y = 4.6."""
+    earth, wet, water, rnd = mat("Matte", "D8B67C"), mat("Matte", "A98455"), mat("Matte", "5FA8BF"), random.Random(5)
+    ground = [box("veld", (200, 200, 0.2), (0, 0, -0.12), earth)]
+    for r, m, z in ((1.0, wet, 0.0), (0.9, water, 0.012)):
+        pond = tube("pond", r, 0.03, (0, 0, 0), m, seg=40)
+        pond.scale = (9.5, 4.2, 1)
+        pond.location = (0.6, 9.4, z)
+        ground.append(pond)
+    join("Ground", ground)
+    steel, dark = mat("Metal", "8A94A0"), mat("Matte", "5B4630")
+    join("Rail", [box("bar", (14.8, 0.07, 0.12), (0, y, 0.24), steel) for y in (-0.22, 0.22)] + [box("sleeper", (0.22, 0.8, 0.18), (-7.2 + 0.96 * k, 0, 0.09), dark) for k in range(16)] + [box("stop", (0.16, 0.7, 0.5), (s * 7.45, 0, 0.3), mat("Paint", "DC2626")) for s in (-1, 1)])
+    trees = []
+    for x, y, h in ((-12, 7, 3.4), (-17, 15, 4.2), (12.6, 8, 3.6), (18, 17, 4.4), (-7, 20, 3.8), (6.4, 21, 4.1), (-27, 22, 4.4), (28, 24, 4.6), (1, 30, 4.4), (-15, 32, 4.6), (16, 34, 4.4)):
+        green = mat("Matte", rnd.choice(("6F8F45", "7D9A4B", "5F8040")))
+        trees += [pipe("trunk", [(x, y, 0), (x + 0.15, y, h * 0.55), (x - 0.5, y, h * 0.9)], 0.13, WOOD, seg=6), pipe("branch", [(x + 0.13, y, h * 0.5), (x + 0.8, y, h * 0.9)], 0.09, WOOD, seg=6)]
+        trees += [lathe("crown", [(0, h * 0.84), (1.7, h * 0.9), (2.1, h), (1.2, h * 1.12), (0, h * 1.16)], green, at=(x + rnd.uniform(-0.2, 0.3), y, 0), seg=11)]
+    join("Trees", trees)
+    tufts = []
+    for _ in range(60):
+        x, y = rnd.uniform(-22, 22), rnd.uniform(-9, 26)
+        if (abs(x) < 8.6 and y < 3) or ((x - 0.6) / 10) ** 2 + ((y - 9.4) / 4.8) ** 2 < 1:
+            continue
+        tufts += [lathe("tuft", [(0, 0), (0.12, 0), (0.3, 0.42), (0, 0.2)], mat("Matte", rnd.choice(("BFA14F", "A9984A", "8E9A4B"))), at=(x, y, 0), seg=6)]
+    join("Grass", tufts)
+    hills = [side_profile("hills", [(-110, 0), (-110, 5), (-70, 9), (-46, 5), (-20, 11), (4, 6), (30, 10), (60, 5), (86, 8), (110, 4), (110, 0)], 1, mat("Matte", "9A9A72"), at=(0, 88, 0), bevel=0.02)]
+    join("Hills", hills)
+    join("Sky", [box("sky", (460, 0.1, 240), (0, 96, 40), mat("Flat", "BFE1F5"))])
+
+
+@model
+def PatternsExamCamera():
+    """A camera on a small cart. The wheels stand on z = 0 and the lens looks to +y, away from the learner. Its middle is x = 0."""
+    dark, body, red = mat("Matte", "1F2937"), mat("Paint", "334155"), mat("Paint", "F97316")
+    parts = [box("cart", (0.8, 0.62, 0.14), (0, 0, 0.2), red, 0.03)] + [tube("wheel", 0.11, 0.08, (x, y, 0.11), dark, axis="Y", seg=14) for x in (-0.26, 0.26) for y in (-0.22, 0.22)]
+    parts += [tube("post", 0.07, 0.4, (0, 0, 0.46), STEEL, seg=10), box("body", (0.56, 0.5, 0.42), (0, 0, 0.86), body, 0.04), tube("lens", 0.16, 0.36, (0, 0.4, 0.86), dark, axis="Y", seg=16), box("finder", (0.2, 0.26, 0.12), (0, -0.04, 1.13), body, 0.02), box("lamp", (0.08, 0.03, 0.08), (0.17, -0.26, 0.97), mat("Flat", "4ADE80")), box("screen", (0.26, 0.03, 0.2), (-0.08, -0.26, 0.86), mat("Flat", "93C5FD"))]
+    join("Camera", parts, (0, 0, 0))

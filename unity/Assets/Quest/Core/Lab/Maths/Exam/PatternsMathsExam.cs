@@ -11,6 +11,8 @@ namespace Quest.Lab
             () => new MosaicPanels(),
             () => new DiverDepth(),
             () => new SigmaShelves(),
+            () => new WaterChain(),
+            () => new WaterholeCamera(),
         };
     }
 }

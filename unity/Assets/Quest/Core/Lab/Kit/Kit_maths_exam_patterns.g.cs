@@ -14,6 +14,9 @@ namespace Quest.Lab
             new Model("PatternsExamTurtle", new[] { "Turtle" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("PatternsExamRobot", new[] { "Robot" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("PatternsExamStoreroom", new[] { "Floor", "Lamps", "Side", "Wall", "Window" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsExamTown", new[] { "Ground", "Roads", "Roofs", "Sky", "Tanks", "Tower", "Trees", "Walls" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsExamWaterhole", new[] { "Grass", "Ground", "Hills", "Rail", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsExamCamera", new[] { "Camera" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

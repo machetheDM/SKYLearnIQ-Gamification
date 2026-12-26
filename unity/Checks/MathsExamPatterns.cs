@@ -135,5 +135,85 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("exam-patterns-savings-chain: the answers are right when the messages are sent round by round", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                const string sum = "How many more terms give a sum", lower = "An unknown lower value"; var b = new Bench("exam-patterns-savings-chain", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; long Model(string concept) => (long)Math.Round(Expr.Read(b.Q(concept).Reply.Model).Value);
+                // Send the messages with every r, and see which one gives the number in the text.
+                int first = (int)NumbersList(e.Problem[0]).Last(), given = (int)NumbersList(e.Problem[2])[0]; long people = (long)NumbersList(e.Problem[2])[1]; long[] Chain(int q) { var c = new long[21]; c[1] = first; for (int n = 2; n <= 20; n++) for (int k = 0; k < q; k++) c[n] += c[n - 1]; return c; }
+                var fits = Enumerable.Range(2, 30).Where(q => Chain(q)[given] == people).ToArray(); Is(fits.Length == 1 && fits[0] == Model("The common ratio from two terms"), at + "r"); int r = fits[0]; var round = Chain(r); long Total(int low, int high) { long v = 0; for (int n = low; n <= high; n++) v += round[n]; return v; }
+                var rule = Expr.Read(b.Q("General term of a geometric sequence").Reply.Model.Split('=')[1]); for (int n = 1; n <= 20; n++) Close(rule.At(_ => n), round[n], 1e-6, at + "T_n");
+                var power = AlgebraIn(b.Q("A term as a power").Ask)[0]; int asked = int.Parse(power.Split('=')[0].Trim().Substring(2)), root = int.Parse(power.Split('=')[1].Split('^')[0]); long v2 = 1; for (int i = 0; i < Model("A term as a power"); i++) v2 *= root; Is(v2 == round[asked] && asked != given, at + "the power");
+                var goal = NumbersList(b.Q(sum).Ask); Is((int)goal[0] == given, at + "the round before"); long all = Total(1, given); int more = 0; while (all < (long)goal[1]) all += round[given + ++more]; Is(all == (long)goal[1] && more == Model(sum) && all < 200000, at + $"{more} more rounds");
+                var some = b.Q(lower); string part = AlgebraIn(some.Ask).Last(m => m.StartsWith("sum")); int high = int.Parse(part.Split('^')[1].Split(')')[0].Trim('(')); long wanted = (long)NumbersList(part).Last(); var lows = Enumerable.Range(1, high).Where(k => Total(k, high) == wanted).ToArray(); Is(lows.Length == 1 && lows[0] == Model(lower) && some.Ask.Replace("\u00a0", "").Contains($"to round {high}, the message goes to {wanted} people"), at + "k");
+                // T_(n+1) = (r - 1)S_n + a, and every line of the proof.
+                var show = b.Q("A new term and the sum before it"); for (int n = 1; n < 12; n++) Is(round[n + 1] == (r - 1) * Total(1, n) + first && round[n + 1] > Total(1, n) && show.Ask.Contains($"= {(r == 2 ? "" : $"{r - 1}")}S_n + {first}"), at + "the next round");
+                double Side(string m, int n) => Expr.Read(m.Replace("T_(n+1)", $"({round[n + 1]})").Replace("S_n", $"({Total(1, n)})")).At(_ => n); foreach (var (lines, right) in new[] { (show.Steps.Lines, true), (show.Steps.Extra, false) }) foreach (string m in lines.SelectMany(l => AlgebraIn(l))) for (int n = 1; n < 9; n++) Is((Math.Abs(Side(m.Split('=')[0], n) - Side(m.Split('=')[1], n)) < 1e-6) == right, at + m);
+                foreach (var q in b.E.Questions.Where(q => q.Reply != null)) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code);
+                if (seed > 40) continue;
+                // In the scene, a ring has as much ground as its round has people. The disc is flat, so its triangles give the area.
+                double Ground(string colour) { var s = b.E.Scene.Shapes.First(x => x.Colour == colour); double t = 0; for (int i = 0; i < s.Triangles.Length; i += 3) { double X(int k) => s.Points[3 * s.Triangles[i + k]]; double Z(int k) => s.Points[3 * s.Triangles[i + k] + 2]; t += Math.Abs((X(1) - X(0)) * (Z(2) - Z(0)) - (X(2) - X(0)) * (Z(1) - Z(0))) / 2; } return t; }
+                b.Set("r", 3).Set("n", 1).Wait(0.1); Is(b.Read("New people in it") == first.ToString(), at + "round 1"); b.Press("next").Wait(3); Is(b.Read("New people in it") == (3 * first).ToString(), at + "the r that the learner tries"); Close(Ground("BFDBFE") / Ground("93C5FD"), 3, 1e-6, at + "the rings");
+                foreach (var q in b.E.Questions)
+                {
+                    q.Show?.Invoke(); b.Wait(0.1); if (q.Number == "1.5") Is(!b.E.Message.Contains($"k = {lows[0]}`"), at + "the example gives the answer"); if (q.Number == "1.1") Is(((LabSlider)b.E.Controls.First(c => c.Id == "n")).Max < given, at + "round " + given + " is seen too early");
+                    Bench.Answer(q); q.Prove?.Invoke(); b.Wait(0.1); double disc = Ground("BFDBFE") + Ground("93C5FD") + Ground("2563EB") + Ground("F59E0B") + Ground("CBD5E1");
+                    if (q.Number == "1.4") Close(Ground("2563EB") / disc, (double)Total(1, given) / all, 0.02, at + "the first rounds"); if (q.Number == "1.5") Close(Ground("2563EB") / disc, (double)wanted / Total(1, high), 0.05, at + "the blue rings"); if (q.Number == "1.6") Is(Ground("F59E0B") > 0.9 * Ground("2563EB"), at + "the orange ring");
+                }
+                b.Set("n", 99).Wait(0.1); Is(b.Read("All the rounds").Replace("\u00a0", "") == all.ToString(), at + "all the rounds in the scene");
+            }
+        });
+        yield return ("exam-patterns-savings-chain: wrong answers still earn the marks after them", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-patterns-savings-chain", term = "General term of a geometric sequence"; var b = new Bench(id, seed); int first = (int)NumbersList(((ExamProblem)b.E).Problem[0]).Last();
+                AlgebraFollows(id, seed, "The common ratio from two terms", "7", term, _ => $"T_n = {first} * 7^(n-1)");
+                // With r^n in place of r^(n - 1), the power gets one more r.
+                string right = b.Q(term).Reply.Model; var power = AlgebraIn(b.Q("A term as a power").Ask)[0]; int asked = int.Parse(power.Split('=')[0].Trim().Substring(2)), root = int.Parse(power.Split('=')[1].Split('^')[0]); double x = Math.Log(Expr.Read(right.Split('=')[1]).At(_ => asked + 1)) / Math.Log(root); int six = (int)Math.Round(6 * x);
+                AlgebraFollows(id, seed, term, right.Replace("n-1", "n"), "A term as a power", _ => $"{six}/6");
+            }
+        });
+        yield return ("exam-patterns-converge-x: the answers are right when the camera makes hundreds of moves", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                const string id = "exam-patterns-converge-x", values = "Values of x for convergence"; var b = new Bench(id, seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double Model(string concept) => Expr.Read(b.Q(concept).Reply.Model).Value;
+                // Try every t: only one makes the three brackets a geometric series.
+                var three = System.Text.RegularExpressions.Regex.Matches(AlgebraIn(e.Problem[2])[0], @"\((t[^)]*)\)").Cast<System.Text.RegularExpressions.Match>().Select(m => Expr.Read(m.Groups[1].Value)).ToArray(); Is(three.Length == 3, at + "three terms");
+                var fits = Enumerable.Range(-60, 121).Where(v => { double[] w = three.Select(f => f.At(_ => v)).ToArray(); return w[0] != 0 && w[1] != 0 && Math.Abs(w[1] * w[1] - w[0] * w[2]) < 1e-9; }).ToArray(); Is(fits.Length == 1 && fits[0] == Model("An unknown in three terms"), at + "t"); var move = three.Select(f => f.At(_ => fits[0])).ToArray(); double q = move[1] / move[0];
+                Is(q > -1 && q < 0 && move[0] > 0 && move[0] <= 20 && b.Q("Convergent or not").Options[b.Q("Convergent or not").Right].Contains("-1 < r < 1"), at + "it converges");
+                (double place, double way) Roll(double one, double ratio) { double place = 0, way = 0, m = one; for (int i = 0; i < 3000; i++) { place += m; way += Math.Abs(m); m *= ratio; if (way > 1e6) return (double.NaN, double.NaN); } return (place, way); }
+                var end = Roll(move[0], q); Close(Model("The sum to infinity"), end.place, 1e-9, at + "the place of rest"); Close(Model("The whole distance"), end.way, 1e-9, at + "the whole distance");
+                // Try many values of x with the two moves in the question.
+                var ask = AlgebraIn(b.Q(values).Ask); Expr one = Expr.Read(ask[1]), two = Expr.Read(ask[2]); int hole = int.Parse(ask[3].Split('=')[1]); Close(one.At(_ => hole), 0, 1e-9, at + "the hole"); var set = NumberLine.Read(b.Q(values).Reply.Model); double goal = NumbersList(b.Q("The value of x from the sum to infinity").Ask).Last(); var found = new List<double>();
+                for (double x = -15; x <= 15; x += 0.125) { if (Math.Abs(one.At(_ => x)) < 1e-9) continue; double ratio = two.At(_ => x) / one.At(_ => x); bool rests = Math.Abs(ratio) < 1; Is(rests == set.Has(x), at + $"x = {x}"); if (rests && Math.Abs(Roll(one.At(_ => x), ratio).place - goal) < 1e-6) found.Add(x); } Is(found.Count == 1 && found[0] == Model("The value of x from the sum to infinity"), at + "x from the sum");
+                // Both ways to write the interval, with and without the number where all the moves are 0.
+                var r = b.Q(values).Reply; string all = r.Model, low = all.Split('<')[0].Trim(), high = all.Split('<')[2].Trim(); foreach (string typed in new[] { all, $"{all} ; x != {hole}", $"{all}, x ≠ {hole}", $"{low} < x < {hole} or {hole} < x < {high}", $"x > {low} and x < {high}" }) Is(r.Judge(typed).Is == Judged.Right, at + typed); foreach (string typed in new[] { $"{low} <= x <= {high}", $"{all} ; x != {hole + 1}", $"x < {high}", $"{low} < x < {hole}" }) Is(r.Judge(typed).Is == Judged.Wrong, at + typed);
+                foreach (var w in b.E.Questions.Where(w => w.Reply != null)) foreach (var slip in w.Slips) Is(w.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code);
+                if (seed > 40) continue;
+                // In the scene: the camera stands where the moves bring it, all in the same scale. Before the questions are closed, it says nothing about t and the place of rest.
+                var cart = b.E.Scene.Props.First(p => p.Model.Name == "PatternsExamCamera"); var animal = b.E.Scene.Props.First(p => p.Model.Name == "AlgebraGiraffe"); double At(int n) { b.Set("n", n).Wait(0.05); return cart.At.X; }
+                double zero = At(0), unit = (At(1) - zero) / move[0]; Close(At(3), zero + (move[0] + move[1] + move[2]) * unit, 1e-6, at + "three moves"); Is(b.Read("Last move") == "?" && b.Read("Place, from O") == "?" && !animal.Visible, at + "the moves are hidden"); b.Set("n", 0).Press("move").Wait(0.5); Is(cart.At.X > zero, at + "the camera moves"); b.Wait(4); Is(b.Read("Moves") == "1", at + "one move");
+                foreach (var w in b.E.Questions)
+                {
+                    w.Show?.Invoke(); b.Wait(0.05); if (w.Number == "1.3") Is(((LabSlider)b.E.Controls.First(c => c.Id == "n")).Max == 4 && !animal.Visible, at + "the place of rest is hidden"); Bench.Answer(w); w.Prove?.Invoke(); b.Wait(0.05);
+                    if (w.Number == "1.3") { Close(animal.At.X, zero + end.place * unit, 1e-6, at + "the giraffe"); Is(Math.Abs(cart.At.X - animal.At.X) < 0.12 * unit * move[0], at + "the camera is near the giraffe"); }
+                    if (w.Number == "1.6") Is(animal.Visible && cart.At.X <= animal.At.X + 1e-6 && animal.At.X - cart.At.X < 0.8, at + "the camera at the setting x");
+                }
+            }
+        });
+        yield return ("exam-patterns-converge-x: a wrong t still earns the marks after it", () =>
+        {
+            int some = 0;
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-patterns-converge-x", first = "An unknown in three terms"; var b = new Bench(id, seed); int t = (int)Expr.Read(b.Q(first).Reply.Model).Value + 40;
+                var two = System.Text.RegularExpressions.Regex.Matches(AlgebraIn(((ExamProblem)b.E).Problem[2])[0], @"\((t[^)]*)\)").Cast<System.Text.RegularExpressions.Match>().Select(m => Expr.Read(m.Groups[1].Value).At(_ => t)).ToArray(); if (two[1] >= two[0] || two[1] <= 0) continue; some++;
+                AlgebraFollows(id, seed, first, t.ToString(), "The sum to infinity", _ => $"{(int)(two[0] * two[0])}/{(int)(two[0] - two[1])}"); AlgebraFollows(id, seed, first, t.ToString(), "The whole distance", _ => $"{(int)(two[0] * two[0])}/{(int)(two[0] - two[1])}");
+            }
+            Is(some > 10, "the wrong t was not tried");
+        });
     }
 }
