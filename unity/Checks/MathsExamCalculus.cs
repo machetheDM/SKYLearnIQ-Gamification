@@ -286,5 +286,53 @@ public static partial class LabTests
                 for (int k = 0; k < 2; k++) q[1].Type($"f(x) = 3({f})"); Is(q[1].Closed && q[1].Missed, "a wrong equation"); q[2].Type($"({Exact.Num(o[0])} ; {Exact.Num(3 * o[1])})"); Is(q[2].Got == 4 && q[2].Codes.Contains("follow-through"), $"seed {seed}: {q[2].Feedback}");
             }
         });
+        yield return ("exam-calculus-water-tank: the answers agree with a search through all troughs and tanks", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-water-tank", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double k = NumbersList(Notation.Split(e.Problem[1])[5])[0], hold = NumbersList(e.Problem[2]).First(n => n > 2), floor = NumbersList(e.Problem[3])[0], rest = NumbersList(e.Problem[3]).Last(n => n > 100);
+                double Value(string concept) => Expr.Read(b.Q(concept).Reply.Model).Value;
+                // The trough: the metal that the ends don't use is a rectangle around half a circle. Water is a half circle times a length.
+                double Water(double r) => r * r * Math.PI / 2 * ((k * Math.PI - Math.PI * r * r) / (Math.PI * r)); double top = 0, best = 0; for (double r = 1; r * r < k; r += 0.01) if (Water(r) > top) { top = Water(r); best = r; }
+                Close(Value("The value of x for the largest volume"), best, 0.011, at + "x"); Close(Value("The largest volume"), top / 1000, 0.051, at + "litres"); Is(best > 20 && best < 45 && Math.Abs(k - 1200) > 1, at + "a sensible trough");
+                var steps = b.Q("A volume in terms of one variable").Steps; Expr End(string line) => Expr.Read(Notation.Split(line).Last(t => t.Contains("=")).Split('=').Last());
+                foreach (double r in new[] { 11, best, best * 1.4 }) { Close(End(steps.Lines[0]).At(_ => r), Water(r) / (Math.PI * r * r / 2), 1e-6, at + "h"); Close(End(steps.Lines[2]).At(_ => r), Water(r), 1e-5, at + "V, substituted"); Close(End(steps.Lines[3]).At(_ => r), Water(r), 1e-5, at + "V"); Is(steps.Extra.All(x => Math.Abs(End(x).At(_ => r) - (x.Contains("h =") ? Water(r) / (Math.PI * r * r / 2) : Water(r))) > 0.1), at + "the extra lines are wrong"); }
+                // The tank: every piece of metal on its own.
+                double Pay(double u) { double h = hold / u / (2 * u); return u * 2 * u * floor + u * 2 * u * rest + (u * h + 2 * u * h) * 2 * rest; } var own = Expr.Read(b.Q("The cost in terms of x").Reply.Model.Split('=')[1]); var tall = Expr.Read(b.Q("The height in terms of x").Reply.Model.Split('=')[1]); double low = 1e9, wide = 0;
+                for (double u = 0.3; u < 5; u += 0.001) if (Pay(u) < low) { low = Pay(u); wide = u; } foreach (double u in new[] { 0.7, 1.3, 2.9 }) { Close(own.At(_ => u), Pay(u), 1e-6, at + "cost"); Close(tall.At(_ => u) * u * 2 * u, hold, 1e-9, at + "height"); }
+                Close(Value("The value of x for the lowest cost"), wide, 0.0061, at + "width"); var last = b.Q("The lowest cost when x is limited"); double stand = NumbersList(last.Ask)[0]; for (double u = 0.3; u < stand - 0.01; u += 0.05) Is(Pay(u) > Pay(stand), at + "the widest tank is the cheapest"); Is(stand < wide - 0.2 && last.Options[last.Right].Contains($"x = {Exact.Num(stand)}") && last.Options[last.Right].Contains("decreases"), at + "the block");
+                Is(b.AnswerAll() == 20, at + "20 marks"); seen.Add($"{k} {hold} {floor} {rest}");
+            }
+            Is(seen.Count > 150, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-calculus-water-tank: the metal in the scene has the area and the price of the problem, folded and flat", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var b = new Bench("exam-calculus-water-tank", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double k = NumbersList(Notation.Split(e.Problem[1])[5])[0], hold = NumbersList(e.Problem[2]).First(n => n > 2), floor = NumbersList(e.Problem[3])[0], rest = NumbersList(e.Problem[3]).Last(n => n > 100);
+                double Area(string colour)
+                {
+                    var s = e.Scene.Shapes.First(x => x.Colour == colour && x.Points.Length > 0); V3 P(int i) => new V3(s.Points[i * 3], s.Points[i * 3 + 1], s.Points[i * 3 + 2]); double sum = 0; for (int i = 0; i < s.Triangles.Length; i += 3) sum += V3.Cross(P(s.Triangles[i + 1]) - P(s.Triangles[i]), P(s.Triangles[i + 2]) - P(s.Triangles[i])).Length / 2; return sum;
+                }
+                double best = Math.Sqrt(k / 3), one = Math.Pow(0.85 / best, 2), side = Expr.Read(b.Q("The value of x for the lowest cost").Reply.Model).Value; var x = e.Controls.OfType<LabSlider>().First(c => c.Id == "x"); var w = e.Controls.OfType<LabSlider>().First(c => c.Id == "w");
+                foreach (double r in new[] { x.Min, best, x.Max }) foreach (int turn in new[] { 0, 1 }) { b.Set("x", r); b.Press("open"); b.Wait(turn == 0 ? 2.5 : 0.3); Close((Area("9DB4C8") + Area("5FA8A0")) / one, k * Math.PI, 0.012 * k * Math.PI, $"{at}metal at {r}"); }
+                Is(b.Read("Volume of the trough") == "?" && b.Read("Cost of the tank") == "–", at + "the volume waits"); b.Pick("job", "The tank"); Is(b.Read("Cost of the tank") == "?", at + "the cost waits"); Is(!e.Controls.First(c => c.Id == "view").Visible(), at + "no graph yet");
+                b.AnswerAll(); var least = b.Q("The value of x for the lowest cost"); least.Prove(); b.Wait(0.2); double cheap = NumbersList(b.Read("Cost of the tank"))[0]; b.Pick("view", "The metal"); double price = 0, scale = 0;
+                foreach (double u in new[] { w.Min, w.Max }) { b.Set("w", u); b.Press("open"); b.Wait(2.5); double orange = Area("F59E0B"); scale = orange / (2 * w.Value * w.Value); price = orange / scale * floor + Area("9DB4C8") / scale * rest; Close(price, NumbersList(b.Read("Cost of the tank"))[0], 1, at + "price of the metal"); Is(price > cheap, at + "the best tank is cheaper"); b.Press("open"); b.Wait(2.5); }
+                Close(scale, Math.Pow(0.78 / side, 2), 0.01 * scale, at + "scale"); var litres = b.Q("The largest volume"); litres.Prove(); b.Wait(0.1); Close(NumbersList(b.Read("Volume of the trough"))[0], Expr.Read(litres.Reply.Model).Value, 0.051, at + "litres in the scene");
+            }
+        });
+        yield return ("exam-calculus-water-tank: wrong answers earn the marks that follow from them", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                void Twice(Question q, string t) { q.Type(t); if (!q.Closed) q.Type(t); Is(q.Closed && q.Got == 0, $"seed {seed}: {q.Concept} is closed, with no marks: {t} got {q.Got}"); } void Follows(Question q, string t) { q.Type(t); Is(q.Got == q.Marks && q.Codes.Contains("follow-through"), $"seed {seed}: {q.Concept}: {t} follows: {q.Feedback}"); }
+                var b = new Bench("exam-calculus-water-tank", seed); var e = (ExamProblem)b.E; double k = NumbersList(Notation.Split(e.Problem[1])[5])[0], hold = NumbersList(e.Problem[2]).First(n => n > 2), floor = NumbersList(e.Problem[3])[0], rest = NumbersList(e.Problem[3]).Last(n => n > 100);
+                Twice(b.Q("The value of x for the largest volume"), "10"); Follows(b.Q("The largest volume"), Exact.Fixed(Math.PI * 50 * (k / 10 - 10) / 1000, 1));
+                Twice(b.Q("The height in terms of x"), $"{hold}/x^2"); double a = 2 * (floor + rest), c = 6 * rest * hold; Follows(b.Q("The cost in terms of x"), $"{a}x^2 + {c}/x");
+                b = new Bench("exam-calculus-water-tank", seed); Twice(b.Q("The cost in terms of x"), $"{2 * floor}x^2 + {c / 2}/x"); Follows(b.Q("The value of x for the lowest cost"), Exact.Fixed(Math.Pow(c / 2 / (4 * floor), 1 / 3.0), 2));
+            }
+        });
     }
 }
