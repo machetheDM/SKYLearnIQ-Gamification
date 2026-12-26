@@ -130,5 +130,28 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-cyclic-proof", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
         });
+        yield return ("exam-euclid-tangent-chord: every angle and length is right when it is measured on the mirror", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-tangent-chord", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; (double, double) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2])); double Right(Question q) => Expr.Read(q.Reply.Model).Value;
+                LabSlider Of(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double[] Ends(LabSlider c) => new[] { c.Min, c.Value, c.Max }; Question atA = b.Q("Two tangents from the same point"), atD = b.Q("Angle between a tangent and a chord"), rest = b.Q("Tangent and diameter"), radius = b.Q("Radius from a tangent");
+                // Figure 1: each step of the proof holds for every place of R. O is no longer the origin, so the distances are measured from O.
+                b.E.Questions[0].Show(); foreach (double v in Ends(Of("r"))) { b.Set("r", v).Wait(0.04); p = Pins(b); foreach (char k in "KLRN") Close(EuclidBoard.Length(V('O'), V(k)), EuclidBoard.Length(V('O'), V('K')), 1e-9, $"{at}: {k} is on the circle"); Close(Size("PKQ"), 180, 1e-5, at + ": the shelf is straight"); Close(Size("OKQ"), 90, 1e-7, at + ": the shelf is a tangent"); Close(Size("KON"), 180, 1e-5, at + ": KN is a diameter"); Close(Size("KLN"), 90, 1e-7, at + ": semicircle"); Close(Size("LKQ"), Size("KRL"), 1e-7, at + ": the theorem"); Close(Size("KNL"), Size("KRL"), 1e-7, at + ": same segment"); }
+                // Figure 2: measure the angles that the learner calculates, and the steps of the proof for every strap.
+                atA.Show(); b.Wait(0.04); p = Pins(b); Close(Size("ASB"), NumbersList(e.Problem[2]).Last(), 1e-6, at + ": ASB"); Close(Size("SAB"), Right(atA), 1e-6, at + ": SAB"); Close(Size("ADB"), Right(atD), 1e-6, at + ": ADB"); Close(Size("BAD"), Right(rest), 1e-6, at + ": BAD"); Is(new[] { Right(atA), Right(atD), Right(rest) }.All(v => v % 1 == 0 && v >= 28 && v <= 62), at + ": sizes"); Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the sizes stay hidden");
+                foreach (double v in Ends(Of("s"))) { b.Set("s", v).Wait(0.04); p = Pins(b); Close(Size("ASB"), v, 1e-6, at + ": the slider shows ASB"); Close(Size("OAS"), 90, 1e-7, at + ": SA is a tangent"); Close(Size("OBS"), 90, 1e-7, at + ": SB is a tangent"); foreach (char k in "BD") Close(EuclidBoard.Length(V('O'), V(k)), EuclidBoard.Length(V('O'), V('A')), 1e-9, $"{at}: {k} is on the circle"); Close(Size("AOD"), 180, 1e-5, at + ": AD is a diameter"); Close(Size("ABD"), 90, 1e-7, at + ": ABD"); Close(Size("AMO"), 90, 1e-7, at + ": AMO"); Close(Size("AMB"), 180, 1e-4, at + ": M on AB"); Close(Size("OMS"), 180, 1e-4, at + ": M on OS"); Close((p["D"].x - p["B"].x) * (p["S"].y - p["O"].y) - (p["D"].y - p["B"].y) * (p["S"].x - p["O"].x), 0, 1e-7, at + ": DB and OS are parallel"); }
+                // Figure 3: take SA as the scale, and measure the others in the scene.
+                radius.Show(); b.Wait(0.04); p = Pins(b); var given = NumbersList(e.Problem[3]).TakeLast(2).ToArray(); double one = given[0] / EuclidBoard.Length(V('S'), V('A')); Close(Size("OAS"), 90, 1e-7, at + ": the tangent of figure 3"); Close(Size("OTS"), 180, 1e-5, at + ": OTS is straight"); Close(one * EuclidBoard.Length(V('T'), V('S')), given[1], 1e-6, at + ": TS"); Close(one * EuclidBoard.Length(V('O'), V('A')), Right(radius), 1e-6, at + ": OA"); Close(one * EuclidBoard.Length(V('O'), V('T')), Right(radius), 1e-6, at + ": OT");
+            }
+        });
+        yield return ("exam-euclid-tangent-chord: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-tangent-chord", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-tangent-chord: a wrong angle at A still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) { AlgebraFollows("exam-euclid-tangent-chord", seed, "Two tangents from the same point", "41,5", "Angle between a tangent and a chord", b => "41,5"); AlgebraFollows("exam-euclid-tangent-chord", seed, "Two tangents from the same point", "41,5", "Tangent and diameter", b => "48,5"); }
+        });
     }
 }

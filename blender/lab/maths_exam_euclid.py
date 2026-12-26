@@ -177,3 +177,20 @@ def EuclidExamMosaicWall():
             paint.append(box("step", (1.1, 0.04, 0.7), (side * (9.6 + 0.5 * (row % 2)), 0.6, z), m))
             paint.append(box("line", (0.16, 0.04, 1.5), (side * 8.5, 0.6, z), mat("Matte", "3B2F2A")))
     join("Paint", paint)
+
+
+# ---- the round mirrors ----------------------------------------------------------------------------------------------------
+@model
+def EuclidExamSalonWall():
+    """Room: the wall of a hair salon. The hook S is at (0 ; 5.6), and the top edge of the shelf is the line z = -5.5 just behind the board."""
+    join("Wall", [box("wall", (90, 0.4, 60), (0, 1.4, 0), mat("Matte", "BFDDD6"))])
+    join("Panel", [box("panel", (90, 0.06, 13), (0, 1.17, -12.2), mat("Matte", "F1E7D6")), box("rail", (90, 0.12, 0.3), (0, 1.14, -5.75), mat("Matte", "E3D3B8"))])
+    join("Shelf", [box("shelf", (30, 1.15, 0.42), (0, 0.63, -5.72), mat("Matte", "C08A55"))] + [box("arm", (0.3, 1.0, 1.1), (x, 0.7, -6.4), mat("Matte", "9A6B3D")) for x in (-11, -4, 4, 11)])
+    join("Hook", [tube("plate", 0.42, 0.14, (0, 1.1, 5.6), STEEL, axis="Y", seg=32), tube("peg", 0.2, 0.95, (0, 0.6, 5.6), STEEL, axis="Y", seg=24)])
+    things = []
+    for x, h, r, c in ((-9.6, 2.3, 0.42, "7C3AED"), (-8.4, 1.7, 0.5, "F4B740"), (-7.2, 2.0, 0.36, "F8FAFC"), (8.6, 1.9, 0.5, "0E7490"), (9.9, 2.4, 0.4, "DB2777")):
+        things += [tube("bottle", r, h, (x, 0.65, -5.5 + h / 2), mat("Matte", c), axis="Z", seg=24), tube("cap", r * 0.45, 0.4, (x, 0.65, -5.3 + h), mat("Matte", "334155"), axis="Z", seg=16)]
+    things += [tube("jar", 0.55, 1.3, (7.2, 0.65, -4.85), mat("Matte", "CFE8F5"), axis="Z", seg=24)]
+    for k, x in enumerate((6.95, 7.2, 7.45)):
+        things.append(box("comb", (0.16, 0.08, 1.5 + 0.3 * k), (x, 0.65, -3.9 + 0.15 * k), mat("Matte", ("1E293B", "B45309", "BE185D")[k])))
+    join("Things", things)
