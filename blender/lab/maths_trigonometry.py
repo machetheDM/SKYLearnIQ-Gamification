@@ -182,3 +182,57 @@ def TrigonometryPrinter():
     join("Frame", [box("post", (0.3, 0.4, 10.2), (s * 7.9, 0.4, 4.1), frame, 0.05) for s in (-1, 1)] + [box("rail", (16.1, 0.3, 0.26), (0, 0.4, z), frame, 0.04) for z in (-0.85, 9.05)] + [box("foot", (0.9, 2.0, 0.2), (s * 7.9, 0.4, -0.9), frame, 0.04) for s in (-1, 1)])
     join("Arm", [box("bar", (0.12, 0.1, 9.9), (0, 0.3, 4.1), STEEL, 0.02), box("slide", (0.7, 0.5, 0.45), (0, 0.4, 9.05), dark, 0.06), box("slide", (0.7, 0.5, 0.45), (0, 0.4, -0.85), dark, 0.06)], (0, 0, 0))
     join("Pen", [box("holder", (0.5, 0.24, 0.42), (0, 0.24, 0), dark, 0.05)], (0, 0, 0))
+
+
+# ---- a farm in the Karoo, seen from a hill. 1 unit is 10 m, and the camp lies around x = 6, y = 4.
+@model
+def TrigonometryVeld():
+    """Room: flat veld with a wind pump, a house, sheep and hills. The ground is at z = 0."""
+    veld, light, bush = mat("Matte", "C9B77F"), mat("Matte", "D3C28E"), mat("Matte", "7E8B4E")
+    rnd = random.Random(21)
+    parts = [box("veld", (170, 90, 0.2), (6, 30, -0.11), veld)]
+    for i in range(26):
+        x, y, r = rnd.uniform(-26, 38), rnd.uniform(-7, 30), rnd.uniform(1.2, 3)
+        parts.append(tube("patch", r, 0.02, (x, y, -0.006), light, seg=14))
+    join("Ground", parts)
+    bushes = []
+    for i in range(70):
+        x, y = rnd.uniform(-24, 36), rnd.uniform(-6, 34)
+        if -2.5 < x < 16.5 and -3 < y < 13:
+            continue
+        r = rnd.uniform(0.12, 0.34)
+        bushes.append(from_bmesh("bush", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), bush, at=(x, y, r * 0.5)))
+    join("Bushes", bushes)
+    steel = mat("Paint", "94A3B8")
+    x0, y0 = 1.0, 17
+    pump = [rod((x0 + sx * 0.6, y0 + sy * 0.6, 0), (x0 + sx * 0.08, y0 + sy * 0.08, 4), 0.045, steel, 6) for sx in (-1, 1) for sy in (-1, 1)]
+    pump += [box("tail", (0.05, 1.1, 0.5), (x0 + 0.1, y0 + 0.75, 4.15), mat("Paint", "DC2626"))]
+    for k in range(12):
+        a = k * math.tau / 12
+        b = box("blade", (0.2, 0.03, 0.62), (0, 0, 0), steel)
+        b.data.transform(Matrix.Translation((x0, y0 - 0.2, 4.1)) @ Matrix.Rotation(a, 4, "Y") @ Matrix.Translation((0, 0, 0.6)))
+        pump.append(b)
+    pump += [lathe("tank", [(0, 0), (1.0, 0), (1.0, 0.9), (0.93, 0.9), (0.93, 0.7), (0, 0.7)], mat("Matte", "B7BEC7"), at=(x0 + 2.4, y0, 0), seg=24)]
+    join("WindPump", pump)
+    house = [box("house", (4.2, 2.6, 1.5), (13.5, 19, 0.75), mat("Matte", "F3EBDD"), 0.04), box("porch", (4.2, 0.9, 0.08), (13.5, 17.3, 1.25), mat("Matte", "9A4B33"))]
+    roof = side_profile("roof", [(-2.4, 0), (2.4, 0), (1.5, 1.1), (-1.5, 1.1)], 3.0, mat("Matte", "A9442C"), bevel=0.02)
+    roof.location = (13.5, 19, 1.5)
+    house += [roof] + [box("door", (0.5, 0.05, 1.0), (13.5, 17.68, 0.5), WOOD)] + [box("glass", (0.6, 0.05, 0.5), (13.5 + s * 1.3, 17.68, 0.85), mat("Matte", "4B6E8A")) for s in (-1, 1)]
+    house += [tube("post", 0.04, 1.25, (13.5 + s * 1.95, 16.95, 0.62), WHITE, seg=8) for s in (-1, 1)]
+    join("House", house)
+    sheep = []
+    for i in range(9):
+        x, y = 6 + rnd.uniform(-3.4, 3.4), 15.2 + rnd.uniform(-0.8, 2.6)
+        sheep += [ball("wool", 0.2, (x, y, 0.3), mat("Matte", "F5F1E8")), ball("wool", 0.17, (x + 0.16, y, 0.3), mat("Matte", "F5F1E8")), ball("head", 0.09, (x + 0.38, y, 0.38), DARK)] + [tube("leg", 0.025, 0.2, (x + d, y, 0.1), DARK, seg=5) for d in (-0.06, 0.2)]
+    join("Sheep", sheep)
+    hills = [side_profile("hill", pts, 0.6, mat("Matte", c), at=(6, y, 0), bevel=0.01) for pts, c, y in (([(-80, -1), (-50, 5), (-38, 8), (-22, 8), (-14, 3), (2, 3.5), (14, 9), (30, 9), (38, 4), (60, 6), (80, -1)], "A99B7D", 72), ([(-80, -1), (-60, 3), (-30, 4.5), (-8, 2), (20, 4), (44, 2.4), (62, 4.6), (80, -1)], "B7A67C", 64))]
+    join("Hills", hills)
+    join("Sky", [box("sky", (300, 0.1, 120), (6, 82, 30), mat("Flat", "CDE6F5"))])
+
+
+@model
+def TrigonometryPole():
+    """A surveyor's pole that stands on the origin, 1.5 high. Colour the part Flag."""
+    red, white = mat("Paint", "DC2626"), mat("Paint", "F8FAFC")
+    join("Pole", [tube("band", 0.05, 0.25, (0, 0, 0.125 + i * 0.25), red if i % 2 else white, seg=10) for i in range(6)] + [lathe("foot", [(0, 0), (0.16, 0), (0.14, 0.05), (0, 0.06)], DARK, seg=14)])
+    join("Flag", [box("flag", (0.52, 0.03, 0.32), (0.3, 0, 1.33), red)])
