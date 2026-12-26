@@ -39,3 +39,6 @@ taken), then seats-in-a-row (models exist; words with repeated letters treated a
 events with an unknown x, proving independence, "at least one". Then the exam problems.
 
 **Patterns.** Next: geometric-strips, the examinable proof of the geometric sum (the models PatternsMarket and PatternsRail exist). Then the exam problems; the papers must still be read as pictures.
+
+**Analytical.** All activities are built. Next: the exam problems, beginning with triangle-farm. For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
+two-circles, question 1.
