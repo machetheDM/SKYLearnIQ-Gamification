@@ -41,7 +41,7 @@ namespace Quest.Lab
             for (int i = 0; i < 3; i++) dice[i] = new Die { Six = i == loaded ? six : 1.0 / 6 };
             plane = new Plane(Scene, 0, 4, 0, 0.6, 2, 8, new V3(-4, 0, 0)) { StepX = 1, StepY = 0.1, TextX = x => Num(Math.Pow(10, x), 0), NameX = "throws", NameY = "relative frequency of a six" };
             fair = plane.Curve("0F172A", _ => 1.0 / 6); fair.Dashed = true; fair.Pixels = 2.5; fairName = plane.Name("`1/6`", 3.85, 1.0 / 6, 270); fairName.Pixels = 14;
-            grid = new Plane(Scene, 0, 7, 0, 7, 0.685, 0.685, new V3(-2.4, 0, 0)) { StepX = 1, StepY = 1, NameX = "first die", NameY = "second die", TextX = v => v > 6 ? "" : Num(v), TextY = v => v > 6 ? "" : Num(v) };
+            grid = new Plane(Scene, 0, 10, 0, 8, 0.6, 0.6, new V3(-3, 0, 0)) { StepX = 1, StepY = 1, NameX = "first die", NameY = "second die", TextX = v => v > 6 ? "" : Num(v), TextY = v => v > 6 ? "" : Num(v) };
             for (int i = 0; i < 36; i++) { pairs[i] = grid.Spot("94A3B8", 1 + i % 6, 1 + i / 6); pairs[i].Pixels = 5; }
             for (int i = 0; i < 3; i++)
             {
@@ -77,10 +77,10 @@ namespace Quest.Lab
             Message = d.Throws < 500 ? $"Recorded. But with only {d.Throws} {(d.Throws == 1 ? "throw" : "throws")}, luck still plays a large part." : "Recorded. With so many throws, luck plays only a small part."; return new Cell[] { name, d.Throws, d.Sixes, Rate(d) };
         }
 
-        double due;
+        double due; bool drawn;
         protected override void Tick(double dt)
         {
-            double unit = Math.Max(8.6 / Math.Max(60, Scene.ScreenWide - 52), 7.5 / Math.Max(60, Scene.ScreenHigh - 116)); plane.Fill(60, 56 + 2.7 / unit, 26); Scene.Pitch = 10;
+            double unit = Math.Max(8.6 / Math.Max(60, Scene.ScreenWide - 52), 7.5 / Math.Max(60, Scene.ScreenHigh - 134)); plane.Fill(78, 56 + 2.7 / unit, 26); Scene.Pitch = 10;
             for (int i = 0; i < 3; i++)
             {
                 var d = dice[i]; if (d.Due > 0) { due += rate * dt; while (due >= 1 && d.Due > 0) { due--; Throw(d); } d.Spin += dt; if (d.Due == 0) { due = 0; d.Spin = 0; } }
@@ -88,7 +88,7 @@ namespace Quest.Lab
                 tops[i].Text = shown && d.Throws > 0 && d.Due == 0 ? $"{d.Last}" : ""; tops[i].Visible = tops[i].Text != "";
                 lines[i].Visible = shown && d.Path.Count > 1; if (d.Path.Count > 1) lines[i].Points = d.Path.ToArray(); lines[i].Pixels = i == which.Index ? 5 : 2.5; props[i].Visible = shown || i < 2;
             }
-            fair.Visible = fairName.Visible = shown; Set(plane, shown); Set(grid, !shown); foreach (var p in pairs) p.Visible = !shown;
+            fair.Visible = fairName.Visible = shown; Set(plane, shown); Set(grid, !shown); foreach (var p in pairs) p.Visible = !shown || !drawn; drawn = true;      // a spot that is hidden at the first step is never drawn
         }
         static void Set(Plane p, bool on) { p.Axes = p.Grid = p.Numbers = on; p.Board = on ? "FFFFFF" : null; }
         /// <summary>The number is on top, and the die is turned a little to the side, so that two more faces are seen.</summary>
@@ -107,9 +107,9 @@ namespace Quest.Lab
             string L = Names[loaded];
             Questions.Add(new Question
             {
-                Concept = "Find the loaded die", Marks = 2, Level = 2, KeepOrder = true, Uses = new[] { "die", "many", "throw" }, Ask = "Which die is loaded? Throw every die at least 1 000 times before you answer.",
+                Concept = "Find the loaded die", Marks = 2, Level = 2, KeepOrder = true, Uses = new[] { "die", "many", "throw" }, Ask = $"Which die is loaded? Throw every die at least {Num(1000)} times before you answer.",
                 Options = Names.Select(n => $"The {n} die").ToArray(), Right = loaded, Why = $"After many throws, the relative frequency of the {L} die stays well above `1/6`, which is about 0,167. The other two come close to `1/6`.",
-                Slips = Enumerable.Range(0, 3).Where(i => i != loaded).Select(i => new Slip { Option = i, Code = "too-few-throws", Help = "Compare the ends of the three lines after at least 1 000 throws each. Which one stays away from the dashed line?" }).ToList(),
+                Slips = Enumerable.Range(0, 3).Where(i => i != loaded).Select(i => new Slip { Option = i, Code = "too-few-throws", Help = "Compare the ends of the three lines after at least 1\u00a0000 throws each. Which one stays away from the dashed line?" }).ToList(),
                 Show = Dice("Look only at the right-hand ends of the lines, after many throws.")
             });
             int all = 50 * Random.Next(3, 9), red = all / 50 * Random.Next(11, 24);

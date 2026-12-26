@@ -93,7 +93,7 @@ only its own section.
 | Mutually exclusive and independent events: the difference | `venn-field`, `two-way-table`, `exam-probability-events`\* |
 | Tree diagrams, with and without putting back | `tree-roads`, `exam-probability-bag-tree`\*, `exam-probability-rain-traffic`\* |
 | Contingency tables and testing for independence | `two-way-table`, `exam-probability-table`\* |
-| Relative frequency in many tries comes close to the probability | `many-tries`\* |
+| Relative frequency in many tries comes close to the probability | `many-tries` |
 | Counting principle: codes, number plates, with and without repeats | `number-plates`\*, `exam-probability-pin-codes`\* |
 | Arrangements: letters, things that stay together, first and last places; probability from counting | `seats-in-a-row`\*, `exam-probability-seating`\*, `exam-probability-word-letters`\* |
 

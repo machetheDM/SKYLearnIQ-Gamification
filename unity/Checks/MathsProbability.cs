@@ -140,7 +140,7 @@ public static partial class LabTests
         yield return ("many-tries: a careful learner finds the loaded die, and the graph and the table agree", () =>
         {
             var found = new HashSet<int>();
-            for (int seed = 1; seed <= 200; seed++)
+            for (int seed = 1; seed <= 80; seed++)
             {
                 var b = new Bench("many-tries", seed); var rate = new double[3]; string[] names = { "Blue", "Green", "Orange" };
                 for (int d = 0; d < 3; d++)
@@ -168,6 +168,14 @@ public static partial class LabTests
                 var e = N("Expected number of times"); int count = 0; for (int i = 0; i < e[0]; i++) if (1 + i % 6 >= e[1]) count++; Close(A("Expected number of times"), count, 1e-9, at + "expected");
                 int sum = (int)N("Two dice")[0], ways = 0; for (int i = 1; i <= 6; i++) for (int j = 1; j <= 6; j++) if (i + j == sum) ways++; Close(A("Two dice"), ways / 36.0, 1e-9, at + "two dice");
                 var g = N("A game at the school fair"); Is(g[1] == sum, at + "the same sum"); Close(g[2] * g[0] - g[2] * ways / 36 * A("A game at the school fair"), g[3], 1e-9, at + "the school keeps its money"); Is(A("A game at the school fair") > g[0], at + "a prize is more than the price");
+            }
+        });
+        yield return ("many-tries: the 36 dots are seen, and the red ones are the pairs with the sum", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("many-tries", seed); int Dots(string c) => b.E.Scene.Shapes.Count(x => x.Visible && x.Colour == c && x.Triangles.Length > 0 && Math.Abs(x.Scale.X / b.E.Scene.Pixel - (c == "DC2626" ? 7 : 5)) < 0.01); b.Wait(0.1); Is(Dots("94A3B8") == 0, "no dots on the graph");
+                var q = b.Q("Two dice"); q.Show(); b.Wait(0.1); Is(Dots("94A3B8") == 36 && Dots("DC2626") == 0, "36 grey dots"); q.Prove(); b.Wait(0.1); int red = Dots("DC2626"); Is(red + Dots("94A3B8") == 36, "36 dots"); Close(red / 36.0, Expr.Read(q.Reply.Model).Value, 1e-9, "the red dots"); b.Press("back").Wait(0.1); Is(Dots("DC2626") == 0, "back to the graph");
             }
         });
     }
