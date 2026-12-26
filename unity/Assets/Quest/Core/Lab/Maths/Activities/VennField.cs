@@ -131,13 +131,13 @@ namespace Quest.Lab
         void Count() { for (int m = 0; m < 8; m++) numbers[m] = Exists(m) ? $"{ground.Many[m]}" : ""; }
         void Changed() { if (asked) Message = $"Round {round + 1}. Shade the event `{rounds[round].Event}`: {rounds[round].Words}."; }
 
-        int Inside(double x, double z) { int m = 0; for (int i = 0; i < ground.Rings.Length; i++) { var (a, b, r) = ground.Rings[i]; if ((x - a) * (x - a) + (z - b) * (z - b) < r * r) m |= 1 << i; } return m; }
+        int Inside(double x, double z) => InRings(ground.Rings, x, z);
         double Room(double x, double z) => ground.Rings.Select(c => Math.Abs(Math.Sqrt((x - c.x) * (x - c.x) + (z - c.z) * (z - c.z)) - c.r)).Concat(new[] { x - x0, x1 - x, z - z0, z1 - z }).Min();
 
         void Lay(Ground g, bool crowd = true)
         {
             ground = g; x1 = g.Rings == Apart ? 9 : g.Rings == Trio ? 7.9 : 8.3; x0 = -x1; z0 = g.Rings == Trio ? -6.9 : -5.2; z1 = g.Rings == Trio ? 6.4 : 5.2; if (g.Rings == Apart) { z0 = -4.7; z1 = 4.7; }
-            for (int m = 0; m < 8; m++) { parts[m].Visible = Exists(m); if (Exists(m)) Area(parts[m], m); }
+            for (int m = 0; m < 8; m++) { parts[m].Visible = Exists(m); if (Exists(m)) Area(parts[m], ground.Rings, m, x0, x1, z0, z1); }
             for (int i = 0; i < 3; i++)
             {
                 bool any = i < g.Rings.Length; ropes[i].Visible = names[i].Visible = any; if (!any) continue; var (x, z, r) = g.Rings[i];
@@ -167,23 +167,6 @@ namespace Quest.Lab
             }
         }
         static double Gap((double x, double z) a, (double x, double z, double room) b) => Math.Sqrt(Math.Pow(a.x - b.x, 2) + 0.75 * Math.Pow(a.z - b.z, 2));
-
-        /// <summary>The flat surface of one part: thin strips from left to right, cut where the ropes are.</summary>
-        void Area(Shape shape, int part)
-        {
-            var cuts = new SortedSet<double> { z0, z1 }; var rings = ground.Rings;
-            for (int i = 0; i < rings.Length; i++) { var (x, z, r) = rings[i]; for (int k = 0; k <= 30; k++) cuts.Add(z - r * Math.Cos(k * Math.PI / 30)); for (int j = 0; j < i; j++) { var (u, v, s) = rings[j]; double d2 = (u - x) * (u - x) + (v - z) * (v - z), d = Math.Sqrt(d2); if (d < 2 * r) { double h = Math.Sqrt(r * r - d2 / 4); foreach (int e in new[] { -1, 1 }) cuts.Add((z + v) / 2 + e * h * (u - x) / d); } } }
-            var at = new List<V3>(); var tri = new List<int>(); var levels = cuts.Where(c => c >= z0 && c <= z1).ToArray();
-            for (int i = 1; i < levels.Length; i++)
-            {
-                double a = levels[i - 1], b = levels[i], mid = (a + b) / 2; if (b - a < 1e-6) continue;
-                var edges = new List<Func<double, double>> { _ => x0, _ => x1 };
-                foreach (var (x, z, r) in rings) if (Math.Abs(mid - z) < r) foreach (int s in new[] { -1, 1 }) edges.Add(q => x + s * Math.Sqrt(Math.Max(0, r * r - (q - z) * (q - z))));
-                var from = edges.OrderBy(e => e(mid)).ToArray();
-                for (int k = 1; k < from.Length; k++) if (Inside((from[k - 1](mid) + from[k](mid)) / 2, mid) == part) { int n = at.Count; at.AddRange(new[] { new V3(from[k - 1](a), 0.03, a), new V3(from[k](a), 0.03, a), new V3(from[k](b), 0.03, b), new V3(from[k - 1](b), 0.03, b) }); tri.AddRange(new[] { n, n + 3, n + 2, n, n + 2, n + 1 }); }
-            }
-            shape.Set(at, tri);
-        }
 
         protected override void Tick(double dt)
         {
