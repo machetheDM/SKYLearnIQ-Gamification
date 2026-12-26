@@ -140,7 +140,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof: opposite angles of a cyclic quadrilateral", Marks = 5, Level = 2, Ask = "ABCD is a cyclic quadrilateral in a circle with centre O. Prove that `hat(A) + hat(C) = 180°`. Fill the gaps.",
+                Concept = "Proof: opposite angles of a cyclic quadrilateral", Marks = 5, Level = 1, Ask = "ABCD is a cyclic quadrilateral in a circle with centre O. Prove that `hat(A) + hat(C) = 180°`. Fill the gaps.",
                 Gaps = new Gaps
                 {
                     Rows = new[] { $"Draw OB and OD. | {R.Construction}", "`hat(O)_1 = 2 hat(A)` | [0]", "`hat(O)_2 =` [1] | same reason", "`hat(O)_1 + hat(O)_2 = 360°` | [2]", "`:. 2 hat(A) + 2 hat(C) =` [3] |", "`:. hat(A) + hat(C) = 180°` |", "`:. hat(B) + hat(D) = 360° - 180° = 180°` | [4]" },

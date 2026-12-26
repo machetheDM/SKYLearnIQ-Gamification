@@ -138,7 +138,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof: line from the centre perpendicular to a chord", Marks = 5, Level = 2, Ask = "Given: circle with centre O, and `OM perp AB`. Prove that `AM = MB`. Choose the reasons.",
+                Concept = "Proof: line from the centre perpendicular to a chord", Marks = 5, Level = 1, Ask = "Given: circle with centre O, and `OM perp AB`. Prove that `AM = MB`. Choose the reasons.",
                 Gaps = new Gaps
                 {
                     Rows = new[] { $"Join OA and OB. Look at `tri OAM` and `tri OBM`. | {R.Construction}", "1. `OA = OB` | [0]", "2. `OM = OM` | [1]", "3. `hat(M)_1 = hat(M)_2 = 90°` | [2]", "`:. tri OAM == tri OBM` | [3]", "`:. AM = MB` | [4]" },
@@ -154,7 +154,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof of the converse: line from the centre to the midpoint", Marks = 4, Level = 2, Ask = "Given: circle with centre O, and `AM = MB`. Prove that `OM perp AB`. Put the lines in order. Two lines do not belong.",
+                Concept = "Proof of the converse: line from the centre to the midpoint", Marks = 4, Level = 1, Ask = "Given: circle with centre O, and `AM = MB`. Prove that `OM perp AB`. Put the lines in order. Two lines do not belong.",
                 Steps = new Steps
                 {
                     Lines = new[] { $"In `tri OAM` and `tri OBM`: `OA = OB` ({R.Radii})", $"`OM = OM` ({R.Common})", $"`AM = MB` ({R.Given})", $"`:. tri OAM == tri OBM` ({R.SSS})", $"`:. hat(M)_1 = hat(M)_2` ({R.Congruent})", $"But `hat(M)_1 + hat(M)_2 = 180°` ({R.StraightLine})", "`:. hat(M)_1 = 90°`, so `OM perp AB`" },

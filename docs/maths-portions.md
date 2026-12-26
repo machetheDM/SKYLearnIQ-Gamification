@@ -18,3 +18,18 @@ payments; the final payment; an extra payment that ends a loan earlier; withdraw
 
 **Statistics.** Next: predict-or-not, then the exam problems. For a teacher to check: the prediction question of regression-line accepts answers within 0,6 cups, so that rounded and
 unrounded a and b both earn full marks.
+
+**Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). Activities first: similar-shadows (it has the last of the seven examinable proofs: equiangular triangles are
+similar), then pythagoras-similar. Drafts of both, never compiled, are on the local branch `drafts-euclid` in `drafts/euclid`. A small activity kite-sticks, on the properties of quadrilaterals, is optional.
+Prescribed proofs are Level 1, as the exam guidelines say. In a problem the learner can move the free points, and the sizes asked for stay hidden until Prove. The exam problems:
+
+1 chord-lengths: water in a round pipe. Proof (midpoint), OM, depth, rising water on both sides of O, circle on OB, radius.  Nov 2023 Q8, Nov 2022 Q9
+2 circle-angles: round window. Diameter, same segment, opp angles, centre, ext angle, equal chords, table of reasons.  Nov 2022 Q8, Jun 2026 Q9, Jun 2022 Q9
+3 centre-proof: clock face. Proof, 30 degree hours, algebra with reflex angle, rhombus OAQB gives 60.  Nov 2025 Q9, Nov 2023 Q8
+4 cyclic-proof: proof, trapezium in a circle in terms of x, AFOD cyclic by same seg.  Jun 2026 Q9, Jun 2023 Q9
+5 tangent-chord: rope and pulley. Proof, two tangents, length, kite gives DB parallel to OS.  Jun 2023 Q8, Nov 2025 Q9
+6 prove-cyclic: tangent and midpoint of chord; two altitudes.  Nov 2022 Q9, Jun 2026 Q10, Jun 2024 Q10
+7 prove-tangent: AB parallel to the tangent at C, P on AB produced, CP cuts at Q: CA is a tangent to circle AQP, CA^2 = CQ.CP.  Nov 2023 Q10
+8 proportion (merge with proportion-proof): farm with fences. Proof, EC, parallelogram DEFB, areas 2pq/(p+q)^2.  Nov 2024 Q10, Nov 2025 Q11, Jun 2023 Q8
+9 similar-circle (merge with similar-proof): dam, tangent path and secant paths. Proof, PT^2 = PA.PB, second secant, areas.  Nov 2025 Q11, Jun 2025 Q10, Jun 2022 Q10
+10 last-rider: bisector AD of angle A, tangent at D parallel to BC, AB.AC = AD.AE = AE^2 + BE.EC, DB^2 = DE.DA.  Nov 2024 Q11, Jun 2026 Q11, Nov 2022 Q10

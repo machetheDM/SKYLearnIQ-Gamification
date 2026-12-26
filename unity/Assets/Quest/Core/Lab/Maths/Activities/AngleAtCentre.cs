@@ -130,7 +130,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof: angle at the centre", Marks = 5, Level = 2, Ask = "O is the centre, and A, B and P are on the circle. Prove that `A hat(O) B = 2 A hat(P) B`. Fill the gaps.",
+                Concept = "Proof: angle at the centre", Marks = 5, Level = 1, Ask = "O is the centre, and A, B and P are on the circle. Prove that `A hat(O) B = 2 A hat(P) B`. Fill the gaps.",
                 Gaps = new Gaps
                 {
                     Rows = new[] { $"Draw PO and produce it to Q. | {R.Construction}", "In `tri AOP`: `OA = OP` | [0]", "`:. hat(A) = hat(P)_1` | [1]", "`hat(O)_1 = hat(A) + hat(P)_1` | [2]", "`:. hat(O)_1 =` [3] |", "In `tri BOP`, in the same way: [4] |", "`hat(O)_1 + hat(O)_2 = 2(hat(P)_1 + hat(P)_2)` |", "`:. A hat(O) B = 2 A hat(P) B` |" },

@@ -124,7 +124,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof: tan chord theorem", Marks = 5, Level = 2, Ask = "TA is a tangent to the circle with centre O. Prove that `hat(A)_1 = hat(B)`. Fill the gaps.",
+                Concept = "Proof: tan chord theorem", Marks = 5, Level = 1, Ask = "TA is a tangent to the circle with centre O. Prove that `hat(A)_1 = hat(B)`. Fill the gaps.",
                 Gaps = new Gaps
                 {
                     Rows = new[] { $"Draw the diameter AD, and join CD. | {R.Construction}", "`hat(A)_1 + hat(A)_2 = 90°` | [0]", "`A hat(C) D = 90°` | [1]", "`:. hat(A)_2 + hat(D) = 90°` | [2]", "`:. hat(A)_1 =` [3] |", "But `hat(D) = hat(B)` | [4]", "`:. hat(A)_1 = hat(B)` |" },
