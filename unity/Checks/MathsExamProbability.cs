@@ -234,5 +234,41 @@ public static partial class LabTests
                 var w = b.Q("Expected number from a probability"); int mine = (int)A("Expected number from a probability") + 5; w.Type($"{mine}"); w.Type($"{mine}"); var last = b.Q("Pay-out for a planned profit"); var four = NumbersList(e.Problem[3]); last.Type(Exact.Fixed(four[0] * four[1] * (100 - four[2]) / 100 / mine, 2)); Is(last.Got == 3, at + last.Feedback);
             }
         });
+        yield return ("exam-probability-seating: the answers agree with counting all the orders", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-probability-seating", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; var g = NumbersList(e.Problem[1]).Select(v => (int)v).ToArray(); int n = g[0], r = g[1], u = g[3], y = g[5]; Is(n == NumbersList(e.Problem[0])[0] && r + u + y == n && g[2] == 12 && g[4] == 11 && g[6] == 10, at + e.Problem[1]);
+                // All the orders: the number of ways to fill the rest, for every set of learners who sit already.
+                var ways = new double[1 << n]; ways[(1 << n) - 1] = 1; for (int set = (1 << n) - 2; set >= 0; set--) for (int i = 0; i < n; i++) if ((set >> i & 1) == 0) ways[set] += ways[set | 1 << i]; double all = ways[0]; Close(A("All in a row"), all, 0, at + "1.1");
+                // Every pattern of jackets has the same chance. Write them all down, seat by seat.
+                int patterns = 0, reds = 0, ends = 0; var row = new char[n]; bool Together(char k) { int i = Array.IndexOf(row, k), j = Array.LastIndexOf(row, k); return j - i + 1 == row.Count(x => x == k); }
+                void Fill(int i, int p, int q, int s) { if (i == n) { patterns++; if (Together('r')) reds++; if (row[0] == 'r' && row[n - 1] == 'b' && Together('y')) ends++; return; } if (p > 0) { row[i] = 'r'; Fill(i + 1, p - 1, q, s); } if (q > 0) { row[i] = 'b'; Fill(i + 1, p, q - 1, s); } if (s > 0) { row[i] = 'y'; Fill(i + 1, p, q, s - 1); } }
+                if (seed <= 60) { Fill(0, r, u, y); Close(A("One block"), all * reds / patterns, 0.01, at + "1.2"); Close(A("Rules for the ends, and a block"), (double)ends / patterns, 1e-12, at + "1.3"); }
+                // Every pair of seats for the two learners has the same chance.
+                var q5 = b.Q("Exactly so many between two"); var q7 = b.Q("At least so many between two, in this order"); int between = (int)NumbersList(q5.Ask)[0], least = q7.Ask.Contains("TWO OR") ? 2 : q7.Ask.Contains("THREE OR") ? 3 : 4;
+                double Part(Func<int, int, bool> f) { int yes = 0; for (int i = 0; i < n; i++) for (int k = 0; k < n; k++) if (i != k && f(i, k)) yes++; return (double)yes / (n * (n - 1)); }
+                Close(A("Not next to each other"), Part((i, k) => i - k != 1 && k - i != 1), 1e-12, at + "1.4"); Close(A("Exactly so many between two"), Part((i, k) => Enumerable.Range(0, n).Count(m => m > Math.Min(i, k) && m < Math.Max(i, k)) == between), 1e-12, at + "1.5"); Close(A("One directly after the other"), all * Part((i, k) => k == i + 1), 0.01, at + "1.6"); Close(A(q7.Concept), Part((i, k) => k > i && Enumerable.Range(0, n).Count(m => m > i && m < k) >= least), 1e-12, at + "1.7");
+                foreach (var q in b.E.Questions) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is == Judged.Wrong, $"{at}the slip {slip.Code} of {q.Number} ({slip.Typed()}) is not wrong"); b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 20, at + "all the marks");
+            }
+        });
+        yield return ("exam-probability-seating: the squares on the board are the seats in the boat, and a wrong total is followed through", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-probability-seating", seed); var s = b.E.Scene; string at = $"seed {seed}: "; int n = (int)NumbersList(((ExamProblem)b.E).Problem[0])[0]; double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; var crew = s.Props.Where(p => p.Model.Name == "ProbabilityLearner").ToArray(); int r = crew.Count(p => p["Shirt"].Colour == "DC2626"); Is(crew.Length == n, at + "the crew");
+                var x = Enumerable.Range(0, n).Select(i => (i - (n - 1) / 2.0) * 1.2).ToArray(); int Seat(Prop p) => Math.Abs(p.At.Z) < 0.01 ? Array.FindIndex(x, v => Math.Abs(v - p.At.X) < 0.01) : -1; int Squares(string colour) => s.Shapes.Count(c => c.Tap.StartsWith("pair") && c.Colour == colour);
+                string between = b.E.Readings[0].Name; b.Press("draw").Wait(4); Is(crew.Select(Seat).OrderBy(v => v).SequenceEqual(Enumerable.Range(0, n)), at + "everyone has a seat");
+                // Tap every pair that has one learner between them. The learners must sit there, and the marks are counted.
+                int marks = 0; for (int i = 0; i + 2 < n; i++) foreach (var (p, q) in new[] { (i, i + 2), (i + 2, i) }) { b.Press($"pair{p}-{q}").Wait(4); marks++; Is(Seat(crew[0]) == p && Seat(crew[r]) == q && crew.Select(Seat).Distinct().Count() == n && b.Read(between) == "1", $"{at}square {p}, {q}: seats {Seat(crew[0])}, {Seat(crew[r])}, {b.Read(between)} between"); }
+                Is(b.Read("Marked squares") == $"{marks}" && Squares("FACC15") == marks, at + "marks"); b.Press("clear").Set("first", 2).Set("second", n).Wait(4); Is(Seat(crew[0]) == 1 && Seat(crew[r]) == n - 1 && Squares("FACC15") == 0, at + "the sliders");
+                // Before an answer, the board shows nothing. After it, the green squares are the probability.
+                foreach (var q in b.E.Questions) { q.Show(); b.Wait(4); Is(Squares("22C55E") == 0 && Squares("FACC15") == 0, at + q.Number + " gives the pattern away"); var here = crew.Select(Seat).Where(v => v >= 0).ToArray(); Is(here.Distinct().Count() == here.Length, at + q.Number); }
+                foreach (string c in new[] { "Not next to each other", "Exactly so many between two", "At least so many between two, in this order" }) { b.Q(c).Prove(); b.Wait(0.1); Close(Squares("22C55E") / (double)(n * (n - 1)), A(c), 1e-9, at + c); } b.Q("One directly after the other").Prove(); b.Wait(0.1); Is(Squares("22C55E") == n - 1, at + "directly after");
+                b.Q("One block").Prove(); b.Wait(4); var red = crew.Take(r).Select(Seat).ToArray(); Is(red.Min() >= 0 && red.Max() - red.Min() == r - 1, at + "the block"); b.Q("Rules for the ends, and a block").Prove(); b.Wait(4); Is(crew.Single(p => Seat(p) == 0)["Shirt"].Colour == "DC2626" && crew.Single(p => Seat(p) == n - 1)["Shirt"].Colour == "2563EB", at + "the ends"); var yellow = crew.Where(p => p["Shirt"].Colour == "F5B81C").Select(Seat).ToArray(); Is(yellow.Max() - yellow.Min() == yellow.Length - 1, at + "the yellow block");
+                var one = b.Q("All in a row"); double wrong = Math.Pow(n, n); one.Type($"{wrong}"); one.Type($"{wrong}"); double all = Enumerable.Range(1, n).Aggregate(1.0, (p, q) => p * q);
+                foreach (string c in new[] { "Rules for the ends, and a block", "Exactly so many between two", "At least so many between two, in this order" }) { var q = b.Q(c); q.Type($"{Math.Round(A(c) * all)}/{wrong}"); Is(q.Got == q.Marks && q.Codes[0] == "follow-through", at + c + " " + q.Feedback); } var not = b.Q("Not next to each other"); not.Type($"1 - {Math.Round((1 - A(not.Concept)) * all)}/{wrong}"); Is(not.Got == 3, at + not.Feedback);
+            }
+        });
     }
 }
