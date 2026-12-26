@@ -142,3 +142,38 @@ def EuclidExamStationClock():
         a = math.pi / 2 - hour * math.pi / 6
         marks.append(lettering("number", str(hour), 0.95, (6.25 * math.cos(a), 0.26, 6.25 * math.sin(a)), ink))
     join("Numbers", marks)
+
+
+# ---- the round mosaic -----------------------------------------------------------------------------------------------------
+@model
+def EuclidExamMosaicWall():
+    """Room: the wall of a school hall with a round mosaic. The figure has a radius of 5 and its middle is the origin; two rings of tiles go around it."""
+    rnd = random.Random(21)
+    join("Wall", [box("wall", (80, 0.4, 60), (0, 0.8, 0), mat("Matte", "F2D7A2"))])
+    join("Plaster", [tube("plaster", 7.75, 0.14, (0, 0.54, 0), mat("Matte", "D9CDB8"), axis="Y", seg=72)])
+    join("Middle", [tube("middle", 6.02, 0.06, (0, 0.44, 0), mat("Flat", "FFFCF4"), axis="Y", seg=72)])
+
+    def tile(r0, r1, a, half, m):
+        def build(bm):
+            ends = [(r0, a - half), (r0, a + half), (r1, a + half * 0.98), (r1, a - half * 0.98)]
+            front, back = ([bm.verts.new((r * math.cos(t), y, r * math.sin(t))) for r, t in ends] for y in (0.38, 0.5))
+            bm.faces.new(front)
+            for k in range(4):
+                bm.faces.new((front[k], front[k - 1], back[k - 1], back[k]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        return from_bmesh("tile", build, m)
+
+    tiles, count = [], 60
+    for i in range(count):
+        a = 2 * math.pi * i / count
+        tiles.append(tile(6.08, 6.72, a, math.pi / count - 0.006, mat("Matte", ("C2410C", "F4B740", "1E6091", "F4B740")[i % 4])))
+        tiles.append(tile(6.8, 7.4, a + math.pi / count, math.pi / count - 0.006, mat("Matte", ("1E6091", "E8E2D4", "2F7D5B")[i % 3])))
+    join("Tiles", tiles)
+    # painted steps and triangles beside the mosaic
+    paint = []
+    for side in (-1, 1):
+        for row in range(-6, 7):
+            z, m = row * 1.5, mat("Matte", ("C2410C", "1E6091", "2F7D5B")[row % 3])
+            paint.append(box("step", (1.1, 0.04, 0.7), (side * (9.6 + 0.5 * (row % 2)), 0.6, z), m))
+            paint.append(box("line", (0.16, 0.04, 1.5), (side * 8.5, 0.6, z), mat("Matte", "3B2F2A")))
+    join("Paint", paint)

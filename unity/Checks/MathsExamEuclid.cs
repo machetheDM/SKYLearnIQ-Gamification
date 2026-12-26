@@ -105,5 +105,30 @@ public static partial class LabTests
                 string s = Notation.Split(b.Q("Reflex angle at the centre").Ask).First(t => t.Contains("=")).Split('=')[1].Replace("°", ""); return Exact.Num(Expr.Read(s.Replace("x", "(12.5)")).Value / 6, 2);
             });
         });
+        yield return ("exam-euclid-cyclic-proof: every angle is right when it is measured on the circle", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-cyclic-proof", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; double Size(string s) => EuclidBoard.Angle((p[$"{s[0]}"].x, p[$"{s[0]}"].y), (p[$"{s[1]}"].x, p[$"{s[1]}"].y), (p[$"{s[2]}"].x, p[$"{s[2]}"].y));
+                LabSlider Of(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double z = NumbersList(e.Problem[3]).Last(); Question corner = b.Q("Opposite angles in terms of x"), cross = b.Q("Angle between the diagonals"), centre = b.Q("Angle at the centre in terms of x"), cyclic = b.Q("Proof: a cyclic quadrilateral through the centre"), last = b.Q("Equal lines give the value of x");
+                // Figure 1: the steps of the proof hold for every place of N.
+                foreach (double v in new[] { Of("n").Min, Of("n").Value, Of("n").Max }) { b.Set("n", v).Wait(0.04); p = Pins(b); Close(Size("KOM"), 2 * Size("KNM"), 1e-6, at + ": O1 = 2N"); Close(360 - Size("KOM"), 2 * Size("KLM"), 1e-6, at + ": O2 = 2L"); Close(Size("KLM") + Size("KNM"), 180, 1e-6, at + ": L + N"); Is(Size("KOM") < 170, at + ": angle 1 is on the side of L"); foreach (string k in new[] { "K", "L", "M", "N" }) Close(p[k].radius, 5, 1e-9, at + ": on the circle"); }
+                // Figure 2: put the measured x into the answers, for every place of D.
+                cross.Show(); double Value(Question q, double x) => Expr.Read(q.Reply.Model.Replace("°", "").Replace("x", $"*({x:R})").Replace("- *", "- ").TrimStart('*')).Value; int equal = 0;
+                for (double v = Of("d").Min; v <= Of("d").Max + 1e-9; v += Of("d").Step)
+                {
+                    b.Set("d", v).Wait(0.02); p = Pins(b); double x = Size("ACD"); Close(Size("ACB"), z, 1e-6, at + ": ACB"); Close((p["B"].x - p["A"].x) * (p["C"].y - p["D"].y) - (p["B"].y - p["A"].y) * (p["C"].x - p["D"].x), 0, 1e-7, at + ": AB and DC are parallel"); foreach (string k in new[] { "A", "B", "C", "D" }) Close(p[k].radius, 5, 1e-9, at + ": on the circle");
+                    Close(Size("AFC"), 180, 1e-4, at + ": F on AC"); Close(Size("BFD"), 180, 1e-4, at + ": F on BD"); Close(Size("DAB"), Value(corner, x), 1e-6, at + ": DAB"); Close(Size("AFD"), Value(cross, x), 1e-6, at + ": AFD"); Close(Size("AOD"), Value(centre, x), 1e-6, at + ": AOD"); Close(Size("BDC"), x, 1e-6, at + ": BDC");
+                    var (cx, cy, r) = EuclidBoard.Through((p["A"].x, p["A"].y), (p["F"].x, p["F"].y), (p["D"].x, p["D"].y)); Close(Math.Sqrt(cx * cx + cy * cy), r, 1e-6, at + ": O is on the circle through A, F and D"); Is(Size("AFO") + Size("ADO") > 179.999 && Size("AFO") + Size("ADO") < 180.001 && Far(p["F"], p["O"]) > 0.8, at + ": AFOD is a quadrilateral in this order");
+                    if (Math.Abs(Far(p["A"], p["C"]) - Far(p["D"], p["C"])) < 1e-6) { equal++; Close(x, Expr.Read(last.Reply.Model).Value, 1e-6, at + ": x"); Is(Of("d").Text == "AC = DC", at + ": the slider says so"); } else Is(Of("d").Text == (Far(p["A"], p["C"]) < Far(p["D"], p["C"]) ? "AC is shorter than DC" : "AC is longer than DC"), $"{at}: {Of("d").Text}");
+                }
+                Is(equal == 1, at + ": AC = DC at one place"); last.Show(); b.Wait(0.04); p = Pins(b); Close(Far(p["A"], p["C"]), Far(p["D"], p["C"]), 1e-7, at + ": AC = DC"); Is(b.E.Readings.Skip(1).All(r => r.Value() == "?") && b.E.Scene.Signs.All(s => !s.Visible || !s.Text.Contains("°") || s.Text == $"{z}°"), at + ": the sizes stay hidden");
+                if (seed == 1) { foreach (var typed in new[] { $"{180 - z} - x", $"-x + {180 - z}°", $"180° - (x + {z}°)", $"180 - x - {z}" }) Is(corner.Reply.Judge(typed).Is != Judged.Wrong, typed + " isn't wrong"); foreach (var typed in new[] { "2x", "2*x", "x + x" }) Is(cross.Reply.Judge(typed).Is != Judged.Wrong, typed + " isn't wrong"); }
+            }
+        });
+        yield return ("exam-euclid-cyclic-proof: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-cyclic-proof", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
     }
 }
