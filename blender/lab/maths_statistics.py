@@ -174,3 +174,112 @@ def StatisticsBeach():
             palms += [pipe("leaf", [(x + 0.2, y, h), (x + 0.2 + math.cos(a) * 3, y + math.sin(a) * 3, h + 1.1), (x + 0.2 + math.cos(a) * 6, y + math.sin(a) * 6, h - 1.4)], 0.42, mat("Matte", "4B8B3B"), 5)]
     join("Palms", palms)
     join("Sky", [box("sky", (900, 0.1, 460), (0, 250, 100), mat("Flat", "C4E7FA")), tube("sun", 11, 0.2, (-70, 240, 90), mat("Flat", "FFF1B8"), "Y", 32)])
+
+
+# ---- a maize farm, for predictions with the line. 1 unit is about 18 cm: 100 cm on the axis is 5,5 units
+def blade(at, turn, long, wide, rise, m, cuts=5):
+    """One leaf of a maize plant: it goes up and out, and then hangs."""
+    def build(bm):
+        rows = []
+        for i in range(cuts + 1):
+            t = i / cuts
+            out, up, half = long * t, rise * (2.1 * t - 1.9 * t * t), wide / 2 * (0.5 + 1.6 * t - 2.05 * t * t)
+            c, s = math.cos(turn), math.sin(turn)
+            rows.append([bm.verts.new((at[0] + c * out - s * w, at[1] + s * out + c * w, at[2] + up + lift)) for w, lift in ((-half, 0.09 * wide), (0, 0), (half, 0.09 * wide))])
+        for p, q in zip(rows, rows[1:]):
+            for k in (0, 1):
+                bm.faces.new([bm.verts.new(v.co) for v in (p[k], q[k], q[k + 1], p[k + 1])])        # the other side
+                bm.faces.new((p[k], p[k + 1], q[k + 1], q[k]))
+    return from_bmesh("blade", build, m, smooth=True)
+
+
+def maize(x, y, h, seed, ripe, cuts=5, count=9, inks=("5E8C31", "2F8A34", "1F6B2A")):
+    """A maize plant of height h. A ripe one has a tassel and two cobs."""
+    rnd, parts = random.Random(seed), []
+    stalk, leaf, dark = (mat("Matte", c) for c in inks)
+    top = h * (0.84 if ripe else 0.72)
+    parts.append(tube("stalk", h * 0.022, top, (x, y, top / 2), stalk, seg=7, top=h * 0.008))
+    for i in range(count):
+        t = (i + 0.6) / count
+        parts.append(blade((x, y, top * (0.08 + 0.9 * t)), math.pi * (i % 2) + rnd.uniform(-0.5, 0.5), h * (0.15 + 0.15 * math.sin(math.pi * (0.2 + 0.7 * t))), h * 0.085, h * (0.1 + (0.17 * t if not ripe else 0.05)), leaf if i % 3 else dark, cuts))
+    if ripe:
+        straw = mat("Matte", "E3C36B")
+        for k in range(7):
+            a, lean = k * math.tau / 7, 0.055 if k else 0
+            parts.append(pipe("tassel", [(x, y, top), (x + math.cos(a) * h * lean * 0.6, y + math.sin(a) * h * lean * 0.6, top + h * 0.09), (x + math.cos(a) * h * lean, y + math.sin(a) * h * lean, h * (0.955 if k else 1))], h * 0.005, straw, 5))
+        for s, z in ((1, 0.44), (-1, 0.36)):
+            cob = lathe("cob", [(0, 0), (h * 0.02, h * 0.02), (h * 0.024, h * 0.07), (h * 0.012, h * 0.13), (0, h * 0.14)], mat("Matte", "A9C565"), at=(x + s * h * 0.028, y - h * 0.02, h * z), seg=10)
+            cob.rotation_euler = (0, s * 0.3, 0)
+            parts += [cob, ball("silk", h * 0.013, (x + s * h * 0.07, y - h * 0.02, h * (z + 0.135)), mat("Matte", "8C4A2F"))]
+    return parts
+
+
+@model
+def StatisticsMaizeField():
+    """Room: a maize farm with the ground cut open along y = 1,2. The land is at z = 0 behind the cut, and the soil below it is seen from the front."""
+    top, soil, deep, green = mat("Matte", "9A6B43"), mat("Matte", "7A4E30"), mat("Matte", "8F6240"), mat("Matte", "D3D6A6")
+    join("Ground", [box("land", (700, 26, 0.3), (0, 14.2, -0.15), top), box("veld", (900, 260, 0.3), (0, 157, -0.2), green), box("soil", (700, 0.4, 3.2), (0, 1.4, -1.75), soil), box("deep", (700, 0.4, 60), (0, 1.42, -33), deep)]
+         + [box("ridge", (700, 0.8, 0.35), (0, y, 0.05), soil) for y in (5, 9, 13, 17, 21, 25)])
+    rnd, rows = random.Random(12), []
+    for y, n, h in ((20, 26, 12.5), (25, 28, 13.5)):
+        for i in range(n):
+            x = -72 + 144 * i / (n - 1) + rnd.uniform(-0.8, 0.8)
+            rows += maize(x, y, h * rnd.uniform(0.88, 1.08), i + y, False, cuts=3, count=6, inks=("B9C98F", "A9C487", "9DBB7C"))
+    join("Rows", rows)
+    grey, lid = mat("Matte", "D9DADB"), mat("Matte", "B9BDC2")
+    silos = [tube("silo", 5, 46, (52 + 9.6 * i, 120, 23), grey, seg=24) for i in range(4)] + [box("house", (40, 7, 7), (66.4, 120, 49), lid), box("tower", (8, 8, 60), (92, 120, 30), grey)]
+    join("Silos", silos)
+    steel, pump = mat("Metal", "8A939D"), [(-58, 46)]
+    parts = []
+    for x, y in pump:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                parts.append(pipe("leg", [(x + sx * 3, y + sy * 3, 0), (x + sx * 0.3, y + sy * 0.3, 30)], 0.18, steel, 5))
+        for z, w in ((8, 2.3), (16, 1.55), (23, 0.95)):
+            parts += [box("bar", (2 * w, 0.2, 0.2), (x, y + s * w, z), steel) for s in (-1, 1)]
+        for k in range(14):
+            a = k * math.tau / 14
+            fan = box("fan", (1.1, 0.08, 3.4), (x + math.sin(a) * 3.3, y - 1.2, 30.5 + math.cos(a) * 3.3), mat("Metal", "C9CED4"))
+            fan.rotation_euler = (0, a, 0)
+            parts.append(fan)
+        parts += [box("tail", (5, 0.1, 2.2), (x + 6.2, y + 0.4, 30.5), mat("Paint", "B4532E")), tube("tank", 5, 5, (x + 13, y, 2.5), mat("Matte", "A9B0A6"), seg=24)]
+    join("Pump", parts)
+    join("Sky", [box("sky", (900, 0.1, 460), (0, 290, 100), mat("Flat", "CFE8F7"))])
+
+
+@model
+def StatisticsMaize():
+    """A young maize plant, 10 tall, with its foot at the origin."""
+    parts = maize(0, 0, 10, 3, False)
+    tip = max(v.co.z for o in parts[1:] for v in o.data.vertices)        # the highest leaf counts as the height of a plant
+    for o in parts:
+        o.scale = [10 / tip * k for k in o.scale]
+        o.location = [10 / tip * k for k in o.location]
+    print("the highest leaf was at", round(tip, 2))
+    join("Plant", parts)
+
+
+@model
+def StatisticsMaizeRipe():
+    """A full-grown maize plant with a tassel and cobs, 10 tall."""
+    join("Plant", maize(0, 0, 10, 5, True, count=11))
+
+
+@model
+def StatisticsPole():
+    """A measuring pole of 5 m: 27,5 tall, red and white, one band for each half metre."""
+    join("Pole", [box("band", (0.7, 0.3, 2.75), (0, 0, 1.375 + 2.75 * i), mat("Paint", "DC2626" if i % 2 else "F8FAFC")) for i in range(10)] + [box("tick", (1.3, 0.32, 0.12), (0, 0, 5.5 * i), DARK) for i in range(1, 6)])
+
+
+@model
+def StatisticsFarmer():
+    """A farmer, 170 cm: 9,35 tall, facing the viewer."""
+    skin, suit, hat, boot = mat("Matte", "6B4128"), mat("Matte", "2F5D8C"), mat("Matte", "D8B878"), mat("Matte", "33261C")
+
+    def small(name, at, m, scale):
+        return from_bmesh(name, lambda bm: (bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1), bmesh.ops.scale(bm, vec=scale, verts=bm.verts)), m, at=at, smooth=True)
+    parts = [pipe("leg", [(s * 0.45, 0, 4.6), (s * 0.5, -0.05, 2.4), (s * 0.5, 0, 0.5)], 0.42, suit, 10) for s in (-1, 1)] + [small("boot", (s * 0.5, -0.25, 0.28), boot, (0.42, 0.75, 0.32)) for s in (-1, 1)]
+    parts += [small("body", (0, 0, 5.8), suit, (1.0, 0.65, 1.75)), tube("neck", 0.3, 0.8, (0, 0, 7.5), skin, seg=10), small("head", (0, -0.03, 8.25), skin, (0.55, 0.6, 0.72))]
+    parts += [pipe("arm", [(s * 0.85, 0, 6.9), (s * 1.25, -0.05, 5.6), (s * 1.15, -0.35, 4.3)], 0.27, suit, 8) for s in (-1, 1)] + [small("hand", (s * 1.14, -0.4, 4.05), skin, (0.24, 0.24, 0.3)) for s in (-1, 1)]
+    parts += [lathe("hat", [(0, 0.75), (0.5, 0.68), (0.6, 0.12), (1.25, 0), (1.25, -0.06), (0, -0.02)], hat, at=(0, 0, 8.62), seg=20)]
+    join("Body", parts)

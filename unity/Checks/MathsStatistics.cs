@@ -161,6 +161,62 @@ public static partial class LabTests
             for (int i = 1; i <= 8; i++) b.Set("day", i).Set("sold", 100 - 9 * i); double before = NumbersList(b.Read("`r`"))[0]; var grip = s.Handles.First(h => h.Id == "day1"); b.Wait(0.1); var eye = grip.At + new V3(0, 0, -30); s.Drag("day1", eye, plane.At(20, 111, 9) - eye); b.Wait(0.1); Is(s.Handles.First(h => h.Id == "day1").At.Y > plane.At(0, 110).Y, "dragged");
             var q = b.Q("Equation of the least squares line"); q.Type("y = 90 - 1,5x"); q.Type("y = 90 - 1,5x"); Is(q.Closed && q.Got == 0, "a wrong line"); var p = b.Q("Predicting with the line"); double at = NumbersList(p.Ask)[0]; p.Type((90 - 1.5 * at).ToString(System.Globalization.CultureInfo.InvariantCulture)); Is(p.Got == 2, "consistent accuracy");
         });
+        yield return ("predict-or-not: the line is close inside the data and far off outside, and the soil changes r but not the line", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("predict-or-not", seed); var s = b.E.Scene; var plane = s.Planes[0]; double One(string n) => NumbersList(b.Read(n))[0];
+                Is(b.Read("Real plant") == "?", "hidden"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "decide first");
+                foreach (int x in new[] { 6, 9 }) { b.Set("age", x).Press("trust"); double off = Math.Abs(One("Line says") - One("Real plant")); Is(b.E.Message.Contains($"the line is {off} cm off"), $"seed {seed}: {b.E.Message}"); b.Record(); Close(b.E.Table.Rows.Last()[3].Number, off, 1e-9, "the table agrees with the readings"); } b.Set("age", 8).Press("trust"); b.E.Record(); Is(b.E.Table.Rows.Count == 2, "two ages inside are enough"); b.Set("age", 20).Press("doubt").Wait(3);
+                // The plant beside the pole is as high as the reading says, on the scale of the axis.
+                var plant = s.Props.Single(p => p.Visible && p.Model.Name.StartsWith("StatisticsMaize")); Close(plant.Scale * 10, plane.At(0, One("Real plant")).Y, 0.05, "the plant on the scale of the axis"); b.Record(); b.Set("age", 1).Press("doubt").Record(); Is(b.E.QuestionsOpen, "open");
+                var rows = b.E.Table.Rows; double Off(int i) => rows[i][3].Number; Is(Off(0) <= 20 && Off(1) <= 20 && Off(2) >= 100, $"seed {seed}: {Off(0)}, {Off(1)}, {Off(2)}"); foreach (var row in rows) Close(Math.Abs(row[1].Number - row[2].Number), row[3].Number, 1e-9, "the difference");
+                // The heights that the learner sees rise with the age, and the line in the formula gives the readings.
+                double last = -1; for (int x = 0; x <= 20; x++) { b.Set("age", x == 0 ? 1 : 0).Set("age", x); b.Press("trust"); double h = One("Real plant"); Is(h >= last - 14 && h >= 0 && h < 330, $"seed {seed}: {h} cm at {x} weeks"); last = h; var f = NumbersList(b.E.Formula()); Is(Math.Abs(f.Last() - One("Line says")) <= 0.51, b.E.Formula()); }
+                // Other soil: the same line by the normal equations from the points in the scene, and a smaller r.
+                b.Press("uneven"); double before = 1, a0 = 0, g0 = 0;
+                for (int k = 1; k <= 5; k++)
+                {
+                    b.Set("soil", k).Wait(0.05); var p = StatisticsDots(b.E).ToList(); Is(p.Count == 10 && p.All(q => q.y > 0), $"seed {seed}: ten plants above the ground"); var (a, g, r) = StatisticsNormal(p); if (k == 1) { a0 = a; g0 = g; }
+                    Close(a, a0, 1e-6, "a stays"); Close(g, g0, 1e-6, "b stays"); Is(r < before, "r falls"); before = r; Close(One("`r`"), r, 0.0051, "r"); Is(k > 1 || r > 0.98, "strong"); Is(k < 5 || r < 0.8, "weaker");
+                    double x = 9; b.Set("age", x); var range = NumbersList(b.Read("Real plant")); Is(p.Where(q => q.x == x).All(q => q.y >= range[0] - 0.51 && q.y <= range[1] + 0.51), "the plants of that age are in the range");
+                }
+                b.Press("odd").Wait(0.05); double with = One("`r`"); Is(with < 0.9, $"seed {seed}: the odd plant makes r {with}"); b.Press("out").Wait(0.05); Is(One("`r`") >= 0.98, "without it"); b.Press("back");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 15, "100%");
+            }
+        });
+        yield return ("predict-or-not: the answers are right by another method", () =>
+        {
+            string D(double v, int n) => v.ToString("F" + n, System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',');
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("predict-or-not", seed); Question Q(string c) => b.Q(c); var first = Q("The line without the outlier"); var nine = first.Ask.Split('(').Skip(2).Take(9).Select(t => NumbersIn(t.Split(')')[0])).ToList(); Is(nine.Count == 9 && nine.Select(p => p.x).Distinct().Count() == 9, "nine deliveries");
+                // The outlier is the point that leaves the strongest correlation when it is taken out.
+                var gone = nine.OrderByDescending(p => StatisticsNormal(nine.Where(q => q.x != p.x)).r).First(); var eight = nine.Where(q => q.x != gone.x).ToList(); var (a, g, r) = StatisticsNormal(eight); var all = StatisticsNormal(nine); Is(first.Working()[0].Contains($"({gone.x} ; {gone.y})"), $"seed {seed}: outlier {gone.x} ; {gone.y}, not {first.Working()[0]}");
+                Is(first.Reply.Judge($"y = {D(a, 2)} + {D(g, 2)}x").Is == Judged.Right && first.Reply.Judge($"y = {D(g, 5)}x + {D(a, 5)}").Is == Judged.Right && first.Reply.Judge($"y = {D(all.a, 2)} + {D(all.b, 2)}x").Is == Judged.Wrong, "the line");
+                Is(g > all.b && 1 - r < 1 - all.r && r > 0.95 && Q("What an outlier does").Options[Q("What an outlier does").Right] == "The line becomes steeper, and `r` moves closer to 1", "steeper, and stronger");
+                var more = Q("Using the gradient"); double km = NumbersList(more.Ask)[0], near = eight.Average(p => p.x); double At(double x) => a + g * x; foreach (double v in new[] { At(near + km) - At(near), km * Math.Round(g, 2), km * Math.Round(g, 2) + 0.05 }) Is(more.Reply.Judge(D(v, 2)).Is == Judged.Right, "longer"); Is(more.Reply.Judge(D(At(km), 2)).Is == Judged.Wrong, "not the time itself"); Close(NumbersList(more.Working()[1]).Last(), km * NumbersList(more.Working()[1])[1], 1e-6, "the working agrees with itself");
+                var span = Q("Interpolation").Reply; double lo = eight.Min(p => p.x), hi = eight.Max(p => p.x); Is(gone.x > lo && gone.x < hi, "the outlier is no end"); Is(span.Judge($"{lo} ≤ x ≤ {hi}").Is == Judged.Right && span.Judge($"x ∈ [{lo} ; {hi}]").Is == Judged.Right && span.Judge($"0 ≤ x ≤ {hi}").Is == Judged.Wrong, "interval"); Is(NumbersList(Q("Extrapolation").Ask)[0] > 3 * hi - 1, "far outside");
+                var s = Q("Strength of the correlation"); var rs = s.Options.Select(o => Math.Abs(NumbersList(o)[0])).ToList(); Is(rs.IndexOf(rs.Max()) == s.Right && rs.Distinct().Count() == 4, "strongest");
+            }
+        });
+        yield return ("predict-or-not: the odd plant can be dragged, follow-through, and the way back from the questions", () =>
+        {
+            var b = new Bench("predict-or-not", 4); foreach (int x in new[] { 5, 10, 2, 18 }) b.Set("age", x).Press("doubt").Record(); var s = b.E.Scene; var plane = s.Planes[0]; b.Press("odd").Wait(0.1); double middle = NumbersList(b.E.Formula()).Last();
+            var eye = s.Handles.First(h => h.Id == "oddplant").At + new V3(0, 0, -30); s.Drag("oddplant", eye, plane.At(20, 60, 8) - eye); b.Wait(0.1); Is(b.Read("Real plant").StartsWith("60") && NumbersList(b.E.Formula()).Last() < middle, "far to the right the odd plant turns the line more"); b.E.Record(); Is(b.E.Table.Rows.Count == 4, "no record here");
+            var q = b.Q("The line without the outlier"); q.Type("y = 9 + 1,4x"); q.Type("y = 9 + 1,4x"); Is(q.Closed && q.Got == 0, "a wrong line"); var p = b.Q("Using the gradient"); p.Type((1.4 * NumbersList(p.Ask)[0]).ToString(System.Globalization.CultureInfo.InvariantCulture)); Is(p.Got == 2, "consistent accuracy");
+            foreach (var one in b.E.Questions) { one.Show?.Invoke(); b.Wait(0.1); if (one.Show != null && one.Concept != "Strength of the correlation") Is(b.Read("`r`") == "?" , one.Concept); one.Prove?.Invoke(); b.Wait(0.1); }
+            b.Press("back").Set("age", 7).Press("trust").Record(); Is(StatisticsDots(b.E).Count() == 10, "the plants are back");
+        });
+    }
+
+    /// <summary>The black points of the data that are seen on the plane.</summary>
+    static IEnumerable<(double x, double y)> StatisticsDots(Experiment e) => e.Scene.Shapes.Where(q => q.Visible && q.Colour == "0F172A" && q.At.Length > 0.01).Select(q => e.Scene.Planes[0].Of(q.At)).Select(q => (Math.Round(q.x, 6), q.y));
+    /// <summary>a, b and r from the normal equations, with Cramer's rule.</summary>
+    static (double a, double b, double r) StatisticsNormal(IEnumerable<(double x, double y)> data)
+    {
+        double n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; foreach (var (x, y) in data) { n++; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; }
+        double det = n * sxx - sx * sx, g = (n * sxy - sx * sy) / det, other = (n * sxy - sx * sy) / (n * syy - sy * sy); return ((sy * sxx - sx * sxy) / det, g, Math.Sign(g) * Math.Sqrt(g * other));
     }
 
     static double StatisticsMedian(IEnumerable<double> x) { var s = x.ToList(); while (s.Count > 2) { s.Remove(s.Max()); s.Remove(s.Min()); } return s.Average(); }

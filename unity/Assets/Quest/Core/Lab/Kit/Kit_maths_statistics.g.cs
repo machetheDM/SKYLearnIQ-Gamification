@@ -16,6 +16,11 @@ namespace Quest.Lab
             new Model("StatisticsRun", new[] { "Board", "Finish", "Flags", "Ground", "Hills", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("StatisticsRunner", new[] { "Body", "LegA", "LegB", "Shirt" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("StatisticsBeach", new[] { "Board", "Cart", "Ground", "Palms", "Shades", "Sky" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsMaizeField", new[] { "Ground", "Pump", "Rows", "Silos", "Sky" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsMaize", new[] { "Plant" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsMaizeRipe", new[] { "Plant" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsPole", new[] { "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("StatisticsFarmer", new[] { "Body" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
