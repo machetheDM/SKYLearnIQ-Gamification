@@ -34,6 +34,14 @@ namespace Quest.Lab
 
         /// <summary>A number as a fraction with a small number below the line, or as a decimal when there is none.</summary>
         public static string Neat(double v) { for (int k = 1; k <= 60; k++) if (Math.Abs(v * k - Math.Round(v * k)) < 1e-9) return new Fraction((long)Math.Round(v * k), k).ToString(); return Num(v, 6); }
+
+        /// <summary>The places between −20 and 20 where a function is 0 and changes its sign.</summary>
+        public static List<double> Zeros(Func<double, double> f)
+        {
+            var all = new List<double>(); const double step = 0.0137;
+            for (double a = -20; a < 20; a += step) if (f(a) > 0 != f(a + step) > 0) { double low = a, high = a + step; bool up = f(high) > 0; for (int i = 0; i < 50; i++) { double mid = (low + high) / 2; if (f(mid) > 0 == up) high = mid; else low = mid; } all.Add((low + high) / 2); }
+            return all;
+        }
     }
 
     /// <summary>Solid ground under a graph of a plane that stands upright: its front, and its top that runs back.</summary>
