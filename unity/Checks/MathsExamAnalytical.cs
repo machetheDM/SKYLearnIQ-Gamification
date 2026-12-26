@@ -41,5 +41,44 @@ public static partial class LabTests
                 angle.Type("63,4"); Is(angle.Got == 2 && angle.Codes[0] == "follow-through", "63,4° follows from a gradient of 2");
             }
         });
+        yield return ("exam-analytical-triangle-farm: the answers agree with the map, measured another way", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-triangle-farm", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double V(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                var n = NumbersList(string.Join(" ", Notation.Split(e.Problem[0]).Where((_, i) => i % 2 == 1))); var A = (x: n[0], y: n[1]); var B = (x: n[2], y: n[3]); var C = (x: n[4], y: n[5]); seen.Add(e.Problem[0]);
+                foreach (var p in new[] { A, B, C }) Is(e.Scene.Props.Any(q => q.Model.Name == "AnalyticalPost" && q.At.X == p.x && q.At.Z == p.y), at + "a post stands at each corner");
+                double Far((double x, double y) p, (double x, double y) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)); double Heron(double p, double q, double r) { double s = (p + q + r) / 2; return Math.Sqrt(s * (s - p) * (s - q) * (s - r)); }
+                double c = Far(A, B), a = Far(B, C), d = Far(A, C); Close(V("Length of a side"), c, 1e-9, at + "AB");
+                // The gate stands on the fence: the two parts together are as long as BC, and it is where the scene has it.
+                var G = (x: V("Point on a line"), y: NumbersList(Notation.Split(e.Problem[1])[1])[0]); Close(Far(B, G) + Far(G, C), a, 1e-9, at + "G is between B and C"); var gate = e.Scene.Props.First(q => q.Model.Name == "AnalyticalGate"); Is(Math.Abs(gate.At.X - G.x) < 1e-9 && Math.Abs(gate.At.Z - G.y) < 1e-9, at + "the gate in the scene");
+                // Inclination: turning the x-axis by it gives the direction of BC.
+                double t = V("Inclination of a side") * Math.PI / 180, off = (Math.Cos(t) * (C.y - B.y) - Math.Sin(t) * (C.x - B.x)) / a; Is(Math.Abs(off) < 0.0009 && t > 0 && t < Math.PI, at + "inclination");
+                // The pipe goes through the middles of AC and of AB.
+                var line = Expr.Read(b.Q("Parallel line through a midpoint").Reply.Model.Split('=')[1]); Close(line.At(_ => (A.x + C.x) / 2), (A.y + C.y) / 2, 1e-9, at + "the pipe at M"); Close(line.At(_ => (A.x + B.x) / 2), (A.y + B.y) / 2, 1e-9, at + "the pipe at N");
+                Close(V("Angle of a triangle"), Math.Acos((a * a + c * c - d * d) / (2 * a * c)) * 180 / Math.PI, 0.0501, at + "the angle with the cosine rule");
+                Close(V("Ratio of areas"), Heron(c, Far(B, G), Far(A, G)) / Heron(a, c, d), 1e-7, at + "areas with Heron's formula");
+                var W = NumbersIn(b.Q("Equally far from three points").Reply.Model); Close(Far(W, A), Far(W, B), 1e-9, at + "WA = WB"); Close(Far(W, C), Far(W, B), 1e-9, at + "WC = WB");
+                // The equations in the solution of 1.7 are true at W.
+                foreach (int i in new[] { 1, 2, 3 }) { var side = Notation.Split(b.Q("Equally far from three points").Working()[i]).Last(s => s.Contains("=") && !s.Contains("WA") && !s.Contains("WC")).Split('='); double At(string s) => Expr.Read(s).At(v => v == "x" ? W.x : W.y); Close(At(side[0]), At(side[1]), 1e-9, at + "an equation for W"); }
+            }
+            Is(seen.Count > 120, $"{seen.Count} different farms");
+        });
+        yield return ("exam-analytical-triangle-farm: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-triangle-farm", seed); var n = NumbersList(string.Join(" ", Notation.Split(((ExamProblem)b.E).Problem[0]).Where((_, i) => i % 2 == 1)));
+                // An inclination that is 10° too large or too small changes the angle at B by 10°.
+                var q = b.Q("Inclination of a side"); double t = Expr.Read(q.Reply.Model).Value, wrong = t > 90 ? t - 10 : t + 10, other = Math.Atan2(n[1] - n[3], n[0] - n[2]) * 180 / Math.PI; if (other < 0) other += 180;
+                q.Type(Exact.Num(wrong, 1)); q.Type(Exact.Num(wrong, 1)); Is(q.Closed && q.Got == 0, $"seed {seed}: the inclination is wrong");
+                double right = Expr.Read(b.Q("Angle of a triangle").Reply.Model).Value, turn = Math.Abs(t - other), mine = Math.Abs(wrong - other); if (Math.Abs(turn - right) > 0.2) mine = 180 - mine;
+                b.Q("Angle of a triangle").Type(Exact.Num(mine, 1)); Is(b.Q("Angle of a triangle").Got == 4, $"seed {seed}: {mine} follows from {wrong}, but {b.Q("Angle of a triangle").Feedback}");
+                // Another k between B and C gives another share of the farm.
+                var k = b.Q("Point on a line"); double low = Math.Min(n[2], n[4]), high = Math.Max(n[2], n[4]); int bad = Enumerable.Range((int)low + 1, (int)(high - low) - 1).First(v => v != Expr.Read(k.Reply.Model).Value); k.Type($"{bad}"); k.Type($"{bad}");
+                b.Q("Ratio of areas").Type(new Fraction((long)(bad - n[2]), (long)(n[4] - n[2])).ToString()); Is(b.Q("Ratio of areas").Got == 3, $"seed {seed}: the ratio follows from k = {bad}");
+            }
+        });
     }
 }

@@ -54,3 +54,11 @@ def AnalyticalFarm():
     """A small farmhouse with a red roof and a water tank, drawn larger than it is."""
     roof = side_profile("roof", [(-0.42, 0.34), (0.42, 0.34), (0, 0.62)], 0.62, mat("Matte", "B45339"), bevel=0.01)
     join("House", [box("walls", (0.72, 0.5, 0.36), (0, 0, 0.17), mat("Matte", "F1E9DA"), 0.01), roof, box("door", (0.12, 0.02, 0.22), (0, -0.255, 0.11), mat("Matte", "6B4A2F")), *[box("window", (0.13, 0.02, 0.11), (s * 0.21, -0.255, 0.2), mat("Matte", "4B6E8A")) for s in (-1, 1)], tube("tank", 0.13, 0.34, (0.56, 0.1, 0.17), mat("Paint", "3F7D58"), seg=14)])
+
+
+@model
+def AnalyticalGate():
+    """A white farm gate between two posts. Its middle is the origin and it lies along x, 0.6 units wide."""
+    white, wood = mat("Paint", "F8FAFC"), mat("Matte", "7A5230")
+    join("Gate", [tube("post", 0.06, 0.62, (s * 0.3, 0, 0.27), wood, seg=10) for s in (-1, 1)] + [box("bar", (0.54, 0.03, 0.05), (0, 0, z), white) for z in (0.12, 0.25, 0.38)]
+         + [pipe("brace", [(-0.26, -0.02, 0.1), (0.26, -0.02, 0.4)], 0.018, white, 6)] + [box("side", (0.035, 0.035, 0.33), (s * 0.25, 0, 0.25), white) for s in (-1, 1)])

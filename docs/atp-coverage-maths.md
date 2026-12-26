@@ -131,8 +131,8 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Distance, midpoint, gradient; collinear points | `town-map`, `exam-analytical-triangle-farm`\* |
-| Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`\*, `exam-analytical-parallelogram-roof`\* |
+| Distance, midpoint, gradient; collinear points | `town-map`, `exam-analytical-triangle-farm` |
+| Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`, `exam-analytical-parallelogram-roof`\* |
 | Median, altitude and perpendicular bisector of a side of a triangle, as equations | `triangle-lines`, `town-map` |
 | Horizontal and vertical lines: gradient 0 or not defined, inclination 0° or 90° | `triangle-lines`, `inclination-boom` |
 | Inclination of a line, and angles between lines | `inclination-boom`, `exam-analytical-inclination`\* |
