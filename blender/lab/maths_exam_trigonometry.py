@@ -1,4 +1,6 @@
 """Models that only the Mathematics exam problems of the topic Trigonometry need. See docs/maths-authoring.md."""
+import random
+
 from .kit import *  # noqa: F401,F403
 
 
@@ -355,3 +357,78 @@ def TrigonometryBeacon():
     """A small beacon on three legs. Its middle is the origin and it stands on z = 0."""
     dark, red = mat("Paint", "334155"), mat("Paint", "DC2626")
     join("Beacon", [pipe("leg", [(0, 0, 0.5), (0.3 * math.cos(math.tau * k / 3 + 0.5), 0.3 * math.sin(math.tau * k / 3 + 0.5), 0)], 0.03, dark, 6) for k in range(3)] + [tube("box", 0.17, 0.2, (0, 0, 0.56), mat("Paint", "F8FAFC"), seg=20), tube("lamp", 0.1, 0.12, (0, 0, 0.72), red, seg=20)])
+
+
+# ---- exam-trig-tower-letters: a mast in a school park, seen from any side. 1 unit is 2 m, and the mast stands at the origin.
+@model
+def TrigonometrySchoolPark():
+    """Room: level grass around a school, with trees, low hills and sky on all sides. The ground is at z = 0. Nothing high stands within 34 units of the origin."""
+    rnd = random.Random(5)
+    lawn, bark = mat("Matte", "B4CB92"), mat("Matte", "7A5A3A")
+    join("Ground", [tube("ground", 96, 0.2, (0, 0, -0.11), lawn, seg=64)] + [tube("patch", r, 0.02, (d * math.cos(a), d * math.sin(a), -0.006), mat("Matte", "BDD29D"), seg=18) for d, a, r in ((13 + i % 4 * 12, i * math.tau / 24 + rnd.uniform(-0.05, 0.05), rnd.uniform(1.6, 3.4)) for i in range(24))])
+    trees = []
+    for i in range(38):
+        d, a, k = rnd.uniform(40, 66), (i + rnd.uniform(-0.3, 0.3)) * math.tau / 38, rnd.uniform(0.9, 1.6)
+        x, y = d * math.cos(a), d * math.sin(a)
+        if y > 30 and abs(x) < 24:
+            continue
+        trees.append(tube("trunk", 0.16 * k, 2.0 * k, (x, y, k), bark, seg=6))
+        for dx, dz, r in ((0, 2.6, 1.2), (0.8, 2.2, 0.8), (-0.7, 2.1, 0.9)):
+            trees.append(from_bmesh("crown", lambda bm, r=r * k: bmesh.ops.create_uvsphere(bm, u_segments=9, v_segments=6, radius=r), mat("Matte", ("7D9E52", "8FAE5E", "6E8F49")[i % 3]), at=(x + dx * k, y, dz * k), smooth=True))
+    join("Trees", trees)
+    school = []
+    for x, w, c in ((-13, 11, "F3E6CF"), (0, 12, "EBD9BC"), (13, 11, "F3E6CF")):
+        school += [box("block", (w, 4, 3), (x, 48, 1.5), mat("Matte", c)), side_profile("roof", [(-w / 2 - 0.4, 0), (-w / 2 + 1.5, 1.3), (w / 2 - 1.5, 1.3), (w / 2 + 0.4, 0)], 4.8, mat("Matte", "A5523A"), at=(x, 48, 3), bevel=0.02)]
+        n = int(w / 2)
+        school += [box("glass", (1.1, 0.08, 1.1), (x + (k - (n - 1) / 2) * 1.9, 45.97, 1.7), mat("Matte", "6F93AB")) for k in range(n)]
+    join("School", school)
+    play = []
+    for x, y, c in ((-35, 12, "2F6DA8"), (34, -14, "D9A441"), (-31, -24, "C2552D")):          # swings
+        play += [pipe("frame", [(x - 1.8, y + s, 0), (x - 1.8, y, 2.4), (x + 1.8, y, 2.4), (x + 1.8, y + s, 0)], 0.07, mat("Paint", c), 6) for s in (-0.9, 0.9)]
+        play += [pipe("rope", [(x + dx, y, 2.4), (x + dx, y, 0.6)], 0.02, DARK, 4) for dx in (-1.0, -0.5, 0.5, 1.0)] + [box("seat", (0.6, 0.25, 0.05), (x + dx, y, 0.6), WOOD) for dx in (-0.75, 0.75)]
+    join("Swings", play)
+    hills = [from_bmesh("hill", lambda bm, r=rnd.uniform(16, 26), k=rnd.uniform(0.14, 0.3): (bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=10, radius=r), bmesh.ops.scale(bm, vec=(1, 1, k), verts=bm.verts)), mat("Matte", ("9DB287", "A9BC93")[i % 2]), at=(84 * math.cos(i * math.tau / 18), 84 * math.sin(i * math.tau / 18), 0), smooth=True) for i in range(18)]
+    join("Hills", hills)
+    join("Sky", [lathe("sky", [(112, -2), (112, 60), (113, 60), (113, -2), (112, -2)], mat("Flat", "CDE6F5"), seg=48)])
+
+
+@model
+def TrigonometryMast():
+    """A round steel mast at the origin. The part Mast is 1 unit high: stretch it. The part Head has its tip at the origin: move it to the top."""
+    steel, orange = mat("Paint", "CBD5E1"), mat("Paint", "EA7317")
+    join("Mast", [tube("pole", 0.075, 0.99, (0, 0, 0.495), steel, seg=18, top=0.055)], (0, 0, 0))
+    join("Head", [tube("cap", 0.085, 0.16, (0, 0, -0.1), orange, seg=18), ball("knob", 0.05, (0, 0, -0.05), orange)], (0, 0, 0))
+    join("Base", [tube("plate", 0.2, 0.05, (0, 0, 0.02), mat("Matte", "B9BEC5"), seg=24)] + [tube("bolt", 0.02, 0.06, (0.15 * math.cos(a), 0.15 * math.sin(a), 0.06), DARK, seg=8) for a in (0.4, 1.97, 3.54, 5.11)])
+
+
+@model
+def TrigonometryPeg():
+    """A steel peg with a ring in the ground. The ring touches the origin."""
+    orange, steel = mat("Paint", "EA7317"), mat("Paint", "64748B")
+    join("Peg", [tube("plate", 0.13, 0.03, (0, 0, 0.012), steel, seg=16), tube("peg", 0.045, 0.1, (0, 0, 0.05), orange, seg=12)])
+
+
+# ---- exam-trig-net-stage: a film screen in the same school park. 1 unit is 2 m.
+@model
+def TrigonometryFilmScreen():
+    """A screen that stands in the plane y = 0. The parts Cloth, Left and Right are 1 unit high and the Cloth is 1 unit wide from x = 0: stretch them. Move Right and FootRight to the other side."""
+    dark, white = mat("Paint", "334155"), mat("Matte", "F8FAFC")
+    join("Cloth", [box("cloth", (1, 0.02, 1), (0.5, 0.03, 0.5), white)], (0, 0, 0))
+    for name in ("Left", "Right"):
+        join(name, [tube("post", 0.035, 1, (0, 0.06, 0.5), dark, seg=12)], (0, 0, 0))
+    for name in ("FootLeft", "FootRight"):
+        join(name, [box("foot", (0.1, 0.9, 0.05), (0, 0.3, 0.025), dark, 0.01)], (0, 0, 0))
+
+
+@model
+def TrigonometryProjector():
+    """A film projector on a low box. The origin is on the ground in the middle of it, and the lens looks along the blender axis y."""
+    dark, body = mat("Matte", "1F2937"), mat("Paint", "F8FAFC")
+    join("Projector", [box("crate", (0.34, 0.3, 0.16), (0, 0, 0.08), mat("Matte", "C99C5F"), 0.015), box("body", (0.3, 0.24, 0.11), (0, 0, 0.215), body, 0.02), tube("lens", 0.045, 0.08, (0.06, 0.14, 0.22), dark, axis="Y", seg=16), box("slots", (0.12, 0.245, 0.04), (-0.07, 0, 0.215), dark, 0.005)])
+
+
+@model
+def TrigonometryCampChair():
+    """A folding chair for a person who watches a film. It stands on the origin and looks along the blender axis y."""
+    frame, cloth = mat("Paint", "64748B"), mat("Matte", "C2552D")
+    join("Chair", [box("seat", (0.28, 0.26, 0.025), (0, 0, 0.24), cloth, 0.008), box("back", (0.28, 0.025, 0.24), (0, -0.14, 0.42), cloth, 0.008)] + [pipe("leg", [(s * 0.14, -0.14, 0.54), (s * 0.14, -0.14, 0.0)], 0.013, frame, 6) for s in (-1, 1)] + [pipe("leg", [(s * 0.14, 0.13, 0.24), (s * 0.14, 0.13, 0.0)], 0.013, frame, 6) for s in (-1, 1)])
