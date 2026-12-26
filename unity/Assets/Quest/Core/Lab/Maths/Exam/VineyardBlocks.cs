@@ -154,7 +154,7 @@ namespace Quest.Lab
             var first = new Fraction(d, c);
             Questions.Add(part = new Question
             {
-                Number = "2.1", Concept = "Ratio on another side of the triangle", Marks = 2, Level = 2, Ask = "In vineyard 2, write down the value of `QW/WT`.", Reply = Reply.Exact(first, rounded: 2),
+                Number = "1.5", Concept = "Ratio on another side of the triangle", Marks = 2, Level = 2, Ask = "In vineyard 2, write down the value of `QW/WT`.", Reply = Reply.Exact(first, rounded: 2),
                 Slips = { new Slip { Code = "ratio-upside-down", Typed = () => new Fraction(c, d).ToString(), Help = "QW belongs to QS, and WT belongs to SP." }, new Slip { Code = "whole-side", Typed = () => new Fraction(d, c + d).ToString(), Help = "That is `QW/QT`. The question asks for `QW/WT`." }, new Slip { Code = "wrong-ratio", Typed = () => new Fraction(a, b).ToString(), Help = "That is `QT/TR`. Look at triangle PQT, and at the path SW in it." } },
                 Working = () => new[] { $"`QW/WT = QS/SP` ({R.Prop("SW ∥ PT")})", $"`QW/WT = {first}`" },
                 Show = Look(5, "Look at the yellow triangle PQT. The path SW is parallel to its side PT."), Prove = Look(5, "Drag P. S and W still divide the two sides QP and QT in the same ratio.")
@@ -163,14 +163,14 @@ namespace Quest.Lab
             var last = new Fraction(b * (c + d), a * c);
             Questions.Add(cross = new Question
             {
-                Number = "2.2", Concept = "Ratio from two triangles with parallel lines", Marks = 4, Level = 4, Ask = "Calculate the value of `RV/VS`.", Reply = Reply.Exact(last, rounded: 2), Follow = () => part.Missed ? After(part.TypedValue) : null,
+                Number = "1.6", Concept = "Ratio from two triangles with parallel lines", Marks = 4, Level = 4, Ask = "Calculate the value of `RV/VS`.", Reply = Reply.Exact(last, rounded: 2), Follow = () => part.Missed ? After(part.TypedValue) : null,
                 Slips = { new Slip { Code = "ratio-upside-down", Typed = () => new Fraction(a * c, b * (c + d)).ToString(), Help = "That is `VS/RV`. RV belongs to RT, and VS belongs to TW." }, new Slip { Code = "used-the-whole-of-qt", Typed = () => new Fraction(b, a).ToString(), Help = "You used the whole of QT. In triangle RSW, only the part TW belongs to VS." }, new Slip { Code = "used-qw", Typed = () => new Fraction(b * (c + d), a * d).ToString(), Help = "You used QW. In triangle RSW, the part TW belongs to VS." }, new Slip { Code = "first-ratio-again", Typed = () => new Fraction(c, d).ToString(), Help = "That is `PS/SQ`. RV and VS are parts of RS, so look at triangle RSW." } },
                 Working = () => new[] { $"Let `QT = {Sum((a * (c + d), "k"))}` and `TR = {Sum((b * (c + d), "k"))}`.", $"`WT = {c}/{c + d} * {Sum((a * (c + d), "k"))} = {Sum((a * c, "k"))}`", $"`RV/VS = RT/TW` ({R.Prop("VT ∥ SW")})", $"`RV/VS = {b * (c + d)}/{a * c}" + (last.Low == a * c ? "`" : $" = {last}`") },
                 Show = Look(6, "Look at the yellow triangle RSW. V is on RS, T is on RW, and VT is parallel to SW."), Prove = Look(6, "Drag P. V moves along the paths, but RV : VS stays the same.")
             });
         }
 
-        /// <summary>The answer to 2.2 for a learner who found another value r for QW/WT: WT is QT/(r + 1).</summary>
+        /// <summary>The answer to 1.6 for a learner who found another value r for QW/WT: WT is QT/(r + 1).</summary>
         Reply After(double r)
         {
             if (!(r > 0)) return null;
