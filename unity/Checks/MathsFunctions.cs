@@ -320,6 +320,54 @@ public static partial class LabTests
             // consistent accuracy: a wrong formula with a highest point gives its own longest PQ
             var c = new Bench("compare-graphs", 3); c.Q("Formula for the distance PQ").Type("-x^2 + 6x"); c.Q("Formula for the distance PQ").Type("-x^2 + 6x"); c.Q("The longest PQ").Type("9"); Is(c.Q("The longest PQ").Got == 2, "9 follows from the learner's own formula");
         });
+        // ---- average-gradient-road
+        yield return FunctionsScenes("average-gradient-road");
+        yield return ("average-gradient-road: a learner finds all six cables from the heights of the stations", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("average-gradient-road", seed); LabSlider S(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double[] Places(LabSlider s) { var all = new List<double>(); for (double x = s.Min; x <= s.Max + 1e-9; x += 0.5) all.Add(Math.Round(x, 6)); return all.ToArray(); }
+                double Gradient() { var p = NumbersIn(b.Read("A")); var q = NumbersIn(b.Read("B")); return (q.y - p.y) / (q.x - p.x); }
+                double Goal(int i) => NumbersList(b.E.Message)[i];
+                void Go(double x, double y) { for (int i = 0; i < 2; i++) { b.Set("a", x); b.Set("b", y); } Close(NumbersIn(b.Read("A")).x, x, 1e-9, "A"); Close(NumbersIn(b.Read("B")).x, y, 1e-9, "B"); b.Wait(0.02); Close(NumbersIn(b.Read("Average gradient")).x, Gradient(), 0.0011, $"seed {seed}: the reading"); }
+                void Refused(string word) { int n = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == n && b.E.Message.Contains(word), $"seed {seed}: refused with '{word}': {b.E.Message}"); }
+                // the heights, from the readings only
+                var f = new Dictionary<double, double>(); var xs = Places(S("a")); b.Set("a", xs[0]); f[xs[0]] = NumbersIn(b.Read("A")).y; foreach (double x in xs.Skip(1)) { b.Set("b", x); f[x] = NumbersIn(b.Read("B")).y; }
+                (double x, double y)[] With(double goal) => xs.SelectMany(x => xs.Where(y => y >= x + 1 && Math.Abs((f[y] - f[x]) / (y - x) - goal) < 0.002).Select(y => (x, y))).ToArray();
+                Go(xs[0], xs[xs.Length - 2]); Refused("level"); Go(xs[4], xs[5]); Refused("too short"); var level = With(0); Is(level.Length >= 3, "level cables"); Go(level[1].x, level[1].y); b.Press("play").Wait(5); Is(b.E.Message.StartsWith("Both go"), b.E.Message); b.Record().Press("next");
+                double goal = Goal(2); Is(goal < 0, "the second goal goes down: " + b.E.Message); Refused("not"); var down = With(goal); Is(down.Length >= 2, $"seed {seed}: {down.Length} cables with {goal}"); Go(down[0].x, down[0].y); b.Record().Press("next");
+                Close(Goal(2), goal, 1e-9, "the same goal"); Refused("Move both"); Go(down[1].x, down[1].y); Close(down[0].x + down[0].y, down[1].x + down[1].y, 1e-9, "the same middle"); b.Record().Press("next").Wait(0.02);
+                // B from the heights: the scene does not say the gradient, and exactly one place is right
+                Is(b.Read("Average gradient") == "?" && b.E.Formula().Contains("?"), "the learner calculates"); goal = Goal(3); Close(NumbersIn(b.Read("A")).x, Goal(2), 1e-9, "a"); Refused("not"); Is(!S("a").Visible(), "A stays"); var right = Places(S("b")).Where(x => { b.Set("b", x); return Math.Abs(Gradient() - goal) < 0.002; }).Distinct().ToArray(); Is(right.Length == 1, $"seed {seed}: {right.Length} places for B"); b.Set("b", right[0]).Record().Press("next");
+                // the cable that is 1 unit wide: each step is two times as steep
+                goal = Goal(3); double old = double.NaN; var hits = new List<double>(); foreach (double x in Places(S("a")).Where(x => x % 1 == 0 && x < S("a").Max)) { b.Set("a", x); Close(NumbersIn(b.Read("B")).x - NumbersIn(b.Read("A")).x, 1, 1e-9, "1 unit"); double m = Gradient(); if (!double.IsNaN(old)) Close(Math.Abs(Math.Log2(m / old)), 1, 0.02, "two times"); old = m; if (Math.Abs(m - goal) < 0.002) hits.Add(x); }
+                Is(hits.Count == 1, $"seed {seed}: {hits.Count} places for {goal}"); b.Set("a", hits[0] == S("a").Min ? hits[0] + 1 : hits[0] - 1); Refused("compare"); b.Set("a", hits[0]).Record().Press("next");
+                // B comes closer to A. The last gradient is nearest to the number.
+                Refused("far"); b.Set("gap", 3); double near = Gradient(); Refused("come close"); b.Set("gap", 4).Wait(0.02); double nearer = NumbersIn(b.Read("Average gradient")).x; Is(Math.Abs(near - nearer) < 0.06, "it settles"); b.Set("guess", Math.Round(nearer * 2) / 2); Close(S("guess").Value, nearer, 0.0051, "the number"); b.Record(); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("average-gradient-road: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("average-gradient-road", seed); Func<double, double> F(string text) { var e = Expr.Read(text.Substring(text.IndexOf('=') + 1)); return x => e.At(_ => x); } double End(string t) => NumbersList(t).Last();
+                foreach (var name in new[] { "Average gradient of a parabola", "Average gradient of a hyperbola", "Average gradient of an exponential graph" })
+                {   // the average of the gradients in many small steps is the average gradient
+                    var q = b.Q(name); var t = Notation.Split(q.Ask); var f = F(t[1]); double x0 = End(t[3]), x1 = End(t[5]), sum = 0; Is(x1 > x0, "the order"); const int n = 40; double h = (x1 - x0) / n; for (int i = 0; i < n; i++) sum += (f(x0 + (i + 1) * h) - f(x0 + i * h)) / h; Is(Expr.Real(sum), "no asymptote in the interval"); Close(Expr.Read(q.Reply.Model).Value, sum / n, 1e-6, $"seed {seed}: {name}");
+                    foreach (var s in q.Slips) Is(!Expr.Near(Expr.Read(s.Typed()).Value, sum / n), $"seed {seed}: the mistake {s.Code} gives the right answer"); Close(NumbersIn(q.Working().Last()).x, sum / n, 1e-6, "working");
+                }
+                {   // walk to the right until the average gradient is the given number
+                    var q = b.Q("Find an end of the interval"); var t = Notation.Split(q.Ask); var f = F(t[1]); double x0 = End(t[3]), m = End(t[7]), found = double.NaN; int many = 0; for (int i = 1; i < 2000; i++) { double x = x0 + i / 100.0; if (Math.Abs((f(x) - f(x0)) / (x - x0) - m) < 1e-6) { found = x; many++; } } Is(many == 1, $"seed {seed}: {many} values of k"); Close(Expr.Read(q.Reply.Model).Value, found, 1e-6, "k");
+                    var both = q.Working()[1].Trim('`').Split('='); var left = Expr.Read(both[0]); var right = Expr.Read(both[1]); foreach (double k in new[] { x0, found }) Close(left.At(_ => k), right.At(_ => k), 1e-6, "the equation in the working"); var zero = Notation.Split(q.Working()[2]); Close(Expr.Read(zero[1].Split('=')[0]).At(_ => found) + Expr.Read(zero[3].Split('=')[0]).At(_ => x0), 0, 1e-6, "the quadratic equation"); Close(Expr.Read(zero[1].Split('=')[0]).At(_ => 7.3), Expr.Read(zero[3].Split('=')[0]).At(_ => 7.3), 1e-6, "the factors");
+                }
+                {
+                    var q = b.Q("Average gradient with letters"); var f = F(Notation.Split(q.Ask)[1]); var e = Expr.Read(q.Reply.Model); foreach (var (s, t) in new[] { (-3.2, 1.1), (0.4, 5.0), (2.0, -1.7) }) { double V(string n) => n == "s" ? s : t; Close(e.At(V), (f(t) - f(s)) / (t - s), 1e-9, "with letters"); foreach (var line in q.Working()) { var w = line.Trim('`').Split('='); Close(Expr.Read(w[w.Length - 1]).At(V), e.At(V), 1e-9, "line " + line); } }
+                    var last = b.Q("The two ends come together"); double at = End(Notation.Split(last.Ask)[1]); Close(Expr.Read(last.Reply.Model).Value, (f(at + 1e-6) - f(at - 1e-6)) / 2e-6, 1e-6, "the ends together"); foreach (var s in last.Slips) Is(!Expr.Near(Expr.Read(s.Typed()).Value, Expr.Read(last.Reply.Model).Value), "the mistake " + s.Code);
+                }
+            }
+            // consistent accuracy: a wrong formula gives its own number
+            var c = new Bench("average-gradient-road", 3); var before = c.Q("Average gradient with letters"); before.Type("s + t + 20"); before.Type("s + t + 20"); var after = c.Q("The two ends come together"); double a = NumbersList(Notation.Split(after.Ask)[1]).Last(); after.Type(Exact.Num(2 * a + 20)); Is(before.Got == 0 && after.Got == 1, "the number follows from the learner's own formula");
+        });
     }
 
     /// <summary>Every Show and Prove leaves a whole scene with readable names, and Show does not give the answer away.</summary>
