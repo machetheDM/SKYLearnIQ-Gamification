@@ -87,7 +87,7 @@ namespace Quest.Lab
     {
         public double X, Y, Pixels = 5; public bool Open;
         public Name Name; internal Shape Hole;
-        internal override string State() => "";
+        internal override string State() => "spot";
         internal override void Draw(Plane p) => Shape.Ball(1, 14);
         public Spot To(double x, double y) { X = x; Y = y; if (Name != null) { Name.X = x; Name.Y = y; } return this; }
     }

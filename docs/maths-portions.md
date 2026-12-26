@@ -33,3 +33,9 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 8 proportion (merge with proportion-proof): farm with fences. Proof, EC, parallelogram DEFB, areas 2pq/(p+q)^2.  Nov 2024 Q10, Nov 2025 Q11, Jun 2023 Q8
 9 similar-circle (merge with similar-proof): dam, tangent path and secant paths. Proof, PT^2 = PA.PB, second secant, areas.  Nov 2025 Q11, Jun 2025 Q10, Jun 2022 Q10
 10 last-rider: bisector AD of angle A, tangent at D parallel to BC, AB.AC = AD.AE = AE^2 + BE.EC, DB^2 = DE.DA.  Nov 2024 Q11, Jun 2026 Q11, Nov 2022 Q10
+
+**Probability** (the last question of the papers from 2022 to 2026 was read). Next: finish number-plates (`NumberPlates.cs` with its tests and models is written, but not listed in `ProbabilityMaths.cs`, and no pictures were
+taken), then seats-in-a-row (models exist; words with repeated letters treated as the same and as different). Name the extra ATP points in the coverage table: why P(A and B) is taken away, three
+events with an unknown x, proving independence, "at least one". Then the exam problems.
+
+**Patterns.** Next: geometric-strips, the examinable proof of the geometric sum (the models PatternsMarket and PatternsRail exist). Then the exam problems; the papers must still be read as pictures.

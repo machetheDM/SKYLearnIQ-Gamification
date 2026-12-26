@@ -130,6 +130,7 @@ public static partial class LabTests
         {
             var scene = new Scene(); var p = new Plane(scene, -5, 5, -5, 5); double gx = 0, gy = 0; var grip = p.Grip("g", "grip", 1, 2, (x, y) => { gx = x; gy = y; }); p.Fill(); scene.Step(0.02);
             var eye = new V3(0, 0, -20); Is(scene.Pick(eye, grip.At - eye, 0.02) == "drag g" && scene.Pick(eye, new V3(0, 0, 1), 0.02) == "", "pick"); scene.Drag("g", eye, p.At(-2.1, 3.4, 8) - eye); Close(gx, -2, 1e-6, "x snaps"); Close(gy, 3.5, 1e-6, "y snaps");
+            var late = p.Spot("DC2626", 1, 1); late.Visible = false; scene.Step(0.02); late.Visible = true; scene.Step(0.02); Is(late.Shape.Points.Length > 0 && late.Shape.Visible, "a point that is hidden at first is drawn later");
             var area = p.Polygon("2563EB", "2563EB", (-1, -1), (-1, -3), (-3, -3), (-3, -1)); scene.Step(0.02); area.Fill.Tap = "area"; Is(scene.Pick(eye, p.At(-2, -2) - eye, 0.02) == "tap area", "tap"); Is(scene.Pick(eye, p.At(2, -2) - eye, 0.02) == "", "outside");
             var dent = new Shape().Fill(new[] { new V3(0, 0, 0), new V3(4, 0, 0), new V3(4, 4, 0), new V3(2, 1, 0), new V3(0, 4, 0) }, new V3(0, 0, -1)); double sum = 0; for (int i = 0; i < dent.Triangles.Length; i += 3) { V3 P(int k) => new V3(dent.Points[dent.Triangles[i + k] * 3], dent.Points[dent.Triangles[i + k] * 3 + 1], 0); sum += V3.Cross(P(1) - P(0), P(2) - P(0)).Length / 2; } Close(sum, 10, 1e-9, "a shape with a dent");
         });
