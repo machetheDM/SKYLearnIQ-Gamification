@@ -71,7 +71,8 @@ namespace Quest.Lab
             atO = Hidden(A, O, B, EuclidBoard.Green, () => onMarks, "?"); atP = Hidden(A, P, B, EuclidBoard.Red, () => onMarks, "?");
             p1 = board.Angle(A, P, O, EuclidBoard.Red, () => proof.Closed ? "`s`" : "1"); p2 = board.Angle(O, P, B, EuclidBoard.Blue, () => proof.Closed ? "`t`" : "2"); atA = board.Angle(O, A, P, EuclidBoard.Red, () => proof.Closed ? "`s`" : ""); atB = board.Angle(O, B, P, EuclidBoard.Blue, () => proof.Closed ? "`t`" : ""); o1 = board.Angle(A, O, Q, EuclidBoard.Red, () => proof.Closed ? "`2s`" : "1"); o2 = board.Angle(Q, O, B, EuclidBoard.Blue, () => proof.Closed ? "`2t`" : "2"); p1.Reach = p2.Reach = 34;
             doe = Hidden(D, O, E, EuclidBoard.Green, () => equation, $"`{Centre}`"); turn = Hidden(D, O, E, EuclidBoard.Purple, () => equation, "?"); turn.Reflex = true; turn.Reach = 34; dce = Hidden(D, C, E, EuclidBoard.Red, () => equation, $"`{Rim}`");
-            doe.Reach = dce.Reach = 14;                              // so that the two expressions stay apart on a phone
+            // on a phone there is no room for both expressions between O and C. The formula shows them in the same colours
+            doe.Text = () => equation.Closed ? Size(doe) : board.Plane.UnitX / board.Plane.Pixel < 30 ? "" : $"`{Centre}`"; dce.Reach = 14;
             kom = Hidden(K, O, M, EuclidBoard.Green, () => rhombus, "?"); klm = Hidden(K, L, M, EuclidBoard.Purple, () => rhombus, "?"); knm = Hidden(K, N, M, EuclidBoard.Red, () => rhombus, "`y`"); knm.Reach = 34;
             foreach (var (u, v) in new[] { (O, K), (K, L), (L, M), (M, O) }) equal.Add(board.Equal(u, v));
 

@@ -94,6 +94,10 @@ public static partial class LabTests
                 foreach (var q in new[] { opposite }) foreach (var typed in new[] { "180 - y", "180° - y", "-y + 180°" }) Is(q.Reply.Judge(typed).Is == Judged.Right, $"{typed} is right");
             }
         });
+        yield return ("exam-euclid-centre-proof: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-centre-proof", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
         yield return ("exam-euclid-centre-proof: a wrong x still earns the marks that follow", () =>
         {
             for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-euclid-centre-proof", seed, "Reflex angle at the centre", "12,5", "From an angle to minutes", b =>
