@@ -190,3 +190,43 @@ def TrigonometryFanGrip():
     """The grip of a paper fan. The pin is the origin. Turn the part Grip about z: at 0 the fan opens along x, and the grip points the other way."""
     wood, gold = mat("Paint", "8A4B2A"), mat("Paint", "D9A441")
     join("Grip", [side_profile("grip", [(0.12, -0.05), (-0.15, -0.09), (-0.55, -0.08), (-0.62, 0), (-0.55, 0.08), (-0.15, 0.09), (0.12, 0.05)], 0.08, wood, at=(0, 0.1, 0), bevel=0.02), tube("pin", 0.09, 0.06, (0, 0.02, 0), gold, axis="Y", seg=20), pipe("cord", [(-0.6, 0.1, 0), (-0.75, 0.1, 0.03), (-0.9, 0.1, 0)], 0.02, mat("Paint", "C62828"), 6)], (0, 0, 0))
+
+
+# ---- exam-trig-graph-shift: a light show in a dark school hall. The machine stands at the left, with its middle 3.9 above the floor.
+@model
+def TrigonometryLightHall():
+    """Room: a school hall with the lights off. The floor of the stage is at z = 0. Everything stands behind y = 1.2."""
+    wall, panel, wood, steel, black = mat("Matte", "3B4766"), mat("Matte", "44527A"), mat("Matte", "6E5A4B"), mat("Paint", "94A3B8"), mat("Paint", "1E293B")
+    join("Back", [box("wall", (140, 0.3, 70), (0, 6, 25), wall)] + [box("panel", (3.2, 0.1, 60), (x * 6.4, 5.82, 25), panel, 0.02) for x in range(-9, 10)])
+    join("Floor", [box("floor", (140, 7, 0.4), (0, 3.2, -0.2), wood), box("edge", (140, 0.1, 6), (0, -0.35, -3.0), mat("Matte", "4A3D34"))] + [box("joint", (0.03, 7, 0.004), (x * 1.4, 3.2, 0.003), mat("Matte", "5B4A3E")) for x in range(-34, 35)])
+    truss = [pipe("rail", [(-40, 4.4 + dy, z), (40, 4.4 + dy, z)], 0.05, steel, 6) for dy, z in ((0, 9.2), (0, 8.7), (0.4, 8.95))]
+    truss += [pipe("bar", [(x * 0.8, 4.4, 8.7), (x * 0.8 + 0.4, 4.4, 9.2), (x * 0.8 + 0.8, 4.4, 8.7)], 0.025, steel, 5) for x in range(-24, 24)]
+    join("Truss", truss)
+    lamps = []
+    for i, x in enumerate((-11, -8, -5, -2, 1, 4, 7, 10)):
+        lamps += [tube("lamp", 0.2, 0.55, (x, 4.3, 8.25), black, seg=16, top=0.13), tube("glass", 0.19, 0.03, (x, 4.3, 7.97), mat("Flat", ("F472B6", "38BDF8", "FACC15", "A78BFA")[i % 4]), seg=16)]
+    join("Lamps", lamps)
+    boxes = []
+    for x in (-9.6, 9.6):
+        boxes += [box("speaker", (1.5, 1.0, 1.9), (x, 3.0, z), black, 0.05) for z in (0.95, 2.9)] + [tube("cone", 0.5, 0.05, (x, 2.48, z), mat("Matte", "475569"), axis="Y", seg=24) for z in (0.75, 2.7)] + [tube("tweeter", 0.2, 0.05, (x, 2.48, z), mat("Matte", "64748B"), axis="Y", seg=16) for z in (1.55, 3.5)]
+    join("Speakers", boxes)
+
+
+@model
+def TrigonometryLaser():
+    """A laser on a turntable, seen from the front, with its screen. The pin of the laser is the origin, the screen is at x = 1, and the part Tube turns about it."""
+    dark, green, white, steel = mat("Paint", "1E293B"), mat("Flat", "4ADE80"), mat("Flat", "F8FAFC"), mat("Paint", "94A3B8")
+    join("Screen", [box("screen", (0.07, 0.5, 6.8), (1.06, 0.3, 0), white, 0.01), box("foot", (0.6, 0.9, 0.08), (1.1, 0.4, -3.85), steel, 0.02), box("post", (0.09, 0.1, 0.5), (1.1, 0.4, -3.6), steel)])
+    join("Stand", [tube("table", 0.45, 0.08, (0, 0.34, 0), mat("Paint", "64748B"), axis="Y", seg=36), box("post", (0.14, 0.14, 3.8), (0, 0.55, -1.95), steel, 0.02), tube("base", 0.6, 0.08, (0, 0.55, -3.86), steel, seg=28)])
+    join("Tube", [box("tube", (0.72, 0.2, 0.2), (0, 0.18, 0), dark, 0.04), tube("end", 0.06, 0.04, (0.37, 0.18, 0), green, axis="X", seg=14), tube("end", 0.06, 0.04, (-0.37, 0.18, 0), green, axis="X", seg=14), tube("pin", 0.05, 0.06, (0, 0.06, 0), mat("Paint", "FACC15"), axis="Y", seg=14)], (0, 0, 0))
+
+
+@model
+def TrigonometryLampWheel():
+    """A wheel with a radius of 1 to its lamp, on the axle at the origin. Turn the part Wheel about z: at 0 the lamp is on the right."""
+    rim, spoke = mat("Paint", "94A3B8"), mat("Paint", "CBD5E1")
+    def ring(r):
+        return [(r * math.cos(math.tau * i / 48), 0.22, r * math.sin(math.tau * i / 48)) for i in range(49)]
+    parts = [pipe("rim", ring(1.0), 0.035, rim, 8), pipe("ring", ring(0.35), 0.02, rim, 6)] + [pipe("spoke", [(0, 0.22, 0), (math.cos(math.tau * i / 8), 0.22, math.sin(math.tau * i / 8))], 0.018, spoke, 6) for i in range(8)]
+    parts += [tube("hub", 0.09, 0.14, (0, 0.2, 0), mat("Paint", "475569"), axis="Y", seg=20), ball("lamp", 0.1, (1, 0.16, 0), mat("Flat", "60A5FA"))]
+    join("Wheel", parts, (0, 0, 0))
