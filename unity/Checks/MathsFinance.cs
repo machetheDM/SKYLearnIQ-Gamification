@@ -177,5 +177,31 @@ public static partial class LabTests
                 q = NumbersList(b.Q("A payment that is too small").Ask); Is(q[1] < q[0] - 1, "too small");
             }
         });
+        yield return ("payment-dates: the tower is worth all the payments, on every date", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("payment-dates", seed);
+                for (int round = 0; round < 3; round++)
+                {
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round && b.Read("Value of the tower") == "?", "guess first"); b.Press("drop").Wait(0.03); int land = (int)NumbersList(b.Read("Where it stands"))[0]; var f = Shown(b.E); double x = f.First(v => v >= 1000), i = f.First(v => v > 0 && v < 1);
+                    b.Set("move", round == 0 ? 0 : 12).Wait(0.03); if (round == 2) b.Set("move", land + 1).Wait(0.03); b.Record(); var row = b.E.Table.Rows[round]; int first = (int)row[0].Number, last = (int)row[1].Number, at = (int)row[4].Number;
+                    Is(row[3].Number == land && row[5].Number == at - land && (round == 0 ? land == first - 1 : land == last), "the landing place");
+                    foreach (int t in new[] { at, 0, 5, 12 }) { double sum = 0; for (int y = first; y <= last; y++) sum += t >= y ? Periods(x, i, t - y) : Seek(v => Periods(v, i, y - t), x, 0, 2 * x); b.Set("move", t).Wait(0.03); Close(NumbersList(b.Read("Value of the tower"))[0], sum, 0.0051, $"seed {seed}, round {round}: the value in year {t}"); }
+                    if (round < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("payment-dates: the answers are right month by month", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("payment-dates", seed); var Q = b.Q("A loan with a late first payment"); var q = NumbersList(Q.Ask); double After(double x) { double a = q[0]; for (int m = 1; m < q[3] + q[2]; m++) { a *= 1 + q[1] / 1200; if (m >= q[3]) a -= x; } return a; } Cents(Q, Seek(x => -After(x), 0, 0, q[0]), "late payment"); Close(Typed(b.Q("The landing place")), q[3] - 1, 0, "landing");
+                Q.Prove(); b.Wait(0.03); Close(NumbersList(b.Read("Value of the tower"))[0], Periods(q[0], q[1] / 1200, (int)q[3] - 1), 0.0051, "scene");
+                Q = b.Q("Savings that stop early"); q = NumbersList(Q.Ask); Cents(Q, Periods(Periods(0, q[3] / 1200, 12 * (int)q[1], q[0]), q[3] / 1200, 12 * (int)q[2]), "stop early"); Q.Prove(); b.Wait(0.03); Is(b.Read("Value of the tower") == Q.Reply.Model, "scene");
+                Q = b.Q("The number of deposits"); q = NumbersList(Q.Ask); int n = 0; for (double a = 0; a < q[2]; n++) a = a * (1 + q[1] / 1200) + q[0]; Close(Typed(Q), n, 0, "deposits");
+            }
+        });
     }
 }

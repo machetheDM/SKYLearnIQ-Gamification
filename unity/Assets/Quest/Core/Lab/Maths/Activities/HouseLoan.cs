@@ -35,7 +35,7 @@ namespace Quest.Lab
         protected override void Build()
         {
             home = 50000 * Random.Next(14, 25); homeRate = (10 + 0.25 * Random.Next(0, 9)) / 100; loan = home; rate = homeRate;
-            graph = new FinanceGraph(Scene); graph.Time(Years, 5, 0, "years", 5 * (14 / End - 1));
+            graph = new FinanceGraph(Scene); graph.LastUnit = "years"; graph.Time(Years, 5, 0, "", 5 * (14 / End - 1));
             owed = new FinanceStacks(Scene, Pale); paidOff = new FinanceStacks(Scene, "D9DEE6", 0.5); now = new FinanceStacks(Scene, Blue); off = new FinanceStacks(Scene, Blue); interest = new FinanceStacks(Scene, Red);
             house = Scene.Add("FinanceHouse", HouseAt - 7, 0, -0.9); house.Scale = 0.62;
             pays = graph.Plane.Curve("1E3A8A", u => u > graph.X(0) + 1e-9 && u < graph.X(Years) ? graph.Y(X) : double.NaN); pays.Dashed = true;
@@ -73,7 +73,7 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            graph.Look(-9, 8, 70, hide || view.Index == 0 ? 84 : 62); if (playing) { shown = Math.Min(Math.Min(Last, Most), shown + dt * 42); k.Value = Math.Floor(shown); if (shown >= Math.Min(Last, Most)) { playing = false; if (!free) Hint(); } }
+            graph.Look(-9, 8, 70, hide || view.Index == 0 && !double.IsInfinity(Exactly) && !hide ? 100 : 66); if (playing) { shown = Math.Min(Math.Min(Last, Most), shown + dt * 42); k.Value = Math.Floor(shown); if (shown >= Math.Min(Last, Most)) { playing = false; if (!free) Hint(); } }
             bool one = view.Index == 1; owed.Clear(); paidOff.Clear(); now.Clear(); interest.Clear(); off.Clear(); int here = Math.Min(K, Most - 1) / 12;
             for (int y = 0; y < Years; y++)
             {
@@ -131,7 +131,7 @@ namespace Quest.Lab
             {
                 Concept = "The balance that is still owed", Marks = 3, Level = 3, Ask = $"{other} borrows {R(p2)} at {Percent(r2)} p.a., compounded monthly, and pays {R(x2)} at the end of every month. How much does {other} still owe after {k2 / 12} years, right after payment {k2}?",
                 Reply = Reply.Money(b2),
-                Slips = { new Slip { Code = "only-took-payments-off", Typed = () => Rand(p2 - x2 * k2 > 0 ? p2 - x2 * k2 : x2 * k2), Help = "A large part of each payment is interest, so the loan falls more slowly." }, new Slip { Code = "loan-without-interest", Typed = () => Rand(p2 - FinanceSums.Future(x2, r2 / 12, k2)), Help = $"The loan also grows with interest for {k2} months: use `P(1 + i)^k`." }, new Slip { Code = "loan-paid-part", Typed = () => Rand(p2 - b2), Help = "That is the part of the loan that is paid off. How much is still owed?" } },
+                Slips = { new Slip { Code = "only-took-payments-off", Typed = () => Rand(p2 - x2 * k2 > 0 ? p2 - x2 * k2 : x2 * k2), Help = "A large part of each payment is interest, so the loan falls more slowly." }, new Slip { Code = "loan-without-interest", Typed = () => Rand(Math.Abs(p2 - FinanceSums.Future(x2, r2 / 12, k2))), Help = $"The loan also grows with interest for {k2} months: use `P(1 + i)^k`." }, new Slip { Code = "loan-paid-part", Typed = () => Rand(p2 - b2), Help = "That is the part of the loan that is paid off. How much is still owed?" } },
                 Working = () => new[] { "Balance `= P(1 + i)^k - (x((1 + i)^k - 1))/i`", $"`= {Num(p2)}(1 + {Rate(r2)}/12)^{k2} - ({Num(x2)}((1 + {Rate(r2)}/12)^{k2} - 1))/({Rate(r2)}/12)`", $"`= {Rand(b2)}`" },
                 Show = Look($"The dark column is the loan after {k2} payments.", p2, r2, x2, k2, 0), Prove = Look("Read what is still owed.", p2, r2, x2, k2, 0, false)
             });
