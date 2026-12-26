@@ -172,7 +172,7 @@ namespace Quest.Lab
             {
                 Concept = "Where a graph is concave up", Marks = 2, Level = 3, Ask = "For which values of `x` is this `f` concave up?",
                 Reply = Reply.Interval($"x > {middle}"), Slips = { new Slip { Code = "concave-down", Typed = () => $"x < {middle}", Help = "Concave up means that `f''(x) > 0`: the graph holds water, like a cup." }, new Slip { Code = "increasing-for-concave", Typed = () => $"x < {s} or x > {t}", Help = "There `f` is increasing. Concavity is about `f''(x)` and not about `f'(x)`." } },
-                Follow = () => bendAt.Closed && bendAt.Got == 0 && Expr.Real(bendAt.TypedValue) ? Reply.Interval($"x > {Num(bendAt.TypedValue, 6)}") : null,
+                Follow = () => bendAt.Missed && Expr.Real(bendAt.TypedValue) ? Reply.Interval($"x > {Num(bendAt.TypedValue, 6)}") : null,
                 Working = () => new[] { $"`f''(x) > 0`", $"`{Poly("x", 6, 2 * b)} > 0`", $"`x > {middle}`" },
                 Show = Look(f, times, "Which part of the track can hold water, like a cup?"), Prove = Look(f, times, "The green part is concave up.", false, null, true)
             });

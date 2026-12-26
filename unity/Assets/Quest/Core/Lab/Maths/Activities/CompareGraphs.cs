@@ -340,7 +340,7 @@ namespace Quest.Lab
         /// <summary>The longest PQ from the learner's own formula, if that formula has a highest value.</summary>
         static Reply FromOwn(Question q)
         {
-            if (!q.Closed || q.Got > 0) return null;
+            if (!q.Missed) return null;
             try
             {
                 var e = Expr.Read(q.Typed.Substring(q.Typed.IndexOf('=') + 1)); double C = e.At(_ => 0), up = e.At(_ => 1), down = e.At(_ => -1), a = (up + down) / 2 - C, b = (up - down) / 2;

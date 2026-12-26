@@ -239,7 +239,7 @@ namespace Quest.Lab
         }
 
         /// <summary>What the learner's own formula in question 2 gives, when it was wrong.</summary>
-        Expr Mine() { if (!conjecture.Closed || conjecture.Got > 0) return null; try { return Expr.Read(conjecture.Typed.Split('=').Last()); } catch (MathError) { return null; } }
+        Expr Mine() { if (!conjecture.Missed) return null; try { return Expr.Read(conjecture.Typed.Split('=').Last()); } catch (MathError) { return null; } }
         Func<Reply> FollowNew(int from) => () => { var e = Mine(); if (e == null) return null; double v = e.At(_ => from + 1) - e.At(_ => from); return Expr.Real(v) && v > 0 && v == Math.Round(v) ? Whole((long)v) : null; };
         Func<Reply> FollowStage(int tiles) => () => { var e = Mine(); if (e == null) return null; for (int k = 1; k < 200; k++) if (e.At(_ => k) == tiles) return Whole(k); return null; };
     }

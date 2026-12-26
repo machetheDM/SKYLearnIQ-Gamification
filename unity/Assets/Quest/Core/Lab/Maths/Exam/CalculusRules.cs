@@ -211,15 +211,15 @@ namespace Quest.Lab
         // ---- marks for answers that follow from the learner's own wrong answers
         Reply FollowLine()
         {
-            if (!rules[0].Closed || rules[0].Got > 0) return null; var own = Learners(rules[0].Typed, "x"); if (own == null) return null; double m = own.At(_ => at), y = F(at) - m * at;
+            if (!rules[0].Missed) return null; var own = Learners(rules[0].Typed, "x"); if (own == null) return null; double m = own.At(_ => at), y = F(at) - m * at;
             return Expr.Real(m) ? Reply.Equation($"y = {Neat(m)}x + ({Neat(y)})", "y") : null;
         }
         /// <summary>The tangent that the learner found in 1.2, when it is wrong.</summary>
-        bool Own(out double m, out double y) { m = M; y = C0; if (!line.Closed || line.Got > 0) return false; var own = Learners(line.Typed, "x"); return own != null && IsLine(own, out m, out y); }
+        bool Own(out double m, out double y) { m = M; y = C0; if (!line.Missed) return false; var own = Learners(line.Typed, "x"); return own != null && IsLine(own, out m, out y); }
         Reply FollowFirst() => Own(out double m, out double y) ? Reply.Exact(Neat((V0 - y) / (at * at)), rounded: 2) : null;
         Reply FollowSecond()
         {
-            if (!first.Closed) return null; bool own = Own(out double m, out _); if (!own) m = M; if (!own && first.Got > 0) return null;
+            if (!first.Closed) return null; bool own = Own(out double m, out _); if (!own) m = M; if (!own && !first.Missed) return null;
             var typed = Learners(first.Typed); return typed != null && Expr.Real(typed.Value) ? Reply.Exact(Neat(m - 2 * typed.Value * at), rounded: 2) : null;
         }
     }

@@ -146,7 +146,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "The cost of the metal", Marks = 2, Level = 2, Ask = $"The metal costs {Rand(rand)} per square metre. Calculate the lowest cost of the metal for this open tank.",
-                Reply = Reply.Money(area * rand), Follow = () => size.Closed && size.Got == 0 && size.TypedValue > 0 ? Reply.Money((size.TypedValue * size.TypedValue + 4.0 * cube / size.TypedValue) * rand) : null,
+                Reply = Reply.Money(area * rand), Follow = () => size.Missed && size.TypedValue > 0 ? Reply.Money((size.TypedValue * size.TypedValue + 4.0 * cube / size.TypedValue) * rand) : null,
                 Slips = { new Slip { Code = "floor-only", Typed = () => $"R{side * side * rand}", Help = "That pays only for the floor. Add the four sides." }, new Slip { Code = "with-a-lid", Typed = () => $"R{(area + side * side) * rand}", Help = "The tank has no lid." } },
                 Working = () => new[] { $"`S = ({side})^2 + {4 * cube}/{side} = {area}` m²", $"Cost: `{area} * {rand} = {Num(area * rand)}`, so {Rand(area * rand)}" }
             });

@@ -100,7 +100,7 @@ namespace Quest.Lab
         /// <summary>The point that the learner typed for an earlier question, if it was wrong and has whole coordinates.</summary>
         static (int x, int y)? Wrong(Question q)
         {
-            if (!q.Closed || q.Got == q.Marks) return null; var part = q.Typed.Replace("−", "-").Trim().TrimStart('(').TrimEnd(')').Split(';'); if (part.Length != 2) return null;
+            if (!q.Missed) return null; var part = q.Typed.Replace("−", "-").Trim().TrimStart('(').TrimEnd(')').Split(';'); if (part.Length != 2) return null;
             return Expr.TryValue(part[0], out double x) && Expr.TryValue(part[1], out double y) && Math.Abs(x) < 100 && Math.Abs(y) < 100 && x == Math.Round(x) && y == Math.Round(y) ? ((int)x, (int)y) : ((int, int)?)null;
         }
         static string P((int x, int y) p) => Point(p.x, p.y);

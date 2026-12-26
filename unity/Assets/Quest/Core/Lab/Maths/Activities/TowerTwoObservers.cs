@@ -236,7 +236,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "The vertical triangle", Marks = 2, Level = 2, Unit = "m", Ask = "Now calculate the height of the tower, `TF`. Round to TWO decimal places.", Reply = Reply.Rounded(top1, 2),
-                Follow = () => ground.Closed && ground.Got == 0 && ground.TypedValue > 0 ? Reply.Rounded(ground.TypedValue * Tan(e), 2) : null,
+                Follow = () => ground.Missed && ground.TypedValue > 0 ? Reply.Rounded(ground.TypedValue * Tan(e), 2) : null,
                 Slips = { new Slip { Code = "sin-for-tan", Typed = () => Fixed(base1 * Sin(e), 2), Help = "`PF` is not the hypotenuse of `tri TFP`. Where is the right angle?" }, new Slip { Code = "tan-upside-down", Typed = () => Fixed(base1 / Tan(e), 2), Help = "`TF` lies opposite the angle at P, and `PF` lies next to it." } },
                 Working = () => new[] { $"In `tri TFP`: `tan {e}° = (TF)/(PF)`", $"`TF = {Fixed(base1, 2)} tan {e}° = {Fixed(top1, 2)}` m" },
                 Show = Look("`PF` is the common side of the triangle on the ground and a vertical triangle.", figure, "", true, false, given), Prove = Look("Look straight at `tri TFP`: it has a right angle at F.", figure, "TFP", true, true, given.Append(("PF", $"{Fixed(base1, 2)} m")).Append(("TF", $"{Fixed(top1, 2)} m")).ToArray())

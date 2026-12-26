@@ -213,7 +213,7 @@ namespace Quest.Lab
         /// <summary>The row that follows from the learner's own formula in the first question.</summary>
         Func<Reply> FollowGeneral(int seats) => () =>
         {
-            if (!general.Closed || general.Got > 0) return null;
+            if (!general.Missed) return null;
             try { var e = Expr.Read(general.Typed.Split('=').Last()); double c = e.At(_ => 0), m = e.At(_ => 1) - c, row = (seats - c) / m; return Expr.Real(row) && Math.Abs(e.At(_ => 2) - 2 * m - c) < 1e-9 && row > 0 && Math.Abs(row - Math.Round(row)) < 1e-9 ? Whole((long)Math.Round(row)) : null; } catch (MathError) { return null; }
         };
     }

@@ -148,7 +148,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "The largest volume", Marks = 2, Level = 2, Unit = "cm³", Ask = "Now calculate the largest volume of this box.",
-                Reply = Reply.Exact(best * (len - 2 * best) * (wid - 2 * best)), Follow = () => rect.Closed && rect.Got == 0 && Expr.Real(rect.TypedValue) ? Reply.Exact(Num(rect.TypedValue * (len - 2 * rect.TypedValue) * (wid - 2 * rect.TypedValue), 6), rounded: 2) : null,
+                Reply = Reply.Exact(best * (len - 2 * best) * (wid - 2 * best)), Follow = () => rect.Missed && Expr.Real(rect.TypedValue) ? Reply.Exact(Num(rect.TypedValue * (len - 2 * rect.TypedValue) * (wid - 2 * rect.TypedValue), 6), rounded: 2) : null,
                 Slips = { new Slip { Code = "one-cut-only", Typed = () => $"{best * (len - best) * (wid - best)}", Help = "Take the cut away at both ends of each side." } },
                 Working = () => new[] { $"`V = {best}({len} - {2 * best})({wid} - {2 * best})`", $"`V = {best} * {len - 2 * best} * {wid - 2 * best} = {best * (len - 2 * best) * (wid - 2 * best)}` cm³" }
             });

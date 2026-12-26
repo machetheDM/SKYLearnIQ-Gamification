@@ -50,12 +50,12 @@ only its own section.
 | Concept | Where |
 | --- | --- |
 | Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`, `exam-functions-mirror-parabola`\* |
-| Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`\*, `exam-functions-line-parabola`\* |
-| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`\*, `exam-functions-hyperbola-line`\* |
+| Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`\*, `exam-functions-line-parabola` |
+| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`, `exam-functions-hyperbola-line`\* |
 | Exponential graph: asymptote, increasing and decreasing | `exponential-pond`, `exam-functions-exponential-parabola`\* |
 | Transformations: f(x) + q, f(x + p), −f(x), f(−x), af(x) | `graph-shifter`, `exam-functions-shift-reflect`\* |
 | Average gradient; where a graph increases or decreases | `average-gradient-road`, `exam-functions-bridge-cable`\* |
-| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`\*, `exam-functions-exponential-parabola`\* |
+| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`, `exam-functions-exponential-parabola`\* |
 | Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`, `exam-functions-mirror-parabola`\*, `exam-functions-inverse-line`\* |
 | Definition of a logarithm; graph of y = log<sub>b</sub> x for b > 1 and 0 < b < 1 | `log-ladder`, `exam-functions-log-graph`\*, `exam-functions-log-inverse`\* |
 | Domain, range, intercepts and asymptotes of the inverse next to those of the function; f<sup>−1</sup>(x) against 1/f(x); the inverse written as x = f(y) | `mirror-inverse` |
@@ -98,18 +98,18 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Venn diagrams for two and three events; P(A or B); complementary events | `venn-field`, `exam-probability-venn-sports`\* |
+| Venn diagrams for two and three events; P(A or B); complementary events | `venn-field`, `exam-probability-venn-sports` |
 | Why P(A and B) is taken away in P(A or B) = P(A) + P(B) − P(A and B): it is counted twice | `venn-field` |
-| Three events with an unknown *x* in the Venn diagram | `venn-field`, `exam-probability-venn-sports`\* |
+| Three events with an unknown *x* in the Venn diagram | `venn-field`, `exam-probability-venn-sports` |
 | Mutually exclusive and independent events: the difference | `venn-field`, `two-way-table`, `exam-probability-events`\* |
 | Tree diagrams, with and without putting back | `tree-roads`, `exam-probability-bag-tree`\*, `exam-probability-rain-traffic`\* |
 | "At least one": 1 − P(none) | `tree-roads` |
 | Contingency tables; proving that events are independent or not | `two-way-table`, `exam-probability-table`\* |
 | Relative frequency in many tries comes close to the probability | `many-tries` |
-| The fundamental counting principle: multiply the choices of the places | `number-plates`, `exam-probability-pin-codes`\* |
-| Codes, PINs and number plates, with and without repeats (one choice less for each next place) | `number-plates`, `exam-probability-pin-codes`\* |
-| Counting with a condition on one place: an even or odd last digit, no 0 in front, and separate cases when two conditions disturb each other | `number-plates`, `exam-probability-pin-codes`\* |
-| Probability found by counting: codes | `number-plates`, `exam-probability-pin-codes`\* |
+| The fundamental counting principle: multiply the choices of the places | `number-plates`, `exam-probability-pin-codes` |
+| Codes, PINs and number plates, with and without repeats (one choice less for each next place) | `number-plates`, `exam-probability-pin-codes` |
+| Counting with a condition on one place: an even or odd last digit, no 0 in front, and separate cases when two conditions disturb each other | `number-plates`, `exam-probability-pin-codes` |
+| Probability found by counting: codes | `number-plates`, `exam-probability-pin-codes` |
 | Arrangements with factorials: things that stay together or apart, first and last places, letters that repeat (as different and as the same); probability from counting | `seats-in-a-row`, `exam-probability-seating`\*, `exam-probability-word-letters`\* |
 
 ## Paper 2
@@ -162,14 +162,14 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Line from the centre to a chord, and its converse (examinable proofs) | `chord-and-centre`, `exam-euclid-chord-lengths`\* |
-| Angle at the centre (examinable proof); angles in a semicircle and in the same segment | `angle-at-centre`, `exam-euclid-centre-proof`\*, `exam-euclid-circle-angles`\* |
+| Line from the centre to a chord, and its converse (examinable proofs) | `chord-and-centre`, `exam-euclid-chord-lengths` |
+| Angle at the centre (examinable proof); angles in a semicircle and in the same segment | `angle-at-centre`, `exam-euclid-centre-proof`\*, `exam-euclid-circle-angles` |
 | Cyclic quadrilaterals (examinable proof), exterior angle, converses | `cyclic-quad-hinges`, `exam-euclid-cyclic-proof`\*, `exam-euclid-prove-cyclic`\* |
 | Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`, `exam-euclid-tangent-chord`\*, `exam-euclid-prove-tangent`\* |
 | Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`\*, `exam-euclid-proportion-proof`\* |
 | Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`\*, `exam-euclid-similar-proof`\* |
 | Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`, `exam-euclid-proportion`\* |
-| The accepted reasons | `chord-and-centre`, `angle-at-centre`, `exam-euclid-circle-angles`\*, `exam-euclid-prove-cyclic`\* |
+| The accepted reasons | `chord-and-centre`, `angle-at-centre`, `exam-euclid-circle-angles`, `exam-euclid-prove-cyclic`\* |
 
 ## Not examined, so not built as exam problems
 

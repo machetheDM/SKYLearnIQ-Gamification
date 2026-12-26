@@ -30,6 +30,25 @@ namespace Quest.Lab
         public static IEnumerable<V3> Box(double x0, double x1, double y0, double y1, double z0, double z1)
         { foreach (double x in new[] { x0, x1 }) foreach (double y in new[] { y0, y1 }) foreach (double z in new[] { z0, z1 }) yield return new V3(x, y, z); }
 
+        /// <summary>In which rings of a Venn diagram a place is: 1 for the first ring, 2 for the second and 4 for the third, added together.</summary>
+        public static int InRings((double x, double z, double r)[] rings, double x, double z) { int m = 0; for (int i = 0; i < rings.Length; i++) { var (a, b, r) = rings[i]; if ((x - a) * (x - a) + (z - b) * (z - b) < r * r) m |= 1 << i; } return m; }
+        /// <summary>The flat surface of one part of a Venn diagram: thin strips from left to right, cut where the rings are.</summary>
+        public static void Area(Shape shape, (double x, double z, double r)[] rings, int part, double x0, double x1, double z0, double z1)
+        {
+            var cuts = new SortedSet<double> { z0, z1 };
+            for (int i = 0; i < rings.Length; i++) { var (x, z, r) = rings[i]; for (int k = 0; k <= 30; k++) cuts.Add(z - r * Math.Cos(k * Math.PI / 30)); for (int j = 0; j < i; j++) { var (u, v, s) = rings[j]; double d2 = (u - x) * (u - x) + (v - z) * (v - z), d = Math.Sqrt(d2); if (d < 2 * r) { double h = Math.Sqrt(r * r - d2 / 4); foreach (int e in new[] { -1, 1 }) cuts.Add((z + v) / 2 + e * h * (u - x) / d); } } }
+            var at = new List<V3>(); var tri = new List<int>(); var levels = cuts.Where(c => c >= z0 && c <= z1).ToArray();
+            for (int i = 1; i < levels.Length; i++)
+            {
+                double a = levels[i - 1], b = levels[i], mid = (a + b) / 2; if (b - a < 1e-6) continue;
+                var edges = new List<Func<double, double>> { _ => x0, _ => x1 };
+                foreach (var (x, z, r) in rings) if (Math.Abs(mid - z) < r) foreach (int s in new[] { -1, 1 }) edges.Add(q => x + s * Math.Sqrt(Math.Max(0, r * r - (q - z) * (q - z))));
+                var from = edges.OrderBy(e => e(mid)).ToArray();
+                for (int k = 1; k < from.Length; k++) if (InRings(rings, (from[k - 1](mid) + from[k](mid)) / 2, mid) == part) { int n = at.Count; at.AddRange(new[] { new V3(from[k - 1](a), 0.03, a), new V3(from[k](a), 0.03, a), new V3(from[k](b), 0.03, b), new V3(from[k - 1](b), 0.03, b) }); tri.AddRange(new[] { n, n + 3, n + 2, n, n + 2, n + 1 }); }
+            }
+            shape.Set(at, tri);
+        }
+
         public static readonly string[] Skins = { "5B3A26", "7A4B2E", "8D5A3A", "A56B45", "C68B62", "E0AE88" };
         public static long Factorial(int n) { long f = 1; for (int i = 2; i <= n; i++) f *= i; return f; }
         /// <summary>5! as it is multiplied out: 5 * 4 * 3 * 2 * 1.</summary>

@@ -147,7 +147,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "The last payment", Marks = 3, Level = 4, Ask = $"Calculate the value of the last payment on the loan of question 3.",
-                Reply = Reply.Money(last), Follow = () => count.Closed && count.Got == 0 && !double.IsNaN(count.TypedValue) && count.TypedValue > 1 && count.TypedValue < 600 && Final((int)Math.Round(count.TypedValue)) > 0 ? Reply.Money(Final((int)Math.Round(count.TypedValue))) : null,
+                Reply = Reply.Money(last), Follow = () => count.Missed && !double.IsNaN(count.TypedValue) && count.TypedValue > 1 && count.TypedValue < 600 && Final((int)Math.Round(count.TypedValue)) > 0 ? Reply.Money(Final((int)Math.Round(count.TypedValue))) : null,
                 Slips = { new Slip { Code = "forgot-last-month", Typed = () => Rand(last / (1 + r2 / 12)), Help = "That is what is owed one month before. It still earns interest for the last month." }, new Slip { Code = "part-of-a-payment", Typed = () => Rand((exact2 - (n2 - 1)) * x2), Help = $"The decimal part of `n` does not give the last payment. Find the balance after {n2 - 1} payments first." } },
                 Working = () => new[] { $"After {n2 - 1} payments: `{Num(p2)}(1 + {Rate(r2)}/12)^{n2 - 1} - ({Num(x2)}((1 + {Rate(r2)}/12)^{n2 - 1} - 1))/({Rate(r2)}/12) = {Rand(last / (1 + r2 / 12))}`", $"One month later: `{Rand(last / (1 + r2 / 12))}(1 + {Rate(r2)}/12)`", $"`= {Rand(last)}`" },
                 Show = Look("One payment is left. What is owed now, and what is it worth a month later?", p2, r2, x2, n2 - 1, 0), Prove = Look("This is owed one month before the end. With one month of interest, it is the last payment.", p2, r2, x2, n2 - 1, 0, false)

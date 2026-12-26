@@ -1,2 +1,109 @@
 """Models that only the Mathematics exam problems of the topic Euclid need. See docs/maths-authoring.md."""
+import random
+
 from .kit import *  # noqa: F401,F403
+
+
+def exam_stone(x, y, z, a, b, c, m, steps=1):
+    """An egg of size a by b by c, with few triangles: a stone, or a part of the crown of a tree far away."""
+    def build(bm):
+        bmesh.ops.create_icosphere(bm, subdivisions=steps, radius=1)
+        bmesh.ops.scale(bm, vec=(a, b, c), verts=bm.verts)
+    return from_bmesh("stone", build, m, at=(x, y, z), smooth=True)
+
+
+def exam_ring(name, inner, outer, front, back, m, steps=72):
+    """A round pipe that points at the viewer: a ring with the middle at the origin, from y = front to y = back."""
+    def build(bm):
+        def at(i, r, y):
+            a = 2 * math.pi * i / steps
+            return bm.verts.new((r * math.cos(a), y, r * math.sin(a)))
+        for i in range(steps):
+            for r0, y0, r1, y1 in ((inner, front, outer, front), (outer, front, outer, back), (outer, back, inner, back), (inner, back, inner, front)):
+                bm.faces.new([at(i, r0, y0), at(i, r1, y1), at(i + 1, r1, y1), at(i + 1, r0, y0)])
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return from_bmesh(name, build, m)
+
+
+def exam_wall(name, hole, x, z0, z1, y, thick, m, steps=72):
+    """A flat wall from -x to x and from z0 to z1 with a round hole at the origin. Its front is at y."""
+    def build(bm):
+        def out(a):
+            c, s = math.cos(a), math.sin(a)
+            k = min(x / abs(c) if abs(c) > 1e-9 else 1e9, (z1 if s > 0 else -z0) / abs(s) if abs(s) > 1e-9 else 1e9)
+            return (c * k, s * k)
+        angles = sorted([2 * math.pi * i / steps for i in range(steps)] + [math.atan2(v, u) % (2 * math.pi) for u in (x, -x) for v in (z0, z1)])
+        for a, b in zip(angles, angles[1:] + [angles[0] + 2 * math.pi]):
+            if b - a < 1e-9:
+                continue
+            (ax, az), (bx, bz) = out(a), out(b)
+            ha, hb = (hole * math.cos(a), hole * math.sin(a)), (hole * math.cos(b), hole * math.sin(b))
+            rim = [ha, hb, (bx, bz), (ax, az)]
+            bm.faces.new([bm.verts.new((u, y, v)) for u, v in rim])
+            bm.faces.new([bm.verts.new((u, y + thick, v)) for u, v in rim])
+            for p, q in ((ha, hb), ((ax, az), (bx, bz))):
+                bm.faces.new([bm.verts.new((p[0], y, p[1])), bm.verts.new((p[0], y + thick, p[1])), bm.verts.new((q[0], y + thick, q[1])), bm.verts.new((q[0], y, q[1]))])
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return from_bmesh(name, build, m)
+
+
+# ---- the pipe under the road ----------------------------------------------------------------------------------------------
+@model
+def EuclidExamRoadCut():
+    """Room: the ground under a road, cut open. A concrete pipe with an inside radius of 5 points at the viewer; its middle is the origin."""
+    rnd = random.Random(12)
+    join("Soil", [exam_wall("soil", 5.45, 46, -34, 6.0, 0.3, 0.6, mat("Matte", "A98560"))])
+    layers = [box("clay", (92, 0.3, 26), (0, 0.42, -21), mat("Matte", "8C6847")), box("gravel", (92, 5, 0.7), (0, 2.72, 6.35), mat("Matte", "B9B0A2")), box("tar", (92, 5, 0.45), (0, 2.7, 6.92), mat("Matte", "3F444C"))]
+    join("Layers", layers)
+    stones = []
+    for _ in range(110):
+        x, z = rnd.uniform(-22, 22), rnd.uniform(-15, 5.6)
+        if math.hypot(x, z) < 6.1:
+            continue
+        stones.append(exam_stone(x, 0.3, z, rnd.uniform(0.12, 0.42), 0.08, rnd.uniform(0.09, 0.26), mat("Matte", rnd.choice(("C9B79C", "8A6F55", "D8CBB5", "776250")))))
+    for _ in range(120):
+        stones.append(exam_stone(rnd.uniform(-22, 22), 0.22, rnd.uniform(6.1, 6.6), rnd.uniform(0.07, 0.16), 0.05, rnd.uniform(0.06, 0.12), mat("Matte", rnd.choice(("D5CDBF", "9B9386", "EEE8DC")))))
+    join("Stones", stones)
+    join("Pipe", [exam_ring("pipe", 5.0, 5.5, 0.1, 6.0, mat("Matte", "C4C8CC"))])
+    join("Light", [tube("light", 5.2, 0.1, (0, 6.1, 0), mat("Flat", "EEF3F6"), axis="Y", seg=48)])
+    rail = [box("rail", (90, 0.12, 0.5), (0, 4.9, 8.9), STEEL)] + [box("post", (0.25, 0.25, 2.2), (x * 5 - 40, 5.0, 8.1), WOOD) for x in range(17)]
+    join("Rail", rail)
+    trees = []
+    for x, h, c in ((-19, 9, "5C8C3F"), (-8, 7, "4E7F3A"), (5, 8.5, "5C8C3F"), (17, 10, "4E7F3A")):
+        trees += [tube("trunk", 0.35, h, (x, 24, 6 + h / 2), mat("Matte", "6B4A2F"), axis="Z", seg=8)] + [exam_stone(x + rnd.uniform(-1.8, 1.8), 24 + rnd.uniform(-1, 1), 6 + h + rnd.uniform(-1, 1.6), 2.2, 2.2, rnd.uniform(1.8, 2.4), mat("Matte", c), 2) for _ in range(6)]
+    join("Trees", trees)
+    join("Sky", [box("sky", (300, 0.1, 160), (0, 60, 40), mat("Flat", "CDE7F7"))])
+
+
+# ---- the round window -----------------------------------------------------------------------------------------------------
+@model
+def EuclidExamLibraryWall():
+    """Room: a sandstone wall with a round window. The glass has a radius of 5 and its middle is the origin."""
+    rnd = random.Random(5)
+    join("Wall", [exam_wall("wall", 5.45, 40, -30, 30, 0.5, 0.8, mat("Matte", "E7D8BC"))])
+    joints, m = [], mat("Matte", "D2BF9C")
+    for row in range(-9, 10):
+        z = row * 2.0 + 1.0
+        for x0, x1 in ((-24, -math.sqrt(max(0, 6.7 ** 2 - z * z))), (math.sqrt(max(0, 6.7 ** 2 - z * z)), 24)):
+            joints.append(box("row", (x1 - x0, 0.04, 0.09), ((x0 + x1) / 2, 0.49, z), m))
+        for k in range(-6, 7):
+            x = k * 3.6 + (1.8 if row % 2 else 0)
+            if min(math.hypot(x, z), math.hypot(x, z + 2)) > 6.7:
+                joints.append(box("end", (0.09, 0.04, 2.0), (x, 0.49, z + 1), m))
+    join("Joints", joints)
+    stones = []
+    for i in range(20):
+        a, half = 2 * math.pi * i / 20, math.pi / 20 - 0.008
+        def build(bm, a=a, half=half):
+            ends = [(r, a + s) for r, turns in ((5.45, (-half, 0, half)), (6.6, (half, 0, -half))) for s in turns]
+            front, back = ([bm.verts.new((r * math.cos(t), y, r * math.sin(t))) for r, t in ends] for y in (0.32, 0.6))
+            bm.faces.new(front), bm.faces.new(back)
+            for k in range(6):
+                bm.faces.new((front[k], front[k - 1], back[k - 1], back[k]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        stones.append(from_bmesh("stone", build, mat("Matte", rnd.choice(("D8C4A0", "CDB68F", "E0CFAF")))))
+    join("Stones", stones)
+    join("Frame", [exam_ring("frame", 5.03, 5.5, 0.18, 0.7, mat("Matte", "B98B56"))])
+    join("Glass", [tube("glass", 5.2, 0.05, (0, 0.6, 0), mat("Flat", "F3F7FA"), axis="Y", seg=64)])

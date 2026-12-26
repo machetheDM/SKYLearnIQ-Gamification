@@ -46,6 +46,11 @@ namespace Quest.Lab
         /// as the marking guidelines give for consistent accuracy.
         /// </summary>
         public Func<Reply> Follow;
+        /// <summary>
+        /// Closed with an answer that isn't the right one, so that later questions go on with the learner's own answer. It can still have marks: for one
+        /// of two coordinates, or because it follows from another wrong answer.
+        /// </summary>
+        public bool Missed => Closed && (Reply != null ? Reply.Judge(Typed).Is != Judged.Right : Got == 0);
         /// <summary>The options are the lines of a solution. The learner picks the line with the mistake.</summary>
         public bool IsSolution;
         /// <summary>The ids of the scene's controls that this question needs. They stand under the question too, so that the learner needn't leave it.</summary>

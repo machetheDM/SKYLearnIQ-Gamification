@@ -184,7 +184,7 @@ namespace Quest.Lab
                 Concept = "Using the gradient", Marks = 2, Level = 3, Unit = "minutes", Ask = $"Customer B lives {more} km farther from the pharmacy than customer A. Use your line: how many minutes longer does the delivery to B take? One or two decimals are fine.",
                 Reply = StatisticsTool.About(longer, 0.1, 2, "You are close. Use `b` with two decimals, and round only at the end.", "a number"),
                 Slips = { new Slip { Code = "value-for-difference", Typed = () => Num(good.a + longer, 2), Help = $"That is the time for a customer at {more} km. The question asks for the difference between two times, so `a` falls away." }, new Slip { Code = "gradient-only", Typed = () => Num(good.b, 2), Help = $"That is for 1 km more. Here it is {more} km more." } },
-                Follow = () => { if (!own.Closed || own.Got > 0) return null; try { return StatisticsTool.About(StatisticsLineReply.Read(own.Typed).b * more, 0.1, 2); } catch (MathError) { return null; } },
+                Follow = () => { if (!own.Missed) return null; try { return StatisticsTool.About(StatisticsLineReply.Read(own.Typed).b * more, 0.1, 2); } catch (MathError) { return null; } },
                 Working = () => new[] { $"The gradient says: each kilometre takes about {Num(good.b, 2)} minutes more.", $"`{more} * {Fixed(good.b, 2)} = {Fixed((double)((decimal)more * Math.Round((decimal)good.b, 2, MidpointRounding.AwayFromZero)), 2)}` minutes", $"With all the digits of `b`, the calculator gives {Fixed(longer, 2)}. Both answers are right." },
                 Show = Look("The gradient is the change in `y` when `x` becomes 1 larger. Here `x` is the distance in km.", eight, false)
             });

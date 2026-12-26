@@ -212,7 +212,7 @@ namespace Quest.Lab
             {
                 Concept = "Limit for outliers", Marks = 2, Level = 2, Unit = "min", Ask = "In question 1, a time is an outlier if it is larger than `Q_3 + 1.5 * IQR`. Calculate this limit.",
                 Reply = Reply.Exact(Text(Upper(f))), Slips = { new Slip { Code = "limit-from-the-median", Typed = () => Text(f[2] + 1.5 * (f[3] - f[1])), Help = "You started from the median. Start from the upper quartile." }, new Slip { Code = "limit-without-q3", Typed = () => Text(1.5 * (f[3] - f[1])), Help = "That is `1.5 * IQR`. Now add it to the upper quartile." } },
-                Follow = () => { if (!range.Closed || range.Got > 0 || double.IsNaN(range.TypedValue)) return null; return Reply.Exact(Num(f[3] + 1.5 * range.TypedValue)); },
+                Follow = () => { if (!range.Missed || double.IsNaN(range.TypedValue)) return null; return Reply.Exact(Num(f[3] + 1.5 * range.TypedValue)); },
                 Working = () => new[] { $"`Q_3 + 1.5 * IQR = {Text(f[3])} + 1.5 * {Text(f[3] - f[1])}`", $"`= {Text(Upper(f))}`", $"So {Text(data[N - 1])} is an outlier." },
                 Show = () => { if (range.Closed) Look("Think of one and a half box lengths, starting at the right end of the box. Where do they end on the scale?", () => { Line(); Show(); })(); else Look("Find the quartiles in question 2 first.", () => { Mixed(); step = Stage.Order; })(); },
                 Prove = Look($"The time {Text(data[N - 1])} lies to the right of the red limit, so it is an outlier.", () => { Line(); Show(); showFence = showLimit = true; })
