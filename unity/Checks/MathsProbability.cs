@@ -178,24 +178,35 @@ public static partial class LabTests
                 var q = b.Q("Two dice"); q.Show(); b.Wait(0.1); Is(Dots("94A3B8") == 36 && Dots("DC2626") == 0, "36 grey dots"); q.Prove(); b.Wait(0.1); int red = Dots("DC2626"); Is(red + Dots("94A3B8") == 36, "36 dots"); Close(red / 36.0, Expr.Read(q.Reply.Model).Value, 1e-9, "the red dots"); b.Press("back").Wait(0.1); Is(Dots("DC2626") == 0, "back to the graph");
             }
         });
-        // number-plates is a draft: add it to ProbabilityMaths.cs, and take this line away.
-        if (!Catalogue.All.Any(m => m().Id == "number-plates")) yield break;
         yield return ("number-plates: the store has one box for every plate that the rule allows", () =>
         {
             for (int seed = 1; seed <= 30; seed++)
             {
                 var b = new Bench("number-plates", seed); var s = b.E.Scene; int Boxes() => s.Shapes.Where(x => x.Visible && x.Colour != "DC2626" && x.Triangles.Length % 36 == 0 && x.Points.Length == x.Triangles.Length * 2 && x.Scale.Y > 0.5).Sum(x => x.Triangles.Length / 36);
-                for (int round = 0; round < 3; round++)
+                for (int round = 0; round < 4; round++)
                 {
-                    // Make every plate with the tiles, as a very patient learner would, and count those that are accepted.
+                    b.E.Step(0.01); // Make every plate with the tiles, as a very patient learner would, and count those that are accepted.
                     string text = b.E.Message; var made = new HashSet<string>(); string Plate() => string.Concat(s.Signs.Where(x => x.Parent?.Model.Name == "ProbabilityPlate").Select(x => x.Text));
-                    if (seed < 6 || round == 2) for (int i = 0; i < 216; i++) { if (s.Signs.Any(x => x.Parent?.Model.Name == "ProbabilityPlate" && x.Text != "" && x.Text != "_")) b.Press("clear"); foreach (int d in new[] { i / 36, i / 6 % 6, i % 6 }) b.Press("tile" + d); b.E.Step(0.01); string p = Plate(); if (p.Length == 3 && !p.Contains("_")) { made.Add(p); Is(p == $"{i / 36}{i / 6 % 6}{i % 6}", p); } }
+                    if (seed < 6 || round > 1) for (int i = 0; i < 216; i++) { if (s.Signs.Any(x => x.Parent?.Model.Name == "ProbabilityPlate" && x.Text != "" && x.Text != "_")) b.Press("clear"); foreach (int d in new[] { i / 36, i / 6 % 6, i % 6 }) b.Press("tile" + d); b.E.Step(0.01); string p = Plate(); if (p.Length == 3 && !p.Contains("_")) { made.Add(p); Is(p == $"{i / 36}{i / 6 % 6}{i % 6}", p); } }
                     else for (int i = 0; i < 216; i++) if (round == 0 || i / 36 != i / 6 % 6 && i / 6 % 6 != i % 6 && i / 36 != i % 6) made.Add($"{i}");
                     b.Set("ways1", 6).Set("ways2", 6).Set("ways3", 5).Press("open"); Is(b.E.Message.StartsWith("The store stays closed"), "wrong numbers must not open the store"); b.E.Record(); Is(b.E.Table.Rows.Count == round, "closed");
-                    int[] w = round == 0 ? new[] { 6, 6, 6 } : round == 1 ? new[] { 4, 5, 6 } : new[] { 5, 4, made.Count / 20 }; for (int i = 0; i < 3; i++) b.Set("ways" + (i + 1), w[i]); b.Press("open").Wait(2);
+                    int[] w = round == 0 ? new[] { 6, 6, 6 } : round == 1 ? new[] { 4, 5, 6 } : round == 2 ? new[] { 5, 4, made.Count / 20 } : new[] { 5, 5, 4 }; for (int i = 0; i < 3; i++) b.Set("ways" + (i + 1), w[i]); b.Press("open").Wait(2);
                     Is(Boxes() == made.Count, $"seed {seed}, round {round + 1}: {Boxes()} boxes for {made.Count} plates"); b.Record(); Close(b.E.Table.Rows[round][2].Number, made.Count, 0, "the table"); Close(Expr.Read(b.E.Formula().Replace("col(7DB4FF ; ", "(").Replace("col(FBBF24 ; ", "(").Replace("col(4ADE9C ; ", "(").Trim('`').Split('=')[0]).Value, made.Count, 0, "the formula");
-                    if (round < 2) b.Press("next");
+                    if (round < 3) b.Press("next");
                 }
+            }
+        });
+        yield return ("number-plates: the coloured boxes of the questions agree with the answers", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("number-plates", seed); int Boxes(string c = null) => b.E.Scene.Shapes.Where(x => x.Visible && x.Triangles.Length % 36 == 0 && x.Points.Length == x.Triangles.Length * 2 && x.Colour != "DC2626" && (c == null || x.Colour == c)).Sum(x => x.Triangles.Length / 36);
+                foreach (var each in b.E.Questions.Where(x => x.Show != null)) { each.Show(); b.Wait(0.1); Is(Boxes() > 0, each.Concept); }
+                var q = b.Q("Two rules that disturb each other"); double all = Expr.Read(q.Reply.Model).Value; q.Show(); b.Wait(0.1); Close(Boxes(), all, 0, $"seed {seed}: the picture"); Is(Boxes("F59E0B") == 0, "Show has one colour");
+                q.Prove(); b.Wait(0.1); Close(Boxes("2563EB") + Boxes("F59E0B"), all, 0, "two colours"); Close(Expr.Read(b.E.Formula().Trim('`').Split('=')[0]).Value, all, 0, "the sum"); Close(Expr.Read(b.E.Formula().Trim('`').Split('+')[0]).Value, Boxes("2563EB"), 0, "the blue boxes");
+                var p = b.Q("Probability from counting"); p.Show(); b.Wait(0.1); string say = b.E.Message; char first = say.Split(new[] { "start with " }, StringSplitOptions.None)[1][0]; int hit = 0, codes = 0;
+                for (int i = 0; i < 1000; i++) { string t = i.ToString("000"); if (t.Distinct().Count() < 3 || t.Any(c => c > '5')) continue; codes++; if (t[0] == first && (t[2] - '0') % 2 == (say.Contains("an odd") ? 1 : 0)) hit++; }
+                Is(Boxes("F59E0B") == hit && Boxes() == codes, $"seed {seed}: {Boxes("F59E0B")} orange boxes of {Boxes()}"); b.Press("back").Wait(0.1); Is(Boxes() == 0, "the store is closed again");
             }
         });
         yield return ("number-plates: the answers agree with a list of all the codes", () =>

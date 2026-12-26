@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new TreeRoads(),
             () => new TwoWayTable(),
             () => new ManyTries(),
+            () => new NumberPlates(),
         };
     }
 }

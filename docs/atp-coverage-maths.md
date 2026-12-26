@@ -103,7 +103,10 @@ only its own section.
 | Tree diagrams, with and without putting back | `tree-roads`, `exam-probability-bag-tree`\*, `exam-probability-rain-traffic`\* |
 | Contingency tables and testing for independence | `two-way-table`, `exam-probability-table`\* |
 | Relative frequency in many tries comes close to the probability | `many-tries` |
-| Counting principle: codes, number plates, with and without repeats | `number-plates`\*, `exam-probability-pin-codes`\* |
+| The fundamental counting principle: multiply the choices of the places | `number-plates`, `exam-probability-pin-codes`\* |
+| Codes, PINs and number plates, with and without repeats (one choice less for each next place) | `number-plates`, `exam-probability-pin-codes`\* |
+| Counting with a condition on one place: an even or odd last digit, no 0 in front, and separate cases when two conditions disturb each other | `number-plates`, `exam-probability-pin-codes`\* |
+| Probability found by counting: codes | `number-plates`, `exam-probability-pin-codes`\* |
 | Arrangements: letters, things that stay together, first and last places; probability from counting | `seats-in-a-row`\*, `exam-probability-seating`\*, `exam-probability-word-letters`\* |
 
 ## Paper 2
