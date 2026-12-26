@@ -19,7 +19,7 @@ payments; the final payment; an extra payment that ends a loan earlier; withdraw
 **Statistics.** Next: predict-or-not, then the exam problems. For a teacher to check: the prediction question of regression-line accepts answers within 0,6 cups, so that rounded and
 unrounded a and b both earn full marks.
 
-**Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). All activities are built, except a small one, kite-sticks, on the properties of quadrilaterals, is optional.
+**Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). All activities are built, except kite-sticks, a small optional one on the properties of quadrilaterals.
 Prescribed proofs are Level 1, as the exam guidelines say. In a problem the learner can move the free points, and the sizes asked for stay hidden until Prove. The exam problems:
 
 1 chord-lengths: water in a round pipe. Proof (midpoint), OM, depth, rising water on both sides of O, circle on OB, radius.  Nov 2023 Q8, Nov 2022 Q9
@@ -37,7 +37,7 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 taken), then seats-in-a-row (models exist; words with repeated letters treated as the same and as different). Name the extra ATP points in the coverage table: why P(A and B) is taken away, three
 events with an unknown x, proving independence, "at least one". Then the exam problems.
 
-**Patterns.** Next: geometric-strips, the examinable proof of the geometric sum (the models PatternsMarket and PatternsRail exist). Then the exam problems; the papers must still be read as pictures.
+**Patterns.** All activities are built. Next: the exam problems; the papers must still be read as pictures.
 
 **Analytical.** All activities are built. Next: the exam problems, beginning with triangle-farm. For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
@@ -45,6 +45,4 @@ two-circles, question 1.
 **Trigonometry.** Next activities, one per portion: `tower-two-observers`, then `twelve-matches`. Then about 11 exam problems, `exam-trig-…`. No activity asks for a ratio in terms of a letter for a given angle, such as
 sin 40° = p; `reduction-mirrors` has questions in terms of k that must be compared with it. Put it in `exam-trig-reduction`.
 
-**Functions.** Next activities, one per portion: `compare-graphs` (a gannet on a line and a dolphin on a parabola; the learner marks where f ≥ g and where f·g < 0, the longest vertical distance, and f(x) = k; the models
-FunctionsSea, FunctionsDolphin and FunctionsGannet exist), then `average-gradient-road` (the cable of a gondola is the average gradient; FunctionsPass and FunctionsGondola exist). Add a coverage row for the notation
-f(−x), −f(x), f(x + a) and x = f(y). Then the exam problems. For a teacher to check: `log-ladder` says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy.
+**Functions.** Next activity: `average-gradient-road` (the cable of a gondola is the average gradient; the models FunctionsPass and FunctionsGondola exist). Then the exam problems. For a teacher to check: `log-ladder` says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy.
