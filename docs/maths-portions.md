@@ -16,11 +16,6 @@ payments; the final payment; an extra payment that ends a loan earlier; withdraw
 
 **Statistics.** All activities are built. (questions 1 and 2 of the papers from November 2019 to June 2026 were read.) The exam problems, in this order:
 
-1 histogram: frequencies from a cumulative table, then draw the histogram with no gaps, and its skewness (November 2025 2.1); complete the cumulative column (2) and DRAW the ogive (3 or 4: from frequency 0, at the
-  upper limits, smooth), which most papers ask and the ogive problem does not; the estimated mean compared with a rule (June 2022 1.5); values that move to another class (June 2024 2.4); how an ogive changes when all
-  values grow (November 2022 2.5).
-2 outlier-line: draw the scatter plot (3; November 2021 2.1, June 2025 2.1); why a point does not fit the trend (June 2026 1.4); why r gets stronger when a point is corrected (June 2022 2.4); the point furthest below the
-  line (November 2024 1.6); what b means for one unit, and a y-intercept that makes no sense (June 2025 2.5); how many are MORE than one σ above or below the mean, which the papers ask more often than "within".
 3 missing-values: a missing value from the mean, then σ, then how many lie OUTSIDE one σ (November 2025 2.2, 5 marks); two unknown frequencies from the total and the estimated mean (November 2019 2.2, 5); k people split
   over two classes (November 2023 2.4); the largest total so that the mean is 80% of the first (June 2021 1.1.3); the number not sold, from two means (November 2021 1.2).
 
