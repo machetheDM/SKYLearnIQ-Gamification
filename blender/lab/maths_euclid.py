@@ -226,3 +226,94 @@ def EuclidRuler():
     for i in range(-31, 32):
         parts.append(box("mark", (0.025, 0.01, 0.24 if i % 2 == 0 else 0.13), (i / 4, 0.015, -0.12 if i % 2 == 0 else -0.065), mat("Matte", "6B4E16")))
     join("Ruler", parts)
+
+
+@model
+def EuclidBuildingSite():
+    """Room: a house without a roof. The top of its wall is at a height of -4.55, from -6 to 6."""
+    join("Sky", [box("sky", (320, 0.1, 190), (0, 90, 40), mat("Flat", "D3EAF8"))])
+    join("Ground", [box("ground", (220, 110, 0.3), (0, 48, -9.7), mat("Matte", "C9B27E")), box("grass", (220, 70, 0.1), (0, 62, -9.55), mat("Matte", "9DB26A"))])
+    rnd, brick = random.Random(3), []
+    colours = ("C27A55", "B96F4B", "CB8662")
+    for row in range(8):
+        for i in range(12):
+            x = -5.95 + i * 1.08 + (0.54 if row % 2 else 0)
+            if x + 0.5 < 6.3:
+                brick.append(box("brick", (1.02, 0.6, 0.5), (min(x + 0.5, 5.75), 0.75, -5.0 - row * 0.56), mat("Matte", rnd.choice(colours))))
+    join("Wall", [box("mortar", (12.2, 0.55, 4.9), (0, 0.8, -7.05), mat("Matte", "DCCFB8")), box("top", (12.6, 1.0, 0.16), (0, 0.7, -4.66), mat("Matte", "B98B56"), 0.02)] + brick)
+    trees = []
+    for x, y, h in ((-15, 20, 9), (-20, 26, 11), (13.5, 22, 8), (19, 28, 12), (26, 30, 10)):
+        trees.append(tube("trunk", h * 0.045, h * 0.6, (x, y, -9.6 + h * 0.3), mat("Matte", "6B4A2F"), seg=7))
+        for dx, dz, r in ((0, 0.74, 0.27), (0.2, 0.6, 0.2), (-0.2, 0.62, 0.21)):
+            trees.append(from_bmesh("leaf", lambda bm, r=r, h=h: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=h * r), mat("Matte", "7E9C55"), at=(x + dx * h, y, -9.6 + dz * h)))
+    join("Trees", trees)
+    houses = []
+    for x, w, h, c in ((-30, 9, 4.5, "EADCC6"), (-9, 8, 4, "E2CBB0"), (6, 9, 4.6, "F0E6D8"), (33, 9, 5, "DCC9AE")):
+        roof = side_profile("roof", [(-w / 2 - 0.4, 0), (w / 2 + 0.4, 0), (0, 2.6)], 5, mat("Matte", "B05D43"), bevel=0.02)
+        roof.location = (x, 52, -9.6 + h)
+        houses += [box("house", (w, 4.6, h), (x, 52, -9.6 + h / 2), mat("Matte", c), 0.04), roof]
+    join("Houses", houses)
+
+
+@model
+def EuclidBeam():
+    """A wooden beam from the origin to (1, 0, 0). Stretch the part Beam along x. Its front is just behind y = 0."""
+    join("Beam", [box("beam", (1, 0.3, 0.4), (0.5, 0.2, 0), mat("Matte", "D2A56C")), box("grain", (1, 0.02, 0.03), (0.5, 0.045, 0.09), mat("Matte", "BC8E56")), box("grain", (1, 0.02, 0.02), (0.5, 0.045, -0.08), mat("Matte", "BC8E56"))], (0, 0, 0))
+
+
+@model
+def EuclidLevel():
+    """A spirit level that stands on the x-axis with its middle at the origin. Move the part Bubble along x: from -0.3 to 0.3."""
+    join("Level", [box("body", (2.2, 0.3, 0.42), (0, 0.2, 0.21), mat("Paint", "F2B705"), 0.03), box("window", (0.92, 0.05, 0.26), (0, 0.04, 0.22), mat("Matte", "F8FAFC")), box("glass", (0.84, 0.05, 0.17), (0, 0.025, 0.22), mat("Matte", "A7E36B"))] + [box("line", (0.025, 0.03, 0.2), (s * 0.13, -0.005, 0.22), DARK) for s in (-1, 1)])
+    join("Bubble", [box("bubble", (0.19, 0.03, 0.12), (0, -0.012, 0.22), mat("Matte", "F7FFE8"), 0.012)], (0, 0, 0))
+
+
+@model
+def EuclidVeld():
+    """Room: dry veld in metres. The ground is at z = 0."""
+    join("Sky", [box("sky", (420, 0.1, 230), (8, 120, 60), mat("Flat", "D9ECF7"))])
+    join("Ground", [box("ground", (420, 170, 0.4), (8, 45, -0.22), mat("Matte", "DCC68F")), box("far", (420, 60, 0.1), (8, 95, 0.0), mat("Matte", "C2B877"))])
+    rnd, hills, grass = random.Random(9), [], []
+    for x, y, r in ((-46, 105, 20), (-15, 112, 26), (22, 108, 18), (48, 104, 24), (80, 110, 22)):
+        hills.append(lathe("hill", [(r, -0.2), (r * 0.75, r * 0.16), (r * 0.4, r * 0.3), (0, r * 0.34)], mat("Matte", rnd.choice(("A9B39A", "B4BBA0"))), at=(x, y, 0), seg=18))
+    join("Hills", hills)
+    for i in range(46):
+        x, y = rnd.uniform(-14, 32), rnd.choice((rnd.uniform(-3.4, -2.2), rnd.uniform(5, 30)))
+        grass.append(from_bmesh("tuft", lambda bm: bmesh.ops.create_cone(bm, cap_ends=False, segments=5, radius1=rnd.uniform(0.12, 0.25), radius2=0.02, depth=0.5), mat("Matte", rnd.choice(("B9A85C", "A79A50", "C8B66E"))), at=(x, y, 0.2)))
+    for x, y, h in ((-12, 34, 5), (4, 48, 6), (24, 40, 5.5), (36, 52, 7)):
+        grass += [tube("trunk", 0.16, h * 0.7, (x, y, h * 0.35), mat("Matte", "7A5A3A"), seg=6), from_bmesh("crown", lambda bm, h=h: (bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=6, radius=1), bmesh.ops.scale(bm, vec=(h * 0.55, h * 0.4, h * 0.13), verts=bm.verts)), mat("Matte", "9AA861"), at=(x, y, h * 0.8))]
+    join("Bush", grass)
+
+
+@model
+def EuclidBaobab():
+    """A baobab that is exactly 10 high, with its trunk around the z-axis. Scale it to another height."""
+    bark, leaf, rnd = mat("Matte", "A58A72"), mat("Matte", "7C9150"), random.Random(2)
+    parts = [lathe("trunk", [(0, 0), (1.75, 0), (1.5, 0.5), (1.38, 2.2), (1.42, 4.2), (1.15, 5.6), (0.6, 6.4), (0, 6.6)], bark, seg=20)]
+    leaves = []
+    for i in range(9):
+        a, lean = i * math.tau / 9 + 0.2, rnd.uniform(1.6, 2.9)
+        top = (lean * math.cos(a), lean * math.sin(a) * 0.8, rnd.uniform(8.0, 8.9))
+        parts.append(pipe("branch", [(0.75 * math.cos(a), 0.6 * math.sin(a), 5.2), (0.6 * top[0], 0.6 * top[1], 7.2), top], 0.17, bark, 6))
+        leaves.append(from_bmesh("leaf", lambda bm: (bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rnd.uniform(0.7, 0.95)), bmesh.ops.scale(bm, vec=(1.2, 1.1, 0.62), verts=bm.verts)), leaf, at=top))
+    parts.append(pipe("branch", [(0, 0, 6), (0, 0, 9.3)], 0.2, bark, 6))
+    leaves.append(from_bmesh("leaf", lambda bm: (bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1), bmesh.ops.scale(bm, vec=(1.3, 1.2, 0.72), verts=bm.verts)), leaf, at=(0, 0, 9.28)))
+    join("Trunk", parts)
+    join("Leaves", leaves)
+
+
+@model
+def EuclidPole():
+    """A red and white measuring pole that is 2 high."""
+    join("Pole", [tube("part", 0.06, 0.4, (0, 0, 0.2 + 0.4 * i), mat("Paint", "DC2626" if i % 2 == 0 else "FFFFFF"), seg=12) for i in range(5)])
+
+
+@model
+def EuclidLearner():
+    """A learner in a school uniform who looks to the left. The eyes are at a height of 1.5."""
+    skin, shirt, grey = mat("Matte", "7B4B2E"), mat("Matte", "FFFFFF"), mat("Matte", "475569")
+    parts = [box("shoe", (0.26, 0.11, 0.08), (-0.03, s * 0.08, 0.04), mat("Matte", "17191D"), 0.02) for s in (-1, 1)] + [tube("leg", 0.062, 0.7, (0, s * 0.08, 0.42), grey, seg=10, top=0.075) for s in (-1, 1)]
+    parts += [lathe("body", [(0, 0.76), (0.15, 0.76), (0.17, 1.0), (0.165, 1.2), (0.08, 1.31), (0, 1.32)], shirt, seg=18), tube("neck", 0.05, 0.12, (0, 0, 1.34), skin, seg=10), ball("head", 0.125, (0, 0, 1.49), skin)]
+    parts += [pipe("arm", [(0, s * 0.17, 1.22), (0.02, s * 0.21, 1.0), (-0.04, s * 0.2, 0.8)], 0.036, skin, 8) for s in (-1, 1)] + [from_bmesh("hair", lambda bm: (bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=0.135), bmesh.ops.scale(bm, vec=(1, 1, 0.62), verts=bm.verts)), mat("Matte", "1C1512"), at=(0.02, 0, 1.55))]
+    parts += [ball("eye", 0.018, (-0.12, s * 0.04, 1.5), mat("Matte", "FFFFFF")) for s in (-1, 1)] + [box("tie", (0.02, 0.05, 0.3), (-0.165, 0, 1.1), mat("Matte", "1D4ED8"))]
+    join("Learner", parts)
