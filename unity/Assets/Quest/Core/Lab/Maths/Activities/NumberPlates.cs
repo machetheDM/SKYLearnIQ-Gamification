@@ -45,7 +45,7 @@ namespace Quest.Lab
             for (int i = 0; i < 3; i++) { axes[i] = Scene.Label(new[] { "1st place", "2nd place", "3rd place" }[i], 0, 0, 0); axes[i].Pixels = 13; axes[i].Colour = new[] { One, Two, Three }[i]; }
             double y = Yaw * Math.PI / 180; V3 right = new V3(Math.Cos(y), 0, Math.Sin(y)), near = new V3(Math.Sin(y), 0, -Math.Cos(y)), desk = near * 6.7;
             board = Scene.Add("ProbabilityPlate", 0, 0, 0, -Yaw); board.At = desk - right * 3.1; board.Scale = 0.95;
-            for (int i = 0; i < 3; i++) { digits[i] = Scene.Display(board, $"Slot{i + 1}", 0.95, new[] { One, Two, Three }[i]); }
+            for (int i = 0; i < 3; i++) { digits[i] = Scene.Display(board, $"Slot{i + 1}", 0.95, new[] { One, Two, Three }[i]); digits[i].At += new V3(0, 0.02, -0.17); }
             for (int i = 0; i < N; i++)
             {
                 int me = i; tiles[i] = Scene.Add("ProbabilityTile", 0, 0, 0, -Yaw); tiles[i].At = desk + right * (0.25 + 1.02 * i) + near * 0.2; tiles[i].Tap = "tile" + i; faces[i] = Scene.Display(tiles[i], "Face", 0.72, "0F172A"); faces[i].Text = $"{i}";
@@ -57,7 +57,8 @@ namespace Quest.Lab
             pull = Slider("pull", "Pull the slabs apart", 0, 1, 0.1, 0); pull.Visible = () => open || !asked; pull.Format = v => v == 0 ? "together" : Num(v, 1);
             Button("next", "Next round", () => { round = Math.Min(round + 1, rounds.Length - 1); Task(); }, true).Visible = () => asked && round < rounds.Length - 1 && Kept;
             Button("back", "Back to the round", Task, true).Visible = () => !asked;
-            Read("Boxes in the store", () => asked && open ? $"{Count(rounds[round])}" : "?");
+            Read("Rule", () => asked ? rounds[round].Short : "see the text");
+            Read("Boxes", () => asked && open ? $"{Count(rounds[round])}" : "?");
             Formula = () => asked ? $"`col(7DB4FF ; {ways[0].Value}) * col(FBBF24 ; {ways[1].Value}) * col(4ADE9C ; {ways[2].Value}) = {(open ? $"{Product()}" : "?")}`" : formula;
             Table.Columns = new[] { new Column("Rule"), new Column("Choices"), new Column("Plates", "", 0) };
             MakeRounds(); Task(); Ask();
@@ -70,7 +71,7 @@ namespace Quest.Lab
             {
                 new Rule { Words = "The digits are 0 to 5, and a digit may be used again.", Short = "digits may repeat", Again = true, Done = "The block is full: 6 slabs, 6 stacks in every slab, and 6 boxes in every stack. Every choice can go with every other choice, so you multiply." },
                 new Rule { Words = "No digit may be used twice on a plate.", Short = "no repeats", Done = "Every gap is a plate with a digit that is there twice. Pull the slabs apart: 6 slabs, 5 stacks in each slab, and 4 boxes in each stack. A used digit is gone, so there is one choice less each time." },
-                new Rule { Words = $"No digit may be used twice, and the last digit must be {last.Item1}.", Short = $"no repeats, last digit is {last.Item1}", Last = last.Item2, Many = k, Ends = last.Item1, Done = $"Only {k} floors of the block are left. The place with the rule gets {k} choices. Then 5 and 4 digits are left for the other two places." },
+                new Rule { Words = $"No digit may be used twice, and the last digit must be {last.Item1}.", Short = $"no repeats, ends with {last.Item1}", Last = last.Item2, Many = k, Ends = last.Item1, Done = $"Only {k} floors of the block are left. The place with the rule gets {k} choices. Then 5 and 4 digits are left for the other two places." },
                 new Rule { Words = "No digit may be used twice, and a plate can't start with 0.", Short = "no repeats, no 0 in front", NoZero = true, Done = "The slab of 0 is gone, so 5 slabs are left. Every slab still has 5 stacks: one digit is used, but the 0 may stand in the 2nd place. Then 4 digits are left for the 3rd place." }
             };
         }
@@ -95,6 +96,7 @@ namespace Quest.Lab
             var r = asked ? rounds[round] : rounds[0];
             if (!Fits(digit)) { Message = !r.Again && Array.IndexOf(plate, digit) >= 0 ? $"The digit {digit} is on this plate already. It may not be used twice." : r.NoZero ? "In this round a plate can't start with 0. The 0 may stand in the other places." : $"The last digit must be {r.Ends}."; return; }
             plate[place++] = digit;
+            if (asked && open && place == 3) Message = $"The red box is the box of your plate {string.Concat(plate)}. No other plate has this box.";
             if (asked && !open) Message = place < 3 ? $"Now the {(place == 1 ? "2nd" : "3rd")} place. How many tiles can you still choose from?" : r.Ends != "" ? "This plate is allowed. Make another one that starts with other digits. Do you always have the same number of tiles for the last place?" : "This plate is allowed. Tap a tile to start another one, or set the choices.";
         }
 
@@ -125,7 +127,8 @@ namespace Quest.Lab
         {
             spread = Ease(spread, pull.Value, 8, dt); grow = Ease(grow, 1, 3, dt); double w = X(5) + 0.62;
             double y = Yaw * Math.PI / 180; V3 right = new V3(Math.Cos(y), 0, Math.Sin(y)), near = new V3(Math.Sin(y), 0, -Math.Cos(y)), desk = near * 6.7;
-            Fit(Scene, Box(-3.1, 3.1, 0, 6.1, -3.1, 3.1).Concat(new[] { desk - right * 5.5, desk + right * 5.95, desk + near * 0.6 - right * 2, new V3(-w, 3, -3), new V3(w, 3, 3), new V3(w + 1, 0, -3) }), Yaw, 20, 58, 56, 6);
+            axes[0].At = new V3(-w - 1.7, 0, -3.8); axes[1].At = new V3(w + 2.1, 0, 0.9); axes[2].At = new V3(-w - 0.5, 6.7, -3.2);
+            Fit(Scene, Box(-3.1, 3.1, 0, 6.1, -3.1, 3.1).Concat(new[] { desk - right * 5.5, desk + right * 5.95, desk + near * 0.6 - right * 2, new V3(-w, 3, -3), new V3(w, 3, 3), new V3(w + 1, 0, -3), axes[0].At - right * 0.8, axes[1].At + right * 0.9, axes[2].At + new V3(0, 0.3, 0) }), Yaw, 20, 62, 56, 6);
             // A box for every plate, one surface for each slab and each colour. The store is empty until it is opened.
             bool seen = open || !asked; string key = seen ? string.Concat(Every().Select(p => (char)('b' + group(p.a, p.b, p.c)))) : "";
             if (key != built)
@@ -138,7 +141,6 @@ namespace Quest.Lab
             foreach (double q in new[] { 0.03, h }) { foreach (double z in new[] { -3.05, 3.05 }) e.Add((new V3(-w, q, z), new V3(w, q, z))); foreach (double x in new[] { -w, w }) e.Add((new V3(x, q, -3.05), new V3(x, q, 3.05))); }
             frame.Tubes(e.Select(l => (IList<V3>)new[] { l.Item1, l.Item2 }), 0.028, 4);
             for (int i = 0; i < N; i++) { marks[i].At = new V3(X(i), 0, -3.5); marks[N + i].At = new V3(w + 0.4, 0, Z(i)); marks[2 * N + i].At = new V3(-w - 0.32, Y(i), -3.2); }
-            axes[0].At = new V3(-0.3, 0, -4.35); axes[1].At = new V3(w + 1.25, 0, 0.3); axes[2].At = new V3(-w - 0.5, 6.7, -3.2);
             // The plate and the tiles
             for (int i = 0; i < 3; i++) digits[i].Text = plate[i] < 0 ? (i == place && place < 3 ? "_" : "") : $"{plate[i]}"; board.Visible = asked;
             for (int i = 0; i < N; i++) { bool ok = place > 2 || Fits(i); tiles[i].Visible = asked; tiles[i]["Tile"].Colour = ok ? "FDE68A" : "94A3B8"; tiles[i]["Tile"].Move = V3.Zero; faces[i].Colour = ok ? "0F172A" : "CBD5E1"; faces[i].Visible = asked; }
@@ -191,7 +193,7 @@ namespace Quest.Lab
             int kind = Random.Next(3); string number = kind == 0 ? "even three-digit numbers" : kind == 1 ? "three-digit numbers that can be divided by 5" : "even numbers greater than 300"; string first = kind < 2 ? "It ends in 0" : "It starts with 4", second = kind == 0 ? "It ends in 2 or 4" : kind == 1 ? "It ends in 5" : "It starts with 3 or 5";
             bool Good(int a, int b, int c) => a != b && b != c && a != c && (kind == 0 ? a > 0 && c % 2 == 0 : kind == 1 ? a > 0 && c % 5 == 0 : a >= 3 && c % 2 == 0); bool Case(int a, int c) => kind < 2 ? c == 0 : a == 4;
             int all = Every().Count(p => Good(p.a, p.b, p.c)), one = Every().Count(p => Good(p.a, p.b, p.c) && Case(p.a, p.c)), two = all - one;
-            string by1 = kind < 2 ? "5 * 4 * 1" : "1 * 4 * 2", by2 = kind == 0 ? "4 * 4 * 2" : kind == 1 ? "4 * 4 * 1" : "2 * 4 * 3"; string[] pair = { "2563EB", "F59E0B" };
+            string by1 = kind < 2 ? "5 * 4 * 1" : "1 * 4 * 2", by2 = kind == 0 ? "4 * 4 * 2" : kind == 1 ? "4 * 4 * 1" : "2 * 4 * 3"; string[] pair = { "2563EB", "F59E0B", "F59E0B" };
             Questions.Add(new Question
             {
                 Concept = "Two rules that disturb each other", Marks = 4, Level = 4, Uses = new[] { "pull" }, Ask = $"You make three-digit numbers with the digits 0, 1, 2, 3, 4 and 5. No digit may be repeated, and a number can't start with 0. How many {number} can you make?",

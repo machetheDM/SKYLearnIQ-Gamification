@@ -196,6 +196,19 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("number-plates: the coloured boxes of the questions agree with the answers", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("number-plates", seed); int Boxes(string c = null) => b.E.Scene.Shapes.Where(x => x.Visible && x.Triangles.Length % 36 == 0 && x.Points.Length == x.Triangles.Length * 2 && x.Colour != "DC2626" && (c == null || x.Colour == c)).Sum(x => x.Triangles.Length / 36);
+                foreach (var each in b.E.Questions.Where(x => x.Show != null)) { each.Show(); b.Wait(0.1); Is(Boxes() > 0, each.Concept); }
+                var q = b.Q("Two rules that disturb each other"); double all = Expr.Read(q.Reply.Model).Value; q.Show(); b.Wait(0.1); Close(Boxes(), all, 0, $"seed {seed}: the picture"); Is(Boxes("F59E0B") == 0, "Show has one colour");
+                q.Prove(); b.Wait(0.1); Close(Boxes("2563EB") + Boxes("F59E0B"), all, 0, "two colours"); Close(Expr.Read(b.E.Formula().Trim('`').Split('=')[0]).Value, all, 0, "the sum"); Close(Expr.Read(b.E.Formula().Trim('`').Split('+')[0]).Value, Boxes("2563EB"), 0, "the blue boxes");
+                var p = b.Q("Probability from counting"); p.Show(); b.Wait(0.1); string say = b.E.Message; char first = say.Split(new[] { "start with " }, StringSplitOptions.None)[1][0]; int hit = 0, codes = 0;
+                for (int i = 0; i < 1000; i++) { string t = i.ToString("000"); if (t.Distinct().Count() < 3 || t.Any(c => c > '5')) continue; codes++; if (t[0] == first && (t[2] - '0') % 2 == (say.Contains("an odd") ? 1 : 0)) hit++; }
+                Is(Boxes("F59E0B") == hit && Boxes() == codes, $"seed {seed}: {Boxes("F59E0B")} orange boxes of {Boxes()}"); b.Press("back").Wait(0.1); Is(Boxes() == 0, "the store is closed again");
+            }
+        });
         yield return ("number-plates: the answers agree with a list of all the codes", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
