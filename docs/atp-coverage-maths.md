@@ -83,9 +83,9 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| The limit idea; average gradient that becomes the gradient at a point | `secant-to-tangent`, `exam-calculus-first-principles`\* |
-| The derivative from first principles for ax² + bx + c, ax³, a/x and c | `secant-to-tangent`, `exam-calculus-first-principles`\* |
-| The rules and the notations f′(x), D<sub>x</sub>, dy/dx, y′; negative and fractional powers, with roots and fractions rewritten first | `growing-square`, `exam-calculus-rules`\* |
+| The limit idea; average gradient that becomes the gradient at a point | `secant-to-tangent`, `exam-calculus-first-principles` |
+| The derivative from first principles for ax² + bx + c, ax³, a/x and c | `secant-to-tangent`, `exam-calculus-first-principles` |
+| The rules and the notations f′(x), D<sub>x</sub>, dy/dx, y′; negative and fractional powers, with roots and fractions rewritten first | `growing-square`, `exam-calculus-rules` |
 | f′(a) as the gradient at a point, and f(a) against f′(a); equations of tangents to graphs | `headlight-tangent`, `exam-calculus-tangent-road`\* |
 | Second derivative, concave up and concave down, points of inflection, also where the tangent is horizontal | `cubic-coaster`, `three-graphs`, `exam-calculus-cubic-concave`\* |
 | Remainder and factor theorems; factorising cubics | `factor-theorem-box`, `exam-calculus-cubic-graph`\* |
