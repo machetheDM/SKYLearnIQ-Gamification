@@ -19,8 +19,7 @@ payments; the final payment; an extra payment that ends a loan earlier; withdraw
 **Statistics.** Next: predict-or-not, then the exam problems. For a teacher to check: the prediction question of regression-line accepts answers within 0,6 cups, so that rounded and
 unrounded a and b both earn full marks.
 
-**Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). Activities first: similar-shadows (it has the last of the seven examinable proofs: equiangular triangles are
-similar), then pythagoras-similar. Drafts of both, never compiled, are on the local branch `drafts-euclid` in `drafts/euclid`. A small activity kite-sticks, on the properties of quadrilaterals, is optional.
+**Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). Activities first: pythagoras-similar. A small activity kite-sticks, on the properties of quadrilaterals, is optional.
 Prescribed proofs are Level 1, as the exam guidelines say. In a problem the learner can move the free points, and the sizes asked for stay hidden until Prove. The exam problems:
 
 1 chord-lengths: water in a round pipe. Proof (midpoint), OM, depth, rising water on both sides of O, circle on OB, radius.  Nov 2023 Q8, Nov 2022 Q9
