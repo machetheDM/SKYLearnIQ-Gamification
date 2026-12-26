@@ -7,6 +7,7 @@
 - `unity/` is the Unity 6.3 LTS version (Built-in render pipeline, UI Toolkit, no scene or prefab files to hand-edit). `Assets/Quest/Core` holds the rules with no Unity code; `Game` draws them. See `unity/README.md`.
 - The virtual lab covers Grade 12 experiments and demonstrations. Each one is a C# class in `unity/Assets/Quest/Core/Lab/Experiments`, drawn by both Unity (`Game/Lab*.cs`) and the browser (`web/`, the same C# as WebAssembly). Read `docs/lab-authoring.md` before changing one.
 - `docs/atp-coverage.md` shows which item covers each line of the ATP. Update it when you add or remove one.
+- `docs/physical-sciences-next.md` lists the changes the owner has asked for but not started. Add new requests there; build one only when the owner says so.
 - Exam problems (`Core/Lab/Exam`) turn the scenarios of NSC P1 and P2 papers into scenes with questions. Read `docs/exam-authoring.md`. Never copy a paper's words, diagrams or values, and keep the papers out of this repo.
 - `blender/build_models.py` makes the Momentum game's models, and `blender/build_lab.py` makes the lab apparatus. Change the scripts, not the FBX, GLB or `Kit_*.g.cs` files.
 - `docs/mathematics-master-prompt.md` is the plan for the Grade 12 Mathematics half. `tools/` has the set-up and checking scripts (see its README).
