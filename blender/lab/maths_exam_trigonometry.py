@@ -143,3 +143,32 @@ def TrigonometryBeltWheel():
 def TrigonometryBeltWheelSmall():
     """The small wheel of the shop window, half as wide as the big one. Turn the part Wheel about z."""
     belt_wheel(1.1, "BFD3E6")
+
+
+# ---- exam-trig-double-in-terms: the dome of a planetarium, cut through the middle. The dome has a radius of 3.4 and its middle is the origin.
+@model
+def TrigonometryPlanetarium():
+    """Room: a planetarium cut open. The floor is at z = 0, and the half circle of the dome lies around the origin. Everything stands behind y = 0.35."""
+    sky, wall, steel, floor = mat("Flat", "D5DAF7"), mat("Matte", "E9E4D8"), mat("Paint", "475569"), mat("Matte", "B9A58C")
+    def half(r, n=48):
+        return [(r * math.cos(math.pi * i / n), r * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    join("Back", [box("wall", (160, 0.3, 90), (0, 3.4, 30), wall)])
+    join("Sky", [side_profile("sky", half(3.42), 0.1, sky, at=(0, 2.2, 0), bevel=0.001)])
+    join("Shell", [side_profile("shell", half(3.68) + half(3.46)[::-1], 1.9, steel, at=(0, 1.3, 0), bevel=0.02)])
+    join("Floor", [box("floor", (160, 4, 0.6), (0, 2.3, -0.3), floor), box("front", (160, 0.1, 0.1), (0, 0.3, -0.05), mat("Matte", "8C7B66"))])
+    stars = [ball("star", r, (x, 2.05, z), mat("Flat", "FFFFFF")) for x, z, r in ((-2.5, 1.5, 0.03), (-1.9, 2.4, 0.04), (-1.1, 1.9, 0.025), (-0.7, 2.9, 0.035), (0.1, 2.4, 0.03), (0.6, 3.0, 0.025), (1.0, 2.0, 0.03), (1.7, 2.6, 0.04), (2.3, 1.9, 0.03), (2.8, 1.1, 0.025), (-3.0, 0.7, 0.03))]
+    stars += [ball("cross", 0.05, (x, 2.05, z), mat("Flat", "FFFFFF")) for x, z in ((-1.55, 1.75), (-1.35, 1.0), (-1.8, 1.4), (-1.15, 1.45))]
+    join("Stars", stars)
+    seats = []
+    for x in (-2.75, -2.1, 2.1, 2.75):
+        seats += [box("seat", (0.44, 0.4, 0.08), (x, 1.2, 0.2), mat("Matte", "9F4A54"), 0.03), box("back", (0.44, 0.08, 0.4), (x, 1.42, 0.38), mat("Matte", "9F4A54"), 0.03), box("foot", (0.08, 0.3, 0.18), (x, 1.2, 0.09), steel)]
+    join("Seats", seats)
+
+
+@model
+def TrigonometryStarProjector():
+    """The star projector of a planetarium. Its middle is the origin: two balls with holes for the light, low on the floor."""
+    dark, light = mat("Paint", "64748B"), mat("Flat", "FDE68A")
+    parts = [ball("ball", 0.2, (s * 0.17, 0.8, 0.26), dark) for s in (-1, 1)] + [tube("waist", 0.12, 0.3, (0, 0.8, 0.26), dark, axis="X", seg=16), tube("foot", 0.1, 0.24, (0, 0.8, 0.1), dark, seg=16), tube("base", 0.26, 0.05, (0, 0.8, 0.025), dark, seg=24)]
+    parts += [ball("hole", 0.03, (s * 0.17 + 0.17 * math.cos(math.radians(t)), 0.68, 0.26 + 0.17 * math.sin(math.radians(t))), light) for s in (-1, 1) for t in range(20, 180, 40)]
+    join("Projector", parts)

@@ -174,5 +174,47 @@ public static partial class LabTests
                 inside.Type(string.Join("; ", own)); Is(inside.Got == 3 && inside.Codes[0] == "follow-through", at + "follows from one part");
             }
         });
+        yield return ("exam-trig-double-in-terms: the answers agree with a calculator, a search and the dome", () =>
+        {
+            var kinds = new HashSet<string>(); var some = new[] { 7.0, 33, 71, 104, 152, 199, 247, 301, 344 };
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-double-in-terms", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var given = Notation.Split(e.Problem[2])[3].Split('='); double k = Expr.Read(given[0]).Value, a = NumbersList(given[0])[0]; Is(given[1].Trim() == "k", at + "k");
+                foreach (var c in new[] { "One ratio from tan, in terms of a letter", "Double angles backwards, in terms of a letter" })
+                {
+                    var q = b.Q(c); string asked = Notation.Split(q.Ask)[1]; double v = Expr.Read(asked).Value; Close(Expr.Read(q.Reply.Model).At(n => n == "k" ? k : double.NaN), v, 1e-9, at + asked + " = " + q.Reply.Model); kinds.Add(c + Regex.Replace(asked, @"\d+°", ""));
+                    foreach (var s in q.Slips) Is(Math.Abs(Expr.Read(s.Typed()).At(_ => k) - v) > 1e-3, at + s.Code + " is not a wrong answer here");
+                    foreach (var line in q.Working()) foreach (var m in Notation.Split(line).Where((_, i) => i % 2 == 1 && _.Contains("=") && !_.StartsWith("r"))) { var all = m.Split('=').Select(p => Expr.Read(p).At(_ => k)).ToArray(); Is(all.All(p => Math.Abs(p - all[0]) < 1e-9), at + m); }
+                }
+                // The ratio is equal to the expression at every angle, and the root is real exactly where a search finds it.
+                var one = b.Q("Simplify to one ratio"); string text = Notation.Split(one.Ask)[1]; var whole = Expr.Read(text); var ratio = Expr.Read(one.Reply.Model); kinds.Add(text); Is(text != "(sin 3x + sin x)/(cos 2x + 1)", at + "an expression of a paper");
+                foreach (double x in some) Close(ratio.At(_ => x), whole.At(_ => x), 1e-9, at + text + " = " + one.Reply.Model); foreach (var s in one.Slips) { var w = Expr.Read(s.Typed()); Is(some.Any(x => Math.Abs(w.At(_ => x) - whole.At(_ => x)) > 1e-3), at + s.Code); }
+                foreach (var line in one.Working().Skip(1)) foreach (var m in Notation.Split(line).Where((_, i) => i % 2 == 1)) { var all = m.Split('=').Where(p => p.Trim() != "").Select(p => Expr.Read(p)).ToArray(); foreach (double x in some) Is(all.All(p => Math.Abs(p.At(_ => x) - all[0].At(_ => x)) < 1e-9), at + m); }
+                var root = b.Q("When a root is real"); var under = Expr.Read(Notation.Split(root.Ask)[7]); Is(Notation.Split(root.Ask)[7] == $"sqrt({text})", at + "the same expression"); var range = NumberLine.Read(root.Reply.Model);
+                string bottom = text.Substring(text.IndexOf(")/(") + 3).TrimEnd(')'); var low = Expr.Read(bottom); bool open = root.Ask.Contains("(0° ; 360°)");
+                for (int t = 0; t <= 720; t++) { double x = t / 2.0; bool real = !(open && (t == 0 || t == 720)) && Math.Abs(low.At(_ => x)) > 1e-9 && whole.At(_ => x) > -1e-9; Is(range.Has(x) == real, $"{at}{text} at {x}: {root.Reply.Model}"); } Is(!range.Has(-1) && !range.Has(361), at + "only the interval");
+                foreach (var s in root.Slips) Is(root.Reply.Judge(s.Typed()).Is == Judged.Wrong, at + s.Code);
+                // The greatest or smallest value, from a search.
+                var most = b.Q("Greatest or smallest value of an expression"); string rule = Notation.Split(most.Ask)[1].Split(new[] { '=' }, 2)[1]; var g = Expr.Read(rule); bool high = most.Ask.Contains("maximum"); kinds.Add(high + Regex.Replace(rule, @"\d+", "")); var all2 = Enumerable.Range(1, 720).Select(t => (x: t / 2.0, y: g.At(_ => t / 2.0))).ToArray();
+                double best = high ? all2.Max(p => p.y) : all2.Min(p => p.y); Close(Expr.Read(most.Reply.Model).Value, best, 1e-9, at + rule); foreach (var s in most.Slips) Is(most.Reply.Judge(s.Typed()).Is == Judged.Wrong, at + s.Code + " " + s.Typed());
+                var place = b.Q("Where the greatest or smallest value is"); Close(NumbersList(place.Reply.Model)[0], all2.First(p => Math.Abs(p.y - best) < 1e-9).x, 1e-9, at + "the place"); Is(place.Ask.Contains(high ? "maximum" : "minimum"), at + "the word");
+                if (seed > 40) continue;
+                // The length that the scene measures is a multiple of the ratio.
+                string side = one.Reply.Model.Contains("sin") ? "BP" : "AP"; double size = 2 / Math.Abs(ratio.At(_ => side == "BP" ? 90.0 : 0)); foreach (double x in new[] { 20.0, 65 }) { b.Set("star", x).Wait(4); Is(b.Read("Angle at O").Contains($"2x = {2 * x}"), at + "2x"); Close(NumbersList(b.Read(side))[0], size * Math.Abs(ratio.At(_ => x)), 0.0051, at + side); }
+            }
+            Is(kinds.Count >= 4 + 20 + 16 + 7, $"{kinds.Count} different questions");
+        });
+        yield return ("exam-trig-double-in-terms: other forms are right, and an own ratio still earns the root", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("exam-trig-double-in-terms", seed); string at = $"seed {seed}: "; var first = b.Q("One ratio from tan, in terms of a letter").Reply; string top = first.Model.Split('/')[0]; Is(first.Judge(top == "k" ? "k√(k²+1)/(k²+1)" : "√(k²+1)/(k²+1)").Is == Judged.Right, at + "a rational bottom");
+                var one = b.Q("Simplify to one ratio"); string text = Notation.Split(one.Ask)[1], f = one.Reply.Model.Contains("sin") ? "sin" : "cos", o = f == "sin" ? "cos" : "sin"; Is(one.Reply.Judge(text).Is == Judged.Unread, at + "the question itself"); Is(one.Reply.Judge(one.Reply.Model.Replace($"{f} x", $"sin 2x/(2{o} x)")).Is == Judged.Unread, at + "two ratios"); Is(one.Reply.Judge("= " + one.Reply.Model).Is == Judged.Right, at + "with =");
+                // The sign is lost twice: then the other half of the interval follows.
+                var root = b.Q("When a root is real"); string lost = one.Slips[1].Typed(), other = root.Slips[1].Typed(); one.Type(lost); one.Type(lost); Is(one.Closed && one.Codes[0] == "sign-lost", at + "the sign"); root.Type(other); Is(root.Got == root.Marks && root.Codes[0] == "follow-through", at + other);
+                b = new Bench("exam-trig-double-in-terms", seed); root = b.Q("When a root is real"); root.Type(root.Slips[0].Typed()); Is(root.Codes[0] == "undefined-angle-kept" && !root.Closed, at + root.Codes[0]);
+                string pieces = string.Join(" ∪ ", Regex.Split(root.Reply.Model, " or ").Select(p => { var n = Regex.Matches(p, @"\d+").Cast<Match>().Select(m => m.Value).ToArray(); return $"{(p.Contains("° <=") ? "[" : "(")}{n[0]}° ; {n[1]}°{(p.Contains("x <=") ? "]" : ")")}"; })); Is(root.Reply.Judge("x ∈ " + pieces).Is == Judged.Right, at + pieces);
+            }
+        });
     }
 }
