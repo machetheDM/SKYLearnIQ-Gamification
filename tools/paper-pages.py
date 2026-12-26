@@ -54,14 +54,14 @@ else:
         if not first <= int(d[:4]) <= last:
             continue
         lines = open(f"{PAGES}/{d}/ocr.txt").read().split("\n")
-        starts = {int(m[1]): l[1:3] for l in lines if (m := re.search(r"QUESTION\s+(\d+)\s*$", re.sub(r"[^\w\s:]", "", l)))}
+        starts = {int(m[1]): re.match(r"p(\d+)", l)[1] for l in lines if (m := re.search(r"QUESTION\s+(\d+)\s*$", re.sub(r"[^\w\s:]", "", l)))}
         if question not in starts:
             print("not found in", d, "(look at the pages)")
             continue
         a, b = int(starts[question]), int(starts.get(question + 1, starts[question]))
         for p in range(a, max(a, b if b > a + 1 else a) + 1):
-            f = f"{PAGES}/{d}/p-{p:02d}.png"
-            if os.path.exists(f):
+            f = next((f for f in (f"{PAGES}/{d}/p-{p:02d}.png", f"{PAGES}/{d}/p-{p}.png") if os.path.exists(f)), None)
+            if f:
                 pictures.append((d, p, Image.open(f)))
     for i in range(0, len(pictures), 3):
         some = pictures[i:i + 3]
