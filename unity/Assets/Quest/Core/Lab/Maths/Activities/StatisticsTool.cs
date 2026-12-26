@@ -43,6 +43,28 @@ namespace Quest.Lab
         public static Reply About(double right, double within, int places = 1, string close = "You are close. Read the graph again, more carefully.", string hint = "a number from the graph") => new StatisticsAboutReply(right, within, places) { Close = close, Hint = hint };
     }
 
+    /// <summary>A cumulative frequency curve: smooth, through the point at the end of every class, and never going down.</summary>
+    class StatisticsOgive
+    {
+        readonly double first, width; readonly int[] f; readonly double[] knots; int K => f.Length;           // the knots are the gradients at the points
+        public StatisticsOgive(double first, double width, int[] frequencies)
+        {
+            this.first = first; this.width = width; f = frequencies.ToArray(); var d = f.Select(v => v / width).ToArray(); knots = new double[K + 1]; knots[0] = d[0] * 0.5; knots[K] = d[K - 1] * 0.3;
+            for (int i = 1; i < K; i++) knots[i] = d[i - 1] + d[i] == 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+        }
+        public double Edge(int i) => first + width * i;
+        /// <summary>The cumulative frequency at the end of so many classes.</summary>
+        public int Sum(int classes) => f.Take(classes).Sum();
+        /// <summary>How many values are less than x.</summary>
+        public double InBy(double x)
+        {
+            if (x <= first) return 0; if (x >= Edge(K)) return Sum(K); int i = Math.Min(K - 1, (int)((x - first) / width)); double u = (x - Edge(i)) / width, a = Sum(i), b = Sum(i + 1), v = 1 - u;
+            return a * (1 + 2 * u) * v * v + b * u * u * (3 - 2 * u) + knots[i] * width * u * v * v - knots[i + 1] * width * u * u * v;
+        }
+        /// <summary>The value with n of the values below it.</summary>
+        public double When(double n) { double a = first, b = Edge(K); for (int i = 0; i < 50; i++) { double m = (a + b) / 2; if (InBy(m) < n) a = m; else b = m; } return (a + b) / 2; }
+    }
+
     class StatisticsLineReply : Reply
     {
         public StatisticsLineReply(Func<(double a, double b)> line) { right = () => { var (a, b) = line(); return "y = " + StatisticsTool.Straight(a, b); }; Hint = "y = a + bx"; Keys = new[] { "y", "=", "x", "+", "−", "," }; }

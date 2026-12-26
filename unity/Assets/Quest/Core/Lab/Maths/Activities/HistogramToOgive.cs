@@ -14,7 +14,7 @@ namespace Quest.Lab
     {
         const string Bar = "2563EB", Heap = "7DB4FF", Ogive = "BE123C", Poly = "047857", Reader = "B45309"; const int K = 5; const double First = 15, Width = 5, UnitY = 0.36, Finish = 5;
         static readonly string[] Shirts = { "2563EB", "F59E0B", "10B981", "DB2777", "8B5CF6" };
-        int[] f = new int[K]; int total, built; double[] knots = new double[K + 1];                  // the frequency of each class, all runners, how many points of the ogive are plotted, and its slopes
+        int[] f = new int[K]; int total, built; StatisticsOgive curve = new StatisticsOgive(First, Width, new int[K]);                  // the frequency of each class, all runners, and how many points of the ogive are plotted
         int[] mine; double[] finish; double clock, toClock; bool playing = true, grounded, reading, stacked, polygon, bars = true, counts = true; int target; readonly HashSet<int> kept = new HashSet<int>();
         Plane plane; readonly Outline[] bar = new Outline[K], heap = new Outline[K]; readonly Name[] count = new Name[K]; readonly Spot[] dots = new Spot[K + 1]; Outline poly, reader; Curve ogive; Handle point; Name pointName, readName; Sign finishSign;
         LabSlider atTime, atCount, runner; LabChoice view; readonly Prop[] runners = new Prop[60];
@@ -38,19 +38,8 @@ namespace Quest.Lab
         static double Edge(int i) => First + Width * i; int Sum(int classes) => f.Take(classes).Sum(); static string Text(double v, int places = 1) => Quest.Text.Num(v, places);
         static string Class(int i) => $"{Edge(i)} <= t < {Edge(i + 1)}";
 
-        // ---- the curve: smooth, through every point, and never going down
-        void Data(int[] x)
-        {
-            f = x.ToArray(); total = f.Sum(); var d = f.Select(v => v / Width).ToArray(); knots = new double[K + 1]; knots[0] = d[0] * 0.5; knots[K] = d[K - 1] * 0.3;
-            for (int i = 1; i < K; i++) knots[i] = 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
-            finish = Enumerable.Range(0, total).Select(i => When(i + 0.5)).ToArray();
-        }
-        double InBy(double t)
-        {
-            if (t <= First) return 0; if (t >= Edge(K)) return total; int i = Math.Min(K - 1, (int)((t - First) / Width)); double u = (t - Edge(i)) / Width, a = Sum(i), b = Sum(i + 1), v = 1 - u;
-            return a * (1 + 2 * u) * v * v + b * u * u * (3 - 2 * u) + knots[i] * Width * u * v * v - knots[i + 1] * Width * u * u * v;
-        }
-        double When(double n) { double a = First, b = Edge(K); for (int i = 0; i < 50; i++) { double m = (a + b) / 2; if (InBy(m) < n) a = m; else b = m; } return (a + b) / 2; }
+        void Data(int[] x) { f = x.ToArray(); total = f.Sum(); curve = new StatisticsOgive(First, Width, f); finish = Enumerable.Range(0, total).Select(i => When(i + 0.5)).ToArray(); }
+        double InBy(double t) => curve.InBy(t); double When(double n) => curve.When(n);
 
         protected override void Build()
         {
