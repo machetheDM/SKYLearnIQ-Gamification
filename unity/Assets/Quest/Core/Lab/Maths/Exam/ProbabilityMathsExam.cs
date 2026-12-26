@@ -13,6 +13,8 @@ namespace Quest.Lab
             () => new BeadTree(),
             () => new WaterholePhotos(),
             () => new RainyTaxi(),
+            () => new BoatSeats(),
+            () => new FairStand(),
         };
     }
 }
