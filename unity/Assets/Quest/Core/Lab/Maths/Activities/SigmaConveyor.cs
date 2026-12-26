@@ -39,7 +39,8 @@ namespace Quest.Lab
         double T(int k) => Powers ? a.Value * Math.Pow(r.Value, k - 1) : p.Value * k + q.Value;
         static string Line(int p, int q) => Exact.Poly("k", p, q);
         static string Sigma(object low, object high, string of) => $"sum_(k={low})^({high}) {(of.Contains(" ") && !of.Contains("*") ? $"({of})" : of)}";
-        string Inside => Powers ? $"{Ink(InkFirst, Num(a.Value))} * {Ink(InkChange, Num(r.Value))}^(k - 1)" : $"({(p.Value == 1 ? "" : Ink(InkChange, Num(p.Value)))}k{(q.Value == 0 ? "" : $" {(q.Value > 0 ? "+" : "-")} {Ink(InkFirst, Num(Math.Abs(q.Value)))}")})";
+        string Times => (p.Value == 1 ? "" : Ink(InkChange, Num(p.Value))) + "k";
+        string Inside => Powers ? $"{Ink(InkFirst, Num(a.Value))} * {Ink(InkChange, Num(r.Value))}^(k - 1)" : q.Value == 0 ? Times : $"({Times} {(q.Value > 0 ? "+" : "-")} {Ink(InkFirst, Num(Math.Abs(q.Value)))})";
         double Oranges { get { double s = 0; for (int k = Low; k <= High; k++) s += T(k); return s; } }
 
         protected override void Build()
@@ -49,7 +50,7 @@ namespace Quest.Lab
             {
                 crates[i] = Scene.Add("PatternsCrate"); counts[i] = Scene.Label("", 0, 0, 0); ks[i] = Scene.Label("", 0, 0, 0, 0.2, Count); ks[i].Pixels = 13; cards[i] = Scene.Label("", 0, 0, 0, 0.2, "7C2D12"); counts[i].Pixels = cards[i].Pixels = 15;
             }
-            screen = Scene.Label("", 0, 0, 0, 0.2, Count); screen.Pixels = 14; title = Scene.Label("Order", 0, 0, 0, 0.2, "7C2D12"); title.Pixels = 13; title.Card = false;
+            screen = Scene.Label("", 0, 0, 0, 0.2, Count); screen.Pixels = 14; title = Scene.Label("Order", 0, 0, 0, 0.2, "7C2D12"); title.Pixels = 13;
 
             low = Slider("low", "Lower value of `k`", 0, 5, 1, 1); top = Slider("top", "Upper value of `k`", 1, 12, 1, 3); low.Enabled = () => free || round != 1;
             kind = Choice("kind", "Formula", new[] { "`pk + q`", "`a * r^(k - 1)`" });
@@ -96,7 +97,7 @@ namespace Quest.Lab
             if (time >= 0) time += dt; bool moving = time >= 0 && !Done; if (moving) ribs.At = new V3(-(time * 3 % 0.6), 0, 0);
             double px = Scene.Pixel; Frame(Scene, new V3(1.0, 2.6, 0), 17.4, 5.4, 0, 12, 74, 78, 14, 14); Scene.Dots.Clear();
             screen.At = machine.Anchor("Screen"); screen.Text = !open ? "" : time < 0 ? $"`k = {Low}`" : $"`k = {(Terms == 0 ? Low : Low + Math.Max(0, Out - 1))}`";
-            title.Visible = wanted.Length > 0; title.At = new V3(Left - 0.4 + title.Wide / 2, 3.75, 0);
+            title.Visible = wanted.Length > 0; title.At = new V3(Left - 0.4 + title.Wide / 2, 3.2 + 26 * px, 0);
             for (int i = 0; i < Most; i++)
             {
                 double x = Left + i * Gap, now = Math.Max(x, Mouth - Speed * (time - i * Every)); bool on = time >= 0 && time >= i * Every && i < Shown; int k = Low + i; double t = T(k);
@@ -194,7 +195,7 @@ namespace Quest.Lab
                 Reply = Whole(S(un) - S(un - 1)),
                 Slips = { new Slip { Code = "sum-for-term", Typed = () => S(un).ToString(), Help = $"That is all the oranges in crates 1 to {un}. Which crates must you take away?" }, new Slip { Code = "one-crate-late", Typed = () => (S(un + 1) - S(un)).ToString(), Help = $"That is crate {un + 1}. Take away the crates before crate {un}." } },
                 Working = () => new[] { $"`T_{un} = S_{un} - S_{un - 1}`", $"`S_{un} = {S(un)}` and `S_{un - 1} = {S(un - 1)}`", $"`T_{un} = {S(un)} - {S(un - 1)} = {S(un) - S(un - 1)}`" },
-                Show = Look("Watch the number of oranges above. By how much does it grow when one more crate comes out?", 1, 4, 2 * up, uq - up), Prove = Look($"This is the order, with `T_k = {Line(2 * up, uq - up)}`. Compare the total after each crate with `S_n = {total}`.", 1, 6, 2 * up, uq - up)
+                Show = Look("This is a different order. Watch the number of oranges at the top. By how much does it grow when crate 4 comes out?", 1, 4, 3, 2), Prove = Look($"This is the order, with `T_k = {Line(2 * up, uq - up)}`. Compare the total after each crate with `S_n = {total}`.", 1, 6, 2 * up, uq - up)
             });
 
             int ep = 2 + Random.Next(3), eq = 1 + Random.Next(4), e1 = 3 + Random.Next(3), e2 = e1 + 17 + 2 * Random.Next(3), en = e2 - e1, ea = ep * e1 + eq, es = en * (2 * ea + (en - 1) * ep) / 2;
