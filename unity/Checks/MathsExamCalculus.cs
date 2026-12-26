@@ -334,5 +334,44 @@ public static partial class LabTests
                 b = new Bench("exam-calculus-water-tank", seed); Twice(b.Q("The cost in terms of x"), $"{2 * floor}x^2 + {c / 2}/x"); Follows(b.Q("The value of x for the lowest cost"), Exact.Fixed(Math.Pow(c / 2 / (4 * floor), 1 / 3.0), 2));
             }
         });
+        yield return ("exam-calculus-rectangle-under-curve: the answers agree with a search along the shore and the path", () =>
+        {
+            var seen = new HashSet<string>(); int left = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-rectangle-under-curve", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr Given(int line) => Expr.Read(Notation.Split(e.Problem[line]).First(o => o.Contains("(x) =")).Split('=')[1]); var f = Given(0); var g = Given(2); double F(double x) => f.At(_ => x); double G(double x) => g.At(_ => x);
+                double End(int n) => NumbersList(Notation.Split(e.Problem[2]).Where(o => o.StartsWith("x =")).ElementAt(n))[0]; double s = End(0), t = End(1); var (bx, by) = NumbersIn(Notation.Split(e.Problem[3]).First(o => o.StartsWith("B(")));
+                var area = Expr.Read(b.Q("The area of a rectangle under a graph").Reply.Model.Split('=')[1]); double best = 0, wide = 0; for (double x = 0.001; F(x) > 0; x += 0.001) { double now = (x - -x) * F(x); if (now > best) { best = now; wide = x; } } foreach (double x in new[] { 0.4, 1.7 }) Close(area.At(_ => x), 2 * x * F(x), 1e-9, at + "A(x)"); Close(Expr.Read(b.Q("The largest rectangle under a parabola").Reply.Model).Value, best, 0.0052, at + "the largest area");
+                // The path starts and ends at the shore, and is on the land between.
+                Close(G(s), F(s), 1e-9, at + "S"); Close(G(t), F(t), 1e-9, at + "T"); Is(t > s && F(s) > 0.4 && F(t) > 0.4, at + "S and T are not at the wall"); double gap = 0; for (double x = s + 0.001; x < t - 0.0005; x += 0.001) { double now = G(x) - F(x); Is(now > 0, at + "the path is on the land"); gap = Math.Max(gap, now); } Close(Expr.Read(b.Q("The largest vertical distance between two graphs").Reply.Model).Value, gap, 1e-5, at + "from path to shore");
+                double Far(double x) => Math.Sqrt((x - bx) * (x - bx) + (F(x) - by) * (F(x) - by)); var square = Expr.Read(b.Q("The square of a distance in terms of x").Reply.Model.Split('=').Last()); foreach (double x in new[] { -1.3, 0.6, 2.2 }) Close(square.At(_ => x), Far(x) * Far(x), 1e-9, at + "BP squared");
+                double near = 99, where = 0; for (double x = -12; x < 12; x += 0.001) if (Far(x) < near) { near = Far(x); where = x; } Close(Expr.Read(b.Q("The shortest distance from a point to a graph").Reply.Model).Value, near, 1e-5, at + "the shortest pipe"); Is(F(where) > 0.4 && F(bx) < by && by > 0.4, at + "P is on the shore and B is on the land"); Is(Math.Abs(Math.Abs(where) - wide) > 0.05 && Math.Abs(where - s) > 0.9 && Math.Abs(where - t) > 0.9, at + "the three places are different"); if (bx < 0) left++;
+                // The line BP is perpendicular to the tangent, the second method of the marking guidelines.
+                Close((F(where) - by) / (where - bx) * (F(where + 1e-4) - F(where - 1e-4)) / 2e-4, -1, 0.02, at + "perpendicular"); Is(b.AnswerAll() == 20, at + "20 marks"); seen.Add(string.Join(" ", e.Problem));
+            }
+            Is(seen.Count > 60 && left > 50 && left < 150, $"{seen.Count} different problems, {left} with B on the left");
+        });
+        yield return ("exam-calculus-rectangle-under-curve: the scene measures the same, and hides it until the question is closed", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-rectangle-under-curve", seed); string at = $"seed {seed}: "; var modes = b.E.Controls.OfType<LabChoice>().First(c => c.Id == "mode").Options; string[] names = { "Area", "Path to shore", "Pipe" }, sliders = { "x", "w", "p" }, asks = { "The largest rectangle under a parabola", "The largest vertical distance between two graphs", "The shortest distance from a point to a graph" };
+                for (int i = 0; i < 3; i++) { b.Pick("mode", modes[i]); b.Wait(0.05); Is(b.Read(names[i]) == "?", at + names[i] + " waits"); } b.AnswerAll();
+                for (int i = 0; i < 3; i++)
+                {
+                    var q = b.Q(asks[i]); q.Prove(); b.Wait(0.05); double best = NumbersList(b.Read(names[i]))[0]; Close(best, Expr.Read(q.Reply.Model).Value, 0.0101, at + names[i]); var by = b.E.Controls.OfType<LabSlider>().First(c => c.Id == sliders[i]);
+                    for (double v = by.Min; v <= by.Max; v += by.Step * 4) { b.Set(sliders[i], v); double now = NumbersList(b.Read(names[i]))[0]; Is(i == 2 ? now >= best - 1e-9 : now <= best + 1e-9, $"{at}{names[i]} at {v}: {now} against {best}"); }
+                }
+            }
+        });
+        yield return ("exam-calculus-rectangle-under-curve: wrong answers earn the marks that follow from them", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                void Twice(Question q, string t) { q.Type(t); if (!q.Closed) q.Type(t); Is(q.Closed && q.Got == 0, $"seed {seed}: {q.Concept} is closed, with no marks: {t} got {q.Got}"); } void Follows(Question q, string t) { q.Type(t); Is(q.Got == q.Marks && q.Codes.Contains("follow-through"), $"seed {seed}: {q.Concept}: {t} follows: {q.Feedback}"); }
+                var b = new Bench("exam-calculus-rectangle-under-curve", seed); var area = b.Q("The area of a rectangle under a graph"); string half = area.Slips.First(o => o.Code == "half-of-the-width").Typed(); var own = Expr.Read(half); double best = 0; for (double x = 0; x < 6; x += 0.0005) best = Math.Max(best, own.At(_ => x)); Twice(area, half); Follows(b.Q("The largest rectangle under a parabola"), Exact.Fixed(best, 2));
+                var square = b.Q("The square of a distance in terms of x"); Twice(square, "x^2 - 6x + 25"); Follows(b.Q("The shortest distance from a point to a graph"), "4");
+            }
+        });
     }
 }

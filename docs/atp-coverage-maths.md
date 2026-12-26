@@ -92,7 +92,7 @@ only its own section.
 | Remainder and factor theorems; factorising cubics | `factor-theorem-box`, `exam-calculus-cubic-graph` |
 | Cubic graphs: intercepts, turning points, nature of roots, finding the equation, transformations | `cubic-coaster`, `exam-calculus-cubic-graph`, `exam-calculus-find-cubic`, `exam-calculus-cubic-concave`\* |
 | Drawing and reading the graph of f′ | `three-graphs`, `exam-calculus-derivative-graph` |
-| Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve`\* |
+| Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve` |
 | Rates of change; motion: velocity and acceleration | `filling-cone`, `three-graphs`, `exam-calculus-motion`\*, `exam-calculus-filling-dam`\* |
 
 ### Counting and probability (15 marks)
