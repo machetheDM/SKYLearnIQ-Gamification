@@ -30,12 +30,7 @@ Prescribed proofs are Level 1, as the exam guidelines say. In a problem the lear
 
 **Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. The exam problems, in this order:
 
-Still to place in the two that are left: taking turns until the first hit as an infinite geometric series (November 2020 11.3, 3 marks), P(only A) from P(A and B) and P(only B) (November 2021, 4 marks), and
-mutually exclusive? shown by calculation (May/June 2023 10.2.1).
-3 seating: a group together; two people NOT together (May/June 2023); exactly 5 people between two (November 2023, 4 marks); one directly after the other, and two or more between them (November 2025 11.3); first and last
-  places fixed with a block together (November 2021).
-4 word-letters: keep it short, no recent paper has repeated letters. Add outfits with a forbidden colour pair (May/June 2026 10.1), "is there enough space?" (November 2019 11.2, 6 marks), and the complement of
-  "exactly one 5" (May/June 2025 11.2).
+All exam problems are built. Not placed: P(only A) from P(A and B) and P(only B) (November 2021, 4 marks).
 
 **Patterns** (questions 2 and 3 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
