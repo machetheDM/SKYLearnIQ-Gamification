@@ -30,4 +30,4 @@ What learners get wrong, and what the scenes show:
 - They mix up strong with concentrated. Three lenses stand side by side.
 - They skip the ratio 1 : 2. H₂SO₄, Ba(OH)₂ and CO₃²⁻ are linked pairs of beads.
 
-The next step for this table, one row for each sub-question, is planned in `docs/physical-sciences-next.md`, item 4.
+The next step for this table, one row for each sub-question, is planned in `docs/physical-sciences-grade-12-next.md`, item 4.

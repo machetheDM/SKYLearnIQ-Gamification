@@ -105,4 +105,4 @@ uses of the chemistry. They are extra.
 ## Known gap
 
 The exam guidelines say that learners must identify the titration apparatus from a diagram. The labs use the apparatus, but don't
-name it in the scene or ask for the names. This is planned: see `docs/physical-sciences-next.md`, item 2.
+name it in the scene or ask for the names. This is planned: see `docs/physical-sciences-grade-12-next.md`, item 2.

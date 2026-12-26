@@ -2,6 +2,7 @@
 
 Changes the owner asked for after using the lab. **Nothing here is built yet. Start an item only when the owner says so.**
 Add new points at the end of the list, with the owner's words, and mark an item as done when it is online.
+This list is for Grade 12 only. Another grade gets its own file, for example `physical-sciences-grade-11-next.md`.
 
 | No. | Topic | What | Asked on | Status |
 | --- | --- | --- | --- | --- |
@@ -9,6 +10,7 @@ Add new points at the end of the list, with the owner's words, and mark an item 
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | To do |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | To do |
 | 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | To do; do step A first |
+| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | To do, after item 1 |
 
 ## 1. Chemical equilibrium: recreate the graph
 
@@ -167,3 +169,53 @@ step and a list of what to practise again.
 K<sub>a</sub> and K<sub>b</sub>. Check at step A what the papers do beyond this.
 
 **Suggested order:** step A, then item 2, item 3, and the rest of the path.
+
+## 5. Every topic with graphs: recreate the graph
+
+**What the owner asked for.** "The same approach we talked about in chemical equilibrium should be applied also in topics that
+have graphs in them, i.e. in projectiles (for velocity/position time graphs) etc."
+
+**Why it fits.** The exam guidelines ask learners to draw graphs from data, to interpret them, and to draw sketch graphs from given
+information. For projectiles they must also describe the motion from a given x–t, v–t or a–t graph.
+
+### One pattern for all topics
+
+1. The learner gets a finished graph and an empty scene, and sets the scene so that it makes the same graph.
+2. The learner runs it. The new graph is drawn over the given one.
+3. A hint says what to read: the starting value, the gradient, the area, where the line crosses an axis, a jump, or the final
+   value. It never gives the answer.
+4. The learner says what each feature means. For example: "The gradient of the v–t graph is the acceleration."
+5. Levels: one thing to set; then several; then an exam graph with letters in the place of names.
+
+**The other way round** can use the same screen: the learner sees the motion or reaction first and sketches the graph.
+
+Build the graph screen, the matching and the hints **once**, with item 1, so that each topic only adds its scene and its rules.
+
+### Topics
+
+"Often" means five or more of the past sittings in `docs/exam-scenarios` ask for a graph of this kind.
+
+| Topic | Graph | What the learner sets, and what it changes | Past papers | Build on |
+| --- | --- | --- | --- | --- |
+| **Projectiles** (first) | Position, velocity and acceleration against time | Starting height, starting velocity up or down, positive direction, zero point, speed after a bounce. The gradient of v–t stays 9,8 m·s⁻² in size before and after a bounce | Often | `projectile-equations`, `ball-thrown-up` |
+| Reaction rates | Volume of gas, or mass, against time | Concentration, temperature, surface area, catalyst: the gradient. Amount of the limiting reactant: the final value | Often | `rate-gas-syringe` |
+| Energy of a reaction | Potential energy graph; Maxwell–Boltzmann curves | Exothermic or endothermic, activation energy, catalyst, temperature. A catalyst moves the E<sub>a</sub> line; a higher temperature changes the curve | Often | `energy-profile` |
+| Photoelectric effect | E<sub>k(max)</sub> against frequency | The metal moves the intercept. The gradient is always h. Brighter light changes nothing on this graph | Often | `photoelectric` |
+| Generators | Emf against time | Speed changes the height and the period. Field and turns change only the height. Starting position; slip rings or commutator | Often | `ac-dc-generator` |
+| Momentum | Velocity or momentum against time; force against time | Masses, velocities, contact time. The area under F–t is the impulse | Sometimes | `momentum-change` |
+| Electric circuits | Potential difference against current | Emf is the intercept; internal resistance is the size of the gradient | Sometimes | `internal-resistance` |
+| Doppler effect | Detected frequency against time, or against speed | Speed, frequency of the source, moving nearer or away | Sometimes | `exam-siren-drives-past` |
+| Newton's laws | Friction against applied force | Mass and surfaces, up to the moment of slipping and after it | Sometimes | `newton-friction` |
+| Electrostatics | Field or force against distance, or against 1/r² | Size of the charge | Sometimes | `exam-field-distance` |
+| Work and energy | Kinetic and potential energy against time or height | Height, mass, friction on or off | Sometimes | To choose |
+| Organic molecules | Vapour pressure against temperature; heating curve | The compound: chain length, branches, functional group | Sometimes | `heating-curve` |
+| Electrochemistry | Emf against concentration; mass of an electrode against time | Concentrations; current | Sometimes | `cell-goes-flat` |
+| Acids and bases | pH against volume of base | Strong or weak, concentration, which one is in the burette | Rare | `indicator-choice` |
+
+**Take care.**
+- One graph can have more than one correct setting. A v–t graph, for example, does not show the starting height unless the ball lands.
+  Ask only for what the graph can show, or accept every correct answer.
+- Count the past questions again, for each sub-question, before the order is final (the method of item 4, step A).
+
+**Suggested order:** the shared graph screen with chemical equilibrium (item 1), then projectiles, then the other topics marked
+"Often", then the rest.
