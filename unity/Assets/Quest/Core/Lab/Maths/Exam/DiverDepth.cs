@@ -29,7 +29,7 @@ namespace Quest.Lab
             $"Her depths, in metres, form a quadratic number pattern. `T_n` is her depth at reading `n`. The first four readings are `{First4}`",
             $"She writes the readings in a book, but water runs over readings 2 and 4. She remembers only that reading 4 was {D(4) - D(2)} m deeper than reading 2."
         };
-        public override string[] PastPapers => new[] { "NSC May/June 2026 P1, question 2.2", "NSC May/June 2025 P1, question 3", "NSC November 2024 P1, question 2.2" };
+        public override string[] PastPapers => new[] { "NSC May/June 2026 P1, question 2.2", "NSC November 2025 P1, question 3", "NSC May/June 2025 P1, question 3", "NSC November 2024 P1, question 2.2" };
         public override string Model => "A real diver doesn't follow a formula exactly. She also stops for some minutes near the surface before she gets out of the water. The diver, the fish and the boat are drawn much larger than they are.";
         public override string[] DataSheet => new[] { "`T_n = an^2 + bn + c`", "second difference `= 2a`", "`n = -b/(2a)` at the turning point", "`x = (-b +- sqrt(b^2 - 4ac))/(2a)`" };
 

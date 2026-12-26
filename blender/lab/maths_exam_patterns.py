@@ -148,3 +148,22 @@ def PatternsExamRobot():
     parts = [box("float", (1.2, 0.62, 0.26), (0, 0, 0.22), yellow, 0.05), box("frame", (1.1, 0.56, 0.06), (0, 0, -0.32), dark, 0.02), box("core", (0.8, 0.36, 0.26), (0, 0, -0.06), mat("Metal", "9CA3AF"), 0.03), tube("eye", 0.14, 0.2, (0.52, 0, -0.04), dark, seg=16), ball("lens", 0.11, (0.55, -0.05, -0.04), mat("Matte", "7DB4FF"))]
     parts += [box("post", (0.06, 0.06, 0.52), (x, y, -0.08), dark) for x in (-0.5, 0.5) for y in (-0.25, 0.25)] + [tube("lamp", 0.06, 0.08, (0.4, -0.32, z), lamp, axis="Y", seg=12) for z in (0.02, -0.18)] + [tube("ring", 0.14, 0.1, (-0.3, -0.3, -0.06), dark, axis="Y", seg=16), tube("blade", 0.05, 0.12, (-0.3, -0.3, -0.06), BRASS, axis="Y", seg=8)]
     join("Robot", parts, (0, 0, 0))
+
+
+# ---- the shoe boxes in the storeroom --------------------------------------------------------------------------------------
+@model
+def PatternsExamStoreroom():
+    """Room: the storeroom of a shoe shop. The back wall is at y = 0.6. The shelves stand in front of it, from x = -7.2 to 7.2 and from z = 0.4 to 8.6. The top right corner has a window."""
+    wall, trim, floor, dark = mat("Matte", "DCE5E3"), mat("Matte", "7FA39B"), mat("Matte", "B9A184"), mat("Matte", "334155")
+    join("Wall", [box("wall", (60, 0.3, 13), (0, 0.75, 6.5), wall), box("skirting", (60, 0.36, 0.4), (0, 0.72, 0.2), trim), box("rail", (60, 0.34, 0.08), (0, 0.72, 9.6), trim)])
+    join("Floor", [box("floor", (60, 26, 0.2), (0, -12, -0.1), floor)] + [box("joint", (0.04, 26, 0.02), (x, -12, 0.002), mat("Matte", "9F8768")) for x in range(-28, 30, 2)])
+    window = [box("frame", (3.0, 0.14, 2.0), (5.3, 0.55, 7.5), WHITE, 0.03), box("pane", (2.7, 0.16, 1.7), (5.3, 0.53, 7.5), mat("Flat", "BFE1F5")), box("bar", (0.08, 0.2, 1.7), (5.3, 0.52, 7.5), WHITE), box("bar", (2.7, 0.2, 0.08), (5.3, 0.52, 7.5), WHITE), box("sill", (3.2, 0.4, 0.1), (5.3, 0.45, 6.45), WHITE)]
+    join("Window", window)
+    side = []
+    for s in (-1, 1):                               # a door on the left, a table with shoes on the right, and loose boxes
+        for i, (x, z, w, c) in enumerate(((9.2, 0.35, 1.5, "C2410C"), (10.9, 0.35, 1.5, "0F766E"), (10.0, 1.05, 1.5, "1D4ED8"))):
+            side += [box("carton", (w, 1.0, 0.66), (s * x, -0.4, z), mat("Matte", c), 0.02), box("lid", (w + 0.08, 1.08, 0.16), (s * x, -0.4, z + 0.27), WHITE, 0.02), box("label", (0.5, 0.02, 0.24), (s * x, -0.91, z - 0.06), mat("Matte", "F8FAFC"))]
+    side += [box("frame", (3, 0.14, 6), (-13.8, 0.55, 3), trim, 0.03), box("door", (2.6, 0.2, 5.8), (-13.8, 0.52, 2.9), mat("Matte", "14532D")), ball("knob", 0.1, (-12.8, 0.36, 2.8), BRASS)]
+    ladder = [pipe("side", [(13.2 + x, -0.9, 0), (13.2 + x, 0.4, 6.6)], 0.07, WOOD, seg=8) for x in (0, 1.3)] + [box("rung", (1.3, 0.12, 0.08), (13.85, -0.9 + 1.3 * k / 9, 6.6 * k / 9), WOOD) for k in range(1, 9)]
+    join("Side", side + ladder)
+    join("Lamps", [box("lamp", (4, 0.5, 0.14), (x, -2.5, 11), mat("Flat", "FFF7D6")) for x in (-7, 0, 7)] + [tube("cord", 0.02, 2, (x, -2.5, 12), dark, seg=6) for x in (-7, 0, 7)])

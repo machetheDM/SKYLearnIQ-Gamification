@@ -13,6 +13,7 @@ namespace Quest.Lab
             new Model("PatternsExamDiver", new[] { "Body", "LegA", "LegB" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("PatternsExamTurtle", new[] { "Turtle" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("PatternsExamRobot", new[] { "Robot" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("PatternsExamStoreroom", new[] { "Floor", "Lamps", "Side", "Wall", "Window" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

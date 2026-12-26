@@ -109,5 +109,31 @@ public static partial class LabTests
                 var m = NumbersList(b.Q("Add a number to every term").Reply.Model); AlgebraFollows(id, seed, "General term with a negative second difference", wrong, "Add a number to every term", _ => $"{-Math.Abs(m[0]) - 4} < m <= {-Math.Abs(m[1]) - 4}");
             }
         });
+        yield return ("exam-patterns-sigma-shelves: the answers are right when the boxes are counted", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-patterns-sigma-shelves", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; long Model(string concept) => (long)Math.Round(Expr.Read(b.Q(concept).Reply.Model).Value);
+                int shelves = (int)NumbersList(e.Problem[0])[0]; var term = Expr.Read(AlgebraIn(e.Problem[1])[1]); int On(int p) => (int)Math.Round(term.At(_ => p)); int Count(int low, int high) { int v = 0; for (int p = low; p <= high; p++) v += On(p); return v; }
+                Is(Enumerable.Range(1, 30).All(p => On(p) > 0 && On(p + 1) > On(p)), at + "the shelves"); var two = NumbersList(b.Q("The difference between two terms").Ask); Is(two[0] <= shelves && On((int)two[0]) - On((int)two[1]) == Model("The difference between two terms"), at + "two shelves"); Is(Count(1, shelves) == Model("The value of a sum in sigma notation"), at + "all the boxes");
+                // Try every lower value.
+                string pipe = b.Q("An unknown lower value").Ask; Is(pipe.Contains($"to shelf {shelves} get wet"), at + pipe); int wet = (int)NumbersList(AlgebraIn(pipe).First(m => m.Contains("=k"))).Last(); var lows = Enumerable.Range(1, shelves).Where(k => Count(k, shelves) == wet).ToArray(); Is(lows.Length == 1 && lows[0] == Model("An unknown lower value") && lows[0] > 4 && lows[0] < shelves - 2, at + "k");
+                // The equation for the new shelves, from its parts.
+                var g = b.Q("Added terms in sigma notation"); var said = NumbersList(g.Ask); int more = (int)said[1], all = (int)said[2]; Is(all == Count(1, more), at + "the new total"); string Part(int i) => g.Gaps.All[i].Options[g.Gaps.All[i].Right].Trim('`'); Is(int.Parse(Part(0).Split('=')[1]) == shelves + 1 && int.Parse(Part(1)) == more && int.Parse(Part(3).Trim('=', ' ')) == Count(shelves + 1, more), at + "the new shelves"); var inside = Expr.Read(Part(2)); for (int p = 1; p < 9; p++) Close(inside.At(_ => p), On(p), 1e-9, at + "the general term");
+                foreach (var gap in g.Gaps.All) Is(gap.Options.Distinct().Count() == gap.Options.Length, at + "options that are the same");
+                // The advert: add day after day.
+                string net = b.Q("An unknown upper value").Ask; var people = Expr.Read(AlgebraIn(net)[1]); double total = NumbersList(AlgebraIn(net).Last(m => m.Contains("=1"))).Last(), sum = 0; int day = 0; while (sum < total - 0.5) { day++; sum += people.At(_ => day); } Close(sum, total, 1e-6, at + "the people"); Is(day == Model("An unknown upper value"), at + $"{day} days"); Is(total < 60000, at + "too many people");
+                foreach (var w in b.E.Questions) foreach (string row in w.Working()) foreach (string m in AlgebraIn(row)) if (m.Contains("k^2") && m.EndsWith("= 0")) Close(Expr.Read(m.Split('=')[0]).At(_ => lows[0]), 0, 1e-9, at + "the quadratic equation");
+                if (seed > 40) continue;
+                // The boxes in the scene are the boxes in the text. A box has 24 corners.
+                int Drawn(string colour) => b.E.Scene.Shapes.Where(s => s.Visible && s.Colour == colour).Sum(s => s.Points.Length / 72);
+                b.Set("to", 9).Set("from", 5).Wait(0.05); Is(Drawn("2563EB") == Count(5, 9) && Drawn("D9A86C") == Count(1, 4) + Count(10, shelves), at + "the blue boxes"); Is(b.Read("Blue boxes") == "?", at + "the sum must be hidden"); b.Set("from", 11).Wait(0.05); Is(Drawn("2563EB") == On(11), at + "one blue shelf");
+                foreach (var w in b.E.Questions)
+                {
+                    w.Show?.Invoke(); b.Wait(0.05); if (w.Number == "1.3") Is(Drawn("2563EB") != wet, at + "the example gives the answer"); Bench.Answer(w); w.Prove?.Invoke(); b.Wait(0.05);
+                    if (w.Number == "1.1") Is(Drawn("F59E0B") == Model("The difference between two terms"), at + "the orange boxes"); if (w.Number == "1.3") Is(Drawn("2563EB") == wet && b.Read("Blue boxes") == wet.ToString(), at + "the wet boxes"); if (w.Number == "1.4") Is(Drawn("2563EB") == Count(shelves + 1, more) && Drawn("D9A86C") == Count(1, shelves), at + "the new boxes"); if (w.Number == "1.5") Is(Drawn("7C3AED") == day, at + "a bar for each day");
+                }
+            }
+        });
     }
 }
