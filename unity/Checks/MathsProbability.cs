@@ -137,5 +137,38 @@ public static partial class LabTests
             }
             Is(yes > 80 && yes < 170, $"both kinds of tables: {yes}");
         });
+        yield return ("many-tries: a careful learner finds the loaded die, and the graph and the table agree", () =>
+        {
+            var found = new HashSet<int>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("many-tries", seed); var rate = new double[3]; string[] names = { "Blue", "Green", "Orange" };
+                for (int d = 0; d < 3; d++)
+                {
+                    b.Pick("die", names[d]).Pick("many", "1 000").Press("throw"); for (int i = 0; i < 40; i++) b.E.Step(0.05); if (seed < 4) for (int k = 0; k < 2; k++) { b.Press("throw"); for (int i = 0; i < 40; i++) b.E.Step(0.05); }
+                    b.Record(); var row = b.E.Table.Rows[d]; Close(row[1].Number, seed < 4 ? 3000 : 1000, 0, "throws"); Close(row[3].Number, row[2].Number / row[1].Number, 1e-12, "relative frequency"); rate[d] = row[3].Number;
+                }
+                int most = Array.IndexOf(rate, rate.Max()); var q = b.Q("Find the loaded die"); Is(q.Right == most && rate.Max() - rate.OrderBy(x => x).ElementAt(1) > 0.015, $"seed {seed}: {string.Join(" ", rate)}"); found.Add(most);
+                foreach (var x in rate) if (x != rate.Max()) Close(x, 1 / 6.0, 0.055, $"seed {seed}: a fair die"); 
+            }
+            Is(found.Count == 3, "any die can be the loaded one");
+        });
+        yield return ("many-tries: the number on top of a die is the last throw", () =>
+        {
+            // Pips on a side: 1 is on top, 6 below, 2 in front, 5 behind, 3 on the right and 4 on the left of the model.
+            var side = new Dictionary<int, V3> { [1] = new V3(0, 1, 0), [6] = new V3(0, -1, 0), [2] = new V3(0, 0, -1), [5] = new V3(0, 0, 1), [3] = new V3(1, 0, 0), [4] = new V3(-1, 0, 0) }; var seen = new HashSet<int>();
+            var b = new Bench("many-tries", 5); b.Pick("many", "1"); for (int k = 0; k < 60; k++) { b.Press("throw").Wait(2.5); var die = b.E.Scene.Props.First(p => p.Model.Name == "ProbabilityDie"); int top = side.OrderByDescending(x => x.Value.Turned(die.Turn).Y).First().Key; Is(side[top].Turned(die.Turn).Y > 0.99, "flat"); Is(b.E.Scene.Signs.Any(s => s.Visible && s.Text == $"{top}" && s.Pixels == 14 && Math.Abs(s.At.Z + 1.2) < 0.1), $"{top} is on top"); seen.Add(top); } Is(seen.Count == 6, "all six numbers");
+        });
+        yield return ("many-tries: the answers agree with counting", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("many-tries", seed); string at = $"seed {seed}: "; double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; List<double> N(string c) => NumbersList(b.Q(c).Ask);
+                var r = N("Relative frequency"); Close(A("Relative frequency") * r[0], r[1], 1e-9, at + "relative frequency"); Is(r[1] < r[0], at + "part of all");
+                var e = N("Expected number of times"); int count = 0; for (int i = 0; i < e[0]; i++) if (1 + i % 6 >= e[1]) count++; Close(A("Expected number of times"), count, 1e-9, at + "expected");
+                int sum = (int)N("Two dice")[0], ways = 0; for (int i = 1; i <= 6; i++) for (int j = 1; j <= 6; j++) if (i + j == sum) ways++; Close(A("Two dice"), ways / 36.0, 1e-9, at + "two dice");
+                var g = N("A game at the school fair"); Is(g[1] == sum, at + "the same sum"); Close(g[2] * g[0] - g[2] * ways / 36 * A("A game at the school fair"), g[3], 1e-9, at + "the school keeps its money"); Is(A("A game at the school fair") > g[0], at + "a prize is more than the price");
+            }
+        });
     }
 }

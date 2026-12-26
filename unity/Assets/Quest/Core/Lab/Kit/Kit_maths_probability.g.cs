@@ -16,6 +16,8 @@ namespace Quest.Lab
             new Model("ProbabilityGate", new[] { "Boom", "Posts" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("ProbabilityYard", new[] { "Ground", "Sky", "Trees", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("ProbabilityPost", new[] { "Post" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityGames", new[] { "Table", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityDie", new[] { "Cube", "Pips" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

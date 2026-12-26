@@ -51,7 +51,7 @@ namespace Quest.Lab
             which = Choice("die", "Die", new[] { "Blue", "Green", "Orange" }); many = Choice("many", "Number of throws", new[] { "1", "10", "100", "1 000" }); many.Index = 1; which.Visible = many.Visible = () => shown;
             Button("throw", "Throw", Go, true).Visible = () => shown; Button("back", "Back to the dice", () => { shown = true; Message = "Choose a die and throw it."; }, true).Visible = () => !shown;
             Read("Throws", () => shown ? $"{Num(Now.Throws)}" : "?"); Read("Sixes", () => shown ? $"{Num(Now.Sixes)}" : "?");
-            Formula = () => !shown ? formula : Now.Throws == 0 ? "`\"relative frequency\" = ?`" : $"`\"relative frequency\" = {Now.Sixes}/{Now.Throws} = {Num(Rate(Now), 3)}`";
+            Formula = () => !shown ? formula : Now.Throws == 0 ? "`\"relative frequency\" = ?`" : $"`\"relative frequency\" = {Now.Sixes}/{Now.Throws} {(Math.Abs(Math.Round(Rate(Now), 3) - Rate(Now)) < 1e-9 ? "=" : "~=")} {Num(Rate(Now), 3)}`";
             Table.Columns = new[] { new Column("Die"), new Column("Throws", "", 0), new Column("Sixes", "", 0), new Column("Relative frequency", "", 3) };
             Message = "One die is loaded: it shows a six more often than a fair die does. Which one? Choose a die and throw it."; Ask();
         }
@@ -98,7 +98,7 @@ namespace Quest.Lab
         }
 
         // ---- the questions. The grid shows every pair that two dice can make.
-        void Pairs(string say, string form, Func<int, int, bool> hit = null, int first = 3, int second = 5)
+        void Pairs(string say, string form, Func<int, int, bool> hit = null)
         { shown = false; formula = $"`{form}`"; Message = say; for (int i = 0; i < 36; i++) { bool on = hit != null && hit(1 + i % 6, 1 + i / 6); pairs[i].Colour = on ? "DC2626" : "94A3B8"; pairs[i].Pixels = on ? 7 : 5; } }
         Action Dice(string say) => () => { shown = true; Message = say; };
 
