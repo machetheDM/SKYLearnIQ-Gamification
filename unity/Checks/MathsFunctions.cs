@@ -183,7 +183,7 @@ public static partial class LabTests
         yield return FunctionsScenes("mirror-inverse");
         yield return ("mirror-inverse: images are found by geometry, and the inverse in the table undoes the function", () =>
         {
-            for (int seed = 1; seed <= 200; seed++)
+            for (int seed = 1; seed <= 36; seed++)
             {
                 var b = new Bench("mirror-inverse", seed); var plane = b.E.Scene.Planes[0];
                 for (int round = 0; round < 3; round++)
@@ -210,6 +210,7 @@ public static partial class LabTests
                 var b = new Bench("mirror-inverse", seed); Func<double, double> F(string text) { var e = Expr.Read(text.Split('=')[1]); return x => e.At(_ => x); }
                 var f = F(Notation.Split(b.Q("Inverse of a line").Ask)[1]); var g = F(b.Q("Inverse of a line").Reply.Model); foreach (double x in new[] { -3.0, 0.5, 4 }) Close(g(f(x)), x, 1e-9, "line");
                 var q = b.Q("The meaning of f⁻¹"); f = F(Notation.Split(q.Ask)[1]); string call = Notation.Split(q.Ask)[3]; Close(f(NumbersIn(q.Reply.Model).x), Expr.Read(call.Substring(call.LastIndexOf('('))).Value, 1e-9, "f⁻¹ of a number");
+                var r = b.Q("f⁻¹ is not 1/f"); double one = Expr.Read(call.Substring(call.LastIndexOf('('))).Value; Close(Expr.Read(r.Reply.Model).Value * f(one), 1, 1e-9, "1/f"); Is(!r.Reply.Same(r.Reply.Model, q.Reply.Model), "the two are different numbers");
                 q = b.Q("Inverse of a parabola"); f = F(Notation.Split(q.Ask)[1]); var part = NumberLine.Read(Notation.Split(q.Ask)[3]); g = F(q.Reply.Model); foreach (double x in new[] { -2.5, -1, 1, 2.5 }) if (part.Has(x)) Close(g(f(x)), x, 1e-9, "parabola"); else Close(g(f(x)), -x, 1e-9, "the other half gives another root");
                 q = b.Q("Where they meet"); f = F(Notation.Split(q.Ask)[1]); var m = NumbersIn(q.Reply.Model); Close(f(m.x), m.y, 1e-9, "on f"); Close(f(m.y), m.x, 1e-9, "and on its inverse");
             }

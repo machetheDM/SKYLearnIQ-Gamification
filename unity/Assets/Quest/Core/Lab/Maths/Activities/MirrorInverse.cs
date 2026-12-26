@@ -175,6 +175,12 @@ namespace Quest.Lab
                 Reply = Reply.Exact($"{at}"), Slips = { new Slip { Code = "reciprocal", Typed = () => $"{new Fraction(1, k * value + h)}", Help = $"You calculated `1/(f({value}))`. The −1 is not an exponent here. Which `x` gives `f(x) = {value}`?" }, new Slip { Code = "used-f", Typed = () => $"{k * value + h}", Help = $"That is `f({value})`. The inverse goes the other way: which `x` gives `f(x) = {value}`?" } },
                 Working = () => new[] { $"`f^-1({value})` is the `x` with `f(x) = {value}`", $"`{Straight(k, h)} = {value}`", $"`x = {at}`, so `f^-1({value}) = {at}`" }
             });
+            Questions.Add(new Question
+            {
+                Concept = "f⁻¹ is not 1/f", Marks = 1, Level = 1, Ask = $"Sipho says that `f^-1({value})` means `1/(f({value}))`. Test it with the same function, `f(x) = {Straight(k, h)}`. Calculate `1/(f({value}))`.",
+                Reply = Reply.Exact(new Fraction(1, k * value + h)), Slips = { new Slip { Code = "inverse-for-reciprocal", Typed = () => $"{at}", Help = $"That is `f^-1({value})`. Here you first calculate `f({value})`, and then 1 divided by it." }, new Slip { Code = "forgot-reciprocal", Typed = () => $"{k * value + h}", Help = $"That is `f({value})`. Now calculate 1 divided by it." } },
+                Working = () => new[] { $"`f({value}) = {k * value + h}`, so `1/(f({value})) = {new Fraction(1, k * value + h)}`", $"But `f^-1({value}) = {at}`. Sipho is wrong: the −1 in `f^-1` is not an exponent." }
+            });
             int a = One(2, 3, 4, 5) * Side(), half = Side(); var bowl = Bowl(a, half); string cut = half > 0 ? "x >= 0" : "x <= 0"; var other = Bowl(a, -half);
             Questions.Add(new Question
             {
@@ -195,11 +201,11 @@ namespace Quest.Lab
             int b = One(3, 4, 5); var power = Power(b, 0, 1); power.P = new[] { (0.0, 1.0) };
             Questions.Add(new Question
             {
-                Concept = "The function and its inverse", Marks = 5, Level = 2, Ask = $"`f(x) = {b}^x`. Complete the table of `f` and `f^-1`.",
+                Concept = "The function and its inverse", Marks = 4, Level = 2, Ask = $"`f(x) = {b}^x`. Complete the table of `f` and `f^-1`.",
                 Gaps = new Gaps
                 {
-                    Heads = new[] { "", "`f`", "`f^-1`" }, Rows = new[] { "Equation | `y = " + b + "^x` | [0]", "Domain | `x elem RR` | [1]", "Range | `y > 0` | `y elem RR`", "Intercept | `(0 ; 1)` | [2]", "Asymptote | `y = 0` | [3]", "Graph | increasing | [4]" },
-                    All = new[] { new Gap($"`y = log_{b} x`", $"`y = 1/({b}^x)`", $"`y = x^{b}`") { Help = $"Swap: `x = {b}^y`. Which form has `y` as the subject? It is not `1/(f(x))`." }, new Gap("`x > 0`", "`x elem RR`", "`x >= 0`") { Help = "The domain of the inverse is the range of `f`." }, new Gap("`(1 ; 0)`", "`(0 ; 1)`", "`(0 ; -1)`") { Help = "Swap the two numbers of the intercept." }, new Gap("`x = 0`", "`y = 0`", "`x = 1`") { Help = "Swap `x` and `y` in the equation of the asymptote." }, new Gap("increasing", "decreasing") { Help = "Think of the image in the mirror. Does it rise or fall from left to right?" } }
+                    Heads = new[] { "", "`f`", "`f^-1`" }, Rows = new[] { "Equation | `y = " + b + "^x` | [0]", "Domain | `x elem RR` | [1]", "Range | `y > 0` | `y elem RR`", "Intercept | `(0 ; 1)` | [2]", "Asymptote | `y = 0` | [3]", "Graph | increasing | increasing" },
+                    All = new[] { new Gap($"`y = log_{b} x`", $"`y = 1/({b}^x)`", $"`y = x^{b}`") { Help = $"Swap: `x = {b}^y`. Which form has `y` as the subject? It is not `1/(f(x))`." }, new Gap("`x > 0`", "`x elem RR`", "`x >= 0`") { Help = "The domain of the inverse is the range of `f`." }, new Gap("`(1 ; 0)`", "`(0 ; 1)`", "`(0 ; -1)`") { Help = "Swap the two numbers of the intercept." }, new Gap("`x = 0`", "`y = 0`", "`x = 1`") { Help = "Swap `x` and `y` in the equation of the asymptote." } }
                 },
                 Why = $"The inverse swaps `x` and `y`: the domain of `f` becomes the range of `f^-1`, and the asymptote `y = 0` becomes `x = 0`. Both graphs increase when `b > 1`.",
                 Show = Pose(new Pair { Text = $"{b}^x", F = power.F, Inv = power.Inv, P = power.P }, false, "This is the graph of `f`. Think of its image in the mirror, and swap `x` and `y` in each line of the table."), Prove = Pose(power, true, "Compare the blue graph and the red graph with your table.")
