@@ -78,6 +78,7 @@ namespace Quest.Lab
         {
             if (p * p + q * q != size || u * u + w * w != size || p == 0 || q == 0 || a == 0 || b == 0) return false;
             if (Vx == Px || Vy == Py || Md.Low > 4 || !Cd.IsWhole || Cd == 0 || Math.Abs(Cd.Value) > 25 || Mvt.Low > 4) return false;
+            if (p * u + q * w == 0) return false;                                       // then the angle at L is always 45°
             if (s * (p * w - q * u) >= 0 || Rx == Lx || Ry == Ly || Rx == 0 || Math.Sign(Rx) == Math.Sign(a - u) || a - u == 0 || Mlr.Low > 6) return false;
             if (Math.Sign(q) != Math.Sign(Ry - Ly) || Angle < 14 || Angle > 76) return false;                          // both arms of the angle at L go up, or both go down
             return Vy != Ry && Py != 0 && Vy != 0 && Vx != 0 && Px != 0 && Lx != 0;
