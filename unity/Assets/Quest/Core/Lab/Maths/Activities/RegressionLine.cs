@@ -13,8 +13,8 @@ namespace Quest.Lab
     {
         const string LineInk = "DC2626", MeanInk = "1D4ED8", SquareInk = "D97706", PointInk = "0F172A"; const double UX = 1.95, UY = 0.196, Left = 19, Right = 35;
         enum Part { Lines, Points, Asked }
-        (double x, double y)[] mine, data = new (double, double)[0]; Part part; double a, b, best = double.PositiveInfinity; bool best4, line = true, squares = true, mean = true; int held = -1;
-        Plane plane; readonly Spot[] dots = new Spot[10]; readonly Outline[] boxes = new Outline[10]; Outline drawn, mark; Spot middle; Handle left, right; readonly Handle[] grips = new Handle[10]; Shape gauge, low; Sign gaugeName;
+        (double x, double y)[] mine, data = new (double, double)[0]; Part part; double a, b, best = double.PositiveInfinity, guide = double.NaN; bool line = true, squares = true, mean = true; int held = -1;
+        Plane plane; readonly Spot[] dots = new Spot[10]; readonly Outline[] boxes = new Outline[10]; Outline drawn, mark, path; Spot middle; Handle left, right; readonly Handle[] grips = new Handle[10]; Shape gauge, low; Sign gaugeName;
         LabSlider atLeft, atRight, day, sold; bool fitted;
 
         public override string Id => "regression-line";
@@ -34,6 +34,8 @@ namespace Quest.Lab
         public override string Model => "Real sales also depend on the day of the week, the holidays and the wind. The numbers here are made up, but they behave like real ones.";
         public override string[] DataSheet => new[] { "`hat(y) = a + bx`", "`b = (sum (x - bar(x))(y - bar(y)))/(sum (x - bar(x))^2)`", "The mean point is `M(bar(x) ; bar(y))`." };
 
+        /// <summary>The least squares line stands in the table.</summary>
+        bool best4 => Table.Rows.Any(r => r[0].Text == "least squares");
         double At(double x) => a + b * x; double Squares => data.Sum(p => (p.y - At(p.x)) * (p.y - At(p.x))); double MX => data.Average(p => p.x); double MY => data.Average(p => p.y);
         static string Text(double v, int places = 2) => Quest.Text.Num(v, places);
 
@@ -41,7 +43,7 @@ namespace Quest.Lab
         {
             Scene.Room = "StatisticsBeach"; plane = new Plane(Scene, 18, 36, 0, 120, UX, UY, new V3(-27 * UX, 10, 0)) { StepX = 2, StepY = 20, BoardAlpha = 0, NameX = "`x` (°C)", NameY = "`y` (sold)" };
             for (int i = 0; i < 10; i++) { boxes[i] = plane.Polygon(SquareInk, "FBBF24"); boxes[i].Alpha = 0.28; boxes[i].Pixels = 1.6; }
-            drawn = plane.Line(LineInk); drawn.Pixels = 4; mark = plane.Line(MeanInk); mark.Dashed = true; middle = plane.Spot(MeanInk, 27, 50, "M", 300); middle.Pixels = 6; middle.Name.Colour = MeanInk;
+            drawn = plane.Line(LineInk); drawn.Pixels = 4; mark = plane.Line(MeanInk); mark.Dashed = true; path = plane.Line("047857"); path.Dashed = true; path.Visible = false; middle = plane.Spot(MeanInk, 27, 50, "M", 300); middle.Pixels = 6; middle.Name.Colour = MeanInk;
             for (int i = 0; i < 10; i++) { int k = i; dots[i] = plane.Spot(PointInk, 27, 50); dots[i].Pixels = 5; grips[i] = Scene.Handle("day" + (i + 1), $"point of day {i + 1}", V3.Zero, p => { if (part != Part.Points || k >= data.Length) return; var (x, y) = plane.Of(p); Hold(k); data[k] = (Math.Max(18, Math.Min(36, Math.Round(x))), Math.Max(0, Math.Min(120, Math.Round(y)))); sold.Value = data[k].y; Fit(); }); grips[i].Pixels = 0.01; grips[i].Enabled = () => part == Part.Points && k < data.Length; }
             gauge = Scene.Shape("DC2626", 0.9, true); low = Scene.Shape("047857", 1, true); gaugeName = Scene.Label("sum of\nsquares", 0, 0, -0.3); gaugeName.Card = false;
 
@@ -88,7 +90,8 @@ namespace Quest.Lab
             if (part != Part.Lines) { Message = "Go back to your lines first."; return null; }
             double s = Squares, off = At(MX) - MY; string name = fitted ? "least squares" : $"mine {Table.Rows.Count + (best4 ? 0 : 1)}"; if (Math.Abs(off) < 0.05) off = 0;
             if (Table.Rows.Any(r => Math.Abs(r[1].Number - a) < 1e-9 && Math.Abs(r[2].Number - b) < 1e-9)) { Message = "This line is recorded already."; return null; }
-            if (fitted) { best4 = true; Message = "Recorded. Compare the rows: what do you notice about the last column when the sum is small? Then go to the questions, or move the points."; }
+            if (!fitted && !best4 && Table.Rows.Count >= 3) { Message = "First show the least squares line, and record it. After that you can record more lines of your own."; return null; }
+            if (fitted) { Message = "Recorded. Compare the rows: what do you notice about the last column when the sum is small? Then go to the questions, or move the points."; }
             else
             {
                 bool better = s < best; best = Math.Min(best, s); int rows = Table.Rows.Count + 1;
@@ -109,24 +112,25 @@ namespace Quest.Lab
             }
             drawn.Visible = line; if (line) drawn.To(Clip(18), Clip(36)); left.Visible = right.Visible = part == Part.Lines && !fitted; plane.Put(left, Left, Math.Max(0, Math.Min(120, At(Left)))); plane.Put(right, Right, Math.Max(0, Math.Min(120, At(Right))));
             middle.Visible = mean || dt == 0; if (n > 0) middle.To(MX, MY); double gap = n == 0 ? 0 : At(MX) - MY; mark.Visible = mean && line && Math.Abs(gap) > 0.6; if (mark.Visible) mark.To((MX, MY), (MX, At(MX)));
+            path.Visible = part == Part.Asked && line && !double.IsNaN(guide); if (path.Visible) path.To((guide, 0), (guide, At(guide)), (18, At(guide)));
             // The bar beside the plane is the sum of all the squares. It is full at 12 times the smallest possible sum.
             bool bar = part != Part.Asked && n > 0; gauge.Visible = low.Visible = gaugeName.Visible = bar;
             if (bar)
             {
                 var (u, v, _) = StatisticsTool.Line(mine); double least = Math.Max(1, mine.Sum(p => Math.Pow(p.y - u - v * p.x, 2))), k = 21 / 12.0, h = Math.Max(0.15, Math.Min(12, Squares / least) * k), most = Math.Min(12, best / least) * k; gauge.Colour = Mix("10B981", "DC2626", (Squares / least - 1.02) / 2);
                 void Block(Shape s, double from, double to, double x0, double x1) => s.Set(new[] { new V3(x0, from, -0.1), new V3(x0, to, -0.1), new V3(x1, to, -0.1), new V3(x1, from, -0.1) }, new[] { 0, 1, 2, 0, 2, 3 });
-                Block(gauge, 10, 10 + h, 18.9, 20.9); low.Visible = part == Part.Lines && best < 1e9; if (low.Visible) Block(low, 10 + most - 1.2 * px, 10 + most + 1.2 * px, 18.5, 21.3); gaugeName.Pixels = 11.5; gaugeName.Text = Scene.ScreenHigh < 400 ? "sum" : "sum of\nsquares"; gaugeName.At = new V3(21.6 - 22 * px, 10 - 17 * px, -0.3);
+                Block(gauge, 10, 10 + h, 18.9, 20.9); low.Visible = part == Part.Lines && best < 1e9; if (low.Visible) Block(low, 10 + most - 1.2 * px, 10 + most + 1.2 * px, 18.5, 21.3); gaugeName.Pixels = 11.5; gaugeName.Text = Scene.ScreenHigh < 400 ? "sum" : "sum of\nsquares"; gaugeName.At = new V3(21.6 - 26 * px, 10 - 17 * px, -0.3);
             }
         }
         (double, double) Clip(double x) { double y = At(x); if (y >= 0 && y <= 120 || Math.Abs(b) < 1e-9) return (x, Math.Max(0, Math.Min(120, y))); double edge = y < 0 ? 0 : 120; return (Math.Max(18, Math.Min(36, (edge - a) / b)), edge); }
 
         // ---- the questions
-        Action Look(string say, (double x, double y)[] with, bool drawLine, bool drawMean) => () => { part = Part.Asked; data = with.ToArray(); line = drawLine; squares = false; mean = drawMean; if (data.Length > 0) Fit(); Message = say; };
+        Action Look(string say, (double x, double y)[] with, bool drawLine, bool drawMean) => () => { part = Part.Asked; guide = double.NaN; data = with.ToArray(); line = drawLine; squares = false; mean = drawMean; if (data.Length > 0) Fit(); Message = say; };
 
         void Ask()
         {
             (double x, double y)[] c; double u, v, r; do { c = Make(10, false); (u, v, r) = StatisticsTool.Line(c); } while (Math.Abs(v) < 2.2 || Math.Abs(r) > 0.955 || Math.Abs(Math.Abs(r) - 0.9) < 0.01); double mx = c.Average(p => p.x), my = c.Average(p => p.y);
-            string pairs = string.Join(", ", c.Select(p => $"({Num(p.x)}\u00a0;\u00a0{Num(p.y)})")); int at = Enumerable.Range((int)c.Min(p => p.x) + 1, (int)(c.Max(p => p.x) - c.Min(p => p.x)) - 1).Where(x => c.All(p => p.x != x)).OrderBy(_ => Random.Next()).First(); double value = u + v * at; Question own;
+            string pairs = string.Join(", ", c.Select(p => $"({Num(p.x)}\u00a0;\u00a0{Num(p.y)})")); int at = Enumerable.Range((int)c.Min(p => p.x) + 1, (int)(c.Max(p => p.x) - c.Min(p => p.x)) - 1).Where(x => c.All(p => p.x != x)).OrderBy(_ => Random.Next()).First(); double value = u + v * at; Question own; double Shown(double t) => (double)Math.Round((decimal)t, 2, MidpointRounding.AwayFromZero);        // the rounding that the learner sees
             var turned = StatisticsTool.Line(c.Select(p => (p.y, p.x)).ToArray());
             Questions.Add(new Question
             {
@@ -169,8 +173,8 @@ namespace Quest.Lab
                 Reply = StatisticsTool.About(value, 0.6, 2, "You are close. Use the line with two decimals, and round only at the end.", "a number"),
                 Slips = { new Slip { Code = "sign-of-b", Typed = () => Num(u - v * at, 2), Help = "Look at the sign of `b`. It is negative here." } },
                 Follow = () => { if (!own.Closed || own.Got > 0) return null; try { var (p, q) = StatisticsLineReply.Read(own.Typed); return StatisticsTool.About(p + q * at, 0.6, 2); } catch (MathError) { return null; } },
-                Working = () => new[] { $"`hat(y) = {Fixed(u, 2)} - {Fixed(-v, 2)}({at})`", $"`hat(y) = {Num(value, 2)}`, so about {Text(value, 0)} cups" },
-                Show = Look($"Find {at} °C on the horizontal axis. About how many cups do the points near it have?", c, false, false), Prove = Look("Go up from the temperature to the line, and across to the number of cups.", c, true, false)
+                Working = () => new[] { $"`hat(y) = {Fixed(u, 2)} - {Fixed(-v, 2)}({at})`", $"`hat(y) = {Fixed(Shown(u) + Shown(v) * at, 2)}`", $"With all the digits of `a` and `b`, the calculator gives {Fixed(value, 2)}. Both answers are right." },
+                Show = Look($"Find {at} °C on the horizontal axis. About how many cups do the points near it have?", c, false, false), Prove = () => { Look("Follow the green line: up from the temperature to the red line, and then across to the number of cups.", c, true, false)(); guide = at; }
             });
             Questions.Add(new Question
             {
