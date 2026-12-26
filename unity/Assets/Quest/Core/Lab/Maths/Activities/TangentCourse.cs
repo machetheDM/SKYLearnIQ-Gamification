@@ -58,6 +58,8 @@ namespace Quest.Lab
         // ---- the course as a line
         double To => Math.Atan2(cy - ay, cx - ax) * 180 / Math.PI;
         double Best => Math.Asin(Math.Min(1, rr / Math.Max(1e-9, Far(ax, ay, cx, cy)))) * 180 / Math.PI;
+        /// <summary>On a small screen the ship is drawn larger, so that the learner still sees it.</summary>
+        double Size => Math.Max(1, 38 * plane.Pixel);
         /// <summary>1 or −1 if this turn is within so many degrees of a tangent on the left or right, and 0 if not.</summary>
         double Touching(double way, double within) => Math.Abs(way - Best) <= within ? 1 : Math.Abs(way + Best) <= within ? -1 : 0;
         double Way { get { if (stepping) return Math.Atan2(up.Value, across.Value) * 180 / Math.PI; double near = Touching(turn.Value, 0.2501); return To + (near != 0 ? near * Best : turn.Value); } }
@@ -108,7 +110,7 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             time += dt; plane.Fill(68, 58); Lean(Scene); island.At = new V3(cx, 0, cy); for (int i = 0; i < 8; i++) { double w = (i * 45 + 12) * Math.PI / 180; buoys[i].At = new V3(cx + rr * Math.Cos(w), 0.03 * Math.Sin(time * 2 + i), cy + rr * Math.Sin(w)); }
-            if (!atSea) { if (ship.Visible) ship.At = new V3(ax, 0.02 * Math.Sin(time * 1.8), ay); return; }
+            if (!atSea) { if (ship.Visible) { ship.At = new V3(ax, 0.02 * Math.Sin(time * 1.8), ay); ship.Scale = Size; } return; }
             var ends = Across(plane, ax, ay, Dx, Dy); double Along((double x, double y) e) => (e.x - ax) * Dx + (e.y - ay) * Dy; farthest = ends.Length == 2 ? Math.Max(Along(ends[0]), Along(ends[1])) : 1; bool just = Just, cut = !just && Gap < rr;
             line.Points = stepping ? ends : new[] { (ax, ay), (ax + Dx * farthest, ay + Dy * farthest) }; line.Visible = true; line.Colour = just ? Green : cut ? Danger : Course;
             // From M straight to the course: the shortest way, at 90°.
@@ -130,7 +132,7 @@ namespace Quest.Lab
                     else { passed.Add(round); if (round < 2) sides[round] = Math.Sign(turn.Value); Message = "The course touches the circle in one point only. It is a tangent. Record it."; }
                 }
             }
-            double shown = Math.Min(sailed, Math.Max(0, farthest - 0.5)); ship.Visible = true; ship.At = new V3(ax + Dx * shown, 0.02 * Math.Sin(time * 1.8), ay + Dy * shown); ship.Turn = new V3(crashed ? 6 : 0, -Way, crashed ? 7 : 0); circle.Alpha = crashed ? 0.4 + 0.15 * Math.Sin(time * 8) : 0.25;
+            double shown = Math.Min(sailed, Math.Max(0, farthest - 0.5)); ship.Visible = true; ship.At = new V3(ax + Dx * shown, 0.02 * Math.Sin(time * 1.8), ay + Dy * shown); ship.Turn = new V3(crashed ? 6 : 0, -Way, crashed ? 7 : 0); ship.Scale = Size; circle.Alpha = crashed ? 0.4 + 0.15 * Math.Sin(time * 8) : 0.25;
         }
 
         protected override Cell[] Measure()
@@ -198,10 +200,18 @@ namespace Quest.Lab
             {
                 Concept = "One solution", Marks = 1, Level = 2, Ask = "A learner substitutes the equation of a straight course into the equation of the danger circle. The quadratic equation has two EQUAL roots. What does this say about the course?",
                 Options = new[] { "It touches the circle in one point", "It cuts the circle in two points", "It misses the circle", "It goes through the centre" }, Why = "Each different root is the `x`-value of a common point. Equal roots mean one common point, so the line is a tangent.",
-                Slips = { new Slip { Option = 1, Code = "two-roots", Help = "Two equal roots are one value of `x`. How many points is that?" }, new Slip { Option = 2, Code = "no-roots", Help = "Then there would be no real roots." } }
+                Slips = { new Slip { Option = 1, Code = "two-roots", Help = "Two equal roots are one value of `x`. How many points is that?" }, new Slip { Option = 2, Code = "no-roots", Help = "Then there would be no real roots." } },
+                Show = Look("This course has two common points with the circle, so its equation has two different roots. What happens to A and B if the roots become equal?", () => Common(false)), Prove = Look("A and B have come together in one point: the course touches the circle.", () => Common(true))
             });
         }
         static string Side(string x, int c) => c == 0 ? $"{x}^2" : $"({Shift(x, c)})^2";
+        /// <summary>A course that cuts the circle in A and B, or the tangent parallel to it.</summary>
+        void Common(bool touch)
+        {
+            double r = Math.Sqrt(r2), k = new Fraction(ty - my, tx - mx).Value, l = Math.Sqrt(1 + k * k), dx = 1 / l, dy = k / l, off = touch ? r : r * 0.45, half = Math.Sqrt(r * r - off * off), w = my > 1 ? 1 : -1, x = mx + w * dy * off, y = my - w * dx * off;
+            Island(mx, my, r); m.Name.Text = "`M`"; line.Points = Across(plane, x, y, dx, dy); line.Colour = touch ? Green : Danger; line.Visible = true;
+            if (touch) { Mark(t, "T", x, y); return; } for (int i = 0; i < 2; i++) { double s = i == 0 ? -half : half; cuts[i].Visible = true; cuts[i].To(x + dx * s, y + dy * s); cuts[i].Name.Side = i == 0 ? 160 : 20; }
+        }
         /// <summary>The ship of task 1 on its tangent.</summary>
         void Tangent(bool on) { Island(mx, my, Math.Sqrt(r2)); ax = px; ay = py; Mark(p, "P", px, py); m.Name.Text = "`M`"; Mark(t, "T", tx, ty); line.To((px, py), (tx, ty)); line.Colour = Green; radius.To((mx, my), (tx, ty)); line.Visible = radius.Visible = ship.Visible = on; ship.Turn = new V3(0, -Math.Atan2(ty - py, tx - px) * 180 / Math.PI, 0); corner.Points = Corner(tx, ty, mx - tx, my - ty, px - tx, py - ty, 0.35); corner.Visible = on; }
     }
