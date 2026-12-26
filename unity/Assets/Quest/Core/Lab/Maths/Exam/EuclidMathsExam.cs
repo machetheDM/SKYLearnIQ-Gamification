@@ -12,6 +12,7 @@ namespace Quest.Lab
             () => new StationClock(),
             () => new SchoolMosaic(),
             () => new SalonMirror(),
+            () => new StringArt(),
         };
     }
 }
