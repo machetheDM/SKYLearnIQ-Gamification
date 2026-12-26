@@ -66,7 +66,7 @@ only its own section.
 
 | Concept | Where |
 | --- | --- |
-| Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-two-banks`, `exam-finance-price-rise`\* |
+| Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-two-banks`, `exam-finance-price-rise` |
 | Straight-line and reducing-balance depreciation | `taxi-loses-value`, `exam-finance-tractor`\* |
 | Nominal and effective interest rates | `effective-rate`, `exam-finance-changing-rate`, `exam-finance-two-banks` |
 | Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate` |

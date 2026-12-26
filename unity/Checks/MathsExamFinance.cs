@@ -169,5 +169,32 @@ public static partial class LabTests
                 double x = Math.Round(Typed(Q(4)) * 0.97, 2); Fail(Q(4), x); Follows(Q(5), nb * y - na * x); p = NumbersList(Q(6).Ask); int k = 12 * (int)p[1]; Follows(Q(6), Periods(0, i, k, p[0] - x));
             }
         });
+        yield return ("exam-finance-price-rise: the answers are right year by year", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-finance-price-rise", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Question Q(int n) => e.Questions[n - 1];
+                double now = NumbersList(e.Problem[0])[0], past = NumbersList(e.Problem[0])[1], rise = NumbersList(e.Problem[1])[0] / 100, have = NumbersList(e.Problem[2])[0]; int years = (int)NumbersList(e.Problem[2])[1], ago = (int)NumbersList(Q(1).Ask)[0]; var p = NumbersList(e.Problem[3]); double simple = p[0] / 100, bonus = p[2] / 100;
+                Is(e.Problem[0].Contains(new[] { "", "", "", "Three", "Four", "Five" }[ago] + " years ago"), at + ": the same years"); Close(Typed(Q(1)), Seek(r => Periods(past, r / 100, ago), now, 0, 50), 0.0051, at + ": the past rate");
+                double price = Periods(now, rise, years); Cents(Q(2), price, at + ": price"); double money = have; for (int y = 0; y < years; y++) money += have * simple; money += money * bonus; Cents(Q(3), price - money, at + ": still needed"); Is(money > have && money < price, at + ": the money is not enough");
+                Close(Typed(Q(4)), Seek(r => Periods(have, r / 200, 2 * years), price, 0, 50), 0.0051, at + ": the rate");
+                int n = 0; decimal c = (decimal)now; while (c <= 2 * (decimal)now) { c += c * (decimal)rise; n++; } Close(Typed(Q(5)), n, 0, at + ": double"); Close(NumbersList(Q(5).Ask)[0], rise * 100, 1e-9, at + ": the same rise");
+                p = NumbersList(Q(6).Ask); Is(p[0] == have && Math.Abs(p[2] / 100 - rise) < 1e-9 && p[1] > p[2], at + ": the same money and rise"); n = 0; c = (decimal)now; decimal m = (decimal)have; while (m < c) { m += m * (decimal)p[1] / 100; c += c * (decimal)rise; n++; Is(n < 60, "the money wins"); } Close(Typed(Q(6)), n, 0, at + ": the race"); Is(n > years, at + ": later than planned");
+                foreach (var q in e.Questions) { q.Show(); b.Wait(0.02); b.E.Controls.OfType<LabSlider>().First().Set(99); b.Wait(0.02); Is(e.Readings.All(r => r.Value() == "?"), at + $": Show hides the amounts in {q.Number}, and gives {e.Readings[0].Value()}"); }
+                Q(2).Show(); b.Wait(0.02); Is(b.Read("Rise in this year") == "?", at + ": the rise of the last year gives the rate");
+                if (seed > 30) continue; b.AnswerAll(); Is(e.Percent == 100, "100%"); double Money(int k) => NumbersList(e.Readings[k].Value())[0]; void See(int k) { Q(k).Prove(); b.Wait(0.02); } bool Plays() => e.Scene.Props.First(o => o.Model.Name == "FinanceMarimba")["Notes"].Visible;
+                See(2); Close(Money(0), price, 0.006, at + ": the price in the scene"); See(3); Close(Money(0) - Money(1), Typed(Q(3)), 0.011, at + ": the gap in the scene"); Is(!Plays(), at + ": not enough"); See(4); Close(Money(0), Money(1), 0.006, at + ": enough"); Is(Plays(), at + ": the band plays"); See(5); Is(Money(1) >= 2, at + ": double in the scene"); See(6); Is(Money(1) > Money(0) && Plays(), at + ": the race in the scene");
+                b.E.Controls.OfType<LabSlider>().First().Set(n - 1); b.Wait(0.02); Is(Money(1) < Money(0) && !Plays(), at + ": not a year earlier");
+            }
+        });
+        yield return ("exam-finance-price-rise: a wrong price is followed", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-finance-price-rise", seed); var e = (ExamProblem)b.E; Question Q(int n) => e.Questions[n - 1]; double price = Typed(Q(2)), club = price - Typed(Q(3)), have = NumbersList(e.Problem[2])[0], own = Math.Round(price * 1.07, 2); int years = (int)NumbersList(e.Problem[2])[1];
+                for (int t = 0; t < 2; t++) Q(2).Type(Exact.Fixed(own, 2)); Is(Q(2).Closed && Q(2).Got == 0, "a wrong price"); void Follows(Question q, double v) { q.Type(Exact.Fixed(v, 2)); Is(q.Got == q.Marks && q.Codes[0] == "follow-through", $"seed {seed}: {v} should follow, but {q.Feedback}"); }
+                Follows(Q(3), own - club); Follows(Q(4), Seek(r => Periods(have, r / 200, 2 * years), own, 0, 50));
+            }
+        });
     }
 }
