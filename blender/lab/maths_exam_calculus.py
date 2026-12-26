@@ -37,3 +37,15 @@ def CalculusExamRondavel():
 def CalculusExamTree():
     """A thorn tree on a map, 0.5 wide, on z = 0."""
     join("Tree", [tube("trunk", 0.03, 0.22, (0, 0, 0.11), mat("Matte", "6B4A2F"), seg=6)] + [from_bmesh("crown", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), mat("Matte", "5F8A45"), at=p) for r, p in ((0.17, (0, 0, 0.3)), (0.12, (0.13, 0.05, 0.26)), (0.11, (-0.13, 0.03, 0.27)))])
+
+
+# ---- the coast in the fog -------------------------------------------------------------------------------------------------
+@model
+def CalculusExamCoast():
+    """Room: a clear sky with clouds over a far headland. The sea is a shape of the scene, because it rises and falls. The normal sea level is at z = 0."""
+    join("Sky", [box("sky", (400, 0.1, 230), (0, 92, 30), mat("Flat", "BFE1F3"))])
+    white = mat("Flat", "F6FBFE")
+    puffs = []
+    for x, z, k in ((-24, 17, 1.2), (-6, 21, 0.9), (13, 18, 1.3), (31, 22, 1.0)):
+        puffs += [from_bmesh("puff", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r * k), white, at=(x + dx * k, 88, z + dz * k)) for r, dx, dz in ((1.7, 0, 0), (1.2, -1.9, -0.3), (1.3, 1.9, -0.2), (0.8, 3.2, -0.6))]
+    join("Clouds", puffs)

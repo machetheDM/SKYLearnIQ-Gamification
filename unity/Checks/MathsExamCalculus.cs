@@ -141,5 +141,54 @@ public static partial class LabTests
             }
             Is(points > 5 && others > 5, $"{points} and {others} answers were tried"); static double R(Question a) => Expr.Read(a.Reply.Model.Trim('(', ')').Split(';')[0]).Value;
         });
+        yield return ("exam-calculus-cubic-graph: the answers agree with the ground, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); int seeds = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-cubic-graph", seed); var e = (ExamProblem)b.E; var q = e.Questions; string at = $"seed {seed}: "; Expr of = Expr.Read(Notation.Split(e.Problem[1])[1].Split('=')[1]); double F(double x) => of.At(_ => x);
+                double[] Values(Question a) => a.Reply.Model.Split(new[] { "or" }, StringSplitOptions.None).Select(t => Expr.Read(t.Split('=')[1]).Value).ToArray(); double Bend(double x) => (F(x + 0.01) - 2 * F(x) + F(x - 0.01)) / 1e-4;
+                // Walk over the ground in steps of 0.01: where it changes its sign, and where it turns.
+                var cross = new List<double>(); var tops = new List<double>(); for (int i = -1500; i < 1500; i++) { double x = i / 100.0 + 0.003, u = F(x), v = F(x + 0.01), w = F(x + 0.02); if (u * v < 0) cross.Add(x + 0.005); if ((v - u) * (w - v) < 0) tops.Add(x + 0.01); }
+                double[] zeros = Values(q[0]), turns = Values(q[1]); Is(cross.Count == 3 && tops.Count == 2, at + "a cubic with three intercepts and two turning points"); for (int i = 0; i < 3; i++) { Close(zeros[i], cross[i], 0.006, at + "intercept"); Close(F(zeros[i]), 0, 1e-9, at + "intercept"); } for (int i = 0; i < 2; i++) Close(turns[i], tops[i], 0.011, at + "turning point");
+                double given = NumbersList(Notation.Split(q[2].Ask)[7])[0]; Is(turns.Count(t => Math.Abs(t - Math.Round(t)) > 0.1 && Math.Abs(F(t) - given) < 0.0051) == 1 && turns.Count(t => Math.Abs(t - Math.Round(t)) < 1e-9 && Math.Abs(F(t) - Math.Round(F(t))) < 1e-9) == 1, at + "the given height, and the other one is a whole number");
+                NumberLine hollow = NumberLine.Read(q[3].Reply.Model), opposite = NumberLine.Read(q[4].Reply.Model), range = NumberLine.Read(q[5].Reply.Model); bool up = q[3].Ask.Contains("concave up");
+                for (int i = -400; i <= 400; i++) { double x = i / 25.0 + 0.0137; if (Math.Abs(Bend(x)) > 0.1) Is(hollow.Has(x) == (Bend(x) > 0 == up), $"{at}concavity at {x}"); if (Math.Abs(F(x) * Bend(x)) > 0.1) Is(opposite.Has(x) == F(x) * Bend(x) < 0, $"{at}f f'' at {x}"); }
+                int plus = q[5].Ask.Contains("THREE different positive") ? 3 : q[5].Ask.Contains("TWO different positive") ? 2 : q[5].Ask.Contains("TWO different negative") ? 1 : 0;
+                for (int k = -45; k <= 45; k++) { int left = 0, right = 0; for (int i = -1600; i < 1600; i++) { double x = i / 100.0 + 0.0031; if ((F(x) - k - 0.001) * (F(x + 0.01) - k - 0.001) < 0) { if (x < 0) left++; else right++; } } if (k != (int)F(0) && k != Math.Round(F(turns[0])) && k != Math.Round(F(turns[1]))) Is(range.Has(k) == (left + right == 3 && right == plus), $"{at}k = {k}: {left} negative and {right} positive roots"); }
+                Is(!range.Has(F(0)), at + "a root of 0 is not positive and not negative"); seen.Add(q[0].Reply.Model + q[5].Reply.Model); seeds++;
+            }
+            Is(seen.Count >= 30, $"only {seen.Count} different coasts");
+        });
+        yield return ("exam-calculus-cubic-graph: the drawing is marked point by point, and the fog hides the ground until it is done", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                Bench b = null; Question[] q = null; double[] zeros = null, turns = null; Func<double, double> F = null; double[] Values(Question a) => a.Reply.Model.Split(new[] { "or" }, StringSplitOptions.None).Select(t => Expr.Read(t.Split('=')[1]).Value).ToArray();
+                void Fresh() { b = new Bench("exam-calculus-cubic-graph", seed); q = b.E.Questions.ToArray(); zeros = Values(q[0]); turns = Values(q[1]); Expr of = Expr.Read(Notation.Split(((ExamProblem)b.E).Problem[1])[1].Split('=')[1]); F = x => of.At(_ => x); }
+                void Put(string p, double x, double y = 0) { b.Pick("point", p); b.Set("px", x); if (p == "D" || p == "E") b.Set("py", y); } Shape Ground() => b.E.Scene.Shapes.First(s => s.Colour == "C9A877");
+                void Cuts() { Put("A", zeros[0]); Put("B", zeros[1]); Put("C", zeros[2]); } void Top(int i, double sign = 1) => Put(i == 0 ? "D" : "E", turns[i], sign * F(turns[i]));
+                Fresh(); b.Wait(0.05); Is(!Ground().Visible, "fog"); Cuts(); Top(0, -1); Top(1, -1); q[2].CheckDrawing(); Is(!q[2].Closed && q[2].Codes[0] == "upside-down", $"seed {seed}: upside down: {q[2].Feedback}"); Top(0); q[2].CheckDrawing(); Is(q[2].Closed && q[2].Got == 2, $"seed {seed}: one turning point wrong: {q[2].Got}");
+                b.Wait(0.05); Is(!Ground().Visible, "1.1 and 1.2 are open"); Bench.Answer(q[0]); Bench.Answer(q[1]); b.Wait(0.05); Is(Ground().Visible, "the fog is gone");
+                Fresh(); Cuts(); Top(0); Top(1); q[2].CheckDrawing(); Is(q[2].Got == 4, $"seed {seed}: by hand: {q[2].Feedback}");
+                // The drawing passes through its points, and lies above the axis where the ground does.
+                Fresh(); Cuts(); Top(0); Top(1); b.Wait(0.05); foreach (var p in b.E.Scene.Shapes.Where(s => s.Colour == "B45309" && s.Visible && s.Points.Length > 600)) for (int i = 0; i + 2 < p.Points.Length; i += 3) { var (x, y) = b.E.Scene.Planes[0].Of(new V3(p.Points[i], p.Points[i + 1], 0)); if (Math.Abs(F(x)) > 6) Is(F(x) * y > 0, $"seed {seed}: the drawing at {x} is {y}, and the ground is {F(x)}"); }
+                // The learner's own wrong intercepts give a right drawing.
+                Fresh(); string wrong = $"x = {Exact.Num(zeros[0] - 1)} or x = {Exact.Num(zeros[1])} or x = {Exact.Num(zeros[2])}"; q[0].Type(wrong); q[0].Type(wrong); Put("A", zeros[0] - 1); Put("B", zeros[1]); Put("C", zeros[2]); Top(0); Top(1); q[2].CheckDrawing(); Is(q[2].Got == 4 && q[2].Feedback.Contains("your own"), $"seed {seed}: own intercepts: {q[2].Feedback}");
+            }
+        });
+        yield return ("exam-calculus-cubic-graph: wrong answers earn the marks that follow from them", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                Bench b = null; Question[] q = null; void Fresh() { b = new Bench("exam-calculus-cubic-graph", seed); q = b.E.Questions.ToArray(); } void Miss(Question a, string t) { a.Type(t); if (!a.Closed) a.Type(t); Is(a.Closed && a.Missed, $"seed {seed}: {t} is wrong"); } string N(double v) => Exact.Num(Math.Round(v, 2));
+                void Follows(string t) { q[4].Type(t); Is(q[4].Got == 3 && q[4].Codes.Contains("follow-through"), $"seed {seed}: {t} follows: {q[4].Feedback}"); }
+                Fresh(); double[] z = q[0].Reply.Model.Split(new[] { "or" }, StringSplitOptions.None).Select(t => Expr.Read(t.Split('=')[1]).Value).ToArray(); double bend = z.Sum() / 3; bool more = q[3].Reply.Model.Contains(">");
+                string Between(double c, double y) => $"{N(z[0])} < x < {N(Math.Min(c, y))} or {N(Math.Max(c, y))} < x < {N(z[2])}";
+                Miss(q[3], $"x {(more ? ">" : "<")} {N(z[1] + 1)}"); Follows(Between(z[1], z[1] + 1));                                                        // another point of inflection
+                Fresh(); Miss(q[3], q[3].Slips.First(s => s.Code == "other-concavity").Typed()); Follows($"x < {N(z[0])} or {N(Math.Min(z[1], bend))} < x < {N(Math.Max(z[1], bend))} or x > {N(z[2])}");   // up and down exchanged
+                Fresh(); Miss(q[0], $"x = {N(z[0])} or x = {N(z[1] + 2)} or x = {N(z[2])}"); Follows(Between(z[1] + 2, bend));
+            }
+        });
     }
 }
