@@ -146,7 +146,7 @@ public static partial class LabTests
                 var rule = Expr.Read(b.Q("General term of a geometric sequence").Reply.Model.Split('=')[1]); for (int n = 1; n <= 20; n++) Close(rule.At(_ => n), round[n], 1e-6, at + "T_n");
                 var power = AlgebraIn(b.Q("A term as a power").Ask)[0]; int asked = int.Parse(power.Split('=')[0].Trim().Substring(2)), root = int.Parse(power.Split('=')[1].Split('^')[0]); long v2 = 1; for (int i = 0; i < Model("A term as a power"); i++) v2 *= root; Is(v2 == round[asked] && asked != given, at + "the power");
                 var goal = NumbersList(b.Q(sum).Ask); Is((int)goal[0] == given, at + "the round before"); long all = Total(1, given); int more = 0; while (all < (long)goal[1]) all += round[given + ++more]; Is(all == (long)goal[1] && more == Model(sum) && all < 200000, at + $"{more} more rounds");
-                var some = b.Q(lower); string part = AlgebraIn(some.Ask).Last(m => m.StartsWith("sum")); int high = int.Parse(part.Split('^')[1].Split(')')[0].Trim('(')); long wanted = (long)NumbersList(part).Last(); var lows = Enumerable.Range(1, high).Where(k => Total(k, high) == wanted).ToArray(); Is(lows.Length == 1 && lows[0] == Model(lower) && some.Ask.Contains($"to round {high}, the message goes to {wanted} people"), at + "k");
+                var some = b.Q(lower); string part = AlgebraIn(some.Ask).Last(m => m.StartsWith("sum")); int high = int.Parse(part.Split('^')[1].Split(')')[0].Trim('(')); long wanted = (long)NumbersList(part).Last(); var lows = Enumerable.Range(1, high).Where(k => Total(k, high) == wanted).ToArray(); Is(lows.Length == 1 && lows[0] == Model(lower) && some.Ask.Replace("\u00a0", "").Contains($"to round {high}, the message goes to {wanted} people"), at + "k");
                 // T_(n+1) = (r - 1)S_n + a, and every line of the proof.
                 var show = b.Q("A new term and the sum before it"); for (int n = 1; n < 12; n++) Is(round[n + 1] == (r - 1) * Total(1, n) + first && round[n + 1] > Total(1, n) && show.Ask.Contains($"= {(r == 2 ? "" : $"{r - 1}")}S_n + {first}"), at + "the next round");
                 double Side(string m, int n) => Expr.Read(m.Replace("T_(n+1)", $"({round[n + 1]})").Replace("S_n", $"({Total(1, n)})")).At(_ => n); foreach (var (lines, right) in new[] { (show.Steps.Lines, true), (show.Steps.Extra, false) }) foreach (string m in lines.SelectMany(l => AlgebraIn(l))) for (int n = 1; n < 9; n++) Is((Math.Abs(Side(m.Split('=')[0], n) - Side(m.Split('=')[1], n)) < 1e-6) == right, at + m);
@@ -161,7 +161,7 @@ public static partial class LabTests
                     Bench.Answer(q); q.Prove?.Invoke(); b.Wait(0.1); double disc = Ground("BFDBFE") + Ground("93C5FD") + Ground("2563EB") + Ground("F59E0B") + Ground("CBD5E1");
                     if (q.Number == "1.4") Close(Ground("2563EB") / disc, (double)Total(1, given) / all, 0.02, at + "the first rounds"); if (q.Number == "1.5") Close(Ground("2563EB") / disc, (double)wanted / Total(1, high), 0.05, at + "the blue rings"); if (q.Number == "1.6") Is(Ground("F59E0B") > 0.9 * Ground("2563EB"), at + "the orange ring");
                 }
-                b.Set("n", 99).Wait(0.1); Is(b.Read("All the rounds") == all.ToString(), at + "all the rounds in the scene");
+                b.Set("n", 99).Wait(0.1); Is(b.Read("All the rounds").Replace("\u00a0", "") == all.ToString(), at + "all the rounds in the scene");
             }
         });
         yield return ("exam-patterns-savings-chain: wrong answers still earn the marks after them", () =>
