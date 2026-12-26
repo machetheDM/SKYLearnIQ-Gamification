@@ -193,7 +193,93 @@ public static partial class LabTests
                 b = new Bench("exam-analytical-circle-triangle", seed); Wrong("Length of a side", "50"); Full("Area of a right-angled triangle", Exact.Num(25 * r, 2)); Full("Angle in a triangle with two radii", Exact.Num((180 - Math.Atan(50 / r) * 180 / Math.PI) / 2, 1));
             }
         });
+        yield return ("exam-analytical-two-circles: the answers agree with the stage, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); int left = 0, across = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-two-circles", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double Far((double x, double y) u, (double x, double y) v) => Math.Sqrt((u.x - v.x) * (u.x - v.x) + (u.y - v.y) * (u.y - v.y));
+                var small = Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('='); var left1 = Expr.Read(small[0]); double r2 = Expr.Read(small[1]).Value, r = Math.Sqrt(r2); double Circle((double x, double y) u) => left1.At(n => n == "x" ? u.x : u.y) - r2; seen.Add(string.Join("", e.Problem));
+                (double x, double y) M = ((left1.At(n => n == "x" ? -1 : 0) - left1.At(n => n == "x" ? 1 : 0)) / 4, (left1.At(n => n == "x" ? 0 : -1) - left1.At(n => n == "x" ? 0 : 1)) / 4); Close(Circle(M), -r2, 1e-9, at + "M");
+                var P = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("P("))); var E = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("E("))); Close(Circle(P), 0, 1e-9, at + "P is on the circle"); Close((P.x - M.x) * (E.x - P.x) + (P.y - M.y) * (E.y - P.y), 0, 1e-9, at + "the tape is a tangent at P");
+                var Q = NumbersIn(b.Q("The other end from the midpoint").Reply.Model); Close(Far(P, E), Far(E, Q), 1e-9, at + "E is in the middle"); Close(Far(P, Q), 2 * Far(P, E), 1e-9, at + "P, E and Q lie on one line");
+                // N is the place on the line through M where the line through P and Q is as far away as Q is: search for it.
+                double t = Expr.Read(b.Q("The centre from a common tangent").Reply.Model).Value; (double x, double y) N = (t, M.y); double R = Far(N, Q), pq = Far(P, Q); double Off((double x, double y) u) => Math.Abs((Q.x - P.x) * (u.y - P.y) - (Q.y - P.y) * (u.x - P.x)) / pq; Close(Off(N), R, 1e-9, at + "N is one radius from the tape"); Is(e.Problem[0].Contains($"N(t ; {M.y})"), at + "N in the problem");
+                if (t < M.x) left++; if (((Q.x - P.x) * (N.y - P.y) - (Q.y - P.y) * (N.x - P.x)) * ((Q.x - P.x) * (M.y - P.y) - (Q.y - P.y) * (M.x - P.x)) < 0) across++;
+                // The gap: the shortest way between points of the two circles.
+                double gap = Expr.Read(b.Q("The gap between two circles").Reply.Model).Value, best = 1e9; for (int i = 0; i < 360; i++) { double u = i * Math.PI / 180; best = Math.Min(best, Math.Abs(Far((M.x + r * Math.Cos(u), M.y + r * Math.Sin(u)), N) - R)); } Close(gap, best, 1e-6, at + "the gap");
+                // Slid by k, the small circle has one point on the large circle and all the others inside it.
+                var ks = Roots(b.Q("One circle touches another from inside").Reply.Model); Is(ks.Length == 2 && ks[0] < ks[1], at + "two values of k"); foreach (double k in ks) { double most = 0; for (int i = 0; i < 360; i++) { double u = i * Math.PI / 180; most = Math.Max(most, Far((M.x + k + r * Math.Cos(u), M.y + r * Math.Sin(u)), N)); } Close(most, R, 1e-6, $"{at}k = {k}"); }
+                // The third circle has every point from which AB is seen at a right angle. Search along the small circle for these points.
+                var q = b.Q("Line through the points where two circles cut"); var A = NumbersIn(Notation.Split(q.Ask).First(s => s.StartsWith("A("))); var B = NumbersIn(Notation.Split(q.Ask).First(s => s.StartsWith("B("))); double Third((double x, double y) u) => (u.x - A.x) * (u.x - B.x) + (u.y - A.y) * (u.y - B.y); (double x, double y) On(double u) => (M.x + r * Math.Cos(u), M.y + r * Math.Sin(u));
+                var line = Expr.Read(q.Reply.Model.Split('=')[0]); int cuts = 0; for (int i = 0; i < 360; i++) { double u = i * Math.PI / 180 + 0.001, v = u + Math.PI / 180; bool sign = Third(On(u)) > 0; if (sign == Third(On(v)) > 0) continue; for (int j = 0; j < 45; j++) { double mid = (u + v) / 2; if (Third(On(mid)) > 0 == sign) u = mid; else v = mid; } cuts++; Close(line.At(n => n == "x" ? On(u).x : On(u).y), 0, 1e-6, at + "the line goes through a point of both circles"); } Is(cuts == 2, $"{at}{cuts} points");
+                // The equations in the solution are those of the two circles.
+                foreach (int row in new[] { 2, 3 }) { var eq = Expr.Read(Notation.Split(q.Working()[row]).Last(s => s.EndsWith("= 0")).Split('=')[0]); foreach (var u in new[] { (0.0, 0.0), (1.5, -2.0), (3, 7) }) Close(eq.At(n => n == "x" ? u.Item1 : u.Item2), row == 2 ? Third(u) : Circle(u), 1e-6, at + "expanded equation"); }
+                foreach (var a in e.Questions) Is(a.Working().Length >= Math.Min(2, a.Marks) || a.Options.Length > 0, at + a.Concept);
+            }
+            Is(seen.Count > 100, $"{seen.Count} different problems"); Is(left > 50 && left < 150, $"{left} of 200 to the left"); Is(across > 60 && across < 190, $"{across} of 200 tapes pass between the centres");
+        });
+        yield return ("exam-analytical-two-circles: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-two-circles", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; void Wrong(string c, string t) { var q = b.Q(c); q.Type(t); q.Type(t); Is(q.Missed, $"{at}{t} is wrong"); } void Full(string c, string t) { b.Q(c).Type(t); Is(b.Q(c).Got == b.Q(c).Marks, $"{at}{t} follows, but {b.Q(c).Feedback}"); }
+                var small = Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('='); double r = Math.Sqrt(Expr.Read(small[1]).Value); var N = Notation.Split(e.Problem[0]).First(s => s.StartsWith("N(")); double y = Expr.Read(N.Trim(')').Split(';')[1]).Value; var P = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("P("))); var E = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("E("))); var Q = NumbersIn(b.Q("The other end from the midpoint").Reply.Model);
+                var left1 = Expr.Read(small[0]); double mx = (left1.At(n => n == "x" ? -1 : 0) - left1.At(n => n == "x" ? 1 : 0)) / 4, t = Expr.Read(b.Q("The centre from a common tangent").Reply.Model).Value;
+                // A wrong Q: t is where the line through it, perpendicular to the tape, meets the line of the centres.
+                double x1 = Q.x + 1; Wrong("The other end from the midpoint", $"({Exact.Num(x1)} ; {Exact.Num(Q.y)})"); Full("The centre from a common tangent", Exact.Num(t + 1)); 
+                // A wrong t: the gap and the slide use it.
+                b = new Bench("exam-analytical-two-circles", seed); double t2 = t + (t > mx ? 3 : -3), R = Math.Sqrt((t2 - Q.x) * (t2 - Q.x) + (y - Q.y) * (y - Q.y)); Wrong("The centre from a common tangent", Exact.Num(t2)); double gap = Math.Abs(t2 - mx) - r - R; if (gap > 0.02) Full("The gap between two circles", Exact.Num(gap, 2)); if (R > r + 0.02) Full("One circle touches another from inside", $"k = {Exact.Num(t2 - mx - R + r, 2)} or k = {Exact.Num(t2 - mx + R - r, 2)}");
+            }
+        });
+        yield return ("exam-analytical-two-circles: the small light slides until its circle touches from inside", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-analytical-two-circles", seed); var lights = b.E.Scene.Props.Where(p => p.Model.Name == "AnalyticalExamSpotlight").ToArray(); double start = lights[0].At.X; var ks = Roots(b.Q("One circle touches another from inside").Reply.Model); b.Q("One circle touches another from inside").Prove(); var stops = new List<double>();
+                for (int i = 0; i < 45; i++) { b.Wait(0.1); if (Math.Abs(Math.Abs(lights[0].At.X - lights[1].At.X) - (lights[1]["Light"].Scale.X - lights[0]["Light"].Scale.X)) < 1e-9) stops.Add(lights[0].At.X - start); }
+                foreach (double k in ks) Is(stops.Any(s => Math.Abs(s - k) < 1e-6), $"seed {seed}: the light stops after {k}");
+                b.Q("A constant added to the equation of a circle").Prove(); double size = lights[0]["Light"].Scale.X; b.Wait(3); Is(lights[0]["Light"].Scale.X < 0.6 * size && Math.Abs(lights[0].At.X - start) < 1e-9, $"seed {seed}: the circle is smaller, with the same centre");
+            }
+        });
+        yield return ("exam-analytical-tangent-length: the answers agree with the picture, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); int left = 0, away = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-tangent-length", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double V(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double Far((double x, double y) u, (double x, double y) v) => Math.Sqrt((u.x - v.x) * (u.x - v.x) + (u.y - v.y) * (u.y - v.y));
+                var given = Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('='); var left1 = Expr.Read(given[0]); double r2 = Expr.Read(given[1]).Value, r = Math.Sqrt(r2); double Circle(double x, double y) => left1.At(n => n == "x" ? x : y) - r2; seen.Add(string.Join("", e.Problem));
+                var M = NumbersIn(b.Q("Centre from the equation").Reply.Model); Close(Circle(M.x, M.y), -r2, 1e-9, at + "M"); foreach (var (x, y) in new[] { (1.0, 0.0), (0, 1), (-1, 0), (0, -1) }) Close(Circle(M.x + r * x, M.y + r * y), 0, 1e-9, at + "the circle");
+                var S = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("S("))); Close(Circle(S.x, S.y), 0, 1e-9, at + "S is on the bale");
+                // Both lines have one point in common with the circle, and all their other points are outside it.
+                double g = Expr.Read(b.Q("Equation of a horizontal tangent").Reply.Model.Split('=')[1]).Value; var ray = Expr.Read(b.Q("Equation of a sloping tangent").Reply.Model.Split('=')[1]); double Y(double x) => ray.At(_ => x); Close(Y(S.x), S.y, 1e-9, at + "the ray at S"); Is(g < M.y, at + "the ground is below M");
+                foreach (double d in new[] { -7, -1, -0.01, 0.01, 1, 7 }) { Is(Circle(S.x + d, Y(S.x + d)) > 0, at + "the ray stays outside"); Is(Circle(M.x + d, g) > 0, at + "the ground stays outside"); }
+                // P: search along the ray for the height of the ground.
+                double low = -200, high = 200; for (int i = 0; i < 80; i++) { double half = (low + high) / 2; if (Y(half) > g == Y(low) > g) low = half; else high = half; } (double x, double y) P = (low, g), R = (M.x, g); if (P.x < M.x) left++;
+                Close(V("Perimeter of a kite with two tangents"), Far(P, S) + Far(S, M) + Far(M, R) + Far(R, P), 1e-6, at + "the perimeter");
+                double ns = Expr.Read(Notation.Split(e.Problem[2]).First(s => s.StartsWith("NS")).Split('=')[1]).Value; (double x, double y) N = (S.x + (S.x - M.x) * ns / r, S.y + (S.y - M.y) * ns / r); double Area(params (double x, double y)[] c) { double t = 0; for (int i = 0; i < c.Length; i++) { var v = c[(i + 1) % c.Length]; t += c[i].x * v.y - v.x * c[i].y; } return Math.Abs(t) / 2; }
+                Close(V("Ratio of two areas"), Area(N, P, S) / Area(P, S, M, R), 1e-6, at + "the ratio, with the coordinates of the corners");
+                double ps = Far(P, S), pr = Far(P, R), sr = Far(S, R); Close(V("Angle between two tangents"), Math.Acos((ps * ps + pr * pr - sr * sr) / (2 * ps * pr)) * 180 / Math.PI, 0.00501, at + "the angle with the cosine rule");
+                var q = b.Q("Distance from a circle to an axis"); double by = double.Parse(System.Text.RegularExpressions.Regex.Match(q.Ask, @"bale (\d+) units").Groups[1].Value) * (q.Ask.Contains("to the right") ? 1 : -1), best = 1e9; for (int i = 0; i < 360; i++) best = Math.Min(best, Math.Abs(M.x + by + r * Math.Cos(i * Math.PI / 180))); Close(V("Distance from a circle to an axis"), best, 1e-6, at + "the shortest way to the y-axis"); if (by > 0) away++;
+                // The bale of the scene stands on the ground, and rolls as far as its edge turns.
+                var bale = e.Scene.Props.First(p => p.Model.Name == "AnalyticalExamBale"); Close(bale.At.Y, bale.Scale, 1e-9, at + "the bale stands on the ground"); if (seed > 30) continue; double start = bale.At.X; q.Prove(); b.Wait(3); Close(bale.At.X - start, by / r * bale.Scale, 1e-9, at + "the bale rolls"); Close(-bale.Turn.Z * Math.PI / 180 * bale.Scale, bale.At.X - start, 1e-9, at + "the bale turns without slipping");
+            }
+            Is(seen.Count > 150, $"{seen.Count} different problems"); Is(left > 50 && left < 150, $"{left} of 200 shadows to the left"); Is(away > 50 && away < 150, $"{away} of 200 roll to the right");
+        });
+        yield return ("exam-analytical-tangent-length: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-tangent-length", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; void Wrong(string c, string t) { var q = b.Q(c); q.Type(t); q.Type(t); Is(q.Missed, $"{at}{t} is wrong"); } void Full(string c, string t) { b.Q(c).Type(t); Is(b.Q(c).Got == b.Q(c).Marks, $"{at}{t} follows, but {b.Q(c).Feedback}"); }
+                var M = NumbersIn(b.Q("Centre from the equation").Reply.Model); double r = Math.Sqrt(Expr.Read(Notation.Split(e.Problem[0]).First(s => s.Contains("^2")).Split('=')[1]).Value), g = M.y - r;
+                Wrong("Centre from the equation", Exact.Point((long)-M.x, (long)-M.y)); Full("Equation of a horizontal tangent", $"y = {Exact.Num(-M.y - r)}");
+                b = new Bench("exam-analytical-tangent-length", seed); Wrong("Equation of a sloping tangent", "y = 2x + 100"); Full("Perimeter of a kite with two tangents", Exact.Num(2 * Math.Abs((g - 100) / 2 - M.x) + 2 * r)); Full("Angle between two tangents", "63,43");
+            }
+        });
     }
+
+    /// <summary>The numbers in an answer such as k = 2 - sqrt(5) or k = 2 + sqrt(5).</summary>
+    static double[] Roots(string text) => text.Split(new[] { " or " }, StringSplitOptions.None).Select(s => Expr.Read(s.Split('=')[1]).Value).ToArray();
 
     /// <summary>A point in a text whose coordinates may be fractions.</summary>
     static (double x, double y) Places(string text) { var part = text.Trim('(', ')', ' ').Split(';'); return (Expr.Read(part[0]).Value, Expr.Read(part[1]).Value); }
