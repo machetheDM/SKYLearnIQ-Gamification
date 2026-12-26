@@ -193,3 +193,85 @@ def ProbabilityDie():
             flat = {1: (1, 1, 0.2), 6: (1, 1, 0.2), 2: (1, 0.2, 1), 5: (1, 0.2, 1), 3: (0.2, 1, 1), 4: (0.2, 1, 1)}[n]
             pips.append(bud("pip", 0.095, at, WHITE, flat, 10, 6))
     join("Pips", pips, (0, 0, 0))
+
+
+@model
+def ProbabilityStore():
+    """Room: a storeroom with a smooth floor at z = 0, a brick wall at y 13, a roller door and shelves. The middle, x -8 to 8 and y -9 to 9, is clear."""
+    floor, joint, wall, steel = mat("Matte", "C9CDD2"), mat("Matte", "B6BBC2"), mat("Matte", "E3DCCB"), mat("Matte", "93A1B0")
+    parts = [box("floor", (90, 60, 0.2), (0, 0, -0.13), floor)] + [box("joint", (0.07, 60, 0.02), (x * 5, 0, -0.022), joint) for x in range(-8, 9)] + [box("joint", (90, 0.07, 0.02), (0, y * 5, -0.022), joint) for y in range(-5, 3)]
+    join("Floor", parts)
+    join("Wall", [box("wall", (90, 0.4, 34), (0, 13.2, 14), wall), box("skirt", (90, 0.5, 1.1), (0, 13.1, 0.5), mat("Matte", "7F8D9C"))] + [box("beam", (0.7, 0.5, 34), (x, 13.05, 14), mat("Matte", "D3CAB5")) for x in (-22, -11, 11, 22)])
+    join("Door", [box("frame", (8.4, 0.3, 7.6), (-16.4, 12.95, 3.8), steel, 0.03)] + [box("slat", (7.6, 0.2, 0.42), (-16.4, 12.8, 0.35 + 0.48 * i), mat("Matte", "B7C2CC" if i % 2 else "A9B5C1"), 0.04) for i in range(15)])
+    shelves, rnd = [], random.Random(3)
+    for x0 in (15.5, -7.5):
+        shelves += [box("side", (0.2, 1.6, 6.4), (x0 + dx, 12.1, 3.2), steel) for dx in (-3, 0, 3)] + [box("shelf", (6.2, 1.6, 0.14), (x0, 12.1, 0.4 + 1.9 * k), steel) for k in range(4)]
+        for k in range(3):
+            for i in range(4):
+                h = rnd.uniform(0.7, 1.25)
+                shelves.append(box("carton", (1.05, 1.1, h), (x0 - 2.25 + 1.5 * i, 12.0, 0.48 + 1.9 * k + h / 2), mat("Matte", rnd.choice(("C89F6B", "B98B56", "D4B07E"))), 0.03))
+    join("Shelves", shelves)
+
+
+@model
+def ProbabilityPlate():
+    """A number plate with three places, 4.8 wide, that leans back on a stand. The anchors Slot1 to Slot3 are the middles of its places."""
+    white, line = mat("Paint", "F8FAFC"), mat("Paint", "334155")
+    parts = [box("plate", (4.8, 0.09, 1.32), (0, 0, 0), white, 0.04), box("rim", (4.92, 0.07, 1.44), (0, 0.03, 0), line, 0.05), box("flag", (0.62, 0.03, 1.2), (-2.02, -0.05, 0), mat("Paint", "1D4ED8"), 0.01), lettering("GP", "GP", 0.4, (-2.02, -0.07, 0), WHITE)]
+    parts += [box("place", (1.12, 0.03, 0.09), (-0.95 + 1.28 * i, -0.055, -0.5), mat("Paint", c), 0.01) for i, c in enumerate(("2563EB", "D97706", "059669"))]
+    for p in parts:
+        p.data.transform(Matrix.Translation(p.location))
+        p.location = (0, 0, 0.86)
+        p.data.transform(Matrix.Rotation(math.radians(-14), 4, "X"))
+    join("Plate", parts)
+    join("Stand", [box("foot", (3.4, 0.9, 0.12), (0, 0.12, 0.06), DARK, 0.03)] + [box("arm", (0.14, 0.1, 1.1), (s * 1.2, 0.3, 0.6), DARK) for s in (-1, 1)])
+    for i in range(3):
+        x, y, z = -0.95 + 1.28 * i, -0.1, 0.06
+        a = math.radians(-14)
+        anchor(f"Slot{i + 1}", x, y * math.cos(a) - z * math.sin(a), 0.86 + y * math.sin(a) + z * math.cos(a))
+
+
+@model
+def ProbabilityTile():
+    """A thick tile, 1 high, that stands up. Colour the part Tile. The anchor Face is the middle of its front."""
+    join("Tile", [box("tile", (0.96, 0.34, 1.0), (0, 0, 0.5), mat("Paint", "F8FAFC"), 0.07)])
+    anchor("Face", 0, -0.19, 0.5)
+
+
+@model
+def ProbabilityHall():
+    """Room: the stage of a school hall. The stage floor is at z = 0 and the back wall at y 5.4. A pale board, x -7.6 to 7.6 and z 2.4 to 9.6, hangs on it at y 5.2."""
+    wood, gap, wall = mat("Matte", "B98B56"), mat("Matte", "A27845"), mat("Matte", "5D7391")
+    parts = [box("floor", (44, 18, 0.3), (0, -1, -0.17), wood)] + [box("gap", (44, 0.05, 0.02), (0, y * 1.1 - 8, -0.018), gap) for y in range(13)] + [box("edge", (44, 0.3, 1.6), (0, -10.1, -0.8), mat("Matte", "7A4A28"))]
+    join("Floor", parts)
+    join("Wall", [box("wall", (80, 0.3, 40), (0, 5.6, 12), wall), box("skirt", (80, 0.2, 0.5), (0, 5.45, 0.25), mat("Matte", "43566F"))])
+    join("Board", [box("board", (15.2, 0.12, 7.2), (0, 5.34, 6), mat("Matte", "F4F1E8"), 0.02)] + [box("frame", (15.6, 0.2, 0.2), (0, 5.3, z), mat("Matte", "7A4A28"), 0.03) for z in (2.3, 9.7)] + [box("frame", (0.2, 0.2, 7.6), (x, 5.3, 6), mat("Matte", "7A4A28"), 0.03) for x in (-7.7, 7.7)])
+
+    def curtain(x0, x1):
+        def make(bm):
+            n = 44
+            rows = [[bm.verts.new((x0 + (x1 - x0) * i / n, 4.4 + 0.28 * math.sin(i * 1.25), z)) for i in range(n + 1)] for z in (0.1, 16)]
+            for i in range(n):
+                bm.faces.new((rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]))
+        return from_bmesh("curtain", make, mat("Matte", "9F2D3A"), smooth=True)
+    join("Curtains", [curtain(-17, -8.6), curtain(8.6, 17)])
+
+
+@model
+def ProbabilityChair():
+    """A school chair, seat at 0.62, that faces the viewer. Colour the part Seat."""
+    frame = mat("Metal", "6B7280")
+    join("Frame", [pipe("leg", [(s * 0.3, -0.26, 0), (s * 0.27, -0.22, 0.6)], 0.032, frame, seg=6) for s in (-1, 1)] + [pipe("leg", [(s * 0.3, 0.36, 0), (s * 0.27, 0.27, 0.6), (s * 0.27, 0.36, 1.25)], 0.032, frame, seg=6) for s in (-1, 1)])
+    join("Seat", [box("seat", (0.72, 0.62, 0.08), (0, 0.02, 0.62), mat("Paint", "94A3B8"), 0.03), box("back", (0.72, 0.07, 0.42), (0, 0.35, 1.12), mat("Paint", "94A3B8"), 0.03)])
+
+
+@model
+def ProbabilityShirt():
+    """A T-shirt that hangs on a line, 1.5 wide. The line passes through the origin. Colour the part Shirt. The anchor Letter is the middle of its front."""
+    cloth = mat("Matte", "E2E8F0")
+    outline = [(-0.42, -1.5), (0.42, -1.5), (0.43, -0.55), (0.62, -0.72), (0.82, -0.42), (0.4, 0), (0.17, 0), (0.09, -0.11), (-0.09, -0.11), (-0.17, 0), (-0.4, 0), (-0.82, -0.42), (-0.62, -0.72), (-0.43, -0.55)]
+    shirt = side_profile("shirt", outline, 0.1, cloth, bevel=0.03)
+    shirt.data.transform(Matrix.Rotation(0, 4, "Z"))
+    join("Shirt", [shirt])
+    join("Pegs", [box("peg", (0.07, 0.16, 0.24), (s * 0.3, 0, 0), mat("Matte", "C99A5B"), 0.015) for s in (-1, 1)])
+    anchor("Letter", 0, -0.09, -0.8)

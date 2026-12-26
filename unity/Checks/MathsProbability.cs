@@ -137,5 +137,79 @@ public static partial class LabTests
             }
             Is(yes > 80 && yes < 170, $"both kinds of tables: {yes}");
         });
+        yield return ("many-tries: a careful learner finds the loaded die, and the graph and the table agree", () =>
+        {
+            var found = new HashSet<int>();
+            for (int seed = 1; seed <= 80; seed++)
+            {
+                var b = new Bench("many-tries", seed); var rate = new double[3]; string[] names = { "Blue", "Green", "Orange" };
+                for (int d = 0; d < 3; d++)
+                {
+                    b.Pick("die", names[d]).Pick("many", "1 000").Press("throw"); for (int i = 0; i < 40; i++) b.E.Step(0.05); if (seed < 4) for (int k = 0; k < 2; k++) { b.Press("throw"); for (int i = 0; i < 40; i++) b.E.Step(0.05); }
+                    b.Record(); var row = b.E.Table.Rows[d]; Close(row[1].Number, seed < 4 ? 3000 : 1000, 0, "throws"); Close(row[3].Number, row[2].Number / row[1].Number, 1e-12, "relative frequency"); rate[d] = row[3].Number;
+                }
+                int most = Array.IndexOf(rate, rate.Max()); var q = b.Q("Find the loaded die"); Is(q.Right == most && rate.Max() - rate.OrderBy(x => x).ElementAt(1) > 0.015, $"seed {seed}: {string.Join(" ", rate)}"); found.Add(most);
+                foreach (var x in rate) if (x != rate.Max()) Close(x, 1 / 6.0, 0.055, $"seed {seed}: a fair die"); 
+            }
+            Is(found.Count == 3, "any die can be the loaded one");
+        });
+        yield return ("many-tries: the number on top of a die is the last throw", () =>
+        {
+            // Pips on a side: 1 is on top, 6 below, 2 in front, 5 behind, 3 on the right and 4 on the left of the model.
+            var side = new Dictionary<int, V3> { [1] = new V3(0, 1, 0), [6] = new V3(0, -1, 0), [2] = new V3(0, 0, -1), [5] = new V3(0, 0, 1), [3] = new V3(1, 0, 0), [4] = new V3(-1, 0, 0) }; var seen = new HashSet<int>();
+            var b = new Bench("many-tries", 5); b.Pick("many", "1"); for (int k = 0; k < 60; k++) { b.Press("throw").Wait(2.5); var die = b.E.Scene.Props.First(p => p.Model.Name == "ProbabilityDie"); int top = side.OrderByDescending(x => x.Value.Turned(die.Turn).Y).First().Key; Is(side[top].Turned(die.Turn).Y > 0.99, "flat"); Is(b.E.Scene.Signs.Any(s => s.Visible && s.Text == $"{top}" && s.Pixels == 14 && Math.Abs(s.At.Z + 1.2) < 0.1), $"{top} is on top"); seen.Add(top); } Is(seen.Count == 6, "all six numbers");
+        });
+        yield return ("many-tries: the answers agree with counting", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("many-tries", seed); string at = $"seed {seed}: "; double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; List<double> N(string c) => NumbersList(b.Q(c).Ask);
+                var r = N("Relative frequency"); Close(A("Relative frequency") * r[0], r[1], 1e-9, at + "relative frequency"); Is(r[1] < r[0], at + "part of all");
+                var e = N("Expected number of times"); int count = 0; for (int i = 0; i < e[0]; i++) if (1 + i % 6 >= e[1]) count++; Close(A("Expected number of times"), count, 1e-9, at + "expected");
+                int sum = (int)N("Two dice")[0], ways = 0; for (int i = 1; i <= 6; i++) for (int j = 1; j <= 6; j++) if (i + j == sum) ways++; Close(A("Two dice"), ways / 36.0, 1e-9, at + "two dice");
+                var g = N("A game at the school fair"); Is(g[1] == sum, at + "the same sum"); Close(g[2] * g[0] - g[2] * ways / 36 * A("A game at the school fair"), g[3], 1e-9, at + "the school keeps its money"); Is(A("A game at the school fair") > g[0], at + "a prize is more than the price");
+            }
+        });
+        yield return ("many-tries: the 36 dots are seen, and the red ones are the pairs with the sum", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("many-tries", seed); int Dots(string c) => b.E.Scene.Shapes.Count(x => x.Visible && x.Colour == c && x.Triangles.Length > 0 && Math.Abs(x.Scale.X / b.E.Scene.Pixel - (c == "DC2626" ? 7 : 5)) < 0.01); b.Wait(0.1); Is(Dots("94A3B8") == 0, "no dots on the graph");
+                var q = b.Q("Two dice"); q.Show(); b.Wait(0.1); Is(Dots("94A3B8") == 36 && Dots("DC2626") == 0, "36 grey dots"); q.Prove(); b.Wait(0.1); int red = Dots("DC2626"); Is(red + Dots("94A3B8") == 36, "36 dots"); Close(red / 36.0, Expr.Read(q.Reply.Model).Value, 1e-9, "the red dots"); b.Press("back").Wait(0.1); Is(Dots("DC2626") == 0, "back to the graph");
+            }
+        });
+        // number-plates is a draft: add it to ProbabilityMaths.cs, and take this line away.
+        if (!Catalogue.All.Any(m => m().Id == "number-plates")) yield break;
+        yield return ("number-plates: the store has one box for every plate that the rule allows", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("number-plates", seed); var s = b.E.Scene; int Boxes() => s.Shapes.Where(x => x.Visible && x.Colour != "DC2626" && x.Triangles.Length % 36 == 0 && x.Points.Length == x.Triangles.Length * 2 && x.Scale.Y > 0.5).Sum(x => x.Triangles.Length / 36);
+                for (int round = 0; round < 3; round++)
+                {
+                    // Make every plate with the tiles, as a very patient learner would, and count those that are accepted.
+                    string text = b.E.Message; var made = new HashSet<string>(); string Plate() => string.Concat(s.Signs.Where(x => x.Parent?.Model.Name == "ProbabilityPlate").Select(x => x.Text));
+                    if (seed < 6 || round == 2) for (int i = 0; i < 216; i++) { if (s.Signs.Any(x => x.Parent?.Model.Name == "ProbabilityPlate" && x.Text != "" && x.Text != "_")) b.Press("clear"); foreach (int d in new[] { i / 36, i / 6 % 6, i % 6 }) b.Press("tile" + d); b.E.Step(0.01); string p = Plate(); if (p.Length == 3 && !p.Contains("_")) { made.Add(p); Is(p == $"{i / 36}{i / 6 % 6}{i % 6}", p); } }
+                    else for (int i = 0; i < 216; i++) if (round == 0 || i / 36 != i / 6 % 6 && i / 6 % 6 != i % 6 && i / 36 != i % 6) made.Add($"{i}");
+                    b.Set("ways1", 6).Set("ways2", 6).Set("ways3", 5).Press("open"); Is(b.E.Message.StartsWith("The store stays closed"), "wrong numbers must not open the store"); b.E.Record(); Is(b.E.Table.Rows.Count == round, "closed");
+                    int[] w = round == 0 ? new[] { 6, 6, 6 } : round == 1 ? new[] { 4, 5, 6 } : new[] { 5, 4, made.Count / 20 }; for (int i = 0; i < 3; i++) b.Set("ways" + (i + 1), w[i]); b.Press("open").Wait(2);
+                    Is(Boxes() == made.Count, $"seed {seed}, round {round + 1}: {Boxes()} boxes for {made.Count} plates"); b.Record(); Close(b.E.Table.Rows[round][2].Number, made.Count, 0, "the table"); Close(Expr.Read(b.E.Formula().Replace("col(7DB4FF ; ", "(").Replace("col(FBBF24 ; ", "(").Replace("col(4ADE9C ; ", "(").Trim('`').Split('=')[0]).Value, made.Count, 0, "the formula");
+                    if (round < 2) b.Press("next");
+                }
+            }
+        });
+        yield return ("number-plates: the answers agree with a list of all the codes", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("number-plates", seed); double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; List<double> N(string c) => NumbersList(b.Q(c).Ask); string at = $"seed {seed}: ";
+                int k = (int)N("Counting with repeats")[0]; Close(Math.Log10(A("Counting with repeats")), k, 1e-9, at + "PIN");
+                int m = (int)N("Counting without repeats")[0], n = 0, top = (int)Math.Pow(10, m); if (seed <= 12) { for (int i = 0; i < top; i++) { int used = 0, v = i; bool ok = true; for (int j = 0; j < m; j++, v /= 10) { if ((used >> v % 10 & 1) == 1) { ok = false; break; } used |= 1 << v % 10; } if (ok) n++; } Close(A("Counting without repeats"), n, 0, at + "safe"); }
+                string plate = b.Q("Letters and digits").Ask; int letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".Count(c => !"AEIOU".Contains(c)); double all = 1; for (int i = 0; i < (plate.Contains("two letters") ? 2 : 3); i++) all *= letters; for (int i = 0; i < (plate.Contains("two digits") ? 2 : 3); i++) all *= 10; Is(plate.Contains("two letters") != plate.Contains("two digits"), at + plate); Close(A("Letters and digits"), all, 0, at + "plates");
+                string t = b.Q("Fill the place with a rule first").Ask; int pairs = 0, digits = 0; for (int i = 0; i < 26; i++) for (int j = 0; j < 26; j++) if (i != j) pairs++; for (int i = 0; i < 1000; i++) { int x = i / 100, y = i / 10 % 10, z = i % 10; if (x != y && y != z && x != z && (t.Contains("odd") ? z % 2 == 1 : t.Contains("more than 5") ? z > 5 : z < 3)) digits++; } Close(A("Fill the place with a rule first"), pairs * digits, 0, at + "tickets");
+                string q = b.Q("Two rules that disturb each other").Ask; int hits = 0; for (int i = 100; i < 1000; i++) { string s = $"{i}"; if (s.Distinct().Count() == 3 && s.All(c => c <= '5') && (q.Contains("divided by 5") ? i % 5 == 0 : i % 2 == 0) && (!q.Contains("greater than 300") || i > 300)) hits++; } Close(A("Two rules that disturb each other"), hits, 0, at + q);
+                string p = b.Q("Probability from counting").Ask; char start = p.Split(new[] { "starts with " }, StringSplitOptions.None)[1][0]; int some = 0, good = 0; for (int i = 0; i < 10000; i++) { string s = i.ToString("0000"); if (s.Distinct().Count() < 4) continue; some++; if (s[0] == start && (s[3] - '0') % 2 == (p.Contains("an odd") ? 1 : 0)) good++; } Close(A("Probability from counting"), (double)good / some, 1e-9, at + "probability");
+            }
+        });
     }
 }

@@ -10,6 +10,7 @@ namespace Quest.Lab
             () => new VennField(),
             () => new TreeRoads(),
             () => new TwoWayTable(),
+            () => new ManyTries(),
         };
     }
 }
