@@ -41,5 +41,78 @@ public static partial class LabTests
                 angle.Type("63,4"); Is(angle.Got == 2 && angle.Codes[0] == "follow-through", "63,4° follows from a gradient of 2");
             }
         });
+        yield return ("exam-analytical-triangle-farm: the answers agree with the map, measured another way", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-triangle-farm", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double V(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                var n = NumbersList(string.Join(" ", Notation.Split(e.Problem[0]).Where((_, i) => i % 2 == 1))); var A = (x: n[0], y: n[1]); var B = (x: n[2], y: n[3]); var C = (x: n[4], y: n[5]); seen.Add(e.Problem[0]);
+                foreach (var p in new[] { A, B, C }) Is(e.Scene.Props.Any(q => q.Model.Name == "AnalyticalPost" && q.At.X == p.x && q.At.Z == p.y), at + "a post stands at each corner");
+                double Far((double x, double y) p, (double x, double y) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y)); double Heron(double p, double q, double r) { double s = (p + q + r) / 2; return Math.Sqrt(s * (s - p) * (s - q) * (s - r)); }
+                double c = Far(A, B), a = Far(B, C), d = Far(A, C); Close(V("Length of a side"), c, 1e-9, at + "AB");
+                // The gate stands on the fence: the two parts together are as long as BC, and it is where the scene has it.
+                var G = (x: V("Point on a line"), y: NumbersList(Notation.Split(e.Problem[1])[1])[0]); Close(Far(B, G) + Far(G, C), a, 1e-9, at + "G is between B and C"); var gate = e.Scene.Props.First(q => q.Model.Name == "AnalyticalGate"); Is(Math.Abs(gate.At.X - G.x) < 1e-9 && Math.Abs(gate.At.Z - G.y) < 1e-9, at + "the gate in the scene");
+                // Inclination: turning the x-axis by it gives the direction of BC.
+                double t = V("Inclination of a side") * Math.PI / 180, off = (Math.Cos(t) * (C.y - B.y) - Math.Sin(t) * (C.x - B.x)) / a; Is(Math.Abs(off) < 0.0009 && t > 0 && t < Math.PI, at + "inclination");
+                // The pipe goes through the middles of AC and of AB.
+                var line = Expr.Read(b.Q("Parallel line through a midpoint").Reply.Model.Split('=')[1]); Close(line.At(_ => (A.x + C.x) / 2), (A.y + C.y) / 2, 1e-9, at + "the pipe at M"); Close(line.At(_ => (A.x + B.x) / 2), (A.y + B.y) / 2, 1e-9, at + "the pipe at N");
+                Close(V("Angle of a triangle"), Math.Acos((a * a + c * c - d * d) / (2 * a * c)) * 180 / Math.PI, 0.0501, at + "the angle with the cosine rule");
+                Close(V("Ratio of areas"), Heron(c, Far(B, G), Far(A, G)) / Heron(a, c, d), 1e-7, at + "areas with Heron's formula");
+                var W = NumbersIn(b.Q("Equally far from three points").Reply.Model); Close(Far(W, A), Far(W, B), 1e-9, at + "WA = WB"); Close(Far(W, C), Far(W, B), 1e-9, at + "WC = WB");
+                // The equations in the solution of 1.7 are true at W.
+                foreach (int i in new[] { 1, 2, 3 }) { var side = Notation.Split(b.Q("Equally far from three points").Working()[i]).Last(s => s.Contains("=") && !s.Contains("WA") && !s.Contains("WC")).Split('='); double At(string s) => Expr.Read(s).At(v => v == "x" ? W.x : W.y); Close(At(side[0]), At(side[1]), 1e-9, at + "an equation for W"); }
+            }
+            Is(seen.Count > 120, $"{seen.Count} different farms");
+        });
+        yield return ("exam-analytical-triangle-farm: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-analytical-triangle-farm", seed); var n = NumbersList(string.Join(" ", Notation.Split(((ExamProblem)b.E).Problem[0]).Where((_, i) => i % 2 == 1)));
+                // An inclination that is 10° too large or too small changes the angle at B by 10°.
+                var q = b.Q("Inclination of a side"); double t = Expr.Read(q.Reply.Model).Value, wrong = t > 90 ? t - 10 : t + 10, other = Math.Atan2(n[1] - n[3], n[0] - n[2]) * 180 / Math.PI; if (other < 0) other += 180;
+                q.Type(Exact.Num(wrong, 1)); q.Type(Exact.Num(wrong, 1)); Is(q.Closed && q.Got == 0, $"seed {seed}: the inclination is wrong");
+                double right = Expr.Read(b.Q("Angle of a triangle").Reply.Model).Value, turn = Math.Abs(t - other), mine = Math.Abs(wrong - other); if (Math.Abs(turn - right) > 0.2) mine = 180 - mine;
+                b.Q("Angle of a triangle").Type(Exact.Num(mine, 1)); Is(b.Q("Angle of a triangle").Got == 4, $"seed {seed}: {mine} follows from {wrong}, but {b.Q("Angle of a triangle").Feedback}");
+                // Another k between B and C gives another share of the farm.
+                var k = b.Q("Point on a line"); double low = Math.Min(n[2], n[4]), high = Math.Max(n[2], n[4]); int bad = Enumerable.Range((int)low + 1, (int)(high - low) - 1).First(v => v != Expr.Read(k.Reply.Model).Value); k.Type($"{bad}"); k.Type($"{bad}");
+                b.Q("Ratio of areas").Type(new Fraction((long)(bad - n[2]), (long)(n[4] - n[2])).ToString()); Is(b.Q("Ratio of areas").Got == 3, $"seed {seed}: the ratio follows from k = {bad}");
+            }
+        });
+        yield return ("exam-analytical-parallelogram-roof: the answers agree with the plan, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); int yes = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-parallelogram-roof", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var part = Notation.Split(e.Problem[1]).Where((_, i) => i % 2 == 1).ToArray(); (double x, double y) At(string c) => NumbersIn(b.Q(c).Reply.Model); seen.Add(e.Problem[1]);
+                var A = NumbersIn(part[0]); var B = NumbersIn(part[1]); var side = part[2].Split('=').Select(Expr.Read).ToArray(); double On((double x, double y) p) => side[0].At(v => v == "x" ? p.x : p.y) - side[1].At(_ => 0); double Far((double x, double y) p, (double x, double y) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
+                var C = At("Intercept of a line"); var D = At("Fourth corner of a parallelogram"); var K = At("Diagonals of a parallelogram"); var E = At("Where two lines meet"); var R = At("From parallelogram to rectangle"); var p4 = new[] { A, B, C, D };
+                Is(C.x == 0, at + "C is on the y-axis"); Close(On(C), 0, 1e-9, at + "C is on BC"); Close(On(B), 0, 1e-9, at + "B is on BC");
+                // Both pairs of opposite sides are equal, the corners go round without crossing, and the poles stand there.
+                Close(Far(A, B), Far(C, D), 1e-9, at + "AB = DC"); Close(Far(A, D), Far(B, C), 1e-9, at + "AD = BC"); double Turn(int i) { var p = p4[i]; var q = p4[(i + 1) % 4]; var r = p4[(i + 2) % 4]; return (q.x - p.x) * (r.y - q.y) - (q.y - p.y) * (r.x - q.x); } Is(Enumerable.Range(0, 4).All(i => Math.Sign(Turn(i)) == Math.Sign(Turn(0))), at + "ABCD in this order");
+                var poles = e.Scene.Props.Where(q => q.Model.Name == "AnalyticalPole").ToArray(); foreach (var p in p4) Is(poles.Any(q => q.At.X == p.x && q.At.Z == p.y), at + "a pole at each corner");
+                foreach (var (p, q) in new[] { (A, C), (B, D) }) { Close(Far(p, K), Far(K, q), 1e-9, at + "K is in the middle"); Close(Far(p, K) + Far(K, q), Far(p, q), 1e-9, at + "K is on the diagonal"); }
+                var gaps = b.Q("Is it a rhombus?").Gaps.All; string Chosen(int i) => gaps[i].Options[gaps[i].Right]; Close(Expr.Read(Chosen(0).Trim('`')).Value, (A.y - C.y) / (A.x - C.x), 1e-9, at + "gradient of AC"); Close(Expr.Read(Chosen(1).Trim('`')).Value, (B.y - D.y) / (B.x - D.x), 1e-9, at + "gradient of BD");
+                bool same = Math.Abs(Far(A, B) - Far(B, C)) < 1e-9; if (same) yes++; Is(Chosen(2).EndsWith("is a rhombus") == same, at + "a rhombus has four equal sides"); Is(gaps[2].Options.Distinct().Count() == 3, at + "options");
+                // E is the point of BC that is nearest to A, found by walking along BC; the beam goes through A and E.
+                double best = 9e9, near = 0; for (int i = 0; i <= 2000; i++) { double s = i / 2000.0, far = Far(A, (B.x + s * (C.x - B.x), B.y + s * (C.y - B.y))); if (far < best) { best = far; near = s; } } Close(Far(E, (B.x + near * (C.x - B.x), B.y + near * (C.y - B.y))), 0, 0.01, at + "E is nearest to A");
+                var beam = Expr.Read(b.Q("Equation of a perpendicular line").Reply.Model.Split('=')[1]); Close(beam.At(_ => A.x), A.y, 1e-9, at + "the beam at A"); Close(beam.At(_ => E.x), E.y, 1e-9, at + "the beam at E");
+                double shoelace = Math.Abs(Enumerable.Range(0, 4).Sum(i => p4[i].x * p4[(i + 1) % 4].y - p4[(i + 1) % 4].x * p4[i].y)) / 2; Close(Expr.Read(b.Q("Area of a parallelogram").Reply.Model).Value, shoelace, 1e-9, at + "area with the coordinates");
+                // The new A: Pythagoras in triangle ABC, and A stays on the line AD.
+                Close(Far(R, C) * Far(R, C), Far(R, B) * Far(R, B) + Far(B, C) * Far(B, C), 1e-9, at + "90° at B"); Close((R.x - A.x) * (D.y - A.y) - (R.y - A.y) * (D.x - A.x), 0, 1e-9, at + "the new A is on AD");
+            }
+            Is(seen.Count > 60, $"{seen.Count} different roofs"); Is(yes < 60, $"{yes} of 200 roofs are rhombuses");
+        });
+        yield return ("exam-analytical-parallelogram-roof: a wrong corner still earns the marks that follow, and the roof slides into a rectangle", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-analytical-parallelogram-roof", seed); var part = Notation.Split(((ExamProblem)b.E).Problem[1]); var A = NumbersIn(part[1]); var B = NumbersIn(part[3]); string P(double x, double y) => $"({Exact.Num(x)} ; {Exact.Num(y)})"; void Wrong(Question q, string t) { q.Type(t); q.Type(t); Is(q.Closed && q.Got == 0, $"seed {seed}: {t} is wrong"); }
+                Wrong(b.Q("Intercept of a line"), "(20 ; 30)"); b.Q("Fourth corner of a parallelogram").Type(P(A.x + 20 - B.x, A.y + 30 - B.y)); Is(b.Q("Fourth corner of a parallelogram").Got == 2, $"seed {seed}: D follows from C"); b.Q("Diagonals of a parallelogram").Type(P((A.x + 20) / 2, (A.y + 30) / 2)); Is(b.Q("Diagonals of a parallelogram").Got == 2, $"seed {seed}: K follows from C");
+                Wrong(b.Q("Where two lines meet"), "(20 ; 30)"); b.Q("From parallelogram to rectangle").Type(P(B.x + A.x - 20, B.y + A.y - 30)); Is(b.Q("From parallelogram to rectangle").Got == 3, $"seed {seed}: the new A follows from E");
+                var last = b.Q("From parallelogram to rectangle"); last.Prove(); b.Wait(3); var R = NumbersIn(last.Reply.Model); Is(b.E.Scene.Props.Any(q => q.Model.Name == "AnalyticalPole" && Math.Abs(q.At.X - R.x) < 1e-9 && Math.Abs(q.At.Z - R.y) < 1e-9), $"seed {seed}: the pole ends at the new A");
+            }
+        });
     }
 }
