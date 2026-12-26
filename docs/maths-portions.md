@@ -50,7 +50,11 @@ two-circles, question 1.
 
 **Trigonometry** (questions 5 to 7 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-5 rule-proof, 6 two-dimensions, 7 tower-letters, 8 net-stage (question 7).
+7 tower-letters (question 7 or 8): a vertical pole with two triangles on the ground. A length from tan (1 or 2); show that, with the sine rule, sin(180° − 2x) and the double angle, or sin(α + β) expanded (3 to 6: June and
+  November 2021, November 2022, June 2024, 2025 and 2026); a side from the area rule, then the height with an angle of depression (2 + 2, November 2023); an area in letters (3, June 2024); last, a value with numbers.
+8 net-stage: an upright rectangle or a ramp on a horizontal base, with numbers. A side from an area and a ratio (2), Pythagoras in the upright plane (2), the sine rule on the base (2), the cosine rule for an angle in a
+  sloping triangle (4, November 2025). Also a ramp and its top view (June 2022); two observers, with a quadratic from the cosine rule (2 + 7, November 2024); two rhombuses at an angle y (7, November 2019).
+The proof of the cosine rule is only in the activity triangle-rules, not in an exam problem.
 Not placed yet: a long product of tan values (June 2025); sin 10° in k (November 2025); half angles in p with 45° (November 2024); 3 tan 4x = −2 cos 4x with "show that this is the only solution" (June 2023); an equation inside an arithmetic sequence (November 2025) or exponents with sin x < 0 (June 2026).
 
 For a teacher to check: in trig-reduction, 3 marks for the half angle, and Level 3 for the 5-mark expression; in trig-general-solution, `k ∈ ℤ` is named in the feedback and takes no mark off, and there is no Level 4
