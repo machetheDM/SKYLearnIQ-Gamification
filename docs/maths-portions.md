@@ -42,8 +42,9 @@ For a teacher to check in tile-border: 1.3 proves "increasing" with the first di
 
 **Analytical.** All activities are built. The exam problems, in this order (question 4 of the papers from 2023 to 2026 was read):
 
-3 semicircle: the other end of a diameter; show an unknown coordinate on the circle; an angle by inclinations; prove that two tangents are perpendicular; a line that cuts the circle again, then the tangent there.
-4 inclination, 5 kite (question 3). Not placed yet: the fourth corner of a parallelogram, and whether it is inside a larger circle; the centre from the perpendicular bisector of a chord.
+The last one is inclination (question 3): an unknown coordinate from a midpoint on the x-axis; the gradient from a given inclination (May/June 2023); an obtuse inclination from an equation, and an angle between two lines,
+also at an x-intercept with a parallel line (May/June 2023 and 2026); k in y = kx + c from a point (May/June 2024); an unknown coordinate from a ratio of squared lengths (May/June 2025); the foot of a perpendicular
+(2025); a ratio of areas with a shared angle (May/June 2024); a circle through three points with a right angle (May/June 2026); an angle at the centre from the angle at the circle (November 2023, 3.8).
 
  For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
