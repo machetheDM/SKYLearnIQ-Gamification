@@ -148,7 +148,7 @@ only its own section.
 | General solutions, and solutions in an interval | `general-solution-coil`, `exam-trig-general-solution`\* |
 | Graphs of sin, cos and tan: amplitude, period, shifts; reading and solving with graphs | `wave-printer`, `exam-trig-graphs-cross`\*, `exam-trig-graph-shift`\* |
 | Sine, cosine and area rules: the three proofs, when to use which, the ambiguous case of the sine rule, and use in two dimensions | `triangle-rules`, `twelve-matches`\*, `exam-trig-rule-proof`\*, `exam-trig-two-dimensions`\* |
-| Problems in three dimensions, with numbers and with letters | `tower-two-observers`\*, `exam-trig-tower-letters`\*, `exam-trig-net-stage`\* |
+| Problems in three dimensions, with numbers and with letters | `tower-two-observers`, `exam-trig-tower-letters`\*, `exam-trig-net-stage`\* |
 
 ### Euclidean geometry (40 marks)
 

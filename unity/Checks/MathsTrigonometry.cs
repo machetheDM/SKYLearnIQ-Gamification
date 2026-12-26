@@ -6,6 +6,19 @@ using Quest.Lab;
 
 public static partial class LabTests
 {
+    // ---- the tower: places come from the props, and the camera is worked out here again, as the screens do it.
+    static (V3 T, V3 F, V3 P, V3 Q) Corners(Bench b) { var tower = b.E.Scene.Props.First(p => p.Model.Name == "TrigonometryTower"); var seen = b.E.Scene.Props.Where(p => p.Model.Name == "TrigonometryObserver").ToArray(); return (tower.At + tower["Head"].Move, tower.At, seen[0].At, seen[1].At); }
+    static double At(V3 a, V3 v, V3 c) => Math.Atan2(V3.Cross(a - v, c - v).Length, V3.Dot(a - v, c - v)) * 180 / Math.PI;
+    static void Apart(Bench b, string at)
+    {
+        foreach (var (w, h) in new[] { (680.0, 584.0), (390.0, 328.0) })
+        {
+            var s = b.E.Scene; s.View(w, h); b.E.Step(0.02); double far = s.Distance * Math.Max(1, 1.25 * h / w), focus = h / 2 / Math.Tan(16 * Math.PI / 180); V3 back = new V3(0, 0, -1).Turned(new V3(s.Pitch, -s.Yaw, 0)), right = new V3(1, 0, 0).Turned(new V3(s.Pitch, -s.Yaw, 0)), up = V3.Up.Turned(new V3(s.Pitch, -s.Yaw, 0)), eye = s.Target + back * far;
+            var boxes = s.Signs.Where(x => x.Visible && x.Text != "").Select(x => { var d = x.At - eye; double z = -V3.Dot(d, back), k = focus / z; return (x.Text, x: V3.Dot(d, right) * k, y: V3.Dot(d, up) * k, w: x.Wide / 2 * k, h: x.Size * 0.6 * k); }).ToList();
+            foreach (var c in boxes) Is(Math.Abs(c.x) + c.w < w / 2 + 1 && c.y + c.h < h / 2 + 1 && c.y - c.h > 42 - h / 2, $"{at}{c.Text} is off the screen of {w}"); foreach (var p in s.Props.Where(p => p.Visible && p.Model.Name == "TrigonometryObserver").Select(p => p.At).Concat(s.Signs.Any(x => x.Visible && x.Text == "T") ? new[] { Corners(b).T } : new V3[0])) { var d = p - eye; double k = focus / -V3.Dot(d, back); Is(Math.Abs(V3.Dot(d, right) * k) < w / 2 && Math.Abs(V3.Dot(d, up) * k) < h / 2, at + "a corner is off the screen"); }
+            for (int i = 0; i < boxes.Count; i++) for (int j = 0; j < i; j++) { var (c, d) = (boxes[i], boxes[j]); double u = Math.Min(c.x + c.w, d.x + d.w) - Math.Max(c.x - c.w, d.x - d.w), v = Math.Min(c.y + c.h, d.y + d.h) - Math.Max(c.y - c.h, d.y - d.h); Is(u <= 1 || v <= 1, $"{at}{c.Text} and {d.Text} cover each other on a screen of {w}"); }
+        }
+    }
     public static IEnumerable<(string, Action)> MathsTrigonometry()
     {
         const double D = Math.PI / 180;
@@ -258,6 +271,70 @@ public static partial class LabTests
                 double cx = side * Math.Cos(A * D), cy = side * Math.Sin(A * D), half = Math.Sqrt(a * a - cy * cy); var all = new[] { cx + half, cx - half }.Select(x => { Is(x > 0.3, "a real triangle"); double back = Math.Atan2(0, -x), to = Math.Atan2(cy, cx - x); return Math.Abs(back - to) / D; }).ToArray(); var mine = Expr.Read(q.Reply.Model.Split('o')[0]).Value;
                 Close(all.Min(), mine, 0.06, at + q.Ask); Is(q.Reply.Judge($"{Exact.Fixed(all[0], 1)}° or {Exact.Fixed(all[1], 1)}°").Is == Judged.Right, at + q.Ask);
                 var three = b.Q("An angle from three sides"); n = NumbersList(three.Ask.Replace("`", " ")); double pr = n[0], qr = n[1], pq = n[2], best = 9, angle = 0; for (double t = 1; t < 179; t += 0.005) { double d = Math.Abs(new V3(pr * Math.Cos(t * D) - qr, pr * Math.Sin(t * D), 0).Length - pq); if (d < best) { best = d; angle = t; } } Close(Expr.Read(three.Reply.Model).Value, angle, 0.011, at + three.Ask);
+            }
+        });
+        yield return ("tower-two-observers: only the triangle with enough and the right rule count, and the results agree with the scene", () =>
+        {
+            string[] names = { "TFP", "TFQ", "PFQ", "TPQ" }, rules = { "sin, cos or tan", "Sine rule", "Cosine rule", "Area rule" };
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("tower-two-observers", seed); string at = $"seed {seed}: "; var place = new Random(seed); var c = Corners(b); double pf = (c.P - c.F).Length;
+                // Job 1: walk through every place. Record works only where the two angles, from the coordinates, are equal.
+                for (int d = 40; d <= 80; d += 5) { b.Set("away", d).Wait(0.02); c = Corners(b); bool same = Math.Abs(At(c.T, c.P, c.F) - At(c.T, c.Q, c.F)) < 0.01; var shown = NumbersList(b.E.Formula().Replace("`", " ")); Close(shown[0], At(c.T, c.P, c.F), 0.051, at + "P"); Close(shown[1], At(c.T, c.Q, c.F), 0.051, at + "Q"); if (b.E.Table.Rows.Count > 0) break; b.E.Record(); Is(b.E.Table.Rows.Count == (same ? 1 : 0), $"{at}{d} m: {b.E.Message}"); if (same) break; }
+                Is(b.E.Table.Rows.Count == 1, at + "Job 1 can be done"); Is(b.E.Controls.First(x => x.Id == "around").Visible() == false, at + "he stays there"); b.Press("next");
+                for (int job = 1; job < 4; job++)
+                {
+                    b.Set("around", 5 * place.Next(12, 27)).Set("away", 5 * place.Next(8, 17)).Wait(0.02); Apart(b, $"{at}job {job + 1}: ");
+                    string goal = b.Read("Find").Trim('`'); int moves = 0; var given = new HashSet<string>(job == 1 ? new[] { "TF", "TPF", "TQF", "PFQ" } : job == 2 ? new[] { "PQ", "FPQ", "FQP", "TPF" } : new[] { "TP", "PQ", "TPQ", "TQF" });
+                    while (!given.Contains(goal) && moves++ < 5)
+                    {
+                        // Count the parts that are known in each triangle: three parts with a side are enough to work it out.
+                        string found = null; var fresh = new List<string>();
+                        foreach (string t in names)
+                        {
+                            var parts = given.Where(p => p.All(ch => t.Contains(ch))).ToList(); int n = parts.Count + (t.StartsWith("TF") ? 1 : 0); bool whole = new[] { t[0], t[1], t[2] }.SelectMany(u => t.Where(v => v > u).Select(v => (u, v))).All(p => given.Contains($"{p.u}{p.v}") || given.Contains($"{p.v}{p.u}"));
+                            bool can = n >= 3 && parts.Any(p => p.Length == 2) && !whole; int now = Array.IndexOf(names, t); b.Pick("triangle", $"`tri {t}`"); var rule = b.E.Controls.First(x => x.Id == "rule"); if (rule.Visible()) { Is(can, $"{at}job {job + 1}: {t} doesn't have enough"); fresh.Add(t); } else if (can) Is(b.E.Message.Contains("already") || b.E.Message.Contains("common side"), $"{at}job {job + 1}: {t} has enough: {b.E.Message}");
+                        }
+                        Is(fresh.Count > 0, at + "there is a next triangle"); found = fresh[place.Next(fresh.Count)]; b.Pick("triangle", $"`tri {found}`"); int sides = given.Count(p => p.Length == 2 && p.All(ch => found.Contains(ch))); string right = found.StartsWith("TF") ? rules[0] : sides == 1 ? rules[1] : rules[2];
+                        foreach (string r in rules) if (r != right) { b.Pick("rule", r); Is(b.E.Controls.First(x => x.Id == "rule").Visible(), $"{at}{found} with {r} must not work"); b.E.Record(); Is(b.E.Table.Rows.Count == job, at + "too early"); }
+                        b.Pick("rule", right).Wait(0.02); var equals = System.Text.RegularExpressions.Regex.Matches(b.E.Message, @"so `([TFPQ]{2}) = ([0-9,\u00a0]+)`"); Is(equals.Count == 1, at + b.E.Message); string side = equals[0].Groups[1].Value; c = Corners(b); V3 Of(char ch) => ch == 'T' ? c.T : ch == 'F' ? c.F : ch == 'P' ? c.P : c.Q;
+                        Close(NumbersList(equals[0].Groups[2].Value)[0], (Of(side[0]) - Of(side[1])).Length * 10, 0.35, $"{at}job {job + 1}: {side}"); given.Add(side); Apart(b, $"{at}job {job + 1}, {side}: ");
+                    }
+                    foreach (string look in new[] { "Straight at my triangle", "From above" }) { b.Pick("view", look); Apart(b, $"{at}job {job + 1}, {look}: "); }
+                    b.Record(); if (job < 3) b.Press("next");
+                }
+                foreach (var q in b.E.Questions) { q.Show?.Invoke(); Apart(b, $"{at}{q.Concept}, Show: "); q.Prove?.Invoke(); Apart(b, $"{at}{q.Concept}, Prove: "); }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("tower-two-observers: straight views show the real angles", () =>
+        {
+            var b = new Bench("tower-two-observers", 3); b.Pick("view", "Straight at my triangle"); foreach (string t in new[] { "TFP", "TFQ", "PFQ", "TPQ" })
+            {
+                b.Pick("triangle", $"`tri {t}`").Wait(0.02); var c = Corners(b); var s = b.E.Scene; V3 way = new V3(0, 0, 1).Turned(new V3(s.Pitch, -s.Yaw, 0)); V3 Of(char ch) => ch == 'T' ? c.T : ch == 'F' ? c.F : ch == 'P' ? c.P : c.Q;
+                Close(Math.Abs(V3.Dot(way, V3.Cross(Of(t[1]) - Of(t[0]), Of(t[2]) - Of(t[0])).Unit)), 1, 1e-6, t + ": the camera looks along the normal"); Is(s.Pitch >= -1e-9, t + ": from above the ground"); Is(b.Read("Your triangle") == (t.StartsWith("TF") ? "vertical" : t == "PFQ" ? "horizontal" : "slanting"), t);
+            }
+        });
+        yield return ("tower-two-observers: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("tower-two-observers", seed); string at = $"seed {seed}: "; double[] Read(Question q) => NumbersList(q.Ask.Substring(q.Ask.IndexOf(" = ") - 4).Replace("`", " ")).ToArray(); double Right(Question q) => Expr.Read(q.Reply.Model).Value;
+                // The ground: walk along the arm from P until Q sees the right angle there. No sine rule.
+                var one = b.Q("The horizontal triangle"); var n = Read(one); double k = n[0], x = n[1], y = n[2], e = n[3]; V3 P = V3.Zero, Q = new V3(k, 0, 0); double low = 0, high = 1000; for (int i = 0; i < 60; i++) { double m = (low + high) / 2; if (At(P, Q, new V3(m * Math.Cos(x * D), 0, m * Math.Sin(x * D))) < y) low = m; else high = m; } Close(Right(one), low, 0.0051, at + one.Ask);
+                var F = new V3(low * Math.Cos(x * D), 0, low * Math.Sin(x * D)); double up = 0, top = 1000; for (int i = 0; i < 60; i++) { double m = (up + top) / 2; if (At(F + V3.Up * m, P, F) < e) up = m; else top = m; } var two = b.Q("The vertical triangle"); Close(Right(two), up, 0.0051, at + two.Ask);
+                Is(two.Reply.Judge(Exact.Fixed(Right(one) * Math.Tan(e * D), 2)).Is == Judged.Right, at + "going on with the rounded length is right too");
+                // The slanting triangle, laid flat with coordinates. Heron gives the area.
+                var three = b.Q("The slanting triangle"); n = Read(three); double a = n[0], c = n[1], apart = (new V3(a, 0, 0) - new V3(c * Math.Cos(n[2] * D), c * Math.Sin(n[2] * D), 0)).Length, half = (a + c + apart) / 2; Close(Right(three), apart, 0.0051, at + three.Ask); var four = b.Q("Area of the slanting triangle"); Close(Right(four), Math.Sqrt(half * (half - a) * (half - c) * (half - apart)), 0.0051, at + four.Ask); Is(Read(four).Take(3).SequenceEqual(n.Take(3)), at + "the same cables");
+                three.Show(); b.Wait(0.02); var s = Corners(b); Close((s.T - s.P).Length * 10, a, 1e-6, at + "TP in the scene"); Close((s.T - s.Q).Length * 10, c, 1e-6, at + "TQ in the scene"); Close(At(s.P, s.T, s.Q), n[2], 1e-6, at + "the angle in the scene");
+                one.Show(); b.Wait(0.02); s = Corners(b); Close((s.P - s.Q).Length * 10, k, 1e-6, at + "PQ in the scene"); Close(At(s.F, s.P, s.Q), x, 1e-6, at + "the angle at P"); Close(At(s.T, s.P, s.F), e, 1e-6, at + "the elevation");
+                // Where to start: the right triangle is the only one with three known parts.
+                var start = b.Q("Where to start"); var parts = Notation.Split(start.Ask.Split("know ")[1].Split('.')[0]).Where((_, i) => i % 2 == 1).Select(p => p.Replace("hat(", "").Replace(")", "").Replace(" ", "")).ToArray(); Is(parts.Length == 4, at + start.Ask); var full = new[] { "TFP", "TFQ", "PFQ", "TPQ" }.Where(t => parts.Count(p => p.All(ch => t.Contains(ch))) + (t.StartsWith("TF") ? 1 : 0) >= 3).ToArray(); Is(full.Length == 1 && start.Options[start.Right].Contains(full[0]), at + start.Ask);
+                // The formula: build a tower that fits the letters, and compare its height. Every wrong line must be wrong there too.
+                var show = b.Q("The height as a formula"); var formula = Notation.Split(show.Ask).First(t => t.StartsWith("TF = ")).Substring(5); bool sine = formula.Contains("sin y"); var pick = new Random(seed);
+                double K = 30 + pick.Next(60), foot = 20 + pick.Next(60), other = sine ? 20 + pick.Next(60) : foot, open = 40 + pick.Next(90), tall = 20 + pick.Next(50); V3 f = V3.Zero, p1 = new V3(foot, 0, 0), q1 = new V3(other * Math.Cos(open * D), 0, other * Math.Sin(open * D)), t1 = V3.Up * tall; double length = (p1 - q1).Length;
+                var values = new Dictionary<string, double> { ["k"] = length, ["x"] = At(f, p1, q1), ["y"] = At(f, q1, p1), ["alpha"] = At(t1, p1, f), ["theta"] = open }; string text = formula; foreach (var v in values.OrderByDescending(v => v.Key.Length)) text = System.Text.RegularExpressions.Regex.Replace(text, $@"\b{v.Key}\b", $"({v.Value.ToString("0.##########", System.Globalization.CultureInfo.InvariantCulture)})"); Close(Expr.Read(text).Value, tall, 1e-4, $"{at}{formula} as {text}");
+                Is(show.Steps.Lines.Last().Contains(formula) && show.Steps.Extra.All(l => !l.Contains(formula)), at + "the last line is the formula");
             }
         });
     }
