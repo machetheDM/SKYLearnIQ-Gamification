@@ -28,12 +28,15 @@ namespace Quest.Lab
             EqualChords = "equal chords; equal ∠s", EqualCircles = "equal circles; equal chords; equal ∠s", OppCyclic = "opp ∠s of cyclic quad", ConverseOppCyclic = "converse opp ∠s of cyclic quad", ExtCyclic = "ext ∠ of cyclic quad", ConverseExtCyclic = "converse ext ∠ of cyclic quad",
             Tangents = "Tans from same pt", TanChord = "tan chord theorem", ConverseTanChord = "converse tan chord theorem";
         // ---- quadrilaterals
-        public const string QuadSum = "sum of ∠s in quad", ParmSides = "opp sides of ∥m", ParmAngles = "opp ∠s of ∥m", ParmDiags = "diag of ∥m";
+        public const string QuadSum = "sum of ∠s in quad", ParmSides = "opp sides of ∥m", ParmAngles = "opp ∠s of ∥m", ParmDiags = "diag of ∥m", ParmArea = "diag bisect area of ∥m",
+            ConverseParmParallel = "opp sides of quad are ∥", ConverseParmSides = "opp sides of quad are =", ConverseParmAngles = "opp ∠s of quad are =", ConverseParmDiags = "diags of quad bisect each other", ParmPair = "pair of opp sides = and ∥",
+            RhombusDiags = "diags of rhombus", RhombusSides = "sides of rhombus", SquareSides = "sides of square", RectDiags = "diags of rect", KiteDiags = "diags of kite", KiteDiag = "diag of kite";
         // ---- not in section 4.1, but the marking guidelines use them inside proofs
         public const string Given = "given", Radii = "radii", Common = "common", Construction = "construction", Congruent = "≡ Δs", SameHeight = "same height", Proved = "proved";
 
         static readonly string[] fixedOnes = { StraightLine, AdjSupp, RoundPoint, VertOpp, AltEqual, CorrespEqual, CoIntSupp, AngleSum, ExtAngle, OppEqualSides, OppEqualAngles, Pythagoras, ConversePythagoras, SSS, SAS, AAS, RHS, Midpt, ThroughMidpt, PropLine, ConverseProp, Similar, Equiangular, SidesInProp, SameBase, EqualBases,
             TanRadius, TanDiameter, ConverseTanRadius, ToMidpt, PerpToChord, PerpBisector, AtCentre, SemiCircle, ConverseSemiCircle, SameSeg, ConverseSameSeg, EqualChords, EqualCircles, OppCyclic, ConverseOppCyclic, ExtCyclic, ConverseExtCyclic, Tangents, TanChord, ConverseTanChord, QuadSum, ParmSides, ParmAngles, ParmDiags,
+            ParmArea, ConverseParmParallel, ConverseParmSides, ConverseParmAngles, ConverseParmDiags, ParmPair, RhombusDiags, RhombusSides, SquareSides, RectDiags, KiteDiags, KiteDiag,
             Given, Radii, Common, Construction, Congruent, SameHeight, Proved };
         /// <summary>For tests: a text that may stand in the column Reason.</summary>
         public static bool Accepted(string reason) => fixedOnes.Contains(reason) || new[] { Alt(""), Corresp(""), CoInt(""), Prop("") }.Any(s => reason.StartsWith(s) && reason.Contains("∥") && reason.Length > s.Length);
@@ -62,6 +65,8 @@ namespace Quest.Lab
         public EuclidPin From, Towards; public double Along;
         /// <summary>True makes Along a percentage of the line: 50 is the midpoint, however long the line is.</summary>
         public bool Share;
+        /// <summary>How long 1 of the slider is on the board, when the slider counts metres and the board is a scale drawing.</summary>
+        public double Unit = 1;
         /// <summary>The learner's grip, or null. Without a slider it is hidden: set Slider to null when the pin must stand still.</summary>
         public Handle Grip; internal LabSlider Slider;
         /// <summary>Where the name should stand, in degrees. Leave it null, and the name stands away from the bands at this pin.</summary>
@@ -74,7 +79,7 @@ namespace Quest.Lab
         public EuclidPin To((double x, double y) p) => To(p.x, p.y);
         internal void Place()
         {
-            if (Slider != null) { if (Rim != null) Turn = Slider.Value; else if (From != null) Along = Slider.Value; }
+            if (Slider != null) { if (Rim != null) Turn = Slider.Value; else if (From != null) Along = Slider.Value * Unit; }
             if (Rim != null) To(Rim.Rim(Turn));
             else if (From != null) { double d = EuclidBoard.Length(From.At, Towards.At); if (Share) d = 100; if (d > 1e-9) To(From.X + (Towards.X - From.X) * Along / d, From.Y + (Towards.Y - From.Y) * Along / d); }
         }
@@ -194,7 +199,7 @@ namespace Quest.Lab
                     for (int k = -2; k <= 2; k++) { double v = Math.Min(slider.Max, Math.Max(slider.Min, at + 360 * k)), d = Math.Abs(v - at - 360 * k); if (d < off - 1e-9 || Math.Abs(d - off) < 1e-9 && Math.Abs(v - slider.Value) < Math.Abs(best - slider.Value)) { off = d; best = v; } }
                     slider.Set(best);
                 }
-                else if (pin.From != null) { double ux = pin.Towards.X - pin.From.X, uy = pin.Towards.Y - pin.From.Y, d = Math.Sqrt(ux * ux + uy * uy); if (d > 1e-9) slider.Set(((x - pin.From.X) * ux + (y - pin.From.Y) * uy) / d * (pin.Share ? 100 / d : 1)); }
+                else if (pin.From != null) { double ux = pin.Towards.X - pin.From.X, uy = pin.Towards.Y - pin.From.Y, d = Math.Sqrt(ux * ux + uy * uy); if (d > 1e-9) slider.Set(((x - pin.From.X) * ux + (y - pin.From.Y) * uy) / d * (pin.Share ? 100 / d : 1 / pin.Unit)); }
             }, 0, colour);
             pin.Grip.Enabled = () => slider.Enabled() && slider.Visible(); return pin;
         }

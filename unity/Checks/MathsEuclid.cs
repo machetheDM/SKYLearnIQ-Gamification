@@ -107,6 +107,25 @@ public static partial class LabTests
                 var q = b.Q("Converse of the tan chord theorem"); q.CheckDrawing(); Is(!q.Closed, "Show comes first"); q.Show(); b.Wait(0.04); q.Solve(); b.Wait(0.04); var o = EuclidBoard.Through(V("A"), V("B"), V("C")); Close((V("T").x - V("A").x) * (o.x - V("A").x) + (V("T").y - V("A").y) * (o.y - V("A").y), 0, 1e-9, "at right angles to the radius");
             }
         });
+        yield return ("parallel-line-ratio: the ball stays only on a beam that divides both sides in the same ratio", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("parallel-line-ratio", seed); var e = (LabSlider)b.E.Controls[0]; (double x, double y) V(string k) { var p = Pins(b)[k]; return (p.x, p.y); }
+                for (int roof = 0; roof < 3; roof++)
+                {
+                    if (seed <= 12) { b.Press("ball").Until(() => b.E.Message.Contains("rolled off"), 30); Is(b.E.Message.Contains("E is too low") == V("E").y < V("D").y, b.E.Message); b.E.Record(); Is(b.E.Table.Rows.Count == roof, "a sloping beam is not recorded"); }
+                    int level = 0; double likely = (e.Max + 0.4) * EuclidBoard.Length(V("A"), V("D")) / EuclidBoard.Length(V("A"), V("B")); for (double v = e.Min; v <= e.Max + 1e-9; v += 0.1) { if (seed > 12 && Math.Abs(v - likely) > 0.25) continue; b.Set("e", v); b.E.Step(0); if (Math.Abs(V("E").y - V("D").y) < 1e-7) { level++; b.Press("ball").Wait(0.2).Record(); var r = b.E.Table.Rows[roof]; Close(r[0].Number / r[1].Number, r[2].Number / r[3].Number, 1e-9, "the ratios"); Close(EuclidBoard.Length(V("A"), V("D")) / EuclidBoard.Length(V("D"), V("B")), r[4].Number, 1e-9, "the drawing"); Close(EuclidBoard.Length(V("A"), V("E")) / EuclidBoard.Length(V("E"), V("C")), r[5].Number, 1e-9, "the drawing"); break; } }
+                    Is(level == 1, "one place is level"); if (roof < 2) b.Press("next").Wait(0.02);
+                }
+                // The questions on a triangle with coordinates.
+                (double x, double y) A = (1, 5), B = (-3, 0), C = (6, 0); (double x, double y) Cut((double x, double y) p, (double x, double y) q, double t) => (p.x + (q.x - p.x) * t, p.y + (q.y - p.y) * t); double Area((double x, double y) p, (double x, double y) q, (double x, double y) r) => Math.Abs((q.x - p.x) * (r.y - p.y) - (r.x - p.x) * (q.y - p.y)) / 2;
+                double Right(string k) => Expr.Read(b.Q(k).Reply.Model).Value; var n = NumbersList(b.Q("Length from a ratio").Ask); double t = n[0] / (n[0] + n[1]); Close(Cut(A, C, n[2] / (n[2] + Right("Length from a ratio"))).y, Cut(A, B, t).y, 1e-9, "EC");
+                n = NumbersList(b.Q("Converse: is the line parallel?").Ask); bool same = Math.Abs(Cut(A, B, n[0] / (n[0] + n[1])).y - Cut(A, C, n[2] / (n[2] + n[3])).y) < 1e-9; var q = b.Q("Converse: is the line parallel?"); Is(q.Options[q.Right].StartsWith(same ? "Yes: " : "No: `"), q.Options[q.Right]);
+                n = NumbersList(b.Q("Ratio of areas").Ask); t = n[0] / (n[0] + n[1]); Close(Area(A, Cut(A, B, t), Cut(A, C, t)) / Area(A, B, C), Right("Ratio of areas"), 1e-9, "areas");
+                var m = Notation.Split(b.Q("Midpoint theorem").Ask); double x = Right("Midpoint theorem"), de = Expr.Read(m[1].Split('=')[1]).At(_ => x), bc = Expr.Read(m[3].Split('=')[1]).At(_ => x); Is(de > 0, "a length"); Close(bc, 2 * de, 1e-9, "midpoint theorem");
+            }
+        });
     }
 
     // ---- helpers

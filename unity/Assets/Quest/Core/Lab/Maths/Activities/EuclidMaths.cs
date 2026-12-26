@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new AngleAtCentre(),
             () => new CyclicQuadHinges(),
             () => new TangentChordSwing(),
+            () => new ParallelLineRatio(),
         };
     }
 }
