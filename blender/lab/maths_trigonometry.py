@@ -311,3 +311,33 @@ def TrigonometryObserver():
     join("Shirt", [lathe("shirt", [(0, 0.45), (0.13, 0.45), (0.15, 0.6), (0.14, 0.74), (0.06, 0.8), (0, 0.8)], white, at=(x, 0, 0), seg=14)] + [rod((x + 0.02, s * 0.15, 0.73), (x + 0.2, s * 0.15, 0.6), 0.045, white, 8) for s in (-1, 1)], (0, 0, 0))
     join("Body", [ball("head", 0.115, (x + 0.02, 0, 0.92), skin), ball("hair", 0.12, (x - 0.015, 0, 0.945), mat("Matte", "1B1512"))] + [tube("leg", 0.055, 0.42, (x, s * 0.07, 0.24), legs, seg=8) for s in (-1, 1)] + [rod((x + 0.2, s * 0.15, 0.6), (x + 0.42, s * 0.07, 0.68), 0.032, skin, 6) for s in (-1, 1)] + [box("shoe", (0.18, 0.09, 0.06), (x + 0.03, s * 0.07, 0.03), DARK, 0.01) for s in (-1, 1)])
     join("Theodolite", [rod((0, 0, 0.62), (0.17 * math.cos(a), 0.17 * math.sin(a), 0), 0.016, YELLOW, 6) for a in (0, 2.1, 4.2)] + [tube("plate", 0.06, 0.04, (0, 0, 0.64), DARK, seg=12), box("body", (0.1, 0.12, 0.14), (0, 0, 0.73), YELLOW, 0.015), rod((-0.09, 0, 0.72), (0.12, 0, 0.8), 0.028, DARK, 8)])
+
+
+# ---- a kitchen table with matches, seen from above. 1 unit is the length of one match. The shapes lie around the origin.
+@model
+def TrigonometryTable():
+    """Room: a table with a dark cloth in a kitchen. The cloth is at z = 0, and the things on the table stand behind y = 9."""
+    top, edge, cloth, hem = mat("Matte", "A9794A"), mat("Matte", "855A33"), mat("Matte", "1F4E4A"), mat("Matte", "E0A458")
+    join("Table", [box("top", (44, 32, 0.8), (3, 3, -0.45), top, 0.15)] + [box("plank", (44, 0.05, 0.01), (3, y * 4 - 13 + 4, -0.045), edge) for y in range(8)] + [box("leg", (1.6, 1.6, 16), (3 + s * 19, 3 + t * 13, -8.8), edge) for s in (-1, 1) for t in (-1, 1)])
+    join("Cloth", [box("cloth", (34, 21, 0.04), (3, 2.5, -0.03), cloth)] + [box("hem", (33, 0.16, 0.02), (3, 2.5 + s * 9.9, -0.012), hem) for s in (-1, 1)] + [box("hem", (0.16, 20, 0.02), (3 + s * 16.4, 2.5, -0.012), hem) for s in (-1, 1)])
+    mug = mat("Paint", "3B82F6")
+    join("Mug", [lathe("mug", [(0, 0), (1.0, 0), (1.0, 2.1), (0.9, 2.1), (0.9, 1.5), (0, 1.5)], mug, at=(-6, 15, 0), seg=28), lathe("tea", [(0, 1.52), (0.9, 1.52)], mat("Matte", "8A4B22"), at=(-6, 15, 0), seg=24), pipe("ear", [(-5.05, 15, 1.7), (-4.4, 15, 1.6), (-4.4, 15, 0.6), (-5.05, 15, 0.45)], 0.12, mug, 8)])
+    join("Candle", [lathe("dish", [(0, 0), (1.1, 0), (1.3, 0.3), (1.2, 0.3), (1.0, 0.1), (0, 0.1)], STEEL, at=(11, 15, 0), seg=28), tube("wax", 0.42, 3, (11, 15, 1.6), mat("Matte", "F8F1DC"), seg=18), tube("wick", 0.03, 0.3, (11, 15, 3.2), DARK, seg=6)])
+    join("Floor", [box("floor", (140, 110, 0.4), (3, 10, -17), mat("Matte", "C9B79C"))])
+    join("Wall", [box("wall", (140, 0.5, 70), (3, 52, 18), mat("Matte", "F0E6D8")), box("tiles", (140, 0.3, 14), (3, 51.6, -8), mat("Matte", "8FB3AE"))])
+
+
+@model
+def TrigonometryMatch():
+    """A match from the origin to x = 1, lying on z = 0. The head is at x = 1."""
+    join("Stick", [box("stick", (0.93, 0.062, 0.062), (0.465, 0, 0.032), mat("Matte", "F6E3B4"), 0.008)])
+    head = ball("head", 0.062, (0, 0, 0), mat("Matte", "DC2626"))
+    head.data.transform(Matrix.Diagonal((1.5, 1, 1, 1)))
+    head.location = (0.915, 0, 0.062)
+    join("Head", [head])
+
+
+@model
+def TrigonometryMatchbox():
+    """A matchbox of 1.25 by 0.85 around the origin, lying on z = 0."""
+    join("Box", [box("box", (1.25, 0.82, 0.32), (0, 0, 0.16), mat("Matte", "F59E0B"), 0.015), box("strip", (1.2, 0.01, 0.22), (0, -0.412, 0.16), mat("Matte", "5B2C1A")), box("label", (0.95, 0.56, 0.006), (0, 0, 0.322), mat("Matte", "FFF7ED"))] + [box("line", (0.6, 0.05, 0.006), (-0.08, y, 0.327), mat("Matte", "DC2626")) for y in (-0.12, 0.0, 0.12)] + [ball("dot", 0.07, (0.32, 0, 0.3), mat("Matte", "DC2626"))])
