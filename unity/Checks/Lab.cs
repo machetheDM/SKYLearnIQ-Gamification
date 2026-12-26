@@ -209,6 +209,8 @@ public static partial class LabTests
             Is(File.Exists($"{root}/unity/Assets/Quest/Resources/Quest/Models/Lab/{m.Name}.fbx"), m.Name + ".fbx is missing");
             Is(File.Exists($"{root}/web/lab/models/{m.Name}.glb"), m.Name + ".glb is missing");
         }
+        foreach (var e in Catalogue.All.Select(make => make()).Where(e => e.Scene.Room != ""))
+            Is(Kit.All.Any(m => m.Name == e.Scene.Room), $"{e.Id}: there is no room {e.Scene.Room}");
     }
 
     public static IEnumerable<(string name, Action body)> Common()
