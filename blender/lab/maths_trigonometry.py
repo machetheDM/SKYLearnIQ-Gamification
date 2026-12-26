@@ -236,3 +236,78 @@ def TrigonometryPole():
     red, white = mat("Paint", "DC2626"), mat("Paint", "F8FAFC")
     join("Pole", [tube("band", 0.05, 0.25, (0, 0, 0.125 + i * 0.25), red if i % 2 else white, seg=10) for i in range(6)] + [lathe("foot", [(0, 0), (0.16, 0), (0.14, 0.05), (0, 0.06)], DARK, seg=14)])
     join("Flag", [box("flag", (0.52, 0.03, 0.32), (0.3, 0, 1.33), red)])
+
+
+# ---- level ground around a tower, seen from any side. 1 unit is 10 m, and the tower stands at the origin.
+def ring_wall(name, radius, heights, thick, m, low=-1.0):
+    """A closed wall around the origin that is seen from the inside. Its top follows the heights."""
+    def build(bm):
+        n, rings = len(heights), []
+        for i, h in enumerate(heights):
+            a = i * math.tau / n
+            c, s = math.cos(a), math.sin(a)
+            rings.append([bm.verts.new((r * c, r * s, z)) for r, z in ((radius, low), (radius, h), (radius + thick, h), (radius + thick, low))])
+        for i in range(n):
+            a, b = rings[i], rings[(i + 1) % n]
+            for k in range(4):
+                bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return from_bmesh(name, build, m)
+
+
+@model
+def TrigonometryPlain():
+    """Room: a level plain near Kuruman, with camel thorn trees, a village and low hills all around. The ground is at z = 0. Nothing high stands within 36 units of the origin."""
+    rnd = random.Random(8)
+    join("Ground", [tube("ground", 96, 0.2, (0, 0, -0.11), mat("Matte", "CDB787"), seg=64)] + [tube("patch", r, 0.02, (d * math.cos(a), d * math.sin(a), -0.006), mat("Matte", "D7C497"), seg=16) for d, a, r in ((14 + i % 4 * 13, i * math.tau / 28 + rnd.uniform(-0.05, 0.05), rnd.uniform(1.5, 3.2)) for i in range(28))])
+    bushes, green = [], mat("Matte", "7E8B4E")
+    for _ in range(90):
+        d, a, r = rnd.uniform(11, 46), rnd.uniform(0, math.tau), rnd.uniform(0.1, 0.24)
+        bushes.append(from_bmesh("bush", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), green, at=(d * math.cos(a), d * math.sin(a), r * 0.4)))
+    join("Bushes", bushes)
+    trees, leaf, bark = [], mat("Matte", "6B7F3A"), mat("Matte", "6B4F35")
+    for i in range(34):
+        d, a, k = rnd.uniform(40, 70), (i + rnd.uniform(-0.3, 0.3)) * math.tau / 34, rnd.uniform(0.8, 1.5)
+        x, y = d * math.cos(a), d * math.sin(a)
+        trees.append(tube("trunk", 0.12 * k, 1.3 * k, (x, y, 0.65 * k), bark, seg=6))
+        for dx, dy, z, r in ((0, 0, 1.6, 1.2), (0.8, 0.2, 1.35, 0.8), (-0.75, -0.2, 1.4, 0.85)):
+            trees.append(from_bmesh("crown", lambda bm, r=r * k: (bmesh.ops.create_uvsphere(bm, u_segments=9, v_segments=5, radius=r), bmesh.ops.scale(bm, vec=(1, 1, 0.42), verts=bm.verts)), leaf, at=(x + dx * k, y + dy * k, z * k), smooth=True))
+    join("Trees", trees)
+    houses = []
+    for i in range(13):
+        x, y = -21 + i * 3.6 + rnd.uniform(-0.5, 0.5), 47 + rnd.uniform(-3, 3)
+        houses += [box("house", (2.2, 1.8, 1.1), (x, y, 0.55), mat("Matte", ("F3EBDD", "E7D3B1", "D9E3E8", "F0D9C9")[i % 4])), box("roof", (2.5, 2.1, 0.14), (x, y, 1.17), mat("Matte", ("9A4B33", "64748B")[i % 2])), box("door", (0.35, 0.05, 0.75), (x + 0.4, y - 0.92, 0.38), WOOD), box("glass", (0.45, 0.05, 0.35), (x - 0.4, y - 0.92, 0.65), mat("Matte", "4B6E8A"))]
+    join("Village", houses)
+    n = 72
+    def ridge(size, *waves):
+        return [size * (1 + sum(k * math.sin(f * i * math.tau / n + p) for f, k, p in waves)) for i in range(n)]
+    join("Hills", [ring_wall("hill", 80, ridge(3.4, (3, 0.5, 1), (7, 0.3, 2), (13, 0.12, 0)), 1, mat("Matte", "B3A37D")), ring_wall("far", 86, ridge(6, (2, 0.45, 0.4), (5, 0.3, 3), (11, 0.1, 1)), 1, mat("Matte", "A3A69B"))])
+    join("Sky", [ring_wall("sky", 93, [45] * 48, 1, mat("Flat", "CDE6F5"))])
+
+
+@model
+def TrigonometryTower():
+    """A slim cellphone tower at the origin. The part Mast is 1 unit high: stretch it. The part Head has its tip at the origin: move it to the top."""
+    steel, red = mat("Paint", "94A3B8"), mat("Paint", "DC2626")
+    def corner(k, z):
+        r = 0.15 - 0.09 * z
+        return (r * math.cos(k * math.tau / 3 + 0.5), r * math.sin(k * math.tau / 3 + 0.5), z)
+    parts, levels = [], 8
+    for k in range(3):
+        parts.append(rod(corner(k, 0), corner(k, 0.985), 0.016, steel, 6))
+        for i in range(levels):
+            parts.append(rod(corner(k + i % 2, i / levels), corner(k + 1 - i % 2, (i + 1) / levels), 0.008, steel, 5))
+    join("Mast", parts, (0, 0, 0))
+    join("Head", [rod((0, 0, -0.55), (0, 0, 0), 0.018, red, 6)] + [box("panel", (0.09, 0.05, 0.42), (0.17 * math.cos(a), 0.17 * math.sin(a), -0.62), WHITE, 0.01) for a in (0.5, 2.6, 4.7)] + [rod((0, 0, -0.62), (0.17 * math.cos(a), 0.17 * math.sin(a), -0.62), 0.012, steel, 5) for a in (0.5, 2.6, 4.7)], (0, 0, 0))
+    join("Base", [box("base", (0.44, 0.44, 0.03), (0, 0, 0.01), mat("Matte", "B9BEC5"), 0.005)])
+
+
+@model
+def TrigonometryObserver():
+    """A person who looks to +x through a theodolite. The instrument stands on the origin. 1.05 units high, much larger than real. Colour the part Shirt."""
+    skin, legs = mat("Matte", "7A4B2E"), mat("Matte", "334155")
+    white = mat("Matte", "FFFFFF")
+    x = -0.5
+    join("Shirt", [lathe("shirt", [(0, 0.45), (0.13, 0.45), (0.15, 0.6), (0.14, 0.74), (0.06, 0.8), (0, 0.8)], white, at=(x, 0, 0), seg=14)] + [rod((x + 0.02, s * 0.15, 0.73), (x + 0.2, s * 0.15, 0.6), 0.045, white, 8) for s in (-1, 1)], (0, 0, 0))
+    join("Body", [ball("head", 0.115, (x + 0.02, 0, 0.92), skin), ball("hair", 0.12, (x - 0.015, 0, 0.945), mat("Matte", "1B1512"))] + [tube("leg", 0.055, 0.42, (x, s * 0.07, 0.24), legs, seg=8) for s in (-1, 1)] + [rod((x + 0.2, s * 0.15, 0.6), (x + 0.42, s * 0.07, 0.68), 0.032, skin, 6) for s in (-1, 1)] + [box("shoe", (0.18, 0.09, 0.06), (x + 0.03, s * 0.07, 0.03), DARK, 0.01) for s in (-1, 1)])
+    join("Theodolite", [rod((0, 0, 0.62), (0.17 * math.cos(a), 0.17 * math.sin(a), 0), 0.016, YELLOW, 6) for a in (0, 2.1, 4.2)] + [tube("plate", 0.06, 0.04, (0, 0, 0.64), DARK, seg=12), box("body", (0.1, 0.12, 0.14), (0, 0, 0.73), YELLOW, 0.015), rod((-0.09, 0, 0.72), (0.12, 0, 0.8), 0.028, DARK, 8)])
