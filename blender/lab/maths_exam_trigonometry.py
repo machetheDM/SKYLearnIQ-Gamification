@@ -230,3 +230,54 @@ def TrigonometryLampWheel():
     parts = [pipe("rim", ring(1.0), 0.035, rim, 8), pipe("ring", ring(0.35), 0.02, rim, 6)] + [pipe("spoke", [(0, 0.22, 0), (math.cos(math.tau * i / 8), 0.22, math.sin(math.tau * i / 8))], 0.018, spoke, 6) for i in range(8)]
     parts += [tube("hub", 0.09, 0.14, (0, 0.2, 0), mat("Paint", "475569"), axis="Y", seg=20), ball("lamp", 0.1, (1, 0.16, 0), mat("Flat", "60A5FA"))]
     join("Wheel", parts, (0, 0, 0))
+
+
+# ---- exam-trig-graphs-cross: a sewing machine, cut open. Its needle moves up and down at x = -6.35 and its thread lever at x = -4.3, around a height of 3.9.
+@model
+def TrigonometrySewingRoom():
+    """Room: a light sewing room. The top of the table is at z = 0. Everything behind the table stands behind y = 3."""
+    wall, wood, frame, white = mat("Matte", "E6EDE6"), mat("Matte", "B68B5E"), mat("Matte", "8A6343"), mat("Matte", "F8FAFC")
+    join("Back", [box("wall", (140, 0.3, 70), (0, 8, 20), wall), box("band", (140, 0.1, 0.35), (0, 7.8, -0.6), mat("Matte", "9DB5A4"))])
+    join("Table", [box("top", (140, 5.4, 0.4), (0, 2.2, -0.2), wood), box("edge", (140, 0.1, 6), (0, -0.55, -3.2), frame)] + [box("joint", (140, 0.03, 0.004), (0, y, 0.002), frame) for y in (0.9, 2.4, 3.9)])
+    shelf = [box("shelf", (150, 1.2, 0.14), (0, 7.1, z), frame) for z in (5.9, 8.6)]
+    cloths, colours = [], ("1E3A8A", "7F1D1D", "3B82F6", "78350F", "0F766E", "1D4ED8", "9F1239")
+    for i in range(44):                                     # folded shweshwe cloths, each with a pale pattern on its edge
+        x, c = i * 1.75 - 38, colours[(i * 5) % 7]
+        for z0, n in ((5.97, 3 + i % 3), (8.67, 2 + i % 4)):
+            for k in range(n):
+                cloths += [box("cloth", (1.45, 0.9, 0.24), (x, 6.95, z0 + 0.13 + 0.26 * k), mat("Matte", colours[(i * 5 + k * 3) % 7]), 0.05), box("print", (1.3, 0.02, 0.05), (x, 6.49, z0 + 0.13 + 0.26 * k), white)]
+    join("Shelf", shelf + cloths)
+    things = [tube("spool", 0.2, 0.5, (x, 3.4, 0.27), mat("Matte", c), seg=16) for x, c in ((8.6, "DC2626"), (9.2, "F59E0B"), (9.8, "047857"))] + [tube("cap", 0.26, 0.06, (x, 3.4, z), frame, seg=16) for x in (8.6, 9.2, 9.8) for z in (0.03, 0.54)]
+    join("Things", things)
+
+
+@model
+def TrigonometrySewingHead():
+    """The body of a sewing machine from the front, cut open at x = -7.4 to -3.1, with its bed, its cloth and its spool. It stands on z = 0."""
+    black, gold, plate, slot = mat("Paint", "1F2937"), mat("Paint", "D4A73C"), mat("Matte", "E5E7EB"), mat("Matte", "94A3B8")
+    join("Body", [box("back", (4.3, 0.5, 6.9), (-5.25, 1.0, 3.5), black, 0.12), box("bed", (4.7, 1.5, 0.75), (-5.25, 0.45, 0.375), black, 0.08), box("line", (4.5, 0.02, 0.04), (-5.25, -0.31, 0.55), gold), box("line", (4.5, 0.02, 0.04), (-5.25, -0.31, 0.2), gold)])
+    join("Plate", [box("plate", (3.9, 0.06, 5.7), (-5.25, 0.72, 3.95), plate, 0.02), box("slot", (0.2, 0.02, 5.3), (-6.35, 0.68, 3.95), slot), box("slot", (0.2, 0.02, 5.3), (-4.3, 0.68, 3.95), slot)])
+    cloth = [box("cloth", (4.5, 1.1, 0.07), (-5.25, 0.25, 0.79), mat("Matte", "1D4ED8"), 0.02)] + [ball("dot", 0.045, (-7.3 + 0.32 * i, -0.3, 0.79), mat("Matte", "F8FAFC")) for i in range(14)]
+    join("Cloth", cloth + [tube("pin", 0.05, 0.75, (-4.75, 0.9, 7.2), mat("Metal", "CBD5E1"), seg=10), tube("spool", 0.24, 0.5, (-4.75, 0.9, 7.25), mat("Matte", "F59E0B"), seg=18), tube("cap", 0.3, 0.06, (-4.75, 0.9, 7.0), WOOD, seg=18)])
+
+
+@model
+def TrigonometryHandWheel():
+    """The hand wheel of a sewing machine, with the axle at the origin. Turn the part Wheel about z: at 0 its grip is at the top."""
+    steel, grip = mat("Paint", "64748B"), mat("Paint", "DC9A2E")
+    ring = [(0.52 * math.cos(math.tau * i / 40), 0.55, 0.52 * math.sin(math.tau * i / 40)) for i in range(41)]
+    join("Wheel", [pipe("rim", ring, 0.06, steel, 8), tube("hub", 0.13, 0.16, (0, 0.55, 0), steel, axis="Y", seg=20)] + [pipe("spoke", [(0, 0.55, 0), (0.52 * math.sin(math.tau * i / 3), 0.55, 0.52 * math.cos(math.tau * i / 3))], 0.03, steel, 6) for i in range(3)] + [tube("grip", 0.1, 0.24, (0, 0.44, 0.52), grip, axis="Y", seg=16)], (0, 0, 0))
+
+
+@model
+def TrigonometryNeedle():
+    """The needle holder of a sewing machine. The origin is the place whose height is measured; the bar goes up from it and the needle down."""
+    steel, dark = mat("Paint", "94A3B8"), mat("Paint", "475569")
+    join("Needle", [box("holder", (0.34, 0.3, 0.3), (0, 0.3, 0), dark, 0.04), tube("bar", 0.06, 0.9, (0, 0.3, 0.55), steel, seg=12), tube("needle", 0.028, 0.85, (0, 0.2, -0.5), steel, seg=8), tube("tip", 0.004, 0.16, (0, 0.2, -1.0), steel, seg=8, top=0.028)])
+
+
+@model
+def TrigonometryThreadLever():
+    """The thread lever of a sewing machine. The origin is its eye, whose height is measured."""
+    steel, dark = mat("Paint", "94A3B8"), mat("Paint", "475569")
+    join("Lever", [box("slide", (0.32, 0.24, 0.36), (0.1, 0.5, 0), dark, 0.04), pipe("arm", [(0.1, 0.45, 0), (0.02, 0.2, 0), (-0.12, 0.12, 0)], 0.045, steel, 8)])
