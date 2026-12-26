@@ -148,5 +148,57 @@ public static partial class LabTests
                 AlgebraFollows("exam-algebra-two-paths", seed, "A linear equation that hides in the exponents", "x = 7 or x = -9", "The values of the other letter", b => { var y = AlgebraAnswers(b.Q("The values of the other letter"))[0]; var x = AlgebraAnswers(b.Q("A linear equation that hides in the exponents"))[0]; return $"y = {Exact.Num(7 - x + y)} or y = {Exact.Num(-9 - x + y)}"; });
             }
         });
+        yield return ("exam-algebra-surd-tiles: tiles are built one after the other, and every sum, root and power is worked out in full", () =>
+        {
+            // The longest sides of the tiles, one after the other, with Pythagoras.
+            var spoke = new List<double> { 0, 1 }; for (int k = 1; k < 200; k++) spoke.Add(Math.Sqrt(spoke[k] * spoke[k] + 1));
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-surd-tiles", seed); string at = $"seed {seed}"; var area = b.Q("Add surds from the areas of tiles"); var which = NumbersList(area.Ask); Close(AlgebraAnswer(area), spoke[(int)which[0]] / 2 + spoke[(int)which[1]] / 2, 1e-9, at + ": the areas");
+                var show = b.Q("Make the denominator rational"); double Side(string line, double v) => Expr.Read(line.Trim('`').Split('=').Last()).At(_ => v); foreach (double v in new[] { 1, 2.5, 7, 40 }) { foreach (string line in show.Steps.Lines) Close(Side(line, v), 1 / (Math.Sqrt(v) + Math.Sqrt(v + 1)), 1e-9, at + ": " + line); Is(Math.Abs(Side(show.Steps.Extra[0], v) - Side(show.Steps.Lines[2], v)) > 0.01, at + ": the extra line is right"); }
+                var sum = b.Q("A long sum in which terms cancel"); var roots = NumbersList(AlgebraIn(sum.Ask)[0]); double from = roots[1], to = roots.Last(), total = 0; Is(from >= 4 && to > from + 20, $"{at}: from {from} to {to}"); for (double k = from; k < to; k++) total += 1 / (spoke[(int)k] + spoke[(int)k + 1]); Close(AlgebraAnswer(sum), total, 1e-9, at + ": the sum");
+                foreach (string name in new[] { "A fraction with a root under the line", "The product of two roots" }) { var solve = b.Q(name); var own = AlgebraSides(AlgebraWith(solve, "=")); AlgebraSameRoots(at + " " + name, AlgebraZeros(own, -9.4873, 70, 20000), solve.Reply.Model); }
+                var power = b.Q("Powers that are too large for a calculator"); var part = System.Text.RegularExpressions.Regex.Match(AlgebraIn(power.Ask)[0], @"sqrt\(\((\d+)\^(\d+) ([+-]) \d+\^(\d+)\)/\((\d+) \* \d+\^(\d+)\)\)"); System.Numerics.BigInteger N(int k) => System.Numerics.BigInteger.Parse(part.Groups[k].Value); System.Numerics.BigInteger P(int k) => System.Numerics.BigInteger.Pow(N(1), (int)N(k));
+                var top = part.Groups[3].Value == "+" ? P(2) + P(4) : P(2) - P(4); var low = N(5) * P(6); Is(top % low == 0, at + ": not whole"); double answer = AlgebraAnswer(power); Is(answer > 1 && top / low == new System.Numerics.BigInteger(answer * answer), at + ": the powers");
+                // Show stops the slider before the answer, and no reading or label has a decimal number that gives it away.
+                var x = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "x"); foreach (string name in new[] { "A fraction with a root under the line", "The product of two roots" }) { var q = b.Q(name); q.Show(); b.Wait(0.05); Is(x.Max < AlgebraAnswers(q).Max() && b.Read("Area") == "?" && b.Read("Sides") == "?", at + ": Show gives the answer away"); Is(b.E.Scene.Signs.Where(g => g.Visible).All(g => !g.Text.Contains("=")), at + ": a label gives a length"); }
+                if (seed > 20) continue;
+                (double wide, double deep) Size(string colour) { var g = b.E.Scene.Shapes.First(c => c.Visible && c.Colour == colour).Points; var u = g.Where((_, i) => i % 3 == 0); var v = g.Where((_, i) => i % 3 == 2); return (u.Max() - u.Min(), v.Max() - v.Min()); }
+                var tile = b.Q("A fraction with a root under the line"); tile.Type(tile.Reply.Model); Is(tile.Got == 5, tile.Feedback); tile.Prove(); b.Wait(0.05); var s1 = Size("C97B5C"); Close(s1.wide, s1.deep, 1e-6, at + ": 45°"); Is(b.E.Scene.Signs.Any(g => g.Visible && g.Text == "45°"), at + ": the angle");
+                var panel = b.Q("The product of two roots"); panel.Type(panel.Reply.Model); Is(panel.Got == 4, panel.Feedback); panel.Prove(); b.Wait(0.05); var s2 = Size("6FB7D9"); Close(s2.wide * s2.deep / (2.6 * 2.6), x.Value, 1e-6, at + ": the area of the panel"); Close(x.Value, AlgebraAnswer(panel), 1e-9, at + ": Prove");
+                // The floor: the pieces of the ruler are as long as the fractions, and the tiles go round once without a gap or an overlap.
+                sum.Type(sum.Reply.Model); sum.Prove(); b.Wait(0.05); double Low(string colour, int k) { var g = b.E.Scene.Shapes.First(c => c.Visible && c.Colour == colour).Points; return g.Where((_, i) => i % 3 == 0).Skip(24 * k).Take(24).Min(); } double High(string colour, int k) { var g = b.E.Scene.Shapes.First(c => c.Visible && c.Colour == colour).Points; return g.Where((_, i) => i % 3 == 0).Skip(24 * k).Take(24).Max(); }
+                for (int k = 1; k <= 15; k++) { string colour = k % 2 == 1 ? "DC2626" : "FBBF24"; int place = (k - 1) / 2; Close((High(colour, place) - Low(colour, place)) / 2, 1 / (spoke[k] + spoke[k + 1]), 1e-6, $"{at}: piece {k} of the ruler"); }
+                Is(Enumerable.Range(1, 16).Sum(k => Math.Asin(1 / spoke[k + 1])) < 2 * Math.PI, "the tiles overlap");
+            }
+        });
+        yield return ("exam-algebra-drone-net: the drone is flown along its path over every cable, and roots are found by a search", () =>
+        {
+            // The least height of a path above a cable, from a search that gets finer. Negative: the path goes through the cable.
+            double Least(Func<double, double> above) { double at = 0, step = 8; while (step > 1e-7) { foreach (double v in new[] { at - step, at + step }) if (above(v) < above(at)) { at = v; step *= 2; break; } step /= 2; } return above(at); }
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-drone-net", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Func<double, double, double> Read(string t) { var x = Expr.Read(t.Substring(t.IndexOf('=') + 1)); return (v, k) => x.At(n => n == "x" ? v : k); }
+                var monday = AlgebraIn(e.Problem[1]).Where(t => t.StartsWith("y =")).ToArray(); var friday = AlgebraIn(e.Problem[2]).Where(t => t.StartsWith("y =")).ToArray(); var path = Read(monday[0]); var cable = Read(monday[1]); var path2 = Read(friday[0]); var cable2 = Read(friday[1]);
+                (double low, double high) Meet(double k) { double F(double v) => path(v, 0) - cable(v, k); var z = AlgebraZeros(F, -3.0137, 14, 4000); Is(z.Count == 2, $"{at}: {z.Count} places at k = {k}"); return (z[0], z[1]); }
+                // The discriminant is the square of the distance between the two roots, because the number before x² is 1.
+                var one = b.Q("The discriminant where two graphs meet"); double k1 = NumbersList(one.Ask)[0], delta = AlgebraAnswer(one); var (l, h) = Meet(k1); Close((h - l) * (h - l), delta, 1e-4, at + ": Delta");
+                bool Whole(double v) => Math.Abs(v - Math.Round(v)) < 1e-4; bool Rational(double v) => Whole(2 * v); var words = b.Q("Real, rational and equal roots"); var right = words.Rights.Select(i => words.Options[i]).ToArray(); Is(right.Contains("real") && right.Contains("unequal") && right.Contains(Rational(l) ? "rational" : "irrational") && right.Length == 3, at + ": the words");
+                var never = b.Q("Values of k for roots that are not real"); AlgebraTruth(at, never, k => Least(v => path(v, 0) - cable(v, k)) > 1e-6, -2, 20, 0.25);
+                var whole = b.Q("Values of k for rational roots"); var range = NumbersList(whole.Ask.Substring(whole.Ask.IndexOf("number from"))); var found = new List<double>(); for (double k = range[0]; k <= range[1]; k++) if (Least(v => path(v, 0) - cable(v, k)) < -1e-6) { var (u, w) = Meet(k); if (Rational(u) && Rational(w)) found.Add(k); } Is(found.Count == 3 && found.SequenceEqual(AlgebraAnswers(whole)), $"{at}: rational for {string.Join(" ", found)}, not {whole.Reply.Model}");
+                AlgebraTruth(at, b.Q("Values of m for roots that are not real"), m => Least(v => path2(v, 0) - cable2(v, m)) > 1e-6, -9, 9, 0.25);
+                // The proof: every line that the learner keeps is true for many numbers, and the line to leave out is not.
+                var proof = b.Q("Prove that roots are never real"); int gap = proof.Ask.Contains("whole") ? 1 : 2, first = proof.Ask.Contains("even") ? 4 : proof.Ask.Contains("odd") ? 3 : 2; var bound = NumbersList(proof.Steps.Lines[3]).Last();
+                for (int n = first; n < 60; n += gap) { double d = (double)n * n - 4.0 * (n - gap) * (n + gap); Is(d < 0 && d <= bound + 1e-9 && (n > first || d == bound), at + ": the bound"); foreach (int i in new[] { 1, 2 }) foreach (var t in proof.Steps.Lines[i].Trim('`').Split('=').Skip(1)) Close(Expr.Read(t).At(_ => n), d, 1e-6, at + ": " + t); foreach (var t in proof.Steps.Extra[0].Trim('`').Split('=').Skip(1)) Is(Math.Abs(Expr.Read(t).At(_ => n) - d) > 1, at + ": the extra line is right"); }
+                // Before the question is closed no control, reading or axis says how high the cable is; Prove for 1.3 and 1.5 puts it where the path touches it.
+                var sliders = b.E.Controls.OfType<LabSlider>().ToArray(); foreach (var q in b.E.Questions.Where(q => q.Show != null)) { q.Show(); b.Wait(0.05); Is(!b.E.Scene.Planes[0].Numbers && sliders.All(c => c.Text == "?") && b.E.Readings.Count(r => r.Value() == "?") == 2, at + ": Show gives numbers away in " + q.Number); }
+                if (seed > 40) continue;
+                foreach (var (q, id, f, g) in new[] { (never, "k", path, cable), (b.Q("Values of m for roots that are not real"), "m", path2, cable2) })
+                {
+                    q.Type(q.Reply.Model); Is(q.Got == q.Marks, q.Feedback); q.Prove(); b.Wait(0.05); var slide = sliders.First(c => c.Id == id); Close(Least(v => f(v, 0) - g(v, slide.Value)), 0, 1e-6, at + ": the path must touch the cable"); Is(b.Read("Path meets cable") == "once", at + ": once");
+                    foreach (double k in new[] { slide.Min, slide.Min + 1.5, slide.Value, slide.Max - 0.5, slide.Max }) { b.Set(id, k).Wait(0.02); double top = Least(v => f(v, 0) - g(v, slide.Value)); string says = b.Read("Path meets cable"); Is(says == (top > 1e-6 ? "never" : top < -1e-6 ? "twice" : "once"), $"{at}: {says} at {id} = {slide.Value}"); Is(b.E.Scene.Props.All(p => Expr.Real(p.At.X) && Expr.Real(p.At.Y) && p.At.Y > -0.01 && p.At.Y < 16.2), at + ": the drone is lost"); }
+                }
+            }
+        });
     }
 }
