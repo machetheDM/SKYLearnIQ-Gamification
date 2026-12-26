@@ -17,7 +17,7 @@ namespace Quest.Lab
         class Figure { public (double x, double y)[] Corners = new (double, double)[0]; public int[] Sides; public bool Closed = true; public int Left; public double X0, X1, Y0, Y1; }
         class Match { public Prop Prop; public double X, Y, Way, ToX, ToY, ToWay; public bool Placed; }
 
-        int task, side1 = 7, side2 = 3, push = 40, count = 5; string shown = "", key = ""; bool answer; int[] own = { 3, 4, 5 }; int polygon = 8; double wide1 = 5, wide2 = 8, bend = 50;
+        int task, side1 = 7, side2 = 3, push = 40, count = 5; string shown = "", key = ""; bool answer; int[] own = { 3, 4, 5 }; int polygon = 8; bool area; double wide1 = 5, wide2 = 8, bend = 50;
         Plane table; Outline shape, second, triangle, cut, circle, arc, arc2, gap, square; readonly Match[] matches = new Match[Most]; Prop box; readonly Name[] corner = new Name[4]; readonly Name[] side = new Name[4]; Name angle, angle2, middle, foot, apart; Handle grip;
         LabChoice guess; LabSlider one, two, lean, number; Figure now = new Figure(); double[] window; string sum = "";
 
@@ -118,7 +118,7 @@ namespace Quest.Lab
                     Put(side[0], $"`c = {s[2]}`", Half(c[0], c[1]), 270); Put(side[2], $"`b = {s[1]}`", Half(c[2], c[3]), 90); Put(side[1], $"`a = {s[0]}`", Half(c[4], c[5]), 90);
                     if (s[2] > s[0] + s[1]) { Draw(gap, (c[3].x + 0.08, 0.3), (c[4].x - 0.08, 0.3)); Put(apart, "gap", Half(c[3], c[4]), 90); }
                 }
-                sum = letters || shown != "" && !answer ? "`cos C = (a^2 + b^2 - c^2)/(2ab)`" : $"`cos C = ({s[0]}^2 + {s[1]}^2 - {s[2]}^2)/(2 * {s[0]} * {s[1]}) = {Num(cos, 3)}`";
+                sum = area ? "Area of `tri ABC = 1/2 ab sin C`" : letters || shown != "" && !answer ? "`cos C = (a^2 + b^2 - c^2)/(2ab)`" : $"`cos C = ({s[0]}^2 + {s[1]}^2 - {s[2]}^2)/(2 * {s[0]} * {s[1]}) = {Num(cos, 3)}`";
             }
             else if (shown == "" && task == 1 || shown == "lean")
             {
@@ -138,12 +138,12 @@ namespace Quest.Lab
                 if (mine) Put(side[1], $"`r = {Num(r, 3)}`", Half(o, c[1]), 20);
                 if (proof) { var m = Half(c[0], c[1]); Draw(cut, o, m); Put(foot, "M", m, 270); Draw(square, (m.x - 0.16, m.y), (m.x - 0.16, m.y + 0.16), (m.x, m.y + 0.16)); }
                 if (shown == "circle" && answer) { circle.Points = Plane.Round(0, 0, 6 / Math.PI); circle.Visible = true; }
-                sum = mine ? Over > 0 ? $"`12 = {n} * {Each} + {Over}`" : $"Area `= {n} * 1/2 r^2 sin {Num(360.0 / n, 1)}° = {Num(AreaOf(n, s), 2)}`" : proof ? "Area `= 36/(n tan ((180°)/n))`" : plain ? "Area of `tri OAB = 1/2 * OA * OB * sin A hat(O) B`" : answer ? "Circle: `pi r^2 = 36/pi = 11,46`" : "12 matches, 12 sides";
+                sum = mine ? Over > 0 ? $"`12 = {n} * {Each} + {Over}`" : $"Area `= {n} * 1/2 r^2 sin {Num(360.0 / n, 1)}° = {Num(AreaOf(n, s), 2)}`" : proof ? "Area `= 36/(n tan ((180°)/n))`" : plain ? "Area of `tri OAB = 1/2 * OA * OB * sin A hat(O) B`" : answer ? "Circle: `pi r^2 = 36/pi`, about 11,46" : "12 matches, 12 sides";
             }
             shape.Points = f.Closed ? f.Corners : new (double, double)[0]; shape.Visible = f.Closed; Lay(f);
             // What the window must show, with room for the names. Matches that are left over lie at the left.
             double x0 = Math.Min(f.X0, f.Corners.Min(p => p.x)) - (f.Left > 0 ? 0.9 + 0.35 * f.Left : 0), x1 = Math.Max(f.X1, f.Corners.Max(p => p.x)), y0 = Math.Min(f.Y0, f.Corners.Min(p => p.y)), y1 = Math.Max(f.Y1, f.Corners.Max(p => p.y)), room = 0.6 + 0.05 * Math.Max(x1 - x0, y1 - y0); x0 -= room; x1 += room; y0 -= room; y1 += room;
-            double growX = Math.Max(0, 7.6 - (x1 - x0)) / 2, growY = Math.Max(0, 5 - (y1 - y0)) / 2; to = new[] { x0 - growX, x1 + growX, y0 - growY, y1 + growY }; double bx = to[1] - 0.95, by = to[2] + 0.7; box.Visible = !(shown == "" && task == 1) && now.Corners.All(p => p.x < bx - 0.9 || p.y > by + 1.1); box.At = new V3(bx, 0, by);
+            double growX = Math.Max(0, 7.6 - (x1 - x0)) / 2, growY = Math.Max(0, 5 - (y1 - y0)) / 2; to = new[] { x0 - growX, x1 + growX, y0 - growY, y1 + growY }; double bx = to[1] - 0.95, by = to[2] + 0.7; box.Visible = !(shown == "" && task == 1) && shown != "lean" && f.Left == 0 && now.Corners.All(p => p.x < bx - 0.9 || p.y > by + 1.1); box.At = new V3(bx, 0, by);
         }
         double[] to;
 
@@ -163,6 +163,7 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             string k = $"{shown} {answer} {task} {side1} {side2} {push} {count}"; if (k != key) { key = k; Compose(); }
+            circle.Pixels = Scene.ScreenWide < 500 ? 2 : 6;       // on a small screen the matches are thin
             double go = 1 - Math.Exp(-9 * Math.Max(0, dt)); double Ease(double a, double b) => Math.Abs(a - b) < 0.002 ? b : a + (b - a) * go;
             foreach (var m in matches) if (m.Prop.Visible) { m.X = Ease(m.X, m.ToX); m.Y = Ease(m.Y, m.ToY); double turn = ((m.ToWay - m.Way) % 360 + 540) % 360 - 180; m.Way = Math.Abs(turn) < 0.05 ? m.ToWay : m.Way + turn * go; m.Prop.At = table.At(m.X, m.Y); m.Prop.Turn = new V3(0, -m.Way, 0); }
             window = window == null ? (double[])to.Clone() : window.Select((v, i) => Ease(v, to[i])).ToArray(); table.Window(window[0], window[1], window[2], window[3]); table.Fill(); if (grip.Visible) table.Put(grip, now.Corners[3].x, now.Corners[3].y);
@@ -191,7 +192,7 @@ namespace Quest.Lab
         }
 
         // ---- the questions
-        Action Look(string what, string say, bool after = false, Action set = null) => () => { set?.Invoke(); shown = what; answer = after; Message = say; key = ""; };
+        Action Look(string what, string say, bool after = false, Action set = null, bool rule = false) => () => { set?.Invoke(); area = rule; shown = what; answer = after; Message = say; key = ""; };
 
         void Ask()
         {
@@ -210,7 +211,7 @@ namespace Quest.Lab
             string sinC = $"{Root(squareSin.Top)}/{Root(squareSin.Low)}";       // the square of a fraction in its simplest form has a square under the line
             var cosine = new Question
             {
-                Concept = "The largest angle", Marks = 2, Level = 2, Ask = $"{other} lays a triangle with sides of {a}, {b} and {c} matches. Calculate the cosine of its largest angle. Give a fraction.", Reply = Reply.Exact(cosC),
+                Concept = "The largest angle", Marks = 2, Level = 2, Ask = $"{other} lays a triangle with sides of {a}, {b} and {c} matches. Calculate the cosine of its largest angle. Give your answer as a fraction.", Reply = Reply.Exact(cosC),
                 Slips = { new Slip { Code = "smallest-angle", Typed = () => new Fraction(b * b + c * c - a * a, 2 * b * c).ToString(), Help = "That is the smallest angle. The largest angle lies opposite the longest side." }, new Slip { Code = "sign-swapped", Typed = () => (-cosC).ToString(), Help = "Start with `c^2 = a^2 + b^2 - 2ab cos C`. Watch the signs when you make `cos C` the subject." }, new Slip { Code = "no-two", Typed = () => new Fraction(a * a + b * b - c * c, a * b).ToString(), Help = "The cosine rule has `2ab` under the line." } },
                 Working = () => new[] { $"`{c}^2 = {a}^2 + {b}^2 - 2 * {a} * {b} * cos C`", $"`cos C = ({a * a} + {b * b} - {c * c})/{2 * a * b} = {cosC}`" },
                 Show = Look("three", "The largest angle lies opposite the longest side. Which side stands alone in the cosine rule?", false, ours), Prove = Look("three", $"The angle is {(cosC.Top < 0 ? "obtuse, because its cosine is negative" : "acute, because its cosine is positive")}.", true, ours)
@@ -222,24 +223,25 @@ namespace Quest.Lab
                 Follow = () => cosine.Closed && cosine.Got == 0 && Expr.Real(cosine.TypedValue) && Math.Abs(cosine.TypedValue) < 1 ? Reply.Exact(Num(0.5 * a * b * Math.Sqrt(1 - cosine.TypedValue * cosine.TypedValue), 6), rounded: 2) : null,
                 Slips = { new Slip { Code = "no-half", Typed = () => Root(4 * under), Help = "The area rule starts with `1/2`." }, new Slip { Code = "cos-for-sin", Typed = () => (new Fraction(a * b, 2) * (cosC.Top < 0 ? -cosC : cosC)).ToString(), Help = "The area rule uses `sin C`. Find it from `cos C` with `sin^2 C + cos^2 C = 1`." } },
                 Working = () => new[] { $"`sin^2 C = 1 - cos^2 C = 1 - {new Fraction(cosC.Top * cosC.Top, cosC.Low * cosC.Low)} = {squareSin}`", $"`sin C = {sinC}`, because `0° < C < 180°`", $"Area `= 1/2 * {a} * {b} * {sinC} = {surd}` square units" },
-                Show = Look("three", "The area rule needs `sin C`, and you have `cos C`. Which identity joins them?", false, ours), Prove = Look("three", "`sin C` is positive for every angle of a triangle, also when `cos C` is negative.", true, ours)
+                Show = Look("three", "The area rule needs `sin C`, and you have `cos C`. Which identity joins them?", false, ours, true), Prove = Look("three", "`sin C` is positive for every angle of a triangle, also when `cos C` is negative.", true, ours, true)
             });
 
             int k, l, space; double sin; do { k = Random.Next(4, 10); l = Random.Next(5, 13); space = Random.Next(10, 90); sin = (double)space / (k * l); } while (k >= l || sin < 0.35 || sin > 0.92 || Math.Abs(sin - 0.5) < 0.01); double small = Math.Asin(sin) * 180 / Math.PI, large = 180 - small;
-            var lean2 = new Question
+            var both = Reply.Values($"{Fixed(small, 1)}° or {Fixed(large, 1)}°", 1).With("°", "or", ","); both.Hint = "one angle or the other";
+            var slanted = new Question
             {
-                Concept = "Two angles with the same area", Marks = 3, Level = 2, Ask = $"PQRS is a parallelogram with `PQ = {l}` cm and `PS = {k}` cm. Its area is {space} cm². Calculate both possible sizes of `hat(P)`. Round to ONE decimal place.", Reply = Reply.Values($"{Fixed(small, 1)}° or {Fixed(large, 1)}°", 1).With("°", "or", ","),
+                Concept = "Two angles with the same area", Marks = 3, Level = 2, Ask = $"PQRS is a parallelogram with `PQ = {l}` cm and `PS = {k}` cm. Its area is {space} cm². Calculate both possible sizes of `hat(P)`. Round to ONE decimal place.", Reply = both,
                 Slips = { new Slip { Code = "other-angle-missing", Typed = () => $"{Fixed(small, 1)}°", Help = "That is one of them. Which obtuse angle has the same sine?" } },
                 Working = () => new[] { $"Area `= 2 * 1/2 * PQ * PS * sin P`, so `{space} = {l} * {k} * sin P`", $"`sin P = {space}/{l * k}`, so `P = {Fixed(small, 1)}°`", $"or `P = 180° - {Fixed(small, 1)}° = {Fixed(large, 1)}°`" },
                 Show = Look("lean", "The diagonal QS cuts the parallelogram into two equal triangles. Use the area rule in one of them.", false, () => { wide1 = l; wide2 = k; bend = 62; }), Prove = Look("lean", "Both parallelograms have the same base and the same height, so they have the same area.", true, () => { wide1 = l; wide2 = k; bend = small; })
             };
-            if (sin < 0.49) { double twice = Math.Asin(2 * sin) * 180 / Math.PI; lean2.Slips.Add(new Slip { Code = "one-triangle", Typed = () => $"{Fixed(twice, 1)}° or {Fixed(180 - twice, 1)}°", Help = "You used the area of one triangle. A parallelogram has two of them." }); }
-            Questions.Add(lean2);
+            if (sin < 0.49) { double twice = Math.Asin(2 * sin) * 180 / Math.PI; slanted.Slips.Add(new Slip { Code = "one-triangle", Typed = () => $"{Fixed(twice, 1)}° or {Fixed(180 - twice, 1)}°", Help = "You used the area of one triangle. A parallelogram has two of them." }); }
+            Questions.Add(slanted);
 
             var (sides, what) = new[] { (5, "badge"), (8, "floor tile"), (10, "tray"), (9, "mirror") }[Random.Next(4)]; polygon = sides; int each = Random.Next(4, 13); double base1 = 90 - 180.0 / sides, turn = 360.0 / sides, reach = Radius(sides, each), whole = AreaOf(sides, each);
             Questions.Add(new Question
             {
-                Concept = "Area of a regular shape", Marks = 3, Level = 3, Unit = "cm²", Ask = $"A {what} is a regular {Names[sides]}: it has {sides} equal sides and {sides} equal angles. Each side is {each} cm, and O is its centre. Calculate its area. Round to ONE decimal place, and only at the end.", Reply = Reply.Rounded(whole, 1),
+                Concept = "Area of a regular shape", Marks = 3, Level = 3, Unit = "cm²", Ask = $"A {what} is a regular {Names[sides]}: it has {sides} equal sides and {sides} equal angles. Each side, such as AB, is {each} cm, and O is its centre. Calculate its area. Round to ONE decimal place, and only at the end.", Reply = Reply.Rounded(whole, 1),
                 Slips = { new Slip { Code = "one-triangle", Typed = () => Fixed(whole / sides, 1), Help = $"That is the area of `tri OAB`. How many of these triangles are there?" }, new Slip { Code = "side-for-radius", Typed = () => Fixed(sides * 0.5 * each * each * Sin(turn), 1), Help = $"{each} cm is the length of AB. The arms of the angle at O are OA and OB. Find them first." } },
                 Working = () => new[] { $"`A hat(O) B = (360°)/{sides} = {Num(turn)}°`, and `O hat(A) B = (180° - {Num(turn)}°)/2 = {Num(base1)}°`", $"`OB/(sin {Num(base1)}°) = {each}/(sin {Num(turn)}°)`, so `OA = OB = {Fixed(reach, 4)}` cm", $"Area `= {sides} * 1/2 * OA * OB * sin {Num(turn)}° = {Fixed(whole, 1)}` cm²" },
                 Show = Look("polygon", "Lines from O to the corners make equal triangles. What are the angles of `tri OAB`? Then find OA.", false, () => polygon = sides), Prove = Look("polygon", $"There are {sides} triangles like `tri OAB`.", true, () => polygon = sides)
@@ -247,8 +249,8 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "Conjecture", Marks = 1, Level = 2, Ask = "Compare the areas of the six shapes in your table. Which conjecture agrees with every row?",
-                Options = new[] { "With the same perimeter, a regular shape with more sides has a larger area", "Shapes with the same perimeter have the same area", "With the same perimeter, a shape with a right angle has the largest area", "With the same perimeter, a shape with a longer longest side has a larger area" }, Right = 0,
-                Why = "The regular shapes have 3, 4, 6 and 12 sides, and their areas grow. With still more sides the shape comes closer to a circle, and its area comes closer to `36/pi = 11,46`. Six rows are not a proof: for that you need a formula.",
+                Options = new[] { "With the same perimeter, a regular shape with more sides has a larger area", "Shapes with the same perimeter have the same area", "With the same perimeter, a shape with a right angle has the largest area", "With the same perimeter, the shape with the longest side has the largest area" }, Right = 0,
+                Why = "The regular shapes have 3, 4, 6 and 12 sides, and their areas grow. With still more sides the shape comes closer to a circle, and its area comes closer to `36/pi`, about 11,46. Six rows are not a proof: for that you need a formula.",
                 Show = Look("circle", "Read the areas in your table from the smallest to the largest. What changes in the shapes?"), Prove = Look("circle", "The blue circle has the same perimeter, 12. No shape with this perimeter has a larger area.", true)
             });
             Questions.Add(new Question
@@ -259,7 +261,7 @@ namespace Quest.Lab
                     Lines = new[] { "`AB = 12/n` and `A hat(O) B = (360°)/n`", "`MB = 6/n` and `M hat(O) B = (180°)/n`, because OM halves AB and `A hat(O) B`", "`tan ((180°)/n) = MB/OM`, so `OM = 6/(n tan ((180°)/n))`", "Area of `tri OAB = 1/2 * AB * OM = 36/(n^2 tan ((180°)/n))`", "Area of the shape `= n * 36/(n^2 tan ((180°)/n)) = 36/(n tan ((180°)/n))`" },
                     Extra = new[] { "`tan ((180°)/n) = OM/MB`, so `OM = (6 tan ((180°)/n))/n`" }
                 },
-                Why = "Test it with the square: `36/(4 tan 45°) = 9`. Use your calculator for a very large `n`: the area comes closer to `36/pi = 11,46`, the area of the circle, but it never gets there.",
+                Why = "Test it with the square: `36/(4 tan 45°) = 9`. Use your calculator for a very large `n`: the area comes closer to `36/pi`, the area of the circle, but it never gets there.",
                 Show = Look("proof", "Here is the shape with 6 sides. Work in the right-angled `tri OMB`. Which angle does it have at O?"), Prove = Look("proof", "For 6 sides: `36/(6 tan 30°) = 10,39`. That is the area in your table.", true)
             });
         }
