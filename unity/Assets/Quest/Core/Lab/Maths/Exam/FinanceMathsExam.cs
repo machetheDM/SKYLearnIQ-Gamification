@@ -9,6 +9,8 @@ namespace Quest.Lab
         {
             () => new SinkingFund(),
             () => new HomeLoan(),
+            () => new StudyMoney(),
+            () => new PumpLoan(),
         };
     }
 }
