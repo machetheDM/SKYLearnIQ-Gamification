@@ -7,6 +7,8 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
+            () => new GardenPath(),
+            () => new TwoPumps(),
         };
     }
 }
