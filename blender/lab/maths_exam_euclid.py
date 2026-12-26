@@ -248,3 +248,26 @@ def EuclidExamBoat():
 def EuclidExamFlagpole():
     """A pole on the left of a flag. The flag's left edge is at x = -6.65."""
     join("Pole", [tube("pole", 0.16, 24, (-6.9, 0.3, -6.6), mat("Paint", "E5E7EB"), axis="Z", seg=16)] + [tube("ring", 0.24, 0.16, (-6.9, 0.3, z), mat("Metal", "B08D57"), axis="Z", seg=16) for z in (-4.1, 4.1)])
+
+
+# ---- the vineyards --------------------------------------------------------------------------------------------------------
+@model
+def EuclidExamVineyard():
+    """Room: farm land near Robertson from above. The ground is at z = 0, and the middle is bare from -7.6 to 7.6 and from -5 to 5."""
+    rnd = random.Random(58)
+    ground = [box("land", (150, 120, 0.2), (0, 0, -0.2), mat("Matte", "D8CFA0")), box("middle", (15.4, 10.2, 0.02), (0, 0, -0.07), mat("Matte", "E9DFBB"))]
+    ground += [box("road", (150, 0.9, 0.02), (0, z, -0.07), mat("Matte", "CDB58C")) for z in (-5.75, 5.75)] + [box("road", (0.9, 120, 0.02), (x, 0, -0.065), mat("Matte", "CDB58C")) for x in (-8.4, 8.4)]
+    join("Ground", ground)
+    rows = []
+    for x0, x1, y0, y1, c in ((-24, -9.4, -5, 5, "7C9A4B"), (9.4, 24, -5, 5, "8DA653"), (-7.6, 1.6, 6.6, 13, "8DA653"), (-7.6, 7.6, -13.5, -6.6, "7C9A4B")):
+        rows.append(box("field", (x1 - x0, y1 - y0, 0.02), ((x0 + x1) / 2, (y0 + y1) / 2, -0.06), mat("Matte", "CFC98C")))
+        for k in range(int((y1 - y0) / 0.62)):
+            rows.append(box("row", (x1 - x0 - 0.5, 0.24, 0.22), ((x0 + x1) / 2, y0 + 0.45 + k * 0.62, 0.05), mat("Matte", c)))
+    join("Rows", rows)
+    house = [box("cellar", (3.6, 1.9, 1.0), (5.2, 8.4, 0.4), mat("Matte", "F8F5EC")), side_profile("roof", [(-1.95, 0.9), (0, 1.7), (1.95, 0.9)], 2.1, mat("Matte", "7A5A45"), bevel=0.02), box("barn", (1.6, 2.6, 0.9), (3.0, 10.6, 0.35), mat("Matte", "C9785A"))]
+    house[1].location = (5.2, 8.4, 0)
+    join("House", house)
+    dam = tube("dam", 2.0, 0.03, (6.2, 12.6, -0.04), mat("Paint", "78B4D0"), axis="Z", seg=40)
+    dam.scale = (1.3, 0.8, 1)
+    join("Dam", [dam])
+    join("Trees", [exam_stone(x + rnd.uniform(-0.2, 0.2), y + rnd.uniform(-0.15, 0.15), 0.4, r, r, r, mat("Matte", rnd.choice(("5E7F3C", "6B8F4B", "4E7038"))), 2) for x, y, r in [(-7.6 + k * 1.5, 6.25, 0.3) for k in range(3)] + [(7.6 - k * 1.3, 6.9, 0.36) for k in range(4)] + [(3.6 + k * 0.9, 14.6, 0.45) for k in range(6)] + [(sx * 9.0, y, 0.28) for sx in (-1, 1) for y in (-9, -7, 7, 9)]])

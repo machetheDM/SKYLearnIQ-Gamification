@@ -14,6 +14,7 @@ namespace Quest.Lab
             () => new SalonMirror(),
             () => new StringArt(),
             () => new SailAndFlag(),
+            () => new VineyardBlocks(),
         };
     }
 }

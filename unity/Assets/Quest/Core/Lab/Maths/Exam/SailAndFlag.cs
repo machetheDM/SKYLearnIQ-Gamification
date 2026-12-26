@@ -17,7 +17,7 @@ namespace Quest.Lab
         double top1, top2, unit, half, most;                   // where the tops of the sails are; 1 part of GW on the flag; half of GH; the largest OM
         int about; int Figure => figure.Index; int All => p + q;
         LabChoice figure; LabSlider moveD, moveO; EuclidBoard board; EuclidCircle rim; Shape flag; Prop boat, pole; Question proof, equation, seam, midpt, whole;
-        EuclidPin A, B, C, D, E, X, Y, P, Q, S, T, Last, O, F, G, H, M, V, W; EuclidBand abc, de, be, cd, h1, h2, pqr, st, fg, fh, gw, om, ow; EuclidPiece top, left, right, sail2, sail3, half1, half2, tail;
+        EuclidPin A, B, C, D, E, X, Y, P, Q, S, T, Last, O, F, G, H, M, V, W; EuclidBand[] abc, pqr; EuclidBand de, be, cd, h1, h2, st, fg, fh, gw, om, ow; EuclidPiece top, left, right, sail2, sail3, half1, half2, tail;
         EuclidMark p1, p2, p3, p4, p5, p6, e1, e2, e3, e4; EuclidLength hh, kk, pt, stL, qrL, ghL; EuclidAngle r1, r2, atM;
 
         public override string Id => "exam-euclid-proportion-proof";
@@ -40,7 +40,7 @@ namespace Quest.Lab
             side = Random.Next(2) * 2 - 1; Choose();
             Scene.Room = "EuclidExamBay"; boat = Scene.Add("EuclidExamBoat"); pole = Scene.Add("EuclidExamFlagpole"); flag = Scene.Shape("DCE9FB", 1, true); board = new EuclidBoard(Scene, -6.7, 6.7, -4.7, 4.7) { Top = 82, Bottom = 58, Side = 6 }; rim = board.Circle(EuclidBoard.Ink, 0, 0, 3);
             figure = Choice("figure", "Figure", new[] { "Figure 1", "Figure 2", "Figure 3" }, () => { about = 0; Message = Free; });
-            moveD = Slider("d", "Move the seam DE", 30, 70, 1, Random.Next(2) == 0 ? 50 : 60, "", () => Message = Free); moveD.Format = v => v < 45 ? "near the top" : v > 55 ? "near the bottom" : "near the middle"; moveD.Visible = () => Figure == 0;
+            moveD = Slider("d", "Move the seam DE", 30, 70, 1, Random.Next(2) == 0 ? 54 : 60, "", () => Message = Free); moveD.Format = v => v < 45 ? "near the top" : v > 55 ? "near the bottom" : "near the middle"; moveD.Visible = () => Figure == 0;
             moveO = Slider("o", "Make the circle larger", 1.3, most, 0.05, Math.Round(most * 20 - 6) / 20, "", () => { if (about == 0) Message = Free; }); moveO.Format = v => v < 1.6 ? "small" : v > most - 0.3 ? "large" : "medium"; moveO.Visible = () => Figure == 2;
 
             EuclidPin Pin(string name, string colour = EuclidBoard.Ink) => board.Pin(name, 0, 0, colour); A = Pin("A"); B = Pin("B"); C = Pin("C"); D = board.OnLine(A, B, "D", 50); D.Share = true; E = board.OnLine(A, C, "E", 50); E.Share = true; X = Pin(""); Y = Pin(""); board.Slide(D, moveD);
@@ -48,8 +48,8 @@ namespace Quest.Lab
             O.Slider = moveO; O.Grip = board.Plane.Grip(moveO.Id, moveO.Label, 0, 0, (px, py) => moveO.Set(py - M.Y), 0, EuclidBoard.Red); O.Grip.Enabled = () => moveO.Enabled() && moveO.Visible();
             EuclidPiece Cut(string colour, double alpha, params EuclidPin[] pins) { var c = board.Piece(colour, pins); c.Alpha = alpha; c.Thick = 0.004; return c; }
             top = Cut("FDE68A", 1, A, D, E); left = Cut("FCA5A5", 0.8, D, B, E); right = Cut("93C5FD", 0.6, D, E, C); sail2 = Cut("FDE68A", 1, P, S, T); sail3 = Cut(Cloth, 1, S, Q, Last, T); half1 = Cut("FDE68A", 1, G, M, O); half2 = Cut("FBCFE8", 1, O, M, H, F); tail = Cut("BBF7D0", 1, H, W, V);
-            EuclidBand Line(params EuclidPin[] pins) => board.Band(EuclidBoard.Ink, pins); abc = Line(A, B, C, A); de = Line(D, E); be = board.Band(EuclidBoard.Purple, B, E); cd = board.Band(EuclidBoard.Purple, C, D); h1 = board.Dashed(EuclidBoard.Green, E, X); h2 = board.Dashed(EuclidBoard.Amber, D, Y);
-            pqr = Line(P, Q, Last, P); st = Line(S, T); fg = Line(F, G); fh = Line(F, H); gw = Line(G, W); om = Line(O, M); ow = Line(O, W); r1 = board.Angle(E, X, A, EuclidBoard.Green, () => ""); r2 = board.Angle(D, Y, A, EuclidBoard.Amber, () => ""); atM = board.Angle(O, M, G, EuclidBoard.Red, () => "");
+            EuclidBand Line(params EuclidPin[] pins) => board.Band(EuclidBoard.Ink, pins); abc = Sides(A, B, C); de = Line(D, E); be = board.Band(EuclidBoard.Purple, B, E); cd = board.Band(EuclidBoard.Purple, C, D); h1 = board.Dashed(EuclidBoard.Green, E, X); h2 = board.Dashed(EuclidBoard.Amber, D, Y);
+            pqr = Sides(P, Q, Last); st = Line(S, T); fg = Line(F, G); fh = Line(F, H); gw = Line(G, W); om = Line(O, M); ow = Line(O, W); r1 = board.Angle(E, X, A, EuclidBoard.Green, () => ""); r2 = board.Angle(D, Y, A, EuclidBoard.Amber, () => ""); atM = board.Angle(O, M, G, EuclidBoard.Red, () => "");
             hh = board.Length(E, X, () => "`h`", EuclidBoard.Green); kk = board.Length(D, Y, () => "`k`", EuclidBoard.Amber); pt = board.Length(P, T, () => equation.Closed ? $"{p * k} m" : $"`{Sum((a1, "x"), (b1, ""))}`", EuclidBoard.Blue); stL = board.Length(S, T, () => seam.Closed ? $"{Num(p * i / 2.0)} m" : "?", EuclidBoard.Red); qrL = board.Length(Q, Last, () => $"{Num(All * i / 2.0)} m"); ghL = board.Length(G, M, () => $"{m * j} cm", EuclidBoard.Red);
             p1 = board.Parallel(D, E); p2 = board.Parallel(B, C); p3 = board.Parallel(S, T); p4 = board.Parallel(Q, Last); p3.At = 0.3; p4.At = 0.3; p5 = board.Parallel(M, O); p6 = board.Parallel(H, F); p6.At = 0.75; e1 = board.Equal(G, M); e2 = board.Equal(M, H); e3 = board.Equal(G, O, 2); e4 = board.Equal(O, F, 2);
 
@@ -57,6 +57,9 @@ namespace Quest.Lab
             ReadAfter(proof, "`AD/DB`", () => Figure == 0 ? Ratio(A, D, B) : "–"); ReadAfter(proof, "`AE/EC`", () => Figure == 0 ? Ratio(A, E, C) : "–"); ReadAfter(whole, "GW", () => Figure == 2 ? $"{(2 * m + n) * j} cm" : "–");
             Formula = () => Figure == 0 ? "`DE || BC`. Prove: `AD/DB = AE/EC`" : Figure == 1 ? $"PS : SQ = {p} : {q}, `PR = {Sum((a2, "x"), (b2, ""))}`" : $"OV : VW = {m} : {n}, `GH = {2 * m * j}` cm"; Message = Free;
         }
+
+        /// <summary>The three sides of a triangle. One band around the corners would become thin at a sharp corner.</summary>
+        EuclidBand[] Sides(EuclidPin u, EuclidPin v, EuclidPin w) => new[] { board.Band(EuclidBoard.Ink, u, v), board.Band(EuclidBoard.Ink, v, w), board.Band(EuclidBoard.Ink, w, u) };
 
         void Choose()
         {
@@ -83,7 +86,7 @@ namespace Quest.Lab
             bool f1 = Figure == 0, f2 = Figure == 1, f3 = Figure == 2; Place();
             foreach (var u in new[] { A, B, C, D, E }) u.Visible = f1; X.Visible = Y.Visible = false; foreach (var u in new[] { P, Q, Last, S, T }) u.Visible = f2; foreach (var u in new[] { O, F, G, H, M, V, W }) u.Visible = f3;
             bool lines = f1 && about == 1, heights = lines && proof.Closed;     // the heights are part of the answer
-            foreach (var w in new[] { abc, de }) w.Visible = f1; be.Visible = cd.Visible = left.Visible = right.Visible = lines; top.Visible = f1; h1.Visible = h2.Visible = hh.Visible = kk.Visible = r1.Visible = r2.Visible = heights; pqr.Visible = st.Visible = sail2.Visible = sail3.Visible = f2; if (f1 && !lines) { left.Visible = right.Visible = true; }
+            foreach (var w in abc.Append(de)) w.Visible = f1; foreach (var w in pqr) w.Visible = f2; be.Visible = cd.Visible = left.Visible = right.Visible = lines; top.Visible = f1; h1.Visible = h2.Visible = hh.Visible = kk.Visible = r1.Visible = r2.Visible = heights; st.Visible = sail2.Visible = sail3.Visible = f2; if (f1 && !lines) { left.Visible = right.Visible = true; }
             left.Colour = lines ? "FCA5A5" : Cloth; right.Colour = lines ? "93C5FD" : Cloth; left.Pins = lines ? new[] { D, B, E } : new[] { D, B, C, E }; right.Visible = lines;
             // the lines that each question needs. The others are thin and grey
             var strips = new[] { fg, fh, gw, om, ow }; var needed = about switch { 4 => new[] { fg, fh, om, gw }, 5 => new[] { ow, gw, om, fh }, _ => strips };
