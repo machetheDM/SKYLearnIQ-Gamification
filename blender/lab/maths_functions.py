@@ -208,12 +208,12 @@ def FunctionsDam():
 
 @model
 def FunctionsPond():
-    """A round dam of radius 1 seen from a drone: 32 plants, called Pad1 to Pad32, float on it. Turn it towards the viewer."""
+    """A round dam of radius 1 seen from a drone: 16 plants, called Pad1 to Pad16, float on it. Turn it towards the viewer."""
     join("Bank", [lathe("bank", [(0, -0.06), (1.12, -0.06), (1.13, 0.0), (1.08, 0.05), (1.0, 0.03), (0.98, 0.0), (0, 0.0)], mat("Matte", "C9B27A"), seg=40)])
     join("Water", [tube("water", 0.99, 0.02, (0, 0, 0.012), mat("Paint", "3B8FB5"), seg=40)])
-    rnd, places = random.Random(3), [(0.0, 0.0)] + [(0.33 * math.cos(a), 0.33 * math.sin(a)) for a in (i * math.tau / 6 + 0.2 for i in range(6))] + [(0.62 * math.cos(a), 0.62 * math.sin(a)) for a in (i * math.tau / 11 for i in range(11))] + [(0.87 * math.cos(a), 0.87 * math.sin(a)) for a in (i * math.tau / 14 + 0.1 for i in range(14))]
+    rnd, places = random.Random(3), [(0.0, 0.0)] + [(0.42 * math.cos(a), 0.42 * math.sin(a)) for a in (i * math.tau / 5 + 0.2 for i in range(5))] + [(0.78 * math.cos(a), 0.78 * math.sin(a)) for a in (i * math.tau / 10 for i in range(10))]
     for i, (x, y) in enumerate(places):
-        turn, r = rnd.uniform(0, 6), 0.158 if i < 7 else 0.15 if i < 18 else 0.105
+        turn, r = rnd.uniform(0, 6), 0.215
 
         def leaf(bm, r=r, turn=turn):
             rim = [bm.verts.new((r * math.cos(turn + 0.25 + k * (math.tau - 0.5) / 16), r * math.sin(turn + 0.25 + k * (math.tau - 0.5) / 16), 0)) for k in range(17)]
@@ -223,3 +223,211 @@ def FunctionsPond():
         parts = [from_bmesh("leaf", leaf, mat("Matte", ("3F8F3A", "4C9C3F", "367F35")[i % 3]), at=(x, y, 0.035))]
         parts += [from_bmesh("bud", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r * 0.28), mat("Matte", "C77DD6"), at=(x, y, 0.05))]
         join(f"Pad{i + 1}", parts, (x, y, 0.035))
+
+
+# ---- graph-shifter
+@model
+def FunctionsWall():
+    """Room: a street wall in Soweto that gets a mural. The pavement is at z = -6, and the wall stands behind the plane."""
+    plaster, line, cope, brick = mat("Matte", "EFE7D8"), mat("Matte", "DDD2BE"), mat("Matte", "B9A88C"), mat("Matte", "A65A3C")
+    parts = [box("wall", (44, 0.4, 13), (0, 1.4, 0.4), plaster), box("cope", (44.6, 0.7, 0.4), (0, 1.35, 7.0), cope, 0.06), box("foot", (44.2, 0.5, 1.0), (0, 1.35, -5.6), brick)]
+    parts += [box("pillar", (0.9, 0.62, 13.2), (x, 1.35, 0.4), mat("Matte", "E2D6C1"), 0.04) for x in (-21, -10.5, 10.5, 21)] + [box("line", (44, 0.42, 0.05), (0, 1.39, z), line) for z in (-3.2, 5.4)]
+    join("Wall", parts)
+    slabs = [box("pavement", (120, 14, 0.3), (0, -5.4, -6.15), mat("Matte", "BDB8AE"))] + [box("joint", (0.06, 14, 0.02), (x * 3.0, -5.4, -5.99), mat("Matte", "A39D92")) for x in range(-14, 15)] + [box("back", (120, 40, 0.3), (0, 24, -6.2), mat("Matte", "9DA36A"))]
+    join("Pavement", slabs)
+    homes, rnd = [], random.Random(5)
+    for i, x in enumerate((-34, -24, -14, 14.5, 25, 36, 3)):
+        c, h = ("E9C46A", "E76F51", "8AB6C9", "D9B99B", "C98BB9", "A3C48D", "F0D9B5")[i], rnd.uniform(9.5, 11.5)
+        roof = side_profile("roof", [(-4.6, 0), (4.6, 0), (0, 2.2)], 5, mat("Matte", "7F5B4A"), bevel=0.02)
+        roof.location = (x, 16, h - 6)
+        homes += [box("home", (8.4, 5, h), (x, 16, h / 2 - 6), mat("Matte", c), 0.04), roof]
+    join("Homes", homes)
+    sky()
+    join("Clouds", cloud(-15, 70, 26, 2.6) + cloud(14, 70, 30, 3.2))
+
+
+@model
+def FunctionsMural():
+    """A mural on the wall, 14 by 10 with its middle at the origin. Its six parts appear one after the other."""
+    def flat(name, points, y, colour):
+        def build(bm):
+            bm.faces.new([bm.verts.new((x, y, z)) for x, z in points])
+        return from_bmesh(name, build, mat("Matte", colour))
+    arc = lambda cx, cz, r, n=28, a=0.0, b=math.tau: [(cx + r * math.cos(a + (b - a) * i / n), cz + r * math.sin(a + (b - a) * i / n)) for i in range(n + 1)]  # noqa: E731
+    join("Dawn", [flat("s", [(-7, z0), (7, z0), (7, z1), (-7, z1)], 0.0, c) for z0, z1, c in ((-5, 0.4, "FFD9A0"), (0.4, 2.4, "FFC48A"), (2.4, 5, "F7A97A"))])
+    join("Sun", [flat("ring", arc(2.4, 1.0, 2.5), -0.01, "FFDF7E"), flat("sun", arc(2.4, 1.0, 1.9), -0.02, "FFB627")])
+    join("Hills", [flat("h", [(-7, -5), (7, -5)] + [(7 - i * 0.5, 0.2 + 1.3 * math.sin(i * 0.42 + 0.4)) for i in range(29)], -0.03, "7A6FB0"), flat("h", [(-7, -5), (7, -5)] + [(7 - i * 0.5, -1.2 + 0.9 * math.sin(i * 0.33 + 2.0)) for i in range(29)], -0.04, "4C9A78")])
+    join("River", [flat("r", [(-7, -5), (7, -5)] + [(7 - i * 0.5, -3.0 + 0.35 * math.sin(i * 0.8)) for i in range(29)], -0.05, "3FA7D6")])
+    homes = []
+    for x, c in ((-5.4, "E4572E"), (-3.6, "F2C14E"), (-1.8, "29A3A3")):
+        homes += [flat("b", [(x - 0.65, -2.7), (x + 0.65, -2.7), (x + 0.65, -1.5), (x - 0.65, -1.5)], -0.06, c), flat("t", [(x - 0.9, -1.5), (x + 0.9, -1.5), (x, -0.6)], -0.07, "6B3E26"), flat("d", [(x - 0.2, -2.7), (x + 0.2, -2.7), (x + 0.2, -1.95), (x - 0.2, -1.95)], -0.08, "3B2A20")]
+    join("Homes", homes)
+    birds = []
+    for x, z, k in ((-4.6, 3.4, 1.0), (-3.0, 2.7, 0.75), (-1.6, 3.8, 0.85), (-5.8, 2.3, 0.6)):
+        birds.append(flat("bird", [(x - 0.9 * k, z + 0.35 * k), (x - 0.4 * k, z + 0.5 * k), (x, z), (x + 0.4 * k, z + 0.5 * k), (x + 0.9 * k, z + 0.35 * k), (x + 0.4 * k, z + 0.28 * k), (x, z - 0.24 * k), (x - 0.4 * k, z + 0.28 * k)], -0.09, "3A2E4D"))
+    join("Birds", birds)
+
+
+@model
+def FunctionsPaint():
+    """Three paint tins and a brush on the pavement, on z = 0."""
+    parts = []
+    for x, y, c in ((-0.9, 0.1, "E4572E"), (0.1, -0.2, "29A3A3"), (1.05, 0.15, "FFB627")):
+        parts += [tube("tin", 0.4, 0.85, (x, y, 0.425), STEEL, seg=20), tube("paint", 0.36, 0.03, (x, y, 0.85), mat("Paint", c), seg=20), box("label", (0.5, 0.06, 0.45), (x, y - 0.385, 0.42), mat("Matte", c), 0.01)]
+    parts += [box("handle", (0.9, 0.1, 0.07), (-0.15, -0.75, 0.06), WOOD, 0.02), box("head", (0.35, 0.26, 0.09), (0.45, -0.75, 0.06), mat("Matte", "29A3A3"), 0.02)]
+    join("Tins", parts)
+
+
+# ---- average-gradient-road
+@model
+def FunctionsPass():
+    """Room: the Drakensberg behind a mountain road, without ground in front. The scene makes the hill itself."""
+    rnd = random.Random(21)
+    far = ridge("far", rolling(-90, 90, 5, 13, 12, rnd), (0, 74, 0), mat("Matte", "93A7BE"))
+    wall = ridge("wall", [(-80, 9), (-62, 12), (-58, 17), (-44, 17.6), (-40, 14.5), (-34, 15), (-30, 18.6), (-14, 19), (-10, 15), (-4, 14.4), (0, 17.2), (13, 17.8), (17, 13.6), (24, 14), (28, 18), (46, 18.4), (51, 13), (80, 10)], (0, 66, 0), mat("Matte", "7C8FA6"))
+    green = ridge("green", rolling(-80, 80, 4, 4.5, 4.5, rnd), (0, 58, 0), mat("Matte", "7FA06A"))
+    near = ridge("near", rolling(-70, 70, 4, 0.5, 3.4, rnd), (0, 46, 0), mat("Matte", "8FB06C"))
+    join("Mountains", [far, wall, green, near])
+    join("Ground", [box("ground", (160, 40, 0.3), (0, 26, -0.6), mat("Matte", "9BB873"))])
+    sky("BFE0F5")
+    join("Clouds", cloud(-22, 77, 34, 3.4) + cloud(6, 77, 38, 3.0) + cloud(30, 77, 33, 2.8))
+
+
+@model
+def FunctionsGondola():
+    """A cable car that hangs from the origin. Turn the part Wheels to lie along the cable."""
+    red, dark = mat("Paint", "DC2626"), mat("Paint", "334155")
+    join("Wheels", [box("bar", (0.62, 0.08, 0.1), (0, 0, 0), dark, 0.02)] + [tube("wheel", 0.09, 0.1, (x, 0, 0.05), STEEL, "Y", 14) for x in (-0.22, 0.22)], (0, 0, 0))
+    cabin = [box("arm", (0.07, 0.07, 0.5), (0, 0, -0.27), dark, 0.01), box("cabin", (0.86, 0.6, 0.62), (0, 0, -0.82), red, 0.1), box("roof", (0.92, 0.66, 0.07), (0, 0, -0.5), dark, 0.03)] + [box("window", (0.22, 0.62, 0.25), (x, 0, -0.74), GLASS, 0.02) for x in (-0.27, 0, 0.27)]
+    join("Cabin", cabin, (0, 0, 0))
+
+
+# ---- compare-graphs
+@model
+def FunctionsSea():
+    """Room: the Wild Coast at the time of the sardine run. The sea is at z = 0 and is cut open at y = 1.2."""
+    top, foam, rock, grass = mat("Paint", "3C9DBF"), mat("Matte", "EAF6F9"), mat("Matte", "8C6F55"), mat("Matte", "7FA45B")
+    join("Sea", [box("sea", (240, 60, 0.2), (0, 31.2, -0.1), top)] + [box("foam", (w, 0.18, 0.04), (x, y, 0.01), foam, 0.01) for x, y, w in ((-9, 4, 5), (4, 5.5, 7), (12, 8, 6), (-15, 9, 8), (-2, 12, 9), (18, 15, 9), (-22, 17, 10))])
+    join("Water", [box("water", (240, 0.2, 2.2), (0, 1.5, -1.1), mat("Flat", "5DB4D0")), box("water", (240, 0.2, 2.2), (0, 1.5, -3.3), mat("Flat", "4AA0C0")), box("water", (240, 0.2, 40), (0, 1.5, -24.2), mat("Flat", "3989AB"))])
+    rnd = random.Random(6)
+    cliff = [ridge("cliff", [(-60, 6), (-40, 7), (-33, 6.4), (-29, 5.2), (-26, 4.6), (-24.6, 0)], (0, 52, 0), rock, 6), ridge("grass", [(-60, 6.9), (-40, 7.9), (-33, 7.1), (-29, 5.9), (-26.4, 5.1), (-26, 4.5)], (0, 53, 0), grass, 6)]
+    cliff += [ridge("cliff", [(26, 0), (28, 5), (33, 6.3), (44, 7.4), (60, 8)], (0, 54, 0), rock, 6), ridge("grass", [(27.6, 4.6), (28.4, 5.6), (33, 7), (44, 8.2), (60, 9)], (0, 55, 0), grass, 6)]
+    join("Cliffs", cliff)
+    fish = []
+    for i in range(70):
+        x, z = rnd.uniform(-15, 15), rnd.uniform(-5.4, -2.6)
+        f = from_bmesh("fish", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.13), mat("Paint", ("B9D7E3", "8FBACB")[i % 2]))
+        f.data.transform(Matrix.Diagonal((1.7, 0.4, 0.55, 1)))
+        f.location = (x, 1.34, z)
+        fish.append(f)
+    join("Sardines", fish)
+    sky("BFE3F5")
+    join("Clouds", cloud(-14, 76, 21, 2.6) + cloud(16, 76, 25, 3.0) + cloud(2, 76, 17, 1.8))
+
+
+def blade(name, points, m, thick=0.04, at=(0, 0, 0)):
+    """A thin fin or wing from an outline of (x, z)."""
+    return side_profile(name, points, thick, m, at=at, bevel=0.008)
+
+
+@model
+def FunctionsDolphin():
+    """A dolphin, 1,9 units long, that swims to the right. The middle of its body is the origin."""
+    back, belly = mat("Paint", "5B7C93"), mat("Paint", "C9D8E0")
+    rings = [(-0.95, 0.03, 0.0), (-0.75, 0.07, 0.01), (-0.45, 0.16, 0.03), (-0.1, 0.235, 0.04), (0.25, 0.23, 0.03), (0.5, 0.17, 0.01), (0.64, 0.12, -0.01), (0.7, 0.06, -0.035), (0.84, 0.05, -0.05), (0.94, 0.03, -0.05)]
+
+    def body(bm, low):
+        sides, rows = 16, []
+        for x, r, z in rings:
+            rows.append([bm.verts.new((x, r * 0.86 * math.cos(a), z + r * math.sin(a))) for a in (k * math.tau / sides for k in range(sides))])
+        for a, b in zip(rows, rows[1:]):
+            for k in range(sides):
+                under = 9 <= k <= 14
+                if under == low:
+                    bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    parts = [from_bmesh("back", lambda bm: body(bm, False), back, smooth=True), from_bmesh("belly", lambda bm: body(bm, True), belly, smooth=True)]
+    parts += [blade("fin", [(-0.12, 0.2), (0.14, 0.24), (-0.02, 0.33), (-0.2, 0.47), (-0.17, 0.32)], back), ball("eye", 0.022, (0.55, -0.125, 0.03), DARK), ball("eye", 0.022, (0.55, 0.125, 0.03), DARK)]
+    parts += [blade("arm", [(0.3, -0.12), (0.16, -0.16), (-0.08, -0.4), (0.02, -0.38), (0.26, -0.22)], back, at=(0, s * 0.12, 0)) for s in (-1, 1)]
+    tail = box("tail", (0.24, 0.62, 0.035), (-1.02, 0, 0.0), back, 0.012)
+    join("Body", parts + [tail], (0, 0, 0))
+
+
+@model
+def FunctionsGannet():
+    """A Cape gannet, 1,3 units long, that flies to the right with its wings half open. The middle of its body is the origin."""
+    white, black, yellow, blue = mat("Matte", "F8FAFC"), mat("Matte", "1F2430"), mat("Matte", "EBC05A"), mat("Matte", "9DB6C6")
+    body = lathe("body", [(0, -0.5), (0.05, -0.46), (0.12, -0.2), (0.14, 0.05), (0.1, 0.27), (0.07, 0.36), (0, 0.4)], white, seg=14)
+    head = lathe("head", [(0.07, 0.33), (0.085, 0.42), (0.06, 0.52), (0, 0.55)], yellow, seg=14)
+    beak = lathe("beak", [(0.035, 0.52), (0.02, 0.64), (0, 0.72)], blue, seg=10)
+    for o in (body, head, beak):
+        o.data.transform(Matrix.Rotation(math.pi / 2, 4, "Y"))
+    parts = [body, head, beak, blade("tail", [(-0.45, -0.03), (-0.45, 0.05), (-0.72, 0.03), (-0.72, -0.01)], black, 0.12)]
+    parts += [ball("eye", 0.014, (0.46, s * 0.068, 0.02), DARK) for s in (-1, 1)]
+    for s in (-1, 1):
+        inner = blade("inner", [(0.16, 0.05), (-0.16, 0.05), (-0.22, 0.42), (0.02, 0.44)], white, 0.03)
+        outer = blade("outer", [(0.02, 0.43), (-0.22, 0.41), (-0.52, 0.86), (-0.42, 0.88)], black, 0.03)
+        for o in (inner, outer):
+            o.data.transform(Matrix.Rotation(-s * 0.55, 4, "X"))
+            o.location = (0, s * 0.03, 0)
+        parts += [inner, outer]
+    join("Body", parts, (0, 0, 0))
+
+
+# ---- mirror-inverse
+@model
+def FunctionsStudio():
+    """Room: the mirror room of a science centre. The floor is at z = -6.4, and the wall stands behind the plane."""
+    wall, floor, wood = mat("Matte", "E3DDF0"), mat("Matte", "C9A679"), mat("Matte", "B98E5E")
+    join("Wall", [box("wall", (90, 0.3, 40), (0, 12, 8), wall), box("skirt", (90, 0.4, 0.8), (0, 11.9, -6.0), mat("Matte", "A79CC4"))] + [box("panel", (5.4, 0.2, 9), (x * 8.0, 11.85, 1.6), mat("Matte", "D3CAE6"), 0.05) for x in range(-5, 6)])
+    join("Floor", [box("floor", (90, 34, 0.2), (0, -4, -6.5), floor)] + [box("plank", (90, 0.05, 0.02), (0, y * 1.5 - 20, -6.39), wood) for y in range(22)])
+    lights = []
+    for x in (-16, -8, 0, 8, 16):
+        lights += [tube("cord", 0.03, 6, (x, 8, 12.6), DARK, seg=6), lathe("shade", [(0.12, 9.7), (0.9, 9.0), (0.92, 8.94), (0.1, 9.55)], mat("Paint", "7C3AED"), at=(x, 8, 0), seg=20), ball("bulb", 0.3, (x, 8, 9.1), LAMP)]
+    join("Lights", lights)
+
+
+@model
+def FunctionsMirror():
+    """A long mirror, 17 units, that stands on the plane along x: its silver faces look up and down. It rises 1,5 towards the viewer."""
+    glass, frame = mat("Clear", "BFD8F2"), mat("Metal", "C9CED6")
+    join("Glass", [box("glass", (17, 1.5, 0.05), (0, -0.85, 0), glass)], (0, 0, 0))
+    join("Frame", [box("low", (17.1, 0.09, 0.13), (0, -0.1, 0), frame, 0.02), box("top", (17.1, 0.09, 0.13), (0, -1.62, 0), frame, 0.02)] + [box("end", (0.09, 1.6, 0.13), (s * 8.55, -0.86, 0), frame, 0.02) for s in (-1, 1)], (0, 0, 0))
+
+
+# ---- log-ladder
+@model
+def FunctionsKaroo():
+    """Room: a farm in the Karoo. The ground is at z = 0 behind the plane, and is cut open at y = 0.25, with water deep down."""
+    veld, soil, clay, rock = mat("Matte", "CDB07A"), mat("Matte", "B27A4B"), mat("Matte", "9A6440"), mat("Matte", "7E5F4C")
+    rnd = random.Random(17)
+    join("Veld", [box("veld", (170, 62, 0.2), (0, 31.25, -0.1), veld), box("soil", (170, 0.3, 1.4), (0, 0.42, -0.9), soil), box("clay", (170, 0.3, 1.8), (0, 0.42, -2.5), clay), box("rock", (170, 0.3, 30), (0, 0.42, -18.4), rock)] + [box("line", (rnd.uniform(1, 4), 0.32, 0.05), (rnd.uniform(-16, 16), 0.41, rnd.uniform(-6, -0.8)), mat("Matte", "8B5A3A")) for _ in range(26)])
+    bush = []
+    for _ in range(34):
+        x, y, r = rnd.uniform(-34, 34), rnd.uniform(3, 34), rnd.uniform(0.25, 0.6)
+        bush.append(from_bmesh("bush", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), mat("Matte", ("7E8B52", "8E9A5F", "6F7C49")[_ % 3]), at=(x, y, r * 0.5)))
+    join("Bushes", bush)
+    join("Koppies", [ridge("table", [(-60, 1), (-46, 2), (-40, 8.6), (-20, 9), (-14, 2.4), (-6, 1.2)], (0, 62, 0), mat("Matte", "A9826B")), ridge("cone", [(4, 1), (12, 3), (19, 8), (22, 8.2), (29, 3), (40, 1)], (0, 66, 0), mat("Matte", "B58D74")), ridge("low", rolling(-80, 80, 5, 0.6, 2.2, rnd), (0, 58, 0), mat("Matte", "BE9A76"))])
+    house = side_profile("roof", [(-3.2, 0), (3.2, 0), (2.4, 1.7), (-2.4, 1.7)], 4.4, mat("Matte", "6E8F9C"), bevel=0.02)
+    house.location = (15.5, 22, 2.6)
+    join("Farm", [house, box("home", (5.8, 4, 2.6), (15.5, 22, 1.3), WHITE, 0.03), box("door", (0.8, 0.1, 1.7), (15.5, 19.97, 0.85), mat("Matte", "7B4A2B"))] + [box("window", (0.9, 0.1, 0.9), (15.5 + s * 1.8, 19.97, 1.5), mat("Matte", "4B6E8A")) for s in (-1, 1)] + tree(20, 23, 4.6, mat("Matte", "6E8450"), mat("Matte", "6B4A2F")))
+    sky("CDE6F4")
+    join("Clouds", cloud(-18, 76, 26, 2.2) + cloud(20, 76, 29, 2.6))
+
+
+@model
+def FunctionsLadder():
+    """A steel ladder up a windpump tower. Rungs R-4 to R5 are at z = -4 to 5, and its middle is the origin."""
+    steel, rung = mat("Paint", "64748B"), mat("Paint", "F59E0B")
+    join("Rails", [box("rail", (0.09, 0.12, 10.6), (x, 0, 0.6), steel, 0.02) for x in (-0.36, 0.36)], (0, 0, 0))
+    for k in range(-4, 6):
+        bar = tube("rung", 0.055, 0.72, (0, 0, k), rung, "Y", 12)
+        bar.data.transform(Matrix.Rotation(math.pi / 2, 4, "Z"))
+        join(f"R{k}", [bar], (0, 0, k))
+    vanes = []
+    for i in range(14):
+        v = box("vane", (0.34, 0.03, 0.95), (0, 0, 0.72), STEEL, 0.01)
+        v.data.transform(Matrix.Rotation(i * math.tau / 14, 4, "Y") @ Matrix.Translation((0, 0, 0.72)))
+        v.location = (0, 0, 0)
+        vanes.append(v)
+    join("Wheel", vanes + [tube("hub", 0.2, 0.16, (0, 0, 0), DARK, "Y", 16)], (0, 0, 0))

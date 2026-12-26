@@ -97,5 +97,45 @@ public static partial class LabTests
                 var q = N("How many blue balls"); double red = q[0], left = A("How many blue balls"); Close(red / (red + left) * (red / (red + left)), q[1], 1e-9, at + "blue balls"); Is(left > 0 && left == Math.Floor(left), at + "whole");
             }
         });
+        yield return ("two-way-table: every round can be solved, and only independent tables have fences in line", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("two-way-table", seed); var s = b.E.Scene; LabSlider S(string id) => (LabSlider)b.E.Controls.First(x => x.Id == id); int nT = (int)S("town").Max, nF = (int)S("farm").Max, n = nT + nF;
+                for (int round = 0; round < 3; round++)
+                {
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round, "the start must not be the answer"); if (round < 1) b = new Bench("two-way-table", seed); s = b.E.Scene; string ask = b.E.Message; var facts = NumbersList(ask);
+                    // Try every table, and keep the ones that fit the words of the round.
+                    if (round > 0) { b.Press("next"); ask = b.E.Message; facts = NumbersList(ask); }
+                    var fit = new List<(int, int)>(); for (int p = 0; p <= nT; p++) for (int q = 0; q <= nF; q++) if (round == 0 ? p + q == facts[3] && p == facts[4] : p + q == facts[1] && (round == 1 ? p * nF == q * nT : p == 0)) fit.Add((p, q)); Is(fit.Count == 1, $"seed {seed}, round {round + 1}: {fit.Count} answers for {ask}");
+                    var (a, c) = fit[0]; b.Set("town", a).Set("farm", c).Wait(3);
+                    // Count the shirts on the left and the right of the fences.
+                    var people = s.Props.Where(p => p.Visible && p.Model.Name == "ProbabilityLearner").ToArray(); Is(people.Length == n, "all the learners"); double up = s.Handles[0].At.X, low = s.Handles[1].At.X;
+                    Is(people.Count(p => p.At.Z > 0 && p.At.X < up) == a && people.Count(p => p.At.Z < 0 && p.At.X < low) == c && people.Count(p => p.At.Z > 0) == nT, $"seed {seed}: the learners stand in their cells"); Is(people.Count(p => p["Shirt"].Colour == "F59E0B") == a + c, "taxi shirts");
+                    bool line = Math.Abs(up - low) < 0.01, free = Math.Abs((double)a / n - (double)nT / n * (a + c) / n) < 1e-9; Is(line == free && b.E.Formula().Contains("!=") == !free, "the fences and the formula");
+                    b.Record(); Is(b.E.Table.Rows[round][3].Text == (free ? "yes" : "no") && free == (round == 1), "independent?");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("two-way-table: the fences follow a finger", () =>
+        {
+            var b = new Bench("two-way-table"); var s = b.E.Scene; b.Wait(1); var h = s.Handles[0]; var eye = h.At + new V3(0, 20, 0); s.Drag(h.Id, eye, new V3(-60, h.At.Y, h.At.Z) - eye); b.Wait(1); Is(((LabSlider)b.E.Controls[0]).Value == 0, "the fence is at the left end");
+        });
+        yield return ("two-way-table: the answers agree with a list of learners", () =>
+        {
+            int yes = 0;
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("two-way-table", seed); string at = $"seed {seed}: "; var q = NumbersList(b.Q("Complete a two-way table").Ask); int T = (int)q[1], X = (int)q[2], both = (int)q[3];
+                // Learner i lives in town if i < T, and the taxi learners are the first ones of each part.
+                var all = Enumerable.Range(0, 40).Select(i => (town: i < T, taxi: i < both || i >= T && i < T + X - both)).ToArray(); var g = b.Q("Complete a two-way table").Gaps; string G(int i) => g.All[i].Options[g.All[i].Right];
+                Is(G(0) == $"{all.Count(p => p.town && !p.taxi)}" && G(1) == $"{all.Count(p => !p.town && p.taxi)}" && G(2) == $"{all.Count(p => !p.town && !p.taxi)}", at + "the table"); Is(g.All.All(x => x.Options.Length == 3), at + "three options");
+                Close(Expr.Read(b.Q("One event or the other").Reply.Model).Value, all.Count(p => !p.town || !p.taxi) / 40.0, 1e-9, at + "or");
+                bool free = Math.Abs(both / 40.0 - T / 40.0 * X / 40.0) < 1e-9; var st = b.Q("Test for independence").Steps; Is(st.Lines[2].Contains("not independent") == !free, at + "independence"); foreach (var l in st.Lines.Take(2)) { var m = Notation.Split(l)[1].Split('='); Close(Expr.Read(m[1]).Value, Expr.Read(m[2]).Value, 1e-9, at + l); } if (free) yes++;
+                var v = NumbersList(b.Q("A missing value when events are independent").Ask); var fits = Enumerable.Range(1, (int)v[0]).Where(x => Math.Abs(v[2] * v[0] - v[1] * x) < 1e-6).ToArray(); Is(fits.Length == 1 && $"{fits[0]}" == b.Q("A missing value when events are independent").Reply.Model && fits[0] > v[2] && fits[0] - v[2] < v[0] - v[1], at + "missing value");
+            }
+            Is(yes > 80 && yes < 170, $"both kinds of tables: {yes}");
+        });
     }
 }

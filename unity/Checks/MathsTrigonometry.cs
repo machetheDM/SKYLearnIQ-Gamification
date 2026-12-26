@@ -77,5 +77,144 @@ public static partial class LabTests
                 var bad = b.Q("Find the line with the mistake"); double want = Expr.Read(Notation.Split(bad.Ask)[1]).Value; int first = Array.FindIndex(bad.Options, l => Math.Abs(Expr.Read(l.Trim('`').TrimStart('=')).Value - want) > 1e-9); Is(first == bad.Right, $"{at}line {first}"); Close(want, -1, 1e-9, "the right answer in Why");
             }
         });
+        yield return ("compound-angle-ladder: the ladder can be climbed, and only the right hands count", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("compound-angle-ladder", seed); var random = new Random(seed); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "turn the hands first"); b.Press("turn").Wait(2);
+                for (int n = 0; n < 4; n++)
+                {
+                    int a = 10 + 5 * random.Next(33), c = 10 + 5 * random.Next(15); if (a == c) a += 5; b.Set("alpha", a).Set("beta", c);
+                    var pairs = n == 0 ? new[] { (0, 0) } : new[] { (0, 0), (0, 1), (1, 0), (1, 1) }; int good = 0;
+                    foreach (var (i, j) in pairs) if (b.E.Table.Rows.Count == n) { if (n > 0) { ((LabChoice)b.E.Controls.First(x => x.Id == "first")).Set(i); ((LabChoice)b.E.Controls.First(x => x.Id == "second")).Set(j); } b.Wait(0.05); b.E.Record(); if (b.E.Table.Rows.Count > n) good++; }
+                    Is(good == 1, "one pair of hands"); var row = b.E.Table.Rows[n]; double v = Expr.Read(row[0].Text.Trim('`').Replace("alpha", "x").Replace("beta", "y")).At(l => l == "x" ? a : c); Close(row[1].Number, v, 1e-9, row[0].Text); Close(row[2].Number, v, 1e-9, "with the rule");
+                    // The hands in the scene stand as far apart as the angle in the cosine.
+                    var hands = b.E.Scene.Props.Where(x => x.Model.Name == "TrigonometryHand").ToArray(); b.Wait(2); Close(Math.Cos((hands[0].Turn.Z - hands[1].Turn.Z) * D), v, 1e-9, "the hands");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total <= 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("compound-angle-ladder: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("compound-angle-ladder", seed); string at = $"seed {seed}: "; Expr In(string t) => Expr.Read(t.Replace("alpha", "x").Replace("beta", "y"));
+                foreach (var c in new[] { "Exact value of a new angle", "Read the formula backwards" }) { var q = b.Q(c); Close(Expr.Read(q.Reply.Model).Value, Expr.Read(Notation.Split(q.Ask)[1]).Value, 1e-9, at + q.Ask); foreach (var l in q.Working()) Close(Expr.Read(l.Trim('`').Split('=').Last()).Value, Expr.Read(q.Reply.Model).Value, 1e-9, at + l); }
+                // The last line of the derivation is equal to the first, for some angles; the line to leave out is not.
+                var d = b.Q("Derive another formula").Steps; var left = In(d.Lines[0].Trim('`').Split('=')[0]); foreach (var l in d.Lines) Is(Expr.Same(left, In(l.Trim('`').Split('=').Last())), at + l); Is(!Expr.Same(left, In(d.Extra[0].Trim('`').TrimStart('='))), "the wrong line");
+                // Search for the two angles, and work out the ratio with them.
+                var two = b.Q("Two angles from two ratios"); var m = Notation.Split(two.Ask); double Find(double sin, string range) { var line = NumberLine.Read(range); double low = 0, best = 9; for (double t = 0.005; t < 360; t += 0.01) if (line.Has(t) && Math.Abs(Math.Sin(t * D) - sin) < best) { best = Math.Abs(Math.Sin(t * D) - sin); low = t; } return low; }
+                double a = Find(NumbersIn(m[1].Split('=')[1]).x, m[3]), e = Find(NumbersIn(m[5].Split('=')[1]).x, m[7]); Close(In(m[9]).At(l => l == "x" ? a : e), Expr.Read(two.Reply.Model).Value, 3e-4, at + two.Ask);
+                Close(Expr.Read(two.Working().Last().Trim('`').Split('=')[1]).Value, Expr.Read(two.Reply.Model).Value, 1e-9, at + two.Working().Last());
+            }
+        });
+        yield return ("identity-balance: right cards keep it level, wrong cards tip it, and it is undefined where the graph has a gap", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("identity-balance", seed); var beam = b.E.Scene.Props.First(p => p.Model.Name == "TrigonometryBalance")["Beam"];
+                for (int round = 0; round < 3; round++)
+                {
+                    // The beam needs time to swing, so its swing is watched once for each identity. Everything else is checked every time.
+                    var sides = b.E.Formula().Trim('`').Split('='); Expr left = Expr.Read(sides[0]), right = Expr.Read(sides[1]); bool watch = seen.Add(sides[0]);
+                    while (b.E.Controls.OfType<LabChoice>().FirstOrDefault(c => c.Visible()) is LabChoice card)
+                    {
+                        // Try each card. It moves the proof on exactly when it is equal to the right side for every x, but tried with the wrong cards first.
+                        var order = card.Options.Select((o, i) => (o, i)).OrderBy(o => Expr.Same(Expr.Read(o.o.Trim('`')), right)).ToArray(); Is(order.Count(o => Expr.Same(Expr.Read(o.o.Trim('`')), right)) == 1, $"one right card in {string.Join(" ", card.Options)}");
+                        for (int n = 0; n < 3; n++)
+                        {
+                            card.Set(order[n].i); bool tips = false; if (watch) foreach (double x in new[] { 20, 65, 100, 160, 200, 250, 310 }) { b.Set("x", x).Wait(2.5); if (Math.Abs(beam.Turn.Z) > 0.5) tips = true; } else b.Wait(0.1);
+                            Is((!watch || tips == n < 2) && card.Visible() == n < 2, $"{order[n].o} for {sides[0]} = {sides[1]}");
+                        }
+                    }
+                    // The denominators in the identity: undefined is where one of them is 0. It is found here by the values beside x, which jump or are the same limit, and by 0 in a denominator.
+                    var under = new List<Expr>(); void Walk(Expr e) => e.Walk(q => { if (q.Op == "/") under.Add(q.Of[1]); if (q.Op == "tan") under.Add(Expr.Read("cos x")); }); Walk(left); Walk(right); int found = 0;
+                    for (int x = 0; x <= 360; x += 5) { b.Set("x", x).Wait(0.03); bool zero = under.Any(u => Math.Abs(u.At(_ => x)) < 1e-9); Is((b.Read("Left pan") == "undefined") == zero, $"{sides[0]} = {sides[1]} at {x}°"); if (zero && found++ == 0) b.Record(); }
+                    Is(found > 0 && b.E.Table.Rows.Count == round + 1, "recorded"); if (round < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total <= 16, $"{b.E.Total} marks");
+            }
+            Is(seen.Count == 7, $"{seen.Count} of 7 identities");
+        });
+        yield return ("identity-balance: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("identity-balance", seed); string at = $"seed {seed}: "; var forms = b.Q("The three forms of cos 2x"); for (int i = 0; i < 5; i++) Is(forms.Rights.Contains(i) == Expr.Same(Expr.Read("cos 2x"), Expr.Read(forms.Options[i].Trim('`'))), forms.Options[i]);
+                foreach (var c in new[] { "Derive a double angle", "Prove an identity" })
+                {
+                    var q = b.Q(c); string Clean(string l) => l.Trim('`').Replace("\"LHS\"", "").Replace("= \"RHS\"", "").Trim(); var first = Expr.Read(Clean(q.Steps.Lines[0]).Split('=').Last());
+                    foreach (var l in q.Steps.Lines) foreach (var part in Clean(l).Split('=').Where(p => p.Trim() != "")) Is(Expr.Same(first, Expr.Read(part)), at + l); Is(!Expr.Same(first, Expr.Read(Clean(q.Steps.Extra[0]).TrimStart('='))), at + "the wrong line " + q.Steps.Extra[0]);
+                }
+                var two = b.Q("Double angle from one ratio"); var m = Notation.Split(two.Ask); var line = NumberLine.Read(m[3]); double s = NumbersIn(m[1].Split('=')[1]).x, best = 9, angle = 0; foreach (double step in new[] { 0.05, 0.0005 }) { double low = step == 0.05 ? 90.0005 : angle - 0.05, high = step == 0.05 ? 270 : angle + 0.05; for (double t = low; t < high; t += step) if (line.Has(t) && Math.Abs(Math.Sin(t * D) - s) < best) { best = Math.Abs(Math.Sin(t * D) - s); angle = t; } }
+                Close(Expr.Read(m[5].Replace("theta", "x")).At(_ => angle), Expr.Read(two.Reply.Model).Value, 1e-3, at + two.Ask);
+                var none = b.Q("Where an expression is undefined"); var under = ((Func<Expr>)(() => { Expr d = null; Expr.Read(Notation.Split(none.Ask)[5]).Walk(e => { if (e.Op == "/") d = e.Of[1]; }); return d; }))(); string all = string.Join(" or ", Enumerable.Range(1, 179).Where(t => Math.Abs(under.At(_ => t)) < 1e-9).Select(t => $"x = {t}°")); Is(none.Reply.Judge(all).Is == Judged.Right, $"{at}{none.Ask}: {all}");
+                var value = b.Q("Read a double angle backwards"); Close(Expr.Read(Notation.Split(value.Ask)[1]).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + value.Ask); Close(Expr.Read(value.Working()[0].Trim('`').TrimStart('=')).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + value.Working()[0]);
+            }
+        });
+        yield return ("general-solution-coil: only the general solution can be recorded", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var b = new Bench("general-solution-coil", seed); var random = new Random(seed);
+                for (int n = 0; n < 3; n++)
+                {
+                    var eq = Notation.Split(b.Read("The equation"))[1].Split('='); var f = Expr.Read(eq[0].Replace("theta", "x")); double m = Expr.Read(eq[1]).Value; bool On(double t) => Math.Abs(f.At(_ => t) - m) < 1e-9; var turn = Enumerable.Range(0, 72).Select(i => i * 5.0).Where(On).ToArray(); Is(turn.Length == 2, b.Read("The equation"));
+                    b.Pick("period", n == 2 ? "360°" : "180°"); b.Set("first", turn[0]); if (n < 2) b.Set("second", turn[1]); b.Wait(0.1); b.E.Record(); Is(b.E.Table.Rows.Count == n, "the wrong period must not count");
+                    b.Pick("period", n == 2 ? "180°" : "360°"); if (n < 2) { b.Set("second", turn[0]).Wait(0.1); b.E.Record(); Is(b.E.Table.Rows.Count == n, "one family is not enough"); b.Set("second", turn[1] - 360 * random.Next(2)); }
+                    foreach (var view in new[] { "a circle", "a graph", "a coil" }) b.Pick("look", view).Wait(1.2); b.Record(); Is(b.E.Table.Rows.Count == n + 1, "recorded");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total <= 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("general-solution-coil: the answers solve the equations, and no solution is missing", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("general-solution-coil", seed);
+                foreach (var c in new[] { "General solution with sin or cos", "General solution with tan", "General solution of a double angle", "An equation with sin and cos" })
+                {
+                    // Walk along two turns and collect every place where left − right changes sign, and compare with the families.
+                    var q = b.Q(c); var sides = Notation.Split(q.Ask)[1].Split('='); Expr l = Expr.Read(sides[0]), r = Expr.Read(sides[1]); double G(double t) => l.At(_ => t) - r.At(_ => t); var found = new List<double>();
+                    for (double t = -179.77; t < 540; t += 1.01) { double u = t + 1.01, p = G(t), s = G(u); if (p * s < 0 && Math.Abs(p) < 0.5 && Math.Abs(s) < 0.5) { for (int i = 0; i < 40; i++) { double h = (t + u) / 2; if (G(h) * p > 0) t = h; else u = h; } found.Add(t); t = u; } }
+                    var mine = new List<double>(); foreach (var part in q.Reply.Model.Replace("x =", "").Split(new[] { " or " }, StringSplitOptions.None)) { var e = Expr.Read(part); for (int k = -20; k <= 20; k++) { double v = e.At(_ => k); if (v > -179.77 && v < 540) mine.Add(v); } }
+                    mine = mine.Select(v => Math.Round(v, 2)).Distinct().OrderBy(v => v).ToList(); Is(mine.Count == found.Count, $"seed {seed}: {q.Ask}: {mine.Count} and {found.Count}"); for (int i = 0; i < mine.Count; i++) Close(mine[i], found[i], 0.02, $"seed {seed}: {q.Ask}");
+                }
+                var inside = b.Q("An equation that factorises"); var eq = Expr.Read(Notation.Split(inside.Ask)[3].Split('=')[0]); string all = string.Join(" or ", Enumerable.Range(-180, 361).Where(t => Math.Abs(eq.At(_ => t)) < 1e-9)); Is(inside.Reply.Judge(all).Is == Judged.Right, $"seed {seed}: {inside.Ask} {all}");
+            }
+        });
+        yield return ("wave-printer: each order can be read from its marked points, and only the right print counts", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("wave-printer", seed);
+                for (int n = 0; n < 3; n++)
+                {
+                    b.Wait(0.05); b.E.Record(); Is(b.E.Table.Rows.Count == n, "the starting print must not count");
+                    var at = b.E.Scene.Signs.Where(s => s.Visible && s.Text.StartsWith("`(")).Select(s => NumbersList(s.Text)).ToArray(); double hi = at.Max(p => p[1]), lo = at.Min(p => p[1]);
+                    // The highest and the lowest point give a and q; the distance between them gives k; the place of the highest point gives p.
+                    if (n == 0) { double x = at.First(p => p[1] == hi)[0]; b.Set("a", (hi - lo) / 2 * (x > 0 ? 1 : -1)).Set("q", (hi + lo) / 2); }
+                    else if (n == 1) { double x = at.First(p => p[1] == hi)[0], half = at.Min(p => p[1] == lo ? Math.Abs(p[0] - x) : 999), k = 180 / half; b.Set("a", (hi - lo) / 2).Set("k", k); double shift = -x; while (shift > 90) shift -= 360 / k; while (shift < -90) shift += 360 / k; b.Set("p", shift); }
+                    else { var up = at.First(p => p[0] != 0); b.Set("k", 45 / up[0]).Set("q", at.First(p => p[0] == 0)[1]); }
+                    b.Wait(0.1); b.Record(); var row = b.E.Table.Rows[n]; Close(row[5].Number, (n == 2 ? 180 : 360) / row[2].Number, 1e-9, "period"); if (n < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total <= 16, $"{b.E.Total} marks");
+            }
+        });
+        yield return ("wave-printer: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("wave-printer", seed); string at = $"seed {seed}: "; Expr Right(string t) => Expr.Read(t.Split('=')[1]);
+                var range = b.Q("Range"); var f = Right(Notation.Split(range.Ask)[1]); var all = Enumerable.Range(-360, 721).Select(x => f.At(_ => x)).ToArray(); var line = NumberLine.Read(range.Reply.Model); Is(line.Has(all.Max()) && line.Has(all.Min()) && !line.Has(all.Max() + 0.01) && !line.Has(all.Min() - 0.01), at + range.Ask);
+                var period = b.Q("Period"); var g = Right(Notation.Split(period.Ask)[1]); double T = Expr.Read(period.Reply.Model).Value; bool Repeats(double d) => Enumerable.Range(0, 30).All(i => { double x = 1.3 + i * 11.7, u = g.At(_ => x), v = g.At(_ => x + d); return Math.Abs(u - v) < 1e-6 * Math.Max(1, u * u); }); Is(Repeats(T) && !Repeats(T / 2) && !Repeats(T / 3), at + period.Ask + T);
+                var from = b.Q("Equation from a graph"); var h = Right(from.Reply.Model); var pts = Notation.Split(from.Ask).Where((t, i) => i % 2 == 1 && t.StartsWith("(")).Select(NumbersList).ToArray(); Is(pts.Length == 3, from.Ask); var values = Enumerable.Range(-720, 1441).Select(x => h.At(_ => x / 4.0)).ToArray();
+                foreach (var p in pts) Close(h.At(_ => p[0]), p[1], 1e-9, at + from.Ask); Close(values.Max(), pts[0][1], 1e-9, at + "highest"); Close(values.Min(), pts[2][1], 1e-9, at + "lowest"); double a0 = Math.Min(pts[0][0], pts[1][0]), a1 = Math.Max(pts[0][0], pts[1][0]); for (double x = a0 + 2; x < a1 - 1; x += 1) Is(h.At(_ => x) < pts[0][1] - 1e-9, "next to each other"); Is(pts.All(p => Math.Abs(p[0]) <= 180), "on the cloth");
+                var shift = b.Q("Shift a graph"); var n = NumbersList(shift.Ask); double by = n[0] * (shift.Ask.Contains("left") ? 1 : -1), up = n[1] * (shift.Ask.Contains("up") ? 1 : -1); var s0 = Right(Notation.Split(shift.Ask)[1]); var s1 = Right(shift.Reply.Model); foreach (double x in new[] { -77.0, 5, 131 }) Close(s1.At(_ => x - by), s0.At(_ => x) + up, 1e-9, at + shift.Ask);
+                var above = b.Q("Where one graph is above the other"); var m = Notation.Split(above.Ask); Expr u1 = Right(m[1]), u2 = Right(m[3]); var where = NumberLine.Read(above.Reply.Model); var inside = NumberLine.Read(m[9]); for (double x = -180; x <= 180; x += 0.5) if (inside.Has(x) && Math.Abs(u1.At(_ => x) - u2.At(_ => x)) > 1e-9) Is(where.Has(x) == u1.At(_ => x) > u2.At(_ => x), $"{at}{above.Ask} at {x}"); else if (!inside.Has(x) || Math.Abs(u1.At(_ => x) - u2.At(_ => x)) <= 1e-9) Is(!where.Has(x), $"{at} the end {x}");
+                var none = b.Q("When an equation has no solution"); var w = Expr.Read(Notation.Split(none.Ask)[3].Split('=')[0]); var no = NumberLine.Read(none.Reply.Model); var ws = Enumerable.Range(0, 361).Select(x => w.At(_ => x)).ToArray(); for (double t = -6; t <= 6; t += 0.25) Is(no.Has(t) == (t > ws.Max() + 1e-9 || t < ws.Min() - 1e-9), $"{at}{none.Ask} {t}");
+            }
+        });
     }
 }

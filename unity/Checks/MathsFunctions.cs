@@ -104,6 +104,81 @@ public static partial class LabTests
                 var ask = b.Q("How many people are needed").Ask; var price = Expr.Read(Notation.Split(ask)[1].Split('=')[1]); double limit = NumbersIn(ask.Split('R').Last()).x; int n = 1; while (!(price.At(_ => n) <= limit && price.At(_ => n) > 0)) n++; Close(NumbersIn(b.Q("How many people are needed").Reply.Model).x, n, 1e-9, "people"); Is(n <= 18, "a small bus: " + n);
             }
         });
+        // ---- exponential-pond
+        yield return FunctionsScenes("exponential-pond");
+        yield return ("exponential-pond: the dots give the rule, and a learner who uses it predicts every dam", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("exponential-pond", seed); var plane = b.E.Scene.Planes[0];
+                for (int dam = 0; dam < 3; dam++)
+                {
+                    // Read the three dots from the scene: take the part that does not change away, and find the number that multiplies.
+                    b.Wait(0.1); var y = new List<double>(); foreach (var s in b.E.Scene.Shapes.Where(s => s.Visible && s.Colour == "0F172A" && s.Points.Length == 14 * 8 * 3)) { var (px, py) = plane.Of(s.At); if (py > 0.1 && Math.Abs(px - Math.Round(px)) < 0.02) y.Add(py); }
+                    Is(y.Count == 3, $"seed {seed} dam {dam}: three dots, not {string.Join(" ", y)}"); double r = (y[2] - y[1]) / (y[1] - y[0]), stays = y[1] - (y[1] - y[0]) * r / (r - 1); int week = (int)NumbersList(b.E.Message.Split(new[] { "in week" }, StringSplitOptions.None)[1])[0]; double will = stays + (y[0] - stays) * Math.Pow(r, week);
+                    if (dam < 2) Close(stays, 0, 0.03, "no part that stays"); else Is(stays > 2.9 && stays < 5.1, "a part that stays: " + stays);
+                    int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, "predict first"); b.Set("flag", will).Press("run").Wait(8); Is(b.E.Message.StartsWith("Very good"), $"seed {seed} dam {dam}: {b.E.Message}"); b.Record(); Close(b.E.Table.Rows[dam][3].Number, will, 0.05, "the area"); if (dam < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("exponential-pond: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exponential-pond", seed); Func<double, double> F(string text) { var e = Expr.Read(text.Split('=')[1]); return x => e.At(_ => x); }
+                var g = F(Notation.Split(b.Q("Asymptote").Ask)[1]); double q = NumbersIn(b.Q("Asymptote").Reply.Model).x; Close(g(-40), q, 1e-6, "asymptote"); g = F(Notation.Split(b.Q("y-intercept").Ask)[3]); Close(g(0), NumbersIn(b.Q("y-intercept").Reply.Model).y, 1e-9, "y-intercept");
+                g = F(Notation.Split(b.Q("Range").Ask)[1]); q = g(-40); var range = NumberLine.Read(b.Q("Range").Reply.Model); for (double x = -3; x < 3; x += 0.4) Is(range.Has(g(x)) && !range.Has(2 * q - g(x)), "range"); Is(!range.Has(Math.Round(q)), "not the asymptote");
+                var many = b.Q("Which graphs decrease"); for (int i = 0; i < many.Options.Length; i++) { var f = F(Notation.Split(many.Options[i])[1]); bool falls = Enumerable.Range(-20, 40).All(k => f(k / 4.0 + 0.25) < f(k / 4.0)); Is(falls == many.Rights.Contains(i), many.Options[i]); }
+                var parts = Notation.Split(b.Q("Find the equation").Ask); var h = F(b.Q("Find the equation").Reply.Model); double hq = NumbersIn(parts[3]).x; foreach (var pt in new[] { NumbersIn(parts[5]), NumbersIn(parts[7]) }) Close(h(pt.x), pt.y, 1e-9, "h goes through the point"); Close(Math.Min(Math.Abs(h(60) - hq), Math.Abs(h(-60) - hq)), 0, 1e-6, "h has the asymptote");
+                var k0 = F(Notation.Split(b.Q("x-intercept").Ask)[3]); Close(k0(NumbersIn(b.Q("x-intercept").Reply.Model).x), 0, 1e-9, "root"); var w = b.Q("Doubling backwards"); double full = NumbersIn(w.Ask).x; Close(Math.Pow(2, NumbersIn(w.Reply.Model).x) / Math.Pow(2, full), 0.25, 1e-9, "a quarter");
+            }
+        });
+        // ---- graph-shifter
+        yield return FunctionsScenes("graph-shifter");
+        yield return ("graph-shifter: every part can be done in the fewest moves, and never in fewer", () =>
+        {
+            string[] moves = { "1 up", "1 down", "1 left", "1 right", "Flip over the x-axis", "Flip over the y-axis", "Twice as high" };
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("graph-shifter", seed); var plane = b.E.Scene.Planes[0]; var shapes = b.E.Scene.Shapes;
+                for (int part = 0; part < 5; part++)
+                {
+                    // The goal is read from the chalk line that is drawn: x and y of its dashes. Then we search with our own numbers.
+                    b.Wait(0.1); var line = shapes.First(s => s.Colour == "F59E0B" && s.Visible); var dots = Enumerable.Range(0, line.Points.Length / 12).Select(i => plane.Of(new V3((line.Points[i * 12] + line.Points[i * 12 + 6]) / 2, (line.Points[i * 12 + 1] + line.Points[i * 12 + 7]) / 2, 0))).Where((_, i) => i % 3 == 0).ToArray(); Is(dots.Length > 6, "a chalk line");
+                    var f = Expr.Read(Notation.Split(b.E.Message)[1].Split('=')[1]); double F(double x) => f.At(_ => x); int best = (int)NumbersList(b.E.Message.Split(':').Last())[0];
+                    bool Fits(Func<double, double> g) => dots.All(d => { double u = g(d.x), v = Math.Min(Math.Abs(u - d.y), Math.Min(Math.Abs(g(d.x - 0.03) - d.y), Math.Abs(g(d.x + 0.03) - d.y))); return v < 0.25 + 0.0 * u; });
+                    List<int> found = null; var edge = new List<(List<int> way, Func<double, double> g)> { (new List<int>(), F) }; int tried = 0;
+                    for (int n = 0; n <= best && found == null; n++)
+                    {
+                        foreach (var (way, g) in edge) if (Fits(g)) { found = way; break; }
+                        if (found != null || n == best) break; var next = new List<(List<int>, Func<double, double>)>();
+                        foreach (var (way, g) in edge) for (int m = 0; m < 7; m++)
+                        {
+                            if (way.Count > 0 && (m ^ 1) == way.Last() && m < 4 || way.Count > 0 && m >= 4 && m < 6 && way.Last() == m || way.Count(k => k == m) > 4) continue; if (tried++ > 60000) break;
+                            Func<double, double> h = m == 0 ? x => g(x) + 1 : m == 1 ? x => g(x) - 1 : m == 2 ? x => g(x + 1) : m == 3 ? x => g(x - 1) : m == 4 ? x => -g(x) : m == 5 ? x => g(-x) : (Func<double, double>)(x => 2 * g(x)); next.Add((way.Append(m).ToList(), h));
+                        }
+                        edge = next;
+                    }
+                    Is(found != null && found.Count == best, $"seed {seed} part {part + 1}: best {best}, found {found?.Count}"); int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, "not at the start");
+                    foreach (int m in found) b.Pick("move", moves[m]).Wait(0.2); b.Wait(0.6); Is(b.E.Message.Contains("covers the chalk line"), b.E.Message); b.Record(); Close(b.E.Table.Rows[rows][3].Number, best, 0, "moves");
+                    var said = Notation.Split(b.E.Table.Rows[rows][2].Text)[1]; if (part < 4) b.Press("next");
+                }
+                if (seed <= 5) { b.AnswerAll(); Is(b.E.Percent == 100, "100%"); }
+            }
+        });
+        yield return ("graph-shifter: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("graph-shifter", seed); var ask = Notation.Split(b.Q("Flip and move up").Ask); var f = Expr.Read(ask[1].Split('=')[1]); double up = NumbersIn(ask[4].Substring(ask[4].IndexOf("moved"))).x; var g = Expr.Read(b.Q("Flip and move up").Reply.Model.Split('=')[1]); foreach (double x in new[] { -1.4, 0, 2.2 }) Close(g.At(_ => x), -f.At(_ => x) + up, 1e-9, "flip, then up");
+                // A line through the given point stands for f. The image must lie on g, and f must be used at the given point.
+                ask = Notation.Split(b.Q("Image of a point").Ask); var p = NumbersIn(ask[1]); var img = NumbersIn(b.Q("Image of a point").Reply.Model); string rule = ask[5].Split('=')[1]; int open = rule.IndexOf('('), close = rule.IndexOf(')'); double inside = Expr.Read(rule.Substring(open + 1, close - open - 1)).At(_ => img.x); Close(inside, p.x, 1e-9, "x of the image"); Close(Expr.Read("y" + rule.Substring(close + 1)).At(_ => -p.y), img.y, 1e-9, "y of the image");
+                ask = Notation.Split(b.Q("Reflection in the y-axis").Ask); f = Expr.Read(ask[1].Split('=')[1]); double low = Enumerable.Range(-800, 1601).Select(i => i / 100.0).OrderBy(x => f.At(_ => -x)).First(); var top = NumbersIn(b.Q("Reflection in the y-axis").Reply.Model); Close(low, top.x, 1e-9, "turning point"); Close(f.At(_ => -low), top.y, 1e-9, "turning point");
+                ask = Notation.Split(b.Q("Range after a flip").Ask); var had = NumberLine.Read(ask[3]); var has = NumberLine.Read(b.Q("Range after a flip").Reply.Model); double add = Expr.Read(ask[5].Split('=')[1].Replace("-f(x)", "0")).Value; for (double y = -15.5; y < 16; y++) Is(had.Has(y) == has.Has(-y + add), "range");
+                var o = b.Q("Inside the bracket"); double move = -Expr.Read(Notation.Split(o.Ask)[1].Split('(', ')')[3].Replace("x", "0")).Value; Is(o.Options[o.Right] == $"Move it {Math.Abs(move)} units {(move > 0 ? "to the right" : "to the left")}", o.Options[o.Right]);
+            }
+        });
     }
 
     /// <summary>Every Show and Prove leaves a whole scene with readable names, and Show does not give the answer away.</summary>

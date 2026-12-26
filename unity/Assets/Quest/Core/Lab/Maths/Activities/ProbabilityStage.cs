@@ -66,7 +66,7 @@ namespace Quest.Lab
             time += dt; double left = Speed * dt; V3 way = V3.Zero;
             while (path.Count > 0 && left > 0) { var d = path[0] - Ground; if (d.Length <= left + 1e-9) { left -= d.Length; Ground = path[0]; path.RemoveAt(0); if (d.Length > 1e-6) way = d; } else { Ground = Ground + d.Unit * left; way = d; left = 0; } }
             double to = Walking && way.Length > 1e-9 ? Math.Atan2(-way.X, -way.Z) * 180 / Math.PI : 0, now = Prop.Turn.Y, off = ((to - now) % 360 + 540) % 360 - 180;
-            Prop.Turn = new V3(0, now + off * (1 - Math.Exp(-12 * dt)), 0); Show();
+            Prop.Turn = new V3(0, (now + off * (1 - Math.Exp(-12 * dt))) % 360, 0); Show();
         }
     }
 }
