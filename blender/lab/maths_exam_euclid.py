@@ -215,3 +215,36 @@ def EuclidExamStringBoard():
     for x, y, c in ((-5.4, -1.7, "DC2626"), (-3.9, -1.5, "1D4ED8"), (4.6, -1.6, "F4B740"), (6.0, -1.4, "047857")):
         spools += [tube("spool", 0.42, 0.8, (x, y, -4.86), mat("Matte", c), axis="Z", seg=24)] + [tube("end", 0.55, 0.1, (x, y, z), mat("Matte", "E9D5B0"), axis="Z", seg=24) for z in (-5.26, -4.42)]
     join("Spools", spools)
+
+
+# ---- the sailing boat -----------------------------------------------------------------------------------------------------
+@model
+def EuclidExamBay():
+    """Room: a quiet bay with low hills. The water lies at a height of -4.45."""
+    rnd = random.Random(47)
+    join("Sky", [box("sky", (360, 0.1, 220), (0, 95, 40), mat("Flat", "D6ECF8"))])
+    join("Sea", [box("sea", (300, 96, 0.3), (0, 42, -4.6), mat("Matte", "8EC3D9"))])
+    hills = []
+    for outline, y, c in (([(-90, 0), (-66, 7), (-48, 5), (-30, 10), (-10, 6.5), (8, 9), (30, 5.5), (52, 11), (74, 6), (92, 0)], 88, "B9CDD3"), ([(-80, 0), (-56, 3.4), (-34, 2.2), (-14, 4.4), (12, 2.6), (34, 5), (60, 2.4), (84, 0)], 82, "A9C3A0")):
+        hill = side_profile("hill", outline, 3, mat("Matte", c), bevel=0.2)
+        hill.location = (0, y, -4.7)
+        hills.append(hill)
+    join("Hills", hills)
+    join("Waves", [box("wave", (rnd.uniform(1.0, 3.2), 0.12, 0.05), (rnd.uniform(-24, 24), rnd.uniform(-2, 40), -4.43), mat("Matte", "B9DEEC")) for _ in range(70)])
+
+
+@model
+def EuclidExamBoat():
+    """A wooden boat from the side. The top of its hull is at -3.5. The part Mast is 1 high and stands at the origin: stretch it."""
+    hull = side_profile("hull", [(-6.3, -3.42), (-4.0, -3.62), (4.4, -3.62), (6.9, -3.3), (5.6, -4.8), (-5.5, -4.8)], 2.0, mat("Paint", "B4532A"), bevel=0.06)
+    hull.location = (0, 1.9, 0)
+    rim = side_profile("rim", [(-6.35, -3.26), (-4.0, -3.46), (4.4, -3.46), (7.0, -3.12), (6.9, -3.36), (4.4, -3.68), (-4.0, -3.68), (-6.3, -3.46)], 2.2, mat("Paint", "F3E3C3"), bevel=0.02)
+    rim.location = (0, 1.9, 0)
+    join("Hull", [hull, rim])
+    join("Mast", [box("mast", (0.24, 0.24, 1.0), (0, 1.0, 0.5), mat("Matte", "A9743F"))])
+
+
+@model
+def EuclidExamFlagpole():
+    """A pole on the left of a flag. The flag's left edge is at x = -6.65."""
+    join("Pole", [tube("pole", 0.16, 24, (-6.9, 0.3, -6.6), mat("Paint", "E5E7EB"), axis="Z", seg=16)] + [tube("ring", 0.24, 0.16, (-6.9, 0.3, z), mat("Metal", "B08D57"), axis="Z", seg=16) for z in (-4.1, 4.1)])
