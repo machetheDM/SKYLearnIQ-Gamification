@@ -40,7 +40,7 @@ only its own section.
 | Sigma notation: reading it, writing it, counting the terms | `sigma-conveyor`, `exam-patterns-sigma-shelves`\* |
 | Sum of an arithmetic series: proof and use, with S<sub>n</sub> = n/2[2a + (n − 1)d] and with S<sub>n</sub> = n/2(a + l) | `stadium-rows`, `exam-patterns-stadium-block`\*, `exam-patterns-sigma-shelves`\* |
 | T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub>: a term when the sum is given | `sigma-conveyor` |
-| Sum of a geometric series: proof and use | `geometric-strips`\*, `exam-patterns-savings-chain`\* |
+| Sum of a geometric series: proof and use | `geometric-strips`, `exam-patterns-savings-chain`\* |
 | Convergence: the condition −1 < r < 1, and the values of x for which a series converges | `bouncing-ball-series`, `exam-patterns-converge-x`\* |
 | The sum to infinity, recurring decimals | `bouncing-ball-series`, `exam-patterns-bounce-forever`\* |
 | Mixed patterns: an arithmetic and a geometric sequence together | `exam-patterns-two-in-one`\* |
@@ -55,9 +55,12 @@ only its own section.
 | Exponential graph: asymptote, increasing and decreasing | `exponential-pond`, `exam-functions-exponential-parabola`\* |
 | Transformations: f(x) + q, f(x + p), −f(x), f(−x), af(x) | `graph-shifter`, `exam-functions-shift-reflect`\* |
 | Average gradient; where a graph increases or decreases | `average-gradient-road`\*, `exam-functions-bridge-cable`\* |
-| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`\*, `exam-functions-line-parabola`\*, `exam-functions-exponential-parabola`\* |
-| Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`\*, `exam-functions-mirror-parabola`\*, `exam-functions-inverse-line`\* |
-| Definition of a logarithm; graph of y = log<sub>b</sub> x for b > 1 and 0 < b < 1 | `log-ladder`\*, `exam-functions-log-graph`\*, `exam-functions-log-inverse`\* |
+| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`\*, `exam-functions-exponential-parabola`\* |
+| Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`, `exam-functions-mirror-parabola`\*, `exam-functions-inverse-line`\* |
+| Definition of a logarithm; graph of y = log<sub>b</sub> x for b > 1 and 0 < b < 1 | `log-ladder`, `exam-functions-log-graph`\*, `exam-functions-log-inverse`\* |
+| Domain, range, intercepts and asymptotes of the inverse next to those of the function; f<sup>−1</sup>(x) against 1/f(x); the inverse written as x = f(y) | `mirror-inverse` |
+| Inequalities solved from a graph, such as log<sub>2</sub> x ≤ 3 or 2<sup>x</sup> > 8; the domain x > 0 in the answer | `log-ladder` |
+| The notation f(−x), −f(x), f(x + a) and f(x) + q: what each one does to a given graph and its turning point, without the equation | `compare-graphs` |
 
 ### Finance, growth and decay (15 marks)
 
@@ -156,8 +159,8 @@ only its own section.
 | Cyclic quadrilaterals (examinable proof), exterior angle, converses | `cyclic-quad-hinges`, `exam-euclid-cyclic-proof`\*, `exam-euclid-prove-cyclic`\* |
 | Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`, `exam-euclid-tangent-chord`\*, `exam-euclid-prove-tangent`\* |
 | Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`\*, `exam-euclid-proportion-proof`\* |
-| Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`\*, `exam-euclid-similar-circle`\*, `exam-euclid-similar-proof`\* |
-| Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`\*, `exam-euclid-proportion`\* |
+| Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`\*, `exam-euclid-similar-proof`\* |
+| Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`, `exam-euclid-proportion`\* |
 | The accepted reasons | `chord-and-centre`, `angle-at-centre`, `exam-euclid-circle-angles`\*, `exam-euclid-prove-cyclic`\* |
 
 ## Not examined, so not built as exam problems

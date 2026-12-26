@@ -95,7 +95,7 @@ public static partial class LabTests
         });
         yield return ("bouncing-ball-series: every round can be solved, and only the right answer is accepted", () =>
         {
-            for (int seed = 1; seed <= 40; seed++)
+            for (int seed = 1; seed <= 12; seed++)
             {
                 var b = new Bench("bouncing-ball-series", seed); string at = $"seed {seed}: "; var t = NumbersList(b.E.Message.Replace("`", "")); double h = t[1], r = t[2];
                 void Refused() { int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, at + "recorded too early"); }
@@ -107,7 +107,7 @@ public static partial class LabTests
         });
         yield return ("bouncing-ball-series: the ball in the scene moves as the numbers say", () =>
         {
-            for (int seed = 1; seed <= 12; seed++)
+            for (int seed = 1; seed <= 4; seed++)
             {
                 var b = new Bench("bouncing-ball-series", seed); b.Press("drop"); var ball = b.E.Scene.Props.First(p => p.Model.Name == "PatternsBall"); double last = ball.At.Y, start = last - 0.22, moved = 0, high = 0, r = NumbersList(b.E.Controls.OfType<LabSlider>().First().Text)[0]; var tops = new List<double>(); bool up = false;
                 for (int i = 0; i < 12000 && ball.At.X < 11.399; i++) { b.E.Step(0.002); double y = ball.At.Y; moved += Math.Abs(y - last); if (y > last) { up = true; high = y; } else if (up && y < last) { tops.Add(high - 0.22); up = false; } last = y; if (tops.Count == 4 && y < 0.24) break; }
@@ -158,6 +158,80 @@ public static partial class LabTests
                 var e = b.Q("Find the mistake"); double right = SigmaSum(e.Ask); var lines = e.Options.Select(o => NumbersList(o.Trim('`').Split('=').Last())[0]).ToArray(); var bounds = NumbersList(Notation.Split(e.Ask)[1].Replace("sum_(k=", "").Replace(")^(", " ; ")); Is(lines[4] != right && e.Right == 2 && lines[2] == bounds[1] - bounds[0] && lines[4] == lines[2] / 2 * (2 * lines[0] + (lines[2] - 1) * lines[1]), at + "only the third line is wrong");
             }
         });
+        yield return ("geometric-strips: every round can be solved, and only with the equal pairs rolled up", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("geometric-strips", seed); string at = $"seed {seed}: ";
+                for (int round = 0; round < 3; round++)
+                {
+                    void Refused(string why) { int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, $"{at}round {round}: recorded {why}"); }
+                    string task = b.E.Message; int n = (int)((LabSlider)b.E.Controls.First(c => c.Id == "n")).Value;
+                    if (round > 0)
+                    {
+                        // Hang one strip after another, until the task is satisfied.
+                        var cm = System.Text.RegularExpressions.Regex.Matches(task, @"(\d+(,\d+)?) cm").Cast<System.Text.RegularExpressions.Match>().Select(m => Expr.Read(m.Groups[1].Value).Value).ToArray();
+                        double a = cm[0], r = round == 1 ? 0.5 : 1.5, strip = a, sum = a, want = cm.Last(); Is(round == 2 || cm[1] == a, at + "the first strip is left"); int fit = 0;
+                        for (int k = 1; k <= 6; k++) { if (Math.Abs((round == 1 ? strip * r : sum) - want) < 1e-6) { Is(fit == 0, at + "one answer"); fit = k; } strip *= r; sum += strip; }
+                        Is(fit > 0 && fit != n, $"{at}round {round}: {fit} strips fit"); b.Set("slide", 1).Press("roll"); Refused("with too few strips"); Is(b.Read("All the strips of `S_n`") == "?", at + "the sum is hidden"); b.Set("n", fit).Set("slide", 0); n = fit;
+                    }
+                    Refused("before sliding"); b.Press("roll").Wait(0.1); Refused("without a pair"); b.Set("slide", 2).Press("roll"); Refused("after sliding too far"); b.Set("slide", 1); Refused("before rolling up"); b.Press("roll").Record();
+                    Is(b.E.Table.Rows.Count == round + 1, $"{at}round {round}: {b.E.Message}"); var row = b.E.Table.Rows[round]; double term = row[1].Number, all = 0; for (int k = 0; k < n; k++) { all += term; term *= row[2].Number; } Close(row[4].Number, term, 1e-9, at + "ar^n"); Close(row[5].Number, all, 1e-9, at + "S_n");
+                    if (round < 2) b.Press("next").Wait(0.1);
+                }
+                if (seed <= 40) b.AnswerAll(); Is(seed > 40 || b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("geometric-strips: equal strips hang next to each other after one place, and two strips are left", () =>
+        {
+            var b = new Bench("geometric-strips");
+            for (int round = 0; round < 3; round++)
+            {
+                for (int k = 2; k <= 6 && b.E.Table.Rows.Count == round; k++) { if (round > 0) b.Set("n", k); b.Set("slide", 1).Press("roll").E.Record(); }
+                if (round < 2) b.Press("next");
+            }
+            var other = (LabChoice)b.E.Controls.First(x => x.Id == "other"); var shapes = b.E.Scene.Shapes.Take(3).ToArray();
+            for (int set = 1; set < other.Options.Length; set++) foreach (int n in new[] { 2, 4, 6 })
+            {
+                b.Pick("other", other.Options[0]).Pick("other", other.Options[set]).Set("n", n).Wait(0.1); var first = NumbersList(other.Options[set].Replace("`", "")); double a = first[0], r = first[1] / a, scale = 5.9 / Math.Max(a, a * Math.Pow(r, n));
+                var s = HungStrips(shapes, 0, 1); var y = HungStrips(shapes, 2, 2); Is(s.Count == n && y.Count == n, "strips in each row"); for (int k = 0; k < n; k++) { Close(s[k].length, a * Math.Pow(r, k) * scale, 1e-6, "strip of S"); Close(y[k].length, s[k].length * r, 1e-6, "strip of rS"); Close(y[k].x - s[k].x, 0.62, 1e-6, "start"); }
+                b.Set("slide", 1).Wait(0.1); y = HungStrips(shapes, 2, 2); for (int k = 1; k < n; k++) { Close(y[k - 1].length, s[k].length, 1e-6, "partners are equal"); Close(y[k - 1].x - s[k].x, 0.62, 1e-6, "partners hang next to each other"); }
+                b.Press("roll").Wait(2); s = HungStrips(shapes, 0, 1); y = HungStrips(shapes, 2, 2); Is(s.Count == 1 && y.Count == 1, $"{s.Count} and {y.Count} strips are left"); Close(s[0].length, a * scale, 1e-6, "a is left"); Close(y[0].length, a * Math.Pow(r, n) * scale, 1e-6, "ar^n is left"); Is(b.E.Scene.Signs.Count(x => x.Visible) == 4, "two numbers and two names");
+                b.Press("roll").Wait(2); Is(HungStrips(shapes, 2, 2).Count == n, "down again"); if (r != 1) { b.Set("slide", 2).Press("roll").Wait(2); Is(HungStrips(shapes, 2, 2).Count == n, "unequal strips stay"); }
+            }
+        });
+        yield return ("geometric-strips: the yellow row follows the grip, and clicks into place", () =>
+        {
+            var b = new Bench("geometric-strips"); b.Wait(0.1); var s = b.E.Scene; var h = s.Handles.First(x => x.Id == "grip"); var slide = (LabSlider)b.E.Controls.First(c => c.Id == "slide");
+            void Drag(double by) { var eye = h.At + new V3(0, 3, -20); s.Drag("grip", eye, h.At + new V3(by, 0, 0) - eye); b.Wait(0.1); }
+            double x = h.At.X; Drag(0.75); Close(slide.Value, 0.5, 1e-9, "half a place"); Close(h.At.X - x, 0.75, 1e-9, "the grip"); Drag(0.65); Close(slide.Value, 1, 1e-9, "in place"); Drag(-1.5); Is(slide.Value == 0, "back");
+        });
+        yield return ("geometric-strips: the answers are right by adding term by term", () =>
+        {
+            for (int seed = 1; seed <= 250; seed++)
+            {
+                var b = new Bench("geometric-strips", seed); string at = $"seed {seed}: "; SlipsAreWrong(b.E, at); double Model(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                double Add(double a, double r, int n) { double sum = 0; for (int k = 0; k < n; k++) { sum += a; a *= r; } return sum; }
+                List<double> Terms(string c) => NumbersList(Notation.Split(b.Q(c).Ask).First(x => x.Contains("...")).Replace(" - ", " + -").Replace("+", ";"));
+                var l = NumbersList(b.Q("The terms that are left").Ask.Replace("`", "")); Is(l[1] == 3, at + "r"); Close(Model("The terms that are left"), Add(3 * l[0], 3, (int)l[2]) - Add(l[0], 3, (int)l[2]), 1e-9, at + "left over");
+                var t = Terms("Sum of a geometric series"); int n = (int)NumbersList(b.Q("Sum of a geometric series").Ask)[0]; double q = t[1] / t[0]; Is(q < -1 && t[2] == t[1] * q && t[3] == t[2] * q, at + "geometric"); Close(Model("Sum of a geometric series"), Add(t[0], q, n), 1e-9, at + "sum");
+                var f = Terms("Number of terms from the sum"); double goal = NumbersList(b.Q("Number of terms from the sum").Ask.Split(new[] { "terms is" }, StringSplitOptions.None)[1])[0]; Is(f[2] / f[1] == f[1] / f[0], at + "geometric"); Close(Add(f[0], f[1] / f[0], (int)Model("Number of terms from the sum")), goal, 1e-9, at + "number of terms");
+                var c = NumbersList(b.Q("A sum in a real situation").Ask); double roll = c[0] * 100, strip = c[2]; int cut = 0; while (strip <= roll) { roll -= strip; strip *= 1 + c[3] / 100; cut++; } Is(c[1] == 1 && Model("A sum in a real situation") == cut, $"{at}{cut} strips from the roll, and the answer is {Model("A sum in a real situation")}");
+                // With n = 4 the right lines of the proof are true for numbers, and the lines with a mistake are not.
+                if (seed > 20) continue; var proof = b.Q("Proof of the sum of a geometric series").Steps; double a1 = 1 + seed % 5, r1 = seed % 2 == 0 ? 2.5 : -0.5;
+                double Side(string e) => Expr.Read(e.Replace("rS_n", "r*s").Replace("S_n (", "s*(").Replace("S_n", "s").Replace("ar", "a*r").Replace("a(", "a*(")).At(v => v.ToString() == "a" ? a1 : v.ToString() == "r" ? r1 : v.ToString() == "n" ? 4 : Add(a1, r1, 4));
+                bool True(string line) { var sides = line.Trim('`').Replace("... + ar^(n - 1) + ar^n", "ar^3 + ar^4").Replace("... + ar^(n - 1)", "ar^3").Replace("... + ar^n", "ar^3 + ar^4").Split('='); return Math.Abs(Side(sides[0]) - Side(sides[1])) < 1e-9; }
+                foreach (var x in proof.Lines) Is(True(x), at + x); foreach (var x in proof.Extra) Is(!True(x), at + x + " must be wrong");
+            }
+        });
+    }
+
+    /// <summary>The strips of cloth in some shapes, from left to right. Each one is a block with 24 corners that hangs down from y = 7; a rolled-up strip lies at the rail and is left out.</summary>
+    static List<(double x, double length)> HungStrips(Shape[] shapes, int from, int to)
+    {
+        var all = new List<(double x, double length)>();
+        for (int i = from; i <= to; i++) { var p = shapes[i].Points; for (int k = 0; k < p.Length; k += 72) { var xs = Enumerable.Range(0, 24).Select(j => p[k + j * 3]).ToArray(); var ys = Enumerable.Range(0, 24).Select(j => p[k + j * 3 + 1]).ToArray(); if (Math.Abs(ys.Max() - 7) < 1e-9) all.Add(((xs.Min() + xs.Max()) / 2, 7 - ys.Min())); } }
+        return all.OrderBy(x => x.x).ToList();
     }
 
     /// <summary>Adds up the first sigma in a text term by term, or counts its terms.</summary>

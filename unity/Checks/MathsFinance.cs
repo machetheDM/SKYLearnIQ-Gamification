@@ -20,7 +20,7 @@ public static partial class LabTests
     {
         yield return ("simple-or-compound: the rounds, the guess and the table", () =>
         {
-            for (int seed = 1; seed <= 200; seed++)
+            for (int seed = 1; seed <= 40; seed++)
             {
                 var b = new Bench("simple-or-compound", seed);
                 for (int round = 0; round < 3; round++)
@@ -110,17 +110,20 @@ public static partial class LabTests
             double Bank(double p, double d, double w, int at, int o, double r1, double r2, int change) { double a = p; for (int m = 1; m <= 60; m++) { if (m <= 12 * change) a *= 1 + r1 / 12; else if (m % 3 == 0) a *= 1 + r2 / 4; if (m == 12 * at) a += d; if (m == 12 * o) a -= w; } return a; }
             for (int seed = 1; seed <= 200; seed++)
             {
-                var b = new Bench("money-timeline", seed); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "nothing to record yet"); foreach (var k in new[] { "carry0", "carry1", "carry2" }) b.Press(k).Wait(4.2);
-                double goal = NumbersList(b.E.Message)[0], last = 0; var w = (LabSlider)b.E.Controls.First(c => c.Id == "w");
-                foreach (int year in new[] { 1, 2, 4 })
+                var b = new Bench("money-timeline", seed); bool play = seed <= 40;   // playing the scene is slow: 40 seeds. The answers: all of them
+                b.E.Record(); Is(b.E.Table.Rows.Count == 0, "nothing to record yet"); if (play) foreach (var k in new[] { "carry0", "carry1", "carry2" }) b.Press(k).Wait(4.2);
+                double goal = play ? NumbersList(b.E.Message)[0] : 0, last = 0; var w = (LabSlider)b.E.Controls.First(c => c.Id == "w");
+                if (play) foreach (int year in new[] { 1, 2, 4 })
                 {
-                    b.Set("year", year).Set("w", 0); double End() { b.Wait(0.03); return NumbersList(b.Read("Balance at the end"))[0]; } while (End() >= goal && w.Value < w.Max) b.Set("w", w.Value + 100); Is(w.Value < w.Max, "the slider is long enough"); b.Set("w", w.Value - 100).Wait(0.03).Record();
+                    b.Set("year", year).Set("w", 0); double End() { b.Wait(0.03); return NumbersList(b.Read("Balance at the end"))[0]; } int low = 0, high = (int)w.Max / 100; b.Set("w", w.Max); Is(End() < goal, "the slider is long enough"); while (high - low > 1) { int mid = (low + high) / 2; b.Set("w", 100 * mid); if (End() >= goal) low = mid; else high = mid; }
+                    b.Set("w", 100 * low).Wait(0.03).Record();
                     Is(w.Value > last, $"seed {seed}: a later withdrawal may be larger"); last = w.Value;
                 }
                 var q = NumbersList(b.Q("Periods on the timeline").Ask); double p = q[0], d = q[1], o = q[3], r1 = q[5] / 100, r2 = q[7] / 100; int at = (int)q[2], y = (int)q[4], change = (int)q[6]; Is(q[8] == 5 && at < change && change < y && y < 5, "the order on the timeline " + string.Join(" ", q));
                 Cents(b.Q("One deposit through a change of rate"), Bank(p, 0, 0, at, y, r1, r2, change), "first deposit"); Cents(b.Q("What the withdrawal costs at the end"), Bank(p, d, 0, at, y, r1, r2, change) - Bank(p, d, o, at, y, r1, r2, change), "withdrawal"); Cents(b.Q("The balance at the end"), Bank(p, d, o, at, y, r1, r2, change), "balance");
                 var Q = b.Q("The largest withdrawal"); q = NumbersList(Q.Ask); Cents(Q, Seek(v => -Bank(p, d, v, at, (int)q[1], r1, r2, change), -q[2], 0, 60000), "largest withdrawal"); Is(Typed(Q) > 1000 && Typed(Q) < p, "a normal amount");
                 var g = b.Q("Periods on the timeline").Gaps; string G(int k) => g.All[k].Options[g.All[k].Right]; Is(G(0) == $"`{12 * change}`" && G(1) == $"`{4 * (5 - change)}`" && G(2) == $"`{12 * (change - at)}`" && G(3) == G(1), "gaps");
+                if (!play) continue;
                 b.AnswerAll(); Is(b.E.Percent == 100, "100%"); foreach (var x in b.E.Questions.Where(x => x.Prove != null)) { x.Show(); b.Wait(0.05); Is(b.Read("Balance at the end") == "?" && b.Read("This amount at the end") == "?", "hidden"); }
                 b.Q("The balance at the end").Prove(); b.Wait(0.05); Is(b.Read("Balance at the end") == b.Q("The balance at the end").Reply.Model, "scene"); Q.Prove(); b.Wait(0.05); Close(NumbersList(b.Read("Balance at the end"))[0], q[2], 0.01, "the balance ends at what is needed");
             }

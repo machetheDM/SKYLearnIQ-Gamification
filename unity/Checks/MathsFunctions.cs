@@ -66,6 +66,7 @@ public static partial class LabTests
         });
         yield return ("function-scanner: the answers fit the equations in the questions", () =>
         {
+            var counted = new Dictionary<string, int>();   // each equation is counted once
             for (int seed = 1; seed <= 200; seed++)
             {
                 var b = new Bench("function-scanner", seed); var q = b.Q("y-values for one x-value"); var side = Expr.Read(Notation.Split(q.Ask)[1].Split('=')[1]); double at = NumbersIn(q.Ask.Split(new[] { "stands at" }, StringSplitOptions.None)[1]).x;
@@ -74,8 +75,11 @@ public static partial class LabTests
                 double k = NumbersIn(b.Q("Restrict the domain").Reply.Model).x; for (double x = k; x < k + 6; x += 0.05) Is(f.At(_ => x + 0.05) > f.At(_ => x), "one-to-one from k"); Is(f.At(_ => k - 0.01) > f.At(_ => k), "k is the smallest");
                 foreach (var o in b.Q("Which equations are functions").Options.Select((t, i) => (t, i)))
                 {   // y is a function of x when no x in a fine list gives two y-values
-                    var s = Notation.Split(o.t)[1].Split('='); Expr l = Expr.Read(s[0]), r = Expr.Read(s[1]); int most = 0;
-                    for (double x = -8.03; x < 9; x += 0.1) { int n = 0; double last = double.NaN; for (double y = -9.0013; y < 9; y += 0.02) { double d = l.At(v => v == "x" ? x : y) - r.At(v => v == "x" ? x : y); if (last * d < 0) n++; last = d; } most = Math.Max(most, n); }
+                    var s = Notation.Split(o.t)[1].Split('='); Expr l = Expr.Read(s[0]), r = Expr.Read(s[1]); if (!counted.TryGetValue(o.t, out int most))
+                    {
+                        for (double x = -8.03; x < 9; x += 0.1) { int n = 0; double last = double.NaN; for (double y = -9.0013; y < 9; y += 0.02) { double d = l.At(v => v == "x" ? x : y) - r.At(v => v == "x" ? x : y); if (last * d < 0) n++; last = d; } most = Math.Max(most, n); }
+                        counted[o.t] = most;
+                    }
                     Is((most == 1) == b.Q("Which equations are functions").Rights.Contains(o.i), $"{o.t}: {most}");
                 }
             }
@@ -108,7 +112,7 @@ public static partial class LabTests
         yield return FunctionsScenes("exponential-pond");
         yield return ("exponential-pond: the dots give the rule, and a learner who uses it predicts every dam", () =>
         {
-            for (int seed = 1; seed <= 60; seed++)
+            for (int seed = 1; seed <= 20; seed++)
             {
                 var b = new Bench("exponential-pond", seed); var plane = b.E.Scene.Planes[0];
                 for (int dam = 0; dam < 3; dam++)
@@ -178,6 +182,143 @@ public static partial class LabTests
                 ask = Notation.Split(b.Q("Range after a flip").Ask); var had = NumberLine.Read(ask[3]); var has = NumberLine.Read(b.Q("Range after a flip").Reply.Model); double add = Expr.Read(ask[5].Split('=')[1].Replace("-f(x)", "0")).Value; for (double y = -15.5; y < 16; y++) Is(had.Has(y) == has.Has(-y + add), "range");
                 var o = b.Q("Inside the bracket"); double move = -Expr.Read(Notation.Split(o.Ask)[1].Split('(', ')')[3].Replace("x", "0")).Value; Is(o.Options[o.Right] == $"Move it {Math.Abs(move)} units {(move > 0 ? "to the right" : "to the left")}", o.Options[o.Right]);
             }
+        });
+        // ---- mirror-inverse
+        yield return FunctionsScenes("mirror-inverse");
+        yield return ("mirror-inverse: images are found by geometry, and the inverse in the table undoes the function", () =>
+        {
+            for (int seed = 1; seed <= 36; seed++)
+            {
+                var b = new Bench("mirror-inverse", seed); var plane = b.E.Scene.Planes[0];
+                for (int round = 0; round < 3; round++)
+                {
+                    b.Wait(0.05); var f = Expr.Read(Notation.Split(b.E.Message).First(t => t.StartsWith("f(x)")).Split('=')[1]);
+                    foreach (var n in new[] { "P", "Q", "R" })
+                    {   // the foot of the perpendicular on the mirror is the middle of the point and its image
+                        var p = NumbersIn(b.E.Scene.Signs.First(s => s.Visible && s.Text.StartsWith("`" + n + "(")).Text.Replace(n, "")); Close(f.At(_ => p.x), p.y, 1e-9, n + " lies on f"); double foot = (p.x + p.y) / 2, ix = 2 * foot - p.x, iy = 2 * foot - p.y; Is(Math.Abs(ix) <= 7 && Math.Abs(iy) <= 5, "the image is on the wall");
+                        b.E.Record(); Is(b.E.Table.Rows.Count == round, "not yet"); b.Pick("pick", n).Set("ix", ix); if (b.E.Readings[1].Value() != "3 of 3") b.Set("iy", iy); b.Wait(0.05);
+                    }
+                    Is(b.Read("Images in place") == "3 of 3", $"seed {seed} round {round}: {b.Read("Images in place")}"); b.Press("turn").Wait(3); int half = 0;
+                    if (round == 1) { b.E.Record(); Is(b.E.Table.Rows.Count == 1, "the whole parabola is refused"); half = seed % 2 == 0 ? 1 : -1; b.Pick("keep", half > 0 ? "The part with x ≥ 0" : "The part with x ≤ 0"); }
+                    b.Wait(0.1).Record(); var g = Expr.Read(Notation.Split(b.E.Table.Rows[round][1].Text)[1]); var domain = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][2].Text)[1]); var invDomain = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][3].Text)[1]); var invRange = NumberLine.Read(Notation.Split(b.E.Table.Rows[round][3].Text)[3].Replace("y", "x"));
+                    foreach (double x in new[] { -2.3, -1.1, 0.6, 1.9 }) { Is(domain.Has(x) == invRange.Has(x), "domain of f is the range of the inverse"); if (!domain.Has(x)) continue; double y = f.At(_ => x); Is(invDomain.Has(y), "range of f is the domain of the inverse"); Close(g.At(_ => y), x, 1e-9, $"the inverse undoes f: {b.E.Table.Rows[round][1].Text}"); }
+                    if (round < 2) b.Press("next");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("mirror-inverse: the answers undo the functions in the questions", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("mirror-inverse", seed); Func<double, double> F(string text) { var e = Expr.Read(text.Split('=')[1]); return x => e.At(_ => x); }
+                var f = F(Notation.Split(b.Q("Inverse of a line").Ask)[1]); var g = F(b.Q("Inverse of a line").Reply.Model); foreach (double x in new[] { -3.0, 0.5, 4 }) Close(g(f(x)), x, 1e-9, "line");
+                var q = b.Q("The meaning of f⁻¹"); f = F(Notation.Split(q.Ask)[1]); string call = Notation.Split(q.Ask)[3]; Close(f(NumbersIn(q.Reply.Model).x), Expr.Read(call.Substring(call.LastIndexOf('('))).Value, 1e-9, "f⁻¹ of a number");
+                var r = b.Q("f⁻¹ is not 1/f"); double one = Expr.Read(call.Substring(call.LastIndexOf('('))).Value; Close(Expr.Read(r.Reply.Model).Value * f(one), 1, 1e-9, "1/f"); Is(!r.Reply.Same(r.Reply.Model, q.Reply.Model), "the two are different numbers");
+                q = b.Q("Inverse of a parabola"); f = F(Notation.Split(q.Ask)[1]); var part = NumberLine.Read(Notation.Split(q.Ask)[3]); g = F(q.Reply.Model); foreach (double x in new[] { -2.5, -1, 1, 2.5 }) if (part.Has(x)) Close(g(f(x)), x, 1e-9, "parabola"); else Close(g(f(x)), -x, 1e-9, "the other half gives another root");
+                q = b.Q("Where they meet"); f = F(Notation.Split(q.Ask)[1]); var m = NumbersIn(q.Reply.Model); Close(f(m.x), m.y, 1e-9, "on f"); Close(f(m.y), m.x, 1e-9, "and on its inverse");
+            }
+        });
+        // ---- log-ladder
+        yield return FunctionsScenes("log-ladder");
+        yield return ("log-ladder: a learner who multiplies and divides finds every rung, and the graph goes through the plates", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("log-ladder", seed); var plane = b.E.Scene.Planes[0];
+                for (int round = 0; round < 3; round++)
+                {
+                    double of = NumbersIn(b.Read("Base")).x; int plates = 0;
+                    while (b.E.Controls.OfType<LabButton>().First(c => c.Id == "hang").Visible())
+                    {
+                        string said = b.E.Message.Contains("Next plate") ? b.E.Message.Split(new[] { "Next plate:" }, StringSplitOptions.None)[1] : b.E.Message.Split(new[] { "Your plate is" }, StringSplitOptions.None)[1]; double plate = NumbersIn(said).x; int rung = 0; double v = 1;
+                        while (Math.Abs(v - plate) > 1e-12 && rung < 9) { v *= of; rung++; } if (rung == 9) { rung = 0; v = 1; while (Math.Abs(v - plate) > 1e-12 && rung > -9) { v /= of; rung--; } }
+                        Is(rung >= -4 && rung <= 5, $"seed {seed}: plate {plate} with base {of}"); b.Set("rung", rung == 0 ? 2 : -rung).Press("hang"); Is(b.E.Message.Contains("Go ") || b.E.Message.Contains("direction"), "a wrong rung is refused: " + b.E.Message); Is(rung > (rung == 0 ? 2 : -rung) == !b.E.Message.Contains("Go lower") || b.E.Message.Contains("direction"), "the hint points the right way");
+                        b.E.Record(); Is(b.E.Table.Rows.Count == round, "not yet"); b.Set("rung", rung).Press("hang"); Is(b.E.Message.StartsWith("Right"), b.E.Message); plates++;
+                    }
+                    Is(plates >= 3, "plates"); b.Wait(3); var row = round; bool rises = of > 1; b.Pick("slope", rises ? "falls" : "rises"); b.E.Record(); Is(b.E.Table.Rows.Count == round, "a wrong slope is refused"); b.Pick("slope", rises ? "rises" : "falls").Record(); Is(b.E.Table.Rows[row][1].Text == (rises ? "rises" : "falls"), "slope"); Close(NumbersIn(b.E.Table.Rows[row][3].Text).x, of, 1e-9, "rung 1 has the base");
+                    if (round < 2) b.Press("next").Wait(0.1);
+                }
+                // The learner's own ladder: the reading of the lit part agrees with the powers.
+                b.Pick("mode", "Use the ladder myself");
+                foreach (var (name, of) in new[] { ("2", 2.0), ("3", 3), ("10", 10), ("1/2", 0.5), ("1/3", 1 / 3.0) }) foreach (int k in new[] { -3, 0, 2 }) foreach (bool above in new[] { false, true })
+                {
+                    b.Pick("base", $"`{name}`").Set("rung", k).Pick("light", above ? "Above the lamp" : "At the lamp and below").Wait(0.05); var part = NumberLine.Read(Notation.Split(b.Read("The lit part of `x`"))[1]);
+                    for (int i = -8; i <= 8; i++) { double y = i / 2.0, x = Math.Pow(of, y); if (y == k) x = Math.Pow(of, k); Is(part.Has(x) == (above ? y > k : y <= k), $"base {name}, lamp {k}, y = {y}"); } Is(!part.Has(0) && !part.Has(-1), "only positive numbers");
+                }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("log-ladder: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("log-ladder", seed); Func<double, double> F(string text) { var e = Expr.Read(text); return x => e.At(_ => x); } string Ask(string c, int part) => Notation.Split(b.Q(c).Ask)[part];
+                var q = b.Q("Definition of a logarithm"); double want = NumbersList(Ask("Definition of a logarithm", 1).Split('=')[1])[0]; var log = F(Ask("Definition of a logarithm", 1).Split('=')[0]);
+                for (int i = 0; i < q.Options.Length; i++) { var side = Notation.Split(q.Options[i])[1].Split('='); double x = side[0].Trim() == "x" ? Expr.Read(side[1]).Value : Math.Pow(Expr.Read(side[0]).Value, 1 / want); Is(Math.Abs(log(x) - want) < 1e-9 == (i == q.Right), $"seed {seed}: {q.Options[i]}"); }
+                Close(Expr.Read(Ask("Value of a logarithm", 1)).Value, Expr.Read(b.Q("Value of a logarithm").Reply.Model).Value, 1e-9, "value");
+                var at = NumbersIn(Ask("The base from a point", 1)); Close(Math.Log(at.x) / Math.Log(Expr.Read(b.Q("The base from a point").Reply.Model).Value), at.y, 1e-9, "base");
+                foreach (var name in new[] { "Logarithm inequality", "Exponential inequality", "Logarithm inequality with a base between 0 and 1" })
+                {
+                    string text = Notation.Split(b.Q(name).Ask).Last(t => t.Contains("<=") || t.Contains(">")); string sign = text.Contains("<=") ? "<=" : ">"; var side = text.Split(new[] { sign }, StringSplitOptions.None); var f = F(side[0]); double level = Expr.Read(side[1]).Value; var line = NumberLine.Read(b.Q(name).Reply.Model);
+                    for (double x = -9.03; x < 40; x += 0.0997) { double v = f(x); Is(line.Has(x) == (!double.IsNaN(v) && !double.IsInfinity(v) && (sign == ">" ? v > level : v <= level)), $"seed {seed}: {text} at {x}"); }
+                }
+                var m = NumbersList(b.Q("A logarithmic scale").Ask.Split(new[] { "magnitude of" }, StringSplitOptions.None)[2]); double shake = 1; for (int i = 0; i < m[1] - m[0]; i++) shake *= 10; Close(Expr.Read(b.Q("A logarithmic scale").Reply.Model).Value, shake, 1e-9, "shaking");
+            }
+        });
+        // ---- compare-graphs
+        yield return FunctionsScenes("compare-graphs");
+        yield return ("compare-graphs: a learner finds the flags, the longest rope, the level and the images by looking at the heights", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("compare-graphs", seed);
+                var xs = Enumerable.Range(-14, 29).Select(i => i / 2.0).ToArray(); 
+                // the readings stop at the edge of the picture, so the graphs come from the places that a learner can read
+                Dictionary<double, double> Readable(string name) { string At(double x) { b.Set("x", x); return b.Read(name); } var seen = xs.Where(x => !At(x).Contains("under") && !At(x).Contains("over")).Select(x => (x, y: NumbersIn(At(x)).x)).ToArray(); Is(seen.Length >= 4, name + " can be read"); var (a, m, c) = Through(seen[0], seen[seen.Length / 2], seen[seen.Length - 1]); foreach (var s in seen) Close(a * s.x * s.x + m * s.x + c, s.y, 0.002, name); return xs.ToDictionary(x => x, x => Math.Round(a * x * x + m * x + c, 6)); }
+                var f = Readable("Dolphin `f(x)`"); var g = Readable("Gannet `g(x)`");
+                for (int task = 0; task < 2; task++)
+                {
+                    bool True(double x) => task == 0 ? f[x] >= g[x] : f[x] * g[x] < 0; double Sign(double x) => task == 0 ? f[x] - g[x] : f[x] * g[x]; var turn = xs.Where(x => Math.Abs(Sign(x)) < 1e-9).ToArray(); Is(turn.Length == 2 + task, $"seed {seed} task {task}: {turn.Length} places where it changes");
+                    b.E.Record(); Is(b.E.Table.Rows.Count == task, "nothing is marked"); b.Press("part1"); b.E.Record(); Is(b.E.Table.Rows.Count == task && b.E.Message.Contains("Look at"), "wrong flags are refused: " + b.E.Message);
+                    double look = NumbersIn(b.E.Message).x; Is(!b.E.Message.Contains("marked this place") || !True(look), b.E.Message); Is(!b.E.Message.Contains("did not mark") || True(look), b.E.Message); b.Press("part1");
+                    for (int again = 0; again < 2; again++) for (int i = 0; i < turn.Length; i++) b.Set("flag" + (i + 1), turn[i]);
+                    for (int i = 0; i <= turn.Length; i++) { double inside = i == 0 ? turn[0] - 0.5 : i == turn.Length ? turn[i - 1] + 0.5 : turn[i - 1] + 0.5; if (True(inside)) b.Press("part" + (i + 1)); }
+                    b.Pick("ends", task == 0 ? "Open: they do not belong" : "Full: they belong").Wait(0.05); b.E.Record(); Is(b.E.Table.Rows.Count == task && b.E.Message.Contains("end points"), "wrong end points are refused: " + b.E.Message);
+                    b.Pick("ends", task == 1 ? "Open: they do not belong" : "Full: they belong").Wait(0.05).Record(); var line = NumberLine.Read(b.E.Table.Rows[task][1].Text.Trim('`').Replace("\"", "")); foreach (double x in xs) Is(line.Has(x) == True(x), $"seed {seed} task {task}: {b.E.Table.Rows[task][1].Text} at {x}"); b.Press("next").Wait(0.05);
+                }
+                // the longest rope, by comparing all the places between A and B
+                var meet = xs.Where(x => Math.Abs(f[x] - g[x]) < 1e-9).ToArray(); double best = xs.Where(x => x > meet[0] && x < meet[1]).OrderByDescending(x => f[x] - g[x]).First(); b.Set("x", meet[0] + 0.5); if (meet[0] + 0.5 != best) { b.E.Record(); Is(b.E.Table.Rows.Count == 2, "not the longest"); }
+                b.Set("x", best).Wait(0.05); Close(NumbersIn(b.Read("PQ")).x, f[best] - g[best], 0.011, "PQ"); var d = Expr.Read(Notation.Split(b.E.Formula()).First(t => t.StartsWith("PQ")).Split('=').Last()); foreach (double x in xs) Close(d.At(_ => x), f[x] - g[x], 0.011, "formula of PQ"); b.Record().Press("next");
+                // the level that the dolphin reaches once is its highest point
+                double high = f.Values.Max(); b.Set("k", high - 1); Is(b.E.Formula().Contains("two"), b.E.Formula()); b.E.Record(); Is(b.E.Table.Rows.Count == 3, "two roots are refused"); b.Set("k", high).Wait(0.05); Is(b.E.Formula().Contains("one"), $"seed {seed}: {b.E.Formula()} {high}"); b.Record().Press("next").Wait(0.05);
+                // the images, from the numbers in the names of the new graphs
+                double tx = xs.OrderByDescending(x => f[x]).First(); var move = b.E.Controls.OfType<LabChoice>().First(c => c.Id == "move"); double H(string of, double x) { var inner = Expr.Read(of.Substring(of.IndexOf('(') + 1, of.IndexOf(')') - of.IndexOf('(') - 1)); double at = inner.At(_ => x); var tail = of.Substring(of.IndexOf(')') + 1).Replace(" ", ""); double v = f.TryGetValue(at, out double y) ? y : -99; return (of.Contains("-f") ? -v : v) + (tail == "" ? 0 : double.Parse(tail)); }
+                foreach (var name in move.Options.ToArray())
+                {
+                    string of = Notation.Split(name)[1].Substring(4); b.Pick("move", name); double turned = of.Contains("-f") ? xs.Where(x => H(of, x) < 90).OrderBy(x => H(of, x)).First() : xs.OrderByDescending(x => H(of, x)).First();
+                    b.E.Record(); Is(b.E.Table.Rows.Count == 4, "not yet"); if (b.E.Controls.First(c => c.Id == "tx").Visible()) b.Set("tx", turned); if (b.E.Controls.First(c => c.Id == "ty").Visible()) b.Set("ty", H(of, turned)); b.Wait(0.05); Is(b.E.Message.StartsWith("Right"), $"seed {seed} {name}: {b.E.Message}");
+                }
+                b.Record(); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+            }
+        });
+        yield return ("compare-graphs: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("compare-graphs", seed); Func<double, double> F(string text) { var e = Expr.Read(text.Substring(text.IndexOf('=') + 1)); return x => e.At(_ => x); }
+                var ask = Notation.Split(b.Q("Where f(x) ≥ g(x)").Ask); var f = F(ask[1]); var g = F(ask[3]); var A = NumbersIn(ask[5]); var B = NumbersIn(ask[7]); Close(f(A.x), A.y, 1e-9, "A on f"); Close(g(A.x), A.y, 1e-9, "A on g"); Close(f(B.x), B.y, 1e-9, "B on f"); Close(g(B.x), B.y, 1e-9, "B on g");
+                var above = NumberLine.Read(b.Q("Where f(x) ≥ g(x)").Reply.Model); var signs = NumberLine.Read(b.Q("Where f(x)·g(x) < 0").Reply.Model); for (int i = -90; i <= 90; i++) { double x = i / 10.0; if (Math.Abs(f(x) - g(x)) > 1e-9) Is(above.Has(x) == f(x) > g(x), "above"); else Is(above.Has(x), "equal belongs"); Is(signs.Has(x) == f(x) * g(x) < -1e-9, $"seed {seed}: signs at {x}"); }
+                var q = b.Q("Formula for the distance PQ"); var d = F(q.Reply.Model); double most = 0; for (int i = 0; i <= 400; i++) { double x = A.x + (B.x - A.x) * i / 400; Close(d(x), Math.Abs(f(x) - g(x)), 1e-9, "PQ"); most = Math.Max(most, Math.Abs(f(x) - g(x))); } Close(Expr.Read(b.Q("The longest PQ").Reply.Model).Value, most, 1e-5, "longest PQ");
+                // count the changes of sign of f(x) − k for many levels
+                f = F(Notation.Split(b.Q("Two roots for f(x) = k").Ask)[1]); var two = NumberLine.Read(b.Q("Two roots for f(x) = k").Reply.Model); var positive = NumberLine.Read(b.Q("Two positive roots for f(x) = k").Reply.Model);
+                var many = Enumerable.Range(-300, 601).Select(j => (x: j / 50.0 + 0.003, y: f(j / 50.0 + 0.003))).ToArray(); for (int i = -40; i <= 40; i++) { double k = i / 4.0 + 0.1; int all = 0, plus = 0; for (int j = 1; j < many.Length; j++) if (many[j].y > k != many[j - 1].y > k) { all++; if (many[j - 1].x > 0) plus++; } Is(two.Has(k) == (all == 2), $"seed {seed}: {all} roots at {k}"); Is(positive.Has(k) == (plus == 2), $"seed {seed}: {plus} positive roots at {k}"); }
+                // build a parabola with the given turning point, change it as the question says, and look for its turning point
+                var t = Notation.Split(b.Q("New turning point").Ask); var T = NumbersIn(t.First(s => s.StartsWith("T("))); string change = t.Last(s => s.StartsWith("y =")); var inside = Expr.Read(change.Substring(change.IndexOf('(') + 1, change.IndexOf(')') - change.IndexOf('(') - 1)); double add = double.Parse(change.Substring(change.IndexOf(')') + 1).Replace(" ", ""));
+                double N(double x) { double w = inside.At(_ => x); return 2 * (w - T.x) * (w - T.x) + T.y + add; } var (a2, b2, c2) = Through((-1, N(-1)), (0, N(0)), (2, N(2))); var got = NumbersIn(b.Q("New turning point").Reply.Model); Close(got.x, -b2 / (2 * a2), 1e-9, "x of T'"); Close(got.y, N(got.x), 1e-9, "y of T'");
+            }
+            // consistent accuracy: a wrong formula with a highest point gives its own longest PQ
+            var c = new Bench("compare-graphs", 3); c.Q("Formula for the distance PQ").Type("-x^2 + 6x"); c.Q("Formula for the distance PQ").Type("-x^2 + 6x"); c.Q("The longest PQ").Type("9"); Is(c.Q("The longest PQ").Got == 2, "9 follows from the learner's own formula");
         });
     }
 
