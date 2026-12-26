@@ -20,6 +20,10 @@ public static partial class LabTests
     static void FunctionsFollows(string id, int seed, string first, Func<Bench, string> wrong, string then, Func<Bench, string> typed)
     { var b = new Bench(id, seed); var p = b.Q(first); p.Type(wrong(b)); p.Type(wrong(b)); Is(p.Closed && p.Got < p.Marks, $"{id}: {wrong(b)} should not earn all the marks"); var q = b.Q(then); q.Type(typed(b)); Is(q.Got == q.Marks && q.Codes[0] == "follow-through", $"{id} seed {seed}: {typed(b)} should follow from {wrong(b)}, but {q.Feedback}"); }
 
+    /// <summary>A known mistake must never be marked as right, whatever the numbers are.</summary>
+    static void FunctionsSlips(Experiment e, string at)
+    { foreach (var q in e.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips.Where(s => s.Typed != null)) Is(q.Reply.Judge(s.Typed()).Is == Judged.Wrong, $"{at}{q.Number}: the slip {s.Code} ({s.Typed()}) is right"); }
+
     public static IEnumerable<(string, Action)> MathsExamFunctions()
     {
         yield return ("exam-functions-line-parabola: the answers are right when the two graphs are searched", () =>
@@ -104,6 +108,80 @@ public static partial class LabTests
                 AlgebraFollows(id, seed, first, "(7 ; -8)", "Asymptotes after a translation", b => { var (u, w) = FunctionsShift(Notation.Split(b.Q("Asymptotes after a translation").Ask)[1]); return $"({7 - u} ; {-8 + w})"; });
                 // C at (30 ; 0): the learner's own number and the right path are the ends of the answer.
                 FunctionsFollows(id, seed, "x-intercept of a hyperbola", "(30 ; 0)", "Where a hyperbola is above or below the x-axis", b => { double p = NumbersIn(b.Q(first).Reply.Model).x; bool between = b.Q("Where a hyperbola is above or below the x-axis").Ask.Contains("<=") == NumbersIn(b.Q(first).Reply.Model).y > 0; return between ? $"{p} < x <= 30" : $"x < {p} or x >= 30"; });
+            }
+        });
+        yield return ("exam-functions-hyperbola-line: the answers are right when the map is searched", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-hyperbola-line", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); var given = Notation.Split(e.Problem[1]); var f = FunctionsRead(Notation.Split(Q("Equation of a hyperbola from its intercepts").Ask)[3]); var g = FunctionsRead(Notation.Split(e.Problem[2])[1]);
+                var K = NumbersIn(given.First(t => t.StartsWith("K("))); var N = NumbersIn(given.First(t => t.StartsWith("N("))); double p = FunctionsRead(given.First(t => t.Contains("!=")).Replace("!=", "="))(0); seen.Add(e.Problem[1] + Q("A line that misses a hyperbola").Ask);
+                Close(f(K.x), 0, 1e-9, at + "K"); Close(K.y, 0, 1e-9, at + "K"); Close(f(0), N.y, 1e-9, at + "N"); Close(N.x, 0, 1e-9, at + "N"); Is(!Expr.Real(f(p)) || Math.Abs(f(p + 1e-7)) > 1e5, at + "the domain"); FunctionsSlips(e, at); Close(g(K.x), 0, 1e-9, at + "g goes through K");
+                // The equation has only one a and one q: they come from K and N with Cramer's rule.
+                double q = f(1e8), det = 1 / (K.x - p) + 1 / p, a = -N.y / det; Close(a, (f(p + 1) - q), 1e-5, at + "a"); Close(-a / (K.x - p), q, 1e-5, at + "q");
+                var range = NumberLine.Read(Q("Range of a hyperbola").Reply.Model.Replace("y", "x")); for (int y = -9; y <= 9; y++) Is(range.Has(y) == (FunctionsZeros(x => (f(x) - y) * (x - p), -60.0137, 60).Count == 1), $"{at}the range at {y}");
+                // The shifted line: the mirror image of every point of f is on f, and so is the image of K.
+                var shift = Q("A line shifted to an axis of symmetry"); var line = FunctionsRead(Notation.Split(shift.Ask)[1]); double t = AlgebraAnswer(shift) * (shift.Ask.Contains("units up") ? 1 : -1), c = line(0) + t, m = line(1) - line(0); Is(AlgebraAnswer(shift) > 0 && Math.Abs(Math.Abs(m) - 1) < 1e-12, at + "t");
+                (double x, double y) Image(double x, double y) { double r = (x + m * (y - c)) / 2; return (2 * r - x, 2 * (m * r + c) - y); }
+                foreach (double d in new[] { -5.3, -2.1, -0.7, 0.9, 1.7, 4.4 }) { var i = Image(p + d, f(p + d)); Close(f(i.x), i.y, 1e-6, at + "the axis of symmetry"); }
+                var image = NumbersIn(Q("Reflection in an axis of symmetry").Reply.Model); var own = Image(K.x, 0); Close(image.x, own.x, 1e-9, at + "K'"); Close(image.y, own.y, 1e-9, at + "K'"); Close(f(image.x), image.y, 1e-9, at + "K' is on f");
+                var half = Q("An inequality read from a hyperbola"); string text = Notation.Split(half.Ask).First(w => w.Contains("=") && w.Contains("/")); bool more = text.Contains(">="); var sides = text.Split(new[] { more ? ">=" : "<=" }, StringSplitOptions.None); var left = Expr.Read(sides[0]); double right = Expr.Read(sides[1]).Value;
+                AlgebraTruth(at, half, x => { double y = left.At(_ => x); return Expr.Real(y) && (more ? y >= right - 1e-9 : y <= right + 1e-9); });
+                AlgebraTruth(at, Q("f(x) + g(x) ≥ 0 from the graphs"), x => { double y = f(x) + g(x); return Expr.Real(y) && y >= -1e-9; });
+                // The new road: count the places where it meets the banks.
+                var miss = Q("A line that misses a hyperbola"); string way = Notation.Split(miss.Ask).First(w => w.StartsWith("y =")).Replace("+ k", ""); double slope = FunctionsRead(way)(1); var dry = NumberLine.Read(miss.Reply.Model.Replace("k", "x")); double low = dry.Pieces[0].Low, high = dry.Pieces[0].High; Is(dry.Pieces.Count == 1 && !dry.Has(low) && !dry.Has(high), at + "the ends are left out");
+                int Cuts(double k) => FunctionsZeros(x => (f(x) - slope * x - k) * (x - p), -100.0137, 100, 0.05).Count;
+                foreach (double k in new[] { low - 3, low - 0.3, high + 0.3, high + 3 }) Is(Cuts(k) == 2, $"{at}k = {k} should cut a bank twice"); foreach (double k in new[] { low + 0.05, (low + high) / 2, high - 0.05 }) Is(Cuts(k) == 0, $"{at}k = {k} should miss the banks");
+                if (seed > 40) continue;
+                b.Pick("mode", "The new road"); foreach (var (k, n) in new[] { (low, "1"), (high, "1"), (low + 0.5, "0"), (high + 0.5, "2") }) { b.Set("k", k).Wait(0.04); Is(b.Read("Road meets `f`") == n, $"{at}the reading for k = {k}"); }
+                foreach (var s in e.Scene.Props.Where(s => s.Model.Name is "AlgebraExamReeds" or "FunctionsExamCrane")) { double x = s.At.X + p, y = s.At.Z + q; Is((f(x) - q) * (y - f(x)) > 0, at + "reeds and cranes stand in the water"); }
+                b.Pick("mode", "The ranger, along the bank"); foreach (int step in new[] { -1, 1 }) { var s = (LabSlider)e.Controls.First(z => z.Id == "x"); for (int i = 0; i < 80; i++) s.Set(s.Value + step * 0.25); Close(s.Value, p + step * 8, 1e-9, at + "the ranger is stuck"); }
+            }
+            Is(seen.Count > 45, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-functions-hyperbola-line: a wrong t still earns the marks for K'", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-functions-hyperbola-line", seed, "A line shifted to an axis of symmetry", "t = 13", "Reflection in an axis of symmetry", b =>
+            {
+                var shift = b.Q("A line shifted to an axis of symmetry"); var line = FunctionsRead(Notation.Split(shift.Ask)[1]); double c = line(0) + (shift.Ask.Contains("units up") ? 13 : -13), x = NumbersIn(Notation.Split(((ExamProblem)b.E).Problem[1]).First(t => t.StartsWith("K("))).x;
+                return line(1) > line(0) ? $"({-c} ; {x + c})" : $"({c} ; {c - x})";
+            });
+        });
+        yield return ("exam-functions-exponential-parabola: the answers are right when the graphs are searched", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-exponential-parabola", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); var second = Notation.Split(e.Problem[1]); var f = FunctionsRead(Notation.Split(e.Problem[0])[1]); seen.Add(string.Join(" ", e.Problem)); FunctionsSlips(e, at);
+                string domain = second.First(t => t.Contains("<= x <")), model = Q("Equation of an exponential graph from its asymptote").Reply.Model; var ends = domain.Split(new[] { "<=", "<" }, StringSplitOptions.None); double from = Expr.Read(ends[0]).Value, to = Expr.Read(ends[2]).Value, pillar = Expr.Read(Notation.Split(e.Problem[2]).First(t => t.StartsWith("DT =")).Split('=')[1]).Value;
+                double top = double.MinValue, place = 0; for (int i = -1600; i <= 1600; i++) if (f(i / 160.0) > top + 1e-12) { top = f(i / 160.0); place = i / 160.0; }
+                var D = NumbersIn(Q("Turning point of the arch").Reply.Model); Close(D.x, place, 1e-9, at + "D"); Close(D.y, top, 1e-9, at + "D");
+                AlgebraTruth(at, Q("Where the arch increases"), x => f(x + 1e-6) > f(x) + 1e-12);
+                var two = NumberLine.Read(Q("f(x) = k with two positive roots").Reply.Model.Replace("k", "x")); var never = NumberLine.Read(Q("f(x) − k is always negative").Reply.Model.Replace("k", "x"));
+                for (double k = -3.0625; k < 12; k += 0.625) { var r = FunctionsZeros(x => f(x) - k, -14.0137, 14); Is(two.Has(k) == (r.Count == 2 && r[0] > 0), $"{at}two positive roots for k = {k}"); Is(never.Has(k) == (r.Count == 0 && f(0) < k), $"{at}always negative for k = {k}"); }
+                Is(!two.Has(f(0)) && !two.Has(top) && !never.Has(top) && two.Has(f(0) + 0.01) && two.Has(top - 0.01) && never.Has(top + 0.01), at + "the ends for k");
+                // The slide: it has the form that the problem gives, its asymptote is as high as D, and the pillar is as long as the problem says.
+                var g = FunctionsRead(model); double steps = (g(1) - g(2)) / (g(0) - g(1)); string given = second.First(t => t.StartsWith("g(x) =")); Close(steps, Expr.Read(given.Substring(given.IndexOf("* (") + 2).Split(new[] { "^x" }, StringSplitOptions.None)[0]).Value, 1e-9, at + "the base"); Close(g(60), top, 1e-9, at + "the asymptote"); Close(g(place) - top, pillar, 1e-9, at + "DT");
+                var range = NumberLine.Read(Q("Range when the domain has ends").Reply.Model.Replace("y", "x")); double most = double.MinValue, least = double.MaxValue; for (int i = 0; i < 4000; i++) { double y = g(from + (to - from) * i / 4000); most = Math.Max(most, y); least = Math.Min(least, y); Is(range.Has(y - 1e-9), at + "every height of the slide is in the range"); }
+                Is(range.Pieces.Count == 1 && !range.Has(most + 1e-4) && !range.Has(g(to)) && Math.Abs(range.Pieces[0].Low - least) < 0.01 && Math.Abs(range.Pieces[0].High - most) < 1e-9 && range.Has(range.Pieces[0].High), at + "the range");
+                var always = NumberLine.Read(Q("g(x) − k is always positive").Reply.Model.Replace("k", "x")); foreach (double k in new[] { top - 5, top - 0.01, top, top + 0.01, g(to), top + 3 }) Is(always.Has(k) == Enumerable.Range(-30, 61).All(i => g(i) > k), $"{at}g(x) − k for k = {k}");
+                if (seed > 40) continue;
+                b.Pick("mode", "A rope at the height `k`"); foreach (var (k, n) in new[] { (top, "1"), (top - 0.25, "2"), (top + 0.25, "0") }) { b.Set("k", k).Wait(0.04); Is(b.Read("Rope meets `f`") == n, $"{at}the reading for k = {k}"); }
+                // The child sits on the slide from the first point to the last one, and never touches the arch.
+                b.Pick("mode", "The child on the slide"); var plane = e.Scene.Planes[0]; var child = e.Scene.Props.First(p => p.Model.Name == "FunctionsExamTube"); for (double x = from; x <= to; x += 0.5) { b.Set("x", x).Wait(0.02); var here = plane.Of(child.At); Close(here.x, x, 1e-9, at + "the child"); Close(here.y, g(x), 0.1, at + "the child"); Is(g(x) > f(x) + 0.05, at + "the slide goes through the arch"); }
+            }
+            Is(seen.Count > 45, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-functions-exponential-parabola: a wrong D or a wrong equation still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-exponential-parabola", first = "Turning point of the arch", g = "Equation of an exponential graph from its asymptote"; AlgebraFollows(id, seed, first, "(5 ; 11)", "Where the arch increases", _ => "x < 5"); AlgebraFollows(id, seed, first, "(5 ; 11)", "f(x) − k is always negative", _ => "k > 11");
+                AlgebraFollows(id, seed, first, "(5 ; 11)", "f(x) = k with two positive roots", b => $"{Exact.Num(FunctionsRead(Notation.Split(((ExamProblem)b.E).Problem[0])[1])(0))} < k < 11");
+                AlgebraFollows(id, seed, first, "(5 ; 11)", g, b => { var p = ((ExamProblem)b.E).Problem; string low = new[] { "(1/2)", "(1/3)", "(2/3)" }.First(t => p[1].Contains(t + "^x")); return $"y = ({Notation.Split(p[2]).First(t => t.StartsWith("DT =")).Split('=')[1].Trim()}) * {low}^(x - 5) + 11"; });
+                AlgebraFollows(id, seed, g, "y = 2^x + 20", "Range when the domain has ends", b => { var n = Notation.Split(((ExamProblem)b.E).Problem[1]).First(t => t.Contains("<= x <")).Split(new[] { "<=", "<" }, StringSplitOptions.None); return $"2^({n[0]}) + 20 <= y < 2^({n[2]}) + 20"; });
+                AlgebraFollows(id, seed, g, "y = 3 * (1/2)^x + 20", "g(x) − k is always positive", _ => "k <= 20");
             }
         });
     }
