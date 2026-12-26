@@ -8,6 +8,7 @@ namespace Quest.Lab
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
             () => new MarimbaPrice(),
+            () => new TractorValue(),
             () => new SinkingFund(),
             () => new HomeLoan(),
             () => new TwoBanks(),
