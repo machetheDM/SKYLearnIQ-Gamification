@@ -164,7 +164,7 @@ public static partial class LabTests
                     b.Set("d", v); b.E.Step(0); var whole = Shape("B", "C", "A"); bool same = new[] { Shape("B", "D", "A"), Shape("A", "D", "C") }.All(s => Math.Abs(s[0] - whole[0]) + Math.Abs(s[1] - whole[1]) < 1e-6); if (same) { fits++; Close(EuclidBoard.Angle(V("B"), V("D"), V("A")), 90, 1e-6, "90° at D"); }
                     if (seed > 8 && !same) continue; b.Set("one", 180).Set("two", 180); b.E.Step(0); Is(b.E.Message.Contains("Both pieces fit") == same, $"{v}: {b.E.Message}");
                     // The pieces in the scene: after turning over they lie flat, and their edge is parallel to a side only for this cut.
-                    var piece = b.E.Scene.Shapes.Where(s => s.Visible && s.Triangles.Length == 12 && s.Points.Length == 18).ToArray(); Is(piece.Length == 2, "two pieces");
+                    var piece = b.E.Scene.Shapes.Where(s => s.Visible && s.Triangles.Length == 6 && s.Points.Length == 18).ToArray(); Is(piece.Length == 2, "two pieces");
                     for (int i = 0; i < 2; i++) { var at = piece[i].Points; (double x, double y) K(int n) => ((at[n * 3] + at[n * 3 + 9]) / 2, (at[n * 3 + 1] + at[n * 3 + 10]) / 2); var (from, to) = i == 0 ? (V("C"), V("A")) : (V("B"), V("A")); double cross = (K(1).x - K(2).x) * (to.y - from.y) - (K(1).y - K(2).y) * (to.x - from.x); Is(Math.Abs(cross) < 1e-6 == same, "parallel " + cross); Close(at[5], at[8], 1e-9, "flat"); }
                 }
                 Is(fits == 1, "one cut");

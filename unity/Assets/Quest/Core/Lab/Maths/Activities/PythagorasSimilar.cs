@@ -48,7 +48,7 @@ namespace Quest.Lab
             B = board.Pin("B", -5, -2.6); C = board.Pin("C", 5, -2.6); A = board.Pin("A", 0, 2); D = board.OnLine(B, C, "D", 3, EuclidBoard.Red); board.Slide(D, d); D.Unit = 0.1;
             for (int i = 0; i < 8; i++) { far[i] = board.Pin("", 0, 0); far[i].Visible = false; }
             cloth = board.Piece("FDF1D6", B, C, A); cloth.Thick = 0.015; whole = board.Band(EuclidBoard.Ink, B, C, A, B); cut = board.Band(EuclidBoard.Ink, A, D); whole.Line.Pixels = 3; cut.Line.Pixels = 3;
-            atA = board.Angle(A, B, C, EuclidBoard.Blue); atB = board.Angle(B, C, A, EuclidBoard.Red); c1 = board.Angle(B, A, D, EuclidBoard.Red); c2 = board.Angle(D, A, C, EuclidBoard.Blue); d1 = board.Angle(B, D, A, EuclidBoard.Green); d2 = board.Angle(A, D, C, EuclidBoard.Green); d1.Text = d2.Text = () => ""; foreach (var g in new[] { atA, atB, c1, c2, d1, d2 }) g.Places = 1; atA.Reach = atB.Reach = 34; c1.Reach = c2.Reach = 34; atB.Arcs = c1.Arcs = 2;
+            atA = board.Angle(A, B, C, EuclidBoard.Blue); atB = board.Angle(B, C, A, EuclidBoard.Red); c1 = board.Angle(B, A, D, EuclidBoard.Red); c2 = board.Angle(D, A, C, EuclidBoard.Blue); d1 = board.Angle(B, D, A, EuclidBoard.Green); d2 = board.Angle(A, D, C, EuclidBoard.Green); d1.Text = d2.Text = () => ""; atA.Reach = atB.Reach = c1.Reach = c2.Reach = 28; atB.Arcs = c1.Arcs = 2;
             squares[0] = board.Piece("93C5FD", B, A, far[0], far[1]); squares[1] = board.Piece("FCA5A5", A, C, far[2], far[3]); squares[2] = board.Piece("93C5FD", B, D, far[4], far[5]); squares[3] = board.Piece("FCA5A5", D, C, far[6], far[4]); foreach (var s in squares) s.Thick = 0.015;
             Func<string>[] of = { () => $"`{Num(m.Value, 0)}`", () => $"`{Num(100 - m.Value, 0)}`", () => $"`{Num(m.Value, 0)}`", () => $"`{Num(100 - m.Value, 0)}`" }; for (int i = 0; i < 4; i++) { areas[i] = board.Plane.Name(of[i](), 0, 0, 90); areas[i].Middle = true; areas[i].Sign.Card = false; } texts = of;
 
@@ -89,8 +89,8 @@ namespace Quest.Lab
         { V3 v = at - corner, along = axis * V3.Dot(axis, v), up = v - along, side = V3.Cross(axis, up); double a = degrees * Math.PI / 180; if (side.Z > 0) side = side * -1; return corner + along + up * Math.Cos(a) + side * Math.Sin(a); }
         static void Slab(Shape s, Shape edge, V3[] at, double lift)
         {
-            var n = V3.Cross(at[1] - at[0], at[2] - at[0]).Unit * 0.006; var move = new V3(0, 0, -lift); var all = at.Select(v => v + n + move).Concat(at.Select(v => v - n + move)).ToArray(); s.Set(all, new[] { 0, 1, 2, 0, 2, 1, 3, 4, 5, 3, 5, 4 });
-            edge.Tubes(new[] { (IList<V3>)new[] { at[0] + move, at[1] + move, at[2] + move, at[0] + move } }, 0.03, 6);
+            var n = V3.Cross(at[1] - at[0], at[2] - at[0]).Unit * 0.006; var move = new V3(0, 0, -lift); var all = at.Select(v => v + n + move).Concat(at.Select(v => v - n + move)).ToArray(); s.Set(all, new[] { 0, 1, 2, 3, 5, 4 });
+            move = new V3(0, 0, -lift - 0.03); edge.Tubes(new[] { (IList<V3>)new[] { at[0] + move, at[1] + move, at[2] + move, at[0] + move } }, 0.045, 6);
         }
 
         string drawn = "";
@@ -185,7 +185,7 @@ namespace Quest.Lab
             int a = sides[0], b = sides[1], c = sides[2]; string right = names[2], have = names[known], want = names[1 - known]; var side = new Dictionary<string, int> { [Between(0, 2)] = a, [Between(1, 2)] = b, [Between(0, 1)] = c };
             Questions.Add(new Question
             {
-                Concept = "Converse of Pythagoras", Marks = 3, Level = 3, Unit = "°", Ask = $"In `tri PQR`, `PQ = {side["PQ"]}` cm, `QR = {side["QR"]}` cm and `PR = {side["PR"]}` cm. `hat({have}) = {Fixed(given, 1)}°`, correct to one decimal place. First show that the triangle has a right angle. Then calculate `hat({want})`, without trigonometry.",
+                Concept = "Converse of Pythagoras", Marks = 3, Level = 3, Unit = "°", Ask = $"In `tri PQR`, `PQ = {side["PQ"]}` cm, `QR = {side["QR"]}` cm and `PR = {side["PR"]}` cm. `hat({have}) = {Fixed(given, 1)}°`, correct to one decimal place. First show that the triangle has a right angle. Then calculate `hat({want})` without trigonometry.",
                 Reply = Reply.Exact(Num(90 - given, 1)), Slips = { new Slip { Code = "right-angle", Typed = () => "90", Help = "The angle of 90° is opposite the longest side. Which corner is that?" }, new Slip { Code = "only-one-angle", Typed = () => Num(180 - given, 1), Help = "The three angles together are 180°. You also need the angle of 90°." } },
                 Working = () => new[] { $"`{Between(0, 2)}^2 + {Between(1, 2)}^2 = {a}^2 + {b}^2 = {c * c}` and `{Between(0, 1)}^2 = {c}^2 = {c * c}`", $"`:. hat({right}) = 90°` ({R.ConversePythagoras})", $"`hat({want}) = 180° - 90° - {Fixed(given, 1)}° = {Num(90 - given, 1)}°` ({R.AngleSum})" },
                 Why = "The theorem starts with an angle of 90° and tells you about the squares. The converse starts with the squares and tells you that the angle opposite the longest side is 90°.",
