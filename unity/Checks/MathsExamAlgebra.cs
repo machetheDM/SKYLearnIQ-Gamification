@@ -51,6 +51,55 @@ public static partial class LabTests
                 b.Set("x", Math.Round(x, 1)).Set("time", t).Wait(0.1); double top = b.E.Scene.Shapes.Where(s => s.Visible && (s.Colour == "3B82F6" || s.Colour == "14B8A6")).Max(s => s.Points.Where((_, i) => i % 3 == 1).Max()); Close(top, 4.3, 0.2, at + ": the dam is full");
             }
         });
+        yield return ("exam-algebra-safe-depth: every place in the river is tested with the formula that the learner reads", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-safe-depth", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; string rule = AlgebraIn(e.Problem[1]).First(m => m.StartsWith("d =")).Substring(3); var f = Expr.Read(rule); double D(double x) => f.At(n => n == "x" ? x : throw new Exception(n));
+                var size = NumbersList(e.Problem[2]); double wide = size[0], needs = size[1]; var banks = AlgebraAnswers(b.Q("Where the product is zero")); AlgebraSameRoots(at, AlgebraZeros(D), b.Q("Where the product is zero").Reply.Model); double l = banks[0], r = banks[1]; Is(l < -2 && r > 2, at + ": the pole must stand in the water");
+                bool Enough(double x, double d) => x >= l && x <= r && D(x) >= d - 1e-9;
+                var deep = b.Q("Deep enough: a negative x²"); Close(NumbersList(deep.Ask.Substring(deep.Ask.IndexOf("least")))[0], needs, 1e-9, at + ": the same depth"); AlgebraTruth(at, deep, x => Enough(x, needs));
+                // The whole bottom of the boat, tested at many places.
+                AlgebraTruth(at, b.Q("The whole boat must fit"), x => Enumerable.Range(0, 41).All(i => Enough(x + wide * i / 40, needs)));
+                var reeds = b.Q("Outside the critical values, but in the river"); double h = NumbersList(reeds.Ask)[0]; Is(h < needs, at + ": reeds in the way of the boat"); AlgebraTruth(at, reeds, x => x >= l && x <= r && D(x) <= h + 1e-9);
+                var free = b.Q("Don't divide an inequality by x"); var side = AlgebraWith(free, ">").Split('>'); Expr u = Expr.Read(side[0]), v = Expr.Read(side[1]); AlgebraTruth(at, free, x => u.At(_ => x) > v.At(_ => x) + 1e-9, -9.9973, 11, 0.01);
+                double most = Enumerable.Range(0, 3001).Max(i => D(l + (r - l) * i / 3000)); var none = NumberLine.Read(b.Q("An inequality without a solution").Reply.Model); Is(!none.Has(most - 1e-6) && !none.Has(most) && none.Has(most + 1e-4), $"{at}: the deepest place is {most}");
+                // The scene: before question 1.3 the water hides the bottom, and afterwards the reading is the least depth under the boat.
+                var first = b.Q("Where the product is zero"); first.Type(first.Reply.Model); b.Set("x", 0.5).Wait(0.05); Is(b.E.Scene.Shapes.Any(s => s.Visible && s.Colour == "8C7A55" && s.Alpha == 1), at + ": the water must be muddy"); if (seed > 30) continue;
+                foreach (var q in b.E.Questions) { q.Show(); b.Wait(0.05); Is(b.E.Scene.Planes[0].Numbers == false, at + ": Show gives numbers away in " + q.Number); }
+                var fits = b.Q("The whole boat must fit"); fits.Type(fits.Reply.Model); Is(fits.Closed && fits.Got == fits.Marks, fits.Feedback); fits.Prove(); b.Wait(0.05); double left = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "x").Value; Close(D(left + wide), needs, 1e-9, at + ": the boat touches the ground on its right side");
+            }
+        });
+        yield return ("exam-algebra-safe-depth: a wrong range still earns the marks for the boat", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-safe-depth", seed, "Deep enough: a negative x²", "-1,5 < x < 22", "The whole boat must fit", b => $"-1,5 < x < {22 - NumbersList(((ExamProblem)b.E).Problem[2])[0]}");
+        });
+        yield return ("exam-algebra-hidden-quadratic: every root is found by a search, and the bar in the scene has the right length", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-hidden-quadratic", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; var start = NumbersList(e.Problem[2])[0]; bool triple = e.Problem[1].Contains("3 times");
+                // The numbers in the dishes, hour by hour, from the words of the problem only.
+                var a = new List<double> { 1 }; var c = new List<double> { start }; for (int h = 0; h < 9; h++) { a.Add(a[h] * (triple ? 3 : 2)); c.Add(c[h] / (triple ? 3 : 2)); }
+                var times = b.Q("Go back from k to x"); double total = AlgebraIn(times.Ask).Where(m => m.Contains('=')).Select(m => Expr.Read(m.Split('=')[1]).Value).First(); var hours = Enumerable.Range(0, 10).Where(h => Math.Abs(a[h] + c[h] - total) < 1e-9).Select(h => (double)h).ToArray();
+                Is(hours.Length == 2 && hours.SequenceEqual(AlgebraAnswers(times)) && hours[0] > 1, at + ": the two times");
+                // Dish B in terms of k.
+                var inK = Expr.Read(b.Q("A power in terms of k").Reply.Model); for (int h = 0; h < 6; h++) Close(inK.At(_ => a[h]), c[h], 1e-9, at + ": dish B");
+                List<double> Zeros(string equation, string letter, double from, double to) => AlgebraZeros(AlgebraSides(equation, letter), from, to, 9000);
+                AlgebraSameRoots(at + " k", Zeros(AlgebraIn(b.Q("Multiply by k to get a quadratic").Ask)[1], "k", 0.0137, 300), b.Q("Multiply by k to get a quadratic").Reply.Model);
+                AlgebraSameRoots(at + " exponent", Zeros(AlgebraWith(b.Q("An exponent with 2x: the k-method"), "="), "x", -6.0137, 9), b.Q("An exponent with 2x: the k-method").Reply.Model);
+                AlgebraSameRoots(at + " root", Zeros(AlgebraWith(b.Q("A quadratic in the root of x"), "="), "x", 0.0037, 90), b.Q("A quadratic in the root of x").Reply.Model);
+                double g = triple ? 3 : 2, low = Enumerable.Range(0, 80001).Min(i => { double v = Math.Pow(g, i / 10000.0); return v + start / v; }); Close(Expr.Read(b.Q("The smallest total, with the discriminant").Reply.Model).Value, low, 1e-4, at + ": the smallest total");
+                // The scene: Show never tells the time or a number, and after question 1.3 the bar is as long as the total.
+                foreach (var q in b.E.Questions.Where(q => q.Show != null)) { q.Show(); b.Wait(1); Is(b.E.Controls.OfType<LabSlider>().First(s => s.Id == "x").Max == 1, at + ": the learner can run to the answer"); } if (seed > 30) continue;
+                double Right(string colour) => b.E.Scene.Shapes.First(s => s.Colour == colour).Points.Where((_, i) => i % 3 == 0).Max(); times.Type(times.Reply.Model); Is(times.Got == times.Marks, times.Feedback); times.Prove(); b.Wait(3); Close(b.E.Controls.OfType<LabSlider>().First(s => s.Id == "x").Value, hours[1], 1e-9, at + ": Prove shows the second time"); Is(b.E.Readings.Any(r => r.Value() == "?"), at + ": the readings give the smallest total away");
+                foreach (double h in hours) { b.Set("x", h).Wait(3); Close(Right("EF4444"), Right("0F172A") - 0.02, 0.01, $"{at}: the bar ends at the line after {h} hours"); int Domes(string colour) => b.E.Scene.Shapes.First(s => s.Colour == colour).Points.Length / 24; Is(Domes("2563EB") == a[(int)h] && Domes("DC2626") == c[(int)h], $"{at}: {Domes("2563EB")} and {Domes("DC2626")} dots after {h} hours"); }
+            }
+        });
+        yield return ("exam-algebra-hidden-quadratic: wrong values of k still earn the marks for x", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-hidden-quadratic", seed, "Multiply by k to get a quadratic", ((ExamProblem)new Bench("exam-algebra-hidden-quadratic", seed).E).Problem[1].Contains("3 times") ? "k = 3 or k = -9" : "k = 2 or k = -8", "Go back from k to x", b => "x = 1");
+        });
         yield return ("exam-algebra-two-pumps: a wrong root still earns the marks for pump B", () => { for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-algebra-two-pumps", seed, "The quadratic formula", "x = -1,11 or x = 3,33", "Reject a root and answer the question", b => Exact.Fixed(3.33 + NumbersList(((ExamProblem)b.E).Problem[0])[0], 2)); });
     }
 }

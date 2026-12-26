@@ -9,6 +9,8 @@ namespace Quest.Lab
         {
             () => new GardenPath(),
             () => new TwoPumps(),
+            () => new SafeDepth(),
+            () => new HiddenQuadratic(),
         };
     }
 }

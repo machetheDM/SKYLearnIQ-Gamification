@@ -10,6 +10,12 @@ namespace Quest.Lab
             new Model("AlgebraExamGarden", new[] { "Fence", "Ground", "School", "Sky", "Tank", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AlgebraExamSpinach", new[] { "Plant" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AlgebraExamPump", new[] { "Body", "Frame", "Pipe" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraExamRiver", new[] { "Hills", "Sky" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraExamRiverTree", new[] { "Tree" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraExamReeds", new[] { "Reeds" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraExamFerry", new[] { "Cabin", "Deck", "Keel" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraExamPole", new[] { "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AlgebraExamDish", new[] { "Food", "Glass" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
