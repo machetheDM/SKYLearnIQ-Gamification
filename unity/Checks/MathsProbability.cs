@@ -255,7 +255,7 @@ public static partial class LabTests
                     var seated = Enumerable.Range(0, 5).Select(i => s.Props.First(q => q.Tap == "learner" + i)).OrderBy(q => q.At.X).Select(q => q.Tap).ToArray(); Is(string.Concat(seated.Select(q => q.Last())) == "13024", "the learners sit in this order: " + string.Concat(seated)); Is(s.Props.Where(q => q.Tap != "").All(q => q.At.Z > 2 && q.At.Y > 0), "on their chairs");
                     b.Record(); Close(b.E.Table.Rows[round][2].Number, words.Count, 0, "the table"); if (round < 4) b.Press("next"); else Is(!b.E.Controls.First(c => c.Id == "next").Visible(), "the last round");
                 }
-                b.E.DeleteRow(1); b.Press("next").Wait(0.1); Is(b.E.Message.StartsWith("Round 2."), "a deleted round comes back: " + b.E.Message);
+                b.E.DeleteRow(1); Is(b.E.Table.Rows.Count == 5 && b.E.QuestionsOpen, "a finished round stays in the table");
             }
         });
         yield return ("seats-in-a-row: the answers agree with a list of all the orders", () =>

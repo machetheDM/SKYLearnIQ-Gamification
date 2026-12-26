@@ -12,8 +12,8 @@ line. `docs/atp-coverage-maths.md` shows what is built: an id with a star is not
 derivative-graph, water-tank, rectangle-under-curve with the shortest distance to a curve, motion, filling-dam. The papers also ask, so cover them somewhere:
 f·f″ < 0; the largest vertical distance between f and f′; a line y = mx + t that cuts a cubic three times; a common tangent; distance from a given s′(t).
 
-**Finance** (question 6 or 7 of all papers from 2019 to 2026 was read). Next activity: pyramid-scheme. Then the exam problems. The same ideas return: finding r; n with logs; sinking funds; missed first
-payments; the final payment; an extra payment that ends a loan earlier; withdrawals from a fund. For a teacher to check: the scale in loan-offers compares total rands only, and says that it leaves out that money now is worth more than money later.
+**Finance** (question 6 or 7 of all papers from 2019 to 2026 was read). All activities are built. Next: the exam problems. The same ideas return: finding r; n with logs; sinking funds; missed first
+payments; the final payment; an extra payment that ends a loan earlier; withdrawals from a fund. For a teacher to check: the scale in loan-offers compares total rands only, and says that it leaves out that money now is worth more than money later. In pyramid-scheme, check the law (Consumer Protection Act, section 43, and 20% above the repo rate), and the figures of 63 million people and 8% a year at a bank.
 
 **Statistics.** Next: predict-or-not, then the exam problems. For a teacher to check: the prediction question of regression-line accepts answers within 0,6 cups, so that rounded and
 unrounded a and b both earn full marks.
