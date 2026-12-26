@@ -183,7 +183,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof of the sum of an arithmetic series", Marks = 4, Level = 2, Ask = "Prove that `S_n = n/2 [2a + (n - 1)d]`. Put the lines of the proof in the right order. Leave out the lines with a mistake.",
+                Concept = "Proof of the sum of an arithmetic series", Marks = 4, Level = 1, Ask = "Prove that `S_n = n/2 [2a + (n - 1)d]`. Put the lines of the proof in the right order. Leave out the lines with a mistake.",
                 Steps = new Steps
                 {
                     Lines = new[] { "`S_n = a + (a + d) + ... + [a + (n - 1)d]`", "`S_n = [a + (n - 1)d] + ... + (a + d) + a`", "`2S_n = [2a + (n - 1)d] + [2a + (n - 1)d] + ... (n \"terms\")`", "`2S_n = n[2a + (n - 1)d]`", "`S_n = n/2 [2a + (n - 1)d]`" },
