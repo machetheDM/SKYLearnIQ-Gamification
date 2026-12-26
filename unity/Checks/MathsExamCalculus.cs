@@ -190,5 +190,101 @@ public static partial class LabTests
                 Fresh(); Miss(q[0], $"x = {N(z[0])} or x = {N(z[1] + 2)} or x = {N(z[2])}"); Follows(Between(z[1] + 2, bend));
             }
         });
+        yield return ("exam-calculus-derivative-graph: the answers agree with the level, added up from the rate", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-derivative-graph", seed); var e = (ExamProblem)b.E; var q = e.Questions; string at = $"seed {seed}: "; List<double> In(string text, int part) => NumbersList(Notation.Split(text)[part].Trim('P', 'Q', 'R'));
+                double p = In(e.Problem[2], 5)[0], z = In(e.Problem[2], 7)[0], r = In(e.Problem[2], 11)[1], d = NumbersList(Notation.Split(e.Problem[3])[1].Split('=')[1])[0];
+                // The rate comes from the three points. The level is the sum of many small steps from midnight.
+                double Rate(double x) => r * (x - p) * (x - z) / (p * z); const double h = 0.01; const int far = 1200; var level = new double[2 * far + 1]; level[far] = d; for (int i = 1; i <= far; i++) { level[far + i] = level[far + i - 1] + h * Rate((i - 0.5) * h); level[far - i] = level[far - i + 1] - h * Rate(-(i - 0.5) * h); }
+                double L(int i) => level[far + i];
+                NumberLine rises = NumberLine.Read(q[0].Reply.Model), hollow = NumberLine.Read(q[3].Reply.Model); bool up = q[0].Ask.Contains("INCREASE"), cup = q[3].Ask.Contains("concave up"), highest = q[1].Ask.Contains("MAXIMUM"); int tops = 0, bends = 0;
+                double local = Expr.Read(q[1].Reply.Model.Split('=')[1]).Value, bend = Expr.Read(q[2].Reply.Model.Split('=')[1]).Value; var f = Expr.Read(q[5].Reply.Model.Split('=')[1]);
+                for (int i = -far + 2; i < far - 2; i++)
+                {
+                    double x = i * h, step = L(i + 1) - L(i), before = L(i) - L(i - 1), curl = step - before, next = L(i + 2) - 2 * L(i + 1) + L(i); if (Math.Abs(step) > 1e-3) Is(rises.Has(x + h / 2) == step > 0 == up, $"{at}rise at {x}"); if (Math.Abs(curl) > 1e-3) Is(hollow.Has(x) == curl > 0 == cup, $"{at}concave at {x}");
+                    if ((highest ? before > 1e-9 && step < -1e-9 : before < -1e-9 && step > 1e-9)) { tops++; Close(local, x, 0.011, at + "the local maximum or minimum"); } if (curl * next < 0 || Math.Abs(curl) < 1e-9) { bends++; Close(bend, x, 0.011, at + "the point of inflection"); }
+                    if (i % 50 == 0) Close(f.At(_ => x), L(i), 0.02 + 1e-4 * Math.Abs(L(i)), $"{at}the level at {x}");
+                }
+                Is(tops == 1 && bends >= 1, $"{at}{tops} turning points and {bends} bends"); foreach (var t in new[] { q[0].Reply.Model.Replace("<", "≤").Replace(">", "≥") }) { q[0].Type(t); Is(q[0].Got == 2, at + "end points may belong to the interval"); }
+                // Move the rate up or down in steps of 0.25: does the level still fall, or rise?
+                var never = NumberLine.Read(q[6].Reply.Model); bool fall = q[6].Ask.Contains("NEVER fall"); for (double t = 0; t <= 40; t += 0.25) { bool ok = true; for (int i = -far; i <= far; i++) { double v = Rate(i * h) + (fall ? t : -t); if (fall ? v < -1e-9 : v > 1e-9) { ok = false; break; } } Is(never.Has(t) == ok, $"{at}t = {t}"); }
+                seen.Add(q[5].Reply.Model);
+            }
+            Is(seen.Count >= 100, $"only {seen.Count} different reservoirs");
+        });
+        yield return ("exam-calculus-derivative-graph: the drawing is marked in four parts, and the tank stays closed until it is done", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                Bench b = null; Question[] q = null; double p = 0, z = 0, d = 0, m = 0; string at = $"seed {seed}: "; Expr f = null; LabSlider py = null;
+                void Fresh() { b = new Bench("exam-calculus-derivative-graph", seed); q = b.E.Questions.ToArray(); f = Expr.Read(q[5].Reply.Model.Split('=')[1]); d = f.At(_ => 0); m = f.At(_ => 3) - 3 * f.At(_ => 2) + 3 * f.At(_ => 1) - d; var n = Notation.Split(((ExamProblem)b.E).Problem[2]); p = NumbersList(n[5])[0]; z = NumbersList(n[7])[0]; py = b.E.Controls.OfType<LabSlider>().First(s => s.Id == "py"); }
+                void Put(string n, double x, double part) { b.Pick("point", n); if (n != "C") b.Set("px", x); b.Set("py", n == "C" ? part : py.Min + part * (py.Max - py.Min)); }
+                Shape Water() => b.E.Scene.Shapes.First(s => s.Colour == "3B9BD4");
+                Fresh(); double high = m > 0 ? 0.7 : 0.3; Put("A", p, high); Put("B", z, 1 - high); Put("C", 0, d); q[4].CheckDrawing(); Is(q[4].Got == 4, at + "by hand: " + q[4].Feedback); b.Wait(0.05); Is(!Water().Visible && b.Read("Water level") == "?", at + "the other questions are open"); foreach (int i in new[] { 0, 1, 2, 3 }) Bench.Answer(q[i]); b.Wait(0.05); Is(Water().Visible, at + "the tank is open");
+                foreach (double part in new[] { 0.1, 0.5, 0.9 })
+                {   // The water stands as high as the graph, on the same scale as the plane.
+                    var x = b.E.Controls.OfType<LabSlider>().First(s => s.Id == "x"); b.Set("x", x.Min + part * (x.Max - x.Min)); b.Wait(0.05); var w = Water(); double rim = -99; for (int i = 1; i < w.Points.Length; i += 3) rim = Math.Max(rim, w.Points[i]); Close(b.E.Scene.Planes[0].Of(new V3(0, rim, 0)).y, f.At(_ => x.Value), 0.01, at + "the water level"); Close(NumbersList(b.Read("Water level"))[0], f.At(_ => x.Value), 0.051, at + "the reading");
+                }
+                Fresh(); Put("A", z, 1 - high); Put("B", p, high); Put("C", 0, d); q[4].CheckDrawing(); Is(q[4].Got == 4, at + "A and B may change places: " + q[4].Feedback);
+                Fresh(); Put("A", p, 1 - high); Put("B", z, high); Put("C", 0, d); q[4].CheckDrawing(); Is(!q[4].Closed && q[4].Codes[0] == "upside-down", at + "upside down: " + q[4].Feedback); q[4].CheckDrawing(); Is(q[4].Got == 2, $"{at}upside down gets {q[4].Got}");
+                Fresh(); Put("A", p, high); Put("B", z, 1 - high); Put("C", 0, d + (d > 0 ? -8 : 8)); q[4].CheckDrawing(); Is(q[4].Codes[0] == "y-intercept", at + "y-intercept: " + q[4].Feedback);
+                Fresh(); Put("A", (p + z) / 2, high); Put("B", z + 1, 1 - high); q[4].CheckDrawing(); Is(q[4].Codes[0] == "turning-point-of-derivative", at + "the turning point of the derivative: " + q[4].Feedback);
+            }
+        });
+        yield return ("exam-calculus-derivative-graph: wrong answers earn the marks that follow from them", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                Bench b = null; Question[] q = null; void Fresh() { b = new Bench("exam-calculus-derivative-graph", seed); q = b.E.Questions.ToArray(); } void Miss(Question a, string t) { a.Type(t); if (!a.Closed) a.Type(t); Is(a.Closed && a.Missed, $"seed {seed}: {t} is wrong"); }
+                void Follows(Question a, string t) { a.Type(t); Is(a.Got == a.Marks && a.Codes.Contains("follow-through"), $"seed {seed}: {t} follows: {a.Feedback}"); }
+                Fresh(); string sign = q[3].Reply.Model.Contains(">") ? ">" : "<"; Miss(q[2], "x = 11"); Follows(q[3], $"x {sign} 11");
+                // Twice the right function has twice the lowest rate, and with another constant nothing changes.
+                Fresh(); string f = q[5].Reply.Model.Split('=')[1]; double limit = NumbersList(q[6].Reply.Model.Replace("t >=", ""))[0]; Miss(q[5], $"f(x) = 2({f})"); Follows(q[6], $"t ≥ {Exact.Num(2 * limit)}"); Fresh(); Miss(q[5], $"f(x) = {f} + 100"); q[6].Type(q[6].Reply.Model); Is(q[6].Got == 3, "the right limit is still right");
+            }
+        });
+        yield return ("exam-calculus-find-cubic: the equations have the points that the problem gives, checked by walking along the graphs", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-find-cubic", seed); var e = (ExamProblem)b.E; var q = e.Questions; string at = $"seed {seed}: "; double[] Points(string text) => System.Text.RegularExpressions.Regex.Matches(text, @"[ACDTI]\((-?\d+) ; (-?\d+)\)").Cast<System.Text.RegularExpressions.Match>().SelectMany(o => new[] { double.Parse(o.Groups[1].Value), double.Parse(o.Groups[2].Value) }).ToArray();
+                Func<double, double> Of(Question a) { var f = Expr.Read(a.Reply.Model.Split('=')[1]); return x => f.At(_ => x); } Func<double, double> f = Of(q[1]), g = Of(q[3]), h = Of(q[4]); double[] s = Points(e.Problem[1]), t = Points(e.Problem[2]), i = Points(e.Problem[3]), o = q[2].Reply.Model.Trim('(', ')').Split(';').Select(v => Expr.Read(v).Value).ToArray();
+                // The snake: it is 0 at A and at C only, has the same sign on both sides of A, and turns at A and at B only.
+                Close(f(s[0]), 0, 1e-9, at + "A"); Close(f(s[2]), 0, 1e-9, at + "C"); Close(f(0), s[5], 1e-9, at + "D"); Is(f(s[0] - 0.01) * f(s[0] + 0.01) > 0, at + "it touches at A"); Is(f(s[2] - 0.01) * f(s[2] + 0.01) < 0, at + "it crosses at C"); Close(f(o[0]), o[1], 1e-9, at + "B lies on the snake"); Is(o[1] > 0, at + "B is above the ground");
+                var turns = new List<double>(); for (int k = -1000; k < 1000; k++) { double x = k / 100.0 + 0.003; if ((f(x + 0.01) - f(x)) * (f(x + 0.02) - f(x + 0.01)) < 0) turns.Add(x + 0.01); } Is(turns.Count == 2 && turns.Any(x => Math.Abs(x - s[0]) < 0.011) && turns.Any(x => Math.Abs(x - o[0]) < 0.011), at + "the turning points");
+                // The arch turns at T, and every other pair of numbers misses T or is not level there. The slide is steepest at I.
+                Close(g(0), 0, 1e-9, at + "O"); Close(g(t[0]), t[1], 1e-9, at + "T"); foreach (double d in new[] { 0.01, 0.1, 0.5 }) Is(g(t[0] - d) < t[1] && g(t[0] + d) < t[1], at + "T is the highest point near it"); bool square = q[3].Ask.Contains("nx^2"); Is(Math.Abs(square ? g(1) + g(-1) - 2 * g(0) : g(1) + g(-1)) > 0.5 == square, at + "the form of g");
+                Close(h(i[0]), i[1], 1e-9, at + "I"); double Slope(double x) => (h(x + 0.001) - h(x - 0.001)) / 0.002; double low = i[0] - 0.5, high = i[0] + 0.5, steep = Math.Abs(Slope(i[0])); for (double x = low; x <= high; x += 0.05) Is(Math.Abs(Slope(x)) <= steep + 1e-6, at + "the slide is steepest at I"); Close(Slope(low), Slope(high), 1e-5, at + "equal slopes on both sides of I");
+                var form = Expr.Read(Notation.Split(e.Problem[3])[1].Split('=')[1]); Close(form.At(_ => 0), h(0), 1e-9, at + "the number without x"); double lead = form.At(v => v == "x" ? 1 : 0) - h(0); Close((h(3) - 3 * h(2) + 3 * h(1) - h(0)) / 6, lead, 1e-9, at + "the number in front of x^3");
+                seen.Add(q[1].Reply.Model); seen.Add(q[3].Reply.Model); seen.Add(q[4].Reply.Model);
+            }
+            Is(seen.Count >= 50, $"only {seen.Count} different pipes");
+        });
+        yield return ("exam-calculus-find-cubic: the pipes stand on their graphs, and the red line fits only for the right numbers", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var b = new Bench("exam-calculus-find-cubic", seed); var q = b.E.Questions; string at = $"seed {seed}: "; var plane = b.E.Scene.Planes[0]; string[] pipes = { "15803D", "1D4ED8", "7C3AED" }; var parts = new[] { 1, 3, 4 };
+                for (int k = 0; k < 3; k++)
+                {
+                    b.E.Controls.OfType<LabChoice>().First(c => c.Id == "mode").Set(k); b.Wait(0.05); Is(!plane.Numbers && !plane.Grid, at + "no scale before the answer"); var f = Expr.Read(q[parts[k]].Reply.Model.Split('=')[1]); var pipe = b.E.Scene.Shapes.First(s => s.Colour == pipes[k] && s.Visible && s.Points.Length > 900);
+                    int n = 0; for (int i = 0; i + 29 < pipe.Points.Length; i += 30, n++) { double x = 0, y = 0; for (int c = 0; c < 10; c++) { x += pipe.Points[i + 3 * c] / 10; y += pipe.Points[i + 3 * c + 1] / 10; } var (u, v) = plane.Of(new V3(x, y, 0)); if (v > plane.Y0 + 0.5 && v < plane.Y1 - 0.5) Close(v, f.At(_ => u), 0.02 * (plane.Y1 - plane.Y0), $"{at}pipe {k} at {u}"); if (n > 170) break; } Is(n > 20, at + "a whole pipe");
+                    foreach (var c in b.E.Controls.OfType<LabSlider>().Where(c => c.Visible())) Is(c.Format(1) == "?", at + "the sliders hide their numbers"); q[parts[k]].Show(); b.Wait(0.05); Is(!plane.Numbers, at + "Show hides the scale");
+                }
+                foreach (var a in q) Bench.Answer(a); q[1].Prove(); b.Wait(0.05); Is(plane.Numbers, at + "the scale is there after the answer"); double Reading(string name) => NumbersList(b.Read(name).Split('=')[1])[0]; double Wanted(int part, string letter) => double.Parse(System.Text.RegularExpressions.Regex.Match(((ExamProblem)b.E).Problem[part], letter + @"\(-?\d+ ; (-?\d+)\)").Groups[1].Value);
+                Close(Reading("Red line, height"), Wanted(1, "D"), 1e-9, at + "D"); q[3].Prove(); b.Wait(0.05); Close(Reading("Red line, height"), Wanted(2, "T"), 1e-9, at + "T"); Close(Reading("Red line, derivative"), 0, 1e-9, at + "level at T"); q[4].Prove(); b.Wait(0.05); Close(Reading("Red line, height"), Wanted(3, "I"), 1e-9, at + "I"); Close(Reading("Red line, derivative"), 0, 1e-9, at + "inflection at I");
+            }
+        });
+        yield return ("exam-calculus-find-cubic: a wrong equation still earns the marks for its own turning point", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-find-cubic", seed); var q = b.E.Questions; string f = q[1].Reply.Model.Split('=')[1]; double[] o = q[2].Reply.Model.Trim('(', ')').Split(';').Select(v => Expr.Read(v).Value).ToArray();
+                for (int k = 0; k < 2; k++) q[1].Type($"f(x) = 3({f})"); Is(q[1].Closed && q[1].Missed, "a wrong equation"); q[2].Type($"({Exact.Num(o[0])} ; {Exact.Num(3 * o[1])})"); Is(q[2].Got == 4 && q[2].Codes.Contains("follow-through"), $"seed {seed}: {q[2].Feedback}");
+            }
+        });
     }
 }
