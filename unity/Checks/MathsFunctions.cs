@@ -268,8 +268,11 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 60; seed++)
             {
-                var b = new Bench("compare-graphs", seed); double F(double x) { b.Set("x", x); return NumbersIn(b.Read("Dolphin `f(x)`")).x; } double G(double x) { b.Set("x", x); return NumbersIn(b.Read("Gannet `g(x)`")).x; }
-                var xs = Enumerable.Range(-14, 29).Select(i => i / 2.0).ToArray(); var f = xs.ToDictionary(x => x, F); var g = xs.ToDictionary(x => x, G);
+                var b = new Bench("compare-graphs", seed);
+                var xs = Enumerable.Range(-14, 29).Select(i => i / 2.0).ToArray(); 
+                // the readings stop at the edge of the picture, so the graphs come from the places that a learner can read
+                Dictionary<double, double> Readable(string name) { string At(double x) { b.Set("x", x); return b.Read(name); } var seen = xs.Where(x => !At(x).Contains("under") && !At(x).Contains("over")).Select(x => (x, y: NumbersIn(At(x)).x)).ToArray(); Is(seen.Length >= 4, name + " can be read"); var (a, m, c) = Through(seen[0], seen[seen.Length / 2], seen[seen.Length - 1]); foreach (var s in seen) Close(a * s.x * s.x + m * s.x + c, s.y, 0.002, name); return xs.ToDictionary(x => x, x => Math.Round(a * x * x + m * x + c, 6)); }
+                var f = Readable("Dolphin `f(x)`"); var g = Readable("Gannet `g(x)`");
                 for (int task = 0; task < 2; task++)
                 {
                     bool True(double x) => task == 0 ? f[x] >= g[x] : f[x] * g[x] < 0; double Sign(double x) => task == 0 ? f[x] - g[x] : f[x] * g[x]; var turn = xs.Where(x => Math.Abs(Sign(x)) < 1e-9).ToArray(); Is(turn.Length == 2 + task, $"seed {seed} task {task}: {turn.Length} places where it changes");

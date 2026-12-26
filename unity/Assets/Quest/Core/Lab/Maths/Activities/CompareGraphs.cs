@@ -12,7 +12,7 @@ namespace Quest.Lab
     /// </summary>
     public class CompareGraphs : FunctionsActivity
     {
-        const string Rope = "7C3AED"; const double Reach = 7;
+        const string Rope = "7C3AED"; const double Reach = 7, Front = 0.45;
 
         /// <summary>f(x) = a(x − r)(x − s) and the line g through A and B on f. For a scene without a gannet, Line is false.</summary>
         class Pair
@@ -49,7 +49,7 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Room = "FunctionsSea"; dolphin = Scene.Add("FunctionsDolphin"); twin = Scene.Add("FunctionsDolphin"); gannet = Scene.Add("FunctionsGannet"); gannet.Scale = 1.1;
+            Scene.Room = "FunctionsSea"; dolphin = Scene.Add("FunctionsDolphin"); twin = Scene.Add("FunctionsDolphin"); gannet = Scene.Add("FunctionsGannet"); gannet.Scale = 1.05; dolphin.Scale = twin.Scale = 0.85;
             plane = new Plane(Scene, -7.5, 7.5, -5.5, 5.5) { StepX = 1, StepY = 1, BoardAlpha = 0.42, NameX = "`x` (m)", NameY = "`y` (m)" };
             for (int i = 0; i < 4; i++) { bands[i] = Scene.Shape(Slate, 0.1, true); bars[i] = plane.Line(Good); bars[i].Pixels = 9; }
             f = plane.Curve(LineP, v => now.F(v)); f.Pixels = 4.5; g = plane.Curve(LineB, v => now.G(v)); g.Pixels = 4.5; image = plane.Curve(LineA, v => New(move.Index, v)); image.Pixels = 4; image.Dashed = true;
@@ -59,23 +59,26 @@ namespace Quest.Lab
             top = plane.Spot(LineP, 1000, 0, "T", 90); topImage = plane.Spot(LineA, 1000, 0, "T'", 90); spotP = plane.Spot(LineP, 1000, 0, "P", 180); spotQ = plane.Spot(LineB, 1000, 0, "Q", 180);
             nameF = plane.Name("`f`", 0, 0, 20, LineP); nameG = plane.Name("`g`", 0, 0, 90, LineB); long_ = plane.Name("", 0, 0, 0, Rope);
 
-            x = Slider("x", "`x` of both animals", -Reach, Reach, 0.5, -Reach, "", () => playing = false); x.Visible = () => view != 3;
-            Button("play", "", () => { if (!playing && x.Value >= Reach) x.Value = -Reach; playing = !playing; }).Text = () => playing ? "Stop" : "Let them move"; Controls[1].Visible = () => view != 3;
             for (int i = 0; i < 3; i++) { int me = i; at[i] = Slider("flag" + (i + 1), $"Flag {i + 1}", -6.5, 6.5, 0.5, 0, "", () => Flag(me, at[me].Value)); at[i].Visible = () => me < Flags && Working(view); }
             belong = Choice("ends", "The end points", new[] { "Open: they do not belong", "Full: they belong" }); belong.Visible = () => Flags > 0 && Working(view);
             for (int i = 0; i < 4; i++) { int me = i; var b = Button("part" + (i + 1), "Part " + (i + 1), () => { if (!Working(view)) return; if (!marked.Remove(me)) marked.Add(me); }); b.InScene = true; b.Visible = () => me <= Flags && Flags > 0 && Working(view); bands[i].Tap = "part" + (i + 1); }
             k = Slider("k", "The level `k`", -5, 5, 0.25, 0); k.Visible = () => Working(3);
-            move = Choice("move", "New graph", new[] { "`y = f(-x)`", "`y = -f(x)`", "", "" }, () => { Follow(); if (Working(4)) Message = Placed(move.Index) ? What(move.Index) : $"Where is the turning point of {move.Picked}? Drag T' there."; }); move.Visible = () => view == 4 && !Looking;
+            move = Choice("move", "New graph", new[] { "`y = f(-x)`", "`y = -f(x)`", "", "" }, () => { Follow(); if (Working(4)) Message = Placed(move.Index) ? What(move.Index) : $"Where is the turning point of {move.Picked}? Drag T' there."; }); move.Visible = () => view == 4 && !secret;
             tx = Slider("tx", "`x` of T'", -Reach, Reach, 0.5, 0, "", () => Put(tx.Value, put[move.Index].y)); ty = Slider("ty", "`y` of T'", -5, 5, 0.25, 0, "", () => Put(put[move.Index].x, ty.Value)); tx.Visible = ty.Visible = () => Working(4) && !Placed(move.Index);
+            x = Slider("x", "`x` of both animals", -Reach, Reach, 0.5, -Reach, "", () => playing = false); x.Visible = () => view != 3;
+            Button("play", "", () => { if (!playing && (x.Value >= now.S + 1 || x.Value < now.R - 1)) x.Value = now.R - 1; playing = !playing; }).Text = () => playing ? "Stop" : "Let them move"; Controls[Controls.Count - 1].Visible = () => view != 3;
             Button("next", "Next task", () => { task++; Resume(); }, true).Visible = () => !Looking && done[task] && task < 4;
             BackButton("Back to my tasks");
             for (int i = 0; i < 3; i++) { int me = i; flags[i] = plane.Grip("grip" + (i + 1), "flag " + (i + 1), 0, 0, (a, b) => at[me].Set(a), 0.5, "047857"); }
             gripX = plane.Grip("gripX", "`x` of both animals", 0, 0, (a, b) => x.Set(a), 0.5, Rope); gripK = plane.Grip("gripK", "the level `k`", 0, 0, (a, b) => k.Set(b), 0.25, LineQ); gripT = plane.Grip("gripT", "the new turning point", 0, 0, (a, b) => Put(Math.Round(a * 2, MidpointRounding.AwayFromZero) / 2, b), 0.25, LineA);
 
-            Formula = Strip; Read("Dolphin `f(x)`", () => view == 3 ? "–" : $"{Num(now.F(x.Value), 2)} m"); Read("Gannet `g(x)`", () => view > 2 || !now.Line ? "–" : $"{Num(now.G(x.Value), 2)} m"); Read("PQ", () => view != 2 ? "–" : secret ? "?" : $"{Num(Math.Abs(now.F(x.Value) - now.G(x.Value)), 3)} m");
+            Formula = Strip; Read("Dolphin `f(x)`", () => view == 3 ? "–" : Metres(now.F(x.Value))); Read("Gannet `g(x)`", () => view > 2 || !now.Line ? "–" : Metres(now.G(x.Value))); Read("PQ", () => view != 2 || x.Value < now.X1 || x.Value > now.X2 ? "–" : secret ? "?" : Metres(Math.Abs(now.F(x.Value) - now.G(x.Value))));
             Table.Columns = new[] { new Column("Task"), new Column("Answer"), new Column("What you see") }; Table.Needed = 5; Table.MaxRows = 5;
             Deal(); now = own; Ask(); Resume();
         }
+
+        /// <summary>A height as the readings and the messages show it. Outside the picture an exact number would mean nothing.</summary>
+        string Metres(double v) => v < -now.High ? $"under −{Math.Floor(now.High)} m" : v > now.High ? $"over {Math.Floor(now.High)} m" : $"{Quest.Text.Num(v, 3)} m";
 
         // ---- the two paths
         static Pair Make(Fraction a, int r, int s, int x1, int x2)
@@ -89,7 +92,7 @@ namespace Quest.Lab
             for (int r = -6; r <= 3; r++) for (int s = r + 3; s <= Math.Min(6, r + 5); s++) for (int x1 = -6; x1 <= 3; x1++) for (int x2 = x1 + 3; x2 <= Math.Min(6, x1 + 4); x2++)
             {
                 if (r + s == 0 || x1 + x2 == 0 || x1 == r || x1 == s || x2 == r || x2 == s || x1 + x2 == r + s) continue;
-                var p = Make(jump ? -1 : 1, r, s, x1, x2); double zero = p.Zero, most = Math.Abs(p.F(p.Middle) - p.G(p.Middle)); if (p.K.Top == 0 || Math.Abs(p.F(x1)) > limit || Math.Abs(p.F(x2)) > limit || zero * 2 % 1 != 0 || Math.Abs(zero - r) < room || Math.Abs(zero - s) < room) continue;
+                var p = Make(jump ? -1 : 1, r, s, x1, x2); double zero = p.Zero, most = Math.Abs(p.F(p.Middle) - p.G(p.Middle)); if (p.K.Top == 0 || Math.Abs(p.F(x1)) > limit || Math.Abs(p.F(x2)) > limit || zero * 2 % 1 != 0 || Math.Abs(zero - r) < room || Math.Abs(zero - s) < room || Math.Abs(p.M.Value) > 3) continue;
                 if (jump ? Math.Abs(p.Q) > 5 || r < -5 || s > 5 || x1 < -5 || x2 > 5 : most == Math.Abs(p.Q) || most == p.Middle) continue;        // in the questions the usual mistakes must give other numbers
                 if (!jump) { p.Wide = 8.5; p.High = 6.7; } all.Add(p);
             }
@@ -144,16 +147,16 @@ namespace Quest.Lab
             for (int i = 0; i < all.Length; i++) { flag[i] = all[i]; at[i].Value = all[i]; }
             for (int i = 0; i <= all.Length; i++) if (True(i == 0 ? all[0] - 1 : i == all.Length ? all[i - 1] + 1 : (all[i - 1] + all[i]) / 2)) marked.Add(i);
         }
-        /// <summary>The first place where the learner's parts and the truth differ. Places inside a part come before end points.</summary>
+        /// <summary>The first place where the learner's parts and the truth differ. Places in the picture come first, and end points last.</summary>
         bool Differs(out double v)
         {
-            var line = Marked; foreach (double c in Enumerable.Range(-27, 55).Select(i => i / 4.0).OrderBy(c => Border(c) || flag.Take(Flags).Any(e => Math.Abs(e - c) < 1e-9) ? 2 : c * 2 % 1 == 0 ? 0 : 1)) if (line.Has(c) != True(c)) { v = c; return true; }
+            var line = Marked; foreach (double c in Enumerable.Range(-27, 55).Select(i => i / 4.0).OrderBy(c => Border(c) || flag.Take(Flags).Any(e => Math.Abs(e - c) < 1e-9) ? 4 : (Math.Max(Math.Abs(now.F(c)), Math.Abs(now.G(c))) > now.High ? 2 : 0) + (c * 2 % 1 == 0 ? 0 : 1))) if (line.Has(c) != True(c)) { v = c; return true; }
             v = 0; return false;
         }
         string Mistake(double v)
         {
             string a = Num(now.F(v), 2), b = Num(now.G(v), 2), here = $"Look at `x = {Num(v)}`. "; bool yes = True(v);
-            if (view == 0) return here + (Border(v) ? $"Both animals are at {a} m. `f(x) >= g(x)` is also true when the heights are equal, so the end points belong." : $"The dolphin is at {a} m and the gannet at {b} m. " + (yes ? "Here `f(x) >= g(x)` is true, but you did not mark this place." : "Here `f(x) >= g(x)` is not true, but you marked this place."));
+            if (view == 0) return here + (Border(v) ? $"Both animals are at {Metres(now.F(v))}. `f(x) >= g(x)` is also true when the heights are equal, so the end points belong." : $"The dolphin is at {Metres(now.F(v))} and the gannet at {Metres(now.G(v))}. " + (yes ? "Here `f(x) >= g(x)` is true, but you did not mark this place." : "Here `f(x) >= g(x)` is not true, but you marked this place."));
             return here + (Border(v) ? "One of the animals is exactly at the surface, so the product is 0. `0 < 0` is not true, so the end points do not belong." : $"`f(x) * g(x) = {a} * {(now.G(v) < 0 ? $"({b})" : b)}`. " + (yes ? "This is negative, but you did not mark this place." : "This is positive, but you marked this place."));
         }
 
@@ -161,7 +164,7 @@ namespace Quest.Lab
         protected override void Clear() { view = -1; secret = playing = false; said = null; marked.Clear(); }
         protected override void Resume()
         {
-            now = own; view = task; secret = playing = false; said = null; marked.Clear(); bool ready = done[task]; x.Value = task == 2 ? own.X1 : -Reach; k.Value = 0;
+            now = own; view = task; secret = playing = false; said = null; marked.Clear(); bool ready = done[task]; x.Value = task == 2 ? own.X1 : task == 4 ? own.P - 1 : own.P; k.Value = 0;
             if (task < 2 && ready) Solve(task); else if (task < 2) { double[] start = task == 0 ? new[] { -6.5, 6.5 } : new[] { -6.5, 0, 6.5 }; for (int i = 0; i < start.Length; i++) { flag[i] = start[i]; at[i].Value = start[i]; } belong.Index = 0; }
             if (task == 2 && ready) x.Value = own.Middle; if (task == 3 && ready) k.Value = own.Q; if (task == 4 && !ready) { for (int i = 0; i < 4; i++) if (!Placed(i)) put[i] = (0, -4.5); }
             Follow(); Message = ready ? task == 4 ? "All five tasks are recorded. Answer the questions." : "This task is recorded. Go to the next task." : $"Task {task + 1} of 5. " + new[]
@@ -188,7 +191,7 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             double Wide = now.Wide, High = now.High; plane.Window(-Wide, Wide, -High, High); plane.Fill(70, 64); bool roomy = Scene.ScreenHigh > 450; int n = Flags;
-            if (playing) { double to = x.Value + dt * 2.4; if (to >= Reach) { to = Reach; playing = false; } x.Value = to; }
+            if (playing) { double to = x.Value + dt * 2.4; if (to >= now.S + 1) { to = now.S + 1; playing = false; } x.Value = to; }
             double v = x.Value, a = now.F(v), b = now.G(v); bool both = now.Line && view < 3;
             Swim(dolphin, view != 3, v, a, 2 * now.A.Value * v + now.B.Value); Swim(gannet, both, v, b, now.M.Value); g.Visible = both;
             // one place on each graph for its letter, far from the other graph
@@ -208,7 +211,7 @@ namespace Quest.Lab
             }
             bool between = view == 2 && Math.Abs(a - b) > 1e-6; rope.Visible = between; if (between) rope.To((v, Math.Max(-High, Math.Min(High, b))), (v, Math.Max(-High, Math.Min(High, a))));
             bool p = between && plane.Inside(v, a), q = between && plane.Inside(v, b); if (p) spotP.To(v, a); else Away(spotP); if (q) spotQ.To(v, b); else Away(spotQ); spotP.Name.Visible = p; spotQ.Name.Visible = q;
-            long_.Visible = between && p && q && !secret && roomy; long_.Text = $"{Num(Math.Abs(a - b), 3)} m"; long_.To(v, (a + b) / 2); gripX.Visible = Working(2); plane.Put(gripX, v, 0);
+            long_.Visible = between && p && q && !secret && roomy; long_.Text = Metres(Math.Abs(a - b)); long_.To(v, (a + b) / 2); gripX.Visible = Working(2); plane.Put(gripX, v, 0);
 
             level.Visible = view == 3; level.To((-Wide, k.Value), (Wide, k.Value)); gripK.Visible = Working(3); plane.Put(gripK, -Wide + 0.6, k.Value); double half = Math.Sqrt(Math.Max(0, Under));
             for (int i = 0; i < 2; i++) { double c = now.P + (i == 0 ? -half : half); if (view == 3 && !secret && Count > i && Math.Abs(c) <= 7.5) roots[i].To(c, k.Value); else Away(roots[i]); }
@@ -217,8 +220,12 @@ namespace Quest.Lab
             image.Visible = seen; var t = Goes(move.Index, now.P, now.Q); if (seen) topImage.To(t.x, t.y); else Away(topImage); topImage.Name.Visible = seen; topImage.Name.Side = (now.A.Value < 0) != (move.Index == 1) ? 90 : -90;
             var to2 = Goes(move.Index, v, a); double slope = 2 * now.A.Value * v + now.B.Value; Swim(twin, seen, to2.x, to2.y, move.Index < 2 ? -slope : slope); gripT.Visible = Working(4) && !Placed(move.Index); plane.Put(gripT, put[move.Index].x, put[move.Index].y);
         }
-        /// <summary>The animals are behind the glass of the plane, so that the graph and its points stay in front.</summary>
-        void Swim(Prop animal, bool on, double at, double up, double slope) { animal.Visible = on && plane.Inside(at, up); if (animal.Visible) { animal.At = plane.At(at, up) - plane.Face * 0.55; animal.Turn = new V3(0, 0, Math.Atan(slope) * 180 / Math.PI); } }
+        /// <summary>The animals are in front of the plane, a little nearer to its middle, so that they still cover their own point of the graph.</summary>
+        void Swim(Prop animal, bool on, double at, double up, double slope)
+        {
+            animal.Visible = on && plane.Inside(at, up); if (!animal.Visible) return; double near = 1 - Front / Math.Max(4, Scene.Distance);
+            animal.At = plane.At(at * near, up * near) + plane.Face * Front; animal.Turn = new V3(0, 0, Math.Atan(slope) * 180 / Math.PI);
+        }
 
         protected override Cell[] Measure()
         {
@@ -235,12 +242,12 @@ namespace Quest.Lab
             else if (task == 2)
             {
                 double v = x.Value, d = now.F(v) - now.G(v); if (v <= now.X1 || v >= now.X2) { Message = "Keep `x` between A and B."; return null; }
-                if (Math.Abs(v - now.Middle) > 1e-9) { x.Set(v); Message = $"Here PQ is {Num(Math.Abs(d), 3)} m. There is a place between A and B where it is longer. Try both sides."; return null; }
+                if (Math.Abs(v - now.Middle) > 1e-9) { x.Set(v); Message = $"Here PQ is {Metres(Math.Abs(d))}. There is a place between A and B where it is longer. Try both sides."; return null; }
                 answer = $"`PQ = {Num(d, 3)}` at `x = {Num(v)}`"; see = $"`PQ = {Poly("x", now.A, now.B - now.M, now.C - now.K)}`"; Message = $"Recorded. The formula of PQ is a parabola too. Its turning point is at `x = {Num(v)}`, and that gives the longest PQ." + next;
             }
             else if (task == 3)
             {
-                if (Count != 1) { Message = Count == 0 ? $"The dolphin never comes to the level {Num(k.Value)} m, so there are no real roots. Which level does it touch only once?" : $"The dolphin is at the level {Num(k.Value)} m twice, so there are two roots. Which level does it touch only once?"; return null; }
+                if (Count != 1) { Message = Count == 0 ? $"The dolphin never comes to the level {Metres(k.Value)}, so there are no real roots. Which level does it touch only once?" : $"The dolphin is at the level {Metres(k.Value)} twice, so there are two roots. Which level does it touch only once?"; return null; }
                 string q = Num(now.Q); answer = $"One: `k = {q}`. Two: `k < {q}`. None: `k > {q}`"; see = "The line `y = k` meets `f` once at the turning point"; Message = $"Recorded. The highest point of `f` is `{q}`. Lower levels give two roots, and higher levels give none." + next;
             }
             else
@@ -253,7 +260,7 @@ namespace Quest.Lab
 
         // ---- the questions
         Action Pose(Pair p, int what, bool answer, string say, string strip = null, double place = double.NaN, double height = 0) => Look(say, () =>
-        { now = p; view = what; secret = !answer; said = strip; x.Value = double.IsNaN(place) ? -Reach : place; k.Value = height; if (what == 0 || what == 1) Solve(what); });
+        { now = p; view = what; secret = !answer; said = strip; x.Value = double.IsNaN(place) ? p.P + (what == 4 ? -1 : 0) : place; k.Value = height; if (what == 0 || what == 1) Solve(what); });
 
         void Ask()
         {
@@ -298,7 +305,7 @@ namespace Quest.Lab
                 Concept = "Two roots for f(x) = k", Marks = 1, Level = 2, Ask = $"Now `f(x) = {H}`. For which values of `k` does `f(x) = k` have two different real roots?",
                 Reply = Level($"k {side} {hq}"), Slips = { new Slip { Code = "no-roots", Typed = () => $"k {back} {hq}", Help = "A line `y = k` on that side of the turning point does not meet the graph at all." }, new Slip { Code = "equal-roots", Typed = () => $"k {side}= {hq}", Help = $"At `k = {hq}` the line touches the turning point, so there is only one root." } },
                 Working = () => new[] { $"The turning point is `{Point(hp, hq)}`, and the graph opens {(ha > 0 ? "upwards" : "downwards")}. The line `y = k` must be {(ha > 0 ? "above" : "under")} it: `k {side} {hq}`" },
-                Show = Pose(h, 3, false, "The green line is `y = k` for one value of `k`. Imagine that it moves up and down. How many times does it meet the graph?", $"`f(x) = {H}`", 0, ha * 4.5), Prove = Pose(h, 3, true, "This level meets the graph twice.", $"`f(x) = {H}`", 0, hq + ha)
+                Show = Pose(h, 3, false, "The green line is `y = k` for one value of `k`. Imagine that it moves up and down. How many times does it meet the graph?", $"`f(x) = {H}`", 0, ha * 4.5), Prove = Pose(h, 3, true, "This level meets the graph twice.", $"`f(x) = {H}`", 0, hq + 2 * ha)
             });
             Questions.Add(new Question
             {
@@ -318,7 +325,7 @@ namespace Quest.Lab
                     All = new[] { new Gap(mirrorY, mirrorX, "reflection in the line `y = x`") { Help = "`f(-x)` changes the sign of `x`, and not the height." }, new Gap(mirrorX, mirrorY, "reflection in the line `y = x`") { Help = "`-f(x)` changes the sign of the height." }, new Gap($"{m} units to the {go}", $"{m} units to the {not}", $"{m} units {rise}") { Help = $"Which `x` makes `x {sx} {m}` equal to 0? The point at `x = 0` goes there." }, new Gap($"{u} units {rise}", $"{u} units {fall}", $"{u} units to the {go}") { Help = "The number is outside the brackets, so it changes the height." } }
                 },
                 Why = $"A change inside the brackets works on `x`: `f(-x)` is a reflection in the `y`-axis, and `f(x {sx} {m})` moves the graph to the {go}. A change outside works on `y`: `-f(x)` is a reflection in the `x`-axis, and the number `{sy} {u}` moves the graph {rise}.",
-                Show = Pose(own, -1, false, "Is the change inside the brackets, at `x`, or outside, at the height? Inside moves points left or right. Outside moves them up or down."), Prove = Pose(own, 4, true, "The red graph is one new graph of the dolphin's jump. Both dolphins show where a point goes.")
+                Show = Pose(own, 4, false, "Is the change inside the brackets, at `x`, or outside, at the height? Inside moves points left or right. Outside moves them up or down.", "`y = f(x)`"), Prove = Pose(own, 4, true, "The red graph is a new graph of the dolphin's jump. Choose the others too. The two dolphins show where a point goes.")
             });
             int tp = One(1, 2, 3, 4) * Side(), tq = One(2, 3, 4, 5) * Side(), px = leftwards ? tp - m : tp + m, qy = up ? tq + u : tq - u; string fresh = $"`y = f(x {sx} {m}) {sy} {u}`";
             Questions.Add(new Question
@@ -326,7 +333,7 @@ namespace Quest.Lab
                 Concept = "New turning point", Marks = 2, Level = 2, Ask = $"The turning point of a parabola `f` is `T{Point(tp, tq)}`. Write down the turning point of {fresh}.",
                 Reply = Reply.Point($"({px} ; {qy})"), Slips = { new Slip { Code = "wrong-direction", Typed = () => $"({(leftwards ? tp + m : tp - m)} ; {qy})", Help = $"Your `y` is right. Which `x` makes `x {sx} {m}` equal to {tp}?" }, new Slip { Code = "changed-places", Typed = () => $"({(up ? tp + u : tp - u)} ; {(leftwards ? tq + m : tq - m)})", Help = "The number inside the brackets changes `x`, and the number outside changes `y`." } },
                 Working = () => new[] { $"{m} units to the {go}: `x = {tp} {(leftwards ? "-" : "+")} {m} = {px}`", $"{u} units {rise}: `y = {tq} {sy} {u} = {qy}`, so the point is `({px} ; {qy})`" },
-                Show = Pose(own, 4, false, "T is the turning point of the dolphin's own jump. In your question, which number moves T left or right, and which number moves it up or down?", fresh)
+                Show = Pose(own, 4, false, "T is the turning point of the dolphin's own jump. In your question, which number moves T left or right, and which number moves it up or down?", "`y = f(x)`")
             });
         }
 
