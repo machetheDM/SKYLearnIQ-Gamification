@@ -20,8 +20,6 @@ unrounded a and b both earn full marks. In predict-or-not, the y-intercept is ex
 **Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). All activities are built, except kite-sticks, a small optional one on the properties of quadrilaterals.
 Prescribed proofs are Level 1, as the exam guidelines say. In a problem the learner can move the free points, and the sizes asked for stay hidden until Prove. The exam problems:
 
-3 centre-proof: clock face. Proof, 30 degree hours, algebra with reflex angle, rhombus OAQB gives 60.  Nov 2025 Q9, Nov 2023 Q8
-4 cyclic-proof: proof, trapezium in a circle in terms of x, AFOD cyclic by same seg.  Jun 2026 Q9, Jun 2023 Q9
 5 tangent-chord: rope and pulley. Proof, two tangents, length, kite gives DB parallel to OS.  Jun 2023 Q8, Nov 2025 Q9
 6 prove-cyclic: tangent and midpoint of chord; two altitudes.  Nov 2022 Q9, Jun 2026 Q10, Jun 2024 Q10
 7 prove-tangent: AB parallel to the tangent at C, P on AB produced, CP cuts at Q: CA is a tangent to circle AQP, CA^2 = CQ.CP.  Nov 2023 Q10
