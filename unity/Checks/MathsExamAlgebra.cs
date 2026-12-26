@@ -120,5 +120,33 @@ public static partial class LabTests
                 var why = b.Q("Why a root is rejected"); why.Pick(why.Right); why.Prove(); b.Wait(0.05); double no = slider.Value; Is(no != fits[0], at + ": the other root"); Close(Foot(no), -Wanted(no), 1e-6, at + ": opposite signs"); Close(Edge("F59E0B", false), -Edge("10B981", true), 0.08, at + ": equal distances"); Is(Edge("10B981", true) > 0.5, at + ": the other side of the wall"); Is(b.E.Scene.Shapes.Count(s => s.Visible && s.Alpha == 0.55) == 2, at + ": two squares");
             }
         });
+        yield return ("exam-algebra-two-paths: the kraals are found by building every kraal, and the paths meet at their corners", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-two-paths", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; var given = NumbersList(e.Problem[2]); double l = given[0], a = given[1];
+                // Walk with the fence: away from the wall, along it, and back.
+                double Long(double wide) => l - wide - wide; var fits = Enumerable.Range(1, 400).Select(i => i / 4.0).Where(w => Long(w) > 0 && Math.Abs(Long(w) * w - a) < 1e-9).ToArray(); Is(fits.Length == 2, at + ": two kraals");
+                var solve = b.Q("Substitute the linear equation into the other one"); Is(fits.Zip(AlgebraAnswers(solve), (u, v) => Math.Abs(u - v) < 1e-9).All(ok => ok), at + ": the widths"); foreach (var w in fits) foreach (var (name, x, y) in new[] { ("An equation from the length of a fence", Long(w), w), ("An equation from an area", Long(w), w) }) { var p = b.Q(name).Reply.Model.Split('='); double V(string t) => Expr.Read(t).At(n => n == "x" ? x : y); Close(V(p[0]), V(p[1]), 1e-9, at + ": " + name); }
+                Is(b.Q("Each value has its own partner").Reply.Same($"({Exact.Num(Long(fits[0]))} ; {Exact.Num(fits[0])})", b.Q("Each value has its own partner").Reply.Model), at + ": the long kraal");
+                double most = Enumerable.Range(0, 20001).Max(i => { double w = l / 2 * i / 20000; return Long(w) * w; }); Close(Expr.Read(b.Q("When do the paths still meet?").Reply.Model).Value, most, 1e-5, at + ": the largest area");
+                // The other pair, with powers worked out in full.
+                var other = b.Q("A linear equation that hides in the exponents"); var parts = AlgebraIn(other.Ask); var one = parts.First(m => m.Contains("^y")).Split('='); var two = parts.First(m => m.Contains("xy")).Split('='); double At(string t, double x, double y) => Expr.Read(t).At(n => n == "x" ? x : y);
+                var xs = AlgebraAnswers(other); var ys = AlgebraAnswers(b.Q("The values of the other letter")); Is(xs.Length == 2 && ys.Length == 2, at + ": two pairs"); for (int i = 0; i < 2; i++) { Close(At(one[0], xs[i], ys[i]), At(one[1], xs[i], ys[i]), 1e-6, at + ": powers"); Close(At(two[0], xs[i], ys[i]), At(two[1], xs[i], ys[i]), 1e-9, at + ": the quadratic equation"); }
+                double gap = Math.Log(At(one[1], 0, 0)) / Math.Log(At(one[0], 1, 0)); AlgebraSameRoots(at, AlgebraZeros(x => x * x + x * (x - gap) - At(two[1], 0, 0), -20.0137, 20, 4000), other.Reply.Model);
+                if (seed > 30) continue;
+                foreach (var q in b.E.Questions.Where(q => q.Show != null)) { q.Show(); b.Wait(0.3); Is(!b.E.Scene.Planes[0].Numbers, at + ": Show gives numbers away in " + q.Number); bool lines = b.E.Scene.Shapes.Any(s => s.Visible && s.Colour == "B45309") && b.E.Scene.Shapes.Any(s => s.Visible && s.Colour == "1D4ED8"); var width = b.E.Controls.OfType<LabSlider>().First(); Is(!lines || !width.Visible() || b.E.Readings.Any(r => r.Value() == "?"), at + ": both paths and the width in " + q.Number); }
+                solve.Type(solve.Reply.Model); Is(solve.Got == solve.Marks, solve.Feedback); solve.Prove(); b.Wait(0.05); double Read(int i) => NumbersList(b.E.Readings[i].Value())[0]; Close(Read(1), fits[0], 1e-9, at + ": the first kraal"); Close(Read(2), l, 1e-9, at + ": the fence"); Close(Read(3), a, 1e-9, at + ": the area"); b.Set("y", fits[1]).Wait(0.05); Close(Read(3), a, 1e-9, at + ": the second kraal");
+                var last = b.Q("When do the paths still meet?"); last.Type(last.Reply.Model); last.Prove(); b.Wait(0.05); Close(Read(3), most, 0.006, at + ": Prove shows the largest kraal"); Close(Read(2), l, 1e-9, at + ": Prove uses the whole fence");
+            }
+        });
+        yield return ("exam-algebra-two-paths: wrong values still earn the marks for the other letter", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                AlgebraFollows("exam-algebra-two-paths", seed, "Substitute the linear equation into the other one", "y = 1,5 or y = 2", "Each value has its own partner", b => $"({Exact.Num(NumbersList(((ExamProblem)b.E).Problem[2])[0] - 3)} ; 1,5)");
+                AlgebraFollows("exam-algebra-two-paths", seed, "A linear equation that hides in the exponents", "x = 7 or x = -9", "The values of the other letter", b => { var y = AlgebraAnswers(b.Q("The values of the other letter"))[0]; var x = AlgebraAnswers(b.Q("A linear equation that hides in the exponents"))[0]; return $"y = {Exact.Num(7 - x + y)} or y = {Exact.Num(-9 - x + y)}"; });
+            }
+        });
     }
 }
