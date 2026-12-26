@@ -151,6 +151,39 @@ public static partial class LabTests
                 var proof = b.Q("Proof: equiangular triangles are similar"); proof.Show(); b.Wait(0.04); var c = Pins(b); foreach (var (u, v, w, z) in new[] { ("A", "X", "D", "E"), ("A", "Y", "D", "F"), ("X", "Y", "E", "F") }) Close(Far(c[u], c[v]), Far(c[w], c[z]), 1e-9, "the small card"); Close(EuclidBoard.Angle(V("E"), V("D"), V("F")), EuclidBoard.Angle(V("B"), V("A"), V("C")), 1e-7, "equal angles");
             }
         });
+        yield return ("pythagoras-similar: the pieces have the shape of the cloth for one cut only, and the areas agree", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("pythagoras-similar", seed); (double x, double y) V(string k) { var z = Pins(b)[k]; return (z.x, z.y); } int fits = 0; b.Wait(0.02);
+                double S(string u, string v) => EuclidBoard.Length(V(u), V(v)); double[] Shape(string u, string v, string w) { var s = new[] { S(u, v), S(v, w), S(u, w) }.OrderBy(k => k).ToArray(); return new[] { s[1] / s[0], s[2] / s[0] }; }
+                Close(S("B", "A") * S("B", "A") + S("C", "A") * S("C", "A"), S("B", "C") * S("B", "C"), 1e-9, "Pythagoras");
+                for (int v = 10; v <= 90; v++)
+                {
+                    if (seed > 20 && v % 7 != seed % 7 && Math.Abs(Math.Pow(S("B", "A") / S("B", "C"), 2) * 100 - v) > 1.5) continue;
+                    b.Set("d", v); b.E.Step(0); var whole = Shape("B", "C", "A"); bool same = new[] { Shape("B", "D", "A"), Shape("A", "D", "C") }.All(s => Math.Abs(s[0] - whole[0]) + Math.Abs(s[1] - whole[1]) < 1e-6); if (same) { fits++; Close(EuclidBoard.Angle(V("B"), V("D"), V("A")), 90, 1e-6, "90° at D"); }
+                    if (seed > 8 && !same) continue; b.Set("one", 180).Set("two", 180); b.E.Step(0); Is(b.E.Message.Contains("Both pieces fit") == same, $"{v}: {b.E.Message}");
+                    // The pieces in the scene: after turning over they lie flat, and their edge is parallel to a side only for this cut.
+                    var piece = b.E.Scene.Shapes.Where(s => s.Visible && s.Triangles.Length == 6 && s.Points.Length == 18).ToArray(); Is(piece.Length == 2, "two pieces");
+                    for (int i = 0; i < 2; i++) { var at = piece[i].Points; (double x, double y) K(int n) => ((at[n * 3] + at[n * 3 + 9]) / 2, (at[n * 3 + 1] + at[n * 3 + 10]) / 2); var (from, to) = i == 0 ? (V("C"), V("A")) : (V("B"), V("A")); double cross = (K(1).x - K(2).x) * (to.y - from.y) - (K(1).y - K(2).y) * (to.x - from.x); Is(Math.Abs(cross) < 1e-6 == same, "parallel " + cross); Close(at[5], at[8], 1e-9, "flat"); }
+                }
+                Is(fits == 1, "one cut");
+                // The numbers of the questions, with coordinates: B(0 ; 0), C(p + q ; 0), A(p ; h).
+                double Right(string k) => Expr.Read(b.Q(k).Reply.Model).Value; var n = NumbersList(b.Q("The height on the longest side").Ask.Replace("90°", "")); double h = Right("The height on the longest side"); Close(EuclidBoard.Angle((0, 0), (n[0], h), (n[0] + n[1], 0)), 90, 1e-7, "right angle at A"); Close(EuclidBoard.Length((n[0], h), (n[0] + n[1], 0)), Right("A side from similar triangles"), 1e-9, "AC");
+                var r = NumbersList(b.Q("Ratio of the parts of the longest side").Ask.Replace("90°", "").Replace("/", " / ")); var f = EuclidBoard.Foot((0, 0), (r[0], 0), (0, r[1])); Close(EuclidBoard.Length(f, (r[0], 0)) / EuclidBoard.Length(f, (0, r[1])), Right("Ratio of the parts of the longest side"), 1e-9, "BD : DC");
+                // The converse, with coordinates: the right angle comes from the picture, and the answer from the lengths alone.
+                var q = b.Q("Converse of Pythagoras"); var t = NumbersList(q.Ask); (double x, double y) P = (0, 0), Q = (t[0], 0), T; T.x = (t[0] * t[0] + t[2] * t[2] - t[1] * t[1]) / (2 * t[0]); T.y = Math.Sqrt(Math.Max(0, t[2] * t[2] - T.x * T.x));
+                var size = new Dictionary<string, double> { ["P"] = EuclidBoard.Angle(Q, P, T), ["Q"] = EuclidBoard.Angle(P, Q, T), ["R"] = EuclidBoard.Angle(P, T, Q) }; Is(size.Values.Count(z => Math.Abs(z - 90) < 1e-6) == 1, "one right angle"); var hats = System.Text.RegularExpressions.Regex.Matches(q.Ask, @"hat\(([PQR])\)").Select(z => z.Groups[1].Value).ToArray();
+                Is(hats.Length == 2 && hats[0] != hats[1] && hats.All(k => size[k] < 89), "the two acute angles"); Close(size[hats[0]], t[3], 0.0501, "given"); Close(size[hats[1]], Right("Converse of Pythagoras"), 0.0501, "answer");
+                q.Show(); b.Wait(0.02); foreach (var k in size.Keys) Close(EuclidBoard.Angle(V(k == "P" ? "Q" : "P"), V(k), V(k == "R" ? "Q" : "R")), size[k], 1e-6, k + " in the picture");
+                // The squares and the rectangles: measure each area from its corners.
+                b.Q("Prove Pythagoras with similar triangles").Prove(); foreach (int v in new[] { 20, 20 + seed % 60, 80 })
+                {
+                    b.Set("m", v).Wait(0.02); double Area(string colour, int which) { var s = b.E.Scene.Shapes.Where(z => z.Visible && z.Colour == colour).ElementAt(which); double sum = 0; for (int k = 0; k < s.Triangles.Length; k += 3) { V3 At(int n) => new V3(s.Points[3 * n], s.Points[3 * n + 1], 0); V3 one = At(s.Triangles[k]), two = At(s.Triangles[k + 1]), three = At(s.Triangles[k + 2]); double z = V3.Cross(two - one, three - one).Z; if (z > 0) sum += z / 2; } return sum; }
+                    Close(Area("93C5FD", 0), S("A", "B") * S("A", "B"), 1e-6, "the square on AB"); Close(Area("93C5FD", 1), Area("93C5FD", 0), 1e-6, "the blue rectangle"); Close(Area("FCA5A5", 1), Area("FCA5A5", 0), 1e-6, "the red rectangle"); Close(Area("93C5FD", 1) + Area("FCA5A5", 1), S("B", "C") * S("B", "C"), 1e-6, "the square on BC"); Close(S("A", "D") * S("A", "D"), S("B", "D") * S("D", "C"), 1e-9, "AD² = BD · DC");
+                }
+            }
+        });
     }
 
     // ---- helpers

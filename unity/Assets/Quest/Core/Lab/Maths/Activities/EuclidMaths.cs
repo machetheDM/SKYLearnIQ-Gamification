@@ -13,6 +13,7 @@ namespace Quest.Lab
             () => new TangentChordSwing(),
             () => new ParallelLineRatio(),
             () => new SimilarShadows(),
+            () => new PythagorasSimilar(),
         };
     }
 }
