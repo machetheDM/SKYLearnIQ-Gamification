@@ -77,7 +77,7 @@ namespace Quest.Lab
             half = (int)Math.Round(Math.Sqrt(cut)); if (half == Math.Abs(a)) return false;
             // t²(r² − a²) − 2aut + (r² − u²) = 0 for the lines y = tx + c that touch the circle
             int root = (int)Math.Round(Math.Sqrt((double)s2 * r2)); var one = new Fraction(a * U - root, r2 - a * a); var two = new Fraction(a * U + root, r2 - a * a); (t1, t2) = one.Value < two.Value ? (one, two) : (two, one);
-            if (t1 == t2 || Math.Abs(t1.Value) > 4 || Math.Abs(t2.Value) > 4 || t1.Low > 12 || t2.Low > 12 || t1.Top == 0 && t2.Top == 0) return false;
+            if (t1 == t2 || Math.Abs(t1.Value) > 4 || Math.Abs(t2.Value) > 4 || t1.Low > 12 || t2.Low > 12 || t1.Top == 0 || t2.Top == 0) return false;
             double r = R, l = Math.Sqrt(E2); if (ex == a || ey == b || l < 0.32 * r || l > 0.72 * r || Ccd.Low > 2 || Ccd.Top == 0 || Mcd == Mme) return false;
             int off = H2 - r2; if (off == 0 || Math.Abs(off) > 6 || IsSquare(H2) || Surd(H2).inside == 1) return false;
             if (Math.Max(b + r, c) > 13 || Math.Min(b - r, c) < -11 || Math.Max(b + r, c) - Math.Min(b - r, c) > 17.5) return false;
@@ -186,7 +186,7 @@ namespace Quest.Lab
                     $"No point in common: `Delta < 0`, so `({Sum((2 * U, "t"), (-2 * a, ""))})^2 - 4(1 + t^2)({free}) < 0`", $"`{small} {sense} 0`", $"`{Product()} {sense} 0`", $"`{right}`"
                 },
                 Show = Look("Move the slider `t`. The line is red when it cuts the circle, and green when it misses it. Put `y` of the line into the equation of the circle to find the exact values.", () => { NoPath(); line.Visible = true; }),
-                Prove = Look("The two dashed lines touch the circle. " + (Between ? "The drone's line misses the circle between them." : "The drone's line misses the circle when it is steeper than both, on the side that turns away from the circle."), () => { NoPath(); line.Visible = half1.Visible = half2.Visible = true; t.Set(Miss()); })
+                Prove = Look("The two dashed lines touch the circle. " + (Between ? "For every gradient between theirs the line misses the circle." : "For a gradient between theirs the line cuts the circle, and for every other gradient it misses the circle."), () => { NoPath(); line.Visible = half1.Visible = half2.Visible = true; t.Set(Miss()); })
             });
         }
 
