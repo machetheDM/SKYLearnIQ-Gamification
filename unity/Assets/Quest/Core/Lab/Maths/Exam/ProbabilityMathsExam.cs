@@ -14,6 +14,7 @@ namespace Quest.Lab
             () => new WaterholePhotos(),
             () => new RainyTaxi(),
             () => new BoatSeats(),
+            () => new FairStand(),
         };
     }
 }

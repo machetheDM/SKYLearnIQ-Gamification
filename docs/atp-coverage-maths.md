@@ -113,7 +113,10 @@ only its own section.
 | Codes, PINs and number plates, with and without repeats (one choice less for each next place) | `number-plates`, `exam-probability-pin-codes` |
 | Counting with a condition on one place: an even or odd last digit, no 0 in front, and separate cases when two conditions disturb each other | `number-plates`, `exam-probability-pin-codes` |
 | Probability found by counting: codes | `number-plates`, `exam-probability-pin-codes` |
-| Arrangements with factorials: things that stay together or apart, first and last places, letters that repeat (as different and as the same); probability from counting | `seats-in-a-row`, `exam-probability-seating`, `exam-probability-word-letters`\* |
+| Arrangements with factorials: things that stay together or apart, first and last places, letters that repeat (as different and as the same); probability from counting | `seats-in-a-row`, `exam-probability-seating`, `exam-probability-word-letters` |
+| Two people with exactly so many, or at least so many, others between them; one directly after the other | `exam-probability-seating` |
+| Counting with two colours that may not go together, and a decision from the count (is there enough space?); the complement of "exactly one" of a digit | `exam-probability-word-letters` |
+| Mutually exclusive or not, shown by calculating P(A and B); taking turns until the first hit, as an infinite geometric series | `exam-probability-word-letters` |
 
 ## Paper 2
 

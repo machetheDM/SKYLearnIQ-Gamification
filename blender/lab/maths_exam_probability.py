@@ -255,3 +255,54 @@ def ProbabilityExamDam():
         trees += [tube("trunk", 0.35 * s, 3.4 * s, (x, 66, 1.6 * s), post, axis="Z", seg=7), from_bmesh("crown", lambda bm: bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=2.6 * s), mat("Matte", "4F7F45" if i % 2 else "5D8F4E"), at=(x, 66, 4.9 * s), smooth=True)]
     join("Trees", [box("bank", (220, 12, 1.2), (0, 68, 0.1), mat("Matte", "86A96F"))] + trees)
     join("Sky", [box("sky", (460, 0.1, 220), (0, 110, 50), mat("Flat", "CFE6F2"))])
+
+
+# ---- the stand of the Grade 12 class ------------------------------------------------------------------------------------------
+def bud(name, radius, at, m, squash=(1, 1, 1), u=14, v=8):
+    """A ball with fewer triangles than kit.ball."""
+    return from_bmesh(name, lambda bm: (bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=radius), bmesh.ops.scale(bm, vec=squash, verts=bm.verts)), m, at=at, smooth=True)
+
+
+@model
+def ProbabilityExamCap():
+    """A cap that hangs on a board at y = 0, 1.1 wide. The middle is the origin. Colour the part Cap."""
+    cloth = mat("Matte", "F97316")
+    join("Cap", [from_bmesh("dome", lambda bm: (bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.42), bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.01], context="VERTS")), cloth, at=(0, -0.42, -0.16), smooth=True), bud("peak", 0.42, (0, -0.72, -0.17), cloth, (0.98, 0.95, 0.13)), bud("button", 0.06, (0, -0.42, 0.27), cloth, u=8, v=6)], (0, 0, 0))
+
+
+@model
+def ProbabilityExamShorts():
+    """A pair of shorts that hangs on a board at y = 0, 1.06 wide and 0.96 high. The middle is the origin. Colour the part Shorts."""
+    cloth = mat("Matte", "64748B")
+    outline = [(-0.36, 0.48), (0.36, 0.48), (0.53, -0.48), (0.08, -0.48), (0, 0.02), (-0.08, -0.48), (-0.53, -0.48)]
+    shorts = side_profile("shorts", outline, 0.14, cloth, bevel=0.03)
+    shorts.data.transform(Matrix.Translation((0, -0.12, 0)))
+    join("Shorts", [shorts], (0, 0, 0))
+    join("Band", [box("band", (0.76, 0.18, 0.1), (0, -0.12, 0.44), mat("Matte", "1F2937"), 0.02)], (0, 0, 0))
+
+
+@model
+def ProbabilityExamBag():
+    """A cloth bag that hangs on a board at y = 0, 0.8 wide and 0.92 high with its handles. The middle is the origin. Colour the parts Bag and Print."""
+    cloth = mat("Matte", "DC2626")
+    join("Bag", [box("bag", (0.8, 0.16, 0.66), (0, -0.12, -0.13), cloth, 0.04), pipe("handle", [(-0.2, -0.2, 0.18), (-0.17, -0.2, 0.4), (0, -0.2, 0.46), (0.17, -0.2, 0.4), (0.2, -0.2, 0.18)], 0.03, cloth, 6)], (0, 0, 0))
+    star = [((0.23 if i % 2 == 0 else 0.1) * math.sin(i * math.pi / 5), -0.13 + (0.23 if i % 2 == 0 else 0.1) * math.cos(i * math.pi / 5)) for i in range(10)]
+    mark = side_profile("star", star, 0.02, mat("Matte", "F8FAFC"), bevel=0)
+    mark.data.transform(Matrix.Translation((0, -0.21, 0)))
+    join("Print", [mark], (0, 0, 0))
+
+
+@model
+def ProbabilityExamStand():
+    """Room: a stand at a market day on a school field. Its white wall is at y = 0.35: x -7.8 to 7.8 and z -0.5 to 7. The grass is at z = -0.6."""
+    wood, wall = mat("Matte", "B98B56"), mat("Matte", "EEF2F6")
+    join("Wall", [box("wall", (15.6, 0.2, 7.5), (0, 0.46, 3.25), wall, 0.03), box("rim", (15.9, 0.14, 7.8), (0, 0.5, 3.25), wood, 0.05)] + [box("post", (0.3, 0.3, 9.6), (x, 0.6, 4.1), wood, 0.03) for x in (-8.1, 8.1)])
+    join("Roof", [box("roof", (2.05, 4.6, 0.12), (-8.2 + 2.05 * i, -0.4, 8.75), mat("Matte", "DC2626" if i % 2 else "F8FAFC"), 0.02) for i in range(9)] + [box("flap", (2.05, 0.08, 0.6), (-8.2 + 2.05 * i, -2.7, 8.5), mat("Matte", "DC2626" if i % 2 else "F8FAFC"), 0.02) for i in range(9)])
+    join("Grass", [box("grass", (160, 90, 0.2), (0, 25, -0.72), mat("Matte", "8DB26B"))])
+    school = [box("school", (46, 5, 9), (0, 52, 3.8), mat("Matte", "D9A77A")), box("roof", (48, 7, 0.8), (0, 52, 8.6), mat("Matte", "8C4A2F"))] + [box("window", (3, 0.2, 2.6), (x * 5.4, 49.4, 4.6), mat("Matte", "9CC3D9")) for x in range(-4, 5)]
+    join("School", school)
+    others = []
+    for x, y, c in ((-19, 9, "2563EB"), (19, 9, "059669"), (-31, 18, "F5B81C"), (31, 18, "7C3AED")):
+        others += [box("table", (6, 2.4, 0.2), (x, y, 1.4), wood), box("cloth", (6.1, 0.1, 1.9), (x, y - 1.2, 0.5), mat("Matte", "F1F5F9")), tube("tent", 4.8, 1.8, (x, y, 6), mat("Matte", c), axis="Z", seg=4, top=0.1)] + [tube("pole", 0.1, 5.8, (x + dx, y + dy, 2.2), STEEL, axis="Z", seg=6) for dx in (-3.1, 3.1) for dy in (-1.8, 1.8)]
+    join("Stands", others)
+    join("Sky", [box("sky", (400, 0.1, 200), (0, 90, 40), mat("Flat", "CDE5F3"))])
