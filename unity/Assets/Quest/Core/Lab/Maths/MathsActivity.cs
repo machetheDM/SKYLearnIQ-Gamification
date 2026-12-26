@@ -20,6 +20,11 @@ namespace Quest.Lab
     {
         public sealed override string Subject => "Mathematics";
         public sealed override int PaperNumber => MathsTopic.PaperOf(Topic);
+        /// <summary>
+        /// A row is often a round that is finished and can't be recorded again. So a row can be removed only to make room in a full table, and never so
+        /// that the questions close.
+        /// </summary>
+        public sealed override bool CanDelete => base.CanDelete && Table.Rows.Count >= Table.MaxRows && Table.Rows.Count > Table.Needed;
     }
 
     /// <summary>A problem of the kind asked in Mathematics Paper 1 or 2.</summary>

@@ -126,6 +126,15 @@ public static partial class LabTests
             var r = p.Trace(x => Math.Sqrt(x - 1), -5, 5); Is(r.Count == 1 && Math.Abs(r[0][0].x - 1) < 1e-6, "a root starts at its end point");
             p.Curve("2563EB", x => x * x - 3); for (int i = 0; i < 6; i++) p.Spot("DC2626", i * 0.6 - 1.5, 1 + i % 2 * 0.3, $"`P_{i}({i} ; {i})`"); foreach (var (w, hi) in new[] { (680.0, 584.0), (390.0, 320.0) }) { scene.View(w, hi); p.Fill(); scene.Step(0.02); Is(p.Overlap() < 20, $"names cover each other at {w}: {p.Overlap()}"); }
         });
+        yield return ("maths: removing a row never closes the questions", () =>
+        {
+            foreach (var e in Catalogue.All.Select(make => make()).OfType<MathsActivity>().Where(e => e.Questions.Count > 0))
+            {
+                var row = new Cell[e.Table.Columns.Length]; for (int i = 0; i < row.Length; i++) row[i] = 1;
+                while (e.Table.Rows.Count < Math.Max(e.Table.Needed, e.Table.MaxRows)) { e.Table.Rows.Add(row); e.DeleteRow(0); Is(e.Table.Rows.Count < e.Table.Needed || e.QuestionsOpen, e.Id); if (!e.CanDelete && e.Table.Rows.Count >= e.Table.MaxRows) break; if (e.Table.Rows.Count == e.Table.MaxRows - 1 && e.QuestionsOpen) break; }
+                Is(e.QuestionsOpen, e.Id + ": the questions are closed");
+            }
+        });
         yield return ("maths: a finger finds and drags a grip, and taps a region", () =>
         {
             var scene = new Scene(); var p = new Plane(scene, -5, 5, -5, 5); double gx = 0, gy = 0; var grip = p.Grip("g", "grip", 1, 2, (x, y) => { gx = x; gy = y; }); p.Fill(); scene.Step(0.02);

@@ -76,7 +76,7 @@ namespace Quest.Lab
 
         public void Record()
         {
-            if (Table.Rows.Count >= Table.MaxRows) { Message = "The table is full. Delete a row to record another."; return; }
+            if (Table.Rows.Count >= Table.MaxRows) { Message = CanDelete ? "The table is full. Delete a row to record another." : "The table is full. Answer the questions."; return; }
             var row = Measure();
             if (row == null) return;
             if (row.Length != Table.Columns.Length) throw new InvalidOperationException($"{Id}: the row has {row.Length} cells and the table has {Table.Columns.Length} columns.");
@@ -84,7 +84,7 @@ namespace Quest.Lab
         }
 
         /// <summary>Rows can't be removed after the questions start, because the answers use them.</summary>
-        public bool CanDelete => Questions.All(q => q.Codes.Count == 0);
+        public virtual bool CanDelete => Questions.All(q => q.Codes.Count == 0);
         public void DeleteRow(int i) { if (CanDelete && i >= 0 && i < Table.Rows.Count) Table.Rows.RemoveAt(i); }
 
         public string Report() => string.Join("\n", new[] { $"SKYLearnIQ Quest lab: {Title}", $"{Got}/{Total} ({Percent}%)" }

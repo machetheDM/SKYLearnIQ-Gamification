@@ -43,4 +43,4 @@ two-circles, question 1.
 **Trigonometry.** All activities are built. Next: about 11 exam problems, `exam-trig-…`. No activity asks for a ratio in terms of a letter for a given angle, such as
 sin 40° = p; `reduction-mirrors` has questions in terms of k that must be compared with it. Put it in `exam-trig-reduction`.
 
-**Functions.** Next activity: `average-gradient-road` (the cable of a gondola is the average gradient; the models FunctionsPass and FunctionsGondola exist). Then the exam problems. For a teacher to check: `log-ladder` says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy.
+**Functions.** All activities are built. Next: the exam problems. For a teacher to check: `log-ladder` says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy.
