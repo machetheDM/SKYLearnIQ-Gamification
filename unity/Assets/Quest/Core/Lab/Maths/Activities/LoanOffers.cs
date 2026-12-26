@@ -20,7 +20,7 @@ namespace Quest.Lab
         /// <summary>One offer. A loan is paid back with N equal payments, an amount can grow for N months, or everything is known at once.</summary>
         class Offer
         {
-            public string Name = "", Line1 = "", Line2 = ""; public Way Way; public double P, Rate, Extra; public int N, M = 12; public bool Saves, Secret;
+            public string Name = "", Line1 = "", Line2 = "", Word = "Interest"; public Way Way; public double P, Rate, Extra; public int N, M = 12; public bool Saves, Secret;
             public double Pay => Cents(Instalment(P, Rate / 12, N));
             /// <summary>The part of the loan that is paid back after t months, or the money that was put in.</summary>
             public double Own(int t) => Way != Way.Loan || t >= N ? P : P - Balance(P, Rate / 12, Instalment(P, Rate / 12, N), t);
@@ -61,16 +61,18 @@ namespace Quest.Lab
             MakeRounds();
             guess = Choice("guess", "Which offer is better for Sibongile?", new[] { "Offer A", "Offer B" }, Say); guess.Index = -1; guess.Visible = () => !free; guess.Enabled = () => !weighed && !playing;
             Button("weigh", "Weigh the offers", () => { playing = true; shown = 0; Message = round < 2 ? "Watch the pans, month by month. Which one is heavier in the first years?" : "Watch the interest grow in both pans."; }, true).Visible = () => !free && guess.Index >= 0 && !weighed && !playing;
-            rate = Slider("rate", "Interest rate of the short loan", 5, 36, Jump, 15, "% p.a.", () => { if (round == 1 && !free) { Short.Rate = rate.Value / 100; playing = false; shown = Longest; month.Value = shown; Say(); } }); rate.Visible = () => !free && round == 1 && weighed && !kept[1];
+            rate = Slider("rate", "Interest rate of the short loan", 5, 36, Jump, 15, "% p.a.", () => { if (round == 1 && !free) { Short.Rate = rate.Value / 100; playing = false; shown = Longest; month.Value = shown; Say(); } }); rate.Format = v => $"{Num(v)}% p.a."; rate.Visible = () => !free && round == 1 && weighed && !kept[1];
             month = Slider("month", "Look at the scale after", 0, 84, 1, 0, "", () => shown = Math.Min(month.Value, Longest)); month.Format = v => $"{Num(Math.Min(v, Longest))} months"; month.Visible = () => !free && weighed;
             Button("next", "Next round", () => { round++; Begin(); }, true).Visible = () => !free && kept[round] && round < 2;
             Button("back", "Back to Sibongile", Task, true).Visible = () => free;
             Read("", () => Known ? Rand(a.Interest(T)) : "?"); Read("", () => Known ? Rand(b.Interest(T)) : "?"); readA = Readings[0]; readB = Readings[1];
-            Formula = () => Known && T >= Longest ? $"{a.Name}: {a.Sum(InkA)} | {b.Name}: {b.Sum(InkB)}" : a.Way == Way.Loan || b.Way == Way.Loan ? "`P = (x(1 - (1 + i)^(-n)))/i`" : a.Way == Way.Grow ? "`A = P(1 + i)^n`" : "Which one costs less?";
-            Table.Columns = new[] { new Column("Offer A"), new Column("Offer B"), new Column("Each month, A", "R"), new Column("Each month, B", "R"), new Column("Interest, A", "R"), new Column("Interest, B", "R") };
+            Formula = () => Known && T >= Longest ? $"{Joined(a, InkA)} | {Joined(b, InkB)}" : a.Way == Way.Loan || b.Way == Way.Loan ? "`P = (x(1 - (1 + i)^(-n)))/i`" : a.Way == Way.Grow ? "`A = P(1 + i)^n`" : "Which one costs less?";
+            Table.Columns = new[] { new Column("Offer A"), new Column("Offer B"), new Column("Interest, A", "R"), new Column("Interest, B", "R") };
             Begin(); Ask();
         }
 
+        /// <summary>A short name and its sum in one formula, so that they stay on one line.</summary>
+        static string Joined(Offer o, string ink) => o.Way == Way.Fixed ? $"{o.Name}: {o.Sum(ink)}" : $"`\"{o.Name.Substring(o.Name.Length - 1)}: \" " + o.Sum(ink).Substring(1);
         int Longest => Math.Max(a.N, b.N); int T => (int)Math.Floor(shown + 1e-9); bool Known => !hide && (free || weighed || playing);
         Offer Short => rounds[1][shorter]; Offer Long => rounds[1][1 - shorter];
 
@@ -79,7 +81,8 @@ namespace Quest.Lab
             double p = 1000 * Random.Next(50, 131), r = Pick(0.11, 0.005, 9); var (n, s) = new[] { (72, 36), (60, 36), (60, 24), (72, 48), (84, 48) }[Random.Next(5)]; int left = Random.Next(2);
             Offer Loan(int i, double yearly, int months) => new Offer { Name = "Offer " + "AB"[i], Way = Way.Loan, P = p, Rate = yearly, N = months };
             rounds[0] = Enumerable.Range(0, 2).Select(i => Loan(i, r, i == left ? n : s)).ToArray();
-            double r2 = Pick(0.09, 0.005, 8); var (n2, s2) = new[] { (60, 36), (72, 48), (72, 36), (84, 48) }[Random.Next(4)]; shorter = Random.Next(2); rounds[1] = Enumerable.Range(0, 2).Select(i => i == shorter ? Loan(i, r2 + Pick(0.02, 0.005, 4), s2) : Loan(i, r2, n2)).ToArray();
+            double r2 = Pick(0.09, 0.005, 8); var (n2, s2) = new[] { (60, 36), (72, 48), (72, 36), (84, 48) }[Random.Next(4)]; shorter = Random.Next(2);
+            do rounds[1] = Enumerable.Range(0, 2).Select(i => i == shorter ? Loan(i, r2 + Pick(0.01, 0.005, 6), s2) : Loan(i, r2, n2)).ToArray(); while (!Cheaper(Short.Rate + 0.02));
             double q = 1000 * Random.Next(15, 61), u, v, eu, ev; int m, k; do { m = 12; k = new[] { 1, 2, 4 }[Random.Next(3)]; u = Pick(0.07, 0.0025, 17); v = u + Pick(0.0005, 0.0005, 14); eu = Compound(1, u / m, m); ev = Compound(1, v / k, k); } while (Math.Abs(eu - ev) < 0.0008 || Math.Abs(eu - ev) > 0.004);
             bool monthly = Random.Next(2) == 0; Offer Saving(int i, bool often) => new Offer { Name = "Offer " + "AB"[i], Way = Way.Grow, Saves = true, P = q, Rate = often ? u : v, M = often ? m : k, N = 60 };
             rounds[2] = new[] { Saving(0, monthly), Saving(1, !monthly) };
@@ -112,9 +115,9 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             // Look straight at the balance, a little from above, and step back just far enough to see all of it.
-            double w = Scene.ScreenWide, h = Scene.ScreenHigh, unit = Math.Max(11.5 / Math.Max(60, w - 16), 6.0 / Math.Max(60, h - 150)); Scene.Look(0, 2.62 - 8 * unit, 0, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), 0, 6);
+            bool phone = Scene.ScreenWide < 500; double w = Scene.ScreenWide, h = Scene.ScreenHigh, unit = Math.Max(11.5 / Math.Max(60, w - 16), 6.0 / Math.Max(60, h - 150)); Scene.Look(0, 2.62 - (phone ? 13 : 8) * unit, 0, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), 0, 6);
             if (playing) { shown = Math.Min(Longest, shown + dt * 13); month.Value = Math.Floor(shown); if (shown >= Longest) { playing = false; weighed = true; Say(); } }
-            readA.Name = "Interest: " + a.Name; readB.Name = "Interest: " + b.Name;
+            readA.Name = $"{a.Word}: {a.Name}"; readB.Name = $"{b.Word}: {b.Name}";
             bool still = !Known; double wa = still ? 1 : a.All(T), wb = still ? 1 : b.All(T), part = (wa - wb) / Math.Max(1, Math.Max(wa, wb)), goal = Math.Abs(wa - wb) < 0.005 ? 0 : Math.Sign(part) * (2.2 + 7.3 * (1 - Math.Exp(-9 * Math.Abs(part))));
             tilt = dt > 0 ? tilt + (goal - tilt) * (1 - Math.Exp(-5 * dt)) : goal; if (Math.Abs(tilt - goal) < 0.004) tilt = goal; double turn = tilt * Math.PI / 180, dy = -2.6 * Math.Sin(turn), dx = 2.6 * (1 - Math.Cos(turn));
             balance["Beam"].Turn = new V3(0, 0, tilt); balance["PanLeft"].Move = new V3(dx, dy, 0); balance["PanRight"].Move = new V3(-dx, -dy, 0); double tall = 1.3 / Math.Max(a.P, b.P);
@@ -123,8 +126,10 @@ namespace Quest.Lab
                 var o = s == 0 ? a : b; double side = s == 0 ? -1 : 1, x = side * (Arm - dx * Size), y = Pivot - Floor - side * dy * Size + 0.03; bool ready = o.Way != Way.Loan && !still, asked = hide;
                 double blue = still && !asked && o.Way == Way.Loan ? 0 : asked ? o.P : o.Own(T), red = still ? 0 : o.Interest(T); if (hide && o.Way == Way.Fixed && o.Extra == 0) red = 0;
                 own[s].At = more[s].At = new V3(x, y, 0); own[s].Clear(); more[s].Clear(); own[s].Coins(-0.6, 0, 0.55, 0, blue * tall, 0.11); more[s].Coins(0.6, 0, 0.55, 0, Math.Min(1.8, red * tall), 0.11); more[s].Colour = o.Saves ? Green : Red; own[s].Draw(); more[s].Draw();
-                name[s].Text = o.Name; first[s].Text = o.First; second[s].Text = o.Second; first[s].Visible = o.First != ""; second[s].Visible = o.Second != "";
-                sum[s].At = new V3(x, y + 1.98, -0.9); sum[s].Visible = asked || !still || o.Way == Way.Grow; sum[s].Text = asked ? (o.Way == Way.Fixed && o.Extra == 0 ? Rand(o.P) : $"{R(o.P)} + ?") : still ? R(o.P) : o.Way == Way.Loan && !free ? $"{R(o.All(T))} paid" : R(o.All(T));
+                // The lines of an offer stand below the pan, and never leave a narrow screen. There, a long formula needs room: the name and the rate share a line.
+                bool one = phone && o.Way == Way.Grow; name[s].Text = one ? $"{o.Name}: {o.First}" : o.Name; first[s].Text = o.First; second[s].Text = o.Second; first[s].Visible = o.First != "" && !one; second[s].Visible = o.Second != "";
+                double line = 20.5 * unit, put = side * Math.Min(Arm, (w / 2 - 84) * unit), top = phone ? 1.12 : 1.04; name[s].At = new V3(put, top, -1.9); first[s].At = new V3(put, top - line, -1.9); second[s].At = new V3(put, top - (one ? 1 : 2) * line, -1.9); name[s].Pixels = one ? 14 : 16; first[s].Pixels = second[s].Pixels = phone ? 13 : 14;
+                sum[s].At = new V3(x, y + 1.98, -0.9); sum[s].Visible = asked || !still || o.Way == Way.Grow; sum[s].Text = asked ? (o.Way == Way.Fixed && o.Extra == 0 ? R(o.P) : $"{R(o.P)} + ?") : still ? R(o.P) : o.Way == Way.Loan && !free ? $"{R(o.All(T))} paid" : R(o.All(T));
             }
         }
 
@@ -134,8 +139,8 @@ namespace Quest.Lab
             if (kept[round]) { Message = "You recorded this round already."; return null; }
             if (!weighed) { Message = "Choose an offer, and weigh them first."; return null; }
             if (round == 1 && !AtLimit) { Message = $"First find the highest rate, in steps of {Num(Jump)}%, at which the short loan still costs less."; return null; }
-            kept[round] = true; Say(); Cell Terms(Offer o) => o.Way == Way.Loan ? $"{Percent(o.Rate)}, {o.N} months" : $"{Percent(o.Rate)}, {Often(o.M)}"; Cell Month(Offer o) => o.Way == Way.Loan ? (Cell)o.Pay : "none";
-            return new[] { Terms(a), Terms(b), Month(a), Month(b), Cents(a.Interest(Longest)), Cents(b.Interest(Longest)) };
+            kept[round] = true; Say(); Cell Terms(Offer o) => o.Way == Way.Loan ? $"{Percent(o.Rate)}, {o.N} months, {Rand(o.Pay)} each" : $"{Percent(o.Rate)}, {Often(o.M)}";
+            return new[] { Terms(a), Terms(b), Cents(a.Interest(Longest)), Cents(b.Interest(Longest)) };
         }
 
         // ---- the questions
@@ -181,7 +186,7 @@ namespace Quest.Lab
                 Show = Look("This is round 1. Compare the blue coins, and then the red coins.", rounds[0][0], rounds[0][1], false)
             });
 
-            Offer u, v; double eu, ev; do { double r = Pick(0.14, 0.0025, 33); int k = new[] { 1, 2, 4 }[Random.Next(3)]; u = new Offer { Name = "Lender P", Way = Way.Grow, P = 1000, N = 12, Rate = r, M = 12 }; v = new Offer { Name = "Lender Q", Way = Way.Grow, P = 1000, N = 12, Rate = r + Pick(0.001, 0.001, 24), M = k }; eu = 100 * Compound(1, u.Rate / u.M, u.M) - 100; ev = 100 * Compound(1, v.Rate / v.M, v.M) - 100; } while (Math.Abs(eu - ev) < 0.15);
+            Offer u, v; double eu, ev; do { double r = Pick(0.14, 0.0025, 33); int k = Random.Next(2) == 0 ? 2 : 4; u = new Offer { Name = "Lender P", Way = Way.Grow, P = 1000, N = 12, Rate = r, M = 12 }; v = new Offer { Name = "Lender Q", Way = Way.Grow, P = 1000, N = 12, Rate = r + Pick(0.001, 0.001, 24), M = k }; eu = 100 * Compound(1, u.Rate / u.M, u.M) - 100; ev = 100 * Compound(1, v.Rate / v.M, v.M) - 100; } while (Math.Abs(eu - ev) < 0.15);
             var low = eu < ev ? u : v; double el = Math.Min(eu, ev), eh = Math.Max(eu, ev); string Eff(Offer o, double e) => $"{o.Name}: `(1 + {Rate(o.Rate)}/{o.M})^{o.M} - 1 = {Num(e / 100, 4)}...`, so {Fixed(e, 2)}%";
             Questions.Add(new Question
             {
@@ -193,7 +198,7 @@ namespace Quest.Lab
             });
 
             double cash = 100 * Random.Next(60, 200) - 1, deposit = Math.Round(cash / 1000) * 100, fee = 57 + 3 * Random.Next(0, 5); int n6 = new[] { 18, 24, 30, 36 }[Random.Next(4)]; double x6 = Math.Ceiling(Instalment(cash - deposit, Pick(0.18, 0.01, 7) / 12, n6)), all = deposit + n6 * (x6 + fee);
-            var (thing, town) = new[] { ("a fridge", "Polokwane"), ("a washing machine", "Gqeberha"), ("a lounge suite", "Mbombela"), ("a laptop", "Kimberley") }[Random.Next(4)]; Offer Shop() => new Offer { Name = "Month by month", Way = Way.Fixed, P = cash, Extra = all - cash, Line1 = $"{R(deposit)} deposit", Line2 = $"{n6} payments and fees" }; var buy = new Offer { Name = "Cash", Way = Way.Fixed, P = cash, Line1 = "one payment" };
+            var (thing, town) = new[] { ("a fridge", "Polokwane"), ("a washing machine", "Gqeberha"), ("a lounge suite", "Mbombela"), ("a laptop", "Kimberley") }[Random.Next(4)]; Offer Shop() => new Offer { Name = "Month by month", Way = Way.Fixed, Word = "Extra", P = cash, Extra = all - cash, Line1 = $"{R(deposit)} deposit", Line2 = $"{n6} payments and fees" }; var buy = new Offer { Name = "Cash", Way = Way.Fixed, Word = "Extra", P = cash, Line1 = "one payment" };
             Questions.Add(new Question
             {
                 Concept = "The real cost of an advert", Marks = 3, Level = 2, Ask = $"A shop in {town} sells {thing} for {R(cash)} cash. The advert says: \"Only {R(x6)} a month!\" Then you pay a deposit of {R(deposit)}, and {n6} monthly payments of {R(x6)}. In the small print, a service fee of {R(fee)} is added to every payment. How much more than the cash price do you pay in all?",
@@ -206,7 +211,7 @@ namespace Quest.Lab
             double p7 = 1000 * Random.Next(50, 121), r7 = Pick(0.115, 0.005, 8); Offer A = Loan("Offer A", p7, r7, 72), B = Loan("Offer B", p7, r7 + 0.005, 48), C = Loan("Offer C", p7, r7 + 0.01, 30); double most = Math.Round((0.55 * B.Pay + 0.45 * C.Pay) / 50) * 50; string buyer = new[] { "Nomsa", "Mr Dlamini", "Chantel", "Ayanda" }[Random.Next(4)];
             Questions.Add(new Question
             {
-                Concept = "The best offer that you can afford", Marks = 2, Level = 3, Ask = $"{buyer} needs a loan of {R(p7)}, and can pay at most {R(most)} a month. Offer A is 72 payments of {Rand(A.Pay)}. Offer B is 48 payments of {Rand(B.Pay)}. Offer C is 30 payments of {Rand(C.Pay)}. Which offer that {buyer} can pay has the least interest? Give the total interest on that offer.",
+                Concept = "The best offer that you can afford", Marks = 2, Level = 3, Ask = $"{buyer} needs a loan of {R(p7)}, and can pay at most {R(most)} a month. Offer A is 72 payments of {Rand(A.Pay)}. Offer B is 48 payments of {Rand(B.Pay)}. Offer C is 30 payments of {Rand(C.Pay)}. {buyer} chooses the offer with the least interest that is not too much for a month. Calculate the total interest on that offer.",
                 Reply = Reply.Money(48 * B.Pay - p7),
                 Slips = { new Slip { Code = "smallest-payment", Typed = () => Rand(72 * A.Pay - p7), Help = $"{buyer} can pay this offer, but is there a cheaper one that is not too much for a month?" }, new Slip { Code = "cannot-afford-it", Typed = () => Rand(30 * C.Pay - p7), Help = $"This offer has the least interest. But compare its monthly payment with what {buyer} can pay." }, new Slip { Code = "total-of-payments", Typed = () => Rand(48 * B.Pay), Help = "That is the total of the payments. How much of it is interest?" } },
                 Working = () => new[] { $"Offer C is too much for a month: {Rand(C.Pay)} is more than {R(most)}.", $"Offer A: `72 * {Rand(A.Pay)} - {R(p7)} = {Rand(72 * A.Pay - p7)}`", $"Offer B: `48 * {Rand(B.Pay)} - {R(p7)} = {Rand(48 * B.Pay - p7)}`, which is less" },
