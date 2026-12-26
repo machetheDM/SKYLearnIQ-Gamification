@@ -329,5 +329,38 @@ public static partial class LabTests
                 var b = new Bench(id, seed); b.Q(zero).Type("(1.5 ; 0)"); b.Q(zero).Type("(1.5 ; 0)"); Bench.Answer(b.Q("The asymptote of the inverse")); var draw = b.Q("Draw the graph of the inverse"); draw.Solve(); b.Pick("point", "K, on the `y`-axis").Set("py", 1.5); draw.CheckDrawing(); Is(draw.Got == draw.Marks, $"seed {seed}: K follows from B, but {draw.Feedback}");
             }
         });
+        yield return ("exam-functions-shift-reflect: the answers are right when the graphs are searched", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-shift-reflect", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); FunctionsSlips(e, at); var given = Notation.Split(e.Problem[1]); var f = FunctionsRead(given.First(t => t.StartsWith("f(x) ="))); var g = FunctionsRead(given.First(t => t.StartsWith("g(x) =")));
+                (double x, double y) Peak(Func<double, double> u) { double low = -30, high = 30; for (int i = 0; i < 90; i++) { double s = low + (high - low) / 3, t = high - (high - low) / 3; if (u(s) < u(t)) low = s; else high = t; } return (low, u(low)); } var T = Peak(f); var own = NumbersIn(Q("The highest point of the jump").Reply.Model); Close(own.x, T.x, 1e-5, at + "T"); Close(own.y, T.y, 1e-9, at + "T");
+                // The words of the right option, put into numbers, must move every point of f onto r.
+                var words = Q("Describe a translation in words"); var r = FunctionsRead(AlgebraIn(words.Ask).First(t => t.StartsWith("r(x)"))); (double x, double y) Way(string s) { var m = System.Text.RegularExpressions.Regex.Match(s, @"^(\d+) units? to the (right|left) and (\d+) units? (up|down)$"); Is(m.Success, at + s); return ((m.Groups[2].Value == "left" ? -1 : 1) * double.Parse(m.Groups[1].Value), (m.Groups[4].Value == "down" ? -1 : 1) * double.Parse(m.Groups[3].Value)); }
+                bool Moves(string s) { var o = Way(s); return new[] { -3, 0, 1.5, 4 }.All(v => Math.Abs(f(v) + o.y - r(v + o.x)) < 1e-9); } for (int i = 0; i < words.Options.Length; i++) Is(Moves(words.Options[i]) == (i == words.Right), $"{at}option {words.Options[i]}"); Is(words.Options.Distinct().Count() == 4, at + "four options");
+                var shift = Q("f(x + p) + q from its maximum"); var max = AlgebraIn(shift.Ask); double V = Expr.Read(max[1]).Value, U = Expr.Read(max[2].Split('=')[1]).Value; var pq = NumbersIn(shift.Reply.Model); var k = Peak(v => f(v + pq.x) + pq.y); Close(k.x, U, 1e-5, at + "the place of the maximum"); Close(k.y, V, 1e-9, at + "the maximum");
+                var reflect = Q("The length between a point and its image"); var w = FunctionsRead(AlgebraIn(reflect.Ask).First(t => t.StartsWith("w(x)"))); foreach (double v in new[] { -2, 0.5, 3 }) Close(w(-v), f(v), 1e-9, at + "w is the mirror image"); Close(AlgebraAnswer(reflect), Math.Abs(Peak(w).x - T.x), 1e-5, at + "TT'");
+                Func<double, double> h = v => -f(v); var rises = NumberLine.Read(Q("Where the reflected graph increases").Reply.Model); for (double v = -9.875; v < 10; v += 0.25) Is(rises.Has(v) == h(v + 0.001) > h(v), at + "where h increases");
+                // PQ on a fine grid inside the interval. The longest is between the ends, and it is not at the turning point.
+                var longest = Q("The longest distance to a reflected graph"); var ends = NumbersList(AlgebraIn(longest.Ask).Single()); double from = ends[0], to = ends[1], best = 0, place = 0; for (int i = 0; i <= 2520; i++) { double v = from + (to - from) * i / 2520, d = g(v) - h(v); Is(d > 0 && g(v) > 0 && f(v) > -1e-9, at + "the swallow and the fish are above the water"); if (d > best) { best = d; place = v; } } Close(AlgebraAnswer(longest), best, 1e-5, at + "PQ"); Is(place > from + 0.5 && place < to - 0.5 && Math.Abs(place - T.x) > 0.4 && Math.Abs(from + to - 2 * T.x) > 0.5, at + "the place of the longest PQ");
+                // The tangent: the moved path is nowhere above g on one side and touches it once, so the largest value of f(x + m) - g(x) is 0.
+                double m = AlgebraAnswer(Q("Shift a parabola until a line is a tangent")); var gap = Peak(v => f(v + m) - g(v)); Close(gap.y, 0, 1e-9, at + "the line is a tangent"); foreach (double other in new[] { m - 0.25, m + 0.25 }) Is(Math.Abs(Peak(v => f(v + other) - g(v)).y) > 0.05, at + "only one m");
+                seen.Add(e.Problem[1]); kinds.Add($"{T.x > 0}{g(1) > g(0)}"); if (seed > 40) continue;
+                // The scene: the fish is on f, its image is straight below it, and the swallow is on g. The readings are right.
+                var plane = e.Scene.Planes[0]; foreach (var q in e.Questions) Bench.Answer(q); double x = Math.Round(place * 4) / 4; b.Set("x", x).Wait(0.04); Is(b.Read("PQ") == Quest.Text.Num(g(x) + f(x), 3), at + "the reading of PQ"); Is(b.Read("The fish") == $"{Quest.Text.Num(f(x) * 10, 0)} cm high", at + "the reading of the height");
+                foreach (var (u, v) in new[] { T, (T.x, -T.y), (-T.x, T.y), Peak(r), (U, V), (from, g(from)), (to, g(to)), (gap.x, g(gap.x)) }) Is(plane.Inside(u, v), at + "a point is outside the picture");
+                b.Pick("mode", "The whole jump, sideways"); foreach (double s in new[] { m, m + 1, m - 1 }) { b.Set("m", s).Wait(0.04); double over = Peak(v => f(v + s) - g(v)).y; Is(b.Read("Places where the path meets `g`") == (Math.Abs(over) < 1e-9 ? "1" : over > 0 ? "2" : "0"), at + "how often they meet"); }
+            }
+            Is(seen.Count > 45 && kinds.Count == 4, $"only {seen.Count} different problems and {kinds.Count} kinds");
+        });
+        yield return ("exam-functions-shift-reflect: a wrong T still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-shift-reflect", first = "The highest point of the jump", shift = "f(x + p) + q from its maximum"; AlgebraFollows(id, seed, first, "(9 ; 11)", "The length between a point and its image", _ => "18"); AlgebraFollows(id, seed, first, "(9 ; 11)", "Where the reflected graph increases", _ => "x >= 9");
+                AlgebraFollows(id, seed, first, "(9 ; 11)", shift, b => { var t = AlgebraIn(b.Q(shift).Ask); return $"(9 - ({t[2].Split('=')[1]}) ; {t[1]} - 11)"; }); FunctionsFollows(id, seed, first, b => b.Q(first).Reply.Model.Replace(" ; ", " ; 1"), shift, b => { var t = AlgebraIn(b.Q(shift).Ask); var o = b.Q(first).Reply.Model.Trim('(', ')').Split(';'); return $"({o[0]} - ({t[2].Split('=')[1]}) ; {t[1]} - 1{o[1].Trim()})"; });
+            }
+        });
     }
 }

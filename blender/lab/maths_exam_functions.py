@@ -194,3 +194,61 @@ def FunctionsExamFreezer():
         a, z = math.radians(-168 + i * 6.2), rnd.choice((0.34, 0.46, 1.2, 1.32, 1.42)) + rnd.uniform(-0.04, 0.04)
         ice.append(from_bmesh("ice", lambda bm, r=rnd.uniform(0.07, 0.13): bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), frost, at=(-0.5 + 0.8 * math.cos(a), 0.8 * math.sin(a), z)))
     join("Ice", ice, (0, 0, 0))
+
+
+# ---- the tigerfish and the swallow ----------------------------------------------------------------------------------------
+@model
+def FunctionsExamFishDam():
+    """Room: a dam in the dry north of Limpopo. The surface of the water is at z = 0, and the water is cut open at y = 0.6."""
+    rnd = random.Random(23)
+    deep = [("7FB9CF", 3.2), ("6CA9C2", 3.4), ("5A98B4", 3.8), ("4B88A6", 20)]
+    parts, z = [], 0.0
+    for colour, high in deep:
+        parts.append(box("water", (150, 0.3, high), (0, 0.9, z - high / 2), mat("Matte", colour)))
+        z -= high
+    join("Water", parts + [box("surface", (150, 46, 0.1), (0, 24.1, -0.06), mat("Matte", "8CC3D6"))])
+    bank = [box("bank", (180, 30, 0.9), (0, 60, 0.35), mat("Matte", "D9BE8B"))]
+    for i in range(30):
+        bank.append(from_bmesh("bush", lambda bm, r=rnd.uniform(0.6, 1.5): bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), mat("Matte", ("8C9A55", "A3A560", "7B8C4C")[i % 3]), at=(rnd.uniform(-44, 44), rnd.uniform(46, 52), 1.0)))
+    join("Bank", bank)
+    hills = []
+    for i, (x, w, h) in enumerate(((-36, 15, 6.4), (-20, 10, 4.2), (-6, 13, 5.6), (13, 12, 4.4), (27, 16, 6.8), (43, 12, 5.0))):
+        hills.append(lathe("koppie", [(w * 0.62, 0), (w * 0.52, h * 0.3), (w * 0.4, h * 0.42), (w * 0.37, h * 0.86), (w * 0.3, h), (0, h * 1.02)], mat("Matte", ("C98B5B", "BC7F52", "D09A6A")[i % 3]), at=(x, 66 + (i % 2) * 5, 0.6), seg=11, smooth=False))
+    join("Koppies", hills)
+    trunk, crown = mat("Matte", "A98C74"), mat("Matte", "7D9150")
+    baobab = [lathe("trunk", [(1.5, 0), (1.25, 0.6), (1.15, 2.6), (0.75, 3.7), (0, 3.9)], trunk, at=(-27, 48, 0.7), seg=14)]
+    for k in range(7):
+        a = k * math.tau / 7
+        end = (-27 + 2.5 * math.cos(a), 48 + 1.2 * math.sin(a), 5.6 + 0.5 * (k % 3))
+        baobab += [pipe("branch", [(-27, 48, 3.6), (-27 + 1.2 * math.cos(a), 48 + 0.6 * math.sin(a), 4.8), end], 0.2, trunk, 6), from_bmesh("leaves", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.75), crown, at=end)]
+    join("Baobab", baobab)
+    join("Sky", [box("sky", (460, 0.1, 230), (0, 112, 40), mat("Flat", "D3EAF6"))])
+
+
+@model
+def FunctionsExamTigerfish():
+    """A tigerfish, 1,9 units long, that swims to the right. The middle of its body is the origin."""
+    silver, back, fin, line, white = mat("Paint", "D5DEE4"), mat("Paint", "6F8794"), mat("Paint", "E2572B"), mat("Matte", "334155"), mat("Matte", "FFFFFF")
+    rings = [(-0.72, 0.05, 0.0), (-0.58, 0.075, 0.0), (-0.3, 0.17, 0.0), (0.0, 0.225, 0.0), (0.3, 0.22, 0.0), (0.55, 0.18, 0.0), (0.74, 0.135, -0.005), (0.88, 0.08, -0.01), (0.93, 0.03, -0.01)]
+
+    def body(bm, top):
+        sides, rows = 16, []
+        for x, r, z in rings:
+            rows.append([bm.verts.new((x, r * 0.55 * math.cos(a), z + r * math.sin(a))) for a in (k * math.tau / sides for k in range(sides))])
+        for a, b in zip(rows, rows[1:]):
+            for k in range(sides):
+                if (2 <= k <= 5) == top:
+                    bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+    def blade(points, at=(0, 0, 0), thick=0.03):
+        return side_profile("fin", points, thick, fin, at=at, bevel=0.006)
+    parts = [from_bmesh("back", lambda bm: body(bm, True), back, smooth=True), from_bmesh("side", lambda bm: body(bm, False), silver, smooth=True)]
+    parts += [blade([(-0.66, 0.03), (-0.66, -0.03), (-1.0, -0.33), (-0.84, 0.0), (-1.0, 0.33)]), blade([(0.02, 0.2), (0.24, 0.2), (0.06, 0.46), (-0.04, 0.42)]), blade([(-0.42, 0.11), (-0.32, 0.14), (-0.42, 0.24)]), blade([(-0.44, -0.1), (-0.2, -0.18), (-0.44, -0.34)]), blade([(0.0, -0.21), (0.18, -0.21), (0.0, -0.38)])]
+    for s in (-1, 1):
+        parts += [pipe("stripe", [(-0.5, s * 0.066 * (1 if abs(z) < 0.03 else 0.7), z * 0.5), (-0.25, s * 0.108, z), (0.05, s * 0.127, z * 1.1), (0.38, s * 0.118, z)], 0.01, line, 5) for z in (-0.07, 0.0, 0.07)]
+        parts += [ball("eye", 0.036, (0.66, s * 0.075, 0.045), mat("Matte", "F2C230")), ball("pupil", 0.02, (0.665, s * 0.1, 0.047), DARK), pipe("mouth", [(0.92, s * 0.012, -0.03), (0.8, s * 0.062, -0.05), (0.7, s * 0.084, -0.065)], 0.01, DARK, 5)]
+        for k in range(4):
+            x = 0.73 + k * 0.05
+            parts.append(lathe("tooth", [(0.012, 0), (0, 0.05)], white, at=(x, s * (0.084 - k * 0.018), -0.06 + k * 0.008), seg=5))
+    join("Body", parts, (0, 0, 0))
