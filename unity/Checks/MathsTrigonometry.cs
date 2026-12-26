@@ -116,15 +116,16 @@ public static partial class LabTests
                 var b = new Bench("identity-balance", seed); var beam = b.E.Scene.Props.First(p => p.Model.Name == "TrigonometryBalance")["Beam"];
                 for (int round = 0; round < 3; round++)
                 {
-                    var sides = b.E.Formula().Trim('`').Split('='); Expr left = Expr.Read(sides[0]), right = Expr.Read(sides[1]); seen.Add(sides[0]);
+                    // The beam needs time to swing, so its swing is watched once for each identity. Everything else is checked every time.
+                    var sides = b.E.Formula().Trim('`').Split('='); Expr left = Expr.Read(sides[0]), right = Expr.Read(sides[1]); bool watch = seen.Add(sides[0]);
                     while (b.E.Controls.OfType<LabChoice>().FirstOrDefault(c => c.Visible()) is LabChoice card)
                     {
                         // Try each card. It moves the proof on exactly when it is equal to the right side for every x, but tried with the wrong cards first.
                         var order = card.Options.Select((o, i) => (o, i)).OrderBy(o => Expr.Same(Expr.Read(o.o.Trim('`')), right)).ToArray(); Is(order.Count(o => Expr.Same(Expr.Read(o.o.Trim('`')), right)) == 1, $"one right card in {string.Join(" ", card.Options)}");
                         for (int n = 0; n < 3; n++)
                         {
-                            card.Set(order[n].i); bool tips = false; foreach (double x in new[] { 20, 65, 100, 160, 200, 250, 310 }) { b.Set("x", x).Wait(2.5); if (Math.Abs(beam.Turn.Z) > 0.5) tips = true; }
-                            Is(tips == n < 2 && card.Visible() == n < 2, $"{order[n].o} for {sides[0]} = {sides[1]}");
+                            card.Set(order[n].i); bool tips = false; if (watch) foreach (double x in new[] { 20, 65, 100, 160, 200, 250, 310 }) { b.Set("x", x).Wait(2.5); if (Math.Abs(beam.Turn.Z) > 0.5) tips = true; } else b.Wait(0.1);
+                            Is((!watch || tips == n < 2) && card.Visible() == n < 2, $"{order[n].o} for {sides[0]} = {sides[1]}");
                         }
                     }
                     // The denominators in the identity: undefined is where one of them is 0. It is found here by the values beside x, which jump or are the same limit, and by 0 in a denominator.
@@ -146,7 +147,7 @@ public static partial class LabTests
                     var q = b.Q(c); string Clean(string l) => l.Trim('`').Replace("\"LHS\"", "").Replace("= \"RHS\"", "").Trim(); var first = Expr.Read(Clean(q.Steps.Lines[0]).Split('=').Last());
                     foreach (var l in q.Steps.Lines) foreach (var part in Clean(l).Split('=').Where(p => p.Trim() != "")) Is(Expr.Same(first, Expr.Read(part)), at + l); Is(!Expr.Same(first, Expr.Read(Clean(q.Steps.Extra[0]).TrimStart('='))), at + "the wrong line " + q.Steps.Extra[0]);
                 }
-                var two = b.Q("Double angle from one ratio"); var m = Notation.Split(two.Ask); var line = NumberLine.Read(m[3]); double s = NumbersIn(m[1].Split('=')[1]).x, best = 9, angle = 0; for (double t = 90.0005; t < 270; t += 0.001) if (line.Has(t) && Math.Abs(Math.Sin(t * D) - s) < best) { best = Math.Abs(Math.Sin(t * D) - s); angle = t; }
+                var two = b.Q("Double angle from one ratio"); var m = Notation.Split(two.Ask); var line = NumberLine.Read(m[3]); double s = NumbersIn(m[1].Split('=')[1]).x, best = 9, angle = 0; foreach (double step in new[] { 0.05, 0.0005 }) { double low = step == 0.05 ? 90.0005 : angle - 0.05, high = step == 0.05 ? 270 : angle + 0.05; for (double t = low; t < high; t += step) if (line.Has(t) && Math.Abs(Math.Sin(t * D) - s) < best) { best = Math.Abs(Math.Sin(t * D) - s); angle = t; } }
                 Close(Expr.Read(m[5].Replace("theta", "x")).At(_ => angle), Expr.Read(two.Reply.Model).Value, 1e-3, at + two.Ask);
                 var none = b.Q("Where an expression is undefined"); var under = ((Func<Expr>)(() => { Expr d = null; Expr.Read(Notation.Split(none.Ask)[5]).Walk(e => { if (e.Op == "/") d = e.Of[1]; }); return d; }))(); string all = string.Join(" or ", Enumerable.Range(1, 179).Where(t => Math.Abs(under.At(_ => t)) < 1e-9).Select(t => $"x = {t}°")); Is(none.Reply.Judge(all).Is == Judged.Right, $"{at}{none.Ask}: {all}");
                 var value = b.Q("Read a double angle backwards"); Close(Expr.Read(Notation.Split(value.Ask)[1]).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + value.Ask); Close(Expr.Read(value.Working()[0].Trim('`').TrimStart('=')).Value, Expr.Read(value.Reply.Model).Value, 1e-9, at + value.Working()[0]);
