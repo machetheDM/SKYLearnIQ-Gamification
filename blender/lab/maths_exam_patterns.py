@@ -45,3 +45,24 @@ def PatternsExamClinic():
         green += [ball("leaf", rnd.uniform(0.34, 0.5), (x + rnd.uniform(-0.3, 0.3), -0.9 + rnd.uniform(-0.2, 0.2), rnd.uniform(1.0, 1.7)), mat("Matte", rnd.choice(("3E7B3A", "5C8C3F", "4E7F3A")))) for _ in range(6)]
     join("Plants", green)
     join("Sky", [box("sky", (340, 0.1, 190), (0, 60, 40), mat("Flat", "BFE1F5"))])
+
+
+# ---- the block race -------------------------------------------------------------------------------------------------------
+@model
+def PatternsExamField():
+    """Room: the grass inside the track of a stadium, at z = 0. It is empty from x = -9 to 9 and from y = -3 to 10."""
+    light, dark, track, line = mat("Matte", "7DB45E"), mat("Matte", "72A855"), mat("Matte", "B5533A"), mat("Matte", "F3EFE6")
+    join("Grass", [box("grass", (120, 34, 0.2), (0, -3.6, -0.1), light)] + [box("stripe", (4, 34, 0.02), (x, -3.6, 0.002), dark) for x in range(-56, 60, 8)])
+    join("Track", [box("track", (120, 6.4, 0.2), (0, 16.6, -0.09), track)] + [box("lane", (120, 0.08, 0.02), (0, 13.5 + 1.03 * k, 0.015), line) for k in range(7)] + [box("edge", (120, 0.2, 0.12), (0, 13.35, 0.04), line)])
+    seats = [box("front", (120, 0.3, 1.5), (0, 21.4, 0.75), mat("Matte", "E7E2D6")), box("apron", (120, 2, 0.2), (0, 20.6, -0.09), mat("Matte", "C9C3B8"))]
+    for k in range(12):
+        seats += [box("step", (120, 1, 0.5), (0, 22 + k, 1.2 + 0.5 * k), mat("Matte", "B9BDC2"))]
+        seats += [box("seats", (7.4, 0.5, 0.42), (x, 22.1 + k, 1.62 + 0.5 * k), mat("Matte", ("2F6FB8", "F2B632", "2F6FB8", "D9534F")[(x // 9) % 4])) for x in range(-54, 58, 9)]
+    join("Stand", seats)
+    join("Roof", [box("roof", (124, 13, 0.4), (0, 29, 14), WHITE)] + [box("post", (0.5, 0.5, 13), (x, 35, 7), STEEL) for x in range(-54, 58, 18)] + [box("back", (120, 0.4, 8), (0, 35.5, 4), mat("Matte", "CDD3D9"))])
+    cones = []
+    for x in (-8.4, 8.6):
+        for y in (-2.4, 11.2):
+            cones += [tube("cone", 0.22, 0.5, (x, y, 0.27), mat("Paint", "F97316"), seg=14, top=0.05), box("foot", (0.5, 0.5, 0.04), (x, y, 0.02), mat("Paint", "F97316"))]
+    join("Cones", cones)
+    join("Sky", [box("sky", (420, 0.1, 220), (0, 90, 40), mat("Flat", "BFE1F5"))])
