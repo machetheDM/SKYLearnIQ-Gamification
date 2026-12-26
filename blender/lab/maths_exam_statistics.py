@@ -59,3 +59,82 @@ def StatisticsExamPackhouse():
             o.rotation_euler, o.location = (0, 0, i * 1.3), (x - 2.6 + (i % 5) * 1.3, y - 2 + (i // 5) * 1.0, 4.9 + 0.35 * math.sin(i * 2.1))
             crates.append(o)
     join("Crates", crates)
+
+
+# ---- a sports field with two sand pits for the long jump. The ruler is at y = 0, and a jump of 300 cm ends at x = 0.06
+@model
+def StatisticsExamField():
+    """Room: a sports field with grass at z = 0. 100 cm of a jump are 6 units along x. Two sand pits reach from 150 cm to 470 cm: y = 0 to 5.6 and y = 6.2 to 10.2. The take-off boards are on the left."""
+    def at(cm):
+        return (cm - 299) * 0.06
+    left, right, kerb = at(150), at(470), mat("Matte", "F5F1E6")
+    middle, wide = (left + right) / 2, right - left
+    join("Ground", [box("grass", (300, 200, 0.2), (0, 40, -0.12), mat("Matte", "7FA650"))] + [box("stripe", (10, 200, 0.02), (k * 20 - 90, 40, -0.012), mat("Matte", "88AF58")) for k in range(10)])
+    parts, track = [], mat("Matte", "B4583A")
+    for y0, y1 in ((0, 5.6), (6.2, 10.2)):
+        y, deep = (y0 + y1) / 2, y1 - y0
+        parts += [box("sand", (wide, deep, 0.06), (middle, y, 0.0), mat("Matte", "EBD9AE"))]
+        parts += [box("kerb", (wide + 0.6, 0.3, 0.16), (middle, k, 0.04), kerb, 0.04) for k in (y0 - 0.15, y1 + 0.15)] + [box("kerb", (0.3, deep, 0.16), (k, y, 0.04), kerb, 0.04) for k in (left - 0.15, right + 0.15)]
+        parts += [box("track", (40, 2.6, 0.05), (at(0) - 20, y, 0.0), track), box("board", (1.2, 2.6, 0.08), (at(0) - 0.6, y, 0.01), WHITE)] + [box("lane", (40, 0.1, 0.06), (at(0) - 20, y + s * 1.25, 0.005), WHITE) for s in (-1, 1)]
+    join("Pits", parts)
+    trees = []
+    for i, (x, y) in enumerate(((-34, 24), (-22, 27), (-9, 25), (4, 28), (17, 25), (30, 27), (42, 24))):
+        trees += [tube("trunk", 0.45, 4, (x, y, 2), mat("Matte", "6B4A32"), seg=8), round_ball("crown", 3.6, (x, y, 6.2), mat("Matte", ("4E7F3A", "5C8C3F", "44743A")[i % 3]), 2)]
+    join("Trees", trees)
+    rake = [pipe("handle", [(right + 1.6, 1.2, 0.12), (right + 1.6, 7.6, 0.12)], 0.09, WOOD, 8), box("head", (1.9, 0.22, 0.16), (right + 1.6, 1.1, 0.1), STEEL)]
+    join("Rake", rake)
+
+
+@model
+def StatisticsExamFlag():
+    """A small flag beside two footprints in the sand. The jump is measured to x = 0. The part Cloth can have another colour."""
+    prints, dark = [], mat("Matte", "C2A873")
+    for s in (-1, 1):
+        for x, a, b in ((0.1, 0.1, 0.08), (0.31, 0.13, 0.095)):
+            prints.append(tube("print", 1, 0.02, (0, 0, 0), dark, seg=12))
+            prints[-1].data.transform(Matrix.Translation((x, s * 0.12 - 0.24, 0.045)) @ Matrix.Diagonal((a, b, 1, 1)))
+    join("Prints", prints)
+    join("Pole", [tube("pole", 0.035, 1.2, (0, 0, 0.6), mat("Matte", "475569"), seg=8)])
+
+    def cloth(bm):
+        v = [bm.verts.new(p) for p in ((0, -0.02, 1.2), (0.52, -0.02, 1.0), (0, -0.02, 0.78), (0, 0.02, 1.2), (0.52, 0.02, 1.0), (0, 0.02, 0.78))]
+        for f in ((0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)):
+            bm.faces.new([v[i] for i in f])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    join("Cloth", [from_bmesh("cloth", cloth, mat("Flat", "EA580C"))])
+
+
+# ---- a school nursery with pots of spekboom. The soil in the pots is the line where the height is 0
+@model
+def StatisticsExamNursery():
+    """Room: a nursery under shade net with its floor at z = 0. A long bench has its top at z = 7.1 and its front at y = -0.9. A white board stands behind it, from z = 7.4 to z = 19.4."""
+    post, net = mat("Matte", "8A6B4A"), mat("Matte", "5F7F63")
+    join("Ground", [box("floor", (300, 160, 0.2), (0, 30, -0.1), mat("Matte", "C9B08A"))] + [box("path", (300, 8, 0.02), (0, -8, 0.012), mat("Matte", "BDA27A"))])
+    join("Bench", [box("top", (27, 3.6, 0.3), (0, 0.9, 6.95), WOOD, 0.05), box("front", (27, 0.12, 1.1), (0, -0.86, 6.3), mat("Matte", "A47A4B"), 0.03)] + [box("leg", (0.5, 0.5, 6.8), (x, y, 3.4), post) for x in (-12.6, -4.2, 4.2, 12.6) for y in (-0.5, 2.3)])
+    join("Board", [box("panel", (25.5, 0.2, 12), (-0.4, 2.2, 13.4), mat("Flat", "FBFCFE")), box("rim", (26.1, 0.3, 0.3), (-0.4, 2.2, 19.5), post, 0.04)] + [box("side", (0.3, 0.3, 12.3), (-0.4 + s * 12.9, 2.2, 13.4), post, 0.04) for s in (-1, 1)])
+    wall = [box("net", (300, 0.6, 70), (0, 42, 35), net)] + [box("post", (0.9, 0.9, 70), (k * 20 - 150, 41.4, 35), post) for k in range(16)] + [box("beam", (300, 0.7, 0.9), (0, 41.3, z), post) for z in (14, 34, 54)]
+    join("Wall", wall)
+    rows, green = [], (mat("Matte", "6FA04A"), mat("Matte", "588A3C"), mat("Matte", "7FB05A"))
+    for y in (22, 32):
+        rows += [box("bed", (130, 5, 3), (0, y, 1.5), mat("Matte", "7A5236"))] + [round_ball("bush", 2 + 0.5 * math.sin(i * 2.4 + y), (i * 5.2 - 62, y, 4.2), green[(i + y) % 3], 2) for i in range(25)]
+    join("Beds", rows)
+
+
+@model
+def StatisticsExamSpekboom():
+    """A spekboom cutting in a pot. The soil is at z = 0. The part Stem is 1 high: stretch it. The parts Leaves0 to Leaves6 end at their own z = 0: Leaves0 belongs at the top of the plant, and the others below it."""
+    leaf = (mat("Matte", "5E9C3E"), mat("Matte", "79B54E"))
+    join("Pot", [lathe("pot", [(0, -1.5), (0.33, -1.5), (0.42, -0.28), (0.47, -0.28), (0.47, 0.06), (0.41, 0.06), (0.4, -0.02), (0, -0.02)], mat("Flat", "F6E9D2"), seg=18), tube("soil", 0.4, 0.04, (0, 0, 0), mat("Matte", "5A4030"), seg=16)])
+    join("Stem", [tube("stem", 0.05, 1, (0, 0, 0.5), mat("Matte", "9B4A3A"), seg=8)], (0, 0, 0))
+    for k in range(7):
+        some = []
+        for i in range(5 if k else 4):
+            a, r = i * math.tau / (5 if k else 4) + k * 0.7, 0.29 if k else 0.17
+            o = round_ball("leaf", 1, (0, 0, 0), leaf[(i + k) % 2])
+            o.data.transform(Matrix.Translation((r * math.cos(a), r * math.sin(a), -0.13)) @ Matrix.Rotation(a, 4, "Z") @ Matrix.Diagonal((0.24, 0.2, 0.13, 1)))
+            some.append(o)
+        if not k:
+            o = round_ball("tip", 1, (0, 0, 0), leaf[1])
+            o.data.transform(Matrix.Translation((0, 0, -0.1)) @ Matrix.Diagonal((0.09, 0.09, 0.1, 1)))
+            some.append(o)
+        join(f"Leaves{k}", some, (0, 0, 0))

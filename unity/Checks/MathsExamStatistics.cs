@@ -66,5 +66,80 @@ public static partial class LabTests
             b.AnswerAll(); b.Q("Total from an ogive").Show(); double Edge(string colour, int axis) { b.Wait(0.05); return s.Shapes.Where(q => q.Visible && q.Colour == colour && q.At.Length < 0.01 && q.Points.Length > 0).SelectMany(q => q.Points.Where((_, i) => i % 3 == axis)).Max(); }
             var said = NumbersList(b.Read("Quartiles")).Prepend(NumbersList(b.Read("Median"))[0]).ToArray(); foreach (var (n, g) in new[] { (40, said[0]), (20, said[1]), (60, said[2]) }) { b.Q("Median from an ogive").Show(); b.Set("count", n); double x = plane.Of(new V3(Edge("B45309", 0), 0, 0)).x; Close(x, g, 1.5, $"the orange line from {n}"); b.Q("Percentage between two values").Show(); b.Set("mass", x); double y = plane.Of(new V3(0, Edge("1D4ED8", 1), 0)).y; Close(y, n, 1.8, "the blue line"); }
         });
+        yield return ("exam-statistics-box-plots: the answers are right when the flags are counted", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-statistics-box-plots", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; bool Good(string c, double v) => b.Q(c).Reply.Judge(Quest.Text.Num(v, 3)).Is == Judged.Right; b.Wait(0.05); var plane = e.Scene.Planes[0];
+                var list = NumbersList(e.Problem[1].Split(':')[1]); var flags = e.Scene.Props.Where(p => p.Model.Name == "StatisticsExamFlag" && p.Visible).Select(p => Math.Round(plane.Of(p.At).x, 4)).OrderBy(v => v).ToList(); Is(list.Count == 14 && flags.SequenceEqual(list.OrderBy(v => v)), at + ": the flags are the jumps");
+                // A quartile found by counting: the middle of the values with equally many smaller and larger ones on its side of the median.
+                double Centre(List<double> x) { double lo = x.Where(v => x.Count(w => w < v) <= x.Count / 2.0 && x.Count(w => w <= v) >= x.Count / 2.0).Min(), hi = x.Where(v => x.Count(w => w < v) <= x.Count / 2.0 && x.Count(w => w <= v) >= x.Count / 2.0).Max(); return (lo + hi) / 2; }
+                double m = Centre(list.ToList()), q1 = Centre(list.Where(v => v < m).ToList()), q3 = Centre(list.Where(v => v > m).ToList()); Is(list.Count(v => v < m) == 7, at + ": seven on each side"); Is(Good("Median of an even number of values", m) && Good("Interquartile range", q3 - q1), at + ": median and IQR");
+                double limit = q1 - (q3 - q1) - (q3 - q1) / 2; Is(Good("Limit for a small outlier", limit), at + ": limit"); Is(list.Count(v => v < limit) == 1 && list.All(v => v <= q3 + 1.5 * (q3 - q1)), at + ": one outlier"); Is(NumbersList(b.Q("Limit for a small outlier").Ask).Contains(list.Min()), "it is named");
+                // 12B from the numbers at its diagram. 32 made-up learners fit it: 8 in each part, and nobody at a quartile.
+                double[] Purple(string ink) => e.Scene.Signs.Where(s => s.Visible && s.Colour == ink && NumbersList(s.Text).Count == 1 && !s.Text.StartsWith("12")).OrderBy(s => s.At.X).Select(s => NumbersList(s.Text)[0]).ToArray();
+                var five = Purple("6D28D9"); Is(five.Length == 5 && five.SequenceEqual(five.OrderBy(v => v)), at + ": five numbers"); var them = Enumerable.Range(0, 4).SelectMany(k => Enumerable.Range(1, 8).Select(j => five[k] + (five[k + 1] - five[k]) * j / 9.0)).ToList();
+                foreach (var s in e.Scene.Signs.Where(s => s.Visible && s.Colour == "6D28D9" && !s.Text.StartsWith("12"))) Close(plane.Of(s.At).x, NumbersList(s.Text)[0], 0.01, at + ": the numbers stand at their places");
+                var far = b.Q("Numbers of values from a quartile"); double line = NumbersList(far.Ask.Replace("12B", ""))[0]; Is(!list.Contains(line), "nobody at the line"); Is(Good(far.Concept, list.Concat(them).Count(v => v > line)), at + ": team");
+                double right = five[4] - five[2], left = five[2] - five[0]; var skew = b.Q("Skewness from a box and whisker diagram"); Is(Math.Abs(right - left) >= 40 && (five[3] - five[2] > five[2] - five[1]) == right > left, at + ": clearly skewed"); Is(skew.Options[skew.Right].StartsWith(right > left ? "Skewed to the right: the box" : "Skewed to the left: the box"), at + ": skewness");
+                // Each statement again, from the two sets of data.
+                var said = b.Q("Compare two box and whisker diagrams"); for (int i = 0; i < 5; i++)
+                {
+                    string o = said.Options[i]; bool so = o.StartsWith("The median") ? (five[2] > m) == o.StartsWith("The median jump of 12B") && NumbersList(o).Contains(Math.Abs(five[2] - m)) : o.StartsWith("The middle") ? q3 - q1 < five[3] - five[1] : o.StartsWith("The range") ? list.Max() - list.Min() > five[4] - five[0] : false;
+                    if (o.StartsWith("In 12B")) { var n = NumbersList(o).Where(v => v > 100).ToList(); Is(them.Count(v => v > n[0] && v < n[1]) == them.Count(v => v > n[2] && v < n[3]) && n[1] - n[0] > n[3] - n[2], at + ": the wrong statement is wrong"); }
+                    Is(so == said.Rights.Contains(i), $"{at}: {o}");
+                }
+                // The unknown: try every whole x.
+                var c = b.Q("A diagram with an unknown"); var parts = c.Ask.Split('`').Where((_, i) => i % 2 == 1).Take(5).Select(Expr.Read).ToList(); double iqr = NumbersList(c.Ask.Split(new[] { "range is" }, StringSplitOptions.None)[1])[0]; var fits = Enumerable.Range(1, 400).Where(x => Math.Abs(parts[3].At(_ => x) - parts[1].At(_ => x) - iqr) < 1e-9).ToList(); Is(fits.Count == 1, at + ": one x");
+                var values = parts.Select(p => p.At(_ => fits[0])).ToArray(); Is(values.SequenceEqual(values.OrderBy(v => v)) && values[0] > 150 && values[4] < 470 && values.All(v => v == Math.Round(v)), at + ": sensible"); Is(Good(c.Concept, values[2]), at + ": median of 12C");
+                foreach (var q in e.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}: the slip {s.Code} is marked right");
+                b.AnswerAll(); Is(e.Percent == 100 && e.Total == 19, at + ": 100%"); c.Prove(); b.Wait(0.05); Is(Purple("0F766E").SequenceEqual(values), at + ": 12C to scale"); far.Prove(); b.Wait(0.05); Is(e.Scene.Props.Count(p => p.Model.Name == "StatisticsExamFlag" && p["Cloth"].Colour == "16A34A") == list.Count(v => v > line), at + ": green flags"); Is(Purple("C2410C").SequenceEqual(new[] { list.Min(), q1, m, q3, list.Max() }), at + ": the diagram of 12A");
+            }
+        });
+        yield return ("exam-statistics-box-plots: the diagram can be dragged, and a wrong range is followed through", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-statistics-box-plots", seed); var s = b.E.Scene; b.Wait(0.1); var plane = s.Planes[0]; var x = NumbersList(((ExamProblem)b.E).Problem[1].Split(':')[1]).OrderBy(v => v).ToList(); double[] five = { x[0], x[3], (x[6] + x[7]) / 2, x[10], x[13] }; string at = $"seed {seed}";
+                void Drag(int k, double to) { b.Wait(0.05); var eye = s.Handles.First(h => h.Id == "grip" + k).At + new V3(0, 20, -15); s.Drag("grip" + k, eye, plane.At(to, 2, 8) - eye); }
+                var q = b.Q("Draw a box and whisker diagram"); q.CheckDrawing(); Is(!q.Closed, "not right at first"); foreach (int k in new[] { 4, 3, 2, 1, 0 }) Drag(k, five[k]); q.CheckDrawing(); Is(q.Closed && q.Got == 1, $"{at}: {q.Feedback}");
+                // Any order of dragging ends in the same diagram when a learner sets each number again.
+                b = new Bench("exam-statistics-box-plots", seed); s = b.E.Scene; plane = s.Planes[0]; q = b.Q("Draw a box and whisker diagram"); for (int turn = 0; turn < 2; turn++) foreach (int k in new[] { 2, 0, 4, 1, 3 }) Drag(k, five[k]); q.CheckDrawing(); Is(q.Got == 2, $"{at}: full marks");
+                b = new Bench("exam-statistics-box-plots", seed); q = b.Q("Interquartile range"); q.Type("44"); q.Type("44"); Is(q.Closed && q.Got == 0, "a wrong range"); q = b.Q("Limit for a small outlier"); q.Type(Quest.Text.Num(five[1] - 66, 2)); Is(q.Got == 2, at + ": its limit");
+            }
+        });
+        yield return ("exam-statistics-deviation: the answers are right by another method", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-statistics-deviation", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; bool Good(string c, double v, int places = 4) => b.Q(c).Reply.Judge(Quest.Text.Num(v, places)).Is == Judged.Right; b.Wait(0.05); var plane = e.Scene.Planes[0];
+                var x = NumbersList(e.Problem[1].Split(':')[1]).ToList(); Is(x.Count == 12, at + ": twelve plants");
+                // The top of each plant in the scene, from its stem and from its highest leaves.
+                List<double> Tops() { b.Wait(0.05); return e.Scene.Props.Where(p => p.Visible && p["Stem"].Visible).OrderBy(p => p.At.X).Select(p => { Close(p["Stem"].Scale.Y + 0.1, p["Leaves0"].Move.Y, 1e-9, "stem and leaves"); return Math.Round(plane.Of(p.At + p["Leaves0"].Move).y, 6); }).ToList(); } Is(Tops().SequenceEqual(x), at + ": the plants are the list");
+                // Sigma from the differences of all pairs. It does not need the mean.
+                double Spread(List<double> d) { double pairs = 0; for (int i = 0; i < d.Count; i++) for (int j = 0; j < i; j++) pairs += (d[i] - d[j]) * (d[i] - d[j]); return Math.Sqrt(pairs) / d.Count; }
+                double m = Enumerable.Range(0, 101).Select(i => i / 2.0).OrderBy(c => Math.Abs(x.Sum(v => v - c))).First(), sd = Spread(x); Close(x.Sum(v => v - m), 0, 1e-9, "balance"); Is(Good("Mean of a list", m) && Good("Standard deviation of a list", sd, 2), at + ": mean and sigma");
+                // A learner who works with the rounded sigma finds the same numbers.
+                foreach (double s in new[] { sd, Math.Round(sd, 2), Math.Round(sd, 1) }) { Is(Good("Within one standard deviation", x.Count(v => v > m - s && v < m + s)), at + ": within one"); Is(Good("Percentage within two standard deviations", x.Count(v => v > m - 2 * s && v < m + 2 * s) / 0.12, 1), at + ": within two"); }
+                double g = NumbersList(b.Q("Every value is multiplied").Ask)[0]; var taller = x.Select(v => v + v * g / 100).ToList(); Is(Good("Every value is multiplied", Spread(taller), 2) && Good("Every value is multiplied", (double)Math.Round((decimal)(Math.Round(sd, 2) * (1 + g / 100)), 2), 2), at + ": multiplied");
+                var k = b.Q("Unknown percentage from a new mean"); var said = NumbersList(k.Ask.Replace("`k`", "")); double limit = said[0], p = said[1], goal = said[2]; var fits = Enumerable.Range(0, 200).Where(q => Math.Abs(x.Select(v => v * (100 + (v < limit ? p : q)) / 100).Average() - goal) < 1e-9).ToList(); Is(fits.Count == 1 && Good(k.Concept, fits[0]), at + ": k");
+                var add = b.Q("Mean of the values that are added"); double m20 = NumbersList(add.Ask).Last(v => v != 8 && v != Math.Round(v)); foreach (var q in e.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}: the slip {s.Code} is marked right");
+                b.AnswerAll(); Is(e.Percent == 100 && e.Total == 18, at + ": 100%");
+                add.Prove(); var twenty = Tops(); Is(twenty.Count == 20 && twenty.Take(12).SequenceEqual(x), at + ": twenty plants"); Close(twenty.Average(), m20, 1e-6, at + ": mean of twenty"); Is(Good(add.Concept, twenty.Skip(12).Average()), at + ": new plants"); Close(NumbersList(b.Read("Blue line"))[0], m20, 1e-6, "the line");
+                b.Q("Every value is multiplied").Prove(); Is(Tops().Zip(taller, (u, v) => Math.Abs(u - v) < 1e-5).All(q => q), at + ": taller plants"); k.Prove(); Close(Tops().Average(), goal, 1e-5, at + ": the new mean in the scene"); Is(Tops().Max() < 50, "inside the plane");
+                var two = b.Q("Values at the mean are added"); two.Prove(); var fourteen = Tops(); Close(fourteen.Average(), m, 1e-6, "the mean stays"); Is(Spread(fourteen) < sd && two.Options[two.Right].StartsWith("It becomes smaller"), at + ": smaller"); Close(NumbersList(two.Feedback).Last(), Spread(fourteen), 0.0051, at + ": the new sigma");
+                b.Q("Within one standard deviation").Prove(); b.Wait(0.05); Is(e.Scene.Shapes.Count(q => q.Visible && q.Colour == "059669") == x.Count(v => Math.Abs(v - m) < sd), at + ": green dots");
+            }
+        });
+        yield return ("exam-statistics-deviation: the line can be dragged, and wrong answers are followed through", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-statistics-deviation", seed); b.Wait(0.05); var s = b.E.Scene; var plane = s.Planes[0]; var x = NumbersList(((ExamProblem)b.E).Problem[1].Split(':')[1]).ToList(); string at = $"seed {seed}"; string N(double v, int n = 2) => Quest.Text.Num(v, n);
+                var eye = s.Handles[0].At + new V3(0, 0, -30); s.Drag("grip", eye, plane.At(0, 23, 8) - eye); b.Wait(0.05); Close(NumbersList(b.Read("Blue line"))[0], 23, 0.051, "dragged");
+                double m = x.Average() + 2, d = 5.5, m20 = NumbersList(b.Q("Mean of the values that are added").Ask).Last(v => v != Math.Round(v)), g = NumbersList(b.Q("Every value is multiplied").Ask)[0]; void Say(string c, string typed, int got, bool again = false) { var q = b.Q(c); q.Type(typed); if (again) q.Type(typed); Is(q.Closed && q.Got == got, $"{at}: {c} got {q.Got}: {q.Feedback}"); }
+                Say("Mean of a list", N(m), 0, true); Say("Standard deviation of a list", N(d), 0, true); Say("Within one standard deviation", $"{x.Count(v => Math.Abs(v - m) < d)}", 2); Say("Percentage within two standard deviations", N(x.Count(v => Math.Abs(v - m) < 2 * d) / 0.12, 1), 3); Say("Every value is multiplied", N(d * (1 + g / 100)), 2); Say("Mean of the values that are added", N((20 * m20 - 12 * m) / 8), 3);
+            }
+        });
     }
 }
