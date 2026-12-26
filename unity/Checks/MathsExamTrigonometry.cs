@@ -310,6 +310,41 @@ public static partial class LabTests
             }
         });
         // ---- exam-trig-graphs-cross
+        yield return ("exam-trig-rule-proof: the answers agree with triangles that are drawn and measured", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-rule-proof", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var two = NumbersList(e.Problem[2].Substring(8)); var three = NumbersList(e.Problem[3].Substring(8)); (double, double) V(Dictionary<string, (double x, double y, double radius)> of, string s) => (of[s].x, of[s].y);
+                // Figure 1: the pins at three places of C, and the letters measured there.
+                foreach (double c in seed <= 40 ? new[] { 2.5, 4.25, 5.5 } : new[] { 5.0 })
+                {
+                    b.Pick("figure", "Figure 1").Set("c", c).Wait(0.04); var p = Pins(b); double A = EuclidBoard.Angle(V(p, "B"), V(p, "A"), V(p, "C")), B = EuclidBoard.Angle(V(p, "A"), V(p, "B"), V(p, "C")), C = EuclidBoard.Angle(V(p, "A"), V(p, "C"), V(p, "B")); Is(A < 89 && B < 89 && C < 89, at + "acute");
+                    double Of(string text) => Expr.Read(text).At(n => n == "A" ? A : n == "B" ? B : n == "C" ? C : n == "a" ? Far(p["B"], p["C"]) : n == "b" ? Far(p["A"], p["C"]) : Far(p["A"], p["B"]));
+                    double shoelace = Math.Abs((p["B"].x - p["A"].x) * (p["C"].y - p["A"].y) - (p["C"].x - p["A"].x) * (p["B"].y - p["A"].y)) / 2, cd = Far(p["C"], p["D"]); Close(p["D"].x, p["C"].x, 1e-9, at + "the plumb line is vertical");
+                    Close(Of(b.Q("The height with sin A").Reply.Model), cd, 1e-9, at + "CD"); Close(Of(b.Q("Proof of the area rule").Reply.Model), shoelace, 1e-9, at + "area rule"); Close(Of(b.Q("The area from one side and two angles").Reply.Model), shoelace, 1e-9, at + "area from c, A and B");
+                    // The gaps: only the first option of AE is the height from A.
+                    var foot = EuclidBoard.Foot(V(p, "A"), V(p, "B"), V(p, "C")); double ae = EuclidBoard.Length(V(p, "A"), foot); var gaps = b.Q("Proof of the sine rule").Gaps.All;
+                    foreach (int g in new[] { 1, 2 }) for (int i = 0; i < 3; i++) Is(i == gaps[g].Right == Math.Abs(Of(gaps[g].Options[i].Trim('`')) - ae) < 0.01, at + gaps[g].Options[i]);
+                }
+                // Figure 2: Q slides along the ground until QR is right.
+                double rad = Math.PI / 180, angle = two[0], pr = two[1], qr = two[2]; var top = (pr * Math.Cos(angle * rad), pr * Math.Sin(angle * rad)); double lo = top.Item1, hi = 20; for (int i = 0; i < 60; i++) { double m = (lo + hi) / 2; if (EuclidBoard.Length((m, 0), top) > qr) hi = m; else lo = m; }
+                double size = EuclidBoard.Angle((0, 0), (lo, 0), top); var sine = b.Q("An angle with the sine rule"); Is(sine.Reply.Judge(Quest.Text.Num(size, 2)).Is == Judged.Right, $"{at}Q is {size}, not {sine.Reply.Model}"); Is(EuclidBoard.Length((0, 0), top) < qr, at + "only one triangle fits");
+                sine.Show(); b.Wait(0.04); var s2 = Pins(b); Close(Far(s2["P"], s2["R"]), pr, 1e-9, at + "PR"); Close(Far(s2["Q"], s2["R"]), qr, 1e-9, at + "QR"); Close(EuclidBoard.Angle(V(s2, "Q"), V(s2, "P"), V(s2, "R")), angle, 1e-9, at + "P");
+                // Figure 3: M moves along the ray from K until LM is d longer than KM.
+                double k = three[0], n = three[1], d = NumbersList(Notation.Split(e.Problem[3])[9])[0]; double Gap(double x) => EuclidBoard.Length((x * Math.Cos(k * rad), x * Math.Sin(k * rad)), (n, 0)) - x - d; lo = 0; hi = 30; for (int i = 0; i < 60; i++) { double m = (lo + hi) / 2; if (Gap(m) > 0) lo = m; else hi = m; }
+                var cosine = b.Q("An equation from the cosine rule"); Is(cosine.Reply.Judge(Quest.Text.Num(lo, 2)).Is == Judged.Right, $"{at}x is {lo}, not {cosine.Reply.Model}"); Is(cosine.Ask.Contains($"x + {d}"), at + "x + d");
+                b.Pick("figure", "Figure 3"); for (double km = 3; km <= 6; km += 0.5) { b.Set("km", km).Wait(0.04); Is(Math.Abs(NumbersList(e.Formula().Substring(e.Formula().LastIndexOf('=')))[0] - d) > 0.02, at + "the slider doesn't give the answer"); }
+                Bench.Answer(cosine); cosine.Prove(); b.Wait(0.04); var s3 = Pins(b); Close(Far(s3["K"], s3["M"]), lo, 1e-6, at + "KM in the scene"); Close(Far(s3["L"], s3["M"]) - lo, d, 1e-6, at + "LM in the scene"); Close(Far(s3["K"], s3["L"]), n, 1e-9, at + "KL in the scene");
+            }
+        });
+        yield return ("exam-trig-rule-proof: other forms of the area are right, and early rounding is seen", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-trig-rule-proof", seed); var last = b.Q("The area from one side and two angles").Reply; foreach (var t in new[] { "1/2 c * c sin B/(sin(A+B)) * sin A", "c^2 sin A sin B/(2 sin(180° - A - B))", "0,5 c² sin(A) sin(B)/sin(B + A)" }) Is(last.Judge(t).Is == Judged.Right, t); Is(last.Judge("1/2 b c sin A").Is == Judged.Unread, "b isn't measured");
+                var h = b.Q("The height with sin A").Reply; Is(h.Judge("CD = sin A * b").Is == Judged.Right, "CD = sin A * b"); Is(h.Judge("a sin B").Is != Judged.Right, "a sin B is not in terms of b and A"); Is(b.Q("Proof of the area rule").Reply.Judge("(c b sin A)/2").Is == Judged.Right, "half at the end");
+            }
+        });
         yield return ("exam-trig-graphs-cross: a search on the graphs finds the same answers", () =>
         {
             var kinds = new HashSet<string>();
