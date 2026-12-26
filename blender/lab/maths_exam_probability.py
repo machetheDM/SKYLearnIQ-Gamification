@@ -32,3 +32,30 @@ def ProbabilityExamBeach():
     join("Camp", camp)
     join("Hills", [from_bmesh("hill", lambda bm, r=r, h=h: (bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=r), bmesh.ops.scale(bm, vec=(1, 0.4, h), verts=bm.verts)), mat("Matte", c), at=(x, y, -0.5), smooth=True) for x, y, r, h, c in ((-46, 68, 24, 0.22, "7F9A78"), (52, 70, 20, 0.2, "8AA383"))])
     join("Sky", [box("sky", (340, 0.1, 190), (0, 74, 40), mat("Flat", "CBE7F5"))])
+
+
+# ---- the lockers with codes -------------------------------------------------------------------------------------------------
+@model
+def ProbabilityExamKey():
+    """A push key, 0.84 wide and 0.76 high, that sticks out 0.4 from the panel at y = 0. Colour the part Key."""
+    join("Key", [box("key", (0.84, 0.4, 0.76), (0, -0.2, 0), mat("Matte", "F1F5F9"), 0.07)], (0, 0, 0))
+
+
+@model
+def ProbabilityExamLockers():
+    """Room: a wall of lockers in a library, with a key panel in front of it. The front of the panel is at y = 0: x -7.4 to 6.8 and z -0.3 to 5.3."""
+    colours = [mat("Matte", c) for c in ("2B6C8F", "357FA3", "2F7489")]
+    dark, frame = mat("Matte", "1F2937"), mat("Matte", "CBD5E1")
+    join("Panel", [box("panel", (14.2, 0.5, 5.6), (-0.3, 0.25, 2.5), dark, 0.08), box("rim", (14.6, 0.4, 6.0), (-0.3, 0.32, 2.5), STEEL, 0.1)])
+    join("Rows", [box("groove", (10.2, 0.02, 0.92), (0, -0.005, 0.5 + i), mat("Matte", "0F172A")) for i in range(5)])
+    doors, metal = [], []
+    for i in range(16):
+        for k in range(8):
+            x, z = -21.75 + 2.9 * i, -5.2 + 2.3 * k
+            if -8.5 < x < 7.5 and 0.8 < z < 4.2:
+                continue
+            doors.append(box("door", (2.7, 0.1, 2.1), (x, 1.0, z), colours[(i * 5 + k * 3) % 3]))
+            metal += [box("handle", (0.12, 0.14, 0.5), (x + 1.0, 0.92, z), STEEL), box("card", (0.8, 0.02, 0.34), (x - 0.5, 0.94, z + 0.55), WHITE)]
+    join("Doors", doors)
+    join("Metal", metal + [box("wall", (60, 0.3, 24), (0, 1.25, 3), frame)])
+    join("Floor", [box("floor", (60, 14, 0.2), (0, -5.5, -6.6), mat("Matte", "B7A58A"))])

@@ -46,5 +46,45 @@ public static partial class LabTests
                 var s3 = b.Q("Find x from the total"); int right = int.Parse(s3.Reply.Model), mine = right - 1; s3.Type($"{mine}"); s3.Type($"{mine}"); var next = b.Q("At least two of three"); next.Type($"{two.Take(3).Sum() - 2 * mine}/{all}"); Is(next.Got == 2 && next.Codes[0] == "follow-through", $"seed {seed}: {next.Feedback}");
             }
         });
+        yield return ("exam-probability-pin-codes: the answers agree with writing down every code", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-probability-pin-codes", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double A(string c) => Expr.Read(b.Q(c).Reply.Model).Value; var q3 = b.Q("Fill the places with rules first"); var q7 = b.Q("Two cases for one code");
+                int L = (int)NumbersList(e.Problem[1])[0]; char end = e.Problem[1].Split(new[] { "A to " }, StringSplitOptions.None)[1][0]; Is(end - 'A' + 1 == L, at + "the letters"); int more = (int)NumbersList(b.Q("Percentage increase of a count").Ask).First(v => v > 1.7); int one = (int)NumbersList(b.Q("Exactly one of a digit").Ask).Last();
+                int Letters(int n, bool strict) => Enumerable.Range(0, n).Count(k => !strict || !"AEI".Contains((char)('A' + k)));
+                foreach (char v in "AEI") Is(q3.Ask.Split('(')[1].Split(')')[0].Contains(v) == (v - 'A' < L), at + "the vowels in the question");
+                string first = q3.Ask.Split(new[] { "The first digit may not be " }, StringSplitOptions.None)[1].Split('.')[0]; var ban = first.Split(new[] { " or " }, StringSplitOptions.None).Select(int.Parse).ToArray(); int last = q3.Ask.Contains("must be odd") ? 1 : 0;
+                string clue = q7.Ask.Split(new[] { "third digit is " }, StringSplitOptions.None)[1]; int third = clue[0] - '0', end7 = clue.Contains("last digit is odd") ? 1 : 0; int over = int.Parse(new string(q7.Ask.Split(new[] { "greater than " }, StringSplitOptions.None)[1].TakeWhile(c => c != '.').Where(char.IsDigit).ToArray()));
+                int free = 0, strict = 0, single = 0, fits = 0;
+                for (int n = 0; n < 10000; n++)
+                {
+                    int d1 = n / 1000, d2 = n / 100 % 10, d3 = n / 10 % 10, d4 = n % 10; bool differ = d1 != d2 && d1 != d3 && d1 != d4 && d2 != d3 && d2 != d4 && d3 != d4;
+                    if (differ) { free++; if (!ban.Contains(d1) && d4 % 2 == last) strict++; if (n > over && d3 == third && d4 % 2 == end7) fits++; }
+                    if ((d1 == one ? 1 : 0) + (d2 == one ? 1 : 0) + (d3 == one ? 1 : 0) + (d4 == one ? 1 : 0) == 1) single++;
+                }
+                double s = strict * Letters(L, true); Close(A("Count codes with repeats"), L * 10000, 0, at + "1.1"); Close(A("Count codes without repeats"), L * free, 0, at + "1.2"); Close(A("Fill the places with rules first"), s, 0, at + "1.3"); Close(A("Probability from two counts"), s / (L * free), 1e-12, at + "1.4"); Close(A("Exactly one of a digit"), L * single, 0, at + "1.5");
+                double grown = strict * Letters(more, true); Is(grown > s, at + "more letters"); Close(A("Percentage increase of a count"), (grown / s - 1) * 100, 1e-9, at + "1.6"); Close(A("Two cases for one code"), 1.0 / fits, 1e-12, at + "1.7");
+                foreach (var q in b.E.Questions) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, $"{at}the slip {slip.Code} of {q.Number} is marked right");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 19, at + $"{b.E.Got} of {b.E.Total}");
+            }
+        });
+        yield return ("exam-probability-pin-codes: the keys that stand out are the choices, and wrong counts are followed through", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-probability-pin-codes", seed); var s = b.E.Scene; string at = $"seed {seed}: "; int L = (int)NumbersList(((ExamProblem)b.E).Problem[1])[0];
+                int Out(int row) { b.Wait(2); return s.Props.Count(p => p.Visible && p.Tap.StartsWith("key" + row) && p.At.Z < 0.3); }
+                bool Counts() => s.Signs.Any(t => t.Visible && t.Text == "?"); Is(Counts(), at + "the counts are given away");
+                b.Press("key13").Press("key23"); Is(b.Read("Code") == "– 3 3 – –" && Out(3) == 10, at + b.Read("Code"));
+                // Without repeats: fill the rows from the top, and multiply the keys that stand out.
+                b.Pick("rule", "No digit twice"); double product = Out(0); b.Press("key01"); foreach (int r in new[] { 1, 2, 3, 4 }) { product *= Out(r); b.Press($"key{r}{(r * 3 + seed) % 10}"); } Close(product, Expr.Read(b.Q("Count codes without repeats").Reply.Model).Value, 0, at + "no repeats");
+                b.Press($"key1{(6 + seed) % 10}"); Is(b.E.Message.Contains("already"), at + b.E.Message);
+                // The scene that proves 1.3: the last digit is chosen, and the other rows are filled from the top.
+                var q = b.Q("Fill the places with rules first"); q.Type("77"); q.Type("77"); Is(q.Closed && q.Got == 0, "77 is wrong"); q.Prove(); product = Out(0); int had = Enumerable.Range(0, 10).First(k => b.Read("Code").EndsWith($"{k}")); b.Press($"key4{had}"); product *= Out(4); b.Press($"key4{had}");
+                foreach (int r in new[] { 1, 2, 3 }) { product *= Out(r); int k = Enumerable.Range(0, 10).First(i => s.Props.Any(p => p.Tap == $"key{r}{i}" && p.At.Z < 0.1)); b.Press($"key{r}{k}"); } Close(product, Expr.Read(q.Reply.Model).Value, 0, at + "the rules of 1.3");
+                var next = b.Q("Probability from two counts"); next.Type($"77/{L * 5040}"); Is(next.Got == 2 && next.Codes[0] == "follow-through", at + next.Feedback);
+            }
+        });
     }
 }
