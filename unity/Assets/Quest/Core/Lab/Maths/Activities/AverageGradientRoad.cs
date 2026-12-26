@@ -24,8 +24,8 @@ namespace Quest.Lab
             public double Mean(double a, double b) => (F(b) - F(a)) / (b - a);
         }
 
-        Road valley, slope, climb, now; int task; double xa, xb, goal2, goal4, fixed4, goal5; readonly double[] tookA = new double[Tasks], tookB = new double[Tasks]; readonly bool[] done = new bool[Tasks]; bool rising; double middle, start6;
-        bool secret, longLine, playing; string said; double trip = -1;
+        Road valley, slope, climb, now; int task; static readonly string[] Names = { "Level cable", "Going down", "The same gradient", "Find B", "Cable 1 unit wide", "B close to A" }; double xa, xb, goal2, goal4, fixed4, goal5; readonly double[] tookA = new double[Tasks], tookB = new double[Tasks]; bool rising; double middle, start6;
+        bool secret, longLine, playing, letters; string said; double trip = -1;
         Plane plane; Shape front, top; Curve road; Outline cable, whole, run, rise; Spot spotA, spotB; Name nameRun, nameRise; Prop gondola, taxi; Handle gripA, gripB; LabSlider a, b, gap, guess;
 
         public override string Id => "average-gradient-road";
@@ -33,7 +33,7 @@ namespace Quest.Lab
         public override string Aim => "Compare a curved road with a straight cable between two of its points. The gradient of the cable is the average gradient of the road: `(f(b) - f(a))/(b - a)`.";
         public override string[] Method => new[]
         {
-            "The road is the graph of `f`. The cable goes straight from station A, at `x = a`, to station B, at `x = b`. Drag the stations along the road.",
+            "The road is the graph of `f`. The cable goes straight from station A, at `x = a`, to station B, at `x = b`. One unit is 100 m. Drag the stations along the road.",
             "Watch the red change in height `f(b) - f(a)`, the blue change `b - a` and the average gradient. Let the taxi and the gondola travel together, and compare them.",
             "Tasks 1 to 3: find cables that are level, that go down, and that have the same average gradient as another cable.",
             "Task 4: calculate where station B must be. Task 5: find the place where the road is steep enough.",
@@ -49,13 +49,13 @@ namespace Quest.Lab
             plane = new Plane(Scene, -6, 6, -1, 8.6) { StepX = 1, StepY = 1, BoardAlpha = 0.42, NameX = "`x` (100 m)", NameY = "`y` (100 m)" };
             road = plane.Curve("334155", v => now.F(v)); road.Pixels = 5; whole = plane.Line(Cable); whole.Pixels = 2; whole.Dashed = true; run = plane.Line(Run); rise = plane.Line(Rise); run.Pixels = rise.Pixels = 3.5; run.Dashed = rise.Dashed = true;
             cable = plane.Line(Cable); cable.Pixels = 4.5; spotA = plane.Spot(Mark, 0, 0, "A", 150); spotB = plane.Spot(Mark, 0, 0, "B", 30); nameRun = plane.Name("", 0, 0, -90, Run); nameRise = plane.Name("", 0, 0, 0, Rise);
-            gondola = Scene.Add("FunctionsGondola"); gondola.Scale = 0.62; taxi = Scene.Add("TaxiVan"); taxi.Scale = 0.105;
+            gondola = Scene.Add("FunctionsGondola"); gondola.Scale = 0.8; taxi = Scene.Add("FinanceTaxi"); taxi.Scale = 0.24; taxi["Paint"].Colour = "FACC15"; for (int i = 1; i <= 3; i++) taxi["Rust" + i].Visible = false;
 
             a = Slider("a", "Station A: `x = a`", -6, 6, 0.5, 0, "", () => Move(a.Value, true)); b = Slider("b", "Station B: `x = b`", -6, 12, 0.5, 1, "", () => Move(b.Value, false)); a.Visible = () => FreeA; b.Visible = () => FreeB && task != 5;
             gap = Slider("gap", "From A to B: `b - a`", 0, Gaps.Length - 1, 1, 0, "", () => Close()); gap.Format = _ => Quest.Text.Num(Gaps[(int)gap.Value]); gap.Visible = () => FreeB && task == 5;
             guess = Slider("guess", "It comes close to", -3, 3, 0.5, 0); guess.Visible = () => FreeB && task == 5;
             Button("play", "", () => { playing = !playing; trip = playing ? 0 : -1; }).Text = () => playing ? "Stop" : "Let them travel"; Controls[Controls.Count - 1].Visible = () => xb - xa > 0.9 && !now.Tunnel;
-            Button("next", "Next task", () => { task++; Resume(); }, true).Visible = () => !Looking && done[task] && task < Tasks - 1;
+            Button("next", "Next task", () => { task = Open; Resume(); }, true).Visible = () => !Looking && Done(task) && Open >= 0;
             BackButton("Back to my tasks");
             gripA = plane.Grip("gripA", "station A", 0, 0, (x, y) => Move(x, true), 0.5, Cable); gripB = plane.Grip("gripB", "station B", 0, 0, (x, y) => { if (task == 5) gap.Set(Enumerable.Range(0, Gaps.Length).OrderBy(i => Math.Abs(Gaps[i] - (x - xa))).First()); else Move(x, false); }, 0, Cable);
 
@@ -71,18 +71,21 @@ namespace Quest.Lab
             valley = new Road { F = x => (x - p) * (x - p) / 2 + q, Text = Poly("x", new Fraction(1, 2), -p, new Fraction(p * p, 2) + q), X0 = p - 6.24, Low = p - 3.5, High = p + 3.5 };
             goal2 = One(-0.5, -1, -1.5); start6 = p + One(-2, -1, 1, 2);
             var (k, first, last) = One((4, 1, 2), (4, 1, 4), (4, 1, 8), (4, 2, 4), (6, 1, 2), (6, 1, 3), (6, 1, 6), (6, 2, 3), (6, 2, 6), (8, 2, 4), (8, 2, 8)); int up = k == 6 ? 1 : One(1, 2);
-            slope = new Road { F = x => (double)k / x + up, Text = Hyperbola(k, 0, up), X0 = -1.2, From = 0.02, Low = first, High = 10 }; fixed4 = first; goal4 = -(double)k / (first * last);
+            slope = new Road { F = x => (double)k / x + up, Text = Hyperbola(k, 0, up), X0 = -1.2, Y1 = 9.4, From = 0.02, Low = first, High = 10 }; fixed4 = first; goal4 = -(double)k / (first * last);
             rising = Side() > 0; int h = One(-1, 0, 1, 2), low = One(0, 1), way = rising ? 1 : -1; goal5 = way * (low == 0 ? One(2, 4) : 2);
-            climb = new Road { F = x => Math.Pow(2, way * (x - h)) + low, Text = Exponential(1, rising ? 2 : new Fraction(1, 2), h, low), X0 = h - (rising ? 6.8 : 5.68), Low = rising ? h - 3 : h - (low == 0 ? 3 : 2), High = rising ? h + (low == 0 ? 3 : 2) : h + 3 };
+            climb = new Road { F = x => Math.Pow(2, way * (x - h)) + low, Text = Exponential(1, rising ? 2 : new Fraction(1, 2), h, low), X0 = h - (rising ? 7.4 : 6.1), Y1 = 9.4, Low = rising ? h - 3 : h - (low == 0 ? 3 : 2), High = rising ? h + (low == 0 ? 3 : 2) : h + 3 };
         }
         Road RoadOf(int t) => t == 3 ? slope : t == 4 ? climb : valley;
 
         // ---- the stations
-        bool Working => !Looking && !done[task];
+        /// <summary>A task is done as long as its row is in the table. The learner can delete a row and do that task again.</summary>
+        bool Done(int t) => Table.Rows.Any(row => row[0].Text == Names[t]);
+        int Open { get { for (int t = 0; t < Tasks; t++) if (!Done(t)) return t; return -1; } }
+        bool Working => !Looking && !Done(task);
         bool FreeA => Working && task != 3 && task != 5;
         bool FreeB => Working;
         /// <summary>In task 4 the learner calculates the average gradient, so the scene does not say it.</summary>
-        bool Hidden => Looking ? secret : task == 3 && !done[3];
+        bool Hidden => Looking ? secret : task == 3 && !Done(3);
         void Move(double x, bool first)
         {
             if (!Working || task == 5 || first && task == 3) { Follow(); return; }
@@ -95,13 +98,13 @@ namespace Quest.Lab
         void Follow() { a.Value = xa; b.Value = xb; }
         void Stand(double first, double last) { xa = first; xb = last; Follow(); }
 
-        protected override void Clear() { secret = longLine = playing = false; said = null; trip = -1; }
+        protected override void Clear() { secret = longLine = playing = letters = false; said = null; trip = -1; }
         protected override void Resume()
         {
             Clear(); now = RoadOf(task); double p = middle; a.Min = b.Min = now.Low; a.Max = b.Max = now.High; longLine = task == 5;
-            if (done[task]) Stand(tookA[task], tookB[task]);
+            if (Done(task)) Stand(tookA[task], tookB[task]);
             else if (task == 0) Stand(p - 3, p + 1.5); else if (task == 3) Stand(fixed4, 10); else if (task == 4) Stand(rising ? climb.Low + 1 : climb.High - 2, rising ? climb.Low + 2 : climb.High - 1); else if (task == 5) { Stand(start6, start6 + Gaps[0]); gap.Value = 0; guess.Value = 0; } else Stand(tookA[task - 1], tookB[task - 1]);
-            string m2 = $"`{Num(goal2)}`"; Message = done[task] ? task == Tasks - 1 ? "All six tasks are recorded. Answer the questions." : "This task is recorded. Go to the next task." : $"Task {task + 1} of 6. " + new[]
+            string m2 = $"`{Num(goal2)}`"; Message = Done(task) ? Open < 0 ? "All six tasks are recorded. Answer the questions." : "This task is recorded. Go to the next task." : $"Task {task + 1} of 6. " + new[]
             {
                 "Hang a level cable, so that the average gradient is `0`. Drag the stations A and B along the road.",
                 $"Now hang a cable that goes down from A to B, with the average gradient {m2}.",
@@ -123,21 +126,23 @@ namespace Quest.Lab
         Road built;
         protected override void Tick(double dt)
         {
-            plane.Window(now.X0, now.X1, -1, now.Y1); plane.Fill(74, 78); bool roomy = Scene.ScreenHigh > 450; road.From = now.From;
+            plane.Window(now.X0, now.X1, -1, now.Y1); plane.Fill(74, 78); bool roomy = Scene.ScreenHigh > 450; road.From = now.From; plane.NameX = roomy ? "`x` (100 m)" : "`x`"; plane.NameY = roomy ? "`y` (100 m)" : "`y`";
             if (built != now) { built = now; double from = now.X0 - 14, to = now.X1 + 14; double H(double v) => v <= now.From ? 99 : now.F(v); const double low = -0.4; front.Front(H, from, to, low, now.Y1, 0, 240); top.Top(H, from, to, low, now.Y1, 0, 2.2, 240); }
             double fa = now.F(xa), fb = now.F(xb), m = now.Mean(xa, xb), pixel = plane.Pixel;
             cable.To((xa, fa), (xb, fb)); whole.Visible = longLine; whole.To(Ends(xa, fa, m)); spotA.To(xa, fa); spotB.To(xb, fb); bool apart = (xb - xa) / pixel > 24; spotB.Name.Visible = apart; spotA.Name.Side = m > 1.2 ? 180 : 150; spotB.Name.Side = m < -1.2 ? 0 : 30; if (now.Tunnel) { spotA.Name.Side = 130; spotB.Name.Side = 50; }
             // the change in x is under the lower station's side of the cable, and the change in height stands at B
             run.Visible = rise.Visible = (xb - xa) / pixel > 12; run.To((xa, fa), (xb, fa)); rise.To((xb, fa), (xb, fb)); if (Math.Abs(fb - fa) < 1e-9) rise.Visible = false;
-            nameRun.Visible = run.Visible && (xb - xa) / pixel > (roomy ? 60 : 44); nameRise.Visible = rise.Visible && Math.Abs(fb - fa) / pixel > 26; nameRun.To((xa + xb) / 2, fa); nameRun.Side = fb < fa ? 90 : -90; nameRise.To(xb, (fa + fb) / 2); nameRise.Side = 0;
-            nameRun.Text = Hidden && Looking ? "`b - a`" : $"`{Num(xb - xa, 3)}`"; nameRise.Text = Hidden && Looking ? "`f(b) - f(a)`" : $"`{Num(fb - fa, 3)}`";
+            nameRun.Visible = run.Visible && (xb - xa) / pixel > (roomy ? 60 : 44); nameRise.Visible = rise.Visible && Math.Abs(fb - fa) / pixel > 26; nameRun.To((xa + xb) / 2, fa); nameRun.Side = fb < fa + 1e-9 ? 90 : -90; nameRise.To(xb, (fa + fb) / 2); nameRise.Side = 0;
+            nameRun.Text = Hidden && Looking ? letters ? "`t - s`" : "`b - a`" : $"`{Num(xb - xa, 3)}`"; nameRise.Text = Hidden && Looking ? letters ? "`f(t) - f(s)`" : "`f(b) - f(a)`" : $"`{Num(fb - fa, 3)}`";
             gripA.Visible = FreeA; gripB.Visible = FreeB; plane.Put(gripA, xa, fa); plane.Put(gripB, xb, fb);
 
             if (playing) { trip += dt / 4; if (trip >= 1) { playing = false; trip = 1; if (!Looking) Message = Arrived(); } }
             double car = trip < 0 ? 0.5 : trip, x = xa + (xb - xa) * car, y = fa + (fb - fa) * car; bool wide = xb - xa > 0.9;
             taxi.Visible = wide && !now.Tunnel; gondola.Visible = taxi.Visible; double d = 1e-4, steep = Math.Atan((now.F(x + d) - now.F(x - d)) / 2 / d) * 180 / Math.PI;
-            taxi.At = new V3(x, now.F(x), 0.35); taxi.Turn = new V3(0, 0, steep); double near = 1 - 0.3 / Math.Max(4, Scene.Distance); var c = Scene.Target; gondola.At = new V3(c.X + (x - c.X) * near, c.Y + (y - c.Y) * near, -0.3); gondola["Wheels"].Turn = new V3(0, 0, Math.Atan(m) * 180 / Math.PI);
+            taxi.Turn = new V3(0, 0, steep); taxi.At = Before(x, now.F(x), 0.25); gondola.At = Before(x, y, 0.6); gondola["Wheels"].Turn = new V3(0, 0, Math.Atan(m) * 180 / Math.PI);
         }
+        /// <summary>A place in front of the plane, a little nearer to the middle of the picture, so that the thing there covers its own point of the graph.</summary>
+        V3 Before(double x, double y, double z) { double near = 1 - z / Math.Max(4, Scene.Distance); var c = Scene.Target; return new V3(c.X + (x - c.X) * near, c.Y + (y - c.Y) * near, -z); }
         string Arrived()
         {
             double fa = now.F(xa), fb = now.F(xb); bool turns = now == valley && xa < middle && xb > middle; string height = Math.Abs(fb - fa) < 1e-9 ? "and end at the height where they began" : $"and go {(fb > fa ? "up" : "down")} {Quest.Text.Num(Math.Abs(fb - fa), 3)} units";
@@ -153,47 +158,47 @@ namespace Quest.Lab
         protected override Cell[] Measure()
         {
             if (Looking) { Message = "Go back to your tasks first."; return null; }
-            if (done[task]) { Message = "This task is recorded already."; return null; }
-            playing = false; trip = -1; double m = now.Mean(xa, xb); string M = $"`{Num(m, 3)}`", see = "", next = " Go to the next task.", name = "";
+            if (Done(task)) { Message = "This task is recorded already."; return null; }
+            playing = false; trip = -1; double m = now.Mean(xa, xb); string M = $"`{Num(m, 3)}`", see = "", next = Enumerable.Range(0, Tasks).All(t => t == task || Done(t)) ? " All six tasks are recorded. Now answer the questions." : " Go to the next task.";
             bool Off(double goal) => Math.Abs(m - goal) > 1e-9;
             if (task < 3 && xb - xa < 1) { Message = "This cable is too short for a gondola. Keep A and B at least 1 unit apart."; return null; }
             if (task == 0)
             {
                 if (Off(0)) { Message = $"This cable is not level: {(m > 0 ? "B is higher than A" : "B is lower than A")}. The average gradient is {M}."; return null; }
-                name = "Level cable"; see = "`f(a) = f(b)`, but the road between A and B is not level"; Message = "Recorded. The two heights are the same, so `f(b) - f(a) = 0`. The road still goes down and up." + next;
+                see = "`f(a) = f(b)`, but the road between A and B is not level"; Message = "Recorded. The two heights are the same, so `f(b) - f(a) = 0`. The road still goes down and up." + next;
             }
             else if (task == 1)
             {
                 if (Off(goal2)) { Message = $"The average gradient is {M}, not `{Num(goal2)}`. " + (m >= 0 ? "For a negative gradient B must be lower than A." : m < goal2 ? "This cable goes down too steeply." : "This cable must go down more steeply."); return null; }
-                name = "Going down"; see = "`f(b) < f(a)`, so the average gradient is negative"; Message = "Recorded. B is lower than A, so the average gradient is negative." + next;
+                see = "`f(b) < f(a)`, so the average gradient is negative"; Message = "Recorded. B is lower than A, so the average gradient is negative." + next;
             }
             else if (task == 2)
             {
                 if (Math.Abs(xa - tookA[1]) < 1e-9 || Math.Abs(xb - tookB[1]) < 1e-9) { Message = "Move both stations away from their old places. Then find the same average gradient again."; return null; }
                 if (Off(goal2)) { Message = $"The average gradient is {M}, not `{Num(goal2)}`. Move one station, half a unit at a time, and watch it."; return null; }
-                string mid = Num((xa + xb) / 2); name = "The same gradient"; see = $"The two cables are parallel. `x = {mid}` is in the middle of both"; Message = $"Recorded. Two different cables can have the same average gradient: they are parallel. On a parabola they also have the same middle, here `x = {mid}`." + next;
+                string mid = Num((xa + xb) / 2); see = $"The two cables are parallel. `x = {mid}` is in the middle of both"; Message = $"Recorded. Two different cables can have the same average gradient: they are parallel. On a parabola they also have the same middle, here `x = {mid}`." + next;
             }
             else if (task == 3)
             {
                 if (Off(goal4)) { Message = $"With B at `x = {Num(xb)}` the average gradient is {M}, not `{Num(goal4)}`. " + (m > goal4 ? "The cable must be steeper. This road is steepest on the left." : "The cable must be less steep. This road becomes less steep to the right."); return null; }
-                name = "Find B"; see = "The road becomes less steep, so B further away gives a gradient nearer to 0"; Message = $"Recorded. `({Num(now.F(xb), 3)} - {Num(now.F(xa), 3)})/({Num(xb)} - {Num(xa)}) = {Num(m)}`." + next;
+                see = "The road becomes less steep, so B further away gives a gradient nearer to 0"; Message = $"Recorded. `({Num(now.F(xb), 3)} - {Num(now.F(xa), 3)})/({Num(xb)} - {Num(xa)}) = {Num(m)}`." + next;
             }
             else if (task == 4)
             {
                 if (Off(goal5)) { Message = $"Here the average gradient is {M}. Move the cable 1 unit to the {(rising ? "right" : "left")}, and compare."; return null; }
-                name = "Cable 1 unit wide"; see = $"One unit further to the {(rising ? "right" : "left")} makes the cable 2 times as steep"; Message = $"Recorded. Each step to the {(rising ? "right" : "left")} makes the average gradient 2 times as large, because the base is {(rising ? "2" : "`1/2`")}." + next;
+                see = $"One unit further to the {(rising ? "right" : "left")} makes the cable 2 times as steep"; Message = $"Recorded. Each step to the {(rising ? "right" : "left")} makes the average gradient 2 times as large, because the base is {(rising ? "2" : "`1/2`")}." + next;
             }
             else
             {
                 if (Gaps[(int)gap.Value] > 0.11) { Message = "B is still far from A. Make `b - a` as small as you can."; return null; }
                 double at = xa - middle; if (Math.Abs(guess.Value - at) > 1e-9) { Message = $"The average gradient is now {M}. Make `b - a` smaller, and larger again, and watch it. Which number does it come close to?"; return null; }
-                name = "B close to A"; see = $"The average gradient comes close to `{Num(at)}`, the gradient of the road at A"; Message = $"Recorded. `{Num(at)}` is the gradient at the point A. In Differential calculus the skate ramp shows more about this idea. Now answer the questions.";
+                see = $"The average gradient comes close to `{Num(at)}`, the gradient of the road at A"; Message = $"Recorded. `{Num(at)}` is the gradient at the point A. In Differential calculus the skate ramp shows more about this idea." + next;
             }
-            done[task] = true; tookA[task] = xa; tookB[task] = xb; return new Cell[] { name, $"`x = {Num(xa)}` to `x = {Num(xb)}`", M, see };
+            tookA[task] = xa; tookB[task] = xb; return new Cell[] { Names[task], $"`x = {Num(xa)}` to `x = {Num(xb)}`", M, see };
         }
 
         // ---- the questions
-        Action Pose(Road r, double first, double last, bool answer, string say, string strip, bool line = false) => Look(say, () => { now = r; secret = !answer; longLine = line; said = strip; Stand(first, last); });
+        Action Pose(Road r, double first, double last, bool answer, string say, string strip, bool line = false, bool st = false) => Look(say, () => { now = r; letters = st; secret = !answer; longLine = line; said = strip; Stand(first, last); });
 
         /// <summary>The usual mistakes, without those that give the right answer by chance.</summary>
         static List<Slip> Mistakes(Fraction right, params (string code, Fraction value, string help)[] all)
@@ -235,7 +240,7 @@ namespace Quest.Lab
 
             // a hyperbola with a vertical asymptote that is not the y-axis
             int s = One(-2, -1, 1, 2), up = One(1, 2); var (k, u, v) = One((6, 1, 3), (6, 2, 6), (6, 3, 6), (12, 2, 4), (12, 3, 6), (12, 4, 6), (8, 2, 8), (8, 4, 8), (4, 1, 4), (4, 2, 4)); if (k / u + up > 8) up = 1; int g0 = s + u, g1 = s + v; Fraction ga = new Fraction(k, u) + up, gb = new Fraction(k, v) + up, m3 = (gb - ga) / (v - u); string t3 = Hyperbola(k, s, up);
-            var far = new Road { F = x => (double)k / (x - s) + up, Text = t3, X0 = s - 1.6, From = s + 0.02 };
+            var far = new Road { F = x => (double)k / (x - s) + up, Text = t3, X0 = s - 1.6, Y1 = 9.4, From = s + 0.02 };
             Questions.Add(new Question
             {
                 Concept = "Average gradient of a hyperbola", Marks = 2, Level = 2, Ask = Asked(t3, g0, g1), Reply = Reply.Exact(m3, rounded: 2), Slips = Usual(ga, gb, g0, g1),
@@ -251,7 +256,7 @@ namespace Quest.Lab
             {
                 Concept = "Average gradient of an exponential graph", Marks = 2, Level = 2, Ask = Asked(t4, e0, e1), Reply = Reply.Exact(m4, rounded: 2), Slips = Usual(ha, hb, e0, e1, power),
                 Working = () => new[] { $"`f({e0}) = {ha}` and `f({e1}) = {hb}`, so `m = {Quotient(ha, hb, e0, e1)}`", $"`m = {m4}`" },
-                Show = Pose(hill, e0, e1, false, "Find the heights of A and B first. Remember that `b^(-n) = 1/(b^n)`.", General), Prove = Pose(hill, e0, e1, true, "Compare the two changes in the picture with your working.", null)
+                Show = Pose(hill, e0, e1, false, $"Find the heights of A and B first. Remember that {(lo * hi == 0 ? "`b^0 = 1`" : "`b^(-n) = 1/(b^n)`")}.", General), Prove = Pose(hill, e0, e1, true, "Compare the two changes in the picture with your working.", null)
             });
 
             // an unknown end. The two solutions of the quadratic equation are the given end and the answer.
@@ -267,21 +272,21 @@ namespace Quest.Lab
 
             // every interval of one parabola at the same time, and then the two ends together
             int j, i6, at; do { j = One(-2, -1, 1, 2); i6 = One(1, 2); at = j + One(-2, -1, 1, 2); } while (at == 0); int B6 = -2 * j, C6 = j * j + i6, m7 = 2 * at + B6; string t6 = Poly("x", 1, B6, C6), sum = Sum((1, "s"), (1, "t"), (B6, ""));
-            var both = new Road { F = x => (x - j) * (x - j) + i6, Text = t6, X0 = j - 6.5, Y1 = 9 }; double other = at < j ? j + 1 : j - 1, left = Math.Min(at, other), right = Math.Max(at, other);
+            var both = new Road { F = x => (x - j) * (x - j) + i6, Text = t6, X0 = j - 6.5, Y1 = 9 }; double other = j + (at < j ? 1 : -1) * (Math.Abs(at - j) == 2 ? 1 : 2), left = Math.Min(at, other), right = Math.Max(at, other);
             var all = new Question
             {
                 Concept = "Average gradient with letters", Marks = 3, Level = 3, Ask = $"Given `f(x) = {t6}`. Determine the average gradient of `f` between `x = s` and `x = t`, with `s != t`, in terms of `s` and `t`. Give the simplest form.", Reply = Reply.Expression(sum, Form.NoBrackets),
                 Slips = { new Slip { Code = "lost-x-term", Typed = () => "s + t", Help = $"Subtract the terms with `x` too: `{Sum((B6, "t"))} - ({Sum((B6, "s"))})`. Then divide every term." }, new Slip { Code = "kept-constant", Typed = () => Sum((1, "s"), (1, "t"), (B6 + C6, "")), Help = $"The number {C6} is in `f(t)` and in `f(s)`. What happens to it when you subtract?" } },
                 Working = () => new[] { $"`m = (f(t) - f(s))/(t - s) = (t^2 - s^2 {(B6 < 0 ? "-" : "+")} {Math.Abs(B6)}(t - s))/(t - s)`", $"`m = ((t - s)(t + s {(B6 < 0 ? "-" : "+")} {Math.Abs(B6)}))/(t - s)`", $"`m = {sum}`" },
-                Show = Pose(both, left, right, false, "Now A is at `x = s` and B is at `x = t`. Use letters in place of numbers. Remember that `t^2 - s^2 = (t - s)(t + s)`.", "`m = (f(t) - f(s))/(t - s)`"), Prove = Pose(both, left, right, true, $"Put `s = {Num(left)}` and `t = {Num(right)}` in your answer. It gives the average gradient of this cable.", $"`m = {sum}`")
+                Show = Pose(both, left, right, false, "Now A is at `x = s` and B is at `x = t`. Use letters in place of numbers. Remember that `t^2 - s^2 = (t - s)(t + s)`.", "`m = (f(t) - f(s))/(t - s)`", st: true), Prove = Pose(both, left, right, true, $"Put `s = {Num(left)}` and `t = {Num(right)}` in your answer. It gives the average gradient of this cable.", $"`m = {sum}`")
             };
             Questions.Add(all);
             Questions.Add(new Question
             {
                 Concept = "The two ends come together", Marks = 1, Level = 3, Ask = $"Use your last answer. A stays at `s = {at}`, and B comes closer and closer to A. To which number does the average gradient of `f(x) = {t6}` come close?", Reply = Reply.Exact(m7), Follow = () => Together(all, at),
-                Slips = Mistakes(m7, ("always-zero", 0, "The change in height and the change in `x` both come close to 0, but their quotient does not have to."), ("height-at-a", at * at + B6 * at + C6, "That is the height of A. The question asks for the gradient of the cable."), ("only-s", at + B6, $"`t` also comes close to {at}. Put it in your formula too.")),
+                Slips = Mistakes(m7, ("always-zero", 0, "The change in height and the change in `x` both come close to 0, but their quotient does not have to."), ("height-at-a", at * at + B6 * at + C6, "That is the height of A. The question asks for the gradient of the cable."), ("only-s", at + B6, $"`t` also comes close to `{at}`. Put it in your formula too.")),
                 Working = () => new[] { $"`t` comes close to `{at}`, so `{sum}` comes close to `{at} + {Sub(at)} {(B6 < 0 ? "-" : "+")} {Math.Abs(B6)} = {m7}`" },
-                Show = Pose(both, at, at + 1.5, false, "B moves along the road towards A. The dashed line turns. Where does it stop?", "`m = (f(t) - f(s))/(t - s)`", true), Prove = Pose(both, at, at + 0.01, true, $"B is almost at A, and the dashed line touches the road there. This number is the gradient of `f` at `x = {at}`.", null, true)
+                Show = Pose(both, at, at + 1.5, false, "B moves along the road towards A. The dashed line turns. Where does it stop?", "`m = (f(t) - f(s))/(t - s)`", true, true), Prove = Pose(both, at, at + 0.01, true, $"B is almost at A, and the dashed line touches the road there. This number is the gradient of `f` at `x = {at}`.", null, true)
             });
         }
         /// <summary>The number that follows from the learner's own formula with s and t.</summary>

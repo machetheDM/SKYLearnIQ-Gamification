@@ -343,7 +343,10 @@ public static partial class LabTests
                 goal = Goal(3); double old = double.NaN; var hits = new List<double>(); foreach (double x in Places(S("a")).Where(x => x % 1 == 0 && x < S("a").Max)) { b.Set("a", x); Close(NumbersIn(b.Read("B")).x - NumbersIn(b.Read("A")).x, 1, 1e-9, "1 unit"); double m = Gradient(); if (!double.IsNaN(old)) Close(Math.Abs(Math.Log2(m / old)), 1, 0.02, "two times"); old = m; if (Math.Abs(m - goal) < 0.002) hits.Add(x); }
                 Is(hits.Count == 1, $"seed {seed}: {hits.Count} places for {goal}"); b.Set("a", hits[0] == S("a").Min ? hits[0] + 1 : hits[0] - 1); Refused("compare"); b.Set("a", hits[0]).Record().Press("next");
                 // B comes closer to A. The last gradient is nearest to the number.
-                Refused("far"); b.Set("gap", 3); double near = Gradient(); Refused("come close"); b.Set("gap", 4).Wait(0.02); double nearer = NumbersIn(b.Read("Average gradient")).x; Is(Math.Abs(near - nearer) < 0.06, "it settles"); b.Set("guess", Math.Round(nearer * 2) / 2); Close(S("guess").Value, nearer, 0.0051, "the number"); b.Record(); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
+                Refused("far"); b.Set("gap", 3); double near = Gradient(); Refused("come close"); b.Set("gap", 4).Wait(0.02); double nearer = NumbersIn(b.Read("Average gradient")).x; Is(Math.Abs(near - nearer) < 0.06, "it settles"); b.Set("guess", Math.Round(nearer * 2) / 2); Close(S("guess").Value, nearer, 0.0051, "the number"); b.Record();
+                // a row that is taken away can be made again
+                if (seed == 1) { b.E.Table.Rows.RemoveAt(3); b.Press("next"); Is(b.E.Message.StartsWith("Task 4"), b.E.Message); b.Set("b", right[0]).Record(); Is(b.E.Message.Contains("All six"), b.E.Message); }
+                b.AnswerAll(); Is(b.E.Percent == 100, "100%");
             }
         });
         yield return ("average-gradient-road: the answers are right by another method", () =>
