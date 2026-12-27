@@ -274,18 +274,15 @@ def FunctionsExamSilverTrees():
 @model
 def FunctionsExamLeaf():
     """A leaf of metal in a flat plane. Its edges are y = x² and x = y², from (0, 0) to (1, 1), so with the scale 1/a it fits y = ax² exactly."""
-    metal, vein, n = mat("Metal", "C3CED2"), mat("Metal", "8C9CA3"), 26
+    metal, vein, n = mat("Matte", "D3DEDC"), mat("Matte", "93A5A5"), 26
     low = [(i / n, (i / n) ** 2) for i in range(n + 1)]
     edge = low + [(z, x) for x, z in reversed(low[1:-1])]
     leaf = side_profile("leaf", edge, 0.03, metal, bevel=0)
     parts = [leaf, pipe("rib", [(-0.13, -0.02, -0.16), (0, -0.02, 0), (0.96, -0.02, 0.96)], 0.011, vein, 8)]
-    for k in range(1, 7):
-        s = 0.1 + 0.115 * k
-        t = min(0.97, s + 0.13)
-        x = t * 0.5 + 0.5 * math.sqrt(t) * 0.5 + 0.25 * t
-        # The end of a side vein lies a little inside the edge y = x².
-        x = min(x, 0.97)
-        z = x * x + 0.035
-        if x - z > 0.02:
-            parts += [pipe("vein", [(s, -0.018, s), (x, -0.018, z)], 0.005, vein, 5), pipe("vein", [(s, -0.018, s), (z, -0.018, x)], 0.005, vein, 5)]
+    for k in range(8):
+        s = 0.08 + 0.1 * k
+        # The end is on the edge y = x², a little nearer to the tip than the start, and the vein stops just before it.
+        x = (math.sqrt(1 + 8 * (s + 0.1)) - 1) / 2
+        ex, ez = s + 0.9 * (x - s), s + 0.9 * (x * x - s)
+        parts += [pipe("vein", [(s, -0.018, s), (p, -0.018, q)], 0.005, vein, 5) for p, q in ((ex, ez), (ez, ex))]
     join("Leaf", parts, (0, 0, 0))

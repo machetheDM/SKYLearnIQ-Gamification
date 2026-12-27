@@ -20,7 +20,7 @@ namespace Quest.Lab
         /// <summary>A fraction of √2.</summary>
         static string Times2(Fraction f) => (f.Top == 1 ? "sqrt(2)" : $"{f.Top}sqrt(2)") + (f.IsWhole ? "" : $"/{f.Low}");
 
-        Plane plane; Curve f, inverse, left, image, strip; Outline mirror, bar, axisBar, level, upright, strip2; readonly Outline[] posts = new Outline[2]; Spot sP, sQ, sA, sL; readonly Spot[] cut = new Spot[2], cut2 = new Spot[2]; Name nameF, nameI, nameN; Prop leaf; Shape pole; LabChoice mode; LabSlider x, c; Handle grip;
+        Plane plane; Curve f, inverse, left, image, strip; Outline mirror, bar, axisBar, level, upright, strip2; readonly Outline[] posts = new Outline[2]; Spot sP, sQ, sA, sL; readonly Spot[] cut = new Spot[2], cut2 = new Spot[2]; Name nameF, nameI, nameN, nameM; Prop leaf; Shape pole; LabChoice mode; LabSlider x, c; Handle grip;
         Question number, inverted, why, other, tip, domain, longest; bool half, taped, taped2;     // half: only the left half of the parabola is in the picture; taped: the strip is on the lower edge, taped2: and on the upper edge
 
         public override string Id => "exam-functions-mirror-parabola";
@@ -58,11 +58,11 @@ namespace Quest.Lab
             strip = plane.Curve(Strip, F); strip.From = from.Value; strip.To = to.Value; strip2 = plane.Line(Strip, Enumerable.Range(0, 41).Select(i => from.Value + (to - from).Value * i / 40).Select(v => (F(v), v)).ToArray()); strip.Pixels = strip2.Pixels = 9; axisBar = plane.Line(Good, (F(from.Value), 0), (F(to.Value), 0)); axisBar.Pixels = 9;
             for (int i = 0; i < 2; i++) { var v = i == 0 ? from : to; posts[i] = plane.Line(Grey); posts[i].Dashed = true; posts[i].Pixels = 2; cut[i] = plane.Spot(Red, 0, 0); cut2[i] = plane.Spot(Red, 0, 0); } level = plane.Line(Red); upright = plane.Line(Red); level.Pixels = upright.Pixels = 2.5; level.Dashed = upright.Dashed = true;
             bar = plane.Line(Red); bar.Pixels = 5; sA = plane.Spot("0F172A", k.Value, F(k.Value), $"`A{Point(k, Of(k))}`", -30); sL = plane.Spot("0F172A", Size, Size, "L", 45); sP = plane.Spot(InkF, 0, 0, "P", -60); sQ = plane.Spot(InkI, 0, 0, "`P'`", 150);
-            nameF = plane.Name("`f`", 1.09 * Size, F(1.09 * Size), 180, InkF); nameI = plane.Name("`f^-1`", 1.4 * Size, I(1.4 * Size), 270, InkI); nameN = plane.Name("", 0, 0, 200, InkN); plane.Name("`y = x`", -0.17 * Size, -0.17 * Size, 180, Grey);
+            nameF = plane.Name("`f`", 1.09 * Size, F(1.09 * Size), 180, InkF); nameI = plane.Name("`f^-1`", 1.4 * Size, I(1.4 * Size), 270, InkI); nameN = plane.Name("", 0, 0, 200, InkN); nameM = plane.Name("`y = x`", -0.17 * Size, -0.17 * Size, 180, Grey);
 
             mode = Choice("mode", "What do you want to see?", new[] { "The leaf", "The whole parabola" }, () => Clear()); x = Slider("x", "P, at `x`", 0, Size, 0.25, Math.Round(Size * 0.8) / 4 * 1, "", () => Clear()); x.Visible = () => mode.Index == 0; x.Format = v => tip.Closed ? Text.Num(v) : "?";
             c = Slider("c", "Move the red line", 0, Math.Floor(Size * 4) / 4, 0.25, Math.Round(Size * 2) / 4); c.Visible = () => mode.Index == 1; c.Format = v => tip.Closed ? Text.Num(v) : "?"; grip = plane.Grip("P", "P", 0, 0, (u, _) => x.Set(u), 0.25, InkF); Ask();
-            Formula = () => mode.Index == 1 && half ? $"`f(x) = col({LightN} ; {(number.Closed ? TextF : "ax^2")})` for `x <= 0`" + (other.Closed ? $" and `f^-1(x) = col({LightN} ; -{TextI})`" : "") : $"`f(x) = col({LightF} ; {(number.Closed ? TextF : "ax^2")})`" + (inverted.Closed ? $" and `f^-1(x) = col({LightI} ; {TextI})`" : " for `x >= 0`");
+            Formula = () => mode.Index == 1 && half ? $"`f(x) = col({LightN} ; {(number.Closed ? TextF : "ax^2")})` for `x <= 0`" + (other.Closed ? $" and `f^-1(x) = col({LightN} ; -{TextI})`" : "") : mode.Index == 1 ? $"`f(x) = {(number.Closed ? TextF : "ax^2")}` for all real `x`" : $"`f(x) = col({LightF} ; {(number.Closed ? TextF : "ax^2")})`" + (inverted.Closed ? $" and `f^-1(x) = col({LightI} ; {TextI})`" : " for `x >= 0`");
             ReadAfter(tip, "P", () => mode.Index == 0 ? $"`{Point(x.Value, F(x.Value))}`" : "–"); ReadAfter(tip, "`P'`", () => mode.Index == 0 ? $"`{Point(F(x.Value), x.Value)}`" : "–"); ReadAfter(longest, "`PP'`", () => mode.Index == 0 ? Text.Num(Two * Math.Abs(x.Value - F(x.Value)), 2) : "–");
             Clear(); Message = "Drag P along the lower edge. Its mirror image moves along the upper edge.";
         }
@@ -70,11 +70,11 @@ namespace Quest.Lab
         protected override void Pose(double dt)
         {
             bool whole = mode.Index == 1, seen = other.Closed; double s = Size; if (whole) plane.Window(-1.2 * s, 1.5 * s, -1.12 * s, 1.2 * s); else plane.Window(-0.45 * s, 1.55 * s, -0.22 * s, 1.2 * s); plane.Fill(66, 62); plane.Numbers = plane.Grid = tip.Closed;
-            double low = Math.Max(plane.X0, plane.Y0), high = Math.Min(plane.X1, plane.Y1), v = x.Value, y = F(v), h = c.Value, w = I(h); mirror.To((low, low), (high, high)); mirror.Visible = !whole || half || seen;
+            double low = Math.Max(plane.X0, plane.Y0), high = Math.Min(plane.X1, plane.Y1), v = x.Value, y = F(v), h = c.Value, w = I(h); mirror.To((low, low), (high, high)); mirror.Visible = nameM.Visible = !whole || half || seen;
             // The leaf hangs just behind the plane, so that the curves lie on its edges.
             double far = 1 + 0.12 / Math.Max(4, Scene.Distance); var o = plane.At(0, 0); leaf.At = new V3(Scene.Target.X + (o.X - Scene.Target.X) * far, Scene.Target.Y + (o.Y - Scene.Target.Y) * far, 0.12); leaf.Scale = 7.4 * far; leaf.Visible = pole.Visible = !whole;
             f.Visible = nameF.Visible = !whole || !half; inverse.Visible = nameI.Visible = !whole || (seen && !half); left.Visible = whole; image.Visible = whole && seen; nameN.Visible = whole && half; if (whole && half) { nameN.Text = "`f`, `x <= 0`"; nameN.To(-0.7 * s, F(0.7 * s)); }
-            bool leafy = !whole && !taped; sP.Visible = sQ.Visible = bar.Visible = leafy; sP.Name.Visible = sQ.Name.Visible = leafy; sP.To(v, y); sQ.To(y, v); bar.To((v, y), (y, v)); grip.Visible = !whole; plane.Put(grip, v, y); sA.Visible = sA.Name.Visible = !whole && !longest.Closed || !whole && taped; sL.Visible = sL.Name.Visible = !whole;
+            bool leafy = !whole && !taped; sP.Visible = sQ.Visible = bar.Visible = leafy; sP.Name.Visible = sQ.Name.Visible = leafy; sP.To(v, y); sQ.To(y, v); bar.To((v, y), (y, v)); grip.Visible = leafy; plane.Put(grip, v, y); sA.Visible = sA.Name.Visible = leafy; sL.Visible = sL.Name.Visible = !whole;
             level.Visible = whole && !half; level.To((plane.X0, h), (plane.X1, h)); upright.Visible = whole && !half && seen; upright.To((h, plane.Y0), (h, plane.Y1)); for (int i = 0; i < 2; i++) { int t = i == 0 ? -1 : 1; cut[i].Visible = level.Visible; cut[i].To(t * w, h); cut2[i].Visible = upright.Visible; cut2[i].To(h, t * w); }
             strip.Visible = posts[0].Visible = posts[1].Visible = !whole && taped; strip2.Visible = axisBar.Visible = !whole && taped2; for (int i = 0; i < 2; i++) { double u = (i == 0 ? from : to).Value; if (taped2) posts[i].To((F(u), 0), (F(u), u)); else posts[i].To((u, 0), (u, F(u))); }
         }
