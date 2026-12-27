@@ -36,7 +36,8 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            var set = sets[Random.Next(sets.Length)]; ca = set[0]; cd = set[1]; ce = set[2]; bool swap = Random.Next(2) == 0; da = set[swap ? 4 : 3]; db = set[swap ? 3 : 4]; sx = Random.Next(2) * 2 - 1; sy = Random.Next(2) * 2 - 1; tilt = Random.Next(-4, 5);
+            var set = sets[Random.Next(sets.Length)]; ca = set[0]; cd = set[1]; ce = set[2]; bool swap = Random.Next(2) == 0; da = set[swap ? 4 : 3]; db = set[swap ? 3 : 4]; if (da == ca) (da, db) = (db, da);       // with DA = CA, EB would just be DE
+            sx = Random.Next(2) * 2 - 1; sy = Random.Next(2) * 2 - 1; tilt = Random.Next(-4, 5);
             // The ring in cm: AB = AE + EB, h is the height of C above AB, and CA² = 2rh.
             double width = Ae + Eb, h = Math.Sqrt(ca * ca - width * width / 4), k = Big * 2 * h / (ca * ca); half = width / 2 * k; deep = h * k; double ex = -half + Ae * k; home = Math.Atan2(ex, deep) * 2 * 180 / Math.PI;       // the line CE turns by an angle, and D moves twice as far around the centre
             Scene.Room = "EuclidExamWireStall"; board = new EuclidBoard(Scene, -6.7, 6.7, -4.5, 4.5) { Top = 72, Bottom = 58, Side = 6 }; rim = board.Circle("64748B", 0, 0, Big); rim.Line.Pixels = 3; ring = Scene.Add("EuclidExamWireRing"); ring.Scale = Big; arc = board.Plane.Line(EuclidBoard.Red); arc.Pixels = 4;
@@ -52,7 +53,7 @@ namespace Quest.Lab
             adc = board.Angle(A, D, C, EuclidBoard.Green, () => product.Closed ? "`x`" : "1"); cdb = board.Angle(C, D, B, EuclidBoard.Green, () => product.Closed ? "`x`" : "2"); acd = board.Angle(A, C, D, EuclidBoard.Red, () => product.Closed ? "" : "3"); abd = board.Angle(A, B, D, EuclidBoard.Red, () => product.Closed ? "" : "4"); foreach (var g in new[] { caq, qap, apq }) g.Reach = 34;
             p1 = board.Parallel(K, C); p2 = board.Parallel(A, E); Ask();
             void Long(EuclidPin a, EuclidPin b, Func<bool> known, bool other = false) { EuclidLength l = null; l = board.Length(a, b, () => Num(l.Size / One, 1)); l.Other = other; lengths.Add((l, known)); }
-            Long(D, A, () => true); Long(D, B, () => true); Long(D, E, () => true); Long(C, E, () => dc.Closed); Long(C, A, () => last.Closed); Long(E, B, () => eb.Closed); Long(A, E, () => eb.Closed);
+            Long(D, A, () => true); Long(D, B, () => true); Long(D, E, () => true); Long(C, E, () => dc.Closed); Long(C, A, () => last.Closed); Long(E, B, () => eb.Closed);
             ReadAfter(touch, "`C hat(A) Q`", () => First ? $"{Num(caq.Size, 1)}°" : "–"); ReadAfter(touch, "`A hat(P) Q`", () => First ? $"{Num(apq.Size, 1)}°" : "–"); ReadAfter(product, "`DA * DB`", () => First ? "–" : Num(Cm(D, A) * Cm(D, B), 0)); ReadAfter(product, "`DC * DE`", () => First ? "–" : Num(Cm(D, C) * Cm(D, E), 0));
             Formula = () => First ? $"`AB || KL`, `K hat(C) A = col({EuclidBoard.OnDarkGreen} ; x)`" : moveD.Value == 0 ? $"`DA = {da}`, `DB = {db}` and `DE = {De}` cm" : "D stands in another place now."; Message = Free;
         }
@@ -83,7 +84,7 @@ namespace Quest.Lab
             foreach (var w in new[] { kl, ab, bp, a1, b1, cp, aq, cd1, da1, db1 }) { bool on = needed == null || needed.Contains(w); w.Visible = w == bp || w == cp || w == aq ? f1 : w == cd1 || w == da1 || w == db1 ? f2 : true; w.Line.Pixels = needed == null ? 3.5 : on ? 4.5 : 2; w.Colour = on ? Wire : Dim; }
             kca.Visible = about < 2; acb.Visible = about == 1; cba.Visible = about is 1 or 2 or 3; cab.Visible = about == 1 || about == 3 || about == 5 && last.Closed; p1.Visible = p2.Visible = about < 2;
             cqa.Visible = f1 && about == 2; caq.Visible = qap.Visible = f1 && about == 2; apq.Visible = f1 && about == 2; adc.Visible = f2 && (about == 3 || about == 5 && last.Closed); cdb.Visible = f2 && about == 3; acd.Visible = abd.Visible = f2 && about == 3;
-            caq.Colour = touch.Closed ? EuclidBoard.Red : EuclidBoard.Purple; cqa.Colour = touch.Closed ? EuclidBoard.Green : EuclidBoard.Pink; adc.Colour = product.Closed ? EuclidBoard.Green : EuclidBoard.Purple; cdb.Colour = product.Closed ? EuclidBoard.Green : EuclidBoard.Pink; acd.Colour = product.Closed ? EuclidBoard.Red : EuclidBoard.Amber; abd.Colour = product.Closed ? EuclidBoard.Red : EuclidBoard.Blue;
+            cba.Colour = corner.Closed ? EuclidBoard.Green : EuclidBoard.Amber; cab.Colour = corner.Closed ? EuclidBoard.Green : EuclidBoard.Pink; caq.Colour = touch.Closed ? EuclidBoard.Red : EuclidBoard.Purple; cqa.Colour = touch.Closed ? EuclidBoard.Green : EuclidBoard.Ink; adc.Colour = product.Closed ? EuclidBoard.Green : EuclidBoard.Purple; cdb.Colour = product.Closed ? EuclidBoard.Green : EuclidBoard.Pink; acd.Colour = product.Closed ? EuclidBoard.Red : EuclidBoard.Amber; abd.Colour = product.Closed ? EuclidBoard.Red : EuclidBoard.Blue;
             foreach (var (l, known) in lengths) l.Visible = f2 && about != 3 && known();
             // the circle that the learner proved. Nobody sees it before
             arc.Visible = f1 && about == 2 && touch.Closed; if (arc.Visible) Round();
@@ -159,7 +160,7 @@ namespace Quest.Lab
                 Number = "1.5", Concept = "The square of a side from similar triangles", Marks = 4, Level = 4, Unit = "cm", Ask = "Calculate the length of CA. Find two similar triangles first. CA is a side of both of them.", Reply = Reply.Exact($"{ca}"), Follow = () => After(dc, v => Math.Sqrt((v - De) * v)),
                 Slips = { new Slip { Code = "used-de-and-dc", Typed = () => $"sqrt({De * cd})", Help = "The sides of the smaller triangle are CA, AE and CE. DE is not one of them." }, new Slip { Code = "crossing-parts", Typed = () => $"sqrt({De * ce})", Help = "CD is a side of the larger triangle, the whole wire. Don't use only its part DE." }, new Slip { Code = "gave-the-square", Typed = () => $"{ca * ca}", Help = "That is `CA^2`. What is CA?" } },
                 Working = () => new[] { $"`CE = {cd} - {De} = {ce}` cm", $"In `tri CAE` and `tri CDA`: `hat(C)` is common, and `C hat(A) E = x = C hat(D) A` ({R.SameSeg}; {R.Proved} in 1.1)", $"`tri CAE ||| tri CDA` ({R.Equiangular}), so `CA/CD = CE/CA`", $"`CA^2 = CD * CE = {cd} * {ce} = {ca * ca}`, so `CA = {ca}` cm" },
-                Show = Look(5, "Look at the triangles CAE and CDA. The small one lies inside the large one. Which angles are equal? Which side belongs to both?"), Prove = Look(5, $"The two green angles are equal, and the angle at C belongs to both triangles. {ca} times {ca} is the same as {ce} times {cd}.")
+                Show = Look(5, "Look at the triangles CAE and CDA. The small one lies inside the large one. Which angles are equal? Which side belongs to both?"), Prove = Look(5, $"The two green angles are equal, and the angle at C belongs to both triangles. `{ca} * {ca} = {ce} * {cd} = {ca * ca}`.")
             });
 
             Questions.Add(eb = new Question

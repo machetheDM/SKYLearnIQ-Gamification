@@ -13,6 +13,8 @@ namespace Quest.Lab
             () => new SigmaShelves(),
             () => new WaterChain(),
             () => new WaterholeCamera(),
+            () => new EndlessTower(),
+            () => new SoundGarden(),
         };
     }
 }
