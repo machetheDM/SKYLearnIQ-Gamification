@@ -190,6 +190,48 @@ public static partial class LabTests
                 Fresh(); Miss(q[0], $"x = {N(z[0])} or x = {N(z[1] + 2)} or x = {N(z[2])}"); Follows(Between(z[1] + 2, bend));
             }
         });
+        yield return ("exam-calculus-cubic-concave: the answers agree with the two strips, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); int ups = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-cubic-concave", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var f = Expr.Read(Notation.Split(e.Problem[1])[1].Split('=')[1]); double F(double x) => f.At(_ => x); double Slope(double x) => (F(x + 1e-4) - F(x - 1e-4)) / 2e-4;
+                // Where f rises and where it bends up, from the heights of three points that are close together.
+                var grows = b.Q("Where a cubic increases or decreases"); bool up = grows.Ask.Contains("increasing"); var part = NumberLine.Read(grows.Reply.Model);
+                for (double x = -8.03; x < 8; x += 0.1) { bool rises = F(x + 0.001) > F(x - 0.001); Is(part.Pieces.Any(p => x > p.Low && x < p.High) == (rises == up), $"{at}{grows.Reply.Model} at {x}"); }
+                double Bend(double x) => F(x + 0.01) + F(x - 0.01) - 2 * F(x); var way = b.Q("The concavity at a point, with a reason"); double here = NumbersList(Notation.Split(way.Ask).First(o => o.StartsWith("x =")))[0]; string good = way.Options[way.Right];
+                Is(good.StartsWith(Bend(here) > 0 ? "Concave up" : "Concave down"), at + good); Close(NumbersList(Notation.Split(good)[1].Split('=')[1])[0], Bend(here) / 1e-4, 1e-3, at + "the second derivative"); Is(way.Options.Distinct().Count() == 4, at + "four options"); if (Bend(here) > 0) ups++;
+                // The point of inflection is where the gradient is largest or smallest; and the graph has half a turn of symmetry around it.
+                var (px, py) = NumbersIn(b.Q("The coordinates of the point of inflection").Reply.Model); double sense = Math.Sign(Bend(9)); for (double x = -8.03; x < 8; x += 0.1) { double g = sense * Slope(x), low = sense * Slope(px); if (Math.Abs(x - px) > 0.05) Is(g > low, at + "the gradient is an extreme at the connector"); }
+                Close(F(px), py, 1e-9, at + "on the strip"); foreach (double t in new[] { 0.7, 2.2 }) Close(F(px + t) + F(px - t), 2 * py, 1e-9, at + "symmetry");
+                // The rail meets the strip only once, and the difference is a cube.
+                var rail = Expr.Read(b.Q("The tangent at the point of inflection").Reply.Model.Split('=')[1]); double cube = F(px + 1) - rail.At(_ => px + 1); foreach (double t in new[] { -2, 0, 0.5, 3 }) Close(F(px + t) - rail.At(_ => px + t), cube * t * t * t, 1e-9, at + "the rail");
+                var ends = NumbersList(Notation.Split(e.Problem[3])[1]); double u = ends[0], v = ends[1], best = 0, side = 0; for (double x = u + 0.001; x < v - 0.0005; x += 0.001) { double now = F(x) - Slope(x); if (side == 0) side = Math.Sign(now); Is(now * side > 0, at + "the strips don't cross between the ends"); best = Math.Max(best, now * side); }
+                var last = b.Q("The largest vertical distance between f and its derivative"); Close(Expr.Read(last.Reply.Model).Value, best, 2e-5, at + "the longest string"); Is(Math.Abs(F(u) - Slope(u)) < best - 0.2 && Math.Abs(F(v) - Slope(v)) < best - 0.2, at + "the longest one is not at an end"); Is(v - u >= 2, at + "the interval");
+                Is(b.AnswerAll() == 19, at + "19 marks"); seen.Add(string.Join(" ", e.Problem) + grows.Ask);
+            }
+            Is(seen.Count > 60 && ups > 40 && ups < 160, $"{seen.Count} different problems, {ups} concave up");
+        });
+        yield return ("exam-calculus-cubic-concave: the wall has no numbers until they are calculated, and shows the same answers then", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-cubic-concave", seed); string at = $"seed {seed}: "; var modes = b.E.Controls.OfType<LabChoice>().First(c => c.Id == "mode").Options; var x = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "x"); var w = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "w"); var plane = b.E.Scene.Planes[0];
+                foreach (var q in b.E.Questions) { q.Show(); b.Wait(0.05); Is(!plane.Numbers && b.Read("Place") is "?" or "–" && b.Read("Gradient") is "?" or "–" && b.Read("String") is "?" or "–" && (w.Visible() ? w : x).Format(1) == "?", at + "nothing to read off"); }
+                var bend = NumbersIn(b.Q("The coordinates of the point of inflection").Reply.Model); double steep = Expr.Read(b.Q("The tangent at the point of inflection").Reply.Model.Split('=')[1]).At(_ => 1) - Expr.Read(b.Q("The tangent at the point of inflection").Reply.Model.Split('=')[1]).At(_ => 0);
+                b.AnswerAll(); b.Pick("mode", modes[0]); b.Set("x", bend.Item1); b.Wait(0.05); Is(plane.Numbers, at + "numbers"); var (px, py) = NumbersIn(b.Read("Place")); Close(px, bend.Item1, 1e-9, at + "x"); Close(py, bend.Item2, 1e-9, at + "y"); Close(NumbersList(b.Read("Gradient"))[0], steep, 1e-9, at + "the gradient of the rail");
+                var last = b.Q("The largest vertical distance between f and its derivative"); last.Prove(); b.Wait(0.05); double best = NumbersList(b.Read("String"))[0]; Close(best, Expr.Read(last.Reply.Model).Value, 0.03, at + "the longest string"); for (double v = w.Min; v <= w.Max; v += 0.2) { b.Set("w", v); Is(NumbersList(b.Read("String"))[0] <= best + 1e-9, $"{at}the string at {v}"); }
+            }
+        });
+        yield return ("exam-calculus-cubic-concave: the rail follows from a wrong point of inflection", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-cubic-concave", seed); string at = $"seed {seed}: "; var f = Expr.Read(Notation.Split(((ExamProblem)b.E).Problem[1])[1].Split('=')[1]); double F(double x) => f.At(_ => x); var point = b.Q("The coordinates of the point of inflection"); var rail = b.Q("The tangent at the point of inflection");
+                string wrong = point.Slips.First(o => o.Code == (seed % 2 == 0 ? "signs-of-roots" : "y-from-derivative")).Typed(); point.Type(wrong); if (!point.Closed) point.Type(wrong); Is(point.Closed && point.Missed, at + "wrong"); var (px, py) = NumbersIn(wrong);
+                double g = Math.Round((F(px + 1e-4) - F(px - 1e-4)) / 2e-4, 3); rail.Type($"y = {Exact.Num(g)}x + ({Exact.Num(py - g * px)})"); Is(rail.Got == rail.Marks && rail.Codes.Contains("follow-through"), $"{at}{wrong} then {rail.Typed}: {rail.Feedback}");
+            }
+        });
         yield return ("exam-calculus-derivative-graph: the answers agree with the level, added up from the rate", () =>
         {
             var seen = new HashSet<string>();
@@ -243,6 +285,45 @@ public static partial class LabTests
                 Fresh(); string sign = q[3].Reply.Model.Contains(">") ? ">" : "<"; Miss(q[2], "x = 11"); Follows(q[3], $"x {sign} 11");
                 // Twice the right function has twice the lowest rate, and with another constant nothing changes.
                 Fresh(); string f = q[5].Reply.Model.Split('=')[1]; double limit = NumbersList(q[6].Reply.Model.Replace("t >=", ""))[0]; Miss(q[5], $"f(x) = 2({f})"); Follows(q[6], $"t ≥ {Exact.Num(2 * limit)}"); Fresh(); Miss(q[5], $"f(x) = {f} + 100"); q[6].Type(q[6].Reply.Model); Is(q[6].Got == 3, "the right limit is still right");
+            }
+        });
+        yield return ("exam-calculus-motion: the answers agree with two trips, driven step by step", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-motion", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr Given(int line, string name) => Expr.Read(Notation.Split(e.Problem[line]).First(o => o.StartsWith(name)).Split('=')[1]); var sOf = Given(1, "s(t) ="); var vOf = Given(2, "d'(t) ="); double S(double t) => sOf.At(_ => t); double Fast(double t) => vOf.At(_ => t);
+                double end = NumbersList(Notation.Split(e.Problem[1]).First(o => o.StartsWith("0 <=")))[1]; double Right(string of) => Expr.Read(b.Q(of).Reply.Model).Value; double When(string of) => NumbersList(Notation.Split(b.Q(of).Ask).First(o => o.StartsWith("t =")))[0];
+                Close(Right("The distance at the start"), S(0), 1e-9, at + "start"); double t1 = When("The speed at a time"), t2 = When("The acceleration at a time"); Close(Right("The speed at a time"), (S(t1 + 1e-4) - S(t1 - 1e-4)) / 2e-4, 1e-5, at + "speed"); Is(Right("The speed at a time") > 0, at + "a speed is positive"); Close(Right("The acceleration at a time"), (S(t2 + 0.01) + S(t2 - 0.01) - 2 * S(t2)) / 1e-4, 1e-5, at + "acceleration");
+                // Drive A in small steps: add every step for the total distance, and note when it goes back.
+                double way = 0, low = 99, high = 0; int parts = 0; bool was = false; for (int i = 0; i < 3000; i++) { double u = end * i / 3000, v = end * (i + 1) / 3000, step = S(v) - S(u); way += Math.Abs(step); if (step < 0) { low = Math.Min(low, u); high = Math.Max(high, v); } if (step < 0 != was) { parts++; was = step < 0; } Is(S(v) > 1.9, at + "the robot never meets the table"); }
+                var home = NumberLine.Read(b.Q("When something moves back").Reply.Model).Pieces.Single(); Close(home.Low, low, 0.004, at + "turns back"); Close(home.High, high, 0.004, at + "turns again"); Is(parts == 2 && high < end - 0.5, at + "two turns"); Close(Right("The total distance with turns"), way, 2e-3, at + "total distance");
+                // Drive B until it stands still: the distance is the sum of speed times time.
+                double top = 0, sum = 0, h = 0.004, t = 0; do { top = Math.Max(top, Fast(t)); sum += Fast(t + h / 2) * h; t += h; } while (Fast(t) > 1e-6); Close(Right("The maximum speed"), top, 1e-3, at + "maximum speed"); Close(Right("The distance when the speed is given"), sum, 1e-3, at + "from P to Q"); Is(Fast(0) == 0 && top < 61, at + "from rest");
+                Is(b.AnswerAll() == 20, at + "20 marks"); seen.Add(string.Join(" ", e.Problem));
+            }
+            Is(seen.Count > 100, $"{seen.Count} different problems");
+        });
+        yield return ("exam-calculus-motion: the scene hides its numbers until they are calculated, and then agrees", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-motion", seed); string at = $"seed {seed}: "; var qs = b.E.Questions; var a = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "t"); var u = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "u"); string[] names = { "Time", "Distance", "Speed" };
+                foreach (var q in qs) { q.Show(); b.Wait(0.05); Is(names.All(n => b.Read(n) == "?") && (a.Visible() ? a : u).Format(1) == "?" && b.E.Scene.Planes.All(o => !o.Numbers), at + "nothing to read off for " + q.Concept); }
+                b.AnswerAll(); double Of(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double Now(string n) => NumbersList(b.Read(n))[0];
+                b.Q("The distance at the start").Prove(); b.Wait(0.02); Close(Now("Distance"), Of("The distance at the start"), 0.01, at + "start"); b.Q("The speed at a time").Prove(); b.Wait(0.02); Close(Now("Speed"), Of("The speed at a time"), 0.01, at + "speed");
+                b.Q("The maximum speed").Prove(); b.Wait(0.02); Close(Now("Speed"), Of("The maximum speed"), 0.051, at + "maximum"); b.Q("The distance when the speed is given").Prove(); b.Wait(0.02); Close(Now("Distance"), Of("The distance when the speed is given"), 0.051, at + "at Q"); Close(Now("Speed"), 0, 0.01, at + "at rest");
+                // A press on Drive takes the robot to the end, and it stops there.
+                b.Press("play"); b.Wait(8); Close(Now("Time"), u.Max, 1e-9, at + "the trip ends");
+            }
+        });
+        yield return ("exam-calculus-motion: the total distance follows from wrong times for turning round", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-motion", seed); string at = $"seed {seed}: "; var back = b.Q("When something moves back"); var s = Expr.Read(Notation.Split(((ExamProblem)b.E).Problem[1]).First(o => o.StartsWith("s(t) =")).Split('=')[1]); double S(double t) => s.At(_ => t); double end = NumbersList(Notation.Split(((ExamProblem)b.E).Problem[1]).First(o => o.StartsWith("0 <=")))[1];
+                string wrong = back.Slips.First(o => o.Code == "acceleration-for-velocity").Typed(); back.Type(wrong); if (!back.Closed) back.Type(wrong); Is(back.Closed && back.Missed, at + "wrong"); double turn = NumbersList(wrong)[1]; var far = b.Q("The total distance with turns");
+                double mine = Math.Abs(S(turn) - S(0)) + Math.Abs(S(end) - S(turn)); if (Math.Abs(mine - Expr.Read(far.Reply.Model).Value) < 0.01) continue; far.Type(Exact.Num(mine, 4)); Is(far.Got == far.Marks && far.Codes.Contains("follow-through"), $"{at}{wrong} then {far.Typed}: {far.Feedback}");
             }
         });
         yield return ("exam-calculus-find-cubic: the equations have the points that the problem gives, checked by walking along the graphs", () =>
