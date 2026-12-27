@@ -194,18 +194,19 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 
 | Concept | Where |
 | --- | --- |
-| Line from the centre to a chord, and its converse (examinable proofs; the first proof is only in the activity) | `chord-and-centre`, `exam-euclid-chord-lengths` |
+| Line from the centre to a chord, and its converse (examinable proofs) | `chord-and-centre`, `exam-euclid-chord-lengths`, `exam-euclid-equal-sides` |
 | Angle at the centre (examinable proof); angles in a semicircle and in the same segment | `angle-at-centre`, `exam-euclid-centre-proof`, `exam-euclid-circle-angles` |
 | Cyclic quadrilaterals (examinable proof), exterior angle, converses | `cyclic-quad-hinges`, `exam-euclid-cyclic-proof`, `exam-euclid-prove-cyclic` |
 | Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`, `exam-euclid-tangent-chord`, `exam-euclid-prove-tangent` |
-| Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`, `exam-euclid-proportion-proof` |
-| Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`, `exam-euclid-similar-proof`, `exam-euclid-prove-tangent` |
+| Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`, `exam-euclid-proportion-proof`, `exam-euclid-equal-sides` |
+| Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`, `exam-euclid-similar-proof`, `exam-euclid-prove-tangent`, `exam-euclid-last-rider` |
 | Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`, `exam-euclid-proportion` |
 | Sides in proportion mean similar triangles: the proof (in the ATP, not examinable) | Gap. `similar-shadows` uses the fact |
-| Riders that end in a product of sides, such as AB · AC = AD · AE | `exam-euclid-prove-tangent` (two pairs of triangles), `exam-euclid-similar-circle` (one pair) |
-| "Name, with reasons, three other angles equal to x"; proving two sides equal; proving that a chord is a diameter | Gap |
-| Quadrilaterals inside riders: parallelogram, rhombus, kite | `exam-euclid-centre-proof`, `exam-euclid-proportion`, `exam-euclid-similar-proof`, `exam-euclid-tangent-chord`; only the kite needs a reason |
-| The accepted reasons: 33 of the 61 are chosen by the learner at least once, 14 only stand in the worked answers, and 14 are nowhere | `chord-and-centre`, `angle-at-centre`, `cyclic-quad-hinges`, `tangent-chord-swing`, `exam-euclid-circle-angles`, `exam-euclid-prove-cyclic`, `exam-euclid-proportion-proof`, `exam-euclid-similar-proof` |
+| Riders that end in a product of sides, such as AB · AC = AD · AE | `exam-euclid-prove-tangent` and `exam-euclid-last-rider` (two or three pairs of triangles), `exam-euclid-similar-circle` (one pair) |
+| "Name, with reasons, three other angles equal to x" | `exam-euclid-last-rider` |
+| Proving that two sides are equal, that a chord is a diameter, or that a line is a tangent because it is ⊥ to a radius | `exam-euclid-equal-sides` |
+| Quadrilaterals inside riders: parallelogram, rhombus, kite | `exam-euclid-centre-proof`, `exam-euclid-proportion`, `exam-euclid-similar-proof`, `exam-euclid-tangent-chord`, `exam-euclid-equal-sides`; the learner chooses a reason for the kite and the parallelogram |
+| The accepted reasons: 39 of the 61 are chosen by the learner at least once; the other 22 only stand in the worked answers, or are nowhere | `chord-and-centre`, `angle-at-centre`, `cyclic-quad-hinges`, `tangent-chord-swing`, `exam-euclid-circle-angles`, `exam-euclid-prove-cyclic`, `exam-euclid-proportion-proof`, `exam-euclid-similar-proof`, `exam-euclid-equal-sides` |
 
 ## Not examined, so not built as exam problems
 

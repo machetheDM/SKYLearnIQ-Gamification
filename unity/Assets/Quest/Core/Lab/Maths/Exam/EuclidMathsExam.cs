@@ -17,7 +17,9 @@ namespace Quest.Lab
             () => new VineyardBlocks(),
             () => new FarmGate(),
             () => new BirdDam(),
+            () => new RoundLodge(),
             () => new WireRing(),
+            () => new BeadHanging(),
         };
     }
 }
