@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static Quest.Text;
 
 namespace Quest.Lab
 {
@@ -24,11 +25,23 @@ namespace Quest.Lab
         };
         static readonly string[] Changes = { "The length of the chain", "The number of branches", "The functional group", "The number of sites for hydrogen bonds" };
         static readonly string[] Steps = { "1. Structure", "2. Strength of the forces", "3. Energy", "4. The property" };
+        // Help fades: the full question of each step, then only its name, then nothing but its number.
+        static readonly string[] Prompts = { "1. Structure: compare the chain, the branches or the strongest force", "2. Strength: whose intermolecular forces are stronger?", "3. Energy: who needs more energy to overcome them?", "4. The property: the boiling point or the vapour pressure" };
+        public static string StepLabel(int round, int k) => round < 3 ? Prompts[k] : round < 6 ? Steps[k] : $"Step {k + 1}";
+        /// <summary>Boiling points in °C at sea level, from data tables, rounded to whole degrees.</summary>
+        public static readonly Dictionary<string, double> Boils = new Dictionary<string, double>
+        {
+            ["methane"] = -162, ["ethane"] = -89, ["propane"] = -42, ["butane"] = -1, ["pentane"] = 36, ["hexane"] = 69, ["heptane"] = 98, ["octane"] = 126,
+            ["2-methylbutane"] = 28, ["2,2-dimethylpropane"] = 10, ["2-methylpentane"] = 60, ["2-methylpropan-2-ol"] = 82,
+            ["methanol"] = 65, ["ethanol"] = 78, ["propan-1-ol"] = 97, ["butan-1-ol"] = 117,
+            ["propanal"] = 48, ["butanal"] = 75, ["pentanal"] = 103, ["3-methylbutanal"] = 93,
+            ["ethanoic acid"] = 118, ["propanoic acid"] = 141, ["butanoic acid"] = 164
+        };
 
         class Round { public Set Set; public bool Pressure; public string[][] Cards; public int[] Right; public Dictionary<(int, int), string> Why = new Dictionary<(int, int), string>(); public bool Done; }
         readonly List<Round> rounds = new List<Round>(); Round now; int at; double clock;
-        readonly OrganicModel[] models = new OrganicModel[3]; readonly Sign[] names = new Sign[3], forces = new Sign[3]; Sign heading;
-        LabChoice what; readonly LabChoice[] steps = new LabChoice[4];
+        readonly OrganicModel[] models = new OrganicModel[3]; readonly Sign[] names = new Sign[3], forces = new Sign[3], states = new Sign[3]; readonly double[] rise = new double[3]; Sign heading;
+        LabChoice what; LabSlider heat; readonly LabChoice[] steps = new LabChoice[4];
 
         public override string Id => "organic-four-steps";
         public override string Title => "Four steps to full marks: explain a boiling point";
@@ -88,28 +101,40 @@ namespace Quest.Lab
         {
             Scene.Room = ""; Scene.Look(0, 3.65, 0, 15, 0, 4);
             OrganicArt.Card(Scene, 0, 1.75, 0, 10, 4.1);
-            for (int i = 0; i < 3; i++) { models[i] = new OrganicModel(Scene, 0.55); names[i] = Scene.Label("", 0, 0, -0.4, 0.3); forces[i] = Scene.Label("", 0, 0, -0.4, 0.24, "1D4ED8"); }
+            for (int i = 0; i < 3; i++) { models[i] = new OrganicModel(Scene, 0.55); names[i] = Scene.Label("", 0, 0, -0.4, 0.3); forces[i] = Scene.Label("", 0, 0, -0.4, 0.24, "1D4ED8"); states[i] = Scene.Label("", 0, 0, -0.4, 0.22, "B45309"); }
             heading = Scene.Label("", 0, 3.4, -0.4, 0.26, "334155");
             what = Choice("what", "What changed between them?", Changes); what.Visible = () => !now.Done;
+            heat = Slider("heat", "See it: heat the liquids to", -170, 170, 1, 25, "°C", Heated);
             for (int k = 0; k < 4; k++) { steps[k] = Choice("step" + (k + 1), Steps[k], new[] { "" }); steps[k].Visible = () => !now.Done; }
             var check = Button("check", "Check my answer", Check, true); check.Visible = () => !now.Done;
             Button("next", "Next question", Next, true).Visible = () => now.Done;
             Table.Columns = new[] { new Column("Compounds"), new Column("What changed"), new Column("Strongest forces") }; Table.Needed = 3; Table.MaxRows = 30;
             var order = Sets.OrderBy(_ => Random.Next()).ToList(); for (int i = 0; i < order.Count; i++) rounds.Add(Make(order[i], i % 3 == 2));
-            Open(0); Ask();
+            Open(0); Ask(); Data();
         }
 
         void Open(int i)
         {
             at = i; now = rounds[i]; what.Index = -1;
-            for (int k = 0; k < 4; k++) { steps[k].Options = now.Cards[k]; steps[k].Index = -1; steps[k].Enabled = () => true; }
+            for (int k = 0; k < 4; k++) { steps[k].Options = now.Cards[k]; steps[k].Index = -1; steps[k].Enabled = () => true; steps[k].Label = StepLabel(i, k); }
+            for (int k = 0; k < 3; k++) rise[k] = 0;
             what.Enabled = () => true;
             string prop = now.Pressure ? "vapour pressure" : "boiling point";
             heading.Text = now.Set.Names.Length == 3 ? $"Explain the difference in {prop} of these three compounds." : $"Explain the difference in {prop}.";
-            Message = $"Question {i + 1}: explain the difference in {prop} between {string.Join(", ", now.Set.Names.Take(now.Set.Names.Length - 1))} and {now.Set.Names.Last()}. First say what changed.";
+            Message = $"Question {i + 1}: explain the difference in {prop} between {string.Join(", ", now.Set.Names.Take(now.Set.Names.Length - 1))} and {now.Set.Names.Last()}. First say what changed."
+                + (i == 3 ? " Less help now: the steps show only their names." : i == 6 ? " No help now: the steps show only their numbers, as on an empty exam page." : "");
         }
 
         void Next() => Open((at + 1) % rounds.Count);
+
+        /// <summary>See it: the liquid with the weaker intermolecular forces boils first, because less energy overcomes them.</summary>
+        void Heated()
+        {
+            double t = heat.Value; var gas = now.Set.Names.Where(n => Boils[n] <= t).ToArray(); var liquid = now.Set.Names.Where(n => Boils[n] > t).ToArray();
+            Message = gas.Length == 0 ? $"At {Num(t, 0)} °C every compound is still a liquid. Heat them more."
+                : liquid.Length == 0 ? $"At {Num(t, 0)} °C every compound has boiled: all their intermolecular forces are overcome."
+                : $"At {Num(t, 0)} °C, {string.Join(" and ", gas)} {(gas.Length == 1 ? "has" : "have")} boiled, but {string.Join(" and ", liquid)} {(liquid.Length == 1 ? "is" : "are")} still liquid. {(liquid.Length == 1 ? "Its" : "Their")} intermolecular forces need more energy to overcome.";
+        }
 
         void Check()
         {
@@ -138,10 +163,14 @@ namespace Quest.Lab
             clock += dt; int n = now.Set.Names.Length; var turn = new V3(-12, 26 * Math.Sin(clock * 0.55), 0); bool named = what.Index == (int)now.Set.What && !what.Enabled();
             for (int i = 0; i < 3; i++)
             {
-                bool on = i < n; models[i].Visible = names[i].Visible = on; forces[i].Visible = on && (named || now.Done) && now.Set.What == Change.Group; if (!on) continue;
+                bool on = i < n; models[i].Visible = names[i].Visible = states[i].Visible = on; forces[i].Visible = on && (named || now.Done) && now.Set.What == Change.Group; if (!on) continue;
                 double x = n == 2 ? (i == 0 ? -2.4 : 2.4) : (i - 1) * 3.2; var s = OrganicNames.Get(now.Set.Names[i]);
                 models[i].Show(s, null, s.Group); double size = Math.Min((n == 2 ? 4.2 : 3.0) / (s.Long + 0.9), 2.4 / (s.Tall + 0.4)) / models[i].Scale; models[i].Put(new V3(x, 5.4, 0), turn, Math.Min(1, size));
                 names[i].Text = now.Set.Names[i]; names[i].At = new V3(x, 2.4, -0.4); forces[i].Text = Force(now.Set.Names[i]); forces[i].At = new V3(x, 1.8, -0.4);
+                // A boiled compound floats up: its molecules are pulled apart.
+                bool boiled = Boils[now.Set.Names[i]] <= heat.Value; rise[i] = Ease(rise[i], boiled ? 0.9 : 0, 3, dt);
+                if (rise[i] > 0.01) models[i].Put(new V3(x + 0.12 * Math.Sin(clock * 7 + i), 5.4 + rise[i], 0), turn, Math.Min(1, size));
+                states[i].Visible = true; states[i].Text = boiled ? "gas" : "liquid"; states[i].At = new V3(x, 1.25, -0.4);
             }
             heading.At = new V3(0, 3.4, -0.4);
         }
@@ -163,6 +192,22 @@ namespace Quest.Lab
                 "Propan-1-ol", ("Propanal", "dipole-strongest", "Propanal has dipole–dipole forces. Which compound has an –OH group?"), ("Butane", "longest-chain", "Butane has the most C atoms in its chain, but only London forces."));
             Ask("A fair comparison", 2, "A learner compares the boiling points of butan-1-ol and 2-methylpropan-2-ol. What is the CONTROLLED variable?", "Both are alcohols with the formula C₄H₁₀O, so the molecular mass and the functional group stay the same. Only the branches change.",
                 "The molecular mass", ("The boiling point", "dependent", "That is what is measured: the dependent variable."), ("The number of branches", "independent", "That is what changes: the independent variable."), ("The intermolecular forces", "forces-controlled", "The strength of the forces changes with the branches."));
+        }
+
+        /// <summary>The data round: the short questions that go with a table of boiling points.</summary>
+        void Data()
+        {
+            var four = new[] { "butane", "pentane", "hexane", "heptane" }; string table = string.Join("; ", four.Select(n => $"{n} {Num(Boils[n], 0)} °C"));
+            Ask("Phase at room temperature", 1, $"The boiling points of four alkanes are: {table}. Which ONE is a GAS at 25 °C?", "Butane boils at −1 °C, below 25 °C, so at 25 °C it has boiled already: it is a gas.",
+                "Butane", ("Heptane", "highest-for-gas", "Heptane boils at 98 °C. Is it a gas or a liquid at 25 °C?"), ("Pentane", "near-room", "Pentane boils at 36 °C, which is above 25 °C."), ("Hexane", "", ""));
+            Ask("Independent variable", 1, $"A learner uses the table ({table}) to investigate a trend. What is the INDEPENDENT variable?", "The learner chooses the compounds, so the chain length is what changes on purpose. The boiling point is measured.",
+                "The chain length, or the number of C atoms", ("The boiling point", "dependent-for-independent", "The boiling point is what is measured: the dependent variable."), ("The functional group", "controlled-for-independent", "All four are alkanes: the functional group stays the same."), ("The temperature of the room", "", ""));
+            Ask("A conclusion from the data", 2, $"Which conclusion can be drawn from the table ({table})?", "As the chain gets longer, the boiling point increases. It is not directly proportional: the values don't double when the chain doubles, and butane boils below 0 °C.",
+                "The boiling point increases as the chain length increases", ("The boiling point is directly proportional to the chain length", "directly-proportional", "Directly proportional means that doubling the chain doubles the boiling point. Does it?"), ("The boiling point decreases as the chain length increases", "trend-reversed", "Read the values from butane to heptane. Do they go up or down?"), ("The vapour pressure increases as the chain length increases", "vp-trend", "Stronger forces in longer chains mean that fewer molecules escape. Does the vapour pressure go up?"));
+            Ask("Negative temperatures", 1, $"Ethane boils at {Num(Boils["ethane"], 0)} °C and propane at {Num(Boils["propane"], 0)} °C. Which has the LOWER boiling point?", "−89 °C is colder than −42 °C: on a number line it lies further below zero.",
+                "Ethane", ("Propane", "negative-temperature", "89 is the larger number, but −89 °C is the colder temperature."));
+            Ask("Another air pressure", 2, "Hexane boils at 69 °C at sea level. A learner boils it on a high mountain, where the air pressure is lower. How does its boiling point change?", "A liquid boils when its vapour pressure equals the pressure of the air. With less air pressure, a lower vapour pressure is enough, so it boils at a lower temperature.",
+                "It is lower", ("It is higher", "pressure-higher", "With less air pressing down, does the vapour need more pressure, or less, to equal it?"), ("It stays the same", "pressure-ignored", "The boiling point is the temperature at which the vapour pressure equals the air pressure. What if the air pressure changes?"));
         }
 
         // ---- for the tests

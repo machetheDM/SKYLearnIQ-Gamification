@@ -40,3 +40,33 @@ public static partial class LabTests
         });
     }
 }
+
+public static partial class LabTests
+{
+    public static IEnumerable<(string, Action)> FourStepsMore()
+    {
+        yield return ("organic-four-steps: the boiling points agree with every answer, heating shows the weaker forces first, and the help fades", () =>
+        {
+            var b = new Bench("organic-four-steps", 4); var e = (OrganicFourSteps)b.E;
+            for (int k = 0; k < e.Count; k++)
+            {
+                var names = e.Compounds; Is(names.All(OrganicFourSteps.Boils.ContainsKey), string.Join(", ", names));
+                Is(names.OrderByDescending(n => OrganicFourSteps.Boils[n]).First() == e.Best, $"{e.Best} boils highest of {string.Join(", ", names)}");
+                var low = names.OrderBy(n => OrganicFourSteps.Boils[n]).ToArray();
+                b.Set("heat", (OrganicFourSteps.Boils[low[0]] + OrganicFourSteps.Boils[low[1]]) / 2).Wait(0.5);
+                Is(e.Message.Contains(low[0] + " has boiled") && e.Message.Contains(low.Last()) && e.Message.Contains("still liquid"), e.Message);
+                Is(b.E.Scene.Signs.Count(s => s.Visible && s.Text == "gas") == 1, "one gas");
+                var step = e.Controls.First(c => c.Id == "step1").Label; Is(step == OrganicFourSteps.StepLabel(k, 0), step);
+                b.Pick("what", e.WhatChanged);
+                for (int t = 0; t < 4 && !e.Message.StartsWith("Four steps"); t++)
+                {
+                    for (int st = 1; st <= 4; st++) { var c = e.Controls.OfType<LabChoice>().First(x => x.Id == "step" + st); if (c.Enabled() && t < c.Options.Length) b.Pick(c.Id, c.Options[t]); }
+                    b.Press("check");
+                }
+                Is(e.Message.StartsWith("Four steps"), e.Message); if (k < 3) b.Record(); b.Press("next");
+            }
+            Is(OrganicFourSteps.StepLabel(0, 2).Contains("overcome") && OrganicFourSteps.StepLabel(4, 2) == "3. Energy" && OrganicFourSteps.StepLabel(7, 2) == "Step 3", "the help fades");
+            Is(b.AnswerAll() == b.E.Total, "full marks");
+        });
+    }
+}
