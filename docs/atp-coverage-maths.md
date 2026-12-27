@@ -82,7 +82,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-two-banks`, `exam-finance-price-rise` |
 | Straight-line and reducing-balance depreciation | `taxi-loses-value`, `exam-finance-tractor` |
 | Effective rate from a nominal rate | `effective-rate`, `exam-finance-changing-rate` |
-| Nominal rate from an effective rate (activity only) | `effective-rate` |
+| Nominal rate from an effective rate | `effective-rate`, `exam-finance-changing-rate` |
 | Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate` |
 | Where the annuity formulae come from: a geometric series, for F and for P | `savings-jar`, `payment-dates` |
 | When the annuity formulae hold: first payment one period from now; payments that start now, start later or stop early | `payment-dates`, `savings-jar`, `exam-finance-late-start` |

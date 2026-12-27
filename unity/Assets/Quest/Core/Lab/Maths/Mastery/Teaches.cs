@@ -62,7 +62,7 @@ namespace Quest.Lab
             Add("exam-finance-sinking-fund", "savings-jar", "taxi-loses-value: The rate of depreciation", "simple-or-compound: The price of the new taxi", "payment-dates: Deposits that start at once and stop early", "money-timeline: A fund with yearly withdrawals");
             Add("exam-finance-home-loan", "house-loan");
             Add("exam-finance-two-banks", "loan-offers", "simple-or-compound: Simple interest | Finding the rate", "effective-rate: Two investments", "house-loan: The payment of a loan");
-            Add("exam-finance-changing-rate", "money-timeline", "effective-rate: The effective rate before the change", "savings-jar: One amount and monthly deposits | Interest is not her own money | New deposits with the new rate", "taxi-loses-value: How long, from the total interest");
+            Add("exam-finance-changing-rate", "money-timeline", "effective-rate: The effective rate before the change | The nominal rate from an effective rate", "savings-jar: One amount and monthly deposits | Interest is not her own money | New deposits with the new rate", "taxi-loses-value: How long, from the total interest");
             Add("exam-finance-how-long", "house-loan", "taxi-loses-value: How long an amount needs to grow", "simple-or-compound: The value on that day");
             Add("exam-finance-late-start", "house-loan", "payment-dates: The number of payments | A loan with a late first payment | The balance of a loan that started late");
             // ---- Calculus
