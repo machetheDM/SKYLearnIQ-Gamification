@@ -63,3 +63,15 @@ sub,sup{font-size:.64em;line-height:0}sub{vertical-align:-.16em}sup{vertical-ali
 @media(max-width:760px),(orientation:portrait){#formula{font-size:18px;padding:3px 12px;bottom:6px}#straight{min-height:36px;padding:2px 10px}}
 .uses{background:var(--field);border-radius:10px;padding:8px 12px 1px;margin-bottom:8px}.uses .control{margin-bottom:6px}
 .steps.mine button:disabled{opacity:1}
+
+/* ---- the stars and My progress, in Mathematics */
+.unseen{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.star{width:22px;height:22px;margin:0;flex:none}.star .full{fill:#f59e0b}.star .edge{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-linejoin:round}.star .lit{stroke:light-dark(#b45309,#fbbf24)}
+#extras{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 18px 4px}#extras span{color:var(--soft);font-size:15px}#extras button{color:var(--link);border-color:var(--link);font-weight:600}
+.starred{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin-bottom:8px}.starred h2{margin:0}.starred p,#star-line{display:flex;gap:7px;align-items:center;margin:0;color:var(--soft);font-size:15px;line-height:1.35}
+#star-line{margin-top:12px;align-items:flex-start}a{color:var(--link)}#title:focus{outline:0}
+#progress{flex:1;overflow:auto;padding:18px 18px 40px}#progress>*{max-width:900px}#progress h2{font-size:32px;width:fit-content}#progress h3{font-size:24px;margin:26px 0 4px}#progress h4{font:700 18px/1.25 Barlow,Arial,sans-serif;margin:0}#progress p{margin:4px 0 8px}
+#progress .soft{color:var(--soft);font-size:15px;margin:0}#progress .note{background:var(--field);border-radius:12px;padding:12px 14px;margin:10px 0}#progress .note p{margin:0}#progress .note button{margin-top:10px}
+.stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 32px}.stars ul{list-style:none;margin:0;padding:0}.stars li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.stars li b,.stars li span{display:block;line-height:1.35}.stars li span{color:var(--soft);font-size:15px}
+.next{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}.next>li{border:1px solid var(--line);border-radius:12px;padding:14px}.next .cards{margin-top:10px}.next .card b{font-size:16px}
+.pair{display:flex;flex-wrap:wrap;gap:0 10px}#report-text{display:block;width:100%;margin-top:8px;font:inherit;font-size:15px;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px}

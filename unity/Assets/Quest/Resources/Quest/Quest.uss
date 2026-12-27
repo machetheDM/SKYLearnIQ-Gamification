@@ -141,3 +141,11 @@
 .quest .gap.chosen { border-color: #2563EB; background-color: #DBEAFE; }
 .quest .gap.good { border-color: #059669; background-color: #D1FAE5; }
 .quest .gap.bad { border-color: #DC2626; background-color: #FEE2E2; }
+.extras { flex-direction: row; align-items: center; margin-top: 4px; }
+.quest .extra-page { height: 44px; margin-right: 12px; padding: 0 14px; font-size: 16px; align-self: flex-start; background-color: #FFFFFF; color: #1D4ED8; border-width: 1px; border-color: #2563EB; }
+.extras .extra-page { align-self: center; }
+.star-line { flex-direction: row; align-items: center; margin: 0 0 6px 0; }
+.star-line.ruled { padding: 8px 0; margin: 0; border-bottom-width: 1px; border-bottom-color: #CBD5E1; }
+.star { width: 22px; height: 22px; margin-right: 8px; flex-shrink: 0; }
+.quest .star-text { flex-shrink: 1; font-size: 15px; color: #475569; white-space: normal; }
+.quest .star-paper { font-size: 18px; margin-top: 10px; }
