@@ -122,6 +122,8 @@ namespace Quest.Lab
         public readonly V3 Origin, Along, Upward, Face;
         public readonly Scene Scene;
         public bool Grid = true, Numbers = true, Axes = true;
+        /// <summary>Small marks on the axes at each step. Without numbers they only say that there is a scale, so a sketch can leave them out.</summary>
+        public bool Ticks = true;
         /// <summary>The names at the ends of the axes, as mathematics.</summary>
         public string NameX = "`x`", NameY = "`y`";
         /// <summary>The distance between numbers on an axis. 0 lets the plane choose.</summary>
@@ -287,7 +289,7 @@ namespace Quest.Lab
 
         void Frame(bool sized)
         {
-            string key = $"{X0:R} {X1:R} {Y0:R} {Y1:R} {Grid} {Numbers} {Axes} {Board} {StepX} {StepY} {NameX} {NameY}"; if (key == frameKey && !sized) return;
+            string key = $"{X0:R} {X1:R} {Y0:R} {Y1:R} {Grid} {Numbers} {Axes} {Ticks} {Board} {StepX} {StepY} {NameX} {NameY}"; if (key == frameKey && !sized) return;
             frameKey = key; double px = UnitX / Pixel, py = UnitY / Pixel;             // points of the screen for one unit
             board.Visible = Board != null; if (Board != null) { board.Colour = Board; board.Alpha = BoardAlpha; double m = 6 / px, n = 6 / py; board.Fill(new[] { At(X0 - m, Y0 - n, -3), At(X1 + m, Y0 - n, -3), At(X1 + m, Y1 + n, -3), At(X0 - m, Y1 + n, -3) }, Face); }
             double wideX = 14 + 13 * Math.Max(Widths.Of(TextX(X0)), Widths.Of(TextX(X1)));
@@ -302,7 +304,7 @@ namespace Quest.Lab
             {
                 lines.Add((At(X0, ax, 2), At(X1, ax, 2))); lines.Add((At(ay, Y0, 2), At(ay, Y1, 2))); double h = 9;
                 foreach (int s in new[] { -1, 1 }) { lines.Add((At(X1, ax, 2), At(X1 - h / px, ax + s * h * 0.55 / py, 2))); lines.Add((At(ay, Y1, 2), At(ay + s * h * 0.55 / px, Y1 - h / py, 2))); }
-                foreach (double x in Marks(X0, X1, sx)) lines.Add((At(x, ax - 3.5 / py, 2), At(x, ax + 3.5 / py, 2))); foreach (double y in Marks(Y0, Y1, sy)) lines.Add((At(ay - 3.5 / px, y, 2), At(ay + 3.5 / px, y, 2)));
+                if (Ticks) { foreach (double x in Marks(X0, X1, sx)) lines.Add((At(x, ax - 3.5 / py, 2), At(x, ax + 3.5 / py, 2))); foreach (double y in Marks(Y0, Y1, sy)) lines.Add((At(ay - 3.5 / px, y, 2), At(ay + 3.5 / px, y, 2))); }
             }
             axes.Strips(lines, 2 * Pixel, Face); axes.Visible = Axes;
             // ---- numbers. taken holds the middle and half the size of everything that is written, in units of the plane.

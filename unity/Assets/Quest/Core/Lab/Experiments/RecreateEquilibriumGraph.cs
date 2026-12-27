@@ -189,7 +189,7 @@ namespace Quest.Lab
             chance = new Random(Seed + 5);
             vessel = Scene.Add("PistonVessel", -2.35, 0, 0); shown = Scene.Display(vessel, "Display", 0.2, "A7F3D0");
             keys = Enumerable.Range(0, 3).Select(i => { var s = Scene.Label("", 0, 0, 0); s.Pixels = 13; return s; }).ToArray();
-            board = new GraphBoard(Scene, -0.75, 0.15) { Beside = (-3.85, -1.0, -0.4, 5.1) };
+            board = new GraphBoard(Scene, -0.6, 0.15) { Beside = (-3.85, -1.0, -0.4, 5.1) };
 
             when = Choice("time", "Time of the change", Times.ToArray(), Choices); factor = Choice("factor", "What is changed?", Factors, () => { how.Index = -1; Choices(); }); how = Choice("how", "How?", new[] { "" }, Chosen);
             draw = Button("draw", "Draw my graph", Draw, true); draw.Text = () => running ? "Drawing…" : "Draw my graph";
@@ -351,6 +351,7 @@ namespace Quest.Lab
             Scene.Dots.Clear(); gas.Speed = 1.1 * Math.Sqrt(s.T / now.R.T); gas.Step(dt, want, 1.4);
             double px = Scene.Pixel; int m = now.R.Names.Length; for (int g = 0; g < 3; g++) { keys[g].Visible = g < m; if (g >= m) continue; double x = -2.35 + (g - (m - 1) / 2.0) * 0.86; gas.One(g, new V3(x, 4.75, 0), new V3(1, 0, 0), 0.085); keys[g].Text = now.R.Names[g]; keys[g].At = new V3(x, 4.75 - 0.14 - 12 * px, 0); }
             shown.Text = Num(s.T, 0) + " K"; double hot = Math.Max(0, Math.Min(1, (s.T - now.R.T) / 60)), cold = Math.Max(0, Math.Min(1, (now.R.T - s.T) / 60)); vessel["Coil"].Colour = Mix(Mix("8A939C", "F0522B", hot), "60A5FA", cold); vessel["Coil"].Glow = hot;
+            bool beside = board.ShowsBeside; vessel.Visible = shown.Visible = beside; if (!beside) { Scene.Dots.Clear(); foreach (var k in keys) k.Visible = false; }
             board.Step(dt, running);
         }
 

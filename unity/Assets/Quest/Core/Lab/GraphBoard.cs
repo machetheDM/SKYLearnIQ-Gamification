@@ -25,6 +25,8 @@ namespace Quest.Lab
         /// <summary>A phone shows either the graph or the apparatus. A wide screen shows both.</summary>
         public bool Narrow => scene.ScreenWide < 560;
         public bool LookBeside;
+        /// <summary>Whether the apparatus is on the screen. On a phone that shows the graph, hide it, so that no part of it peeps in at the edge.</summary>
+        public bool ShowsBeside => !Narrow || LookBeside;
 
         public GraphBoard(Scene scene, double x, double y)
         {
@@ -44,7 +46,7 @@ namespace Quest.Lab
         /// <summary>Puts everything where it belongs for this range of values and this size of the board.</summary>
         void Fit()
         {
-            kx = wide / (x1 - x0); ky = high / (y1 - y0); Plane.Window(x0 * kx, x1 * kx, y0 * ky, y1 * ky); Plane.Numbers = Plane.Grid = stepX > 0 && stepY > 0; Plane.StepX = stepX * kx; Plane.StepY = stepY * ky;
+            kx = wide / (x1 - x0); ky = high / (y1 - y0); Plane.Window(x0 * kx, x1 * kx, y0 * ky, y1 * ky); Plane.Numbers = Plane.Grid = Plane.Ticks = stepX > 0 && stepY > 0; Plane.StepX = stepX * kx; Plane.StepY = stepY * ky;
             double ax = kx, ay = ky; Plane.TextX = v => Quest.Text.Num(v / ax, 4); Plane.TextY = v => Quest.Text.Num(v / ay, 4);
             foreach (var l in lines) if (l.Raw.Length > 0) { l.Given.Points = l.Raw.Select(q => At(q.x, q.y)).ToArray(); l.Given.Stamp = "g" + ++stamp; var e = l.Given.Points[l.Given.Points.Length - 1]; l.Name.To(e.x, e.y); }
             foreach (var g in guides) { g.Line.To(At(g.X, 0), At(g.X, y1 - (y1 - y0) * 0.02)); var p = At(g.X, 0); g.Name.To(p.x, p.y); }
@@ -112,12 +114,13 @@ namespace Quest.Lab
             double w = Narrow ? 4 * Math.Max(1, Math.Min(2.2, (scene.ScreenWide - 40) / Math.Max(80, scene.ScreenHigh - Top - Bottom))) : 5, h = Narrow ? 4 : 5;
             if (Math.Abs(w - wide) < 0.02 && h == high && Math.Abs(scene.Pixel / Math.Max(1e-12, pixel) - 1) < 0.02) return; wide = w; high = h; pixel = scene.Pixel; Fit();
         }
-        const double Top = 62, Bottom = 56; double pixel;
+        // On a phone the readings at the top take a larger part of the screen.
+        double Top => Narrow ? 80 : 62; const double Bottom = 56; double pixel;
 
         /// <summary>Puts the graph and the apparatus on the screen, or one of them on a phone.</summary>
         void Frame()
         {
-            const double top = Top, bottom = Bottom, side = 20; double w = scene.ScreenWide, h = scene.ScreenHigh;
+            double top = Top, bottom = Bottom, side = 20; double w = scene.ScreenWide, h = scene.ScreenHigh;
             var graph = (left: corner.X + x0 * kx, right: corner.X + x1 * kx, low: corner.Y + y0 * ky, high: corner.Y + y1 * ky);
             var r = Narrow ? LookBeside ? Beside : graph : (left: Math.Min(Beside.left, graph.left), right: Math.Max(Beside.right, graph.right), low: Math.Min(Beside.low, graph.low), high: Math.Max(Beside.high, graph.high));
             double unit = Math.Max((r.right - r.left) / (w - 2 * side), (r.high - r.low) / (h - top - bottom));

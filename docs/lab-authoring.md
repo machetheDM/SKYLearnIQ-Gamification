@@ -66,6 +66,9 @@ node web/shoot.js <id> <folder> "shot; press start; run 3; shot; record; tab que
 - The engine shuffles the options for each attempt. Write the right one first, or set `KeepOrder` when the order matters. Code that changes `Right` while the experiment runs needs `KeepOrder` too. In tests, compare the words of `Options[Right]`, not its place.
 - Questions must not be answered by the readings, the message or the method.
 - `Graph.Draw` picks the axes. Label them as quantity (unit), as in NSC papers.
+- For "recreate the graph" work, use `GraphBoard` (see `equilibrium-recreate-graph`): the given graph is a wide pale line and the
+  learner's own is a thin dark line over it. On a phone it shows either the graph or the apparatus; hide the apparatus when
+  `ShowsBeside` is false. Science items may also use the newer answers of the Mathematics engine (`Check`, `Steps`, `Gaps`, `Reply`).
 
 ## Words
 
