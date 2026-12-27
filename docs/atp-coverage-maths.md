@@ -159,8 +159,8 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 
 | Concept | Where |
 | --- | --- |
-| The image of a circle or a point after a reflection or a shift, and the equation of the new circle | Gap. The nearest are `exam-analytical-two-circles` and `exam-analytical-tangent-length`, where a circle slides |
-| A trapezium in the plane; an angle at the centre from an angle at the circle | Gap |
+| The image of a circle or a point after a reflection or a shift, and the equation of the new circle | `exam-analytical-moved-circle`. In `exam-analytical-two-circles` and `exam-analytical-tangent-length` a circle only slides |
+| A trapezium in the plane; an angle at the centre from an angle at the circle | `exam-analytical-moved-circle` |
 | Distance, midpoint, gradient; collinear points | `town-map`, `exam-analytical-triangle-farm` |
 | Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`, `exam-analytical-parallelogram-roof` |
 | Median, altitude and perpendicular bisector of a side of a triangle, as equations | `triangle-lines`, `town-map`, `exam-analytical-kite` |
@@ -170,7 +170,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Circle with any centre; from the expanded form to centre and radius | `circle-equation`, `exam-analytical-circle-expanded`, `exam-mast-and-road` |
 | Equation of a tangent; tangent ⊥ radius | `tangent-course`, `exam-mast-and-road`, `exam-analytical-circle-triangle` |
 | Length of a tangent from an outside point | `tangent-course`, `exam-analytical-tangent-length` |
-| Position of two circles; lines that cut, touch or miss a circle | `two-circles`, `exam-analytical-two-circles`, `exam-mast-and-road` |
+| Position of two circles; lines that cut, touch or miss a circle | `two-circles`, `exam-analytical-two-circles`, `exam-analytical-moved-circle`, `exam-mast-and-road` |
 | Points where a line cuts a circle; equal roots mean a tangent | `two-circles`, `tangent-course`, `exam-analytical-semicircle` |
 | Euclidean geometry inside analytical problems: angle in a semicircle, tan ⊥ radius, tans from same pt | `circle-equation`, `tangent-course`, `exam-analytical-circle-triangle`, `exam-analytical-semicircle` |
 

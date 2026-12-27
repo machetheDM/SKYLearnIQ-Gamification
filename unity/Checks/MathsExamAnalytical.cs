@@ -41,6 +41,44 @@ public static partial class LabTests
                 angle.Type("63,4"); Is(angle.Got == 2 && angle.Codes[0] == "follow-through", "63,4° follows from a gradient of 2");
             }
         });
+        yield return ("exam-analytical-moved-circle: the answers agree with the drawing, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                const string id = "exam-analytical-moved-circle"; var b = new Bench(id, seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); double V(string c) => Expr.Read(Q(c).Reply.Model).Value; foreach (var q in e.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is == Judged.Wrong, $"{at}{q.Number}: the slip {s.Code} ({s.Typed()}) is right");
+                var given = AlgebraIn(e.Problem[1]); Func<double, double, double> Circle(string text) { var p = text.Split('='); Expr l = Expr.Read(p[0]), r = Expr.Read(p[1]); return (x, y) => l.At(n => n == "x" ? x : y) - r.Value; } (double x, double y) P(string text, string name) => NumbersIn(text.Substring(name.Length));
+                var first = Circle(given[0]); var A = P(given[1], "A"); var B = P(given[2], "B"); var S = P(given[3], "S"); var C = P(AlgebraIn(e.Problem[2])[0], "C"); var D = P(AlgebraIn(e.Problem[2])[1], "D"); double Far((double x, double y) p, (double x, double y) q) => Math.Sqrt((p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y));
+                // The centre is the lowest place of the left side of the equation. The radius goes from there to A, B and S.
+                (double x, double y) M = (0, 0); double low = double.MaxValue; for (int i = -9; i <= 9; i++) for (int j = -9; j <= 9; j++) if (first(i, j) < low) { low = first(i, j); M = (i, j); } double r = V("Radius from the centre form"); foreach (var o in new[] { A, B, S }) { Close(Far(M, o), r, 1e-9, at + "a point on the circle"); Close(first(o.x, o.y), 0, 1e-9, at + "the equation"); }
+                // Reflect points of the first circle: each image is on the new circle, and the line is in the middle.
+                double k = Expr.Read(AlgebraIn(Q("The centre of a reflected circle").Ask)[0].Split('=')[1]).Value; var N = NumbersIn(Q("The centre of a reflected circle").Reply.Model); var second = Circle(Q("The equation of a reflected circle").Reply.Model); foreach (var o in new[] { A, B, S }) Close(second(o.x, 2 * k - o.y), 0, 1e-9, at + "the image of a point"); Close((M.y + N.y) / 2, k, 1e-9, at + "Q"); Close(M.x, N.x, 1e-9, at + "Q");
+                // ABCD: one pair of sides is parallel, and the corners go around in order. The gaps have the slopes that a step along the side gives.
+                double Cross((double x, double y) p, (double x, double y) q, (double x, double y) o) => (q.x - p.x) * (o.y - p.y) - (q.y - p.y) * (o.x - p.x); Close((B.x - A.x) * (C.y - D.y) - (B.y - A.y) * (C.x - D.x), 0, 1e-9, at + "AB || DC"); Is(Math.Abs((D.x - A.x) * (C.y - B.y) - (D.y - A.y) * (C.x - B.x)) > 1e-9, at + "AD is not parallel to BC"); Is(new[] { Cross(A, B, C), Cross(B, C, D), Cross(C, D, A), Cross(D, A, B) }.Select(Math.Sign).Distinct().Count() == 1, at + "the corners go around");
+                var gaps = Q("Prove that a quadrilateral is a trapezium").Gaps; for (int i = 0; i < 2; i++) { var g = gaps.All[i]; double m = Expr.Read(g.Options[g.Right].Trim('`')).Value; Close(A.y + m * (B.x - A.x), B.y, 1e-9, at + "the gradient"); Is(g.Options.Distinct().Count() == 3, at + "three options"); }
+                double Shoelace(params (double x, double y)[] p) => Math.Abs(Enumerable.Range(0, p.Length).Sum(i => p[i].x * p[(i + 1) % p.Length].y - p[(i + 1) % p.Length].x * p[i].y)) / 2; Close(V("Area of a triangle with a reflected point"), Shoelace(D, C, (-C.x, C.y)), 1e-9, at + "the area"); Is(D.x == 0, at + "D is on the y-axis");
+                double c = Far(A, B), angle = Math.Acos((2 * r * r - c * c) / (2 * r * r)) * 180 / Math.PI; Close(V("Angle at the centre from an angle at the circle"), angle, 0.0501, at + "the angle with the cosine rule"); Is(Math.Sign(Cross(A, B, S)) == Math.Sign(Cross(A, B, M)), at + "S is on the major arc");
+                // The moved circle: walk around both circles, and take the shortest distance. Then try every move until they touch.
+                var words = Q("Distance between two circles after a shift").Ask; double by = NumbersList(words).First(), way = words.Contains("to the right") ? 1 : -1; double Shortest(double d) { double best = double.MaxValue; for (int i = 0; i < 1440; i++) { double t = i * Math.PI / 720; best = Math.Min(best, Math.Abs(Far(M, (N.x + way * d + r * Math.Cos(t), N.y + r * Math.Sin(t))) - r)); } return best; }
+                Close(V("Distance between two circles after a shift"), Shortest(by), 0.0055, at + "the shortest distance"); double near = V("Shift a circle until it touches"); Is(near < by && near > 0, at + "the move"); Close(Far(M, (N.x + way * near, N.y)), 2 * r, 1e-9, at + "they touch");
+                seen.Add(e.Problem[1] + e.Problem[2] + words); kinds.Add($"{way}{M.y > k}{r:0.0}{near}"); if (seed > 40) continue;
+                // The scene: the copy reaches the image, but only when Q is known. The readings agree.
+                var plane = e.Scene.Planes[0]; b.Set("turn", 180).Wait(0.04); Is(b.Read("The copy") == "turned 90°", at + "the copy stops half way"); foreach (var q in e.Questions) Bench.Answer(q); b.Set("turn", 180).Wait(0.04); var red = e.Scene.Shapes.Single(s => s.Visible && s.Colour == "DC2626" && s.Points.Length > 600); for (int i = 0; i + 2 < red.Points.Length; i += 30) { var (x, y) = plane.Of(new V3(red.Points[i], red.Points[i + 1], red.Points[i + 2])); Is(Math.Abs(Far((x, y), N) - r) < 0.15, at + "the copy lies on the image"); }
+                b.Set("slide", near).Wait(0.04); Is(b.Read("Between the circles") == "they touch", at + b.Read("Between the circles")); b.Set("slide", by).Wait(0.04); Is(b.Read("Between the circles") == Quest.Text.Num(Shortest(by), 2) + " units" || Math.Abs(NumbersList(b.Read("Between the circles"))[0] - Shortest(by)) < 0.011, at + "the reading");
+                foreach (var o in new[] { A, B, C, D, S, (-C.x, C.y), M, N, (N.x + way * by + way * r, N.y) }) Is(plane.Inside(o.Item1, o.Item2), at + "a point is outside the paper");
+            }
+            Is(seen.Count > 150 && kinds.Count >= 14, $"only {seen.Count} different problems and {kinds.Count} kinds");
+        });
+        yield return ("exam-analytical-moved-circle: a wrong centre or radius still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-analytical-moved-circle", centre = "The centre of a reflected circle", gap = "Distance between two circles after a shift", touch = "Shift a circle until it touches"; AlgebraFollows(id, seed, centre, "(11 ; 12)", "The equation of a reflected circle", _ => "(x - 11)^2 + (y - 12)^2 = " + b0(seed));
+                string b0(int s) => AlgebraIn(((ExamProblem)new Bench(id, s).E).Problem[1])[0].Split('=')[1];
+                AlgebraFollows(id, seed, centre, "(31 ; 12)", gap, b => { var e = (ExamProblem)b.E; string r2 = b0(seed); var P = NumbersIn(b.Q(centre).Reply.Model); double k = Expr.Read(AlgebraIn(b.Q(centre).Ask)[0].Split('=')[1]).Value, by = NumbersList(b.Q(gap).Ask).First() * (b.Q(gap).Ask.Contains("to the right") ? 1 : -1); return Exact.Num(Math.Sqrt(Math.Pow(31 + by - P.x, 2) + Math.Pow(12 - (2 * k - P.y), 2)) - 2 * Math.Sqrt(Expr.Read(r2).Value), 2); });
+                AlgebraFollows(id, seed, "Radius from the centre form", "5", touch, b => { var P = NumbersIn(b.Q(centre).Reply.Model); double k = Expr.Read(AlgebraIn(b.Q(centre).Ask)[0].Split('=')[1]).Value; return Exact.Num(Math.Sqrt(100 - 4 * (P.y - k) * (P.y - k)), 2); });
+            }
+        });
         yield return ("exam-analytical-triangle-farm: the answers agree with the map, measured another way", () =>
         {
             var seen = new HashSet<string>();

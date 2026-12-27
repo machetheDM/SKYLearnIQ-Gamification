@@ -43,6 +43,7 @@ namespace Quest.Lab
             new Model("AnalyticalExamSkip", new[] { "Skip" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamDrill", new[] { "Mast", "Rig" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamRefuge", new[] { "Refuge" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamPatternTable", new[] { "Cloth", "Print" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

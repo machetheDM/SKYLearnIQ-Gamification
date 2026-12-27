@@ -443,3 +443,20 @@ def AnalyticalExamRefuge():
     """A refuge chamber: a small room cut out of the rock, with a green sign and a lamp. The middle of its floor is the origin; it is 1.3 wide and stands behind y = 0.1."""
     join("Refuge", [box("dark", (1.4, 0.06, 0.95), (0, 0.2, 0.43), mat("Matte", "4B5563"), 0.02), box("wall", (1.24, 0.03, 0.8), (0, 0.16, 0.42), mat("Matte", "F1F5F9")), box("door", (0.34, 0.03, 0.58), (-0.3, 0.13, 0.3), mat("Paint", "16A34A")), box("sign", (0.42, 0.03, 0.2), (0.3, 0.13, 0.62), mat("Paint", "16A34A")),
                     box("bar", (0.26, 0.02, 0.06), (0.3, 0.11, 0.62), mat("Matte", "FFFFFF")), box("bar", (0.06, 0.02, 0.14), (0.3, 0.11, 0.62), mat("Matte", "FFFFFF")), box("bench", (0.5, 0.05, 0.08), (0.3, 0.12, 0.2), mat("Matte", "A97B4A"))])
+
+
+# ---- the pattern for shweshwe cloth --------------------------------------------------------------------------------------------
+@model
+def AnalyticalExamPatternTable():
+    """Room: the work table of a cloth designer, covered with printed blue cloth. The cloth is at z = -0.12. Put a sheet of paper on it at the origin."""
+    blue, dark, white = mat("Matte", "27408B"), mat("Matte", "1D2F6B"), mat("Matte", "F4F1E6")
+    join("Cloth", [box("cloth", (90, 70, 0.1), (0, 0, -0.18), blue)] + [box("band", (90, 0.5, 0.012), (0, y * 5.0, -0.122), dark) for y in range(-6, 7)])
+    dots = []
+    for i in range(-8, 9):
+        for j in range(-9, 10):
+            x, y = i * 2.0 + (j % 2), j * 1.25 + 0.6
+            if abs(x) < 8.2 and abs(y) < 6.6:
+                continue
+            dots.append(tube("dot", 0.24, 0.02, (x, y, -0.115), white, axis="Z", seg=9))
+            dots += [box("bead", (0.12, 0.12, 0.02), (x + 0.45 * math.cos(k * math.tau / 5), y + 0.45 * math.sin(k * math.tau / 5), -0.115), white, 0) for k in range(5)]
+    join("Print", dots)
