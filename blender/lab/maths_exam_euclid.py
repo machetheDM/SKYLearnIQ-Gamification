@@ -66,7 +66,7 @@ def EuclidExamRoadCut():
     for _ in range(120):
         stones.append(exam_stone(rnd.uniform(-22, 22), 0.22, rnd.uniform(6.1, 6.6), rnd.uniform(0.07, 0.16), 0.05, rnd.uniform(0.06, 0.12), mat("Matte", rnd.choice(("D5CDBF", "9B9386", "EEE8DC")))))
     join("Stones", stones)
-    join("Pipe", [exam_ring("pipe", 5.0, 5.5, 0.1, 6.0, mat("Matte", "C4C8CC"))])
+    join("Pipe", [exam_rod("pipe", 0.12, 14, mat("Metal", "8FA1B3"))], (0, 0, 0))
     join("Light", [tube("light", 5.2, 0.1, (0, 6.1, 0), mat("Flat", "EEF3F6"), axis="Y", seg=48)])
     rail = [box("rail", (90, 0.12, 0.5), (0, 4.9, 8.9), STEEL)] + [box("post", (0.25, 0.25, 2.2), (x * 5 - 40, 5.0, 8.1), WOOD) for x in range(17)]
     join("Rail", rail)
@@ -271,3 +271,76 @@ def EuclidExamVineyard():
     dam.scale = (1.3, 0.8, 1)
     join("Dam", [dam])
     join("Trees", [exam_stone(x + rnd.uniform(-0.2, 0.2), y + rnd.uniform(-0.15, 0.15), 0.4, r, r, r, mat("Matte", rnd.choice(("5E7F3C", "6B8F4B", "4E7038"))), 2) for x, y, r in [(-7.6 + k * 1.5, 6.25, 0.3) for k in range(3)] + [(7.6 - k * 1.3, 6.9, 0.36) for k in range(4)] + [(3.6 + k * 0.9, 14.6, 0.45) for k in range(6)] + [(sx * 9.0, y, 0.28) for sx in (-1, 1) for y in (-9, -7, 7, 9)]])
+
+
+# ---- the welder's bench and the farm gate -----------------------------------------------------------------------------------
+@model
+def EuclidExamFarm():
+    """Room: farm land near Vryburg with low hills. The road and the gate stand in front of it."""
+    rnd = random.Random(71)
+    join("Sky", [box("sky", (360, 0.1, 220), (0, 95, 40), mat("Flat", "DCEEF9"))])
+    join("Land", [box("land", (300, 92, 0.3), (0, 47, -4.4), mat("Matte", "DCCB93"))])
+    hills = []
+    for outline, y, c in (([(-92, 0), (-60, 5), (-36, 3.6), (-12, 6.4), (14, 4.2), (40, 7), (66, 4), (92, 0)], 88, "B7C4C9"), ([(-84, 0), (-50, 2.6), (-20, 1.8), (10, 3.4), (44, 1.8), (84, 0)], 82, "A8B79A")):
+        hill = side_profile("hill", outline, 3, mat("Matte", c), bevel=0.2)
+        hill.location = (0, y, -4.5)
+        hills.append(hill)
+    join("Hills", hills)
+    trees = []
+    for x, y, s in ((-21, 38, 1.5), (-13, 52, 1.7), (9, 46, 1.6), (17, 34, 1.3), (27, 50, 1.8), (-30, 56, 1.8)):
+        trees += [box("trunk", (0.24 * s, 0.24 * s, 1.7 * s), (x, y, -4.25 + 0.85 * s), mat("Matte", "7A5C3E")), exam_stone(x, y, -4.25 + 1.95 * s, 1.9 * s, 1.3 * s, 0.5 * s, mat("Matte", "7F9A4F"), 2)]
+    join("Trees", trees)
+    join("Fence", [box("pole", (0.16, 0.16, 1.5), (x, 22, -3.6), mat("Matte", "8B7355")) for x in range(-30, 31, 4)] + [box("wire", (64, 0.03, 0.04), (0, 22, z), mat("Metal", "9AA3AD")) for z in (-3.1, -3.5, -3.9)])
+
+
+@model
+def EuclidExamBench():
+    """The top of a workbench, seen from above. It is just behind y = 0, and hides the farm. The tools lie outside -6.7 to 6.7 and -4.5 to 4.5."""
+    join("Top", [box("board", (60, 0.2, 2.32), (0, 0.3, -21 + k * 2.4), mat("Matte", c)) for k, c in enumerate(["E4D3B5", "E9DABF", "E1CFAF", "E7D7BA"] * 5)] + [box("gap", (60, 0.1, 46), (0, 0.36, 0), mat("Matte", "BFA980"))])
+    tools = [box("ruler", (0.7, 0.05, 7.4), (-8.0, 0.1, -0.3), mat("Metal", "D5DCE3"))] + [box("mark", (0.22 if k % 5 else 0.4, 0.02, 0.03), (-7.8 if k % 5 else -7.86, 0.07, -3.8 + k * 0.36), mat("Matte", "334155")) for k in range(20)]
+    tools += [box("handle", (0.42, 0.3, 3.0), (8.2, 0.1, -1.6), mat("Matte", "B4532A"), 0.08), box("head", (1.9, 0.5, 0.8), (8.2, 0.05, 0.3), mat("Metal", "7B8794"), 0.06)]
+    join("Tools", tools)
+
+
+def exam_rod(name, radius, seg, m):
+    """A round rod from the origin to (1, 0, 0)."""
+    def build(bm):
+        ring = [(radius * math.cos(2 * math.pi * i / seg), radius * math.sin(2 * math.pi * i / seg)) for i in range(seg)]
+        ends = [[bm.verts.new((x, y, z)) for y, z in ring] for x in (0, 1)]
+        for i in range(seg):
+            bm.faces.new([ends[0][i], ends[1][i], ends[1][(i + 1) % seg], ends[0][(i + 1) % seg]])
+        for end in ends:
+            bm.faces.new(end)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return from_bmesh(name, build, m, smooth=True)
+
+
+@model
+def EuclidExamPipe():
+    """A steel pipe from the origin to (1, 0, 0). Stretch the part Pipe along x."""
+    join("Pipe", [exam_rod("pipe", 0.12, 14, mat("Metal", "8FA1B3"))], (0, 0, 0))
+
+
+@model
+def EuclidExamCable():
+    """A steel cable from the origin to (1, 0, 0). Stretch the part Cable along x."""
+    join("Cable", [exam_rod("cable", 0.05, 8, mat("Metal", "5B6673"))], (0, 0, 0))
+
+
+@model
+def EuclidExamGatePost():
+    """The post of a gate. The part Post is 1 high and stands at the origin: stretch it. The part Cap lies on top of it."""
+    join("Post", [tube("post", 0.24, 1, (0, 0.62, 0.5), mat("Paint", "6B7C8D"), axis="Z", seg=20)], (0, 0, 0))
+    join("Cap", [tube("cap", 0.3, 0.14, (0, 0.62, 0), mat("Paint", "44525F"), axis="Z", seg=20)], (0, 0, 0))
+
+
+# ---- the round dam ----------------------------------------------------------------------------------------------------------
+@model
+def EuclidExamPark():
+    """Room: a park from above. The ground is at z = 0, and the middle is empty from -7.4 to 7.4 and from -4.9 to 4.9."""
+    rnd = random.Random(83)
+    join("Grass", [box("grass", (150, 120, 0.2), (0, 0, -0.2), mat("Matte", "BFD79A"))] + [box("mown", (1.5, 120, 0.02), (x, 0, -0.095), mat("Matte", "C8DEA5")) for x in range(-36, 37, 3)])
+    trees = []
+    for x, y, r in [(rnd.uniform(-22, 22), s * rnd.uniform(6.2, 15), rnd.uniform(0.5, 0.95)) for s in (-1, 1) for _ in range(16)] + [(s * rnd.uniform(8.6, 20), rnd.uniform(-5, 5), rnd.uniform(0.5, 0.9)) for s in (-1, 1) for _ in range(8)]:
+        trees.append(exam_stone(x, y, 0.3, r, r, 0.5 * r, mat("Matte", rnd.choice(("6E9A4C", "7DA857", "5F8A42"))), 2))
+    join("Trees", trees)

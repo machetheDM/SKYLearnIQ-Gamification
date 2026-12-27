@@ -237,5 +237,62 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 20; seed++) foreach (var (typed, r) in new[] { ("7/3", 7.0 / 3), ("2,4", 2.4) }) AlgebraFollows("exam-euclid-proportion", seed, "Ratio on another side of the triangle", typed, "Ratio from two triangles with parallel lines", b => { var given = NumbersList(((ExamProblem)b.E).Problem[2]).TakeLast(2).ToArray(); return Exact.Num(given[1] / (given[0] / (r + 1)), 2); });
         });
+        yield return ("exam-euclid-similar-proof: every length and area is right when it is measured on the plates and the gate", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-similar-proof", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; (double x, double y) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2])); double Long(string s) => EuclidBoard.Length(V(s[0]), V(s[1]));
+                LabSlider Of(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double[] Ends(LabSlider c) => new[] { c.Min, c.Value, c.Max }; double Cross(string s, string t) => (V(s[1]).x - V(s[0]).x) * (V(t[1]).y - V(t[0]).y) - (V(s[1]).y - V(s[0]).y) * (V(t[1]).x - V(t[0]).x); double Area(string s) => Math.Abs(Enumerable.Range(0, s.Length).Sum(i => V(s[i]).x * V(s[(i + 1) % s.Length]).y - V(s[(i + 1) % s.Length]).x * V(s[i]).y)) / 2; double Right(Question q) => Expr.Read(q.Reply.Model).Value;
+                Question proof = b.Q("Proof: equiangular triangles are similar"), rail = b.Q("A length from similar triangles"), brace = b.Q("Another pair of similar triangles"), area = b.Q("Ratio of areas with similar triangles"); Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the readings stay hidden");
+                // Figure 1: the angles that are given, and the steps of the proof, for every place of P and of the small plate.
+                proof.Show(); foreach (double v in Ends(Of("p"))) foreach (double w in new[] { 0, 50, 100 })
+                {
+                    b.Set("p", v).Set("lay", w).Wait(0.04); p = Pins(b); foreach (var (big, small) in new[] { ("QPR", "LKM"), ("PQR", "KLM"), ("PRQ", "KML") }) Close(Size(big), Size(small), 1e-6, $"{at}: {big} = {small}"); Close(Size("PVQ"), 180, 1e-4, at + ": V on PQ"); Close(Size("PWR"), 180, 1e-4, at + ": W on PR"); Close(Long("PV"), Long("KL"), 1e-7, at + ": PV = KL"); Close(Long("PW"), Long("KM"), 1e-7, at + ": PW = KM");
+                    Close(Cross("VW", "QR"), 0, 1e-7, at + ": VW is parallel to QR"); Close(Long("PQ") / Long("KL"), Long("PR") / Long("KM"), 1e-7, at + ": the theorem"); Close(Long("PQ") / Long("KL"), Long("QR") / Long("LM"), 1e-7, at + ": the third side"); if (w == 100) Close(Long("LV") + Long("MW") + Long("KP"), 0, 1e-7, at + ": the small plate fits");
+                }
+                // Figure 2: measured in the drawing, where BC gives the scale. BD must fit too, on every road.
+                var given = NumbersList(e.Problem[3]); Is(given.Count() == 4 && Exact.Gcd((int)given.ElementAt(0), (int)given.ElementAt(1)) == 1, at + ": four numbers are given"); double ba = given.ElementAt(0), ta = given.ElementAt(1), bc = given.ElementAt(2), bd = given.ElementAt(3); rail.Show(); foreach (double v in Ends(Of("road")))
+                {
+                    b.Set("road", v).Wait(0.04); p = Pins(b); double one = bc / Long("BC"); Close(one * Long("BD"), bd, 1e-6, at + ": BD"); Close(Long("BA") / Long("AT"), ba / ta, 1e-7, at + ": BA : AT"); Close(Cross("AD", "BC"), 0, 1e-7, at + ": AD is parallel to BC"); Close(Cross("AB", "CD"), 0, 1e-7, at + ": AB is parallel to CD"); foreach (var s in new[] { "AFD", "TFC", "TGC", "BGD", "BAT" }) Close(Size(s), 180, 1e-4, $"{at}: {s} is a straight line"); Close(V('B').x, V('T').x, 1e-9, at + ": the post is upright");
+                    Close(one * Long("FD"), Right(rail), 1e-6, at + ": FD"); Close(one * Long("GD"), Right(brace), 1e-6, at + ": GD"); Close(Area("TAF") / Area("ABCF"), Right(area), 1e-7, at + ": areas"); Is(one * Long("AB") > 65 && one * Long("AB") < 230 && one * Long("BT") < 340, at + ": a gate of a sensible size"); Is(p.Where(q => "ABCDTFG".Contains(q.Key)).All(q => Math.Abs(q.Value.x) < 5.5 && Math.Abs(q.Value.y) < 4), at + ": in the window");
+                }
+                Is(Right(rail) % 1 == 0 && Right(brace) % 1 == 0, at + ": whole lengths"); Is(b.E.Scene.Signs.All(s => !s.Visible || !s.Text.EndsWith(" cm") || s.Text == Exact.Num(bc) + " cm"), at + ": no length in the scene gives an answer");
+            }
+        });
+        yield return ("exam-euclid-similar-proof: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-similar-proof", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-similar-circle: every length is right when it is measured in the park", () =>
+        {
+            var seen = new HashSet<string>(); for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-similar-circle", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; (double x, double y) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2])); double Long(string s) => EuclidBoard.Length(V(s[0]), V(s[1])); double Right(Question q) => Expr.Read(q.Reply.Model).Value;
+                Question tangent = b.Q("Length of a tangent from a product"), times = b.Q("The ratio of the third sides"), walk = b.Q("Length of the second boardwalk"), radius = b.Q("The radius from the shortest distance"); Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the readings stay hidden"); b.Wait(0.04); p = Pins(b);
+                // Only PA gives the scale. The other lengths come from the drawing, in which the circle is a real circle.
+                var given = NumbersList(e.Problem[4]).ToArray(); double pe = NumbersList(radius.Ask).Last(), one = given[0] / Long("PA"); seen.Add(e.Problem[4]); Is(given.Length == 3, at + ": three lengths are given"); Close(one * Long("AB"), given[1], 1e-6, at + ": AB"); Close(one * Long("PC"), given[2], 1e-6, at + ": PC"); Close(one * Long("PE"), pe, 1e-6, at + ": PE");
+                Close(one * Long("PT"), Right(tangent), 1e-6, at + ": PT"); Close(Long("TB") / Long("TA"), Right(times), 1e-7, at + ": TB/TA"); Close(one * Long("CD"), Right(walk), 1e-6, at + ": CD"); foreach (char k in "TABCDE") Close(one * Long("O" + k), Right(radius), 1e-6, $"{at}: {k} is on the circle");
+                Is(new[] { tangent, walk }.All(q => Right(q) % 1 == 0) && 2 * Right(radius) % 1 == 0, at + ": whole lengths"); Close(Size("PEO"), 180, 1e-4, at + ": E on PO"); Close(Size("PCD"), 180, 1e-4, at + ": C on PD");
+                var turn = (LabSlider)b.E.Controls.First(c => c.Id == "turn"); Is(turn.Max - turn.Min >= 4, at + ": the boardwalk turns"); foreach (double v in new[] { turn.Min, 0, turn.Max })
+                {
+                    b.Set("turn", v).Wait(0.04); p = Pins(b); Close(Size("OTP"), 90, 1e-6, at + ": PT is a tangent"); Close(Size("PAB"), 180, 1e-4, at + ": A on PB"); Close(Size("PTA"), Size("PBT"), 1e-6, at + ": 1.1"); Close(Size("PAT"), Size("PTB"), 1e-6, at + ": 1.1, the third angle"); Close(Size("PAC"), Size("PDB"), 1e-6, at + ": 1.4"); Close(Size("PCA"), Size("PBD"), 1e-6, at + ": 1.4, the third angle");
+                    Close(Long("PA") * Long("PB"), Long("PT") * Long("PT"), 1e-6, at + ": PT squared"); Close(Long("PC") * Long("PD"), Long("PA") * Long("PB"), 1e-6, at + ": equal products"); Is(p.Values.All(q => Math.Abs(q.x) < 6.3 && Math.Abs(q.y) < 4.3), at + ": in the window");
+                }
+                b.Set("turn", 0); foreach (int k in new[] { 0, 1, 2 }) { ((LabChoice)b.E.Controls.First(c => c.Id == "part")).Index = k; b.Wait(0.04); foreach (var s in b.E.Scene.Signs.Where(s => s.Visible && s.Text.EndsWith(" m"))) Is(given.Append(pe).Any(v => s.Text == Exact.Num(v) + " m"), $"{at}: {s.Text} in the scene isn't given"); }
+            }
+            Is(seen.Count >= 15, $"only {seen.Count} different dams");
+        });
+        yield return ("exam-euclid-similar-circle: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-similar-circle", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-similar-circle: a wrong PT still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                double Given(Bench b, int k) => NumbersList(((ExamProblem)b.E).Problem[4])[k]; const string first = "Length of a tangent from a product"; AlgebraFollows("exam-euclid-similar-circle", seed, first, "170", "The ratio of the third sides", b => Exact.Num(170 / Given(b, 0), 2)); AlgebraFollows("exam-euclid-similar-circle", seed, first, "170", "Length of the second boardwalk", b => Exact.Num(28900 / Given(b, 2) - Given(b, 2), 2));
+                AlgebraFollows("exam-euclid-similar-circle", seed, first, "170", "The radius from the shortest distance", b => { double e = NumbersList(b.Q("The radius from the shortest distance").Ask).Last(); return Exact.Num((28900 / e - e) / 2, 2); });
+            }
+        });
     }
 }
