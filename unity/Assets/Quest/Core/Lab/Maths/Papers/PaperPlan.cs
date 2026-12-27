@@ -70,6 +70,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Functions, "exam-functions-log-inverse", "1:1:1 2:2:2 3:3:2 4:1:1<3 5:2:2<3 6:1:1<1,3 7:3:2x 8:2:3<3 9:3:4<3"),
             new Plan(MathsTopic.Functions, "exam-functions-shift-reflect", "1:2:2 2:2:2 3:3:2<1 4:2:3<1 5:1:1<1 6:5:3 7:5:4"),
             new Plan(MathsTopic.Functions, "exam-functions-mirror-parabola", "1:2:1 2:3:2<1 3:1:1 4:2:3<1 5:3:2<2 6:2:2<2 7:5:4<2"),
+            new Plan(MathsTopic.Functions, "exam-functions-bridge-cable", "1:3:2 2:1:1<1 3:3:2<1 4:3:2<1 5:2:3<1 6:2:3<1,2 7:5:4<1"),
             // Finance
             new Plan(MathsTopic.Finance, "exam-finance-price-rise", "1:3:2 2:2:1 3:4:3<2 4:4:2<2 5:3:3 6:4:4<2"),
             new Plan(MathsTopic.Finance, "exam-finance-tractor", "1:2:1 2:2:2 3:3:2<2 4:3:3<3 5:3:2 6:3:4 7:4:3"),
@@ -141,6 +142,9 @@ namespace Quest.Lab
             new Plan(MathsTopic.Euclid, "exam-euclid-prove-cyclic", "1:5:3 2:4:3<1 3:3:2 4:2:2<3 5:3:3<3 6:3:4<4"),
             new Plan(MathsTopic.Euclid, "exam-euclid-proportion-proof", "1:6:1b 2:4:2 3:2:2<2 4:4:3 5:4:3<4"),
             new Plan(MathsTopic.Euclid, "exam-euclid-proportion", "1:3:2 2:3:3<1 3:3:3<2 4:4:4<3 5:2:2 6:4:4<5"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-prove-tangent", "1:3:2 2:5:3<1 3:4:3 4:2:2<3 5:4:4<1,4 6:2:3<5"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-equal-sides", "1:5:1b 2:2:2 3:2:2<2 4:3:3<3 5:3:3<4 6:5:4<2,5"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-last-rider", "1:5:1 2:1:1<1 3:4:3 4:2:2<3 5:4:3<4 6:4:4<3"),
             new Plan(MathsTopic.Euclid, "exam-euclid-similar-proof", "1:6:1b 2:3:2 3:3:2<2 4:4:3<2,3 5:4:4<2"),
             new Plan(MathsTopic.Euclid, "exam-euclid-similar-circle", "1:3:2 2:3:2<1 3:2:2<2 4:4:3 5:3:3<2,4 6:4:4<2")        };
 
