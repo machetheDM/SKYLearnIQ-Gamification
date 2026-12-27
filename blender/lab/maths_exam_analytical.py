@@ -378,3 +378,68 @@ def AnalyticalExamLemonTree():
         a, t = rnd.uniform(0, math.tau), rnd.uniform(-0.5, 0.8)
         parts.append(ball("lemon", 0.075, (0.67 * math.cos(a) * math.cos(t), 0.67 * math.sin(a) * math.cos(t), 1.75 + 0.67 * math.sin(t)), mat("Matte", "FACC15")))
     join("Tree", parts)
+
+
+# ---- exam-analytical-inclination: an old gold mine, cut open at y = 0. The plane stands upright at y = 0, and the ground is at z = 0 -------------
+@model
+def AnalyticalExamMine():
+    """Room: green hills near Barberton with an old mine, cut open at y = 0 so that the rock under the ground shows. The ground is at z = 0, behind y = 0.2."""
+    rnd = random.Random(33)
+    parts = [box("land", (170, 90, 0.2), (0, 45.2, -0.1), mat("Matte", "9DB26E")), box("turf", (170, 0.03, 0.2), (0, 0.19, -0.1), mat("Matte", "6F8A48"))]
+    top = 0.0
+    for deep, colour in ((0.7, "C9A06E"), (1.9, "D8BE97"), (2.1, "CDB48F"), (2.4, "BFA98C"), (12, "B09C84")):
+        parts.append(box("rock", (170, 1, deep), (0, 0.72, top - deep / 2), mat("Matte", colour)))
+        top -= deep
+    join("Ground", parts)
+    join("Stones", [ball("stone", rnd.uniform(0.05, 0.14), (rnd.uniform(-24, 24), 0.23, rnd.uniform(-7, -0.8)), mat("Matte", rnd.choice(("A98C68", "9C8465", "E2CFAF")))) for _ in range(70)])
+    trees = []
+    for _ in range(46):
+        x, y, r = rnd.uniform(-42, 42), rnd.uniform(16, 44), rnd.uniform(0.6, 1.2)
+        trees += [from_bmesh("tree", lambda bm, r=r: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), mat("Matte", rnd.choice(("5E7F3C", "6B8A45", "4F7037"))), at=(x, y, r * 1.1)), tube("trunk", 0.1, r * 0.7, (x, y, r * 0.3), mat("Matte", "7A5230"), seg=6)]
+    join("Trees", trees)
+    hills, x = [], -90
+    while x < 90:
+        w, h = rnd.uniform(15, 26), rnd.uniform(5, 10)
+        hills.append(lathe("hill", [(w * 0.8, -0.2), (w * 0.5, h * 0.45), (w * 0.24, h * 0.85), (0, h)], mat("Matte", rnd.choice(("7F9A64", "8BA56E", "759060"))), at=(x, 92 + rnd.uniform(-8, 8), 0), seg=16))
+        x += w * 0.7
+    join("Hills", hills)
+
+
+@model
+def AnalyticalExamHeadgear():
+    """The steel frame that carries a sloping track from the ground at (-1, 0) up to the origin's top at (0, 1). Stretch the part Frame. The part Wheel is a wheel at its own middle."""
+    steel, dark, parts = mat("Paint", "64748B"), mat("Paint", "475569"), []
+    for y in (0.35, 1.05):
+        parts += [pipe("beam", [(-1, y, 0), (0, y, 1)], 0.018, steel, 6), pipe("post", [(0, y, 0), (0, y, 1.12)], 0.018, steel, 6), pipe("back", [(0.3, y, 0), (0, y, 1.12)], 0.018, steel, 6)]
+        for i in (1, 2, 3):
+            parts += [pipe("leg", [(-i / 4, y, 0), (-i / 4, y, 1 - i / 4)], 0.012, dark, 5), pipe("brace", [(-i / 4, y, 0), (-(i - 1) / 4, y, 1 - (i - 1) / 4 if i > 1 else 0.75)], 0.008, dark, 5)]
+    join("Frame", parts, (0, 0, 0))
+    wheel = [tube("rim", 0.42, 0.06, (0, 0, 0), mat("Paint", "B91C1C"), axis="Y", seg=28), tube("face", 0.34, 0.07, (0, 0, 0), mat("Matte", "E5E7EB"), axis="Y", seg=28)]
+    wheel += [box("spoke", (0.7, 0.08, 0.05), (0, 0, 0), mat("Paint", "B91C1C")), box("spoke", (0.05, 0.08, 0.7), (0, 0, 0), mat("Paint", "B91C1C")), tube("hub", 0.08, 0.12, (0, 0, 0), dark, axis="Y", seg=12)]
+    join("Wheel", wheel, (0, 0, 0))
+
+
+@model
+def AnalyticalExamSkip():
+    """A steel box on four wheels, 1 long, that runs up a sloping track along x. The track is at z = 0, and the skip is full of rock."""
+    red, dark, rock = mat("Paint", "D97706"), mat("Matte", "334155"), mat("Matte", "8B7355")
+    body = side_profile("body", [(-0.46, 0.1), (0.4, 0.1), (0.5, 0.52), (-0.5, 0.52)], 0.5, red, bevel=0.02)
+    join("Skip", [body, box("rim", (1.04, 0.54, 0.05), (0, 0, 0.52), dark, 0.01)] + [tube("wheel", 0.1, 0.07, (sx * 0.3, sy * 0.24, 0.08), dark, axis="Y", seg=14) for sx in (-1, 1) for sy in (-1, 1)]
+         + [ball("rock", r, (x, y, 0.55), rock) for x, y, r in ((-0.3, 0, 0.15), (-0.08, 0.06, 0.17), (0.16, -0.04, 0.16), (0.34, 0.05, 0.12))])
+
+
+@model
+def AnalyticalExamDrill():
+    """A drilling rig. The hole is at the origin. The part Mast is 1 high and points up; turn it about y, and stretch it. The part Rig is the machine behind it."""
+    yellow, dark, steel = mat("Paint", "EAB308"), mat("Matte", "334155"), mat("Metal", "9CA3AF")
+    join("Rig", [box("body", (1.5, 0.8, 0.42), (0, 1.25, 0.5), yellow, 0.04), box("cabin", (0.5, 0.7, 0.5), (0.42, 1.25, 0.92), yellow, 0.04), box("glass", (0.36, 0.72, 0.28), (0.44, 1.25, 0.98), dark)]
+         + [box("track", (1.7, 0.24, 0.32), (0, 1.25 + s * 0.42, 0.16), dark, 0.1) for s in (-1, 1)] + [tube("wheel", 0.09, 0.26, (x, 0.83, 0.16), steel, axis="Y", seg=12) for x in (-0.6, -0.2, 0.2, 0.6)], (0, 0, 0))
+    join("Mast", [box("rail", (0.05, 0.05, 1), (s * 0.13, 0.42, 0.5), yellow) for s in (-1, 1)] + [pipe("brace", [(-0.13 * (1 if i % 2 else -1), 0.42, i / 7), (0.13 * (1 if i % 2 else -1), 0.42, (i + 1) / 7)], 0.014, yellow, 5) for i in range(7)]
+         + [box("head", (0.32, 0.3, 0.1), (0, 0.32, 0.93), dark, 0.01)], (0, 0, 0))
+
+
+@model
+def AnalyticalExamRefuge():
+    """A refuge chamber: a small room cut out of the rock, with a green sign and a lamp. The middle of its floor is the origin; it is 1.3 wide and stands behind y = 0.1."""
+    join("Refuge", [box("dark", (1.4, 0.06, 0.95), (0, 0.2, 0.43), mat("Matte", "4B5563"), 0.02), box("wall", (1.24, 0.03, 0.8), (0, 0.16, 0.42), mat("Matte", "F1F5F9")), box("door", (0.34, 0.03, 0.58), (-0.3, 0.13, 0.3), mat("Paint", "16A34A")), box("sign", (0.42, 0.03, 0.2), (0.3, 0.13, 0.62), mat("Paint", "16A34A")),
+                    box("bar", (0.26, 0.02, 0.06), (0.3, 0.11, 0.62), mat("Matte", "FFFFFF")), box("bar", (0.06, 0.02, 0.14), (0.3, 0.11, 0.62), mat("Matte", "FFFFFF")), box("bench", (0.5, 0.05, 0.08), (0.3, 0.12, 0.2), mat("Matte", "A97B4A"))])

@@ -365,6 +365,41 @@ public static partial class LabTests
                 b = new Bench("exam-analytical-tangent-length", seed); Wrong("Equation of a sloping tangent", "y = 2x + 100"); Full("Perimeter of a kite with two tangents", Exact.Num(2 * Math.Abs((g - 100) / 2 - M.x) + 2 * r)); Full("Angle between two tangents", "63,43");
             }
         });
+        yield return ("exam-analytical-inclination: the answers agree with the picture, measured another way", () =>
+        {
+            var seen = new HashSet<string>(); int low = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-analytical-inclination", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double V(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double Far((double x, double y) u, (double x, double y) v) => Math.Sqrt((u.x - v.x) * (u.x - v.x) + (u.y - v.y) * (u.y - v.y)); seen.Add(string.Join("", e.Problem));
+                double Turn((double x, double y) o, (double x, double y) u, (double x, double y) v) => Math.Acos(((u.x - o.x) * (v.x - o.x) + (u.y - o.y) * (v.y - o.y)) / Far(o, u) / Far(o, v)) * 180 / Math.PI;
+                string All(int i, string start) => Notation.Split(e.Problem[i]).First(s => s.StartsWith(start)); var C = NumbersIn(All(1, "C(")); double given = NumbersList(Notation.Split(e.Problem[1]).Last(s => s.EndsWith("°")))[0], f = NumbersList(System.Text.RegularExpressions.Regex.Match(e.Problem[2], @"produced, \d+").Value)[0];
+                (double x, double y) A = (V("An unknown coordinate from a gradient"), V("A midpoint on the x-axis")), B = ((A.x + C.x) / 2, (A.y + C.y) / 2); Close(B.y, 0, 1e-9, at + "B is on the ground"); Close(Turn(B, C, (B.x + 1, 0)), given, 0.00501, at + "the inclination in the problem"); Close(V("Gradient from an inclination"), Math.Tan(given * Math.PI / 180), 0.0051, at + "the gradient");
+                // The line of the hole goes through A, and E is where it reaches the ground.
+                var line = Expr.Read(All(2, "y =").Split('=')[1]); double k = V("An unknown gradient from a point"); double Y(double x) => line.At(n => n == "x" ? x : k); Close(Y(A.x), A.y, 1e-9, at + "A is on the line"); double l = -60, h = A.x; for (int i = 0; i < 70; i++) { double half = (l + h) / 2; if (Y(half) > 0) l = half; else h = half; } (double x, double y) E = (l, 0), F = (E.x + (E.x - A.x) * f / -A.y, f); Close(Y(F.x), f, 1e-6, at + "F is on the line"); Is(E.x < B.x - 2, at + "E is to the left of B");
+                Close(V("An obtuse inclination"), Turn(E, F, (E.x + 1, 0)), 0.0501, at + "alpha"); Close(V("Angle between two lines at an x-intercept"), Turn(A, E, C), 0.0501, at + "the alternate angle at A"); Close(V("Angle between two lines at an x-intercept"), Turn(E, A, (E.x + A.x - C.x, A.y - C.y)), 0.0501, at + "the angle at E");
+                // R: walk to the right from A at the height of R until the ratio of the squares is right.
+                var q = b.Q("An unknown coordinate from squared lengths"); var n = System.Text.RegularExpressions.Regex.Match(q.Ask, @"`(\d*)AR\^2 = (\d*)AC\^2`"); Is(n.Success, at + q.Ask); double N(int i) => n.Groups[i].Value == "" ? 1 : double.Parse(n.Groups[i].Value); double s = NumbersList(All(3, "R(").Replace("d", "0"))[1]; l = A.x; h = A.x + 60; for (int i = 0; i < 70; i++) { double half = (l + h) / 2; if (N(1) * Math.Pow(Far((half, s), A), 2) < N(2) * Math.Pow(Far(A, C), 2)) l = half; else h = half; } Close(V("An unknown coordinate from squared lengths"), l, 1e-6, at + "d");
+                double Area(params (double x, double y)[] c) { double t = 0; for (int i = 0; i < c.Length; i++) { var v = c[(i + 1) % c.Length]; t += c[i].x * v.y - v.x * c[i].y; } return Math.Abs(t) / 2; } Close(V("Ratio of areas with a shared angle"), Area(A, B, E) / Area(A, C, F), 1e-6, at + "the ratio, with the coordinates of the corners");
+                // The scene: the drill stands at E, the wheel at C and the chamber at R.
+                Prop Of(string name) => e.Scene.Props.First(p => p.Model.Name == "AnalyticalExam" + name); var gear = Of("Headgear"); Close(Of("Drill").At.X - gear.At.X, E.x - C.x, 1e-6, at + "the drill"); Close(Of("Refuge").At.X - gear.At.X, l - C.x, 1e-6, at + "the chamber"); if (l < C.x) low++;
+                if (seed > 40) continue; b.Set("pull", 50); b.Wait(0.1); Close(Of("Skip").At.X - gear.At.X, B.x - C.x, 1e-6, at + "halfway up the track the skip is at B"); Close(Of("Skip").At.Y, 0, 1e-6, at + "halfway up the track the skip is on the ground"); double first = Of("Drill")["Mast"].Turn.Z; b.Pick("drill", "Parallel to the track"); b.Wait(3); Close(first - Of("Drill")["Mast"].Turn.Z, V("Angle between two lines at an x-intercept"), 0.0501, at + "the drill turns through this angle");
+            }
+            Is(seen.Count > 150, $"{seen.Count} different problems"); Is(low > 20 && low < 180, $"{low} of 200 chambers under the track");
+        });
+        yield return ("exam-analytical-inclination: marks that follow from an earlier mistake", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                Bench b = null; string at = $"seed {seed}: "; void Open() => b = new Bench("exam-analytical-inclination", seed); void Wrong(string c, string t) { var q = b.Q(c); q.Type(t); q.Type(t); Is(q.Missed, $"{at}{t} is wrong"); } void Full(string c, string t) { b.Q(c).Type(t); Is(b.Q(c).Got == b.Q(c).Marks, $"{at}{t} follows for {c}, but {b.Q(c).Feedback}"); }
+                Open(); var e = (ExamProblem)b.E; double t0 = Expr.Read(b.Q("A midpoint on the x-axis").Reply.Model).Value, p = Expr.Read(b.Q("An unknown coordinate from a gradient").Reply.Model).Value; double given = NumbersList(Notation.Split(e.Problem[1]).Last(s => s.EndsWith("°")))[0]; string line = Notation.Split(e.Problem[2]).First(s => s.StartsWith("y =")).Split('=')[1]; double q0 = Expr.Read(line).At(_ => 0); var C = NumbersIn(Notation.Split(e.Problem[1]).First(s => s.StartsWith("C(")));
+                // A wrong gradient gives another p, and that gives another k.
+                Wrong("Gradient from an inclination", "1"); double mine = C.x - (C.y - t0); if (mine != p && mine != 0) { b.Q("An unknown coordinate from a gradient").Type(Exact.Num(mine)); Is(b.Q("An unknown coordinate from a gradient").Got == 2, at + "p follows"); Full("An unknown gradient from a point", Exact.Num((t0 - q0) / mine, 2)); }
+                // A wrong k gives another alpha, and that gives another angle between the holes.
+                Open(); Wrong("An unknown gradient from a point", "-7"); Full("An obtuse inclination", "98,1"); Full("Angle between two lines at an x-intercept", Exact.Fixed(Math.Abs(98.1 - given), 1));
+                // A wrong t: the ratio of the areas uses it.
+                Open(); Wrong("A midpoint on the x-axis", "-20"); double f = NumbersList(System.Text.RegularExpressions.Regex.Match(e.Problem[2], @"produced, \d+").Value)[0]; Full("Ratio of areas with a shared angle", new Fraction(20, 2 * (20 + (long)f)).ToString());
+            }
+        });
     }
 
     /// <summary>The numbers in an answer such as k = 2 - sqrt(5) or k = 2 + sqrt(5).</summary>

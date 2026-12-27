@@ -15,6 +15,7 @@ namespace Quest.Lab
             () => new TwoKraals(),
             () => new SpiralTiles(),
             () => new DroneNet(),
+            () => new NumberRoom(),
         };
     }
 }

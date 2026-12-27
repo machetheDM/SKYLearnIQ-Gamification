@@ -38,6 +38,11 @@ namespace Quest.Lab
             new Model("AnalyticalExamJet", new[] { "Jet" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamPlants", new[] { "Plants" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("AnalyticalExamLemonTree", new[] { "Tree" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamMine", new[] { "Ground", "Hills", "Stones", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamHeadgear", new[] { "Frame", "Wheel" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamSkip", new[] { "Skip" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamDrill", new[] { "Mast", "Rig" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("AnalyticalExamRefuge", new[] { "Refuge" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

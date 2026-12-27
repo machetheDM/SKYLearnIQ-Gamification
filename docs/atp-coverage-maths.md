@@ -28,7 +28,7 @@ only its own section.
 | Exponential laws; surds; simplifying without a calculator | `power-blocks`, `surd-squares`, `exam-algebra-surd-tiles` |
 | Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd` |
 | Simultaneous equations, one linear and one quadratic | `paths-that-meet`, `exam-algebra-two-paths` |
-| Problem solving with number facts and equations | `exam-algebra-digits-and-powers`\* |
+| Problem solving with number facts and equations | `exam-algebra-digits-and-powers` |
 
 ### Patterns, sequences and series (25 marks)
 
@@ -141,7 +141,7 @@ only its own section.
 | Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`, `exam-analytical-parallelogram-roof` |
 | Median, altitude and perpendicular bisector of a side of a triangle, as equations | `triangle-lines`, `town-map`, `exam-analytical-kite` |
 | Horizontal and vertical lines: gradient 0 or not defined, inclination 0° or 90° | `triangle-lines`, `inclination-boom` |
-| Inclination of a line, and angles between lines | `inclination-boom`, `exam-analytical-inclination`\* |
+| Inclination of a line, and angles between lines | `inclination-boom`, `exam-analytical-inclination` |
 | Properties of triangles and quadrilaterals by calculation; area | `shape-prover`, `exam-analytical-parallelogram-roof`, `exam-analytical-kite` |
 | Circle with any centre; from the expanded form to centre and radius | `circle-equation`, `exam-analytical-circle-expanded`, `exam-mast-and-road` |
 | Equation of a tangent; tangent ⊥ radius | `tangent-course`, `exam-mast-and-road`, `exam-analytical-circle-triangle` |
