@@ -12,9 +12,9 @@ namespace Quest.Lab
     /// </summary>
     public class FarewellCakes : MathsProblem
     {
-        const string InkH = "1D4ED8", InkG = "BE185D", InkV = "6D28D9", Mine = "DC2626", Ribbon = "B45309", Good = "059669", Dark = "0F172A", LightH = "7DB4FF", LightG = "F9A8D4", LightV = "C4A5FD"; const double Side = 6.2, Unit = 0.8;
-        int a, p, q, s, sign, m2, wax; Fraction b, zero, k, cut, root; bool strict;                        // h(x) k with its critical place cut; g(x) = b^x + s with the x-intercept root; w(x) = m2/2 g(x); wax is twice the height of the candles. Sign and strict: how h(x) is compared with k
-        Fraction Up => q - new Fraction(a, p); Fraction M => new Fraction(m2, 2); Fraction C => new Fraction(wax, 2); Fraction Edge => C / s; Fraction Low => s + 1;
+        const string InkH = "1D4ED8", InkG = "BE185D", InkV = "6D28D9", Mine = "DC2626", Ribbon = "B45309", Good = "059669", Dark = "0F172A", LightH = "7DB4FF", LightG = "F9A8D4", LightV = "C4A5FD"; const double Side = 5.7, Unit = 0.87;
+        int a, p, q, s, sign, m2, c; Fraction b, zero, k, cut, root; bool strict;                        // h(x) k with its critical place cut; g(x) = b^x + s with the x-intercept root; w(x) = m2/2 g(x); c is the height of the line with the candles. Sign and strict: how h(x) is compared with k
+        Fraction Up => q - new Fraction(a, p); Fraction M => new Fraction(m2, 2); Fraction Edge => new Fraction(c, s); Fraction Low => s + 1;
         double H(double x) => a / (x - p) + q; double G(double x) => Math.Pow(b.Value, x) + s;
         static string Plus(int v) => v < 0 ? $"- {-v}" : $"+ {v}"; string Part => $"{(a < 0 ? "-" : "")}{Math.Abs(a)}/({Shift("x", p)})"; string TextH => $"{Part} {Plus(q)}"; string Base => b.IsWhole ? $"{b}" : $"({b})"; string TextG => $"{Base}^x {Plus(s)}"; string TextW => $"{M} * g(x)";
         string Rel => sign > 0 ? strict ? ">" : ">=" : strict ? "<" : "<=";
@@ -29,7 +29,7 @@ namespace Quest.Lab
         public override string Aim => "Draw a hyperbola and an exponential graph from their equations: first the asymptotes, then the intercepts, and then the graph. Use your graphs for an inequality, and stretch a graph.";
         public override string[] Problem => new[]
         {
-            "Refilwe bakes two square cakes for the matric farewell of a school in Kuruman. You see them from above. She draws a graph on each cake with coloured icing. The axes are lines in the white icing, and 1 unit is 4 cm.",
+            "Refilwe bakes two square cakes for the matric farewell of a school in Kuruman. You see them from above. She draws a graph on each cake with coloured icing. The axes are lines in the icing, and 1 unit is 4 cm.",
             $"On cake 1 she draws the graph of `h(x) = {TextH}`.",
             $"On cake 2 she draws the graph of `g(x) = {TextG}`.",
             "First she puts a ribbon on each asymptote. Then she puts a sweet on each point where the graph cuts an axis. After that she draws the graph."
@@ -50,22 +50,22 @@ namespace Quest.Lab
                 (cut, k) = places[Random.Next(places.Length)]; sign = Random.Next(2) * 2 - 1; strict = Random.Next(2) == 0; break;
             }
             var all = new (Fraction b, int s, Fraction root)[] { (2, -2, 1), (3, -3, 1), (4, -2, new Fraction(1, 2)), (4, -4, 1), (new Fraction(1, 2), -4, -2), (new Fraction(1, 2), -2, -1), (new Fraction(1, 3), -3, -1), (new Fraction(1, 4), -2, new Fraction(-1, 2)), (new Fraction(1, 4), -4, -1) };
-            (b, s, root) = all[Random.Next(all.Length)]; do m2 = Random.Next(-6, 7); while (m2 == 0 || m2 == 2 || m2 == -2 || Math.Abs(m2 * s) > 11 || m2 % 2 != 0 && Math.Abs(m2) > 3); do wax = Random.Next(-9, 11); while (wax == 0 || wax == 2 * s || wax == -2 * s || Math.Abs(Edge.Value) > 3 || Edge == M || Math.Abs(wax) < 2);
+            (b, s, root) = all[Random.Next(all.Length)]; do m2 = Random.Next(-6, 7); while (m2 == 0 || m2 == 2 || m2 == -2 || Math.Abs(m2 * s) > 11 || m2 % 2 != 0 && Math.Abs(m2) > 3); do c = Random.Next(-4, 6); while (c == 0 || c == s || c == -s || Math.Abs(Edge.Value) > 3 || Edge == M || c < s);
         }
 
         protected override void Build()
         {
-            Choose(); Scene.Room = "FunctionsExamBakery"; plane = new Plane(Scene, -Side, Side, -Side, Side, Unit, Unit, new V3(0, 0.02, 0), true) { StepX = 1, StepY = 1 }; cake = Scene.Add("FunctionsExamCake");
+            Choose(); Scene.Room = "FunctionsExamBakery"; plane = new Plane(Scene, -Side, Side, -Side, Side, Unit, Unit, new V3(0, 0.02, 0), true) { StepX = 1, StepY = 1, TextX = o => Text.Num(Math.Round(o)) }; cake = Scene.Add("FunctionsExamCake");
             true1 = plane.Curve(InkH, H); true2 = plane.Curve(InkG, G); true1.Pixels = true2.Pixels = 7; stretched = plane.Curve(InkV, x => stretch.Value * G(x)); stretched.Pixels = 5; sketch = plane.Curve(Mine, x => First ? Sketch1(x) : Sketch2(x)); sketch.Pixels = 3.5;
             ribbonX = plane.Line(Ribbon); ribbonY = plane.Line(Ribbon); edgeV = plane.Line(InkV); line = plane.Line(Good); foreach (var o in new[] { ribbonX, ribbonY, edgeV, line }) o.Dashed = true; ribbonX.Pixels = ribbonY.Pixels = 5; for (int i = 0; i < 2; i++) { bars[i] = plane.Line(Good); bars[i].Pixels = 9; } for (int i = 0; i < 4; i++) { arrows[i] = plane.Line(Dark); arrows[i].Arrow = true; }
             sA = plane.Spot(Mine, 0, 0, "A", 50); sB = plane.Spot(Mine, 0, 0, "B", 20); sT = plane.Spot(Mine, 0, 0, "T", 40); foreach (var o in new[] { sA, sB, sT }) o.Pixels = 7;
             nameX = plane.Name("", 0, 0, 0, Ribbon); nameY = plane.Name("", 0, 0, 90, Ribbon); nameH = plane.Name("`h`", 0, 0, 45, InkH); nameG = plane.Name("`g`", 0, 0, 0, InkG); nameV = plane.Name("`v`", 0, 0, 0, InkV); nameLine = plane.Name("", 0, 0, 90, Good);
-            for (int i = 0; i < candles.Length; i++) { candles[i] = Scene.Add("FunctionsExamCandle"); candles[i].At = plane.At(-5.5 + 1.1 * i, C.Value); } bag = Scene.Add("FunctionsExamPiping");
+            for (int i = 0; i < candles.Length; i++) { candles[i] = Scene.Add("FunctionsExamCandle"); candles[i].At = plane.At(-5 + i, c); } bag = Scene.Add("FunctionsExamPiping");
 
             which = Choice("cake", "Which cake do you see?", Cakes, () => { });
-            LabSlider Move(string id, string label, double at, Func<bool> on) { var c = Slider(id, label, -6, 6, 0.5, at); c.Visible = on; return c; }
+            LabSlider Move(string id, string label, double at, Func<bool> on) { var o = Slider(id, label, -5.5, 5.5, 0.5, at); o.Visible = on; return o; }
             bool Lines() => First && !lines.Closed; bool Points() => First && lines.Closed && !drawH.Closed; bool Second() => !First && !drawG.Closed;
-            v = Move("v", "The upright ribbon, at `x`", 5, Lines); w = Move("w", "The flat ribbon, at `y`", 4.5, Lines); ax = Move("ax", "A, on the `x`-axis", 0, Points); by = Move("by", "B, on the `y`-axis", 0, Points); tx = Move("tx", "T, at `x`", 0, Points); ty = Move("ty", "T, at `y`", 0, Points);
+            v = Move("v", "The upright ribbon, at `x`", 3.5, Lines); w = Move("w", "The flat ribbon, at `y`", -3.5, Lines); ax = Move("ax", "A, on the `x`-axis", 0, Points); by = Move("by", "B, on the `y`-axis", 0, Points); tx = Move("tx", "T, at `x`", 0, Points); ty = Move("ty", "T, at `y`", 0, Points);
             u = Move("u", "The ribbon, at `y`", 4, Second); cx = Move("cx", "A, on the `x`-axis", -4, Second); dy = Move("dy", "B, on the `y`-axis", 2, Second); stretch = Slider("a", "The number `a` in `v(x) = a * g(x)`", -3, 3, 0.25, 1); stretch.Visible = () => !First && drawG.Closed;
             ax.Value = p < 0 ? -4.5 : 4.5; if (zero == new Fraction(p < 0 ? -9 : 9, 2)) ax.Value *= 0.5 / 4.5; by.Value = Up.Value > 0 ? -4 : 4; tx.Value = p < 0 ? 4 : -4; ty.Value = q > 0 ? -5 : 5;
             gripX = plane.Grip("ribbon-x", "the upright ribbon", 0, 0, (x, _) => v.Set(x), 0.5, Mine); gripY = plane.Grip("ribbon-y", "the flat ribbon", 0, 0, (_, y) => (First ? w : u).Set(y), 0.5, Mine); gripA = plane.Grip("a", "A", 0, 0, (x, _) => (First ? ax : cx).Set(x), 0.5, Mine); gripB = plane.Grip("b", "B", 0, 0, (_, y) => (First ? by : dy).Set(y), 0.5, Mine); gripT = plane.Grip("t", "T", 0, 0, (x, y) => { tx.Set(x); ty.Set(y); }, 0.5, Mine);
@@ -89,8 +89,8 @@ namespace Quest.Lab
         void Place()
         {
             bool one = First, done = one ? drawH.Closed : drawG.Closed, fixedLines = one ? lines.Closed : done; double x = one && lines.Closed ? p : v.Value, y = one ? lines.Closed ? q : w.Value : done ? s : u.Value;
-            ribbonX.Visible = nameX.Visible = one; ribbonX.To((x, -Side), (x, Side)); ribbonY.To((-Side, y), (Side, y)); nameX.Text = $"`x = {Num(x)}`"; nameX.To(x, -5.4); nameY.Text = $"`y = {Num(y)}`"; nameY.To(one ? p > 0 ? -5 : 5 : b.Value > 1 ? -5 : 5, y);
-            plane.Put(gripX, x, 5.2); plane.Put(gripY, p > 0 || !one ? 5.2 : -5.2, y); gripX.Visible = one && !fixedLines; gripY.Visible = !fixedLines;
+            ribbonX.Visible = nameX.Visible = one; ribbonX.To((x, -Side), (x, Side)); ribbonY.To((-Side, y), (Side, y)); nameX.Text = $"`x = {Num(x)}`"; nameX.To(x, -4.9); nameY.Text = $"`y = {Num(y)}`"; nameY.To(one ? p > 0 ? -4.6 : 4.6 : b.Value > 1 ? -4.6 : 4.6, y);
+            plane.Put(gripX, x, 4.8); plane.Put(gripY, 4.8, y); gripX.Visible = one && !fixedLines; gripY.Visible = !fixedLines;
             // The learner's own points while the graph isn't finished. After that, or to show an answer, the true ones.
             bool points = one ? lines.Closed && !done : !done, trueA = done || one && known == "A", trueB = done || one && known == "B"; double za = (trueA ? one ? zero.Value : root.Value : (one ? ax : cx).Value), zb = (trueB ? one ? Up.Value : Low.Value : (one ? by : dy).Value);
             sA.To(za, 0); sB.To(0, zb); sT.To(tx.Value, ty.Value); bool free = points && (known == "" || !one); sA.Visible = trueA || free; sB.Visible = trueB || free; sT.Visible = free && one; sA.Colour = trueA ? one ? InkH : InkG : Mine; sB.Colour = trueB ? one ? InkH : InkG : Mine;
@@ -99,24 +99,24 @@ namespace Quest.Lab
 
         protected override void Pose(double dt)
         {
-            plane.Fill(66, 62); Place(); bool one = First; cake["Top"].Colour = one ? "BFE0D8" : "F1DDB8"; cake["Edge"].Colour = one ? "8CC5B8" : "E3BE85";
+            plane.Fill(58, 56); Place(); bool one = First; cake["Top"].Colour = one ? "8CC7BA" : "E2C284"; cake["Edge"].Colour = one ? "5FA596" : "C99A54";
             // When a drawing is finished, the bag draws the graph with icing, from left to right.
             if (one && drawH.Closed) pipe1 = Math.Min(1, pipe1 + dt / 4); if (!one && drawG.Closed) pipe2 = Math.Min(1, pipe2 + dt / 4); double pipe = one ? pipe1 : pipe2, tip = -Side + 2 * Side * pipe, high = one ? H(tip) : G(tip);
             true1.Visible = one && drawH.Closed; true2.Visible = !one && drawG.Closed; true1.To = true2.To = tip; bag.Visible = pipe > 0 && pipe < 1 && plane.Inside(tip, high); if (bag.Visible) bag.At = plane.At(tip, high, 6); bag["Icing"].Colour = one ? InkH : InkG;
-            nameH.Visible = one && pipe1 >= 1; double e = p + (p > 0 ? 1 : -1) * Math.Sqrt(Math.Abs(a)) * 1.3; nameH.To(e, H(e)); nameH.Side = (p > 0 ? 45 : 135) * (H(e) > q ? 1 : -1); nameG.Visible = !one && pipe2 >= 1; double top = 5.2, eg = Math.Log(top - s) / Math.Log(b.Value); nameG.To(eg, top); nameG.Side = b.Value > 1 ? 180 : 0;
-            double f = stretch.Value; stretched.Visible = !one && drawG.Closed && f != 1; nameV.Visible = stretched.Visible && f != 0; nameV.Text = $"`{word}`"; if (f != 0) { double level = f > 0 ? 3.4 : -3.4, inside = level / f - s, ev = inside > 0 ? Math.Log(inside) / Math.Log(b.Value) : 0; ev = Math.Max(-5.5, Math.Min(5.5, ev)); nameV.To(ev, Math.Max(-5.8, Math.Min(5.8, f * G(ev)))); nameV.Side = b.Value > 1 ? 0 : 180; }
-            line.Visible = nameLine.Visible = lineAt == which.Index; foreach (var c in candles) c.Visible = lineAt == 1 && !one; for (int i = 0; i < 2; i++) bars[i].Visible = one && green && i < sets; for (int i = 0; i < 4; i++) arrows[i].Visible = !one && arrowsOn && i < sets; edgeV.Visible = !one && edgeOn; edgeV.To((-Side, f * s), (Side, f * s));
+            nameH.Visible = one && pipe1 >= 1; double e = p + (p > 0 ? 1 : -1) * Math.Sqrt(Math.Abs(a)) * 1.3; nameH.To(e, H(e)); nameH.Side = (p > 0 ? 45 : 135) * (H(e) > q ? 1 : -1); nameG.Visible = !one && pipe2 >= 1; double top = 4.8, eg = Math.Log(top - s) / Math.Log(b.Value); nameG.To(eg, top); nameG.Side = b.Value > 1 ? 180 : 0;
+            double f = stretch.Value; stretched.Visible = !one && drawG.Closed && f != 1; nameV.Visible = stretched.Visible && f != 0; nameV.Text = $"`{word}`"; if (f != 0) { double level = f > 0 ? 3.4 : -3.4, inside = level / f - s, ev = inside > 0 ? Math.Log(inside) / Math.Log(b.Value) : 0; ev = Math.Max(-5.2, Math.Min(5.2, ev)); nameV.To(ev, Math.Max(-5.3, Math.Min(5.3, f * G(ev)))); nameV.Side = b.Value > 1 ? 0 : 180; }
+            line.Visible = nameLine.Visible = lineAt == which.Index; foreach (var o in candles) o.Visible = lineAt == 1 && !one; for (int i = 0; i < 2; i++) bars[i].Visible = one && green && i < sets; for (int i = 0; i < 4; i++) arrows[i].Visible = !one && arrowsOn && i < sets; edgeV.Visible = !one && edgeOn; edgeV.To((-Side, f * s), (Side, f * s));
         }
 
         void Clear() { known = ""; word = "v"; lineAt = -1; green = arrowsOn = edgeOn = false; sets = 0; }
         Action Look(string say, int cakeAt = 0, Action also = null) => () => { Clear(); which.Index = cakeAt; if (drawG.Closed) stretch.Value = 1; also?.Invoke(); Message = say; };
         void Level(Fraction at) { lineAt = which.Index; line.To((-Side, at.Value), (Side, at.Value)); nameLine.Text = $"`y = {at}`"; nameLine.To(which.Index == 0 && p < 0 || which.Index == 1 && b.Value > 1 ? -4.6 : 4.6, at.Value); }
         void Green() { Level(k); green = true; foreach (var o in NumberLine.Read(less.Reply.Model).Pieces) bars[sets++].To((Math.Max(-Side, o.Low), 0), (Math.Min(Side, o.High), 0)); }
-        void Wax(double at) { Level(C); if (drawG.Closed) stretch.Value = at; }
+        void Wax(double at) { Level(c); if (drawG.Closed) stretch.Value = at; }
         void Stretch()
         {
             word = "w"; stretch.Value = M.Value; edgeOn = arrowsOn = true;
-            foreach (double x in Enumerable.Range(-10, 21).Select(n => n / 2.0).OrderBy(x => Math.Abs(x - root.Value)).Where(x => x != 0)) { if (sets == 4) break; double from = G(x), to = M.Value * from; if (Math.Abs(to - from) < 0.8 || !plane.Inside(x, from) || !plane.Inside(x, to)) continue; arrows[sets++].To((x, from), (x, to)); }
+            foreach (double x in Enumerable.Range(-5, 11).Select(n => (double)n).OrderBy(x => Math.Abs(x - root.Value)).Where(x => x != 0)) { if (sets == 4) break; double from = G(x), to = M.Value * from; if (Math.Abs(to - from) < 0.8 || !plane.Inside(x, from) || !plane.Inside(x, to)) continue; arrows[sets++].To((x, from), (x, to)); }
         }
 
         static bool Same(double x, double y) => Math.Abs(x - y) < 1e-6;
@@ -209,20 +209,20 @@ namespace Quest.Lab
                 Working = () => new[] { $"Range of `g`: `y > {s}`. Every height is multiplied by `{M}`, and `{M} * {Sub(s)} = {far2}`", $"Range of `w`: `y {way} {far2}`" + (m2 < 0 ? ". The sign turns, because the factor is negative" : "") },
                 Show = Look($"Take one point of the graph of `g`. Its height is multiplied by `{M}`. What happens to the height of the ribbon?", 1), Prove = Look($"Each arrow goes from `g(x)` to `w(x)`. The asymptote moves to `y = {far2}`. A stays in its place, because `{M} * 0 = 0`.", 1, Stretch)
             });
-            string line = $"y = {C}", answer = wax > 0 ? $"{Edge} <= a < 0" : $"0 < a <= {Edge}", sa = $"{(s == -1 ? "-" : $"{s}")}a";
+            string line = $"y = {c}", answer = c > 0 ? $"{Edge} <= a < 0" : $"0 < a <= {Edge}", sa = $"{(s == -1 ? "-" : $"{s}")}a";
             Questions.Add(miss = new Question
             {
                 Number = "1.9", Concept = "A stretched graph that misses a line", Marks = 3, Level = 4, Uses = new[] { "a" }, Ask = $"Refilwe also thinks of the graph of `v(x) = a * g(x)`, where `a != 0`. A row of candles stands on the line `{line}` of cake 2. For which values of `a` does the graph of `v` never meet the line `{line}`?", Reply = Hinted(Reply.Interval(answer), "such as 1 ≤ a < 5"),
                 Slips =
                 {
-                    new Slip { Code = "forgot-the-other-end", Typed = () => wax > 0 ? $"a >= {Edge}" : $"a <= {Edge}", Help = $"The number is right, but test a {(wax > 0 ? "positive" : "negative")} value of `a` too. Does its graph miss the line?" }, new Slip { Code = "wrong-side", Typed = () => wax > 0 ? $"a < {Edge}" : $"a > {Edge}", Help = $"For these values the graph does meet the line. Where is its asymptote, `y = {sa}`?" },
-                    new Slip { Code = "asymptote-on-the-line", Typed = () => wax > 0 ? $"{Edge} < a < 0" : $"0 < a < {Edge}", Help = $"Test `a = {Edge}`. Then the line `{line}` is the asymptote. Does the graph reach it?" }, new Slip { Code = "sign-of-a", Typed = () => wax > 0 ? $"0 < a <= {-Edge}" : $"{-Edge} <= a < 0", Help = "Check the sign of `a`. For a negative `a` the graph lies below its asymptote." }
+                    new Slip { Code = "forgot-the-other-end", Typed = () => c > 0 ? $"a >= {Edge}" : $"a <= {Edge}", Help = $"The number is right, but test a {(c > 0 ? "positive" : "negative")} value of `a` too. Does its graph miss the line?" }, new Slip { Code = "wrong-side", Typed = () => c > 0 ? $"a < {Edge}" : $"a > {Edge}", Help = $"For these values the graph does meet the line. Where is its asymptote, `y = {sa}`?" },
+                    new Slip { Code = "asymptote-on-the-line", Typed = () => c > 0 ? $"{Edge} < a < 0" : $"0 < a < {Edge}", Help = $"Test `a = {Edge}`. Then the line `{line}` is the asymptote. Does the graph reach it?" }, new Slip { Code = "sign-of-a", Typed = () => c > 0 ? $"0 < a <= {-Edge}" : $"{-Edge} <= a < 0", Help = "Check the sign of `a`. For a negative `a` the graph lies below its asymptote." }
                 },
                 Working = () => new[]
                 {
                     $"The asymptote of `v` is `y = {sa}`. The graph is above it for `a > 0`, and below it for `a < 0`.",
-                    wax > 0 ? $"For `a > 0`, `{sa} < 0 < {C}`, so the graph meets the line. So `a < 0`, and the graph must stay below the line: `{sa} <= {C}`" : $"For `a < 0`, `{sa} > 0 > {C}`, so the graph meets the line. So `a > 0`, and the graph must stay above the line: `{sa} >= {C}`",
-                    $"`a {(wax > 0 ? ">=" : "<=")} {Edge}`, so `{answer}`"
+                    c > 0 ? $"For `a > 0`, `{sa} < 0 < {c}`, so the graph meets the line. So `a < 0`, and the graph must stay below the line: `{sa} <= {c}`" : $"For `a < 0`, `{sa} > 0 > {c}`, so the graph meets the line. So `a > 0`, and the graph must stay above the line: `{sa} >= {c}`",
+                    $"`a {(c > 0 ? ">=" : "<=")} {Edge}`, so `{answer}`"
                 },
                 Show = Look("Change `a`, and look at the asymptote and at the side on which the graph lies. When can it reach the candles?", 1, () => Wax(-1)), Prove = Look($"For `a = {Edge}` the candles stand on the asymptote, and the graph never reaches them. Move `a` nearer to 0: the graph stays away from the candles.", 1, () => { Wax(Edge.Value); edgeOn = true; })
             });
