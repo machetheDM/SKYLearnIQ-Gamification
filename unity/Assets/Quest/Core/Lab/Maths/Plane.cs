@@ -119,7 +119,11 @@ namespace Quest.Lab
         public double Y0 { get; private set; }
         public double Y1 { get; private set; }
         public readonly double UnitX, UnitY;
-        public readonly V3 Origin, Along, Upward, Face;
+        public V3 Origin { get; private set; }
+        public readonly V3 Along, Upward, Face;
+        /// <summary>Moves the whole plane, for a board that keeps its lowest edge in one place when its range changes.</summary>
+        public void Move(V3 origin) { if ((origin - Origin).Length > 1e-9) { Origin = origin; shifted = true; } }
+        bool shifted;
         public readonly Scene Scene;
         public bool Grid = true, Numbers = true, Axes = true;
         /// <summary>Small marks on the axes at each step. Without numbers they only say that there is a scale, so a sketch can leave them out.</summary>
@@ -263,7 +267,7 @@ namespace Quest.Lab
         // ---- every step
         internal void Update()
         {
-            bool sized = Math.Abs(Scene.Pixel / Math.Max(1e-12, pixel) - 1) > 0.02; if (sized) pixel = Scene.Pixel;
+            bool sized = Math.Abs(Scene.Pixel / Math.Max(1e-12, pixel) - 1) > 0.02; if (sized) pixel = Scene.Pixel; if (shifted) { sized = true; shifted = false; }
             Frame(sized); bool moved = sized;
             foreach (var d in things)
             {

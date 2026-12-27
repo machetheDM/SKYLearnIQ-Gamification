@@ -1,16 +1,16 @@
 # To do next: Grade 12 Physical Sciences virtual lab
 
-Changes the owner asked for after using the lab. **Nothing here is built yet. Start an item only when the owner says so.**
+Changes the owner asked for after using the lab. The owner said "Start building" on 27 December 2026, so every item may be built now.
 Add new points at the end of the list, with the owner's words, and mark an item as done when it is online.
 This list is for Grade 12 only. Another grade gets its own file, for example `physical-sciences-grade-11-next.md`.
 
 | No. | Topic | What | Asked on | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | To do, design agreed |
+| 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | Built (`equilibrium-recreate-graph`); not on the online page yet |
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | To do, design agreed |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | To do, design agreed |
 | 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | To do, design agreed; do step A first |
-| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | To do, design agreed; after item 1 |
+| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Projectiles built (`projectile-recreate-graph`); the other topics to do |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | To do, design agreed |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | To do, design agreed |
 | 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | To do, design agreed |
@@ -240,6 +240,13 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 
 **Suggested order:** the shared graph screen with chemical equilibrium (item 1), then projectiles, then the other topics marked
 "Often", then the rest.
+
+**Built on 27 December 2026: projectiles** (`projectile-recreate-graph`). Position–time and velocity–time graphs of a ball launched
+from a tower. The learner sets the positive direction, the zero point (on position graphs only, because a velocity graph doesn't
+show it), how the ball starts, the height of 10, 15 or 20 m, and the bounce. The settings that a round gives are shown but
+locked. Levels: one setting, then two, four and all five, then a graph with points P, Q and R. A test checks that no other launch
+gives the same graph. Still to do here: the other topics marked "Often", and acceleration–time graphs, which show too little
+to set a launch from (they are asked about in a question).
 
 ## Items 6 to 8: what the organic questions ask
 

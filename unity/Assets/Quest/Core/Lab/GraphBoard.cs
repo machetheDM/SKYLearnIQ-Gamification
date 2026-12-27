@@ -15,7 +15,7 @@ namespace Quest.Lab
         class Mark { public Outline Line; public Name Name; public double X, Y; }
 
         public readonly Plane Plane;
-        readonly Scene scene; readonly V3 corner; readonly List<Line> lines = new List<Line>(); readonly List<Mark> guides = new List<Mark>(), above = new List<Mark>(); readonly Outline now;
+        readonly Scene scene; readonly V3 corner; readonly double size; readonly List<Line> lines = new List<Line>(); readonly List<Mark> guides = new List<Mark>(), above = new List<Mark>(); readonly Outline now;
         double wide = 5, high = 5, stepX, stepY, x0, x1 = 1, y0, y1 = 1, kx = 1, ky = 1, drawn; int stamp; bool changed;
 
         /// <summary>The learner's graph is drawn up to here.</summary>
@@ -25,13 +25,16 @@ namespace Quest.Lab
         /// <summary>A phone shows either the graph or the apparatus. A wide screen shows both.</summary>
         public bool Narrow => scene.ScreenWide < 560;
         public bool LookBeside;
+        /// <summary>True keeps the lowest edge of the board at its corner, so that a board in a scene in metres never goes into the ground.</summary>
+        public bool Standing;
         /// <summary>Whether the apparatus is on the screen. On a phone that shows the graph, hide it, so that no part of it peeps in at the edge.</summary>
         public bool ShowsBeside => !Narrow || LookBeside;
 
-        public GraphBoard(Scene scene, double x, double y)
+        /// <summary>Size is the number of units of the scene for each unit of the board, for scenes in metres that are large.</summary>
+        public GraphBoard(Scene scene, double x, double y, double size = 1)
         {
-            this.scene = scene; corner = new V3(x, y, 0);
-            Plane = new Plane(scene, 0, wide, 0, high, 1, 1, corner) { Numbers = false, Grid = false, BoardAlpha = 0.97 };
+            this.scene = scene; corner = new V3(x, y, 0); this.size = size;
+            Plane = new Plane(scene, 0, wide, 0, high, size, size, corner) { Numbers = false, Grid = false, BoardAlpha = 0.97 };
             now = Plane.Line("94A3B8"); now.Pixels = 1.5; now.Visible = false;
         }
 
@@ -46,7 +49,7 @@ namespace Quest.Lab
         /// <summary>Puts everything where it belongs for this range of values and this size of the board.</summary>
         void Fit()
         {
-            kx = wide / (x1 - x0); ky = high / (y1 - y0); Plane.Window(x0 * kx, x1 * kx, y0 * ky, y1 * ky); Plane.Numbers = Plane.Grid = Plane.Ticks = stepX > 0 && stepY > 0; Plane.StepX = stepX * kx; Plane.StepY = stepY * ky;
+            kx = wide / (x1 - x0); ky = high / (y1 - y0); if (Standing) Plane.Move(corner + new V3(0, -y0 * ky * size, 0)); Plane.Window(x0 * kx, x1 * kx, y0 * ky, y1 * ky); Plane.Numbers = Plane.Grid = Plane.Ticks = stepX > 0 && stepY > 0; Plane.StepX = stepX * kx; Plane.StepY = stepY * ky;
             double ax = kx, ay = ky; Plane.TextX = v => Quest.Text.Num(v / ax, 4); Plane.TextY = v => Quest.Text.Num(v / ay, 4);
             foreach (var l in lines) if (l.Raw.Length > 0) { l.Given.Points = l.Raw.Select(q => At(q.x, q.y)).ToArray(); l.Given.Stamp = "g" + ++stamp; var e = l.Given.Points[l.Given.Points.Length - 1]; l.Name.To(e.x, e.y); }
             foreach (var g in guides) { g.Line.To(At(g.X, 0), At(g.X, y1 - (y1 - y0) * 0.02)); var p = At(g.X, 0); g.Name.To(p.x, p.y); }
@@ -90,7 +93,7 @@ namespace Quest.Lab
         /// <summary>Call this in Tick, after Seen is set.</summary>
         public void Step(double dt, bool running)
         {
-            Size(); Frame(); now.Visible = running && !double.IsInfinity(Seen); if (now.Visible) { now.To(At(Seen, 0), At(Seen, y1)); now.Stamp = "n" + Math.Round(Seen, 2); }
+            Size(); Frame(); now.Visible = running && !double.IsInfinity(Seen); if (now.Visible) { now.To(At(Seen, y0), At(Seen, y1)); now.Stamp = "n" + Math.Round(Seen, 2); }
             drawn += dt; if (!changed && !(running && drawn > 0.09)) return;
             drawn = 0; changed = running;
             foreach (var l in lines)
@@ -120,8 +123,8 @@ namespace Quest.Lab
         /// <summary>Puts the graph and the apparatus on the screen, or one of them on a phone.</summary>
         void Frame()
         {
-            double top = Top, bottom = Bottom, side = 20; double w = scene.ScreenWide, h = scene.ScreenHigh;
-            var graph = (left: corner.X + x0 * kx, right: corner.X + x1 * kx, low: corner.Y + y0 * ky, high: corner.Y + y1 * ky);
+            double top = Top, bottom = Bottom, side = Plane.Numbers ? 38 : 20; double w = scene.ScreenWide, h = scene.ScreenHigh;
+            var o = Plane.Origin; var graph = (left: o.X + x0 * kx * size, right: o.X + x1 * kx * size, low: o.Y + y0 * ky * size, high: o.Y + y1 * ky * size);
             var r = Narrow ? LookBeside ? Beside : graph : (left: Math.Min(Beside.left, graph.left), right: Math.Max(Beside.right, graph.right), low: Math.Min(Beside.low, graph.low), high: Math.Max(Beside.high, graph.high));
             double unit = Math.Max((r.right - r.left) / (w - 2 * side), (r.high - r.low) / (h - top - bottom));
             scene.Look((r.left + r.right) / 2, (r.low + r.high) / 2 + (top - bottom) / 2 * unit, 0, unit * h / 2 / Math.Tan(16 * Math.PI / 180) / Math.Max(1, 1.25 * h / w), 0, 0); scene.LowPitch = -20; scene.HighPitch = 60;

@@ -20,7 +20,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Conservation of momentum for two objects in a line | `momentum-trolleys`, `exam-cocopans`, `exam-spring-ramp`, `exam-bullet-block` |
 | Elastic and inelastic collisions by calculation | `newtons-cradle`, `exam-bumper-cars`, `exam-bullet-block`, `exam-cocopans` |
 | Projectiles and free fall; equations of motion | `free-fall-g`, `exam-drop-past-point`, `exam-thrown-past-door`, `exam-two-balls-meet`, `exam-two-balls-roof`, `exam-balloon-rising-stones` |
-| Graphs of position, velocity and acceleration: dropped, thrown up, thrown down, bouncing | `projectile-equations`, `ball-thrown-up`, `exam-velocity-graph-bounce`, `exam-balcony-bounce`, `exam-balloon-drop-bounce` |
+| Graphs of position, velocity and acceleration: dropped, thrown up, thrown down, bouncing | `projectile-equations`, `ball-thrown-up`, `projectile-recreate-graph`, `exam-velocity-graph-bounce`, `exam-balcony-bounce`, `exam-balloon-drop-bounce` |
 | Equations for the graphs of projectile motion | `projectile-equations` |
 | Organic terms, functional groups, homologous series, saturated and unsaturated | `molecule-builder`, `exam-organic-table`, `alkane-alkene-bromine` |
 | Structural, condensed and molecular formulae; IUPAC names, with substituents and haloalkanes | `name-the-molecule`, `molecule-builder`, `exam-organic-table`, `exam-organic-carbonyl` |
