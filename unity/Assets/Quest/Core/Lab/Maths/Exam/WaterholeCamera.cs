@@ -166,7 +166,8 @@ namespace Quest.Lab
         {
             var end = System.Text.RegularExpressions.Regex.Match(typed, @"^(.*\S)\s*(,|;|\band\b|\bwith\b|\bbut\b)\s*x\s*(≠|!=)\s*([−-]?\s*\d+)\s*$");
             if (end.Success && end.Groups[4].Value.Replace(" ", "").Replace('−', '-') == hole.ToString()) typed = end.Groups[1].Value;
-            var ends = right.Split('<'); if (inner.Same(typed, $"{ends[0]} < x < {hole} or {hole} < x < {ends[2]}")) return Verdict.Right();
+            // A Slip's own answer is compared here too, and it may have one end only.
+            var ends = right.Split('<'); if (ends.Length == 3 && inner.Same(typed, $"{ends[0]} < x < {hole} or {hole} < x < {ends[2]}")) return Verdict.Right();
             return inner.Same(typed, right) ? Verdict.Right() : Reply.Interval(right).Judge(typed);
         }
     }
