@@ -228,7 +228,13 @@ var plans = new List<Plan>();
             {
                 bool on = !Asked[p][q]; var all = Plans[p].Questions; if (on ? all[q].Never : all[q].Always) return false;
                 Asked[p][q] = on; turned.Add((p, q));
-                for (int i = 0; i < all.Length; i++) if (Asked[p][i] != on && (on ? all[q].Needs.Contains(i) : all[i].Needs.Contains(q)) && !Turn(p, i, turned)) return false;
+                var asked = Asked[p]; var mine = all[q].Needs; if (on && mine.Length == 0) return true;       // this runs thousands of times, also on a slow phone
+                for (int i = 0; i < all.Length; i++)
+                {
+                    if (asked[i] == on) continue;
+                    var needs = on ? mine : all[i].Needs; if (needs.Length == 0 || Array.IndexOf(needs, on ? i : q) < 0) continue;
+                    if (!Turn(p, i, turned)) return false;
+                }
                 return true;
             }
 

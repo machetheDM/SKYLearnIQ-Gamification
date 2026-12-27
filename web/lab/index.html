@@ -19,6 +19,13 @@
   <div id="topics"></div>
 </main>
 <main id="progress" aria-labelledby="progress-name" hidden></main>
+<main id="paper" aria-labelledby="paper-name" hidden></main>
+<section id="sitting" aria-label="Mock paper" hidden>
+  <div id="bar-writing"><p><b id="clock" role="timer" aria-live="off"></b> <span id="clock-left">left</span> <button type="button" id="clock-hide"></button></p><p id="count"></p><button type="button" id="hand-in">Hand in</button></div>
+  <div id="bar-turn"><button type="button" id="prev" aria-label="Previous question"><span aria-hidden="true">‹</span></button><button type="button" id="index" aria-expanded="false" aria-controls="map" title="List of questions"></button><button type="button" id="next" aria-label="Next question"><span aria-hidden="true">›</span></button></div>
+  <p id="calm" role="status" hidden></p>
+  <div id="map" hidden></div>
+</section>
 <main id="lab" hidden>
   <div id="stage"><div id="scene" role="img" aria-label="Laboratory bench"></div><dl id="readings"></dl><div id="formula" hidden></div><button type="button" id="straight" hidden>Straighten</button></div>
   <section id="panel">

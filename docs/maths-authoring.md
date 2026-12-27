@@ -144,6 +144,9 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
   that is asked loses one mark (`Verdict.Again`). An answer that can't be read has no marks: `CanRead` lets the screen say so before, without a word about right or wrong.
 - **Numbers.** Question 1.3 of the third problem is 3.2 if 1.2 is left out. A number like 1.3 in the words of a text is changed by itself; between ` signs it is never changed. So write
   the number of a question outside the mathematics. The screens show `Paragraphs`, not `Problem`.
+- **The screens** are the part "mock papers" of `web/lab/lab.js`, with `Paper…` in `Host.cs`, and `LabPapers.cs` in Unity. A learner can have one Paper 1 and one Paper 2 open. The page
+  keeps them, and the last six results, in `localStorage` (`skylearniq-maths-paper…`; Unity uses files). `sit` says that the lab shows a problem of a paper: then there is no Check button,
+  each answer is kept at once, and `keepItem` doesn't run. A change to the questions in `lab.js` or `LabScreen.cs` must be tried in a paper too. In the test build `labTest.pass(seconds)` moves the clock.
 
 ## Limits
 
