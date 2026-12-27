@@ -69,6 +69,7 @@ namespace Quest.Lab
             Add("exam-calculus-rules", "growing-square", "headlight-tangent: Equation of the tangent to a cubic | A common tangent: find a | A common tangent: find b");
             Add("exam-calculus-tangent-road", "headlight-tangent", "factor-theorem-box: Where the tangent meets the curve again", "cubic-coaster: Lines that cut a cubic three times");
             Add("exam-calculus-cubic-graph", "cubic-coaster", "factor-theorem-box: The x-intercepts of a cubic");
+            Add("exam-calculus-shifted-cubic", "cubic-coaster", "growing-square: Derivative of a cubic", "headlight-tangent: The line perpendicular to a tangent | Tangent with a given angle of inclination", "three-graphs: Draw a cubic from facts about f and f′");
             Add("exam-calculus-cubic-concave", "cubic-coaster", "three-graphs: Where a cubic increases or decreases", "headlight-tangent: The tangent at the point of inflection", "fold-a-box: The largest vertical distance between f and its derivative");
             Add("exam-calculus-derivative-graph", "three-graphs");
             Add("exam-calculus-motion", "three-graphs");
