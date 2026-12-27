@@ -153,6 +153,43 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 20; seed++) { AlgebraFollows("exam-euclid-tangent-chord", seed, "Two tangents from the same point", "41,5", "Angle between a tangent and a chord", b => "41,5"); AlgebraFollows("exam-euclid-tangent-chord", seed, "Two tangents from the same point", "41,5", "Tangent and diameter", b => "48,5"); }
         });
+        yield return ("exam-euclid-prove-tangent: every angle and length is right when it is measured on the ring", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-prove-tangent", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; (double x, double y) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2])); double Long(string s) => EuclidBoard.Length(V(s[0]), V(s[1]));
+                LabSlider Of(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double[] Ends(LabSlider c) => new[] { c.Min, c.Value, c.Max }; double Cross(string s, string t) => (V(s[1]).x - V(s[0]).x) * (V(t[1]).y - V(t[0]).y) - (V(s[1]).y - V(s[0]).y) * (V(t[1]).x - V(t[0]).x); Question ask = b.Q("Angle in a triangle with a parallel tangent"); double Value(string c) => Expr.Read(b.Q(c).Reply.Model).Value;
+                void Ring(string pins) { var (cx, cy, r) = EuclidBoard.Through(V('A'), V('B'), V('C')); Close(r, 3.7, 1e-6, at + ": the radius"); foreach (char k in pins) Close(EuclidBoard.Length((cx, cy), V(k)), r, 1e-6, $"{at}: {k} is on the ring"); Close(EuclidBoard.Angle((cx, cy), V('C'), V('K')), 90, 1e-6, at + ": KL is a tangent"); Close(EuclidBoard.Angle((cx, cy), V('C'), V('L')), 90, 1e-6, at + ": KL is a tangent"); Close(Cross("KL", "AB"), 0, 1e-6, at + ": AB is parallel to KL"); }
+                // Figure 1, for every place of P: what is given, the steps of the proof, and the circle AQP, which CA only touches at A.
+                foreach (double v in Ends(Of("p")))
+                {
+                    b.Set("p", v).Wait(0.04); p = Pins(b); Ring("Q"); double x = Size("KCA"); Close(Size("ACB"), Expr.Read(ask.Reply.Model.Replace("°", "").Replace("x", $"*({x:R})")).Value, 1e-6, at + ": ACB"); Close(Size("ABP"), 180, 1e-4, at + ": AB is produced to P"); Close(Size("CQP"), 180, 1e-4, at + ": Q lies between C and P");
+                    Close(Size("CQA"), x, 1e-6, at + ": CQA"); Close(Size("CAB"), x, 1e-6, at + ": CAB"); Close(Size("CQA"), Size("QAP") + Size("APQ"), 1e-6, at + ": exterior angle"); Close(Size("CAQ"), Size("APQ"), 1e-6, at + ": the proof"); var (cx, cy, r) = EuclidBoard.Through(V('A'), V('Q'), V('P')); foreach (double t in new[] { -0.5, 0.01, 0.4, 1 }) Is(EuclidBoard.Length((cx, cy), (V('A').x + t * (V('C').x - V('A').x), V('A').y + t * (V('C').y - V('A').y))) > r, at + ": CA cuts the circle AQP"); Is(Long("BP") > 1.4 && Long("QP") > 1.2 && Long("CQ") > 1.4, at + ": the letters have room");
+                }
+                Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the sizes stay hidden");
+                // Figure 2: the given lengths give the scale, and every asked length is measured.
+                b.Q("Length from two equal products").Show(); b.Wait(0.04); p = Pins(b); Ring("D"); var given = NumbersList(e.Problem[3]); double one = Long("DA") / given[given.Count - 3]; Close(Long("DB") / one, given[given.Count - 2], 1e-6, at + ": DB"); Close(Long("DE") / one, given.Last(), 1e-6, at + ": DE"); Close(Long("DC") / one, Value("Length from two equal products"), 1e-6, at + ": DC"); Close(Long("CA") / one, Value("The square of a side from similar triangles"), 1e-6, at + ": CA"); Close(Long("EB") / one, Value("Another side of the similar triangles"), 1e-6, at + ": EB");
+                Is(b.E.Scene.Signs.Where(s => s.Visible && NumbersList(s.Text).Count == 1).Select(s => NumbersList(s.Text)[0]).OrderBy(v => v).SequenceEqual(given.Skip(given.Count - 3).OrderBy(v => v)), at + ": the figure shows only the given lengths"); seen.Add(e.Problem[3] + V('A').x.ToString("0.0")); foreach (var q in b.E.Questions) foreach (var s in q.Slips.Where(s => s.Typed != null)) Is(q.Reply.Judge(s.Typed()).Is == Judged.Wrong, $"{at}: the slip {s.Code} is right");
+                foreach (double v in Ends(Of("d")))
+                {
+                    b.Set("d", v).Wait(0.04); p = Pins(b); Ring("D"); foreach (string s in new[] { "AEB", "CED" }) Close(Size(s), 180, 1e-4, $"{at}: {s} is straight"); double x = Size("KCA"); Close(Size("ADC"), x, 1e-6, at + ": ADC"); Close(Size("EDB"), x, 1e-6, at + ": EDB"); Close(Size("ACD"), Size("ABD"), 1e-6, at + ": ACD"); Close(Long("DA") / Long("DE"), Long("DC") / Long("DB"), 1e-6, at + ": the sides are in proportion"); Close(Long("DA") * Long("DB"), Long("DC") * Long("DE"), 1e-6, at + ": the products"); Is(p.Where(q => q.Key != "P" && q.Key != "Q").All(q => Math.Abs(q.Value.x) < 6.75 && Math.Abs(q.Value.y) < 4.45), at + ": on the board");
+                }
+            }
+            Is(seen.Count > 45, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-euclid-prove-tangent: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-prove-tangent", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-prove-tangent: a wrong DC or CA still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-euclid-prove-tangent", dc = "Length from two equal products", ca = "The square of a side from similar triangles"; double Given(Bench b, int i) { var n = NumbersList(((ExamProblem)b.E).Problem[3]); return n[n.Count - 3 + i]; }
+                AlgebraFollows(id, seed, dc, "101", ca, b => Exact.Num(Math.Sqrt(101 * (101 - Given(b, 2))), 2)); AlgebraFollows(id, seed, ca, "101", "Another side of the similar triangles", b => Exact.Num(101 * Given(b, 2) / Given(b, 0), 2));
+            }
+        });
         yield return ("exam-euclid-prove-cyclic: every angle is right when it is measured on the board", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
@@ -293,6 +330,65 @@ public static partial class LabTests
                 double Given(Bench b, int k) => NumbersList(((ExamProblem)b.E).Problem[4])[k]; const string first = "Length of a tangent from a product"; AlgebraFollows("exam-euclid-similar-circle", seed, first, "170", "The ratio of the third sides", b => Exact.Num(170 / Given(b, 0), 2)); AlgebraFollows("exam-euclid-similar-circle", seed, first, "170", "Length of the second boardwalk", b => Exact.Num(28900 / Given(b, 2) - Given(b, 2), 2));
                 AlgebraFollows("exam-euclid-similar-circle", seed, first, "170", "The radius from the shortest distance", b => { double e = NumbersList(b.Q("The radius from the shortest distance").Ask).Last(); return Exact.Num((28900 / e - e) / 2, 2); });
             }
+        });
+        yield return ("exam-euclid-last-rider: every angle, product and length is right when it is measured on the hanging", () =>
+        {
+            var seen = new HashSet<string>(); for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-last-rider", seed); string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; (double x, double y) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2])); double Long(string s) => EuclidBoard.Length(V(s[0]), V(s[1])); double Right(Question q) => Expr.Read(q.Reply.Model).Value;
+                Question whole = b.Q("A length from the product"), side = b.Q("A length from a second pair of triangles"), last = b.Q("A product as a sum, from a third pair of triangles"); Is(b.E.Readings.All(r => r.Value() == "?"), at + ": the readings stay hidden"); b.Wait(0.04); p = Pins(b);
+                // Only AB gives the scale. Every other length is measured in the drawing, in which the circle is a real circle.
+                var given = NumbersList(whole.Ask).ToArray(); double one = given[0] / Long("AB"); seen.Add(whole.Ask); Is(given.Length == 3, at + ": three lengths are given"); Close(one * Long("AC"), given[1], 1e-6, at + ": AC"); Close(one * Long("AE"), given[2], 1e-6, at + ": AE"); Close(one * Long("AD"), Right(whole), 1e-6, at + ": AD"); Close(one * Long("DB"), Right(side), 1e-6, at + ": DB");
+                foreach (var s in b.E.Scene.Signs.Where(s => s.Visible && s.Text.EndsWith(" cm"))) Is(given.Any(v => s.Text == Exact.Num(v) + " cm"), $"{at}: {s.Text} in the scene isn't given");
+                var c = EuclidBoard.Through(V('A'), V('B'), V('C')); Close(EuclidBoard.Length((c.x, c.y), V('D')), c.r, 1e-7, at + ": D is on the circle"); Is(2 * c.r * one < 81, at + ": a cloth of a sensible size");
+                var move = (LabSlider)b.E.Controls.First(k => k.Id == "a"); Is(move.Max - move.Min >= 10, at + ": A moves"); double x = Size("BAD"); foreach (double v in new[] { move.Min, 0, move.Max })
+                {
+                    b.Set("a", v).Wait(0.04); p = Pins(b); foreach (string s in new[] { "BAD", "DAC", "CBD", "BCD", "BDP", "CDQ" }) Close(Size(s), x, 1e-6, $"{at}: {s} = x"); Close(V('P').y, V('D').y, 1e-9, at + ": PQ is level"); Close(c.x, V('D').x, 1e-7, at + ": PQ is a tangent at D"); Close(V('B').y, V('C').y, 1e-7, at + ": BC is parallel to PQ"); Close(Size("BEC"), 180, 1e-4, at + ": E on BC"); Close(Size("AED"), 180, 1e-4, at + ": E on AD");
+                    foreach (var (s, t) in new[] { ("ADB", "ACE"), ("ABD", "AEC"), ("DBE", "DAB"), ("DEB", "DBA"), ("AEB", "CED"), ("ABE", "CDE") }) Close(Size(s), Size(t), 1e-6, $"{at}: {s} = {t}"); Close(Long("AB") / Long("AE"), Long("AD") / Long("AC"), 1e-7, at + ": the ratio of 1.3"); Close(Long("AB") * Long("AC"), Long("AD") * Long("AE"), 1e-7, at + ": 1.3"); Close(Long("DB") * Long("DB"), Long("DE") * Long("DA"), 1e-7, at + ": 1.5");
+                    var letters = last.Reply.Model.Replace("mn", $"({Long("BE"):R})*({Long("EC"):R})").Replace("p", $"({Long("AE"):R})"); Close(Expr.Read(letters).Value, Long("AB") * Long("AC"), 1e-6, at + ": 1.6"); Is(p.Values.All(q => Math.Abs(q.x) < 5.5 && q.y > -3 && q.y < 4.4) && Long("ED") > 0.9 && Math.Min(Long("AB"), Long("AC")) > 1.5, at + ": the letters have room");
+                }
+                if (seed == 1) { foreach (var typed in new[] { "mn + p²", "p*p + n*m", "p(p + mn/p)" }) Is(last.Reply.Judge(typed).Is == Judged.Right, typed + " is right"); foreach (var typed in new[] { "p² + m*n*p", "(p + m)n" }) Is(last.Reply.Judge(typed).Is == Judged.Wrong, typed + " is wrong"); }
+            }
+            Is(seen.Count >= 15, $"only {seen.Count} different hangings");
+        });
+        yield return ("exam-euclid-last-rider: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-last-rider", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-last-rider: a wrong AD still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-euclid-last-rider", seed, "A length from the product", "71,5", "A length from a second pair of triangles", b => Exact.Num(Math.Sqrt(71.5 * (71.5 - NumbersList(b.Q("A length from the product").Ask)[2])), 2));
+        });
+        yield return ("exam-euclid-equal-sides: every angle and length is right when it is measured on the plan", () =>
+        {
+            var seen = new HashSet<string>(); for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-euclid-equal-sides", seed); string at = $"seed {seed}"; Dictionary<string, (double x, double y, double radius)> p = null; (double x, double y) V(char k) => (p[$"{k}"].x, p[$"{k}"].y); double Size(string s) => EuclidBoard.Angle(V(s[0]), V(s[1]), V(s[2])); double Long(string s) => EuclidBoard.Length(V(s[0]), V(s[1])); double Cross(string s, string t) => (V(s[1]).x - V(s[0]).x) * (V(t[1]).y - V(t[0]).y) - (V(s[1]).y - V(s[0]).y) * (V(t[1]).x - V(t[0]).x);
+                LabSlider Of(string id) => (LabSlider)b.E.Controls.First(c => c.Id == id); double[] Ends(LabSlider c) => new[] { c.Min, c.Value, c.Max }; Question apex = b.Q("The third angle of an isosceles triangle in terms of x"), middle = b.Q("An angle between parallel lines in terms of x"), wall = b.Q("A length from all the proofs"); double Put(Question q, double x) => Expr.Read(q.Reply.Model.Replace("°", "").Replace("2x", $"2*({x:R})")).Value;
+                Is(b.E.Readings.Skip(1).All(r => r.Value() == "?"), at + ": the sizes stay hidden");
+                // Figure 1: what the proof says, for every place of the counter.
+                foreach (double v in Ends(Of("m"))) { b.Set("m", v).Wait(0.04); p = Pins(b); Close(Long("OK"), Long("OL"), 1e-9, at + ": radii"); Close(Size("OMK"), 90, 1e-7, at + ": OM is perpendicular to KL"); Close(Size("KML"), 180, 1e-4, at + ": M on KL"); Close(Long("KM"), Long("ML"), 1e-9, at + ": KM = ML"); }
+                // Figure 2: only the parallelogram and the circle through A, B and C count as given. Measure the rest, for every place of C.
+                wall.Show(); var given = NumbersList(wall.Ask).Take(2).ToArray(); seen.Add(wall.Ask); foreach (double v in new[] { Of("c").Min, Of("c").Max, 0 })
+                {
+                    b.Set("c", v).Wait(0.04); p = Pins(b); double x = Size("ABC"); Close(Cross("AB", "DC"), 0, 1e-7, at + ": AB is parallel to DC"); Close(Cross("AD", "BC"), 0, 1e-7, at + ": AD is parallel to BC"); var c = EuclidBoard.Through(V('A'), V('B'), V('C')); Close(EuclidBoard.Length((c.x, c.y), V('E')), c.r, 1e-7, at + ": E is on the circle"); Close(Size("DEC"), 180, 1e-4, at + ": E between D and C");
+                    Close(Size("ADE"), x, 1e-6, at + ": the angle at D"); Close(Size("AED"), x, 1e-6, at + ": the angle at E"); Close(Long("AD"), Long("AE"), 1e-7, at + ": 1.2"); Close(Size("DAE"), Put(apex, x), 1e-6, at + ": 1.3"); Close(Size("BAC"), 90 - x, 1e-6, at + ": BAC"); Close(Size("EAC"), Put(middle, x), 1e-6, at + ": 1.4"); Is(Size("EAC") > 13, at + ": EAC is large enough to see");
+                    Close(Size("ACT"), 180, 1e-4, at + ": C on AT"); Close(Size("ATB"), x, 1e-6, at + ": ATB"); Close(Size("ANG"), 90 + x, 1e-6, at + ": ANG"); Close(Long("AN"), Long("NB"), 1e-9, at + ": N"); Close(Size("BGT"), 180, 1e-4, at + ": G on BT"); Close(Size("ACB"), 90, 1e-6, at + ": ACB"); Close(EuclidBoard.Length((c.x, c.y), V('N')), 0, 1e-7, at + ": N is the centre"); Close(Size("ABT"), 90, 1e-6, at + ": BT is a tangent"); Close(Cross("NG", "AT"), 0, 1e-7, at + ": NG is parallel to AT"); Close(Long("BG"), Long("GT"), 1e-7, at + ": 1.5");
+                    Is(p.Where(q => "ABCDETNG".Contains(q.Key)).All(q => Math.Abs(q.Value.x) < 5.5 && q.Value.y < 4.6) && Long("CT") > 0.5, at + ": the letters have room");
+                }
+                double one = given[0] / Long("NG"); Close(one * Long("BG"), given[1], 1e-6, at + ": BG"); Close(one * Long("AE"), Expr.Read(wall.Reply.Model).Value, 1e-6, at + ": AE"); Is(wall.Reply.Judge(Exact.Fixed(one * Long("AE"), 2)).Is == Judged.Right, at + ": two decimals are right");
+                Is(b.E.Scene.Signs.All(s => !s.Visible || !s.Text.EndsWith(" m") || given.Any(v => s.Text == Exact.Num(v) + " m")), at + ": no length in the scene gives the answer");
+                if (seed == 1) { foreach (var typed in new[] { "180 - 2x", "-2x + 180°", "180° - x - x" }) Is(apex.Reply.Judge(typed).Is == Judged.Right, typed + " is right"); foreach (var typed in new[] { "2x - 90", "x - (90° - x)", "-90 + 2x" }) Is(middle.Reply.Judge(typed).Is == Judged.Right, typed + " is right"); }
+            }
+            Is(seen.Count >= 8, $"only {seen.Count} different lodges");
+        });
+        yield return ("exam-euclid-equal-sides: the names stay apart for 60 seeds", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++) { var b = new Bench("exam-euclid-equal-sides", seed); foreach (var q in b.E.Questions) { q.Show(); NamesApart(b.E, $"seed {seed} after Show for {q.Number}"); Bench.Answer(q); q.Prove(); NamesApart(b.E, $"seed {seed} after Prove for {q.Number}"); } }
+        });
+        yield return ("exam-euclid-equal-sides: a wrong angle DAE still earns the marks that follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-euclid-equal-sides", seed, "The third angle of an isosceles triangle in terms of x", "180° - 3x", "An angle between parallel lines in terms of x", b => "3x - 90°");
         });
     }
 }

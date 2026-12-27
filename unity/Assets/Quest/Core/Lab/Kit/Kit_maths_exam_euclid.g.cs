@@ -17,12 +17,17 @@ namespace Quest.Lab
             new Model("EuclidExamBoat", new[] { "Hull", "Mast" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamFlagpole", new[] { "Pole" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamVineyard", new[] { "Dam", "Ground", "House", "Rows", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidExamWireStall", new[] { "Roof", "Sky", "Stall", "Table", "Things", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidExamWireRing", new[] { "Ring" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamFarm", new[] { "Fence", "Hills", "Land", "Sky", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamBench", new[] { "Tools", "Top" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamPipe", new[] { "Pipe" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamCable", new[] { "Cable" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamGatePost", new[] { "Cap", "Post" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("EuclidExamPark", new[] { "Grass", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidExamBeadWall", new[] { "Bar", "Beads", "Cloth", "Cord", "Paint", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidExamMeadow", new[] { "Bushes", "Grass", "Rocks" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("EuclidExamLodge", new[] { "Floor", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

@@ -22,8 +22,6 @@ unrounded a and b both earn full marks. In predict-or-not, the y-intercept is ex
 **Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). All activities are built, except kite-sticks, a small optional one on the properties of quadrilaterals.
 Prescribed proofs are Level 1, as the exam guidelines say. In a problem the learner can move the free points, and the sizes asked for stay hidden until Prove. The exam problems:
 
-7 prove-tangent: AB parallel to the tangent at C, P on AB produced, CP cuts at Q: CA is a tangent to circle AQP, CA^2 = CQ.CP.  Nov 2023 Q10
-10 last-rider: bisector AD of angle A, tangent at D parallel to BC, AB.AC = AD.AE = AE^2 + BE.EC, DB^2 = DE.DA.  Nov 2024 Q11, Jun 2026 Q11, Nov 2022 Q10
 
 **Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. The exam problems, in this order:
 
@@ -52,7 +50,7 @@ question.
 
 **Functions** (questions 4 to 6 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-3 bridge-cable: show that the equation is right; k for no real roots; where g increases; the tangent at a point.
+All exam problems of the plan are built.
 
 For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. "Where is f increasing?" accepts x < p and
 x ≤ p, as the guideline of May/June 2022 does; that of May/June 2026 (4.2) names only x < p.
@@ -66,20 +64,6 @@ were read by a program from scans, so a count can be one or two too low.
 
 Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 marks. The ids are proposals. Start each new problem with 5 to
 6 marks of Level 1 (see "Marks" below).
-
-**1. New: exam-euclid-last-rider.** The end of Paper 2 has a proof of a product or ratio of sides in at least 9 of the 13 papers; only exam-euclid-similar-circle 1.4 asks one, with one pair of triangles.
-- "Write down, with reasons, THREE (or FOUR) other angles equal to x" (November 2019, June 2021, November 2024; 6 marks): nothing asks it.
-- Prove two triangles similar, and then a product such as AB · AC = AD · AE from it.
-- "Hence" a second product or a sum, such as DB² = DE · DA or AB · AC = AE² + BE · EC, that needs a second pair of triangles, or a parallel line and its ratio (Level 4).
-- A bisector of an angle, and a tangent parallel to a side.
-
-**2. New: exam-euclid-equal-sides.** Short proofs of 2 to 5 marks. Nothing asks these conclusions or their reasons:
-- two sides are equal, or a triangle is isosceles ("sides opp equal ∠s"; November 2019, November 2024);
-- a chord is a diameter ("chord subtends 90°"; June 2021, June 2023, November 2025);
-- a line is a tangent because it is perpendicular to a radius ("converse tan ⊥ radius");
-- a line through a midpoint parallel to a side ("line through midpt || to 2nd side"), and lines that are parallel because "co-int ∠s supp";
-- the properties of a parallelogram or a rhombus as reasons inside a rider (guidelines, Euclid 5: "The theory of quadrilaterals will be integrated into questions");
-- start with the prescribed proof that a perpendicular from the centre bisects the chord. Only the activity chord-and-centre has it (5 marks, Level 1). November 2022 asked its converse.
 
 **3. New: exam-functions-draw-graphs.** Drawing a hyperbola or an exponential graph from its equation, with asymptotes and both intercepts, has 3 or 4 marks in at least 5 of the 13 papers (November 2020 4.1.3, June 2021 4.3, November 2021 5.5, June 2023 4.2.3, November 2024 4.3). No exam problem asks it. The nearest are hyperbola-share 5, graph-shifter 5 and exam-functions-log-inverse 1.7.
 - Asymptotes, x-intercept and y-intercept, then draw the hyperbola; the same for y = a^x + q.

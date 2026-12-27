@@ -26,7 +26,7 @@ namespace Quest
             view = new GameObject("Bench").AddComponent<LabView>();
             var document = gameObject.AddComponent<UIDocument>();
             document.panelSettings = panel;
-            screen = new LabScreen(document.rootVisualElement, Application.CanStreamedLevelBeLoaded("Momentum"));
+            screen = new LabScreen(document.rootVisualElement, Application.CanStreamedLevelBeLoaded("Momentum")) { Progress = new LabProgress() };
             screen.ViewChanged += view.SetView;
             screen.Turned += view.Turn;
             screen.Zoomed += view.Zoom;
@@ -37,6 +37,7 @@ namespace Quest
             screen.Opened += Open;
             screen.Again += () => Open(experiment.Id);
             screen.Left += Home;
+            screen.ToProgress += () => { Home(); screen.ShowProgress(); };
             screen.CrashLab += () => SceneManager.LoadScene("Momentum");
             screen.Copied += text => GUIUtility.systemCopyBuffer = text;
             all = Lab.Catalogue.All.Select(make => make()).ToArray();

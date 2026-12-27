@@ -10,6 +10,7 @@ namespace Quest.Lab
             () => new ZipLineValley(),
             () => new GardenPaths(),
             () => new SlideOverArch(),
+            () => new BridgeCable(),
             () => new WetlandRoad(),
             () => new TheatreLights(),
             () => new DeltaKite(),

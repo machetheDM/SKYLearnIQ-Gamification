@@ -46,6 +46,7 @@ namespace Quest.Lab
             Add("exam-functions-line-parabola", "water-jet-parabola", "compare-graphs: f(x) − g(x) > 0 from the graphs | The longest vertical distance | A line that is moved until it is a tangent | Roots when both graphs are shifted");
             Add("exam-functions-hyperbola", "hyperbola-share", "graph-shifter: Asymptotes after a translation | Which reflection keeps the asymptotes");
             Add("exam-functions-exponential-parabola", "exponential-pond", "water-jet-parabola: Turning point of the arch | Where the arch increases", "compare-graphs: f(x) = k with two positive roots | f(x) − k is always negative", "function-scanner: Why the arch is a function");
+            Add("exam-functions-bridge-cable", "water-jet-parabola", "average-gradient-road: Average gradient between two points of the cable | Equation of the tangent at a point", "compare-graphs: f(x) + k with no real roots | Where x times the gradient is negative | The gradients of the two tangents from a point");
             Add("exam-functions-hyperbola-line", "hyperbola-share", "compare-graphs: An inequality read from a hyperbola | A line that misses a hyperbola | f(x) + g(x) ≥ 0 from the graphs");
             Add("exam-functions-parabola-hyperbola", "compare-graphs", "hyperbola-share: Domain of the hyperbola", "water-jet-parabola: Range of the parabola | Equation of a parabola from its turning point | The x-intercept M of the parabola");
             Add("exam-functions-inverse-line", "mirror-inverse");
@@ -126,6 +127,9 @@ namespace Quest.Lab
             Add("exam-euclid-proportion", "parallel-line-ratio");
             Add("exam-euclid-similar-proof", "similar-shadows");
             Add("exam-euclid-similar-circle", "similar-shadows");
+            Add("exam-euclid-equal-sides", "chord-and-centre", "cyclic-quad-hinges: Proof: two sides are equal | The third angle of an isosceles triangle in terms of x | An angle between parallel lines in terms of x", "tangent-chord-swing: Proof: a diameter, a tangent and a midpoint", "similar-shadows: A length from all the proofs");
+            Add("exam-euclid-prove-tangent", "similar-shadows", "tangent-chord-swing: Angle in a triangle with a parallel tangent | Proof: a tangent to another circle");
+            Add("exam-euclid-last-rider", "similar-shadows", "angle-at-centre: Three other angles equal to x", "tangent-chord-swing: A tangent parallel to a side");
         }
 
         // ---- the Mathematics items of the catalogue, made once
