@@ -215,5 +215,33 @@ public static partial class LabTests
             }
             Is(some > 10, "the wrong t was not tried");
         });
+        yield return ("exam-patterns-bounce-forever: the answers are right when the tower is built cube by cube", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                const string id = "exam-patterns-bounce-forever"; var b = new Bench(id, seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double Model(string concept) => Expr.Read(b.Q(concept).Reply.Model).Value;
+                // Build the tower as the text says, with 600 cubes.
+                int a = (int)NumbersList(e.Problem[1])[0]; double r = Expr.Read(AlgebraIn(e.Problem[1])[0]).Value; Is(a > 40 && r > 0.5 && r < 1, at + "the text"); var edge = new List<double> { a }; for (int i = 1; i < 600; i++) edge.Add(edge[i - 1] * r); double high = edge.Sum();
+                Close(Model("A term of a geometric sequence"), edge[2], 1e-9, at + "cube 3"); int some = (int)NumbersList(b.Q("The sum of areas").Ask)[0]; double paper = 0; for (int i = 0; i < some; i++) paper += edge[i] * edge[i]; Close(Model("The sum of areas"), paper, 0.00501, at + "the gold paper");
+                double ribbon = Expr.Read(AlgebraIn(b.Q("Which term has this value?").Ask)[0]).Value; var found = Enumerable.Range(1, 600).Where(i => Math.Abs(4 * edge[i - 1] - ribbon) < 1e-9 * ribbon).ToArray(); Is(found.Length == 1 && found[0] == Model("Which term has this value?"), at + "the ribbon");
+                var never = b.Q("A value that the sum never reaches"); int goal = (int)NumbersList(never.Ask).Last(); Is(goal > high + 3 && goal < high + 14, at + "the height of the question"); var limits = never.Options.Select(o => o.StartsWith("No") && o.Contains("S_oo") ? Expr.Read(AlgebraIn(o)[0].Split('=')[1]).Value : double.NaN).ToArray(); Close(limits[never.Right], high, 1e-6, at + "S_oo"); Is(limits.Count(v => Math.Abs(v - high) < 1e-6) == 1, at + "one right option");
+                double outside = 0; for (int i = 0; i < 599; i++) outside += 4 * edge[i] * edge[i] + edge[i] * edge[i] - edge[i + 1] * edge[i + 1]; Close(Model("The outside of a tower without end"), outside, 1e-6, at + "the painted area"); Is(b.Q("The outside of a tower without end").Reply.Judge(Exact.Fixed(outside, 2)).Is == Judged.Right, at + "the rounded area");
+                var rule = Expr.Read(AlgebraIn(b.Q("The sum of 1/T_n").Ask)[0].Split('=')[1]); double litres = 0; for (int i = 1; i <= 60; i++) litres += 1 / rule.At(_ => i); Close(Model("The sum of 1/T_n"), litres, 1e-9, at + "the paint");
+                foreach (var w in b.E.Questions.Where(w => w.Reply != null)) foreach (var slip in w.Slips) Is(w.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code);
+                if (seed > 40) continue;
+                // The cubes in the scene, from their corners. Before the questions are closed, the readings hide the answers.
+                List<(double low, double high, double wide)> Drawn() => b.E.Scene.Shapes.Take(4).SelectMany(s => Enumerable.Range(0, s.Points.Length / 72).Select(k => { var c = s.Points.Skip(72 * k).Take(72).ToArray(); double[] P(int j) => c.Where((_, i) => i % 3 == j).ToArray(); return (P(1).Min(), P(1).Max(), P(0).Max() - P(0).Min()); })).OrderBy(x => x.Item1).ToList();
+                b.Set("n", 9).Wait(0.05); var cubes = Drawn(); double unit = cubes[0].wide / a; Is(cubes.Count == 9, at + "nine cubes"); for (int i = 0; i < 9; i++) { Close(cubes[i].wide, edge[i] * unit, 1e-6, at + "an edge"); Close(cubes[i].high - cubes[i].low, edge[i] * unit, 1e-6, at + "a height"); Close(cubes[i].low, i == 0 ? 0 : cubes[i - 1].high, 1e-6, at + "on top of the cube below"); }
+                Is(b.Read("Edge of the top cube") == "?" && b.Read("Height") == "?", at + "the readings are hidden"); b.Set("n", 3).Wait(0.05); Is(b.Read("Edge of the top cube") == "?", at + "cube 3 is hidden");
+                foreach (var w in b.E.Questions)
+                {
+                    w.Show?.Invoke(); b.Wait(0.05); if (w.Number == "1.4") Is(b.Read("Height") == "?" && !b.E.Scene.Signs.Any(s => s.Visible && s.Text == $"{Quest.Text.Num(high, 2)} cm"), at + "the height is hidden");
+                    Bench.Answer(w); w.Prove?.Invoke(); b.Wait(0.05);
+                    if (w.Number == "1.3") Close(NumbersList(b.Read("Edge of the top cube"))[0], ribbon / 4, 0.0051, at + "the cube with the ribbon");
+                    if (w.Number == "1.4") { Close(Drawn().Last().high, high * unit, 0.001, at + "the height of the tower"); Close(NumbersList(b.Read("Height"))[0], high, 0.0051, at + "the reading of the height"); }
+                    if (w.Number == "1.6") { var row = Drawn(); for (int i = 1; i < 5; i++) Close(Math.Pow(row.OrderByDescending(x => x.wide).ElementAt(i - 1).wide / row.OrderByDescending(x => x.wide).ElementAt(i).wide, 2), rule.At(_ => i + 1) / rule.At(_ => i), 1e-6, at + "the areas of the loose cubes"); }
+                }
+            }
+        });
     }
 }
