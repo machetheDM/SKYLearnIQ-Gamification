@@ -76,3 +76,20 @@ def CalculusExamHallWall():
     join("Pots", pots)
     join("Reel", [tube("reel", 0.55, 0.12, (-8.6, -1.2, -7.4), blue, axis="Y", seg=20), tube("reel", 0.55, 0.12, (-8.6, -0.8, -7.4), blue, axis="Y", seg=20), tube("strip", 0.38, 0.4, (-8.6, -1.0, -7.4), mat("Flat", "BFE1FF"), axis="Y", seg=20)])
     join("Sky", [box("sky", (400, 0.1, 230), (0, 92, 30), mat("Flat", "8FA6D6"))])
+
+
+# ---- two robots in a warehouse --------------------------------------------------------------------------------------------
+@model
+def CalculusExamRobot():
+    """A robot that carries a carton along a track, 1.5 long, on z = 0, with its middle at x = 0. The part Body can take any colour."""
+    dark, tape = mat("Matte", "1F2937"), mat("Matte", "E7D3A8")
+    join("Body", [box("body", (1.5, 0.9, 0.34), (0, 0, 0.36), mat("Paint", "FFFFFF"), 0.05)], (0, 0, 0))
+    wheels = [tube("wheel", 0.19, 0.12, (x, y, 0.19), dark, axis="Y", seg=16) for x in (-0.48, 0.48) for y in (-0.42, 0.42)] + [tube("hub", 0.07, 0.03, (x, -0.49, 0.19), mat("Metal", "CBD5E1"), axis="Y", seg=10) for x in (-0.48, 0.48)]
+    join("Rest", wheels + [box("deck", (1.36, 0.8, 0.06), (0, 0, 0.56), dark, 0.02), box("carton", (0.92, 0.7, 0.6), (0, 0, 0.89), mat("Matte", "C89F6B"), 0.02), box("tape", (0.13, 0.72, 0.61), (0, 0, 0.89), tape), box("light", (0.05, 0.3, 0.1), (0.75, 0, 0.4), mat("Flat", "FFE08A"))], (0, 0, 0))
+
+
+@model
+def CalculusExamTable():
+    """A packing table with a carton and a roll of tape, 1.5 wide and 1.5 high, on z = 0."""
+    wood, steel = mat("Matte", "B98B56"), mat("Matte", "64748B")
+    join("Table", [box("top", (1.5, 0.8, 0.1), (0, 0, 0.95), wood, 0.02)] + [box("leg", (0.09, 0.09, 0.9), (x, y, 0.45), steel) for x in (-0.65, 0.65) for y in (-0.32, 0.32)] + [box("carton", (0.6, 0.5, 0.42), (-0.3, 0, 1.21), mat("Matte", "D4B07E"), 0.02), tube("tape", 0.14, 0.12, (0.4, 0, 1.14), mat("Matte", "E7D3A8"), axis="Y", seg=16)], (0, 0, 0))

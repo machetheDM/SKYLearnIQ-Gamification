@@ -287,6 +287,45 @@ public static partial class LabTests
                 Fresh(); string f = q[5].Reply.Model.Split('=')[1]; double limit = NumbersList(q[6].Reply.Model.Replace("t >=", ""))[0]; Miss(q[5], $"f(x) = 2({f})"); Follows(q[6], $"t ≥ {Exact.Num(2 * limit)}"); Fresh(); Miss(q[5], $"f(x) = {f} + 100"); q[6].Type(q[6].Reply.Model); Is(q[6].Got == 3, "the right limit is still right");
             }
         });
+        yield return ("exam-calculus-motion: the answers agree with two trips, driven step by step", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-motion", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr Given(int line, string name) => Expr.Read(Notation.Split(e.Problem[line]).First(o => o.StartsWith(name)).Split('=')[1]); var sOf = Given(1, "s(t) ="); var vOf = Given(2, "d'(t) ="); double S(double t) => sOf.At(_ => t); double Fast(double t) => vOf.At(_ => t);
+                double end = NumbersList(Notation.Split(e.Problem[1]).First(o => o.StartsWith("0 <=")))[1]; double Right(string of) => Expr.Read(b.Q(of).Reply.Model).Value; double When(string of) => NumbersList(Notation.Split(b.Q(of).Ask).First(o => o.StartsWith("t =")))[0];
+                Close(Right("The distance at the start"), S(0), 1e-9, at + "start"); double t1 = When("The speed at a time"), t2 = When("The acceleration at a time"); Close(Right("The speed at a time"), (S(t1 + 1e-4) - S(t1 - 1e-4)) / 2e-4, 1e-5, at + "speed"); Is(Right("The speed at a time") > 0, at + "a speed is positive"); Close(Right("The acceleration at a time"), (S(t2 + 0.01) + S(t2 - 0.01) - 2 * S(t2)) / 1e-4, 1e-5, at + "acceleration");
+                // Drive A in small steps: add every step for the total distance, and note when it goes back.
+                double way = 0, low = 99, high = 0; int parts = 0; bool was = false; for (int i = 0; i < 3000; i++) { double u = end * i / 3000, v = end * (i + 1) / 3000, step = S(v) - S(u); way += Math.Abs(step); if (step < 0) { low = Math.Min(low, u); high = Math.Max(high, v); } if (step < 0 != was) { parts++; was = step < 0; } Is(S(v) > 1.9, at + "the robot never meets the table"); }
+                var home = NumberLine.Read(b.Q("When something moves back").Reply.Model).Pieces.Single(); Close(home.Low, low, 0.004, at + "turns back"); Close(home.High, high, 0.004, at + "turns again"); Is(parts == 2 && high < end - 0.5, at + "two turns"); Close(Right("The total distance with turns"), way, 2e-3, at + "total distance");
+                // Drive B until it stands still: the distance is the sum of speed times time.
+                double top = 0, sum = 0, h = 0.004, t = 0; do { top = Math.Max(top, Fast(t)); sum += Fast(t + h / 2) * h; t += h; } while (Fast(t) > 1e-6); Close(Right("The maximum speed"), top, 1e-3, at + "maximum speed"); Close(Right("The distance when the speed is given"), sum, 1e-3, at + "from P to Q"); Is(Fast(0) == 0 && top < 61, at + "from rest");
+                Is(b.AnswerAll() == 20, at + "20 marks"); seen.Add(string.Join(" ", e.Problem));
+            }
+            Is(seen.Count > 100, $"{seen.Count} different problems");
+        });
+        yield return ("exam-calculus-motion: the scene hides its numbers until they are calculated, and then agrees", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-motion", seed); string at = $"seed {seed}: "; var qs = b.E.Questions; var a = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "t"); var u = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "u"); string[] names = { "Time", "Distance", "Speed" };
+                foreach (var q in qs) { q.Show(); b.Wait(0.05); Is(names.All(n => b.Read(n) == "?") && (a.Visible() ? a : u).Format(1) == "?" && b.E.Scene.Planes.All(o => !o.Numbers), at + "nothing to read off for " + q.Concept); }
+                b.AnswerAll(); double Of(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double Now(string n) => NumbersList(b.Read(n))[0];
+                b.Q("The distance at the start").Prove(); b.Wait(0.02); Close(Now("Distance"), Of("The distance at the start"), 0.01, at + "start"); b.Q("The speed at a time").Prove(); b.Wait(0.02); Close(Now("Speed"), Of("The speed at a time"), 0.01, at + "speed");
+                b.Q("The maximum speed").Prove(); b.Wait(0.02); Close(Now("Speed"), Of("The maximum speed"), 0.051, at + "maximum"); b.Q("The distance when the speed is given").Prove(); b.Wait(0.02); Close(Now("Distance"), Of("The distance when the speed is given"), 0.051, at + "at Q"); Close(Now("Speed"), 0, 0.01, at + "at rest");
+                // A press on Drive takes the robot to the end, and it stops there.
+                b.Press("play"); b.Wait(8); Close(Now("Time"), u.Max, 1e-9, at + "the trip ends");
+            }
+        });
+        yield return ("exam-calculus-motion: the total distance follows from wrong times for turning round", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-motion", seed); string at = $"seed {seed}: "; var back = b.Q("When something moves back"); var s = Expr.Read(Notation.Split(((ExamProblem)b.E).Problem[1]).First(o => o.StartsWith("s(t) =")).Split('=')[1]); double S(double t) => s.At(_ => t); double end = NumbersList(Notation.Split(((ExamProblem)b.E).Problem[1]).First(o => o.StartsWith("0 <=")))[1];
+                string wrong = back.Slips.First(o => o.Code == "acceleration-for-velocity").Typed(); back.Type(wrong); if (!back.Closed) back.Type(wrong); Is(back.Closed && back.Missed, at + "wrong"); double turn = NumbersList(wrong)[1]; var far = b.Q("The total distance with turns");
+                double mine = Math.Abs(S(turn) - S(0)) + Math.Abs(S(end) - S(turn)); if (Math.Abs(mine - Expr.Read(far.Reply.Model).Value) < 0.01) continue; far.Type(Exact.Num(mine, 4)); Is(far.Got == far.Marks && far.Codes.Contains("follow-through"), $"{at}{wrong} then {far.Typed}: {far.Feedback}");
+            }
+        });
         yield return ("exam-calculus-find-cubic: the equations have the points that the problem gives, checked by walking along the graphs", () =>
         {
             var seen = new HashSet<string>();
