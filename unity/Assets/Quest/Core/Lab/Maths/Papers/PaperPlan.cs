@@ -31,13 +31,14 @@ namespace Quest.Lab
                 var half = q.Split('<'); var part = half[0].Split(':'); string mark = part[2].Substring(1);
                 return new PlanQuestion { Number = part[0], Marks = int.Parse(part[1]), Level = part[2][0] - '0', Always = mark.Contains("!"), Never = mark.Contains("x"), Bookwork = mark.Contains("b"), Needs = half.Length < 2 ? new int[0] : half[1].Split(',').Select(n => numbers.IndexOf(n)).ToArray() };
             }).ToArray();
+            foreach (var q in Questions) if (q.Needs.Any(n => Questions[n].Never)) q.Never = true;
         }
 
         /// <summary>
         /// A question needs another one when the marking follows it (Follow), when its words or its memo name it, when it says "hence", or when a value, a name or an
-        /// equation stands only there. When in doubt, it needs it. Add a line here for each new exam problem.
+        /// equation stands only there. When in doubt, it needs it. A new exam problem works without a line here (see Whole), and gives more choice with one.
         /// </summary>
-        public static readonly Plan[] All =
+        static readonly Plan[] written =
         {
             // Algebra
             new Plan(MathsTopic.Algebra, "exam-algebra-garden-path", "1:1:1 2:3:2 3:3:1 4:2:2<3 5:2:1 6:4:3 7:4:3"),
@@ -50,7 +51,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Algebra, "exam-algebra-drone-net", "1:3:2 2:2:1<1 3:3:3 4:3:3<3 5:5:3 6:4:4"),
             new Plan(MathsTopic.Algebra, "exam-algebra-digits-and-powers", "1:4:3 2:2:2<1 3:3:3 4:4:4<3 5:3:3 6:4:4"),
             // Patterns
-            new Plan(MathsTopic.Patterns, "exam-patterns-stadium-block", "1:2:1 2:2:2 3:2:2 4:2:1<2 5:3:3 6:3:3<2 7:4:4<6"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-stadium-block", "1:2:1 2:2:2<1 3:2:2 4:2:1<2 5:3:3 6:3:3<2 7:4:4<6"),
             new Plan(MathsTopic.Patterns, "exam-patterns-tile-border", "1:1:1 2:4:2 3:3:3<2 4:3:3<2 5:4:3<2 6:4:4<2"),
             new Plan(MathsTopic.Patterns, "exam-patterns-diver-depth", "1:4:2 2:3:2<1 3:3:2<2 4:3:3<2 5:3:4<3 6:3:3"),
             new Plan(MathsTopic.Patterns, "exam-patterns-sigma-shelves", "1:2:1 2:3:2 3:5:3 4:4:3<3 5:4:3"),
@@ -66,7 +67,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Functions, "exam-functions-parabola-hyperbola", "1:1:1 2:1:1 3:2:2 4:3:2 5:3:2<4 6:3:3<5 7:3:3<5 8:4:4<5"),
             new Plan(MathsTopic.Functions, "exam-functions-inverse-line", "1:4:3 2:2:2<1 3:1:1<1 4:3:2<1 5:2:2<2,4 6:2:2<4 7.1:1:1<3 7.2:4:4<4,7.1"),
             new Plan(MathsTopic.Functions, "exam-functions-log-graph", "1:1:1 2:1:1 3:2:2 4:2:2<3 5:2:1<4 6:1:2<3 7:2:2<3 8:2:3<3 9:4:3<5"),
-            new Plan(MathsTopic.Functions, "exam-functions-log-inverse", "1:1:1 2:2:2 3:3:2 4:1:1<3 5:2:2<3 6:1:1<3 7:3:2x 8:2:3<3 9:3:4<3"),
+            new Plan(MathsTopic.Functions, "exam-functions-log-inverse", "1:1:1 2:2:2 3:3:2 4:1:1<3 5:2:2<3 6:1:1<1,3 7:3:2x 8:2:3<3 9:3:4<3"),
             new Plan(MathsTopic.Functions, "exam-functions-shift-reflect", "1:2:2 2:2:2 3:3:2<1 4:2:3<1 5:1:1<1 6:5:3 7:5:4"),
             new Plan(MathsTopic.Functions, "exam-functions-mirror-parabola", "1:2:1 2:3:2<1 3:1:1 4:2:3<1 5:3:2<2 6:2:2<2 7:5:4<2"),
             // Finance
@@ -81,10 +82,10 @@ namespace Quest.Lab
             // Calculus
             new Plan(MathsTopic.Calculus, "exam-calculus-first-principles", "1.1:2:2<1.3 1.2:2:2<1.1 1.3:1:2<1.2 2:5:3 3:4:2 4:3:3<1.3 5:2:3<2"),
             new Plan(MathsTopic.Calculus, "exam-calculus-rules", "1.1:3:2 1.2:3:2 1.3:3:2 1.4:4:3 2:3:2<1.1 3.1:3:4<2 3.2:1:2<3.1"),
-            new Plan(MathsTopic.Calculus, "exam-calculus-tangent-road", "1:3:2 2:5:3<1 3:2:2<1 4:4:3<1 5:3:4<1"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-tangent-road", "1:3:2 2:5:3<1 3:2:2<1 4:4:3<1 5:3:4<1,4"),
             new Plan(MathsTopic.Calculus, "exam-calculus-cubic-graph", "1:4:2 2:3:2 3:4:3<1,2 4:3:2 5:3:3<3,4 6:3:4<3"),
             new Plan(MathsTopic.Calculus, "exam-calculus-cubic-concave", "1:4:2 2:2:2 3:4:2 4:3:3<3 5:6:3"),
-            new Plan(MathsTopic.Calculus, "exam-calculus-derivative-graph", "1:2:2 2:1:2 3:2:2 4:2:2<3 5:4:3<1,2 6:5:3 7:3:4"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-derivative-graph", "1:2:2 2:1:2 3:2:2 4:2:2<3 5:4:3<1,2 6:5:3 7:3:4<6"),
             new Plan(MathsTopic.Calculus, "exam-calculus-motion", "1.1:1:1 1.2:2:2 1.3:3:2 1.4:2:2 1.5:4:4<1.3 2.1:3:2 2.2:5:3"),
             new Plan(MathsTopic.Calculus, "exam-calculus-find-cubic", "1:1:1 2:5:3 3:4:2<2 4:5:3 5:4:4"),
             new Plan(MathsTopic.Calculus, "exam-calculus-water-tank", "1.1:4:3 1.2:3:2<1.1 1.3:2:2<1.2 2.1:1:2 2.2:4:3<2.1 2.3:4:3<2.2 2.4:2:4<2.3"),
@@ -97,7 +98,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Probability, "exam-probability-bag-tree", "1:3:2 2:3:2<1 3:3:3 4:1:1 5.1:2:3 5.2:4:4<5.1 5.3:2:2<5.2"),
             new Plan(MathsTopic.Probability, "exam-probability-events", "1:2:2 2.1:1:1 2.2:3:3 2.3:2:3<2.2 2.4:2:3<2.2 3.1:3:3 3.2:3:2<3.1 3.3:3:4<3.2"),
             new Plan(MathsTopic.Probability, "exam-probability-rain-traffic", "1:3:2 2:3:2<1 3:4:3 4:3:3 5.1:3:3 5.2:3:4<5.1"),
-            new Plan(MathsTopic.Probability, "exam-probability-seating", "1:1:1 2:2:2 3:4:3 4:3:3 5:4:3 6:2:2 7:4:4"),
+            new Plan(MathsTopic.Probability, "exam-probability-seating", "1:1:1 2:2:2 3:4:3<1 4:3:3<1 5:4:3<1 6:2:2 7:4:4<1"),
             new Plan(MathsTopic.Probability, "exam-probability-word-letters", "1:2:2 2:3:3 3.1:4:3 3.2:1:2<3.1 3.3:1:1<3.2 4:4:3 5:2:2 6:3:4"),
             // Statistics
             new Plan(MathsTopic.Statistics, "exam-statistics-regression", "1:3:2 2:2:2<1 3:2:2<1 4:1:1 5:2:2<3 6:3:3<1 7:1:2<1 8:2:3<1"),
@@ -110,7 +111,7 @@ namespace Quest.Lab
             // Analytical
             new Plan(MathsTopic.Analytical, "exam-analytical-triangle-farm", "1:2:1 2:3:2 3:2:2 4:4:2 5:4:3<3 6:3:3<2 7:5:4"),
             new Plan(MathsTopic.Analytical, "exam-analytical-parallelogram-roof", "1:2:1 2:2:2<1 3:2:2<1 4:3:3<2 5:4:2 6:3:3<5 7:4:3<6,1 8:3:4<6,1"),
-            new Plan(MathsTopic.Analytical, "exam-analytical-circle-expanded", "1:3:2 2:1:1<1 3:3:2 4:2:2<1 5:1:1<2,4 6:4:3<1 7:6:4<2"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-circle-expanded", "1:3:2 2:1:1<1 3:3:2<1 4:2:2<1 5:1:1<2,4 6:4:3<1 7:6:4<2"),
             new Plan(MathsTopic.Analytical, "exam-mast-and-road", "1:3:2 2:2:1<1 3:3:1<2 4:3:2<3 5:2:2<4 6:4:3<2 7:3:3<2 8:4:4<4"),
             new Plan(MathsTopic.Analytical, "exam-analytical-circle-triangle", "1:1:1 2:4:2<1 3:2:2<2 4:2:2<3 5:2:2<4 6:5:3<4 7:4:4<3"),
             new Plan(MathsTopic.Analytical, "exam-analytical-semicircle", "1:2:1 2:2:2 3:5:3<1,2 4:4:3<1 5:4:2<4 6:3:3<5"),
@@ -130,7 +131,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Trigonometry, "exam-trig-rule-proof", "1.1:2:1b 1.2:1:1b<1.1 2:4:1b 3:3:2 4:4:3 5:4:3<1.2"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-two-dimensions", "1:3:2 2:3:2<1 3:4:3<2 4:4:3<3 5:4:4<2"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-tower-letters", "1:2:2 2:4:3<1 3:3:3<2 4:5:3<1 5:3:2<2 6:3:4<5"),
-            new Plan(MathsTopic.Trigonometry, "exam-trig-net-stage", "1:5:1b 2:2:2 3:2:2<2 4:3:2<2,1 5:4:3<3,4 6:4:3"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-net-stage", "1:5:1b 2:2:2 3:2:2<2 4:3:2<2,1 5:4:3<3,4 6:4:3<2"),
             // Euclid
             new Plan(MathsTopic.Euclid, "exam-euclid-chord-lengths", "1:5:1b 2:3:2 3:1:2<2 4:4:3<2 5:2:1! 6:4:3!<5"),
             new Plan(MathsTopic.Euclid, "exam-euclid-circle-angles", "1:2:2 2:1:1<1 3:2:2<1,2 4:2:2<1 5:3:2<3 6:3:3<5 7:5:3"),
@@ -147,6 +148,19 @@ namespace Quest.Lab
         {
             AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All
         }.SelectMany(x => x).ToDictionary(make => make().Id);
+        /// <summary>One plan for each exam problem, in the order of the papers and from the easiest to the hardest.</summary>
+        public static readonly Plan[] All = makers.Keys.Select(id => written.FirstOrDefault(p => p.Id == id) ?? Whole(id)).ToArray();
+
+        /// <summary>
+        /// The careful plan of a problem that has no line yet: each question needs the one before it, so a paper can only leave out the last ones. A question that the
+        /// problem or a control names is always asked, and a drawing that can't be made while the paper is sealed is never asked, nor are the questions after it.
+        /// </summary>
+        static Plan Whole(string id)
+        {
+            var e = Open(id, 1); var all = e.Questions; string named = string.Join(" ", e.Problem.Concat(e.Controls.Select(c => c.Label)).Concat(e.Controls.OfType<LabChoice>().SelectMany(c => c.Options)));
+            bool Shut(Question q) => q.Check != null && q.Uses.Select(u => e.Controls.FirstOrDefault(c => c.Id == u)).All(c => c == null || !c.Visible() || !c.Enabled());
+            return new Plan(e.Topic, id, string.Join(" ", all.Select((q, i) => $"{q.Number.Substring(2)}:{q.Marks}:{q.Level}{(Shut(q) ? "x" : named.Contains(q.Number) ? "!" : "")}{(q.Ask.Contains("Prove the theorem") ? "b" : "")}{(i > 0 ? "<" + all[i - 1].Number.Substring(2) : "")}")));
+        }
         /// <summary>Opens a problem, or gives null when there is no such problem any more.</summary>
         public static ExamProblem Open(string id, int seed) { if (!makers.TryGetValue(id, out var make)) return null; var e = (ExamProblem)make(); e.Start(seed); return e; }
     }
@@ -214,7 +228,7 @@ namespace Quest.Lab
                 broken += 2 * Math.Abs(total - Marks);
                 if (topics.Length == 4) broken += Math.Max(0, bookwork - Bookwork) + (theorem == 0 ? 5 : 0);      // Paper 2 asks the proof of a theorem
                 bool close = true;
-                for (int i = 0; i < 4; i++) { int off = Math.Abs(10 * level[i] - Levels[i]); if (off > LevelTolerance[i]) close = false; cost += off * off / 200; }
+                for (int i = 0; i < 4; i++) { int off = Math.Abs(10 * level[i] - Levels[i]); cost += off * off / 200; if (off > LevelTolerance[i]) { close = false; cost += 200; } }
                 near = broken == 0 && close; return cost + 100 * broken + left / 8;
             }
         }
@@ -242,6 +256,6 @@ namespace Quest.Lab
             }
             return plans.Select((p, i) => (p.Id, p.Questions.Where((_, k) => asked[i][k]).Select(q => q.Number).ToArray())).ToArray();
         }
-        const int Rounds = 60, Steps = 4000;
+        const int Rounds = 100, Steps = 4000;
     }
 }

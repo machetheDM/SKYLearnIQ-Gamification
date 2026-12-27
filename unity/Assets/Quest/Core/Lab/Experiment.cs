@@ -76,7 +76,7 @@ namespace Quest.Lab
         /// <summary>The paper is handed in, and its questions are marked: the scene speaks again.</summary>
         internal void Unseal() { Sealed = false; message = ""; }
         /// <summary>A text of this problem as it must be read now: in a mock paper the questions have other numbers.</summary>
-        public string Words(string text) => words(text);
+        public string Numbered(string text) => words(text);
 
         /// <summary>Put out the apparatus, and add the controls, readings, table columns and questions.</summary>
         protected abstract void Build();

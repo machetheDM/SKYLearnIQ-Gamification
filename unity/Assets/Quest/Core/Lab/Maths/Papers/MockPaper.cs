@@ -54,8 +54,8 @@ namespace Quest.Lab
         public int Percent => Total == 0 ? 0 : (int)Math.Round(100.0 * Got / Total, MidpointRounding.AwayFromZero);
         /// <summary>How many questions have an answer, right or wrong.</summary>
         public int Answered { get { KeepDrawings(); return Questions.Count(q => q.Answered); } }
-        /// <summary>The marked problems for the results of the learner. It is empty until the paper is handed in.</summary>
-        public IEnumerable<ExamProblem> Marked => Done ? Parts.Select(p => p.Problem) : Enumerable.Empty<ExamProblem>();
+        /// <summary>The number that this paper has in the learner's Progress, or 0 before AddTo.</summary>
+        public int Kept { get; private set; }
 
         MockPaper() { }
 
@@ -68,7 +68,7 @@ namespace Quest.Lab
             return made;
         }
 
-        static PaperPart Part(int number, string id, int seed, string[] asked)
+        internal static PaperPart Part(int number, string id, int seed, string[] asked)
         {
             var e = Plan.Open(id, seed); if (e == null) return null;
             var part = new PaperPart { Number = number, Problem = e, All = e.Questions.ToArray(), Asked = asked };
@@ -137,6 +137,16 @@ namespace Quest.Lab
         }
 
         // ---- the results
+        /// <summary>
+        /// Keeps every problem of a marked paper in the learner's Progress, for the stars and the weak concepts, and gives the number that the paper has there. Before the
+        /// paper is handed in it keeps nothing and gives 0. A second call adds nothing, also after ToText and FromText: so call ToText after it.
+        /// </summary>
+        public int AddTo(Progress progress, DateTime day)
+        {
+            if (!Done || Kept > 0) return Kept;
+            Kept = progress.NextPaper; foreach (var p in Parts) progress.Add(p.Problem, day, Kept); return Kept;
+        }
+
         /// <summary>The marks of each topic, in the order of the paper.</summary>
         public (string name, int got, int marks)[] Topics => Parts.GroupBy(p => p.Topic).Select(g => (g.Key, g.Sum(p => p.Got), g.Sum(p => p.Marks))).ToArray();
         static readonly string[] LevelNames = { "Knowledge", "Routine procedures", "Complex procedures", "Problem solving" };
@@ -172,7 +182,7 @@ namespace Quest.Lab
         public string ToText()
         {
             KeepDrawings();
-            var lines = new List<string> { Head, $"paper {Int(Number)} {Int(Seed)} {Int((int)Math.Ceiling(Left))} {(Done ? 1 : 0)}" };
+            var lines = new List<string> { Head, $"paper {Int(Number)} {Int(Seed)} {Int((int)Math.Ceiling(Left))} {(Done ? 1 : 0)} {Int(Kept)}" };
             foreach (var p in Parts)
             {
                 lines.Add($"part {p.Problem.Id} {Int(p.Problem.Seed)} {string.Join(" ", p.Asked)}");
@@ -187,17 +197,17 @@ namespace Quest.Lab
             if (string.IsNullOrEmpty(text) || text.Length > 200000) return null;
             text = text.Replace("\r", "").TrimEnd(); int end = text.LastIndexOf("\nend ", StringComparison.Ordinal); if (end < 0 || Sum(text.Substring(0, end)) != text.Substring(end + 5)) return null;
             var lines = text.Substring(0, end).Split('\n'); if (lines.Length < 3 || lines[0] != Head) return null;
-            var first = lines[1].Split(' '); if (first.Length != 5 || first[0] != "paper" || !Whole(first[1], out int number) || number < 1 || number > 2 || !Whole(first[2], out int seed) || !Whole(first[3], out int left) || left < 0 || left > Time || first[4] != "0" && first[4] != "1") return null;
-            var paper = new MockPaper { Number = number, Seed = seed, Left = left }; var parts = new List<PaperPart>(); var kept = new List<(string number, string value)>();
+            var first = lines[1].Split(' '); if (first.Length != 6 || first[0] != "paper" || !Whole(first[1], out int number) || number < 1 || number > 2 || !Whole(first[2], out int seed) || !Whole(first[3], out int left) || left < 0 || left > Time || first[4] != "0" && first[4] != "1" || !Whole(first[5], out int kept) || kept < 0 || kept > 0 && first[4] == "0") return null;
+            var paper = new MockPaper { Number = number, Seed = seed, Left = left, Kept = kept }; var parts = new List<PaperPart>(); var answers = new List<(string number, string value)>();
             foreach (string line in lines.Skip(2))
             {
                 var w = line.Split(' ');
                 if (w[0] == "part" && w.Length > 3 && parts.Count < 20 && Whole(w[2], out int own) && own > 0 && Part(parts.Count + 1, w[1], own, w.Skip(3).ToArray()) is PaperPart p) parts.Add(p);
-                else if (w[0] == "answer" && w.Length == 3) kept.Add((w[1], w[2]));
+                else if (w[0] == "answer" && w.Length == 3) answers.Add((w[1], w[2]));
                 else return null;
             }
             paper.Parts = parts.ToArray(); if (paper.Total != PaperPlan.Marks || parts.Any(p => MathsTopic.PaperOf(p.Topic) != number)) return null;
-            foreach (var (n, value) in kept) { var p = parts.FirstOrDefault(x => x.Questions.Any(q => q.Number == n)); if (p == null || !Unpack(p, p.Questions.First(q => q.Number == n), value)) return null; }
+            foreach (var (n, value) in answers) { var p = parts.FirstOrDefault(x => x.Questions.Any(q => q.Number == n)); if (p == null || !Unpack(p, p.Questions.First(q => q.Number == n), value)) return null; }
             if (first[4] == "1" || left == 0) paper.HandIn();
             return paper;
         }
