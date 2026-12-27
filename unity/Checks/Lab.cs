@@ -70,7 +70,7 @@ public static partial class LabTests
     /// <summary>On a wide screen and on a phone, no name on a plane covers another one.</summary>
     static void NamesApart(Experiment e, string when)
     {
-        if (e.Subject != "Mathematics") return;
+        if (e.Scene.Planes.Count == 0) return;
         foreach (var (w, h) in new[] { (390.0, 328.0), (680.0, 584.0) }) { e.Scene.View(w, h); e.Step(0.02); foreach (var p in e.Scene.Planes) Is(p.Overlap() < 40, $"{e.Id} {when}: names cover each other on a screen of {w} by {h}: {p.Overlap():0}"); }
     }
 
@@ -97,6 +97,12 @@ public static partial class LabTests
             Is(q.Options.Distinct().Count() == q.Options.Length, at + ": two options are the same");
         }
         if (q.IsNumber) Is(false, at + ": use Reply.Rounded or Reply.Exact, not Answer, in Mathematics");
+        NewerAnswer(e, q, at);
+    }
+
+    /// <summary>The rules for typed mathematics, lines in order, gaps and drawings. They hold for every subject.</summary>
+    static void NewerAnswer(Experiment e, Question q, string at)
+    {
         if (q.Reply != null)
         {
             Is(q.Reply.Judge(q.Reply.Model).Is == Judged.Right, $"{at}: the answer {q.Reply.Model} does not mark itself right: {q.Reply.Judge(q.Reply.Model).Help}");
@@ -159,8 +165,9 @@ public static partial class LabTests
                 string at = $"{id}, question '{q.Concept}'";
                 Is(q.Marks >= 1 && q.Concept != "" && q.Ask != "", at);
                 Is((q.IsNumber ? 1 : 0) + (q.Options.Length > 1 ? 1 : 0) + (q.Reply != null ? 1 : 0) + (q.Steps != null ? 1 : 0) + (q.Gaps != null ? 1 : 0) + (q.Check != null ? 1 : 0) == 1, at + ": give one kind of answer: Answer, Options, Reply, Steps, Gaps or Check");
-                if (e.Subject == "Mathematics") MathsQuestion(e, q, at); else
-                if (q.IsNumber)
+                if (e.Subject == "Mathematics") MathsQuestion(e, q, at);
+                else if (q.Reply != null || q.Steps != null || q.Gaps != null || q.Check != null) { NewerAnswer(e, q, at); Is(q.Uses.All(u => e.Controls.Any(c => c.Id == u)), at + ": Uses names a control that doesn't exist"); }
+                else if (q.IsNumber)
                 {
                     double a = q.Answer(); Is(!double.IsNaN(a) && !double.IsInfinity(a), at + ": the answer is " + a);
                     foreach (var s in q.Slips) Is(s.Value != null && Math.Abs(s.Value() - a) > Math.Max(Math.Abs(a) * q.Within, q.WithinAmount) * 0.999 || e.Table.Rows.Count == 0, $"{at}: the slip {s.Code} is the same as the answer");

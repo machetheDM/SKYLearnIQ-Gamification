@@ -1,6 +1,7 @@
 // node tools/maths-shots.js <out> <id pattern> [sizes] [questions as 0,2,3 | none] : pictures of Mathematics activities and problems.
 // For each one: the first page, the scene, every question before it is answered (with Show), and after the right answer (with
 // Prove). It also reports page errors, and text that is wider than its box. Needs web/build.sh first. SEED=5 gives other values.
+// ANY=1 takes Physical Sciences items too, for those that use the plane or the newer kinds of answers.
 // PRESS="press next; set a 2; run 3" does steps before the picture of the scene. TOUR=1 also takes every option of every choice.
 const { chromium } = require("playwright"), { spawn } = require("child_process"), fs = require("fs"), path = require("path");
 (async () => {
@@ -14,8 +15,8 @@ const { chromium } = require("playwright"), { spawn } = require("child_process")
       const [width, height] = size.split("x").map(Number), page = await browser.newPage({ viewport: { width, height } }), tag = width < 700 ? "phone" : "wide"; let errors = [];
       page.on("pageerror", e => errors.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/ERR_|fonts\.g/.test(m.text())) errors.push(m.text()); });
       await page.goto(`http://localhost:${port}/`, { waitUntil: "commit" }); await page.waitForFunction(() => window.labTest, null, { timeout: 60000 });
-      const ids = (await page.evaluate(() => labTest.list().filter(e => e.subject === "Mathematics").map(e => e.id))).filter(i => new RegExp(filter).test(i));
-      if (!ids.length) console.log("no Mathematics item matches", filter);
+      const ids = (await page.evaluate(any => labTest.list().filter(e => any || e.subject === "Mathematics").map(e => e.id), !!process.env.ANY)).filter(i => new RegExp(filter).test(i));
+      if (!ids.length) console.log("no item matches", filter);
       for (const id of ids) {
         const shot = async k => { await page.waitForTimeout(250); await page.screenshot({ path: `${out}/${id}-${tag}-${k}.png` }); };
         const wide = async where => { const w = await page.evaluate(() => [...document.querySelectorAll("#panel *,#readings div,#formula")].filter(e => e.offsetParent && e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map(e => e.textContent.slice(0, 40)).slice(0, 3)); if (w.length) errors.push(`${where}: too wide: ${w.join(" / ")}`); };

@@ -47,8 +47,10 @@ namespace Quest.Lab
         public double Pixels = 3;
         /// <summary>The colour inside a closed shape, or null for none.</summary>
         public string Inside; public double Alpha = 0.3;
+        /// <summary>For a line with many points: it is drawn again only when this text changes, and the points are not compared.</summary>
+        public string Stamp;
         internal Shape Fill;
-        internal override string State() => string.Join(" ", Points.Select(q => $"{q.x:0.#####},{q.y:0.#####}")) + Closed + Dashed + Arrow + Pixels + Inside;
+        internal override string State() => Stamp ?? string.Join(" ", Points.Select(q => $"{q.x:0.#####},{q.y:0.#####}")) + Closed + Dashed + Arrow + Pixels + Inside;
         internal override void Draw(Plane p)
         {
             Way.Clear(); var all = Points.ToList(); if (Closed && all.Count > 2) all.Add(all[0]);
