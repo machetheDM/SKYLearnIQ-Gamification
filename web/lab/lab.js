@@ -179,7 +179,7 @@ function questions(s) {
     + (q.feedback ? `<div class="feedback ${q.closed ? (q.got ? "good" : "bad") : ""}" role="status">${T(q.feedback)}${q.closed ? `<br><b>${q.got} of ${q.marks} ${q.marks === 1 ? "mark" : "marks"}</b>` : ""}${q.working.length ? `<ul>${list(q.working)}</ul>` : ""}</div>` : "")
       + (q.prove ? `<button type="button" class="show" id="qp-${i}" data-prove="${i}">See why in the scene</button>` : "")
       + (shownAt === i ? `<p id="say" role="status">${T(s.message)}</p>` : "") + `</div>`).join("")
-    + (sit ? `<div class="pair big">${sit.i ? `<button type="button" data-turn="-1">Previous question</button>` : ""}${sit.i < P.parts.length - 1 ? `<button type="button" class="main" data-turn="1">Next question</button>` : sit.done ? "" : `<button type="button" class="main" data-end="1">Hand in</button>`}</div>`
+    + (sit ? `<div class="pair big">${sit.i ? `<button type="button" data-turn="-1">Previous question</button>` : ""}${sit.i < P.parts.length - 1 ? `<button type="button" class="main" data-turn="1">Next question</button>` : `<button type="button" class="main" data-end="1">${sit.done ? "Back to my marks" : "Hand in"}</button>`}</div>`
       : s.finished ? `<p id="total">${s.got} of ${s.total} marks (${s.percent}%)</p><button type="button" class="main wide" id="copy">Copy my results</button><button type="button" class="wide" id="again">Do it again with new values</button><p id="copied" role="status"></p>${m ? starLine() : ""}` : "");
   for (const id in texts) if ($(id) && !$(id).disabled) { $(id).value = texts[id]; if ($(id).dataset.see) see($(id)); }
   if (focus && $(focus)) $(focus).focus({ preventScroll: true });
@@ -202,7 +202,7 @@ $("questions").addEventListener("click", e => { const b = e.target.closest("butt
   if (b.closest(".uses")) pressed(b);
   else if (d.key) key(b);
   else if (d.turn) go(sit.i + +d.turn);
-  else if (d.end) location.hash = "mock-end-" + P.n;
+  else if (d.end) location.hash = sit.done ? backTo : "mock-end-" + P.n;
   else if (d.clear) cleared(+d.clear);
   else if (writing() && d.in !== undefined) keepAnswer(d.q, [...q().placed, +d.in].join());
   else if (writing() && d.out !== undefined) keepAnswer(d.q, q().placed.filter(k => k !== +d.out).join());
@@ -326,7 +326,7 @@ function sheet(html, back, to, name = "Mock papers") {
 const wait = (title, say) => { sheet(`<h2 id="paper-name" tabindex="-1">${title}</h2><p>${say}</p>`, "", ""); $("live").textContent = `${title} ${say}`; return painted(); };
 
 function papers(say = "") {
-  const open = [1, 2].map(openPaper), done = results(), about = n => [...new Set(all.filter(e => e.subject === "Mathematics" && e.paper === n).map(e => e.topic))].join(", ");
+  const open = [1, 2].map(openPaper), done = results(), about = n => [...new Set(all.filter(e => e.subject === "Mathematics" && e.paper === n).map(e => e.topic))].join("; ");
   const card = n => { const o = open[n - 1]; return `<section class="note" aria-labelledby="mock-${n}"><h3 id="mock-${n}">Paper ${n}</h3><p>${T(about(n))}.</p>`
     + (o ? `<button type="button" class="main" data-on="${n}">Go on with Paper ${n} (${time(o.left)} left)</button><p class="soft">${o.answered} of ${o.count} questions have an answer.</p>` : `<button type="button" class="main" data-start="${n}">Start Paper ${n}</button>`) + `</section>`; };
   sheet(`<h2 id="paper-name" tabindex="-1">Mock papers</h2><p>A mock paper is practice for the exam. It has the marks and the time of a real Mathematics paper.</p>`

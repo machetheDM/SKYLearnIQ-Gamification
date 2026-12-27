@@ -149,3 +149,12 @@
 .star { width: 22px; height: 22px; margin-right: 8px; flex-shrink: 0; }
 .quest .star-text { flex-shrink: 1; font-size: 15px; color: #475569; white-space: normal; }
 .quest .star-paper { font-size: 18px; margin-top: 10px; }
+
+/* The bar of a mock paper */
+.paper-bar { flex-shrink: 0; padding: 6px 16px; background-color: #FFFFFF; border-bottom-width: 1px; border-bottom-color: #CBD5E1; }
+.wide .paper-bar { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.paper-row { flex-direction: row; align-items: center; margin: 2px 0; }
+.tall .paper-row { justify-content: space-between; }
+.quest .clock { font-size: 24px; color: #1D4ED8; margin-right: 10px; }
+.quest .paper-count { margin-right: 14px; }
+.paper-map { flex-basis: auto; flex-grow: 0; width: 100%; max-height: 260px; }
