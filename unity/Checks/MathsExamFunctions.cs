@@ -329,6 +329,43 @@ public static partial class LabTests
                 var b = new Bench(id, seed); b.Q(zero).Type("(1.5 ; 0)"); b.Q(zero).Type("(1.5 ; 0)"); Bench.Answer(b.Q("The asymptote of the inverse")); var draw = b.Q("Draw the graph of the inverse"); draw.Solve(); b.Pick("point", "K, on the `y`-axis").Set("py", 1.5); draw.CheckDrawing(); Is(draw.Got == draw.Marks, $"seed {seed}: K follows from B, but {draw.Feedback}");
             }
         });
+        yield return ("exam-functions-draw-graphs: the answers are right when the two graphs are searched", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-draw-graphs", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); FunctionsSlips(e, at); var h = FunctionsRead(AlgebraIn(e.Problem[1])[0]); var g = FunctionsRead(AlgebraIn(e.Problem[2])[0]);
+                // The asymptotes of h: the place where it jumps, and the height far away. The drawing takes them from its solution.
+                double jump = Enumerable.Range(-20, 41).Single(i => !Expr.Real(h(i))), far = Math.Round(h(1e7), 4), low = Math.Round(Math.Min(g(-90), g(90)), 6), x0 = FunctionsZeros(h, -9.0137, 9, 0.05).Single(), r0 = FunctionsZeros(g, -6.0137, 6).Single();
+                AlgebraTruth(at, Q("Domain of a hyperbola"), x => Expr.Real(h(x))); var B = NumbersIn(Q("y-intercept of a hyperbola").Reply.Model); Close(B.x, 0, 1e-9, at + "B"); Close(B.y, h(0), 1e-9, at + "B"); var A = NumbersIn(Q("x-intercept of a hyperbola").Reply.Model); Close(A.x, x0, 1e-6, at + "A"); Close(A.y, 0, 1e-9, at + "A"); Is((x0 - jump) * jump < 0, at + "both intercepts are on one part");
+                var less = Q("An inequality read from a hyperbola"); string rule = AlgebraIn(less.Ask).Last(), rel = rule.Split(' ')[1]; double k = Expr.Read(rule.Split(' ')[2]).Value; AlgebraTruth(at, less, x => Expr.Real(h(x)) && (rel == "<" ? h(x) < k - 1e-9 : rel == ">" ? h(x) > k + 1e-9 : rel == "<=" ? h(x) <= k + 1e-9 : h(x) >= k - 1e-9)); Is(FunctionsZeros(x => h(x) - k, -9.0137, 9, 0.05).Count == 1, at + "the line cuts the graph once");
+                // Stretched graphs: take many heights of g, multiply them, and look which ones are there.
+                var heights = Enumerable.Range(-400, 801).Select(i => g(i / 20.0)).ToArray(); var range = Q("The range of a·f(x)"); double m = Expr.Read(AlgebraIn(range.Ask)[1].Split('=')[1].Replace("* g(x)", "")).Value; var ys = NumberLine.Read(range.Reply.Model.Replace("y", "x")); foreach (double y in heights) Is(ys.Has(m * y) || Math.Abs(m * (y - low)) < 1e-9, at + "a height of w"); Is(ys.Pieces.Count == 1 && !ys.Has(m * low) && ys.Has(m * (low + 0.001)) && !ys.Has(m * (low - 0.001)), at + "the end of the range");
+                var miss = Q("A stretched graph that misses a line"); double c = Expr.Read(AlgebraIn(miss.Ask).Last().Split('=')[1]).Value; var free = NumberLine.Read(miss.Reply.Model.Replace("a", "x")); Is(!free.Has(0), at + "a is not 0");
+                foreach (double f in Enumerable.Range(-72, 145).Where(i => i != 0).Select(i => i / 24.0)) { double y = c / f; bool meets = y > low + 1e-9; Is(free.Has(f) == !meets, $"{at}a = {f}"); if (seed <= 40 && meets && y < 1e5) Close(f * g(Seek(g, y, -40, 40)), c, 1e-6, at + "the graph meets the line there"); }
+                seen.Add(e.Problem[1] + e.Problem[2] + less.Ask + range.Ask + miss.Ask); kinds.Add($"{jump > 0}{far > 0}{g(1) > g(0)}{c > 0}"); if (seed > 60) continue;
+
+                // The drawing of h: closed before the ribbons are right, one mark for each point, and T on the wrong part is wrong.
+                var ribbons = Q("Draw the asymptotes of a hyperbola"); var drawH = Q("Draw a hyperbola"); var drawG = Q("Draw an exponential graph"); drawH.CheckDrawing(); Is(drawH.Codes.Count == 0 && !b.E.Controls.First(o => o.Id == "tx").Visible(), at + "first the ribbons"); b.Set("v", jump); ribbons.CheckDrawing(); Is(!ribbons.Closed, at + "one ribbon is wrong"); b.Set("w", far); ribbons.CheckDrawing(); Is(ribbons.Closed && ribbons.Got > 0, at + "the ribbons");
+                b.Wait(0.04); Is(e.Scene.Handles.Count(o => o.Visible) == 3, at + "three sweets to move"); b.Set("ax", x0).Set("by", h(0)); double T(int side) => Enumerable.Range(1, 40).Select(i => jump + side * i / 2.0).First(x => x != 0 && x != Math.Round(x0, 4) && Math.Abs(x) <= 5.5 && Math.Abs(h(x)) <= 5.5 && Math.Abs(h(x) * 2 - Math.Round(h(x) * 2)) < 1e-9);
+                int same = -Math.Sign(jump); bool near = Enumerable.Range(1, 40).Select(i => jump + same * i / 2.0).Any(x => x != 0 && Math.Abs(x) <= 5.5 && Math.Abs(h(x)) <= 5.5 && Math.Abs(h(x) * 2 - Math.Round(h(x) * 2)) < 1e-9 && Math.Abs(x - x0) > 0.1); double t = near ? T(same) : 0; if (near) { b.Set("tx", t).Set("ty", h(t)); drawH.CheckDrawing(); Is(drawH.Codes.Last() == "one-part-only", at + "T on the same part"); }
+                t = T(-same); b.Set("tx", t).Set("ty", h(t)); var red = e.Scene.Shapes; drawH.CheckDrawing(); Is(drawH.Closed && drawH.Got > 0, $"{at}the drawing of h: {drawH.Feedback}");
+                b.Pick("cake", "Cake 2: `g`").Wait(0.04); Is(e.Scene.Handles.Count(o => o.Visible) == 3, at + "a ribbon and two sweets"); b.Set("u", low).Set("dy", g(0)).Set("cx", -r0); drawG.CheckDrawing(); Is(drawG.Codes.Last() == "increasing-or-decreasing", at + "the wrong side"); b.Set("cx", r0); drawG.CheckDrawing(); Is(drawG.Closed && drawG.Got == 2, $"{at}the drawing of g: {drawG.Feedback}");
+                foreach (var (x, y) in new[] { (x0, 0), (0, h(0)), (r0, 0), (0, g(0)), (jump, far), (0, k), (0, c), (0, m * low) }) Is(e.Scene.Planes[0].Inside(x, y), at + "a point is outside the cake");
+            }
+            Is(seen.Count > 150 && kinds.Count >= 14, $"only {seen.Count} different problems and {kinds.Count} kinds");
+        });
+        yield return ("exam-functions-draw-graphs: the red line is the graph when the points are right, and a wrong intercept still earns the drawing", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-draw-graphs", first = "y-intercept of a hyperbola"; var b = new Bench(id, seed); var e = (ExamProblem)b.E; var h = FunctionsRead(AlgebraIn(e.Problem[1])[0]); var g = FunctionsRead(AlgebraIn(e.Problem[2])[0]); var plane = e.Scene.Planes[0];
+                // The red shape follows the true graph: every point of the thin tube is near it.
+                void Red(Func<double, double> f, string what) { b.Wait(0.04); var red = e.Scene.Shapes.Where(s => s.Visible && s.Colour == "DC2626" && s.Points.Length > 600).ToArray(); Is(red.Length == 1, $"seed {seed}: {red.Length} red lines for {what}"); for (int i = 0; i + 2 < red[0].Points.Length; i += 30) { var (x, y) = plane.Of(new V3(red[0].Points[i], red[0].Points[i + 1], red[0].Points[i + 2])); double least = Enumerable.Range(-10, 21).Min(j => { double u = x + j * 0.02, d = f(u) - y; return Expr.Real(d) ? Math.Sqrt(d * d + j * j * 0.0004) : 9; }); Is(least < 0.25, $"seed {seed}: the red line of {what} at {x:0.00} is {least:0.00} from the graph"); } }
+                Bench.Answer(b.Q("Draw the asymptotes of a hyperbola")); b.Q("Draw a hyperbola").Solve(); Red(h, "h"); b.Q("Draw an exponential graph").Solve(); Red(g, "g");
+                b.Q(first).Type("(0 ; 5.5)"); b.Q(first).Type("(0 ; 5.5)"); if (b.Q(first).Got > 0) continue; b.Q("Draw a hyperbola").Solve(); b.Set("by", 5.5); b.Q("Draw a hyperbola").CheckDrawing(); Is(b.Q("Draw a hyperbola").Got == 3, $"seed {seed}: B follows from the wrong y-intercept, but {b.Q("Draw a hyperbola").Feedback}");
+            }
+        });
         yield return ("exam-functions-shift-reflect: the answers are right when the graphs are searched", () =>
         {
             var seen = new HashSet<string>(); var kinds = new HashSet<string>();
