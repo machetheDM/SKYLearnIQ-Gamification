@@ -35,7 +35,11 @@ namespace Quest.Lab
         public readonly Table Table = new Table();
         public readonly List<Question> Questions = new List<Question>();
         /// <summary>A short message about what just happened or what to do next.</summary>
-        public string Message = "";
+        public string Message { get => Sealed ? "" : words(message); set => message = value; }
+        string message = "";
+        /// <summary>A mock paper is being written with this problem. The scene moves as always, but it says nothing, and what waits for a closed question stays shut.</summary>
+        public bool Sealed { get; private set; }
+        Func<string, string> words = t => t;
         /// <summary>The equation that the scene shows now, in mathematics between ` signs. It stands large at the foot of the scene.</summary>
         public Func<string> Formula;
         /// <summary>The Mathematics paper that asks this topic, or 0.</summary>
@@ -62,6 +66,17 @@ namespace Quest.Lab
             foreach (var d in Controls.GroupBy(c => c.Id).Where(g => g.Count() > 1 || g.Key == "")) throw new InvalidOperationException($"{Id}: control ids must be different and not empty ({d.Key}).");
             Step(0);
         }
+
+        /// <summary>For a mock paper: seals every question. Words changes the numbers of the questions in a text to those of the paper.</summary>
+        internal void Seal(Func<string, string> words)
+        {
+            Sealed = true; this.words = words; foreach (var q in Questions) q.Seal(words);
+            foreach (var c in Controls) { c.Label = words(c.Label); if (c is LabChoice h) h.Options = h.Options.Select(words).ToArray(); if (c is LabButton b && b.Text is Func<string> text) b.Text = () => words(text()); }
+        }
+        /// <summary>The paper is handed in, and its questions are marked: the scene speaks again.</summary>
+        internal void Unseal() { Sealed = false; message = ""; }
+        /// <summary>A text of this problem as it must be read now: in a mock paper the questions have other numbers.</summary>
+        public string Words(string text) => words(text);
 
         /// <summary>Put out the apparatus, and add the controls, readings, table columns and questions.</summary>
         protected abstract void Build();

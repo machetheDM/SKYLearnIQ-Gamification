@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Quest.Lab
+{
+    /// <summary>One question of an exam problem, as the plan of a paper sees it.</summary>
+    class PlanQuestion
+    {
+        /// <summary>The number in the problem without "1.", such as 2.1 for question 1.2.1.</summary>
+        public string Number = "";
+        public int Marks, Level;
+        /// <summary>Always: the problem, or a control of its scene, names this question. Never: it can't be answered while the paper is sealed. Bookwork: a proof to know by heart.</summary>
+        public bool Always, Never, Bookwork;
+        /// <summary>The earlier questions that this one can't do without.</summary>
+        public int[] Needs = new int[0];
+    }
+
+    /// <summary>
+    /// What a mock paper may do with one exam problem. In Questions, "4:2:3!&lt;1,2" is question 1.4 with 2 marks at level 3. ! means that the paper always asks it,
+    /// x never, b that it is bookwork, and &lt; that it is asked only together with 1.1 and 1.2. The tests compare this with the problems.
+    /// </summary>
+    class Plan
+    {
+        public readonly string Topic, Id; public readonly PlanQuestion[] Questions;
+        Plan(string topic, string id, string questions)
+        {
+            Topic = topic; Id = id; var all = questions.Split(' '); var numbers = all.Select(q => q.Split(':')[0]).ToList();
+            Questions = all.Select(q =>
+            {
+                var half = q.Split('<'); var part = half[0].Split(':'); string mark = part[2].Substring(1);
+                return new PlanQuestion { Number = part[0], Marks = int.Parse(part[1]), Level = part[2][0] - '0', Always = mark.Contains("!"), Never = mark.Contains("x"), Bookwork = mark.Contains("b"), Needs = half.Length < 2 ? new int[0] : half[1].Split(',').Select(n => numbers.IndexOf(n)).ToArray() };
+            }).ToArray();
+        }
+
+        /// <summary>
+        /// A question needs another one when the marking follows it (Follow), when its words or its memo name it, when it says "hence", or when a value, a name or an
+        /// equation stands only there. When in doubt, it needs it. Add a line here for each new exam problem.
+        /// </summary>
+        public static readonly Plan[] All =
+        {
+            // Algebra
+            new Plan(MathsTopic.Algebra, "exam-algebra-garden-path", "1:1:1 2:3:2 3:3:1 4:2:2<3 5:2:1 6:4:3 7:4:3"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-two-pumps", "1:2:1 2:2:1 3:3:2 4:3:2 5:2:2<4 6:4:3 7:4:4"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-safe-depth", "1:2:1 2:4:2 3:2:3<2 4:4:3<1 5:4:2 6:3:4"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-hidden-quadratic", "1:1:1 2:3:2 3:3:3<1,2 4:4:3 5:4:3 6:4:4<1"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-ladder-surd", "1:3:2 2:2:1 3:4:3 4:1:2<3 5:4:3 6:5:4"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-two-paths", "1:1:1 2:1:1 3:3:2<1,2 4:1:2<3 5:2:2<3 6:4:4 7:5:3 8:1:2<7"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-surd-tiles", "1:3:2 2:2:2 3:2:4<2 4:5:3 5:4:3<4 6:4:3"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-drone-net", "1:3:2 2:2:1<1 3:3:3 4:3:3<3 5:5:3 6:4:4"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-digits-and-powers", "1:4:3 2:2:2<1 3:3:3 4:4:4<3 5:3:3 6:4:4"),
+            // Patterns
+            new Plan(MathsTopic.Patterns, "exam-patterns-stadium-block", "1:2:1 2:2:2 3:2:2 4:2:1<2 5:3:3 6:3:3<2 7:4:4<6"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-tile-border", "1:1:1 2:4:2 3:3:3<2 4:3:3<2 5:4:3<2 6:4:4<2"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-diver-depth", "1:4:2 2:3:2<1 3:3:2<2 4:3:3<2 5:3:4<3 6:3:3"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-sigma-shelves", "1:2:1 2:3:2 3:5:3 4:4:3<3 5:4:3"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-savings-chain", "1:2:2 2:1:1<1 3:2:2<2 4:4:3<1 5:5:3<2 6:3:4<2"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-converge-x", "1:3:2! 2:2:2<1 3:2:1<1 4:3:4<1 5:4:3! 6:3:3<5"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-bounce-forever", "1:2:1 2:4:3 3:4:3 4:2:3 5:4:4 6:3:3"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-two-in-one", "1:2:1! 2:3:2 3:6:3 4:5:3 5:4:4"),
+            // Functions
+            new Plan(MathsTopic.Functions, "exam-functions-line-parabola", "1:3:1 2:2:2 3:1:1<2 4:3:2<1 5:2:2<1 6:4:3<4 7:2:3<6 8:2:4<4"),
+            new Plan(MathsTopic.Functions, "exam-functions-hyperbola", "1:2:1 2:1:1<1 3:2:2 4:3:3<3 5:2:2<1 6:3:3<5 7:2:2<1 8:2:4"),
+            new Plan(MathsTopic.Functions, "exam-functions-exponential-parabola", "1:3:2 2:1:1<1 3:2:3<1 4:2:3<1 5:1:1 6:4:3<1 7:2:2<6 8:2:4<6"),
+            new Plan(MathsTopic.Functions, "exam-functions-hyperbola-line", "1:5:2 2:1:1<1 3:2:2<1 4:2:3<3 5:2:2<1 6:5:3<1 7:3:4<1"),
+            new Plan(MathsTopic.Functions, "exam-functions-parabola-hyperbola", "1:1:1 2:1:1 3:2:2 4:3:2 5:3:2<4 6:3:3<5 7:3:3<5 8:4:4<5"),
+            new Plan(MathsTopic.Functions, "exam-functions-inverse-line", "1:4:3 2:2:2<1 3:1:1<1 4:3:2<1 5:2:2<2,4 6:2:2<4 7.1:1:1<3 7.2:4:4<4,7.1"),
+            new Plan(MathsTopic.Functions, "exam-functions-log-graph", "1:1:1 2:1:1 3:2:2 4:2:2<3 5:2:1<4 6:1:2<3 7:2:2<3 8:2:3<3 9:4:3<5"),
+            new Plan(MathsTopic.Functions, "exam-functions-log-inverse", "1:1:1 2:2:2 3:3:2 4:1:1<3 5:2:2<3 6:1:1<3 7:3:2x 8:2:3<3 9:3:4<3"),
+            new Plan(MathsTopic.Functions, "exam-functions-shift-reflect", "1:2:2 2:2:2 3:3:2<1 4:2:3<1 5:1:1<1 6:5:3 7:5:4"),
+            new Plan(MathsTopic.Functions, "exam-functions-mirror-parabola", "1:2:1 2:3:2<1 3:1:1 4:2:3<1 5:3:2<2 6:2:2<2 7:5:4<2"),
+            // Finance
+            new Plan(MathsTopic.Finance, "exam-finance-price-rise", "1:3:2 2:2:1 3:4:3<2 4:4:2<2 5:3:3 6:4:4<2"),
+            new Plan(MathsTopic.Finance, "exam-finance-tractor", "1:2:1 2:2:2 3:3:2<2 4:3:3<3 5:3:2 6:3:4 7:4:3"),
+            new Plan(MathsTopic.Finance, "exam-finance-sinking-fund", "1:4:2 2:2:1 3:5:3<2 4:2:2<3 5:5:4<3"),
+            new Plan(MathsTopic.Finance, "exam-finance-home-loan", "1:5:3 2:5:2 3:3:2<2 4:4:4<3 5:2:2<4"),
+            new Plan(MathsTopic.Finance, "exam-finance-two-banks", "1:2:1 2:3:2<1 3:4:3<2 4:3:2 5:2:1<4 6:4:4<4"),
+            new Plan(MathsTopic.Finance, "exam-finance-changing-rate", "1:2:1 2:4:2 3:2:1<2 4:3:2<2 5:4:3<4 6:5:4<4"),
+            new Plan(MathsTopic.Finance, "exam-finance-how-long", "1:4:2 2:2:1<1 3:5:3 4:4:3<3 5:3:2 6:2:4"),
+            new Plan(MathsTopic.Finance, "exam-finance-late-start", "1:2:1 2:5:3<1 3:4:3 4:2:2<3 5:3:3<2,4 6:4:4<5"),
+            // Calculus
+            new Plan(MathsTopic.Calculus, "exam-calculus-first-principles", "1.1:2:2<1.3 1.2:2:2<1.1 1.3:1:2<1.2 2:5:3 3:4:2 4:3:3<1.3 5:2:3<2"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-rules", "1.1:3:2 1.2:3:2 1.3:3:2 1.4:4:3 2:3:2<1.1 3.1:3:4<2 3.2:1:2<3.1"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-tangent-road", "1:3:2 2:5:3<1 3:2:2<1 4:4:3<1 5:3:4<1"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-cubic-graph", "1:4:2 2:3:2 3:4:3<1,2 4:3:2 5:3:3<3,4 6:3:4<3"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-cubic-concave", "1:4:2 2:2:2 3:4:2 4:3:3<3 5:6:3"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-derivative-graph", "1:2:2 2:1:2 3:2:2 4:2:2<3 5:4:3<1,2 6:5:3 7:3:4"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-motion", "1.1:1:1 1.2:2:2 1.3:3:2 1.4:2:2 1.5:4:4<1.3 2.1:3:2 2.2:5:3"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-find-cubic", "1:1:1 2:5:3 3:4:2<2 4:5:3 5:4:4"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-water-tank", "1.1:4:3 1.2:3:2<1.1 1.3:2:2<1.2 2.1:1:2 2.2:4:3<2.1 2.3:4:3<2.2 2.4:2:4<2.3"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-rectangle-under-curve", "1:3:2 2:4:3<1 3:5:3 4:3:3 5:5:4<4"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-filling-dam", "1.1:3:2 1.2:2:2 1.3:3:2 1.4:2:3 1.5:2:4<1.3,1.4 2.1:3:3 2.2:2:2<2.1 2.3:2:2<2.1"),
+            // Probability
+            new Plan(MathsTopic.Probability, "exam-probability-venn-sports", "1:1:1 2:3:2<1 3:3:3<2 4:2:2<3 5:2:2<3 6.1:3:2<3 6.2:2:3<6.1 7:3:4<6.2"),
+            new Plan(MathsTopic.Probability, "exam-probability-pin-codes", "1:2:1 2:2:2 3:4:3 4:2:2<2,3 5:3:3<1 6:2:3<3 7:4:4"),
+            new Plan(MathsTopic.Probability, "exam-probability-table", "1:1:1 2:3:2<1 3:3:2<2 4:2:2<2 5.1:1:2 5.2:2:2<5.1 5.3:2:3<5.2 6:5:4"),
+            new Plan(MathsTopic.Probability, "exam-probability-bag-tree", "1:3:2 2:3:2<1 3:3:3 4:1:1 5.1:2:3 5.2:4:4<5.1 5.3:2:2<5.2"),
+            new Plan(MathsTopic.Probability, "exam-probability-events", "1:2:2 2.1:1:1 2.2:3:3 2.3:2:3<2.2 2.4:2:3<2.2 3.1:3:3 3.2:3:2<3.1 3.3:3:4<3.2"),
+            new Plan(MathsTopic.Probability, "exam-probability-rain-traffic", "1:3:2 2:3:2<1 3:4:3 4:3:3 5.1:3:3 5.2:3:4<5.1"),
+            new Plan(MathsTopic.Probability, "exam-probability-seating", "1:1:1 2:2:2 3:4:3 4:3:3 5:4:3 6:2:2 7:4:4"),
+            new Plan(MathsTopic.Probability, "exam-probability-word-letters", "1:2:2 2:3:3 3.1:4:3 3.2:1:2<3.1 3.3:1:1<3.2 4:4:3 5:2:2 6:3:4"),
+            // Statistics
+            new Plan(MathsTopic.Statistics, "exam-statistics-regression", "1:3:2 2:2:2<1 3:2:2<1 4:1:1 5:2:2<3 6:3:3<1 7:1:2<1 8:2:3<1"),
+            new Plan(MathsTopic.Statistics, "exam-statistics-deviation", "1:2:1 2:1:1<1 3:2:2<2 4:3:2<2 5:2:3<2 6:4:4<1 7:3:3<1 8:1:3<1"),
+            new Plan(MathsTopic.Statistics, "exam-statistics-box-plots", "1:2:1 2:3:2 3:2:2!<1,2 4:2:2<2 5:1:2 6:3:3<3,5 7:3:3 8:3:3"),
+            new Plan(MathsTopic.Statistics, "exam-statistics-ogive", "1:1:1 2:3:2<1 3:1:1<2 4:2:2<1 5:3:2<4 6:3:3<1 7:1:2<2 8:4:4<2"),
+            new Plan(MathsTopic.Statistics, "exam-statistics-histogram", "1:2:1 2:3:2<1 3:2:2<1 4:2:3<3 5:3:2 6:1:1<5 7:4:3<5 8:2:3<2"),
+            new Plan(MathsTopic.Statistics, "exam-statistics-outlier-line", "1:3:2 2:3:2<1 3:2:3<2 4:1:2<2 5:4:3<1 6:1:2<1 7:2:3<2 8:1:3<6"),
+            new Plan(MathsTopic.Statistics, "exam-statistics-missing-values", "1.1:2:2 1.2:1:1<1.1 1.3:2:2<1.2 1.4:3:3<1.1 2:2:2 3.1:5:3 3.2:4:3<3.1"),
+            // Analytical
+            new Plan(MathsTopic.Analytical, "exam-analytical-triangle-farm", "1:2:1 2:3:2 3:2:2 4:4:2 5:4:3<3 6:3:3<2 7:5:4"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-parallelogram-roof", "1:2:1 2:2:2<1 3:2:2<1 4:3:3<2 5:4:2 6:3:3<5 7:4:3<6,1 8:3:4<6,1"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-circle-expanded", "1:3:2 2:1:1<1 3:3:2 4:2:2<1 5:1:1<2,4 6:4:3<1 7:6:4<2"),
+            new Plan(MathsTopic.Analytical, "exam-mast-and-road", "1:3:2 2:2:1<1 3:3:1<2 4:3:2<3 5:2:2<4 6:4:3<2 7:3:3<2 8:4:4<4"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-circle-triangle", "1:1:1 2:4:2<1 3:2:2<2 4:2:2<3 5:2:2<4 6:5:3<4 7:4:4<3"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-semicircle", "1:2:1 2:2:2 3:5:3<1,2 4:4:3<1 5:4:2<4 6:3:3<5"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-two-circles", "1:3:2 2:4:3<1 3:3:2<2 4:3:3<3 5:6:4<4 6:1:2<1"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-kite", "1:2:1 2:4:2<1 3:1:2<2 4:5:4<3 5:3:3<4 6:2:2<4 7:3:3<6"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-tangent-length", "1:2:1 2:2:2<1 3:4:2<1 4:5:3<2,3 5:2:3<4 6:4:3<3 7:1:2<1"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-inclination", "1:2:2 2:2:2 3:2:2<1,2 4:1:1<3 5:2:2<4 6:3:3<5 7:4:3<3 8:4:4<4"),
+            // Trigonometry
+            new Plan(MathsTopic.Trigonometry, "exam-trig-terminal-arm", "1:2:1 2.1:1:1<1 2.2:2:2<1 3:3:2<1 4:3:2 5:4:3<1,4 6:4:4<1"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-reduction", "1.1:2:1! 1.2:3:2 1.3:3:2 1.4:4:3 1.5:3:4 2:5:3"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-prove-identity", "1.1:4:3 1.2:3:2<1.1 1.3:3:3<1.2 2.1:4:3 2.2:4:4<2.1"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-general-solution", "1.1:3:2! 1.2:4:2<1.1 2.1:5:3! 2.2:3:3<2.1 3:5:3!"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-double-in-terms", "1.1:2:2 1.2:5:3 2.1:6:3 2.2:3:4<2.1 3.1:3:3 3.2:1:2<3.1"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-compound", "1:3:2b 2.1:2:2 2.2:2:3<2.1 2.3:5:3!<2.2 3:3:3 4:3:4"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-graph-shift", "1:1:1 2:3:2 3:2:2 4:2:3 5.1:2:3 5.2:4:4<2 6:2:2"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-graphs-cross", "1:1:1 2:1:2 3:2:2 4:5:3<2 5.1:2:2<2 5.2:2:3<4 6:2:3<4 7:3:4"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-rule-proof", "1.1:2:1b 1.2:1:1b<1.1 2:4:1b 3:3:2 4:4:3 5:4:3<1.2"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-two-dimensions", "1:3:2 2:3:2<1 3:4:3<2 4:4:3<3 5:4:4<2"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-tower-letters", "1:2:2 2:4:3<1 3:3:3<2 4:5:3<1 5:3:2<2 6:3:4<5"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-net-stage", "1:5:1b 2:2:2 3:2:2<2 4:3:2<2,1 5:4:3<3,4 6:4:3"),
+            // Euclid
+            new Plan(MathsTopic.Euclid, "exam-euclid-chord-lengths", "1:5:1b 2:3:2 3:1:2<2 4:4:3<2 5:2:1! 6:4:3!<5"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-circle-angles", "1:2:2 2:1:1<1 3:2:2<1,2 4:2:2<1 5:3:2<3 6:3:3<5 7:5:3"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-centre-proof", "1:5:1b 2:3:2 3:5:3 4:2:2<3 5.1:2:2 5.2:3:4<5.1"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-cyclic-proof", "1:5:1b 2:3:2 3:4:3<2 4:1:1<2 5:3:3<3,4 6:4:4<2"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-tangent-chord", "1:5:1b 2:3:2 3:2:2<2 4:2:2<2,3 5:4:3<3 6:4:3"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-prove-cyclic", "1:5:3 2:4:3<1 3:3:2 4:2:2<3 5:3:3<3 6:3:4<4"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-proportion-proof", "1:6:1b 2:4:2 3:2:2<2 4:4:3 5:4:3<4"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-proportion", "1:3:2 2:3:3<1 3:3:3<2 4:4:4<3 5:2:2 6:4:4<5"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-similar-proof", "1:6:1b 2:3:2 3:3:2<2 4:4:3<2,3 5:4:4<2"),
+            new Plan(MathsTopic.Euclid, "exam-euclid-similar-circle", "1:3:2 2:3:2<1 3:2:2<2 4:4:3 5:3:3<2,4 6:4:4<2")        };
+
+        static readonly Dictionary<string, Func<Experiment>> makers = new[]
+        {
+            AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All
+        }.SelectMany(x => x).ToDictionary(make => make().Id);
+        /// <summary>Opens a problem, or gives null when there is no such problem any more.</summary>
+        public static ExamProblem Open(string id, int seed) { if (!makers.TryGetValue(id, out var make)) return null; var e = (ExamProblem)make(); e.Start(seed); return e; }
+    }
+
+    /// <summary>Chooses the problems of a paper, and which of their questions it leaves out.</summary>
+    static class PaperPlan
+    {
+        /// <summary>The marks of each topic in the exam guidelines, and how many problems share them. The guidelines allow 3 marks more or less.</summary>
+        public static readonly (string topic, int marks, int problems)[][] Topics =
+        {
+            new[] { (MathsTopic.Algebra, 25, 2), (MathsTopic.Patterns, 25, 2), (MathsTopic.Functions, 35, 2), (MathsTopic.Finance, 15, 1), (MathsTopic.Calculus, 35, 2), (MathsTopic.Probability, 15, 1) },
+            new[] { (MathsTopic.Statistics, 20, 1), (MathsTopic.Analytical, 40, 2), (MathsTopic.Trigonometry, 50, 3), (MathsTopic.Euclid, 40, 2) }
+        };
+        public const int Marks = 150, TopicTolerance = 3, Bookwork = 12, LeastOfProblem = 8;
+        /// <summary>The marks at levels 1 to 4 that the guidelines ask: 20 %, 35 %, 30 % and 15 %, times ten.</summary>
+        public static readonly int[] Levels = { 300, 525, 450, 225 };
+        /// <summary>
+        /// How far a paper may be from them, in marks times ten: 9 %, 6 %, 6 % and 4 % of the paper. The search goes on until a paper is inside, and takes the closest of its
+        /// round. Today only about 10 % of the marks of the problems are at level 1, so that level gets the most room. New problems with easy questions bring the papers
+        /// closer by themselves; make the first number smaller then.
+        /// </summary>
+        public static readonly int[] LevelTolerance = { 135, 90, 90, 60 };
+
+        class Try
+        {
+            public Plan[] Plans; public bool[][] Asked;
+            readonly (string topic, int marks, int problems)[] topics;
+            public Try((string topic, int marks, int problems)[] topics, Random random)
+            {
+                this.topics = topics;
+                Plans = topics.SelectMany(t => Enumerable.Range(0, Plan.All.Length).Where(i => Plan.All[i].Topic == t.topic).OrderBy(_ => random.Next()).Take(t.problems).OrderBy(i => i).Select(i => Plan.All[i])).ToArray();
+                Asked = Plans.Select(p => p.Questions.Select(q => !q.Never).ToArray()).ToArray();
+            }
+
+            public Try((string topic, int marks, int problems)[] topics, Plan[] plans, bool[][] asked) { this.topics = topics; Plans = plans; Asked = asked; }
+
+            /// <summary>Asks a question that was left out, with those that it needs, or leaves one out, with those that need it. False when that may not be done.</summary>
+            public bool Turn(int p, int q, List<(int p, int q)> turned)
+            {
+                bool on = !Asked[p][q]; var all = Plans[p].Questions; if (on ? all[q].Never : all[q].Always) return false;
+                Asked[p][q] = on; turned.Add((p, q));
+                for (int i = 0; i < all.Length; i++) if (Asked[p][i] != on && (on ? all[q].Needs.Contains(i) : all[i].Needs.Contains(q)) && !Turn(p, i, turned)) return false;
+                return true;
+            }
+
+            /// <summary>0 for a paper that keeps every rule, and more for one that is further away. Near says that it keeps them all, also those for the levels.</summary>
+            public int Cost(out bool near)
+            {
+                int total = 0, bookwork = 0, theorem = 0, left = 0, broken = 0, cost = 0; var level = new int[4]; int at = 0;
+                foreach (var t in topics)
+                {
+                    int marks = 0;
+                    for (int n = 0; n < t.problems; n++, at++)
+                    {
+                        int part = 0, count = 0; var all = Plans[at].Questions;
+                        for (int i = 0; i < all.Length; i++)
+                        {
+                            var q = all[i]; if (!Asked[at][i]) { left += q.Marks; continue; }
+                            part += q.Marks; count++; level[q.Level - 1] += q.Marks; if (q.Bookwork) { bookwork += q.Marks; if (t.topic == MathsTopic.Euclid) theorem++; }
+                        }
+                        marks += part; broken += Math.Max(0, LeastOfProblem - part) + 4 * Math.Max(0, 3 - count);
+                    }
+                    total += marks; broken += Math.Max(0, Math.Abs(marks - t.marks) - TopicTolerance); cost += Math.Abs(marks - t.marks);
+                }
+                broken += 2 * Math.Abs(total - Marks);
+                if (topics.Length == 4) broken += Math.Max(0, bookwork - Bookwork) + (theorem == 0 ? 5 : 0);      // Paper 2 asks the proof of a theorem
+                bool close = true;
+                for (int i = 0; i < 4; i++) { int off = Math.Abs(10 * level[i] - Levels[i]); if (off > LevelTolerance[i]) close = false; cost += off * off / 200; }
+                near = broken == 0 && close; return cost + 100 * broken + left / 8;
+            }
+        }
+
+        /// <summary>
+        /// The problems in the order of the paper, each with the numbers of its questions. Each round takes other problems at random and turns a few of their questions at a
+        /// time: at first a worse paper is often kept, and at the end never. The first round whose best paper keeps every rule is taken, so the papers stay different.
+        /// </summary>
+        public static (string id, string[] numbers)[] Choose(int paper, Random random)
+        {
+            Plan[] plans = null; bool[][] asked = null; int least = int.MaxValue; bool near = false;
+            for (int round = 0; round < Rounds && !near; round++)
+            {
+                var t = new Try(Topics[paper - 1], random); int cost = t.Cost(out near); var turned = new List<(int p, int q)>();
+                for (int step = 0; step < Steps; step++)
+                {
+                    // Two or three questions at a time, because one alone changes the number of marks.
+                    int room = 160 * (Steps - 1 - step) / Steps * (Steps - step) / Steps; bool may = true; turned.Clear();
+                    for (int n = 1 + random.Next(3); n > 0 && may; n--) { int p = random.Next(t.Plans.Length); may = t.Turn(p, random.Next(t.Plans[p].Questions.Length), turned); }
+                    int now = may ? t.Cost(out near) : int.MaxValue;
+                    if (may && now <= cost + (room > 0 ? random.Next(room) : 0)) cost = now; else { for (int i = turned.Count - 1; i >= 0; i--) t.Asked[turned[i].p][turned[i].q] ^= true; continue; }
+                    if (cost < least) { least = cost; plans = t.Plans; asked = t.Asked.Select(a => a.ToArray()).ToArray(); }
+                }
+                near = least < int.MaxValue && new Try(Topics[paper - 1], plans, asked).Cost(out near) >= 0 && near;
+            }
+            return plans.Select((p, i) => (p.Id, p.Questions.Where((_, k) => asked[i][k]).Select(q => q.Number).ToArray())).ToArray();
+        }
+        const int Rounds = 60, Steps = 4000;
+    }
+}
