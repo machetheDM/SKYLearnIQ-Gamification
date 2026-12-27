@@ -25,7 +25,7 @@ public class Bench
     public Bench Wait(double seconds) { for (double t = 0; t < seconds; t += 0.02) E.Step(0.02); return this; }
     /// <summary>Runs until the condition holds, and fails after a time limit.</summary>
     public Bench Until(Func<bool> done, double limit = 300)
-    { for (double t = 0; !done(); t += 0.02) { if (t > limit) throw new Exception($"{E.Id}: still waiting after {limit} s"); E.Step(0.02); } return this; }
+    { for (double t = 0; !done(); t += 0.02) { if (t > limit) throw new Exception($"{E.Id}: still waiting after {limit} s. {E.Message}"); E.Step(0.02); } return this; }
     /// <summary>Records a row and fails if the experiment refuses.</summary>
     public Bench Record() { int n = E.Table.Rows.Count; E.Record(); if (E.Table.Rows.Count != n + 1) throw new Exception($"{E.Id} did not record: {E.Message}"); return this; }
     public string Read(string name) => E.Readings.First(r => r.Name == name).Value();

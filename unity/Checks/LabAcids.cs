@@ -74,6 +74,37 @@ public static partial class LabTests
                 b.Pick("part", "2. Titrate").Press("indicator").Wait(2); Is(e.Controls.First(c => c.Id == "tap").Visible(), "then the titration");
             }
         });
+        yield return ("back titration: a careful learner finds the purity, and the two reactions add up", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("titration-back", seed); var e = (BackTitration)b.E;
+                Is(!e.Controls.First(c => c.Id == "tap").Enabled(), "no titration before reaction 1");
+                for (int run = 0; run < 3; run++)
+                {
+                    b.Press("limestone").Until(() => !e.Controls.First(c => c.Id == "limestone").Visible() && (e.Controls.First(c => c.Id == "indicator").Visible() || e.Controls.First(c => c.Id == "evidence").Visible()), 30);
+                    if (run == 0) { b.Pick("evidence", "The bubbles stopped"); Is(e.Message.Contains("enough"), e.Message); b.Pick("evidence", "The acid was added in excess, so the solution stays acidic"); }
+                    b.Press("indicator").Wait(2);
+                    // Fast to a little before the end, as a learner does after the rough run, then drop by drop.
+                    double near = run > 0 ? b.E.Table.Rows[0][2].Number - 2 : e.Endpoint - 4; b.Set("tap", 8).Until(() => Titration(b).Added > near);
+                    b.Set("tap", run == 0 ? 3 : 1).Until(() => Pinkness(b) > 0.2 && Settled(b)).Set("tap", 0).Wait(1);
+                    ReadScale(b); b.Record();
+                    if (run < 2) { b.Pick("view", "Bench"); b.Press("fresh").Wait(1); }
+                }
+                Is(b.E.Table.Rows.Skip(1).All(r => r[3].Text == "Faint pink"), "accurate runs end faint pink");
+                // The purity worked out from the readings only: n(HCl) used = 0,02 − 0,25 V, and CaCO₃ : HCl = 1 : 2, M = 100.
+                double v = b.E.Table.Rows.Where(r => r[3].Text == "Faint pink").Average(r => r[2].Number) / 1000, purity = (0.02 - 0.25 * v) / 2 * 100 / 1.0 * 100;
+                Close(purity, e.Purity * 100, 1.2, $"seed {seed}: purity");
+                Close(b.Q("Percentage purity").Answer(), purity, 0.01, "the question agrees with the readings");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
+        yield return ("back titration: forgetting to subtract, and the ratio of the titration, are recognised", () =>
+        {
+            var q = new Bench("titration-back", 2).Q("Percentage purity"); var bad = q.Slips.First(s => s.Code == "forgot-subtract").Value();
+            q.Type(bad.ToString(System.Globalization.CultureInfo.InvariantCulture)); Is(q.Codes[0] == "forgot-subtract" && !q.Closed, q.Codes[0]);
+            var r = new Bench("titration-back", 2).Q("Percentage purity"); r.Type(r.Slips.First(s => s.Code == "titration-ratio").Value().ToString(System.Globalization.CultureInfo.InvariantCulture)); Is(r.Codes[0] == "titration-ratio", r.Codes[0]);
+        });
         yield return ("oxalic titration: forgetting the mole ratio is recognised", () =>
         {
             var q = new Bench("titration-oxalic").Q("Concentration from a titration");

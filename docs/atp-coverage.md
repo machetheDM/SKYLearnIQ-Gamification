@@ -56,7 +56,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Equations for neutralisation | `neutralisation`, `titration-oxalic`, `exam-acids-antacid` |
 | Hydrolysis of salts | `hydrolysis-salts` |
 | pH scale, pH calculations, auto-ionisation of water, K<sub>w</sub> | `ph-scale`, `exam-acids-water`, `exam-acids-mixture`, `exam-acids-barium` |
-| Titrations, equivalence point and end point, choice of indicator, percentage purity | `titration-oxalic`, `titration-vinegar`, `indicator-choice`, `standard-solution`, `exam-acids-washing-soda`, `exam-acids-limestone` |
+| Titrations, equivalence point and end point, choice of indicator, percentage purity | `titration-oxalic`, `titration-back`, `titration-vinegar`, `indicator-choice`, `standard-solution`, `exam-acids-washing-soda`, `exam-acids-limestone` |
 | Practicals: power on stairs, rate of thiosulphate and acid, titration, shifts of an equilibrium | `power-stairs`, `rate-thiosulphate`, `titration-oxalic`, `equilibrium-cobalt`, `equilibrium-no2` |
 
 ## Term 3

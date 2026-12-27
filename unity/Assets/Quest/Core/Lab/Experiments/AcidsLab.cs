@@ -6,7 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new OxalicTitration(), () => new StandardSolution(), () => new VinegarTitration(), () => new IndicatorChoice(),
+            () => new OxalicTitration(), () => new BackTitration(), () => new StandardSolution(), () => new VinegarTitration(), () => new IndicatorChoice(),
             () => new StrongWeakAcids(), () => new SaltHydrolysis(), () => new MineDrainage()
         };
     }
