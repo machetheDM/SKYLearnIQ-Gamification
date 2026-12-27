@@ -15,6 +15,7 @@ namespace Quest.Lab
 
         static void Add(string problem, string main, params string[] others)
         {
+            if (All.ContainsKey(problem)) throw new InvalidOperationException(problem + " has two lines.");
             var other = new Dictionary<string, string>();
             foreach (var line in others) { int at = line.IndexOf(": ", StringComparison.Ordinal); foreach (var concept in line.Substring(at + 2).Split('|')) other[concept.Trim()] = line.Substring(0, at); }
             All[problem] = (main, other); Order.Add(problem);
@@ -39,10 +40,13 @@ namespace Quest.Lab
             Add("exam-patterns-sigma-shelves", "sigma-conveyor", "stadium-rows: The difference between two terms");
             Add("exam-patterns-savings-chain", "bouncing-ball-series", "geometric-strips: How many more terms give a sum | A new term and the sum before it", "sigma-conveyor: An unknown lower value");
             Add("exam-patterns-converge-x", "bouncing-ball-series");
+            Add("exam-patterns-bounce-forever", "bouncing-ball-series");
+            Add("exam-patterns-two-in-one", "bouncing-ball-series", "stadium-rows: The next two terms of a mixed pattern | A term with a large position | An unknown from the sum of a mixed pattern");
             // ---- Functions
             Add("exam-functions-line-parabola", "water-jet-parabola", "compare-graphs: f(x) − g(x) > 0 from the graphs | The longest vertical distance | A line that is moved until it is a tangent | Roots when both graphs are shifted");
             Add("exam-functions-hyperbola", "hyperbola-share", "graph-shifter: Asymptotes after a translation | Which reflection keeps the asymptotes");
             Add("exam-functions-exponential-parabola", "exponential-pond", "water-jet-parabola: Turning point of the arch | Where the arch increases", "compare-graphs: f(x) = k with two positive roots | f(x) − k is always negative", "function-scanner: Why the arch is a function");
+            Add("exam-functions-bridge-cable", "water-jet-parabola", "average-gradient-road: Average gradient between two points of the cable | Equation of the tangent at a point", "compare-graphs: f(x) + k with no real roots | Where x times the gradient is negative | The gradients of the two tangents from a point");
             Add("exam-functions-hyperbola-line", "hyperbola-share", "compare-graphs: An inequality read from a hyperbola | A line that misses a hyperbola | f(x) + g(x) ≥ 0 from the graphs");
             Add("exam-functions-parabola-hyperbola", "compare-graphs", "hyperbola-share: Domain of the hyperbola", "water-jet-parabola: Range of the parabola | Equation of a parabola from its turning point | The x-intercept M of the parabola");
             Add("exam-functions-inverse-line", "mirror-inverse");
@@ -67,10 +71,10 @@ namespace Quest.Lab
             Add("exam-calculus-cubic-concave", "cubic-coaster", "three-graphs: Where a cubic increases or decreases", "headlight-tangent: The tangent at the point of inflection", "fold-a-box: The largest vertical distance between f and its derivative");
             Add("exam-calculus-derivative-graph", "three-graphs");
             Add("exam-calculus-motion", "three-graphs");
+            Add("exam-calculus-filling-dam", "filling-cone", "three-graphs: When something is at its lowest | When something falls fastest | When something falls more and more slowly");
             Add("exam-calculus-find-cubic", "cubic-coaster");
             Add("exam-calculus-water-tank", "least-metal-can", "fold-a-box: A volume in terms of one variable | The value of x for the largest volume | The largest volume");
             Add("exam-calculus-rectangle-under-curve", "fold-a-box");
-            Add("exam-calculus-filling-dam", "filling-cone");
             // ---- Probability
             Add("exam-probability-venn-sports", "venn-field", "two-way-table: The product of two probabilities | Test for independent events | Use independence to find a number");
             Add("exam-probability-pin-codes", "number-plates");
@@ -86,8 +90,8 @@ namespace Quest.Lab
             Add("exam-statistics-box-plots", "box-and-whisker");
             Add("exam-statistics-ogive", "histogram-to-ogive", "box-and-whisker: Skewness from an ogive");
             Add("exam-statistics-histogram", "histogram-to-ogive", "box-and-whisker: Skewness from a histogram");
-            Add("exam-statistics-outlier-line", "predict-or-not", "regression-line: Draw a scatter plot | Equation of the least squares line | Meaning of the gradient", "move-the-mean: More than one standard deviation from the mean");
             Add("exam-statistics-missing-values", "move-the-mean", "histogram-to-ogive: Two missing frequencies | New values in two classes");
+            Add("exam-statistics-outlier-line", "predict-or-not", "regression-line: Draw a scatter plot | Equation of the least squares line | Meaning of the gradient", "move-the-mean: More than one standard deviation from the mean");
             // ---- Analytical geometry
             Add("exam-analytical-triangle-farm", "town-map", "inclination-boom: Inclination of a side | Angle of a triangle", "shape-prover: Ratio of areas");
             Add("exam-analytical-parallelogram-roof", "shape-prover", "town-map: Intercept of a line | Equation of a perpendicular line | Where two lines meet");
@@ -123,6 +127,7 @@ namespace Quest.Lab
             Add("exam-euclid-proportion", "parallel-line-ratio");
             Add("exam-euclid-similar-proof", "similar-shadows");
             Add("exam-euclid-similar-circle", "similar-shadows");
+            Add("exam-euclid-prove-tangent", "similar-shadows", "tangent-chord-swing: Angle in a triangle with a parallel tangent | Proof: a tangent to another circle");
         }
 
         // ---- the Mathematics items of the catalogue, made once

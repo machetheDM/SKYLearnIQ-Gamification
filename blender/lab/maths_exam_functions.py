@@ -286,3 +286,54 @@ def FunctionsExamLeaf():
         ex, ez = s + 0.9 * (x - s), s + 0.9 * (x * x - s)
         parts += [pipe("vein", [(s, -0.018, s), (p, -0.018, q)], 0.005, vein, 5) for p, q in ((ex, ez), (ez, ex))]
     join("Leaf", parts, (0, 0, 0))
+
+
+# ---- the footbridge at the river mouth -------------------------------------------------------------------------------------
+@model
+def FunctionsExamRiverMouth():
+    """Room: a river of the Wild Coast in the evening. The banks and the deck of the bridge are at z = 0, and the water is 1.5 lower, between x = -5.4 and x = 5.4."""
+    rnd = random.Random(52)
+    grass, soil, water = mat("Matte", "7C9A62"), mat("Matte", "A98563"), mat("Matte", "7FA6BC")
+    ground = []
+    for s in (-1, 1):
+        bank = side_profile("bank", [(s * 5.4, -1.6), (s * 5.7, -0.5), (s * 6.0, -0.08), (s * 6.6, -0.03), (s * 80, -0.03), (s * 80, -1.6)][::s], 60, soil, at=(0, 24, 0), bevel=0)
+        ground += [bank, box("grass", (74, 60, 0.06), (s * 43.2, 24, -0.05), grass)]
+    ground += [box("bed", (180, 60, 3), (0, 24, -4.6), mat("Matte", "6B4F3A")), box("front", (180, 0.4, 0.5), (0, -6.2, -3.1), mat("Matte", "6B4F3A"))]
+    join("Ground", ground)
+    join("Water", [box("water", (12, 60, 0.4), (0, 24.05, -1.7), water)] + [box("shine", (rnd.uniform(0.8, 2.2), 0.05, 0.02), (rnd.uniform(-4.2, 4.2), rnd.uniform(-5, 20), -1.49), mat("Matte", "A9C6D3")) for _ in range(26)] + [box("sea", (190, 60, 0.2), (0, 84, -0.2), mat("Matte", "7497B0"))])
+    planks, steel = mat("Matte", "9A7350"), mat("Paint", "475569")
+    deck = [box("deck", (14.6, 0.9, 0.12), (0, 0.75, -0.06), planks, 0.01), box("beam", (14.6, 0.08, 0.2), (0, 0.34, -0.12), steel)]
+    deck += [box("gap", (0.03, 0.92, 0.01), (-7 + 0.5 * i, 0.75, 0.003), mat("Matte", "7A593C")) for i in range(29)]
+    join("Deck", deck)
+    trees = []
+    for i, (x, y, h) in enumerate(((-15, 12, 2.6), (-19, 16, 3.2), (-11.5, 20, 2.6), (14, 13, 2.8), (18, 18, 3.4), (11.5, 24, 2.6), (24, 24, 3.6), (-26, 25, 3.4))):
+        trees += [pipe("trunk", [(x, y, 0), (x + 0.1, y, h * 0.5), (x, y, h)], 0.13, mat("Matte", "5F4B3A"), 6)]
+        for k in range(8):          # a wild banana, with long leaves in a fan
+            a = math.pi * (k + 0.5) / 8
+            trees.append(pipe("leaf", [(x, y, h * 0.9), (x + 0.7 * math.cos(a), y, h + 0.6 * math.sin(a)), (x + 1.5 * math.cos(a), y - 0.1, h + 0.85 * math.sin(a) - 0.25)], 0.12, mat("Matte", ("4F7F4A", "5E8D55")[k % 2]), 5))
+    join("Trees", trees)
+    hills = []
+    for i, (x, w, h) in enumerate(((-46, 24, 11), (-31, 16, 8), (-21, 13, 5.2), (21, 13, 5.4), (33, 18, 9), (50, 25, 12))):
+        hills.append(lathe("hill", [(w * 0.95, 0), (w * 0.72, h * 0.28), (w * 0.45, h * 0.72), (w * 0.2, h * 0.95), (0, h)], mat("Matte", ("6E8B6C", "7B9675", "658263")[i % 3]), at=(x, 58 + (i % 2) * 6, -0.3), seg=16))
+    huts = []
+    for x, y, z in ((-23, 40, 0), (-27.5, 42, 0), (22, 41, 0), (27, 43, 0)):
+        huts += [tube("wall", 1.3, 1.8, (x, y, z + 0.9), mat("Matte", "9ED2C6"), axis="Z", seg=14), lathe("roof", [(1.75, 0), (0, 1.5)], mat("Matte", "A58A5B"), at=(x, y, z + 1.75), seg=14)]
+    join("Hills", hills + huts)
+    join("Sky", [box("sky", (460, 0.1, 130), (0, 112, 72), mat("Flat", "C9D5EA")), box("glow", (460, 0.1, 16), (0, 111.8, 7), mat("Flat", "F6D7BE"))])
+
+
+@model
+def FunctionsExamTower():
+    """A tower of a footbridge. The cable lies on its top, 6 units above the ground at the origin."""
+    stone, dark = mat("Matte", "B9AD9A"), mat("Matte", "8F8373")
+    parts = [box("foot", (0.95, 1.7, 0.5), (0, 0.5, 0.2), dark, 0.03)]
+    parts += [box("leg", (0.5, 0.34, 5.8), (0, y, 2.9), stone, 0.03) for y in (0.1, 1.4)]
+    parts += [box("beam", (0.44, 1.5, 0.36), (0, 0.75, z), stone, 0.03) for z in (3.1, 5.4)] + [box("cap", (0.66, 0.5, 0.14), (0, y, 5.86), dark, 0.02) for y in (0.1, 1.4)]
+    join("Tower", parts, (0, 0, 0))
+
+
+@model
+def FunctionsExamLamp():
+    """A lamp for the top of a pole, about 0.5 units high. Its glass is at the origin."""
+    dark = mat("Paint", "1F2937")
+    join("Lamp", [ball("glass", 0.15, (0, 0, 0), mat("Flat", "FFE27A")), lathe("hat", [(0.24, 0), (0.1, 0.13), (0.03, 0.16), (0, 0.16)], dark, at=(0, 0, 0.1), seg=16), tube("neck", 0.06, 0.14, (0, 0, -0.18), dark, seg=10)], (0, 0, 0))
