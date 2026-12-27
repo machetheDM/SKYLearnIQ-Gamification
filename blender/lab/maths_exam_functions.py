@@ -194,3 +194,95 @@ def FunctionsExamFreezer():
         a, z = math.radians(-168 + i * 6.2), rnd.choice((0.34, 0.46, 1.2, 1.32, 1.42)) + rnd.uniform(-0.04, 0.04)
         ice.append(from_bmesh("ice", lambda bm, r=rnd.uniform(0.07, 0.13): bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), frost, at=(-0.5 + 0.8 * math.cos(a), 0.8 * math.sin(a), z)))
     join("Ice", ice, (0, 0, 0))
+
+
+# ---- the tigerfish and the swallow ----------------------------------------------------------------------------------------
+@model
+def FunctionsExamFishDam():
+    """Room: a dam in the dry north of Limpopo. The surface of the water is at z = 0, and the water is cut open at y = 0.6."""
+    rnd = random.Random(23)
+    deep = [("7FB9CF", 3.2), ("6CA9C2", 3.4), ("5A98B4", 3.8), ("4B88A6", 20)]
+    parts, z = [], 0.0
+    for colour, high in deep:
+        parts.append(box("water", (150, 0.3, high), (0, 0.9, z - high / 2), mat("Flat", colour)))
+        z -= high
+    join("Water", parts + [box("surface", (150, 46, 0.1), (0, 24.1, -0.06), mat("Matte", "8CC3D6"))])
+    bank = [box("bank", (180, 30, 0.9), (0, 60, 0.35), mat("Matte", "D9BE8B"))]
+    for i in range(30):
+        bank.append(from_bmesh("bush", lambda bm, r=rnd.uniform(0.6, 1.5): bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), mat("Matte", ("8C9A55", "A3A560", "7B8C4C")[i % 3]), at=(rnd.uniform(-44, 44), rnd.uniform(46, 52), 1.0)))
+    join("Bank", bank)
+    hills = []
+    for i, (x, w, h) in enumerate(((-36, 15, 6.4), (-20, 10, 4.2), (-6, 13, 5.6), (13, 12, 4.4), (27, 16, 6.8), (43, 12, 5.0))):
+        hills.append(lathe("koppie", [(w * 0.62, 0), (w * 0.52, h * 0.3), (w * 0.4, h * 0.42), (w * 0.37, h * 0.86), (w * 0.3, h), (0, h * 1.02)], mat("Matte", ("C98B5B", "BC7F52", "D09A6A")[i % 3]), at=(x, 66 + (i % 2) * 5, 0.6), seg=11, smooth=False))
+    join("Koppies", hills)
+    trunk, crown = mat("Matte", "A98C74"), mat("Matte", "7D9150")
+    baobab = [lathe("trunk", [(1.5, 0), (1.25, 0.6), (1.15, 2.6), (0.75, 3.7), (0, 3.9)], trunk, at=(-27, 48, 0.7), seg=14)]
+    for k in range(7):
+        a = k * math.tau / 7
+        end = (-27 + 2.5 * math.cos(a), 48 + 1.2 * math.sin(a), 5.6 + 0.5 * (k % 3))
+        baobab += [pipe("branch", [(-27, 48, 3.6), (-27 + 1.2 * math.cos(a), 48 + 0.6 * math.sin(a), 4.8), end], 0.2, trunk, 6), from_bmesh("leaves", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.75), crown, at=end)]
+    join("Baobab", baobab)
+    join("Sky", [box("sky", (460, 0.1, 230), (0, 112, 40), mat("Flat", "D3EAF6"))])
+
+
+@model
+def FunctionsExamTigerfish():
+    """A tigerfish, 1,9 units long, that swims to the right. The middle of its body is the origin."""
+    silver, back, fin, line, white = mat("Paint", "D5DEE4"), mat("Paint", "6F8794"), mat("Paint", "E2572B"), mat("Matte", "334155"), mat("Matte", "FFFFFF")
+    rings = [(-0.72, 0.05, 0.0), (-0.58, 0.075, 0.0), (-0.3, 0.17, 0.0), (0.0, 0.225, 0.0), (0.3, 0.22, 0.0), (0.55, 0.18, 0.0), (0.74, 0.135, -0.005), (0.88, 0.08, -0.01), (0.93, 0.03, -0.01)]
+
+    def body(bm, top):
+        sides, rows = 16, []
+        for x, r, z in rings:
+            rows.append([bm.verts.new((x, r * 0.55 * math.cos(a), z + r * math.sin(a))) for a in (k * math.tau / sides for k in range(sides))])
+        for a, b in zip(rows, rows[1:]):
+            for k in range(sides):
+                if (2 <= k <= 5) == top:
+                    bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+
+    def blade(points, at=(0, 0, 0), thick=0.03):
+        return side_profile("fin", points, thick, fin, at=at, bevel=0.006)
+    parts = [from_bmesh("back", lambda bm: body(bm, True), back, smooth=True), from_bmesh("side", lambda bm: body(bm, False), silver, smooth=True)]
+    parts += [blade([(-0.66, 0.03), (-0.66, -0.03), (-1.0, -0.33), (-0.84, 0.0), (-1.0, 0.33)]), blade([(0.02, 0.2), (0.24, 0.2), (0.06, 0.46), (-0.04, 0.42)]), blade([(-0.42, 0.11), (-0.32, 0.14), (-0.42, 0.24)]), blade([(-0.44, -0.1), (-0.2, -0.18), (-0.44, -0.34)]), blade([(0.0, -0.21), (0.18, -0.21), (0.0, -0.38)])]
+    for s in (-1, 1):
+        parts += [pipe("stripe", [(-0.5, s * 0.066 * (1 if abs(z) < 0.03 else 0.7), z * 0.5), (-0.25, s * 0.108, z), (0.05, s * 0.127, z * 1.1), (0.38, s * 0.118, z)], 0.01, line, 5) for z in (-0.07, 0.0, 0.07)]
+        parts += [ball("eye", 0.036, (0.66, s * 0.075, 0.045), mat("Matte", "F2C230")), ball("pupil", 0.02, (0.665, s * 0.1, 0.047), DARK), pipe("mouth", [(0.92, s * 0.012, -0.03), (0.8, s * 0.062, -0.05), (0.7, s * 0.084, -0.065)], 0.01, DARK, 5)]
+        for k in range(4):
+            x = 0.73 + k * 0.05
+            parts.append(lathe("tooth", [(0.012, 0), (0, 0.05)], white, at=(x, s * (0.084 - k * 0.018), -0.06 + k * 0.008), seg=5))
+    join("Body", parts, (0, 0, 0))
+
+
+# ---- the silver leaf ------------------------------------------------------------------------------------------------------
+@model
+def FunctionsExamSilverTrees():
+    """Room: a lawn with silver trees below Table Mountain. The lawn is at z = 0 and is empty for 14 units around the origin."""
+    rnd, bark = random.Random(41), mat("Matte", "8A7F77")
+    join("Ground", [box("lawn", (260, 160, 0.2), (0, 40, -0.12), mat("Matte", "9DBF74"))] + [tube("patch", rnd.uniform(1.5, 4), 0.012, (rnd.uniform(-30, 30), rnd.uniform(-4, 34), -0.012), mat("Matte", ("94B76B", "A6C67E")[i % 2]), axis="Z", seg=16) for i in range(24)])
+    trees = []
+    for i, (x, y, h) in enumerate(((-17, 15, 5.4), (-22, 22, 6.4), (-12, 24, 5.0), (15, 16, 5.6), (21, 20, 6.6), (11, 26, 5.2), (28, 28, 6.4), (-30, 28, 6.0), (1, 31, 4.6))):
+        trees.append(tube("trunk", 0.2, h * 0.6, (x, y, h * 0.3), bark, seg=8))
+        trees += [from_bmesh("crown", lambda bm, r=rnd.uniform(0.9, 1.4): bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r), mat("Matte", ("A9BDB4", "9BB2A8", "B9CAC2")[k % 3]), at=(x + rnd.uniform(-0.9, 0.9), y + rnd.uniform(-0.6, 0.6), h * 0.6 + k * h * 0.09)) for k in range(5)]
+    join("Trees", trees)
+    peak = [(-72, 0), (-60, 5), (-52, 11), (-47, 8), (-40, 10), (-33, 19), (-30, 20.2), (-12, 20.6), (6, 20.3), (22, 20.7), (25, 19.5), (29, 12), (35, 9), (42, 13), (47, 12), (56, 5), (74, 0)]
+    slope = [(-80, 0), (-60, 3), (-36, 8), (-10, 9), (18, 8.6), (40, 5.5), (60, 3), (80, 0)]
+    join("Mountain", [side_profile("rock", peak, 4, mat("Matte", "93A0A6"), at=(0, 84, -1), bevel=0), side_profile("slope", slope, 4, mat("Matte", "8AA579"), at=(0, 76, -1), bevel=0)])
+    join("Sky", [box("sky", (460, 0.1, 230), (0, 112, 60), mat("Flat", "D2E9F6"))])
+
+
+@model
+def FunctionsExamLeaf():
+    """A leaf of metal in a flat plane. Its edges are y = x² and x = y², from (0, 0) to (1, 1), so with the scale 1/a it fits y = ax² exactly."""
+    metal, vein, n = mat("Matte", "D3DEDC"), mat("Matte", "93A5A5"), 26
+    low = [(i / n, (i / n) ** 2) for i in range(n + 1)]
+    edge = low + [(z, x) for x, z in reversed(low[1:-1])]
+    leaf = side_profile("leaf", edge, 0.03, metal, bevel=0)
+    parts = [leaf, pipe("rib", [(-0.13, -0.02, -0.16), (0, -0.02, 0), (0.96, -0.02, 0.96)], 0.011, vein, 8)]
+    for k in range(8):
+        s = 0.08 + 0.1 * k
+        # The end is on the edge y = x², a little nearer to the tip than the start, and the vein stops just before it.
+        x = (math.sqrt(1 + 8 * (s + 0.1)) - 1) / 2
+        ex, ez = s + 0.9 * (x - s), s + 0.9 * (x * x - s)
+        parts += [pipe("vein", [(s, -0.018, s), (p, -0.018, q)], 0.005, vein, 5) for p, q in ((ex, ez), (ez, ex))]
+    join("Leaf", parts, (0, 0, 0))
