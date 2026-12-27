@@ -131,7 +131,7 @@ only its own section.
 | Scatter plots, the least squares line through the mean point | `regression-line`, `exam-statistics-regression` |
 | The correlation coefficient, strength and direction; correlation is not a cause; the meaning of the gradient and the y-intercept | `regression-line`, `predict-or-not`, `exam-statistics-regression`, `exam-statistics-outlier-line` |
 | Interpolation and extrapolation; outliers in a scatter plot | `predict-or-not`, `exam-statistics-outlier-line` |
-| Changing every value; finding missing values from a mean | `move-the-mean`, `exam-statistics-regression`, `exam-statistics-ogive`, `exam-statistics-missing-values`\* |
+| Changing every value; finding missing values from a mean | `move-the-mean`, `exam-statistics-regression`, `exam-statistics-ogive`, `exam-statistics-missing-values` |
 
 ### Analytical geometry (40 marks)
 
