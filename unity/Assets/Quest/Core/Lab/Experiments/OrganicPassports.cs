@@ -213,7 +213,25 @@ namespace Quest.Lab
                 "2-methylpropan-1-ol", ("Butan-1-ol", "branch-in-chain", "The CH₃ in brackets is a branch, not part of the main chain."), ("2-methylpropan-3-ol", "wrong-end", "Number from the end nearer to the –OH group."), ("2-methylpropanol", "missing-number", "An alcohol with three or more C atoms needs the number of the C atom with the –OH."));
             Ask("Primary, secondary or tertiary", 2, "Is 2-methylpropan-2-ol a primary, a secondary or a tertiary alcohol?", "The C atom with the –OH group is bonded to three other C atoms, so the alcohol is tertiary.",
                 "Tertiary", ("Secondary", "degree-count", "Count the C atoms that are bonded to the C atom with the –OH. Don't forget the methyl branch."), ("Primary", "degree-count", "Count the C atoms that are bonded to the C atom with the –OH."));
+            // Names built from tiles or typed: hyphens, commas, numbers and order are marked, each mistake with its own help.
+            foreach (var n in TileNames.OrderBy(_ => Random.Next()).Take(4))
+                Questions.Add(new Question
+                {
+                    Concept = "Build the IUPAC name", Marks = 2, Ask = $"Give the IUPAC name of {OrganicNames.Condensed(n)}. Build it from the tiles, or type it.",
+                    Reply = NameReply.For(n),
+                    Working = () => n.EndsWith("oate") ? new[] { $"{OrganicNames.Condensed(n)} is an ester: –COO– joins two parts", "The part from the alcohol is named first, as an alkyl group; the part from the acid, with the C=O, ends in -oate", $"Name: {n}" }
+                        : new[] { $"{OrganicNames.Condensed(n)}: the longest chain with the functional group has {Chain(n)} C atoms", "Number it from the end that gives the functional group, and then the branches, the lowest numbers", $"Name: {n}" },
+                    Why = $"{OrganicNames.Condensed(n)} is {n}. Draw the structural formula first: then find the longest chain with the functional group, number it, and name the branches in alphabetical order."
+                });
         }
+
+        /// <summary>Names with the hyphens, commas, numbers and branches that the reports say learners get wrong.</summary>
+        public static readonly string[] TileNames =
+        {
+            "2-methylbutane", "2,2-dimethylbutane", "3-bromo-2-methylpentane", "4-chloro-2,2-dimethylpentane", "2-bromo-3,4-dimethylpentane", "1,2-dibromopropane",
+            "but-2-ene", "2-methylbut-2-ene", "4-methylpent-2-yne", "butan-2-ol", "2-methylpropan-2-ol", "butanal", "3-methylbutanal", "pentan-2-one",
+            "propanoic acid", "methyl propanoate", "ethyl ethanoate"
+        };
 
         // ---- for the tests
         public string CardName => now.Name;
