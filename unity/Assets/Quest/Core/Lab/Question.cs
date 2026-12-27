@@ -192,10 +192,16 @@ namespace Quest.Lab
             Mark(Near(right), Slips.FirstOrDefault(s => s.Value != null && Near(s.Value())));
         }
 
+        /// <summary>
+        /// Whether the answer follows from the learner's own wrong answer to an earlier question. An earlier answer can be anything, such as a number of 300 digits,
+        /// and then nothing follows from it.
+        /// </summary>
+        bool Follows() { try { return Follow?.Invoke() is Reply mine && mine.Judge(Typed).Is == Judged.Right; } catch (Exception) { return false; } }
+
         void MarkReply()
         {
             var v = Reply.Judge(Typed);
-            if (v.Is == Judged.Wrong && Follow?.Invoke() is Reply mine && mine.Judge(Typed).Is == Judged.Right)
+            if (v.Is == Judged.Wrong && Follows())
             {
                 Codes.Add("follow-through"); Helps.Add(""); Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true;
                 Feedback = "Your method is right for your earlier answer, so you get the marks. With the right earlier answer it is worked out below.";

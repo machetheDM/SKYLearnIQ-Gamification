@@ -71,6 +71,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Functions, "exam-functions-shift-reflect", "1:2:2 2:2:2 3:3:2<1 4:2:3<1 5:1:1<1 6:5:3 7:5:4"),
             new Plan(MathsTopic.Functions, "exam-functions-mirror-parabola", "1:2:1 2:3:2<1 3:1:1 4:2:3<1 5:3:2<2 6:2:2<2 7:5:4<2"),
             new Plan(MathsTopic.Functions, "exam-functions-bridge-cable", "1:3:2 2:1:1<1 3:3:2<1 4:3:2<1 5:2:3<1 6:2:3<1,2 7:5:4<1"),
+            new Plan(MathsTopic.Functions, "exam-functions-draw-graphs", "1:2:1 2:2:1 3:1:1 4:2:2 5:3:2<1,2,4 6:2:3<5 7:3:2 8:2:3 9:3:4"),
             // Finance
             new Plan(MathsTopic.Finance, "exam-finance-price-rise", "1:3:2 2:2:1 3:4:3<2 4:4:2<2 5:3:3 6:4:4<2"),
             new Plan(MathsTopic.Finance, "exam-finance-tractor", "1:2:1 2:2:2 3:3:2<2 4:3:3<3 5:3:2 6:3:4 7:4:3"),
@@ -101,6 +102,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Probability, "exam-probability-rain-traffic", "1:3:2 2:3:2<1 3:4:3 4:3:3 5.1:3:3 5.2:3:4<5.1"),
             new Plan(MathsTopic.Probability, "exam-probability-seating", "1:1:1 2:2:2 3:4:3<1 4:3:3<1 5:4:3<1 6:2:2 7:4:4<1"),
             new Plan(MathsTopic.Probability, "exam-probability-word-letters", "1:2:2 2:3:3 3.1:4:3 3.2:1:2<3.1 3.3:1:1<3.2 4:4:3 5:2:2 6:3:4"),
+            new Plan(MathsTopic.Probability, "exam-probability-only-one", "1.1:1:1 1.2:1:1<1.1 1.3:2:1<1.2 2.1:1:1 2.2:4:3 3:3:3 4.1:4:3 4.2:3:2"),
             // Statistics
             new Plan(MathsTopic.Statistics, "exam-statistics-regression", "1:3:2 2:2:2<1 3:2:2<1 4:1:1 5:2:2<3 6:3:3<1 7:1:2<1 8:2:3<1"),
             new Plan(MathsTopic.Statistics, "exam-statistics-deviation", "1:2:1 2:1:1<1 3:2:2<2 4:3:2<2 5:2:3<2 6:4:4<1 7:3:3<1 8:1:3<1"),
@@ -120,6 +122,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Analytical, "exam-analytical-kite", "1:2:1 2:4:2<1 3:1:2<2 4:5:4<3 5:3:3<4 6:2:2<4 7:3:3<6"),
             new Plan(MathsTopic.Analytical, "exam-analytical-tangent-length", "1:2:1 2:2:2<1 3:4:2<1 4:5:3<2,3 5:2:3<4 6:4:3<3 7:1:2<1"),
             new Plan(MathsTopic.Analytical, "exam-analytical-inclination", "1:2:2 2:2:2 3:2:2<1,2 4:1:1<3 5:2:2<4 6:3:3<5 7:4:3<3 8:4:4<4"),
+            new Plan(MathsTopic.Analytical, "exam-analytical-moved-circle", "1:1:1 2:2:1 3:2:1<2 4:3:2 5:3:2<2 6:4:3 7:3:3<2 8:2:4<1,7"),
             // Trigonometry
             new Plan(MathsTopic.Trigonometry, "exam-trig-terminal-arm", "1:2:1 2.1:1:1<1 2.2:2:2<1 3:3:2<1 4:3:2 5:4:3<1,4 6:4:4<1"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-reduction", "1.1:2:1! 1.2:3:2 1.3:3:2 1.4:4:3 1.5:3:4 2:5:3"),
@@ -133,6 +136,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Trigonometry, "exam-trig-two-dimensions", "1:3:2 2:3:2<1 3:4:3<2 4:4:3<3 5:4:4<2"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-tower-letters", "1:2:2 2:4:3<1 3:3:3<2 4:5:3<1 5:3:2<2 6:3:4<5"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-net-stage", "1:5:1b 2:2:2 3:2:2<2 4:3:2<2,1 5:4:3<3,4 6:4:3<2"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-conditions", "1:2:1 2:1:1 3:2:1 4:5:3 5.1:4:4 5.2:2:2<5.1 6:6:3"),
             // Euclid
             new Plan(MathsTopic.Euclid, "exam-euclid-chord-lengths", "1:5:1b 2:3:2 3:1:2<2 4:4:3<2 5:2:1! 6:4:3!<5"),
             new Plan(MathsTopic.Euclid, "exam-euclid-circle-angles", "1:2:2 2:1:1<1 3:2:2<1,2 4:2:2<1 5:3:2<3 6:3:3<5 7:5:3"),

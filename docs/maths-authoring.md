@@ -138,7 +138,8 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
   questions at that level. When there are more, make `LevelTolerance` smaller. Paper 2 has the proof of a Euclid theorem, and at most 12 marks of bookwork.
 - **While it is written** every problem and question is `Sealed`. Answers are only kept. `Closed` stays false, so all that waits for a closed question stays shut: readings show "?",
   and pictures don't open. `Message` is empty, because messages give hints. `Show`, `Prove` and `Working` give nothing. The learner can still move the scene. So a paper can't ask for
-  a drawing that needs an earlier answer first, as in `exam-functions-log-inverse` 1.7. A drawing counts as it stands in the scene.
+  a drawing that needs an earlier answer first, as in `exam-functions-log-inverse` 1.7. A drawing counts as it stands in the scene. When a question waits for an earlier
+  drawing, let it start when `Sealed` is true too, with the learner's own earlier drawing: see `Free` in `FarewellCakes.cs`.
 - **Handed in**, every question is marked in order, with one try and with `Follow`. An empty answer has no marks and no code. An answer that is equal to the right one but not in the form
   that is asked loses one mark (`Verdict.Again`). An answer that can't be read has no marks: `CanRead` lets the screen say so before, without a word about right or wrong.
 - **Numbers.** Question 1.3 of the third problem is 3.2 if 1.2 is left out. A number like 1.3 in the words of a text is changed by itself; between ` signs it is never changed. So write

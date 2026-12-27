@@ -188,6 +188,18 @@ public static partial class LabTests
                 for (int i = 0; i < w.Questions.Length; i++) { var needs = PaperNeeds(w, i); Is(needs.Count == i, p.Id + ": each question needs all those before it"); Is(!p.Questions[i].Always || w.Questions[i].Always || p.Questions.Skip(i).Any(q => q.Always), $"{p.Id} 1.{p.Questions[i].Number} must always be asked"); Is(!p.Questions[i].Never || w.Questions[i].Never, $"{p.Id} 1.{p.Questions[i].Number} can't be answered"); }
             }
         });
+        yield return ("maths: papers: a drawing can be made while the paper is sealed", () =>
+        {
+            // In every drawing question that a paper asks, the learner can see and move a slider for each thing that the right drawing changes.
+            foreach (var plan in Plan.All)
+            {
+                var p = PaperWhole(plan, 1, 4); var e = p.Problem; foreach (var q in p.Questions.Where(q => q.Check != null))
+                {
+                    var used = q.Uses.Select(id => e.Controls.FirstOrDefault(c => c.Id == id)).OfType<LabSlider>().ToArray(); var from = used.Select(s => s.Value).ToArray(); q.Solve(); e.Step(0.01);
+                    for (int i = 0; i < used.Length; i++) if (used[i].Value != from[i]) Is(used[i].Visible() && used[i].Enabled(), $"{plan.Id} {q.Number}: the slider {used[i].Id} can't be moved in a paper"); q.Clear();
+                }
+            }
+        });
         yield return ("maths: papers: every kind of strange answer is marked, and none stops the paper", () =>
         {
             var odd = new[] { "2x+", "((", "abc", "1/0", "x = = 3", "sqrt(-1)", "∞", "(1 ; ", new string('7', 300), "x < 2 or", "k", "\u0000\ud800~", "y = z", "0", "-0", "x elem R", "no solution" }; int n = 0;
