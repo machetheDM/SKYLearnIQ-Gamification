@@ -9,10 +9,12 @@ namespace Quest.Lab
     /// <summary>
     /// Two bamboo sticks are the diagonals of a paper kite. The learner chooses where they cross, how long BD is and the angle between them, until
     /// the string around their ends has the shape that a customer orders: a parallelogram, a rhombus, a rectangle and a kite. Lengths are in
-    /// centimetres, and 10 cm is one unit of the board. Then come the tests and the properties of quadrilaterals, with their accepted reasons.
+    /// centimetres. The drawing has another scale for every length of AC, so that it fills the screen. Then come the tests and the properties of quadrilaterals, with their accepted reasons.
     /// </summary>
     public class KiteSticks : MathsActivity
     {
+        /// <summary>The length of the stick AC on the board.</summary>
+        const double High = 7.6;
         enum View { Sticks, Square, Proof, Rhombus, Broken, Cross }
         enum Form { None, Trapezium, Parallelogram, Rhombus, Rectangle, Square, Kite }
         static readonly string[] Words = { "a shape without a name", "a trapezium", "a parallelogram", "a rhombus", "a rectangle", "a square", "a kite" };
@@ -20,7 +22,7 @@ namespace Quest.Lab
 
         Form[] orders; int now; View view; bool glued, shown; readonly List<Form> made = new List<Form>();
         LabSlider ao, bo, od, turn; EuclidBoard board; EuclidPin A, B, C, D, O, E, F, toB, toD; readonly Prop[] sticks = new Prop[3]; Prop knot; readonly EuclidPiece[] paper = new EuclidPiece[4];
-        EuclidBand frame, ae, cf, af, ce; EuclidAngle atA, atB, atC, atD, atO, o1, o2, a1, c1, e1, f1, b2, d2; EuclidLength[] sides, halves; EuclidMark[] equal;
+        EuclidBand frame, ae, cf, af, ce; EuclidAngle atA, atC, atO, o1, o2, a1, c1, e1, f1, b2, d2; EuclidLength[] sides, halves; EuclidMark[] equal;
         int p, m, n, side, first, second;
 
         public override string Id => "kite-sticks";
@@ -45,17 +47,17 @@ namespace Quest.Lab
 
         protected override void Build()
         {
-            Scene.Room = "EuclidKiteShop"; for (int i = 0; i < 3; i++) sticks[i] = Scene.Add("EuclidStick"); knot = Scene.Add("EuclidKnot"); Choose(); board = new EuclidBoard(Scene, -5.6, 5.6, -4.7, 4.9) { Top = 64, Bottom = 62 };
-            LabSlider Part(string id, string label, double from, double to) { var s = Slider(id, label, from, to, 2, 20, "cm", Moved); s.Visible = () => Free; return s; }
-            ao = Part("ao", "The sticks cross at O: AO", 16, p - 16); bo = Part("bo", "Length of BO", 16, 44); od = Part("od", "Length of OD", 16, 44); turn = Slider("turn", "Turn the sticks: angle AOB", 50, 130, 5, 70, "°", Moved); turn.Visible = () => Free;
+            Scene.Room = "EuclidKiteShop"; for (int i = 0; i < 3; i++) sticks[i] = Scene.Add("EuclidStick"); knot = Scene.Add("EuclidKnot"); Choose(); board = new EuclidBoard(Scene, -5.3, 5.3, -4.4, 4.5) { Top = 64, Bottom = 62 };
+            LabSlider Part(string id, string label, double from, double to) { var s = Slider(id, label, from, to, 2, 20, "cm", Moved); s.Value = from; s.Visible = () => Free; return s; }
+            ao = Part("ao", "The sticks cross at O: AO", p / 2 - 12, p / 2 + 12); bo = Part("bo", "Length of BO", p / 2 - 12, p / 2 + 6); od = Part("od", "Length of OD", p / 2 - 12, p / 2 + 6); turn = Slider("turn", "Turn the sticks: angle AOB", 60, 120, 5, 70, "°", Moved); turn.Visible = () => Free;
             Button("back", "Back to my kites", () => { view = View.Sticks; Untie(); Message = Task; }, true).Visible = () => view != View.Sticks;
 
-            A = board.Pin("A", 0, 4); C = board.Pin("C", 0, -4); O = board.OnLine(A, C, "O", 3); toB = board.Pin("", 0, 0); toD = board.Pin("", 0, 0); B = board.OnLine(O, toB, "B", 3); D = board.OnLine(O, toD, "D", 3); foreach (var (pin, s) in new[] { (O, ao), (B, bo), (D, od) }) { board.Slide(pin, s); pin.Unit = 0.1; } E = board.Pin("E", 0, 0); F = board.Pin("F", 0, 0); toB.Visible = toD.Visible = false;
+            A = board.Pin("A", 0, 4); C = board.Pin("C", 0, -4); O = board.OnLine(A, C, "O", 3); toB = board.Pin("", 0, 0); toD = board.Pin("", 0, 0); B = board.OnLine(O, toB, "B", 3); D = board.OnLine(O, toD, "D", 3); foreach (var (pin, s) in new[] { (O, ao), (B, bo), (D, od) }) { board.Slide(pin, s); pin.Unit = High / p; } E = board.Pin("E", 0, 0); F = board.Pin("F", 0, 0); toB.Visible = toD.Visible = false;
             var round = new[] { A, B, C, D }; for (int i = 0; i < 4; i++) { paper[i] = board.Piece("FFFFFF", O, round[i], round[(i + 1) % 4]); paper[i].Lift = -0.45; paper[i].Thick = 0.03; }
             frame = board.Band(EuclidBoard.Ink, A, B, C, D, A); frame.Line.Pixels = 3; ae = board.Band(EuclidBoard.Red, A, E); cf = board.Band(EuclidBoard.Red, C, F); af = board.Dashed(EuclidBoard.Purple, A, F); ce = board.Dashed(EuclidBoard.Purple, C, E); foreach (var x in new[] { ae, cf }) x.Line.Pixels = 3;
-            atA = board.Angle(D, A, B, EuclidBoard.Blue); atB = board.Angle(A, B, C, EuclidBoard.Blue); atC = board.Angle(B, C, D, EuclidBoard.Blue); atD = board.Angle(C, D, A, EuclidBoard.Blue); atO = board.Angle(A, O, B, EuclidBoard.Red); atO.Reach = 26;
+            atA = board.Angle(D, A, B, EuclidBoard.Blue); atC = board.Angle(B, C, D, EuclidBoard.Blue); atO = board.Angle(A, O, B, EuclidBoard.Red); atO.Reach = 26;
             Func<string> none = () => ""; o1 = board.Angle(A, O, B, EuclidBoard.Red, none); o2 = board.Angle(C, O, D, EuclidBoard.Red, none); a1 = board.Angle(O, A, B, EuclidBoard.Green, none); c1 = board.Angle(O, C, D, EuclidBoard.Green, none); a1.Arcs = c1.Arcs = 2; e1 = board.Angle(A, E, B, EuclidBoard.Red, none); f1 = board.Angle(C, F, D, EuclidBoard.Red, none); b2 = board.Angle(A, B, E, EuclidBoard.Green, none); d2 = board.Angle(C, D, F, EuclidBoard.Green, none); b2.Reach = d2.Reach = 30;
-            sides = Enumerable.Range(0, 4).Select(i => { var l = board.Length(round[i], round[(i + 1) % 4], null, EuclidBoard.Green); l.Text = () => Num(l.Size * 10, 1); l.Other = true; return l; }).ToArray();
+            sides = Enumerable.Range(0, 4).Select(i => { var l = board.Length(round[i], round[(i + 1) % 4], null, EuclidBoard.Green); l.Text = () => Num(l.Size * p / High, 1); l.Other = true; return l; }).ToArray();
             halves = new[] { board.Length(A, O, () => $"{m} cm", EuclidBoard.Blue), board.Length(B, O, () => $"{n} cm", EuclidBoard.Blue), board.Length(A, B, () => shown ? $"{side} cm" : "?", EuclidBoard.Red) }; halves[2].Other = true;
             equal = new[] { board.Equal(A, O), board.Equal(O, C), board.Equal(B, O, 2), board.Equal(O, D, 2) };
 
@@ -88,7 +90,7 @@ namespace Quest.Lab
         }
         string Task => now > 3 ? "All four kites are ready. Compare the parts of the sticks in your table. Then go to the questions." : $"Order {now + 1}: {Words[(int)orders[now]]}. " + (now == 0 ? "Drag O, B and D, or turn the sticks. Press Record when the shape is right." : "Change as little as you can. Then press Record.");
         /// <summary>Sticks that make no special shape: they don't bisect each other, and they don't cross at 90°.</summary>
-        void Untie() { ao.Value = p / 2 - 8; bo.Value = p / 2 - 6; od.Value = p / 2 + 4; if (od.Value > 40) od.Value -= 2; turn.Value = 70; glued = shown = false; }
+        void Untie() { ao.Value = p / 2 - 8; bo.Value = p / 2 - 6; od.Value = p / 2 + 4; turn.Value = 70; glued = shown = false; }
         void Moved() { if (glued) Message = Task; glued = shown = false; }
 
         protected override Cell[] Measure()
@@ -103,7 +105,7 @@ namespace Quest.Lab
         /// <summary>Says what is wrong with the sides or the angles that the learner sees, and never how to move the sticks.</summary>
         string Hint(Form want, Form got)
         {
-            string S(int i) => Num(sides[i].Size * 10, 1); bool parm = got == Form.Parallelogram || got == Form.Rhombus || got == Form.Rectangle || got == Form.Square;
+            string S(int i) => Num(sides[i].Size * p / High, 1); bool parm = got == Form.Parallelogram || got == Form.Rhombus || got == Form.Rectangle || got == Form.Square;
             if (want == Form.Kite) return parm ? $"This is {Words[(int)got]}. The customer wants a kite with two long sides and two short sides." : "A kite has two equal sides next to each other, and the other two sides are equal too. Compare the four green lengths.";
             if (!parm) return S(0) != S(2) ? $"`AB = {S(0)}` cm but `DC = {S(2)}` cm. What do you know about the opposite sides of {Words[(int)want]}?" : $"`BC = {S(1)}` cm but `AD = {S(3)}` cm. What do you know about the opposite sides of {Words[(int)want]}?";
             if (want == Form.Parallelogram) return $"This is a special parallelogram: {Words[(int)got]}. The customer wants different sides, and no angles of 90°.";
@@ -114,8 +116,8 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             bool sticksView = view == View.Sticks, proof = view == View.Proof, rhombus = view == View.Rhombus, broken = view == View.Broken, cross = view == View.Cross, open = sticksView || shown && view == View.Square;
-            O.Slider = Free ? ao : null; B.Slider = Free ? bo : null; D.Slider = Free ? od : null; double grow = Math.Min(4.1 / Math.Max(m, 1), 4.7 / n), angle = Free ? turn.Value : proof ? 62 : broken ? first : 90;
-            double up = Free ? p / 20.0 : proof ? 3.7 : rhombus ? m * grow : 3.8, left = proof ? 4.3 : rhombus ? n * grow : 3.6;
+            O.Slider = Free ? ao : null; B.Slider = Free ? bo : null; D.Slider = Free ? od : null; double grow = Math.Min(3.8 / m, 4.6 / n), angle = Free ? turn.Value : proof ? 62 : broken ? first : 90;
+            double up = Free ? High / 2 : proof ? 3.7 : rhombus ? m * grow : 3.8, left = proof ? 4.3 : rhombus ? n * grow : 3.6;
             O.From = broken ? null : A;      // the broken stick needn't be straight, so O is not on the line AC then
             if (cross) { A.To(-3.4, 2.6); C.To(3.4, -2.6); O.Along = EuclidBoard.Length(A.At, C.At) / 2; O.Place(); toB.To(-4.9, -2.6); toD.To(4.9, 2.6); B.Along = D.Along = EuclidBoard.Length((0, 0), toD.At); }
             else
@@ -127,7 +129,7 @@ namespace Quest.Lab
             O.Visible = !cross; D.Visible = !broken; E.Visible = F.Visible = ae.Visible = cf.Visible = e1.Visible = f1.Visible = b2.Visible = d2.Visible = cross; af.Visible = ce.Visible = cross; frame.Visible = !broken; O.Side = broken ? (270 + first / 2.0 + second / 2.0 + 90) % 360 : proof ? 15 : (double?)null;
             sticks[0].Visible = !cross; board.Lay(sticks[0], "Stick", A, broken ? O : C, -0.04); sticks[1].Visible = true; board.Lay(sticks[1], "Stick", B, broken ? O : D, 0.02); sticks[2].Visible = broken; board.Lay(sticks[2], "Stick", O, C, -0.05); knot.Visible = !cross; knot.At = board.Plane.At(O.X, O.Y, 0.06);
             var (one, two) = glued && made.Count > 0 ? Paper[made[made.Count - 1]] : view == View.Square ? ("C4B5FD", "E4DCFE") : ("93C5FD", "DBEAFE"); for (int i = 0; i < 4; i++) { paper[i].Visible = glued || view == View.Square && shown || proof && i % 2 == 0; paper[i].Colour = i % 2 == 0 ? one : two; }
-            foreach (var s in sides) s.Visible = open; atA.Visible = atB.Visible = atC.Visible = atD.Visible = open; atO.Visible = Free || broken || rhombus; atO.Square = !(rhombus && !shown); atO.Text = rhombus && !shown ? () => "?" : (Func<string>)null;
+            foreach (var s in sides) s.Visible = open; atA.Visible = atC.Visible = open; atO.Visible = Free || broken || rhombus; atO.Square = !(rhombus && !shown); atO.Text = rhombus && !shown ? () => "?" : (Func<string>)null;
             o1.Visible = o2.Visible = a1.Visible = c1.Visible = proof; foreach (var x in halves) x.Visible = rhombus; halves[0].Visible = halves[1].Visible = rhombus && shown; foreach (var x in equal) x.Visible = proof || rhombus && shown;
             board.Update();
         }

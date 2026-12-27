@@ -39,7 +39,7 @@ public static partial class LabTests
             for (int seed = 1; seed <= 200; seed++)
             {
                 var b = new Bench("kite-sticks", seed); var random = new Random(seed); (double x, double y) V(string k) { var z = Pins(b)[k]; return (z.x, z.y); } double Max(string id) => ((LabSlider)b.E.Controls.First(c => c.Id == id)).Max;
-                double p = Max("ao") + 16; bool Same(double u, double v) => Math.Abs(u - v) < 1e-7;
+                double h = Max("ao") - 12, p = 2 * h, cm = p / 7.6; bool Same(double u, double v) => Math.Abs(u - v) < 1e-7;
                 // The name of the shape, from the sides and the angle at A in the scene. The activity uses only the sticks.
                 string Seen()
                 {
@@ -51,10 +51,10 @@ public static partial class LabTests
                 for (int order = 0; order < 4; order++)
                 {
                     string want = System.Text.RegularExpressions.Regex.Match(b.E.Message, @"Order \d: an? (\w+)").Groups[1].Value; Is(want != "", b.E.Message); int tries = 0;
-                    foreach (var (ao, bo, od, turn) in new[] { (p / 2, 20.0, 20.0, 70.0), (p / 2, 24, 24, 90), (p / 2, p / 2, p / 2, 115), (p / 2 - 6, 24, 24, 90), (p / 2, 22, 30, 90), (p / 2, p / 2, p / 2, 90), (p / 2, 20, 20, 95) }.OrderBy(_ => random.Next()))
+                    foreach (var (ao, bo, od, turn) in new[] { (p / 2, h - 8, h - 8, 70.0), (p / 2, h - 4, h - 4, 90), (p / 2, p / 2, p / 2, 115), (p / 2 - 6, h - 4, h - 4, 90), (p / 2, h - 6, h + 2, 90), (p / 2, p / 2, p / 2, 90), (p / 2, h - 8, h - 8, 95) }.OrderBy(_ => random.Next()))
                     {
                         Sticks(ao, bo, od, turn); string seen = Seen(); int rows = b.E.Table.Rows.Count; if (rows > order) break; b.E.Record(); bool took = b.E.Table.Rows.Count > rows; Is(took == (seen == want), $"seed {seed}: wants {want}, sees {seen}, {b.E.Message}"); if (!took) { MathsText("hint", b.E.Message); continue; }
-                        tries++; var r = b.E.Table.Rows[order]; Is(r[0].Text.ToLower() == want, r[0].Text); Close(r[1].Number, 10 * EuclidBoard.Length(V("A"), V("O")), 1e-7, "AO"); Close(r[2].Number, 10 * EuclidBoard.Length(V("O"), V("C")), 1e-7, "OC"); Close(r[3].Number, 10 * EuclidBoard.Length(V("B"), V("O")), 1e-7, "BO"); Close(r[4].Number, 10 * EuclidBoard.Length(V("O"), V("D")), 1e-7, "OD"); Close(r[5].Number, EuclidBoard.Angle(V("A"), V("O"), V("B")), 1e-7, "AOB");
+                        tries++; var r = b.E.Table.Rows[order]; Is(r[0].Text.ToLower() == want, r[0].Text); Close(r[1].Number, cm * EuclidBoard.Length(V("A"), V("O")), 1e-7, "AO"); Close(r[2].Number, cm * EuclidBoard.Length(V("O"), V("C")), 1e-7, "OC"); Close(r[3].Number, cm * EuclidBoard.Length(V("B"), V("O")), 1e-7, "BO"); Close(r[4].Number, cm * EuclidBoard.Length(V("O"), V("D")), 1e-7, "OD"); Close(r[5].Number, EuclidBoard.Angle(V("A"), V("O"), V("B")), 1e-7, "AOB");
                         bool bisect = r[1].Number == r[2].Number && r[3].Number == r[4].Number; Is(bisect == (want != "kite"), "bisect each other"); break;
                     }
                     Is(tries == 1, $"seed {seed}: no {want}");
@@ -62,13 +62,13 @@ public static partial class LabTests
                 Is(b.E.QuestionsOpen, "four orders open the questions"); b.E.Record(); Is(b.E.Table.Rows.Count == 4, "four rows");
                 if (seed <= 25) for (int i = 0; i < 40; i++)
                 {   // any sticks: the hints name the shape that the sides show
-                    b.Set("ao", random.Next(3) == 0 ? p / 2 : 16 + 2 * random.Next((int)(p - 32) / 2)).Set("bo", 16 + 2 * random.Next(15)).Set("od", random.Next(2) == 0 ? ((LabSlider)b.E.Controls.First(c => c.Id == "bo")).Value : 16 + 2 * random.Next(15)).Set("turn", random.Next(2) == 0 ? 90 : 50 + 5 * random.Next(17)); b.E.Step(0);
-                    foreach (var k in new[] { "A", "B", "C", "D" }) Is(Math.Abs(V(k).x) < 5.6 && V(k).y < 4.9 && V(k).y > -4.7, k + " is on the board");
+                    b.Set("ao", random.Next(3) == 0 ? p / 2 : h - 12 + 2 * random.Next(13)).Set("bo", h - 12 + 2 * random.Next(10)).Set("od", random.Next(2) == 0 ? ((LabSlider)b.E.Controls.First(c => c.Id == "bo")).Value : h - 12 + 2 * random.Next(10)).Set("turn", random.Next(2) == 0 ? 90 : 50 + 5 * random.Next(17)); b.E.Step(0);
+                    foreach (var k in new[] { "A", "B", "C", "D" }) Is(Math.Abs(V(k).x) < 5.3 && V(k).y < 4.5 && V(k).y > -4.4, k + " is on the board");
                 }
                 // The square: only four equal sides and a right angle are right.
                 var q = b.Q("Make a square with its diagonals"); Is(q.Check().Is == Judged.Wrong && q.Check().Code == "old-frame", "Show comes first"); q.Show(); b.Wait(0.04); Is(Seen() == "other", "not a square at the start");
-                foreach (var (ao, bo, od, turn) in new[] { (p / 2, 24.0, 24.0, 90.0), (p / 2, p / 2, p / 2, 85), (p / 2, 20, 20, 60), (p / 2 - 2, p / 2, p / 2, 90), (p / 2, p / 2, p / 2 - 2, 90), (p / 2, p / 2, p / 2, 90) }) { if (ao == p / 2 && bo == 24 && p == 48) continue; Sticks(ao, bo, od, turn); Is(q.Check().Is == Judged.Right == (Seen() == "square"), Seen()); if (Seen() != "square") Is(q.Check().Code.EndsWith(Seen()) || q.Check().Code == "not-bisected", q.Check().Code); }
-                Sticks(p / 2, 20, 20, 60); q.Solve(); Is(Seen() == "square", "Solve makes a square"); q.CheckDrawing(); Is(q.Closed && q.Got == q.Marks, "right");
+                foreach (var (ao, bo, od, turn) in new[] { (p / 2, h - 4, h - 4, 90.0), (p / 2, p / 2, p / 2, 85), (p / 2, h - 8, h - 8, 60), (p / 2 - 2, p / 2, p / 2, 90), (p / 2, p / 2, p / 2 - 2, 90), (p / 2, p / 2, p / 2, 90) }) { Sticks(ao, bo, od, turn); Is(q.Check().Is == Judged.Right == (Seen() == "square"), Seen()); if (Seen() != "square") Is(q.Check().Code.EndsWith(Seen()) || q.Check().Code == "not-bisected", q.Check().Code); }
+                Sticks(p / 2, h - 8, h - 8, 60); q.Solve(); Is(Seen() == "square", "Solve makes a square"); q.CheckDrawing(); Is(q.Closed && q.Got == q.Marks, "right");
                 // The side of the rhombus, with coordinates, and in the picture.
                 q = b.Q("Side of a rhombus from its diagonals"); var n = NumbersList(q.Ask); Close(EuclidBoard.Length((0, n[0] / 2), (n[1] / 2, 0)), Expr.Read(q.Reply.Model).Value, 1e-9, "AB"); q.Show(); b.Wait(0.04); Is(Seen() == "rhombus", "the picture is a rhombus"); Close(EuclidBoard.Length(V("A"), V("C")) / EuclidBoard.Length(V("B"), V("D")), n[0] / n[1], 1e-9, "the picture has the shape of the question");
                 // The broken stick: the angle AOC in the picture decides.

@@ -322,8 +322,9 @@ def EuclidLearner():
 @model
 def EuclidStick():
     """A bamboo stick from the origin to (1, 0, 0). Stretch the part Stick along x. Its front is just behind y = 0."""
-    parts = [tube("cane", 0.13, 1, (0.5, 0.16, 0), mat("Matte", "D9B26A"), axis="X", seg=14)]
-    parts += [tube("joint", 0.155, 0.012, (x, 0.16, 0), mat("Matte", "A97C3C"), axis="X", seg=14) for x in (0.13, 0.31, 0.5, 0.69, 0.87)]
+    def along(name, radius, x0, x1, colour):
+        return pipe(name, [(x0, 0.16, 0), (x1, 0.16, 0)], radius, mat("Matte", colour), 12)
+    parts = [along("cane", 0.13, 0, 1, "D9B26A")] + [along("joint", 0.155, x - 0.006, x + 0.006, "A97C3C") for x in (0.13, 0.31, 0.5, 0.69, 0.87)]
     join("Stick", parts, (0, 0, 0))
 
 
@@ -350,7 +351,7 @@ def EuclidKiteShop():
             half = side_profile("paper", [(0, up), (s * wide, 0), (0, -down)], 0.04, mat("Matte", c), bevel=0)
             half.location = (x, 1.1, z)
             kites.append(half)
-        kites += [tube("spine", 0.05, up + down, (x, 1.04, z + (up - down) / 2), cane, seg=8), tube("cross", 0.05, 2 * wide, (x, 1.03, z), cane, axis="X", seg=8)]
+        kites += [tube("spine", 0.05, up + down, (x, 1.04, z + (up - down) / 2), cane, seg=8), pipe("cross", [(x - wide, 1.03, z), (x + wide, 1.03, z)], 0.05, cane, 8)]
         tail = [(x + 0.32 * math.sin(i * 0.8), 1.08, z - down - 0.22 * i) for i in range(12)]
         kites.append(pipe("tail", tail, 0.025, string, 5))
         for i in (3, 6, 9):
@@ -360,5 +361,6 @@ def EuclidKiteShop():
     for x, c in ((-9.4, "DC2626"), (-8.1, "1D4ED8")):
         things += [tube("reel", 0.42, 0.7, (x, -0.6, -5.35), mat("Matte", c), seg=22), tube("end", 0.55, 0.1, (x, -0.6, -5.7), WOOD, seg=22), tube("end", 0.55, 0.1, (x, -0.6, -5.0), WOOD, seg=22)]
     for i, c in enumerate(("F2B134", "2E86AB", "E4572E")):
-        things.append(tube("roll", 0.28, 3.4, (9.8 + 0.3 * (i == 2), -0.9 + 0.6 * i if i < 2 else -0.6, -5.47 + (0.48 if i == 2 else 0)), mat("Matte", c), axis="X", seg=18))
+        y, z = -0.6 if i == 2 else -0.9 + 0.6 * i, -4.99 if i == 2 else -5.47
+        things.append(pipe("roll", [(8.1, y, z), (11.5, y, z)], 0.28, mat("Matte", c), 18))
     join("Things", things)
