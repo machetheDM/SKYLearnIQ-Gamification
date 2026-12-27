@@ -14,9 +14,12 @@ namespace Quest.Lab
         /// <summary>For a wrong answer: how much of it is right, from 0 to 1.</summary>
         public double Part;
         public string Code, Help;
+        /// <summary>For an unread answer: it is equal to the right one, but not in the form that the question asks for. In a mock paper it loses one mark.</summary>
+        public bool Rewrite;
         public static Verdict Right(string note = "") => new Verdict { Is = Judged.Right, Part = 1, Help = note };
         public static Verdict Wrong(string code = "", string help = "", double part = 0) => new Verdict { Is = Judged.Wrong, Code = code, Help = help, Part = part };
         public static Verdict Unread(string help) => new Verdict { Is = Judged.Unread, Help = help };
+        public static Verdict Again(string help) => new Verdict { Is = Judged.Unread, Help = help, Rewrite = true };
         public static implicit operator Verdict(bool right) => right ? Right() : Wrong();
     }
 
@@ -99,7 +102,7 @@ namespace Quest.Lab
         {
             var e = Expr.Read(Bare(typed)); double v = e.Value, r = Value(right);
             if (!Expr.Real(v)) return Verdict.Unread("Your answer is not a real number.");
-            if (Expr.Near(v, r)) return Simplest && !e.IsSimplest() ? Verdict.Unread("The value is right. Now write it in its simplest form.") : Verdict.Right();
+            if (Expr.Near(v, r)) return Simplest && !e.IsSimplest() ? Verdict.Again("The value is right. Now write it in its simplest form.") : Verdict.Right();
             if (Near(v, r, Places)) return Verdict.Right();
             if (Close(v, r, Places)) return Verdict.Wrong("rounded", Places >= 0 ? "You are very close. Round only at the end." : "You are very close, but the exact value is asked. Use a fraction or a root and don't round.", 0.5);
             return Expr.Near(v, -r) ? Verdict.Wrong("sign", "Check the sign of your answer.", 0.5) : Verdict.Wrong();
@@ -133,9 +136,9 @@ namespace Quest.Lab
             if (odd != null && known.Count > 0) return Verdict.Unread($"There is a letter {odd} in your answer. Use {string.Join(" and ", known.OrderBy(n => n))}.");
             if (!Expr.Same(e, r)) return Verdict.Wrong();
             bool sum = false; e.Walk(x => { if ((x.Op == "*" || x.Op == "^") && x.Of.Any(y => y.IsSum) && x.Of[x.Of.Length - 1].Vars().Count == 0 | x.Op == "*") sum = true; });
-            if (Form == Form.Factors && e.IsSum) return Verdict.Unread("That is equal to the right answer. Now write it as a product of factors.");
-            if (Form == Form.NoBrackets && sum) return Verdict.Unread("That is equal to the right answer. Now multiply out the brackets.");
-            if (e.Size > r.Size * 2 + 4) return Verdict.Unread("That is equal to the right answer. Now simplify it.");
+            if (Form == Form.Factors && e.IsSum) return Verdict.Again("That is equal to the right answer. Now write it as a product of factors.");
+            if (Form == Form.NoBrackets && sum) return Verdict.Again("That is equal to the right answer. Now multiply out the brackets.");
+            if (e.Size > r.Size * 2 + 4) return Verdict.Again("That is equal to the right answer. Now simplify it.");
             return Verdict.Right();
         }
     }
@@ -158,7 +161,7 @@ namespace Quest.Lab
             var known = c.Vars().Union(d.Vars()).ToArray(); var used = a.Vars().Union(b.Vars()).ToArray(); var odd = used.FirstOrDefault(n => !known.Contains(n) && n != "x" && n != "y");
             if (odd != null) return Verdict.Unread($"There is a letter {odd} in your answer. Use {string.Join(" and ", known.OrderBy(n => n))}.");
             if (Subject != "" && !(a.Op == "var" && a.Name == Subject && !b.Vars().Contains(Subject)))
-                return SameEquation(a, b, c, d) ? Verdict.Unread($"That is right, but write it in the form {Subject} = …") : Verdict.Wrong();
+                return SameEquation(a, b, c, d) ? Verdict.Again($"That is right, but write it in the form {Subject} = …") : Verdict.Wrong();
             return SameEquation(a, b, c, d) ? Verdict.Right() : Verdict.Wrong();
         }
 

@@ -38,8 +38,8 @@ namespace Quest.Lab
                 var v = base.Compare(typed, right); if (v.Is != Judged.Right) return v;
                 int n = 0, powers = 0; Expr.Read(typed.Substring(typed.LastIndexOf('=') + 1)).Walk(e => { if (e.Op == "sin" || e.Op == "cos" || e.Op == "tan") n++; if (e.Op == "^") powers++; });
                 bool added = false; if (Plain && right == Model) Expr.Read(typed.Substring(typed.LastIndexOf('=') + 1)).Walk(e => { if (e.Op == "sin" || e.Op == "cos" || e.Op == "tan") e.Walk(u => { if (u.Op == "+") added = true; }); });
-                if (added) return Verdict.Unread("That is equal to the right answer. Now simplify it, so that no angle is added to x.");
-                return n > 1 || powers > 0 ? Verdict.Unread("That is equal to the right answer. Now write it with only one sin, cos or tan.") : v;
+                if (added) return Verdict.Again("That is equal to the right answer. Now simplify it, so that no angle is added to x.");
+                return n > 1 || powers > 0 ? Verdict.Again("That is equal to the right answer. Now write it with only one sin, cos or tan.") : v;
             }
         }
 

@@ -26,6 +26,7 @@ namespace Quest.Lab
             Shown = from.Select(i => all[i]).ToArray();
         }
 
+        internal void Rename(Func<string, string> words) { Lines = Lines.Select(words).ToArray(); Extra = Extra.Select(words).ToArray(); Shown = Shown.Select(words).ToArray(); }
         int RankOf(int line) => Rank.Length > 0 ? Rank[line] : line;
         /// <summary>The right answer, as places in Shown.</summary>
         public int[] Model => Enumerable.Range(0, Lines.Length).Select(i => Array.IndexOf(from, i)).ToArray();
@@ -86,10 +87,15 @@ namespace Quest.Lab
 
         internal void Shuffle(Random random) { foreach (var g in All) g.Shuffle(random); Picks = All.Select(_ => -1).ToArray(); Marks = new int[All.Length]; }
 
-        internal Verdict Judge(int[] picks, bool first)
+        internal void Rename(Func<string, string> words) { Heads = Heads.Select(words).ToArray(); Rows = Rows.Select(words).ToArray(); foreach (var g in All) g.Options = g.Options.Select(words).ToArray(); }
+        /// <summary>Keeps the choices without marking them. A gap may stay empty.</summary>
+        internal void Keep(int[] picks) { Picks = All.Select((_, i) => i < picks.Length ? picks[i] : -1).ToArray(); }
+
+        /// <summary>With blanks, an empty gap is wrong. Without, the learner must fill it first.</summary>
+        internal Verdict Judge(int[] picks, bool first, bool blanks = false)
         {
             for (int i = 0; i < All.Length; i++) if (Marks[i] != 1) Picks[i] = picks[i];
-            int missing = Picks.Count(p => p < 0); if (missing > 0) return Verdict.Unread(missing == 1 ? "One gap is still empty." : $"{missing} gaps are still empty.");
+            int missing = Picks.Count(p => p < 0); if (missing > 0 && !blanks) return Verdict.Unread(missing == 1 ? "One gap is still empty." : $"{missing} gaps are still empty.");
             for (int i = 0; i < All.Length; i++)
             {
                 if (Marks[i] == 1) continue;

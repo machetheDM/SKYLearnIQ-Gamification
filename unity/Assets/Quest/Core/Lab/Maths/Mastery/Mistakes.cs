@@ -33,6 +33,10 @@ namespace Quest.Lab
             ["some-gaps-wrong"] = "Some gaps in the solution were filled in wrongly. Read the line before each gap.",
             ["extra-option"] = "You chose an answer that did not belong.",
             ["option-missing"] = "Your choices were right, but you did not find all of them.",
+            // only in a mock paper, where an answer has one try
+            ["form"] = "Your answer was equal to the right one, but not in the form that the question asked for. Read how the answer must be written.",
+            ["unreadable"] = "Your answer could not be read. Check the brackets and signs before you go on.",
+            ["not-marked"] = "Your answer could not be marked. Compare it with the memo yourself.",
             ["follow-through"] = "Your method was right, but it began with an earlier answer that was wrong.",
         };
 

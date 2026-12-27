@@ -61,9 +61,10 @@ namespace Quest.Lab
         /// <summary>The number in an exam problem, such as 3.2. Leave it empty to count 1, 2, 3.</summary>
         public string Number = "";
         /// <summary>Moves the scene to the moment that this question is about. It must not give the answer away.</summary>
-        public Action Show;
+        public Action Show { get => Sealed ? null : show; set => show = value; }
         /// <summary>Shows in the scene that the answer is right. The learner can use it once the question is closed.</summary>
-        public Action Prove;
+        public Action Prove { get => Sealed ? null : prove; set => prove = value; }
+        Action show, prove;
 
         // ---- the learner's progress
         public int Got { get; private set; }
@@ -83,8 +84,60 @@ namespace Quest.Lab
         public bool IsNumber => Answer != null;
         public bool IsMany => Rights != null;
         /// <summary>One mark or two options gives one try. Otherwise a second try earns half, rounded up.</summary>
-        public int Tries => !IsMany && Reply == null && Steps == null && Gaps == null && Check == null && (Marks == 1 || Options.Length == 2) ? 1 : 2;
+        public int Tries => once || Sealed ? 1 : !IsMany && Reply == null && Steps == null && Gaps == null && Check == null && (Marks == 1 || Options.Length == 2) ? 1 : 2;
         public bool Correct => Closed && Got > 0;
+
+        // ---- in a mock paper
+        /// <summary>
+        /// A mock paper is being written. Pick, Choose, Type, Place, Fill and CheckDrawing only keep the answer, and each new answer replaces the last one.
+        /// Nothing is marked: the question stays open, with no feedback, no Show, no Prove and no Working, so a scene that waits for Closed stays shut too.
+        /// </summary>
+        public bool Sealed { get; private set; }
+        bool once; Func<string, string> words = t => t;
+        internal Func<string> ReadDrawing; internal Action ClearDrawing;
+        /// <summary>The drawing that a sealed question keeps, as text, or nothing when the learner hasn't drawn yet.</summary>
+        internal string Drawing = "";
+        /// <summary>There is an answer, whether it is right or not.</summary>
+        public bool Answered => Reply != null || IsNumber ? !string.IsNullOrWhiteSpace(Typed) : Steps != null ? Placed.Length > 0 : Gaps != null ? Gaps.Picks.Any(p => p >= 0) : Check != null ? Drawing != "" : IsMany ? Chosen.Length > 0 : Picked >= 0;
+        /// <summary>False when a typed answer has a mistake in its form, such as an open bracket, so that it can't be marked. It doesn't say if an answer is right.</summary>
+        public bool CanRead { get { if (!Answered || Reply == null) return true; var v = Reply.Judge(Typed); return v.Is != Judged.Unread || v.Rewrite; } }
+
+        /// <summary>Takes a sealed answer away.</summary>
+        public void Clear()
+        {
+            if (!Sealed) return;
+            Typed = ""; Picked = -1; Chosen = Placed = new int[0]; Gaps?.Keep(new int[0]); if (Check != null) { ClearDrawing?.Invoke(); Drawing = ""; }
+        }
+
+        /// <summary>From now on answers are only kept. Words changes the numbers of the questions in a text to those of the paper.</summary>
+        internal void Seal(Func<string, string> words)
+        {
+            Sealed = true; this.words = words; Ask = words(Ask); Options = Options.Select(words).ToArray(); Steps?.Rename(words); Gaps?.Rename(words);
+            var working = Working; Working = () => Sealed ? new string[0] : working().Select(words).ToArray();
+        }
+
+        /// <summary>Marks the answer that was kept, with one try. An empty answer has no marks and no mistake code.</summary>
+        internal void Open()
+        {
+            if (!Sealed) return;
+            Sealed = false; once = true;
+            if (!Answered) { Shut("", "You gave no answer."); return; }
+            try
+            {
+                if (Reply != null || IsNumber) Type(Typed); else if (Steps != null) Take(Steps.Judge(Placed), null); else if (Gaps != null) Fill(Gaps.Picks);
+                else if (Check != null) CheckDrawing(); else if (IsMany) Choose(Chosen); else Pick(Picked);
+            }
+            catch (Exception) { Shut("not-marked", "This answer could not be marked."); }     // one strange answer must not cost the learner the whole paper
+            if (!Closed) Shut("unreadable", Feedback);
+        }
+        void Shut(string code, string say) { if (code != "") { Codes.Add(code); Helps.Add(say); } Got = 0; Closed = true; Feedback = (say + " " + words(Why)).Trim(); }
+
+        /// <summary>Keeps the right answer, for a question that the paper leaves out: the scene must still open after the paper is handed in.</summary>
+        internal void KeepModel()
+        {
+            if (Reply != null) Type(Reply.Model); else if (IsNumber) Type(Answer().ToString("R", CultureInfo.InvariantCulture)); else if (Steps != null) Place(Steps.Model);
+            else if (Gaps != null) Fill(Gaps.All.Select(g => g.Right)); else if (Check != null) { Solve(); Drawing = "right"; } else if (IsMany) Choose(Rights); else Pick(Right);
+        }
 
         /// <summary>Set this when the options have a natural order, such as sizes or yes and no.</summary>
         public bool KeepOrder;
@@ -103,6 +156,7 @@ namespace Quest.Lab
 
         public void Pick(int option)
         {
+            if (Sealed) { if (Options.Length > 0 && !IsMany) Picked = option >= 0 && option < Options.Length ? option : -1; return; }
             if (Closed || IsNumber || IsMany || option < 0 || option >= Options.Length) return;
             Picked = option;
             var slip = Slips.FirstOrDefault(s => s.Option == option);
@@ -114,6 +168,7 @@ namespace Quest.Lab
         {
             if (Closed || !IsMany) return;
             var some = options.Where(o => o >= 0 && o < Options.Length).Distinct().OrderBy(o => o).ToArray();
+            if (Sealed) { Chosen = some; return; }
             if (some.Length == 0) { Feedback = "Choose every option that is right."; return; }
             Chosen = some;
             int hits = some.Count(o => Rights.Contains(o)), wrong = some.Length - hits;
@@ -128,7 +183,8 @@ namespace Quest.Lab
         public void Type(string text)
         {
             if (Closed || !IsNumber && Reply == null) return;
-            Typed = text;
+            Typed = text ?? "";
+            if (Sealed) return;
             if (Reply != null) { MarkReply(); return; }
             if (!Read(text, out double v)) { Feedback = "Type a number, for example 0,25."; return; }
             double right = Answer();
@@ -154,6 +210,7 @@ namespace Quest.Lab
         {
             if (Closed || Steps == null) return;
             Placed = lines.Where(i => i >= 0 && i < Steps.Shown.Length).Distinct().ToArray();
+            if (Sealed) return;
             Take(Placed.Length < 2 ? Verdict.Unread("Tap the lines in the order of the solution.") : Steps.Judge(Placed), null);
         }
 
@@ -162,20 +219,22 @@ namespace Quest.Lab
         {
             if (Closed || Gaps == null) return;
             var all = picks.Concat(Enumerable.Repeat(-1, Gaps.All.Length)).Take(Gaps.All.Length).Select((p, i) => p >= 0 && p < Gaps.All[i].Options.Length ? p : -1).ToArray();
-            var v = Gaps.Judge(all, Codes.Count == 0); Take(v, null);
+            if (Sealed) { Gaps.Keep(all); return; }
+            var v = Gaps.Judge(all, Codes.Count == 0, once); Take(v, null);
             if (Closed) Got = v.Is == Judged.Right && Codes.Count == 1 ? Marks : Math.Min(Marks, (int)Math.Floor(Marks * Gaps.Earned + 0.5));
         }
 
         /// <summary>Checks the drawing that is in the scene now.</summary>
-        public void CheckDrawing() { if (!Closed && Check != null) Take(Check(), null); }
+        public void CheckDrawing() { if (Sealed) { if (Check != null && ReadDrawing != null) Drawing = ReadDrawing(); return; } if (!Closed && Check != null) Take(Check(), null); }
 
         void Take(Verdict v, Slip slip)
         {
+            if (v.Is == Judged.Unread && once) { Shut(v.Rewrite ? "form" : "unreadable", words(v.Help)); if (v.Rewrite) Got = Marks - 1; return; }
             if (v.Is == Judged.Unread) { Feedback = v.Help; return; }
             bool right = v.Is == Judged.Right;
             if (!right && slip == null) slip = new Slip { Code = string.IsNullOrEmpty(v.Code) ? "other" : v.Code, Help = string.IsNullOrEmpty(v.Help) ? "Not right yet. Check your steps." : v.Help };
             Mark(right, slip);
-            if (right && !string.IsNullOrEmpty(v.Help)) Feedback += " " + v.Help;
+            if (right && !string.IsNullOrEmpty(v.Help)) Feedback += " " + words(v.Help);
             if (Closed && !right) Got = Math.Min(Marks / 2, (int)Math.Floor(Marks * v.Part + 1e-9));
         }
 
@@ -188,10 +247,11 @@ namespace Quest.Lab
         void Mark(bool right, Slip slip)
         {
             Codes.Add(right ? "correct" : slip?.Code ?? "other"); Helps.Add(right ? "" : slip?.Help ?? "");
-            if (right) { Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true; Feedback = Why == "" ? "Right." : Why; return; }
+            if (right) { Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true; Feedback = Why == "" ? "Right." : words(Why); return; }
             Closed = Codes.Count >= Tries;
             string help = slip?.Help ?? (IsNumber ? "Check your substitution and units." : "");
-            Feedback = Closed ? (help + " " + Why).Trim() : help == "" ? "Not quite. Think again." : help;
+            help = words(help);
+            Feedback = Closed ? (help + " " + words(Why)).Trim() : help == "" ? "Not quite. Think again." : help;
         }
     }
 }
