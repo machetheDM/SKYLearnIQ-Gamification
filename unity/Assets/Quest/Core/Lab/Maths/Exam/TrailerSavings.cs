@@ -109,7 +109,7 @@ namespace Quest.Lab
                 Working = () => new[] { $"`1 + i = (1 + {i})^12`", $"`i = {Digits(Effective / 100, 6)}`, so the effective rate is {Fixed(Effective, 2)}% p.a." },
                 Show = Look("Think of one rand in this account. The bank adds interest 12 times in a year. How much is the rand worth after the 12 months?", 0, 12), Prove = Look($"After 12 months, every rand has become `(1 + {i})^12` rand.", 0, 12)
             });
-            do offer = 6.5 + 0.05 * Random.Next(0, 61); while (Math.Abs(Nominal(offer, 12) - 100 * monthly) < 0.15); string whole = Digits(1 + offer / 100, 4);
+            do offer = 6.5 + 0.05 * Random.Next(0, 61); while (Math.Abs(Nominal(offer, 12) - 100 * monthly) < 0.15); string whole = Num(1 + offer / 100, 4);
             Questions.Add(nominal = new Question
             {
                 Number = "1.2", Concept = "The nominal rate from an effective rate", Marks = 3, Level = 2, Unit = "%", Ask = $"On the day when she opens the account, another bank offers an effective interest rate of {Num(offer)}% p.a. That bank also compounds the interest monthly. Calculate its nominal annual interest rate. Give your answer as a percentage, rounded to TWO decimals.", Reply = Reply.Rounded(Nominal(offer, 12)),
@@ -124,7 +124,7 @@ namespace Quest.Lab
             });
             Questions.Add(then = new Question
             {
-                Number = "1.3", Concept = "One amount and monthly deposits", Marks = 4, Level = 2, Ask = $"How much is in the account right after the last monthly deposit?", Reply = Reply.Money(Then),
+                Number = "1.3", Concept = "One amount and monthly deposits", Marks = 4, Level = 2, Ask = $"How much is in Ms Mokoena's own account right after the last monthly deposit?", Reply = Reply.Money(Then),
                 Slips =
                 {
                     new Slip { Code = "forgot-the-first-amount", Typed = () => Rand(Saved), Help = $"That is only the monthly deposits. What happens to the {R(first)} in the same time?" }, new Slip { Code = "forgot-the-deposits", Typed = () => Rand(Grown), Help = "That is only the first amount. Now add the future value of the monthly deposits." },

@@ -204,7 +204,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`, `exam-euclid-proportion-proof`, `exam-euclid-equal-sides` |
 | Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`, `exam-euclid-similar-proof`, `exam-euclid-prove-tangent`, `exam-euclid-last-rider` |
 | Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`, `exam-euclid-proportion` |
-| Sides in proportion mean similar triangles: the proof (in the ATP, not examinable) | Gap. `similar-shadows` uses the fact |
+| Sides in proportion mean similar triangles: the proof (in the ATP, not examinable) | `similar-shadows` |
 | Riders that end in a product of sides, such as AB · AC = AD · AE | `exam-euclid-prove-tangent` and `exam-euclid-last-rider` (two or three pairs of triangles), `exam-euclid-similar-circle` (one pair) |
 | "Name, with reasons, three other angles equal to x" | `exam-euclid-last-rider` |
 | Proving that two sides are equal, that a chord is a diameter, or that a line is a tangent because it is ⊥ to a radius | `exam-euclid-equal-sides` |
