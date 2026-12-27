@@ -9,7 +9,7 @@ namespace Quest.Lab
         public static readonly Func<Experiment>[] All =
         {
             () => new DopplerAmbulance(), () => new DopplerMeasure(), () => new RedShift(),
-            () => new Photoelectric(), () => new Spectra(), () => new NightVision()
+            () => new Photoelectric(), () => new RecreatePhotoGraph(), () => new Spectra(), () => new NightVision()
         };
     }
 }

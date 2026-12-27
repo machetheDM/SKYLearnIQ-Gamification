@@ -68,7 +68,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Generators: energy, induction, parts and what they do, uses of AC and DC | `electromagnetic-induction`, `ac-dc-generator`, `machines-at-work`, `exam-coil-positions`, `exam-unknown-pole`, `exam-dc-generator-graph` |
 | Motors: energy, motor effect, parts and what they do, uses | `dc-motor`, `machines-at-work`, `exam-dc-motor-direction` |
 | Why the mains is AC; voltage and current graphs; rms and average power | `power-to-the-home`, `ac-rms`, `machines-at-work`, `exam-same-heat-ac-dc`, `exam-kettle-and-heater` |
-| Photoelectric effect: threshold, work function, equation, intensity and frequency, particles of light | `photoelectric`, `night-vision`, `exam-photocell-three-colours`, `exam-photon-energy-graph`, `exam-electroscope-ultraviolet` |
+| Photoelectric effect: threshold, work function, equation, intensity and frequency, particles of light | `photoelectric`, `photoelectric-recreate-graph`, `night-vision`, `exam-photocell-three-colours`, `exam-photon-energy-graph`, `exam-electroscope-ultraviolet` |
 | Emission and absorption spectra | `spectra`, `exam-energy-levels-spectra` |
 | Oxidation and reduction by electrons and by oxidation numbers; agents | `oxidation-numbers`, `metal-displacement`, `halogen-displacement`, `exam-metals-in-solutions` |
 | Galvanic cells: ions, electrons, salt bridge, half-reactions, cell notation, emf | `galvanic-cell`, `exam-chlorine-cell`, `exam-hydrogen-cell` |
