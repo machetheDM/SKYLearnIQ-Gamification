@@ -1,5 +1,7 @@
 # Master prompt: SKYLearnIQ virtual lab for Grade 12 Mathematics
 
+**Status, 27 December 2026: all the steps are done. Read this again before you add to the Mathematics half.**
+
 Paste everything below the line into a new session on this repository. It asks for the same kind and quality of work as the
 Physical Sciences lab, for Grade 12 Mathematics (CAPS and the ATP).
 

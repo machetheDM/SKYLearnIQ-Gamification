@@ -17,7 +17,7 @@ The name of each item is the name that learners see in the lab. "Level" is the l
 7. **Drawings:** each point that must be drawn has its marks. A small mistake is accepted, for example 1 flat on a graph of 50 flats, or 2 m on a height of the coast.
    The marks for intercepts, turning points and shape are shared as in the guidelines.
 8. **Stars:** a topic earns its star after two exam problems with 80% or more. Problems in a mock paper count too.
-9. **Mock papers:** Level 1 has fewer marks than the 20% of the guidelines, most of all in Paper 1. The papers don't say what a learner will get in the exam.
+9. **Mock papers:** on average, Level 1 has 16% of the marks in Paper 1 and 19% in Paper 2. The guidelines ask 20%. The page doesn't say what a learner will get in the exam.
 10. **Which activity helps with which mistake** was decided by hand (the file `Teaches.cs`). A teacher should try the advice on "My progress" for each topic.
 
 ## 2. Levels
@@ -74,6 +74,7 @@ The name of each item is the name that learners see in the lab. "Level" is the l
 | The needle and the thread lever 1.4 | 5 marks for solving f(x) = g(x) completely. |
 | A sail and a flag 1.4; The wire ring | 4 and 5 marks for a proof. The guidelines give 5 and 6. |
 | The plan of a round lodge 1.5 | 3 marks for four reasons. |
+| Two sticks and a string | Level 2 for the proof that diagonals which bisect each other give a parallelogram. |
 
 ## 4. Facts and ways of thinking
 

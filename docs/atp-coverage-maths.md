@@ -11,8 +11,8 @@ investigations, concept activities and demonstrations. **An id with a star, such
 A test checks that every id without a star exists, and that nothing that exists is missing here. Each topic thread changes
 only its own section.
 
-In step 5 every row was compared with the questions in the code. "Activity only" means that no exam problem asks the point. "Gap"
-means that no question asks it; docs/maths-portions.md, "Gaps found in step 5", says what to do about it. The marks of Paper 2 are
+In step 5 every row was compared with the questions in the code. "Activity only" means that no exam problem asks the point. The gaps
+that were found are filled. The marks of Paper 2 are
 those of the guidelines and of term 4 of the ATP; the first page of the ATP has 40 for trigonometry and 50 for Euclidean geometry, the other way round.
 
 ## Paper 1

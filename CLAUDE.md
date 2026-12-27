@@ -10,6 +10,7 @@
 - Exam problems (`Core/Lab/Exam`) turn the scenarios of NSC P1 and P2 papers into scenes with questions. Read `docs/exam-authoring.md`. Never copy a paper's words, diagrams or values, and keep the papers out of this repo.
 - `blender/build_models.py` makes the Momentum game's models, and `blender/build_lab.py` makes the lab apparatus. Change the scripts, not the FBX, GLB or `Kit_*.g.cs` files.
 - Mathematics activities and exam problems are in `Core/Lab/Maths`. Read `docs/maths-authoring.md`; `docs/atp-coverage-maths.md` shows what covers each line of the ATP.
+- The Mathematics half is built. `Core/Lab/Maths/Papers` makes the mock papers and `Core/Lab/Maths/Mastery` the stars and the report on weak topics. `docs/maths-teacher-check.md` lists what a teacher must check and what was never tried; `docs/maths-portions.md` lists what could still be added.
 - `docs/mathematics-master-prompt.md` is the plan for the Grade 12 Mathematics half. `tools/` has the set-up and checking scripts (see its README).
 - After changing rules, run `dotnet run --project unity/Checks` and the comparison in `unity/README.md`. The browser and Unity versions must agree.
 - **Build in small portions.** The usage limit stops cloud sessions, and the owner can't afford to do things twice. A portion is one activity, or one or two exam problems, for each thread, with at most four threads at a time. Finish, test, commit, merge and push each portion before the next one starts. See `docs/mathematics-master-prompt.md`, section 8.

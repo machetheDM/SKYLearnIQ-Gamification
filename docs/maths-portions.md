@@ -1,7 +1,7 @@
-# The next portions of the Mathematics lab
+# Portions of the Mathematics lab
 
-One line is one portion for one thread (see section 8 of `docs/mathematics-master-prompt.md`). Take the top open line of a topic. When it is merged, delete the
-line. `docs/atp-coverage-maths.md` shows what is built: an id with a star is not.
+Everything that was planned is built: 76 activities and 105 exam problems. `docs/atp-coverage-maths.md` shows what covers each line of the ATP. If more is needed, one line here is
+one portion for one thread (see section 8 of `docs/mathematics-master-prompt.md`); delete the line when it is merged.
 
 ## Notes for the exam problems, from threads that read the papers
 
@@ -55,41 +55,34 @@ All exam problems of the plan are built.
 For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. "Where is f increasing?" accepts x < p and
 x ≤ p, as the guideline of May/June 2022 does; that of May/June 2026 (4.2) names only x < p.
 
-## Gaps found in step 5
+## The check in step 5
 
-Checked: 218 points of the ATP, the Grade 11 work and the guidelines, and the 61 accepted reasons, against the 1 083 questions in the code
-and the plans of the problems that are still being built. Of the 218 points, 177 are asked in an exam problem, 19 only in an activity, 6 are only
-shown, 4 are asked nowhere, and 12 are not examined. "Papers" are the 13 Papers 1 or the 13 Papers 2 from November 2019 to June 2026; they
-were read by a program from scans, so a count can be one or two too low.
+218 points of the ATP, the Grade 11 work and the guidelines, and the 61 accepted reasons, were compared with the questions in the code. The gaps that were found are filled.
+No point that is examined is without a question. Rows with "(activity only)" in the coverage table have no exam problem that asks them. The 13 Papers 1 and
+the 13 Papers 2 from November 2019 to June 2026 were read by a program from scans, so a question in them can have been missed.
 
-Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 marks. The ids are proposals. Start each new problem with 5 to
-6 marks of Level 1 (see "Marks" below).
+What could still be added, in small portions:
 
-**13. Optional. Build kite-sticks (planned before).** The properties and tests of quadrilaterals. These reasons are nowhere in the lab: opp sides of quad || or =, opp ∠s of quad =, diags of quad bisect each other, pair of opp sides = and ||, diag bisects area of ||m, sides of rhombus, sides of square, diags of rect. Also nowhere: "adj ∠s supp" and AAS.
-
-Accepted reasons that the learner sees only in a worked answer, and never chooses: vert opp ∠s =; alt ∠s with ||; Pythagoras and its converse; line through midpt || to 2nd side; ||| Δs; Sides of Δ in prop; chord subtends 90°; Tans from same pt;
-converse tan chord theorem (exam-euclid-prove-tangent will ask it); opp sides, opp ∠s and diags of ||m; diags of rhombus. Use them as gaps in portions 1 and 2.
+- Learners choose 51 of the 61 accepted reasons. These are only in worked answers: alt ∠s with ||; Pythagoras and its converse; line through midpt || to 2nd side; ||| Δs; Sides of Δ in prop;
+  chord subtends 90°; Tans from same pt; diag of ||m; diags of rhombus. (Count the first ones again before you use this list.)
+- The full proof of the sum of a geometric series in an exam problem: `exam-patterns-two-facts` asks one line of it, and `geometric-strips` the whole.
+- More questions of Level 1 for Calculus and Probability (see the table).
 
 ### Marks of the exam problems
 
-With the five problems whose questions could be read in the other worktrees (not exam-euclid-prove-tangent). The paper asks 20 / 35 / 30 / 15 %.
+The paper asks 20 / 35 / 30 / 15 % at levels 1 to 4. The mock papers choose single questions, so they are nearer to that than this table.
 
-| Topic | Marks | In the paper | Papers of marks | Level 1 % | Level 2 % | Level 3 % | Level 4 % |
+| Topic | Problems | Marks | In the paper | Level 1 % | Level 2 % | Level 3 % | Level 4 % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Algebra | 174 | 25 | 7,0 | 11 | 26 | 44 | 20 |
-| Patterns | 147 | 25 | 5,9 | 10 | 22 | 51 | 17 |
-| Functions | 204 | 35 | 5,8 | 13 | 42 | 28 | 17 |
-| Finance | 155 | 15 | 10,3 | 12 | 34 | 34 | 20 |
-| Calculus | 212 | 35 | 6,1 | 1 | 42 | 43 | 14 |
-| Probability | 153 | 15 | 10,2 | 5 | 35 | 41 | 19 |
-| **Paper 1** | 1 045 | 150 | 7,0 | 8 | 34 | 40 | 18 |
-| Statistics | 126 | 20 | 6,3 | 10 | 43 | 41 | 6 |
-| Analytical | 210 | 40 | 5,3 | 9 | 37 | 36 | 18 |
-| Trigonometry | 225 | 50 | 4,5 | 8 | 29 | 49 | 14 |
-| Euclid | 195 | 40 | 4,9 | 18 | 31 | 37 | 13 |
-| **Paper 2** | 756 | 150 | 5,0 | 11 | 34 | 41 | 13 |
-
-- Level 1 is short in every topic but Euclid: 8 % and 11 % where the paper has 20 %. Level 3 has about 10 % too much. The new problems alone can't repair this. A mock paper must choose single questions by level, or some levels must
-  change. For a teacher to check: one known step or one press on the calculator now often has Level 2, such as exam-calculus-rules 1.1.1, exam-probability-events 1.1 and the first formula of a least squares line.
-- Level 4 is short in statistics only (6 %). Euclid and trigonometry are nearly right, and portions 1 and 5 bring them more.
-- Trigonometry, Euclid and analytical geometry have the fewest marks for their weight. Finance and probability have twice as many as they need, so portion 6 is there for its question types, not for its marks.
+| Algebra | 9 | 174 | 25 | 11 | 25 | 44 | 20 |
+| Patterns | 9 | 167 | 25 | 13 | 21 | 50 | 17 |
+| Functions | 12 | 224 | 35 | 15 | 40 | 28 | 17 |
+| Finance | 8 | 158 | 15 | 11 | 35 | 34 | 20 |
+| Calculus | 13 | 252 | 35 | 6 | 37 | 43 | 13 |
+| Probability | 9 | 172 | 15 | 10 | 30 | 43 | 17 |
+| **Paper 1** | 60 | 1147 | 150 | 11 | 32 | 40 | 17 |
+| Statistics | 7 | 129 | 20 | 22 | 29 | 40 | 9 |
+| Analytical | 11 | 230 | 40 | 15 | 32 | 36 | 17 |
+| Trigonometry | 14 | 267 | 50 | 13 | 24 | 48 | 15 |
+| Euclid | 13 | 255 | 40 | 22 | 25 | 38 | 15 |
+| **Paper 2** | 45 | 881 | 150 | 17 | 27 | 41 | 15 |

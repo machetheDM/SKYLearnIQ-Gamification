@@ -84,6 +84,8 @@ def tube(name, radius, depth, at, m, axis="Z", seg=20, top=None):
         bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=radius, radius2=radius if top is None else top, depth=depth)
         if axis == "Y":
             bmesh.ops.rotate(bm, matrix=Matrix.Rotation(math.pi / 2, 3, "X"), verts=bm.verts)
+        if axis == "X":
+            bmesh.ops.rotate(bm, matrix=Matrix.Rotation(math.pi / 2, 3, "Y"), verts=bm.verts)
     return from_bmesh(name, build, m, at=at)
 
 
