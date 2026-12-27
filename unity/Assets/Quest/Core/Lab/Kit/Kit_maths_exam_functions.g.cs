@@ -25,6 +25,10 @@ namespace Quest.Lab
             new Model("FunctionsExamRiverMouth", new[] { "Deck", "Ground", "Hills", "Sky", "Trees", "Water" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("FunctionsExamTower", new[] { "Tower" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("FunctionsExamLamp", new[] { "Lamp" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("FunctionsExamBakery", new[] { "Cloth", "Table", "Things" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("FunctionsExamCake", new[] { "Board", "Edge", "Top" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("FunctionsExamPiping", new[] { "Bag", "Icing" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("FunctionsExamCandle", new[] { "Candle", "Flame" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }

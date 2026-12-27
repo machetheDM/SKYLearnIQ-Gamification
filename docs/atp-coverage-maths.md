@@ -60,13 +60,13 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | --- | --- |
 | Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`, `exam-functions-exponential-parabola`, `exam-functions-mirror-parabola` |
 | Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`, `exam-functions-line-parabola`, `exam-functions-parabola-hyperbola` |
-| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`, `exam-functions-hyperbola-line` |
+| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`, `exam-functions-hyperbola-line`, `exam-functions-draw-graphs` |
 | Exponential graph: asymptote, increasing and decreasing | `exponential-pond`, `exam-functions-exponential-parabola` |
 | Transformations: f(x) + q, f(x + p), −f(x), f(−x) | `graph-shifter`, `exam-functions-shift-reflect`, `exam-functions-hyperbola` |
-| The transformation af(x) | Gap |
-| Drawing a hyperbola or an exponential graph from its equation, with asymptotes and intercepts | Gap in the exam problems. `hyperbola-share` and `graph-shifter` only move a ready graph; `exam-functions-log-inverse` draws an inverse |
+| The transformation af(x): range, asymptote, and the values of a for which the graph misses a line | `exam-functions-draw-graphs` |
+| Drawing a hyperbola or an exponential graph from its equation, with asymptotes and intercepts | `exam-functions-draw-graphs`. `hyperbola-share` and `graph-shifter` move a ready graph; `exam-functions-log-inverse` draws an inverse |
 | Average gradient; where a graph increases or decreases | `average-gradient-road`, `exam-functions-bridge-cable` |
-| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`, `exam-functions-hyperbola-line`, `exam-functions-exponential-parabola`, `exam-functions-parabola-hyperbola` |
+| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`, `exam-functions-hyperbola-line`, `exam-functions-exponential-parabola`, `exam-functions-parabola-hyperbola`, `exam-functions-draw-graphs` |
 | Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`, `exam-functions-mirror-parabola`, `exam-functions-inverse-line`, `exam-functions-log-inverse` |
 | Definition of a logarithm; graph of y = log<sub>b</sub> x for b > 1 and 0 < b < 1 | `log-ladder`, `exam-functions-log-graph`, `exam-functions-log-inverse` |
 | Domain, range, intercepts and asymptotes of the inverse next to those of the function; f<sup>−1</sup>(x) against 1/f(x); the inverse written as x = f(y) | `mirror-inverse`, `exam-functions-log-inverse` |

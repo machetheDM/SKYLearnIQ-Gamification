@@ -337,3 +337,57 @@ def FunctionsExamLamp():
     """A lamp for the top of a pole, about 0.5 units high. Its glass is at the origin."""
     dark = mat("Paint", "1F2937")
     join("Lamp", [ball("glass", 0.15, (0, 0, 0), mat("Flat", "FFE27A")), lathe("hat", [(0.24, 0), (0.1, 0.13), (0.03, 0.16), (0, 0.16)], dark, at=(0, 0, 0.1), seg=16), tube("neck", 0.06, 0.14, (0, 0, -0.18), dark, seg=10)], (0, 0, 0))
+
+
+# ---- the two farewell cakes ---------------------------------------------------------------------------------------------------
+@model
+def FunctionsExamBakery():
+    """Room: a kitchen table, seen from above. The table is at z = -1.62, and it is empty for 6 units around the origin."""
+    wood, cloth, line, rnd = mat("Matte", "D8B58A"), mat("Matte", "F6EFE4"), mat("Matte", "E4D3BD"), random.Random(41)
+    join("Table", [box("table", (120, 120, 0.3), (0, 0, -1.8), wood)] + [box("gap", (120, 0.05, 0.02), (0, y * 3.2 + 1.6, -1.645), mat("Matte", "C39D70")) for y in range(-12, 13)])
+    join("Cloth", [box("cloth", (13.4, 13.4, 0.03), (0, 0, -1.63), cloth, 0.01)] + [box("line", (13.0, 0.09, 0.012), (0, s * 6.35, -1.61), line) for s in (-1, 1)] + [box("line", (0.09, 13.0, 0.012), (s * 6.35, 0, -1.61), line) for s in (-1, 1)])
+    parts, floor = [], -1.62
+    for x, y, r, m in ((-8.6, 3.4, 1.35, "8EC5D6"), (8.8, 2.9, 1.5, "E7A6B4"), (8.4, -4.2, 1.15, "B9D8A6"), (-3.4, 9.2, 1.4, "E7A6B4"), (3.6, -9.4, 1.3, "8EC5D6")):
+        parts.append(lathe("bowl", [(0, 0.0), (r * 0.55, 0.0), (r, 0.9), (r * 0.94, 0.9), (r * 0.5, 0.1), (0, 0.1)], mat("Paint", m), at=(x, y, floor), seg=28))
+        for i in range(16):
+            a, d = rnd.uniform(0, math.tau), rnd.uniform(0, r * 0.62)
+            parts.append(ball("sweet", 0.2, (x + d * math.cos(a), y + d * math.sin(a), floor + 0.32 + 0.2 * rnd.random()), mat("Paint", ("DC2626", "F59E0B", "7C3AED", "16A34A")[i % 4])))
+    for x, y, c in ((-8.2, -0.6, "F59E0B"), (-9.0, -2.4, "DC2626"), (3.2, 8.8, "F59E0B")):          # reels of ribbon
+        parts += [tube("reel", 0.62, 0.5, (x, y, floor + 0.25), mat("Matte", c), axis="Z", seg=24), tube("hole", 0.2, 0.54, (x, y, floor + 0.26), mat("Matte", "FFF9EF"), axis="Z", seg=16), pipe("end", [(x + 0.6, y, floor + 0.1), (x + 1.0, y - 0.4, floor + 0.05), (x + 0.8, y - 0.9, floor + 0.04)], 0.05, mat("Matte", c), 6)]
+    for x, y, t in ((8.6, -0.6, 78), (-3.8, -9.0, 12)):                                                   # wooden spoons
+        c, s = math.cos(math.radians(t)), math.sin(math.radians(t))
+        parts += [pipe("handle", [(x - 1.5 * c, y - 1.5 * s, floor + 0.1), (x + 0.9 * c, y + 0.9 * s, floor + 0.12)], 0.09, mat("Matte", "A8743F"), 8), ball("spoon", 0.36, (x + 1.15 * c, y + 1.15 * s, floor + 0.05), mat("Matte", "A8743F"))]
+    join("Things", parts)
+
+
+@model
+def FunctionsExamCake():
+    """A square cake, 10.6 wide, whose top is at z = 0. The part Top is the smooth icing, and Edge is the row of icing around it. Both can take any colour."""
+    join("Top", [box("top", (10.4, 10.4, 1.55), (0, 0, -0.79), mat("Matte", "FFFFFF"), 0.12)], (0, 0, 0))
+    paint, blobs, n = mat("Matte", "FFFFFF"), [], 25
+    for i in range(n):
+        t = -5.13 + 10.26 * i / n
+        for x, y in ((t, -5.13), (5.13, t), (-t, 5.13), (-5.13, -t)):
+            blobs.append(from_bmesh("blob", lambda bm: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.21), paint, at=(x, y, -0.02)))
+    join("Edge", blobs, (0, 0, 0))
+    join("Board", [box("board", (11.6, 11.6, 0.08), (0, 0, -1.58), mat("Metal", "D8DCE2"), 0.02)])
+
+
+@model
+def FunctionsExamPiping():
+    """A bag of icing that leans to the right and away. Its tip is at the origin. The part Icing can take any colour."""
+    d = Vector((0.62, 0.42, 0.66)).normalized()
+
+    def cone(name, a, b, r0, r1, m):
+        def build(bm):
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=20, radius1=r0, radius2=r1, depth=b - a, matrix=Matrix.Translation(d * ((a + b) / 2)) @ d.to_track_quat("Z", "Y").to_matrix().to_4x4())
+        return from_bmesh(name, build, m, smooth=True)
+    join("Bag", [cone("tip", 0.02, 0.42, 0.05, 0.16, mat("Metal", "C9CED6")), cone("neck", 1.9, 2.25, 0.62, 0.16, mat("Matte", "FFF9EF")), cone("knot", 2.25, 2.7, 0.16, 0.36, mat("Matte", "FFF9EF"))])
+    join("Icing", [cone("bag", 0.36, 1.9, 0.17, 0.62, mat("Matte", "FFFFFF"))], (0, 0, 0))
+
+
+@model
+def FunctionsExamCandle():
+    """A small candle with a flame. It stands on z = 0, 0.9 units high."""
+    join("Candle", [tube("wax", 0.12, 0.62, (0, 0, 0.31), mat("Paint", "F43F5E"), axis="Z", seg=12), tube("band", 0.125, 0.1, (0, 0, 0.3), WHITE, axis="Z", seg=12), tube("foot", 0.19, 0.05, (0, 0, 0.025), WHITE, axis="Z", seg=12)])
+    join("Flame", [lathe("flame", [(0, 0), (0.1, 0.1), (0.07, 0.22), (0, 0.34)], mat("Flat", "FFB020"), at=(0, 0, 0.64), seg=10)], (0, 0, 0))
