@@ -52,7 +52,7 @@ namespace Quest.Lab
             Button("open", "", () => { open = !open; gap = areas = false; view.Index = 0; }, true).Text = () => job.Index == 0 ? open ? "Cover the mountain" : "Look inside the mountain" : open ? "Put it together" : "Take it apart";
             view = Choice("view", "Look at", new[] { "The gift", "The graph" }); view.Visible = () => (job.Index == 0 ? tall : least).Closed; Ask();
             Formula = () => job.Index == 0 ? tall.Closed ? $"`V(x) = {TextV}`" : $"`x = {Text.Num(x.Value, 1)}` cm, `r = {Text.Num(Math.Sqrt(Foot2(x.Value)), 1)}` cm" : least.Closed ? $"`S(x) = {TextS}`" : $"`V = {space}pi` cm³";
-            Read("Height of the cylinder, `h`", () => job.Index == 0 ? "–" : $"{Text.Num(Tall(w.Value), 1)} cm"); Read("Volume of the mountain", () => job.Index == 1 ? "–" : tall.Closed ? $"{Text.Num(V(x.Value), 1)} cm³" : "?"); Read("Area to paint", () => job.Index == 0 ? "–" : least.Closed ? $"{Text.Num(S(w.Value), 1)} cm²" : "?");
+            Read("`h`", () => job.Index == 0 ? "–" : $"{Text.Num(Tall(w.Value), 1)} cm"); Read("Volume of the mountain", () => job.Index == 1 ? "–" : tall.Closed ? $"{Text.Num(V(x.Value), 1)} cm³" : "?"); Read("Area to paint", () => job.Index == 0 ? "–" : least.Closed ? $"{Text.Num(S(w.Value), 1)} cm²" : "?");
             Message = "Change the height of the mountain. Its top and the edge of its base always touch the glass.";
         }
         Plane Board(double end, double top, string name) => new Plane(Scene, 0, end, 0, top, Wide / end, High / top, new V3(-1.4, Foot, 0)) { NameY = name, TextY = _ => "" };
@@ -119,7 +119,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.1.2", Concept = "The volume of a sphere", Marks = 2, Level = 1, Unit = "cm³", Uses = first, Ask = "Calculate the volume of the glass ball. Leave your answer in terms of `pi`.", Reply = Reply.Exact($"{whole}*pi"),
+                Number = "1.1.2", Concept = "The volume of a sphere", Marks = 2, Level = 1, Unit = "cm³", Uses = first, Ask = "Calculate the volume of the glass ball. Leave your answer in terms of `pi`.", Reply = Reply.Exact(whole.IsWhole ? $"{whole}pi" : $"({4 * cube}pi)/3"),
                 Slips =
                 {
                     new Slip { Code = "area-for-volume", Typed = () => $"{4 * ball * ball}pi", Help = "That is the surface area of the ball, in cm². Which formula gives the volume?" }, new Slip { Code = "cube-as-times-three", Typed = () => $"{4 * ball}pi", Help = $"`{ball}^3` means `{ball} * {ball} * {ball}`." },
