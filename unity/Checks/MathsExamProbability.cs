@@ -309,5 +309,53 @@ public static partial class LabTests
                 var q = b.Q("The same colour twice is not allowed"); q.Type("77"); q.Type("77"); var next = b.Q("Space for all of them"); next.Type(Exact.Num(77 * NumbersList(next.Ask)[0] / 100, 2)); Is(next.Got == 1, at + next.Feedback);
             }
         });
+        yield return ("exam-probability-only-one: a search through the numbers finds every answer, and the blocks of the bar are the probabilities", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-probability-only-one", seed); var e = (ExamProblem)b.E; var s = b.E.Scene; string at = $"seed {seed}: "; Expr Model(string c) => Expr.Read(b.Q(c).Reply.Model); double A(string c) => Model(c).Value;
+                double[] Given(int n) => Notation.Split(e.Problem[n]).Where((t, i) => i % 2 == 1 && t.Contains("=") && !t.Contains("*")).Select(t => Expr.Read(t.Split('=')[1]).Value).ToArray(); double Last(int n) => NumbersList(e.Problem[n]).Last(); Is(e.Questions.Sum(q => q.Marks) == 19 && e.Questions.Where(q => q.Level == 1).Sum(q => q.Marks) == 5, at + "marks");
+                foreach (var q in e.Questions.Where(q => q.Reply != null)) foreach (var w in q.Slips) Is(q.Reply.Judge(w.Typed()).Is == Judged.Wrong, $"{at}{q.Number} {w.Code}: {w.Typed()}");
+                // The numbers that stand in the picture, with the rings in which they stand. A ring is a round tube.
+                (int m, string text)[] Seen()
+                {
+                    b.Wait(0.1); var inks = new[] { "2563EB", "DC2626", "047857" }; var rings = s.Shapes.Where(x => x.Visible && x.Tap == "" && x.Points.Length > 600).Select(x => { var p = Enumerable.Range(0, x.Points.Length / 3).Select(i => (x: x.Points[3 * i], z: x.Points[3 * i + 2])).ToArray(); return (k: Array.IndexOf(inks, x.Colour), u: (p.Min(q => q.x) + p.Max(q => q.x)) / 2, v: (p.Min(q => q.z) + p.Max(q => q.z)) / 2, r: (p.Max(q => q.x) - p.Min(q => q.x)) / 2 - 0.085); }).ToArray();
+                    return s.Signs.Skip(0).Where(x => x.Visible && x.Id != "" && Math.Abs(x.At.Z) < 6.4 && !new[] { "`A`", "`B`", "`C`" }.Contains(x.Text)).Select(x => (rings.Where(c => Math.Sqrt(Math.Pow(x.At.X - c.u, 2) + Math.Pow(x.At.Z - c.v, 2)) < c.r).Sum(c => 1 << c.k), x.Text.Trim('`'))).OrderBy(x => x.Item1).ToArray();
+                }
+                // Works 1, from the picture.
+                var one = Seen(); Is(one.Length == 8 && one.Select(x => x.m).SequenceEqual(Enumerable.Range(0, 8)) && one[0].text == "y" && one[7].text == "x", at + "the diagram: " + string.Join(" ", one)); var p1 = one.Select(x => x.text.Length == 1 ? 0 : Expr.Read(x.text).Value).ToArray(); double least = NumbersList(e.Problem[1]).Last();
+                var y = Enumerable.Range(0, 101).Where(k => Math.Abs(k / 100.0 + least - 1) < 1e-9).ToArray(); var x7 = Enumerable.Range(0, 101).Where(k => Math.Abs(k / 100.0 + y[0] / 100.0 + p1.Sum() - 1) < 1e-9).ToArray(); Is(y.Length == 1 && x7.Length == 1 && x7[0] > 0, at + "x and y"); Close(A("P(none) from P(at least one)"), y[0] / 100.0, 1e-9, at + "y"); Close(A("An unknown part of a Venn diagram with probabilities"), x7[0] / 100.0, 1e-9, at + "x");
+                Close(A("The probability of a whole event from its parts"), x7[0] / 100.0 + p1.Where((_, m) => (m & 1) == 1).Sum(), 1e-9, at + "P(A)");
+                // Works 2: every possible P(only A) in hundredths.
+                var two = Given(2); var only = Enumerable.Range(0, 101).Where(k => k / 100.0 + two[0] + two[1] <= 1 + 1e-9 && Math.Abs((k / 100.0 + two[0]) * (two[0] + two[1]) - two[0]) < 1e-9).ToArray(); Is(only.Length == 1, at + "works 2"); Close(A("P(only A) for independent events"), only[0] / 100.0, 1e-9, at + "only A");
+                // Works 3: all the ways to share 120 equal days.
+                var three = Given(3); int share = (int)NumbersList(Notation.Split(e.Problem[3]).First(t => t.Contains("*")).Split('=')[1])[0]; var ways = new HashSet<int>(); const int N = 120; int I(double v) { Close(v * N, Math.Round(v * N), 1e-6, at + "a part of 120"); return (int)Math.Round(v * N); }
+                int pa = I(three[0]), pb = I(three[1]), or = I(three[2]), ac = I(three[3]); for (int bc = 0; bc <= N; bc++) for (int c = 0; c <= N; c++) if (ac == share * bc && bc < pb && ac < pa && pa + c + bc == or && pa + pb + c < N) ways.Add(c); Is(ways.Count == 1, at + "works 3"); Close(A("P(only C) from P(A or C)"), ways.First() / (double)N, 1e-9, at + "only C");
+                // Works 4: every possible middle, from the sum of the eight parts.
+                var g = Given(4); var mid = Enumerable.Range(0, 101).Where(k => { double t = k / 100.0; double[] v = { g[0] - g[3] - g[4] + t, g[1] - g[3] - g[5] + t, g[2] - g[4] - g[5] + t, g[3] - t, g[4] - t, g[5] - t, t, Last(4) }; return v.Min() > 1e-9 && Math.Abs(v.Sum() - 1) < 1e-9; }).ToArray(); Is(mid.Length == 1, $"{at}works 4 has {mid.Length}"); Close(A("Use the formula for P(A or B or C)"), mid[0] / 100.0, 1e-9, at + "all three");
+                // The gaps: count for a day of each kind.
+                var gaps = b.Q("Derive the formula for P(A or B or C)").Gaps; string[] often = { "not at all", "once", "twice", "three times" }; int Singles(int m) => new[] { 1, 2, 4 }.Count(k => (m & k) == k); int Pairs(int m) => new[] { 3, 5, 6 }.Count(k => (m & k) == k); string Right(int i) => gaps.All[i].Options[gaps.All[i].Right];
+                Is(Right(0) == often[Singles(3)] && Right(1) == often[Singles(3) - Pairs(3)] && Right(2) == often[Singles(7)] && Right(3) == often[Singles(7) - Pairs(7)] && Right(4).StartsWith("add `P("), at + "the gaps");
+                if (seed > 40) continue;
+                // Nothing in the picture gives an answer away, and the unknown days are one grey block.
+                for (int w = 2; w <= 4; w++) { b.Pick("works", $"{w}"); string want = new[] { Model("P(only A) for independent events"), Model("P(only C) from P(A or C)"), Model("Use the formula for P(A or B or C)") }[w - 2].Value.ToString("0.####"); Is(Seen().Count(x => x.text == "?") >= 2 && !Seen().Any(x => x.m == new[] { 1, 4, 7 }[w - 2] && x.text != "?"), at + "works " + w); }
+                b.AnswerAll(); Is(b.E.Percent == 100, at + "all the marks");
+                for (int w = 1; w <= 4; w++)
+                {
+                    b.Pick("works", $"{w}"); var seen = Seen(); Close(seen.Sum(x => Expr.Read(x.text).Value), 1, 1e-9, $"{at}works {w} adds up to 1"); double Long(Shape k) { var v = Enumerable.Range(0, k.Points.Length / 3).Select(i => k.Points[3 * i]).ToArray(); return v.Max() - v.Min() + 0.06; }
+                    var bar = s.Shapes.Where(k => k.Visible && k.Points.Length == 18 && Enumerable.Range(0, 6).All(i => k.Points[3 * i + 2] < -6.6)).ToArray(); Is(bar.Length == seen.Length && bar.All(k => k.Tap != ""), $"{at}works {w} has {bar.Length} blocks"); foreach (var (m, text) in seen) Close(Long(bar.First(k => k.Tap == "part" + m)) / 14, Expr.Read(text).Value, 1e-9, $"{at}works {w}, part {m}"); Close(bar.Sum(Long), 14, 1e-9, at + "the bar is 1 long");
+                }
+            }
+        });
+        yield return ("exam-probability-only-one: other forms are right, a wrong x is followed through, and the lamps show the alarms of a part", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-probability-only-one", seed); string at = $"seed {seed}: "; var x = b.Q("An unknown part of a Venn diagram with probabilities"); var whole = b.Q("The probability of a whole event from its parts"); double right = Expr.Read(x.Reply.Model).Value, a = Expr.Read(whole.Reply.Model).Value; var only = b.Q("P(only C) from P(A or C)").Reply; var third = Expr.Read(only.Model).Value;
+                Is(only.Judge(Quest.Text.Num(third, 2)).Is == Judged.Right && x.Reply.Judge($"{Math.Round(right * 100)}/100").Is == Judged.Right, $"{at}other forms of {only.Model} and {x.Reply.Model}");
+                x.Type("0,5"); x.Type("0,5"); Is(x.Closed && x.Got == 0, at + "x is wrong"); whole.Type(Exact.Num(a - right + 0.5)); Is(whole.Got == 2 && whole.Codes[0] == "follow-through", at + whole.Feedback);
+                b.Pick("works", "4"); for (int m = 0; m < 8; m++) { b.Press("part" + m); b.Wait(0.1); var lamps = b.E.Scene.Props.Where(p => p.Model.Name == "ProbabilityExamAlarm").Select(p => p["Dome"].Glow > 0).ToArray(); Is(Enumerable.Range(0, 3).All(i => lamps[i] == ((m >> i & 1) == 1)), at + "lamps of part " + m); b.Press("part" + m); }
+            }
+        });
     }
 }

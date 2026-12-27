@@ -81,6 +81,7 @@ namespace Quest.Lab
             Add("exam-probability-table", "two-way-table");
             Add("exam-probability-bag-tree", "tree-roads");
             Add("exam-probability-events", "venn-field");
+            Add("exam-probability-only-one", "venn-field", "two-way-table: Independent is not mutually exclusive | P(only A) for independent events");
             Add("exam-probability-rain-traffic", "tree-roads", "many-tries: Expected number from a probability | Pay-out for a planned profit");
             Add("exam-probability-seating", "seats-in-a-row");
             Add("exam-probability-word-letters", "seats-in-a-row", "number-plates: Two colours that don't go together | The same colour twice is not allowed | Space for all of them | Is there enough space? | Not exactly one of a digit", "venn-field: Test for mutually exclusive events", "tree-roads: Taking turns until the first hit");
