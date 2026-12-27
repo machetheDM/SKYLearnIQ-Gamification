@@ -13,6 +13,7 @@ namespace Quest.Lab
             () => new AvocadoOgive(),
             () => new FlatsHistogram(),
             () => new MelonScatter(),
+            () => new RainPages(),
         };
     }
 }

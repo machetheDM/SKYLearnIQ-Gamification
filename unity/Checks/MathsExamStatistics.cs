@@ -216,5 +216,51 @@ public static partial class LabTests
                 Say("Meaning of the gradient", 1.2 * NumbersList(b.Q("Meaning of the gradient").Ask)[0], 2); var odd = NumbersList(b.Q("Distance of a point below the line").Ask); Say("Distance of a point below the line", -20 + 1.2 * odd[0] - odd[1], 2);
             }
         });
+        yield return ("exam-statistics-missing-values: the answers are right when every number is tried and every day is counted", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-statistics-missing-values", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; bool Good(string c, string typed) => b.Q(c).Reply.Judge(typed).Is == Judged.Right; string N(double v) => Quest.Text.Num(v, 6);
+                // Page 1: only one whole number in the empty gauge gives this mean.
+                string page = e.Problem[1]; var known = page.Split(':')[1].Split('.')[0].Split(';').Where(t => !t.Contains("x")).Select(double.Parse).ToList(); double goal = NumbersList(page).Last(); var fits = Enumerable.Range(0, 100).Where(v => Math.Abs(known.Append(v).Average() - goal) < 1e-9).ToList(); Is(known.Count == 8 && fits.Count == 1 && Good("A missing value from the mean", $"{fits[0]}"), at + ": x");
+                var rain = known.Append(fits[0]).ToList(); Is(rain.Distinct().Count() == 9 && rain.All(r => r > 0 && r < 46), at + ": rain"); double pairs = rain.Sum(r => rain.Sum(q => (r - q) * (r - q))), sd = Math.Sqrt(pairs / 162); Is(Good("The standard deviation with a value that was missing", Exact.Fixed(sd, 2)), at + ": sigma");
+                double two = Math.Round(sd, 2); int far = rain.Count(r => Math.Abs(r - goal) > two); Is(far == rain.Count(r => Math.Abs(r - goal) > sd) && far >= 2 && Good("Values outside one standard deviation", $"{far}"), at + ": outside");
+                // Let more and more rain fall on the other days, until the mean is too large.
+                var ask = b.Q("The largest total for a given mean"); var said = NumbersList(ask.Ask); double all = said[0], percent = NumbersList(ask.Ask.Split('%')[0]).Last(); int most = 0; while ((rain.Sum() + most + 1) / all <= percent / 100 * rain.Average() + 1e-9) most++; Is(Good(ask.Concept, $"{most}") && said.Last() == all - 9 && most > 50, $"{at}: the largest total is {most}, not {ask.Reply.Model}");
+                // Page 2, day by day.
+                var tank = NumbersList(e.Problem[2].Substring(7)); double level = 0; for (int i = 0; i < tank[0]; i++) level += tank[1] - tank[2]; Is(tank[1] > tank[2] && Good("Totals from two means", N(level)), at + ": the tank");
+                // Page 3: try every pair with the right number of days.
+                var rows = e.Problem[3].Split(':')[1].Split('.')[0].Split(new[] { "days in the class" }, StringSplitOptions.None); var f = Enumerable.Range(0, 6).Select(i => rows[i].Split('`').Length > 1 && rows[i].Contains("`a`") ? -1 : rows[i].Contains("`b`") ? -2 : (int)NumbersList(rows[i]).Last()).ToArray(); int n = (int)NumbersList(e.Problem[3].Split(':')[0])[1]; double given = NumbersList(e.Problem[3]).Last();
+                int A = Array.IndexOf(f, -1), B = Array.IndexOf(f, -2); Is(A >= 0 && B > A && rows.Length == 7, $"{at}: the table {string.Join(" ", f)}"); var found = new List<(int, int)>(); double Sum(int a, int c) => Enumerable.Range(0, 6).Sum(i => (i == A ? a : i == B ? c : f[i]) * (10 * i + 5.0)); int rest = n - f.Where(v => v > 0).Sum(); for (int a = 0; a <= rest; a++) if (Math.Abs(Sum(a, rest - a) / n - given) < 1e-9) found.Add((a, rest - a)); Is(found.Count == 1 && Good("Two missing frequencies", $"({found[0].Item1} ; {found[0].Item2})"), at + ": a and b");
+                var extra = b.Q("New values in two classes"); var classes = Notation.Split(extra.Ask).Where(t => t.Contains("< r <=")).Select(t => NumbersList(t)).ToList(); double end = NumbersList(extra.Ask).Last(), sum = Sum(found[0].Item1, found[0].Item2); int k = 0; while (k < 200 && Math.Abs((sum + k / 2 * (classes[0].Average() + classes[1].Average())) / (n + k) - end) > 1e-7) k += 2; Is(k > 0 && Good(extra.Concept, $"{k}"), $"{at}: k is {k}, not {extra.Reply.Model}");
+                Is(b.AnswerAll() == 19, at + ": 19 marks"); seen.Add(string.Join(" ", e.Problem));
+            }
+            Is(seen.Count == 200, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-statistics-missing-values: the scene hides what is asked, and shows the right days after that", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("exam-statistics-missing-values", seed); string at = $"seed {seed}"; var s = b.E.Scene; double Of(string c) => Expr.Read(b.Q(c).Reply.Model).Value; int Blocks(params string[] inks) => s.Shapes.Where(q => q.Visible && inks.Contains(q.Colour) && q.Triangles.Length % 36 == 0 && q.At.Length < 0.01 && q.Points.Length > 0).Where(q => q.Points.Where((_, i) => i % 3 == 2).Min() == -0.2).Sum(q => q.Triangles.Length / 36);
+                foreach (var q in b.E.Questions) { q.Show(); b.Wait(0.05); Is(b.Read("`sigma`") is "?" or "–" && b.Read("Gained") is "?" or "–", at + ": hidden"); if (q.Number.StartsWith("1.3")) Is(b.Read("Mean") == "?", at + ": the mean is hidden"); }
+                b.Q("Two missing frequencies").Show(); b.Wait(0.05); string right = b.Q("Two missing frequencies").Reply.Model; double start = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "a").Value; Is(!right.StartsWith($"({start} "), at + ": the blocks don't show the answer"); int n = (int)NumbersList(((ExamProblem)b.E).Problem[3])[1]; Is(Blocks("2F86C9", "D97706") == n, $"{at}: {Blocks("2F86C9", "D97706")} blocks for {n} days");
+                b.AnswerAll(); b.Q("Two missing frequencies").Prove(); b.Wait(0.05); Is(right.StartsWith($"({b.E.Controls.OfType<LabSlider>().First(c => c.Id == "a").Value} "), at + ": a"); Close(NumbersList(b.Read("Mean"))[0], NumbersList(((ExamProblem)b.E).Problem[3]).Last(), 1e-9, at + ": mean of the table"); b.Q("New values in two classes").Prove(); b.Wait(0.05); Is(Blocks("0F766E") == Of("New values in two classes"), at + ": the green blocks"); Close(NumbersList(b.Read("Mean"))[0], NumbersList(b.Q("New values in two classes").Ask).Last(), 1e-9, at + ": the new mean");
+                b.Q("Totals from two means").Prove(); b.Wait(0.05); Close(NumbersList(b.Read("Gained"))[0], Of("Totals from two means"), 1e-9, at + ": the tank"); b.Q("Values outside one standard deviation").Prove(); b.Wait(0.05); Is(s.Shapes.Count(q => q.Visible && q.Colour == "E4572E") == Of("Values outside one standard deviation"), at + ": the red gauges");
+                // The water of the nine gauges fills all of them up to the mean when it is shared.
+                var gauges = s.Shapes.Where(q => q.Visible && (q.Colour == "2F86C9" || q.Colour == "E4572E") && q.Scale.Y > 0 && q.At.Length > 1).ToList(); double before = gauges.Sum(q => q.Scale.Y); b.Q("A missing value from the mean").Prove(); b.Wait(4); Is(gauges.Count == 9 && gauges.Max(q => q.Scale.Y) - gauges.Min(q => q.Scale.Y) < 1e-9, at + ": shared"); Close(gauges.Sum(q => q.Scale.Y), before, 1e-9, at + ": no water is lost");
+            }
+        });
+        yield return ("exam-statistics-missing-values: wrong answers earn the marks that follow from them", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                void Twice(Question q, string t) { q.Type(t); if (!q.Closed) q.Type(t); Is(q.Closed && q.Got < q.Marks, $"seed {seed}: {q.Concept} is closed: {t} got {q.Got}"); } void Follows(Question q, string t) { q.Type(t); Is(q.Got == q.Marks && q.Codes.Contains("follow-through"), $"seed {seed}: {q.Concept}: {t} follows: {q.Feedback}"); }
+                var b = new Bench("exam-statistics-missing-values", seed); string page = ((ExamProblem)b.E).Problem[1]; var rain = page.Split(':')[1].Split('.')[0].Split(';').Where(t => !t.Contains("x")).Select(double.Parse).Append(NumbersList(page).Last()).ToList(); Twice(b.Q("A missing value from the mean"), $"{rain[8]}"); double sd = Math.Sqrt(rain.Sum(r => rain.Sum(q => (r - q) * (r - q))) / 162), right = double.Parse(b.Q("The standard deviation with a value that was missing").Reply.Model.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); if (Math.Abs(sd - right) < 0.02) continue;
+                Follows(b.Q("The standard deviation with a value that was missing"), Exact.Fixed(sd, 2)); int far = rain.Count(r => Math.Abs(r - rain[8]) > sd); if (Expr.Read(b.Q("Values outside one standard deviation").Reply.Model).Value != far) Follows(b.Q("Values outside one standard deviation"), $"{far}");
+                var pair = b.Q("Two missing frequencies"); string swapped = pair.Slips.First(q => q.Code == "exchanged").Typed(); Twice(pair, swapped); var own = NumbersList(swapped); var table = ((ExamProblem)b.E).Problem[3].Split(':')[1].Split('.')[0].Split(new[] { "days in the class" }, StringSplitOptions.None); double sum = 0, n = 0; for (int i = 0; i < 6; i++) { double f = table[i].Contains("`a`") ? own[0] : table[i].Contains("`b`") ? own[1] : NumbersList(table[i]).Last(); n += f; sum += f * (10 * i + 5); }
+                var extra = b.Q("New values in two classes"); var classes = Notation.Split(extra.Ask).Where(t => t.Contains("< r <=")).Select(t => NumbersList(t).Average()).ToList(); double end = NumbersList(extra.Ask).Last(), k = (end * n - sum) / (classes.Average() - end); if (k > 0 && k < 1000 && Math.Abs(k - Expr.Read(extra.Reply.Model).Value) > 0.02) Follows(extra, Exact.Fixed(k, 2));
+            }
+        });
     }
 }

@@ -454,5 +454,45 @@ public static partial class LabTests
                 var square = b.Q("The square of a distance in terms of x"); Twice(square, "x^2 - 6x + 25"); Follows(b.Q("The shortest distance from a point to a graph"), "4");
             }
         });
+        yield return ("exam-calculus-filling-dam: the answers agree with a dam that is filled and emptied in small steps", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-filling-dam", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var given = Expr.Read(Notation.Split(e.Problem[1]).First(o => o.StartsWith("D(t) =")).Split('=')[1]); double D(double t) => given.At(_ => t); double end = NumbersList(Notation.Split(e.Problem[1]).First(o => o.StartsWith("0 <=")))[1];
+                double Right(string of) => Expr.Read(b.Q(of).Reply.Model).Value; double[] When(string of) => Notation.Split(b.Q(of).Ask).Where(o => o.StartsWith("t =") || o.StartsWith("h =")).Select(o => NumbersList(o)[0]).ToArray();
+                var span = When("An average rate of change"); double u = span[0], v = span[1], x = When("The rate of change at one moment")[0]; Is(v > u && v <= end && x > 0 && x < end, at + "times inside the weeks"); Close(Right("An average rate of change") * (v - u), D(v) - D(u), 1e-9, at + "average"); Close(Right("The rate of change at one moment"), (D(x + 1e-4) - D(x - 1e-4)) / 2e-4, 1e-6, at + "rate");
+                // Go through the weeks in small steps: where is the level lowest, in which step does it fall most, and in which steps does it fall less than in the step before?
+                const int n = 4000; double w = end / n, low = 99, lowAt = 0, most = 0, mostAt = 0, first = 99, last = 0, high = 0; for (int i = 0; i <= n; i++) { double t = i * w; high = Math.Max(high, D(t)); if (D(t) < low) { low = D(t); lowAt = t; } double fall = D(t) - D(t + w), before = D(t - w) - D(t); if (i < n && fall > most) { most = fall; mostAt = t + w / 2; } if (i > 0 && i < n && fall > 0 && fall < before) { first = Math.Min(first, t); last = Math.Max(last, t); } }
+                Close(Right("When something is at its lowest"), lowAt, 0.01, at + "lowest"); Close(Right("When something falls fastest"), mostAt, 0.01, at + "fastest"); var slow = NumberLine.Read(b.Q("When something falls more and more slowly").Reply.Model).Pieces.Single(); Close(slow.Low, first, 0.01, at + "slower from"); Close(slow.High, last, 0.01, at + "slower to");
+                // The dam: sum thin layers of water, each as long as the floor allows at that height.
+                double width = NumbersList(e.Problem[2])[0], full = NumbersList(e.Problem[3])[0], reach = NumbersList(e.Problem[3])[1]; Is(low > 1 && high < full, at + "never dry, and never over the wall"); double Fill(double h) { double sum = 0; const int m = 2000; for (int i = 0; i < m; i++) sum += h / m * width * reach * ((i + 0.5) * h / m / full); return sum; }
+                var own = Expr.Read(b.Q("The volume of a wedge in terms of its depth").Reply.Model.Split('=')[1]); foreach (double h in new[] { 0.7, 2.6, full }) Close(own.At(_ => h) / Fill(h), 1, 1e-6, at + "volume"); double deep = When("The rate of change of a volume")[0]; Close(Right("The rate of change of a volume"), (Fill(deep + 0.01) - Fill(deep - 0.01)) / 0.02, 0.01, at + "rate of the volume");
+                double found = Right("The depth when a rate is given"), rate = NumbersList(b.Q("The depth when a rate is given").Ask)[0]; Close((Fill(found + 0.01) - Fill(found - 0.01)) / 0.02, rate, 0.01, at + "the depth for this rate"); Is(found > 1 && found < full && found != deep, at + "a depth inside the dam");
+                Is(b.AnswerAll() == 19, at + "19 marks"); seen.Add(string.Join(" ", e.Problem));
+            }
+            Is(seen.Count > 150, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-calculus-filling-dam: the scene hides its numbers until they are calculated, and the water agrees with the graph", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-filling-dam", seed); string at = $"seed {seed}: "; var qs = b.E.Questions; string[] names = { "Rate", "Volume", "Surface" }; foreach (var q in qs) { q.Show(); b.Wait(0.05); Is(names.All(n => b.Read(n) == "?" || b.Read(n) == "–") && b.E.Scene.Planes.All(o => !o.Numbers), at + "nothing to read off for " + q.Concept); if (q.Unit == "weeks") Is(b.Read("Time") == "?", at + "the time is hidden"); }
+                b.AnswerAll(); double Of(string c) => Expr.Read(b.Q(c).Reply.Model).Value; double Now(string n) => NumbersList(b.Read(n))[0]; void Prove(string c) { b.Q(c).Prove(); b.Wait(0.05); }
+                var plane = b.E.Scene.Planes[0]; double Level() => plane.Of(new V3(0, b.E.Scene.Shapes.First(s => s.Colour == "7CC4F2" || s.Colour == "F59E0B").Points[1], 0)).y;
+                Prove("The rate of change at one moment"); Close(Now("Rate"), Of("The rate of change at one moment"), 0.0006, at + "rate"); Close(Level(), Now("Depth"), 0.006, at + "the water stands at the height of the graph"); Prove("When something is at its lowest"); Close(Now("Time"), Of("When something is at its lowest"), 1e-9, at + "lowest"); Close(Now("Rate"), 0, 1e-9, at + "level"); Prove("When something falls fastest"); Close(Now("Time"), Of("When something falls fastest"), 1e-9, at + "fastest");
+                Prove("The rate of change of a volume"); Close(Now("Surface"), Of("The rate of change of a volume"), 0.51, at + "surface"); Prove("The depth when a rate is given"); Close(Now("Depth"), Of("The depth when a rate is given"), 0.001, at + "depth"); Close(Now("Surface"), NumbersList(b.Q("The depth when a rate is given").Ask)[0], 0.51, at + "the given rate"); Close(Level(), Now("Depth"), 0.006, at + "the water has this depth");
+                b.Pick("mode", "The depth in time"); b.Press("play"); b.Wait(9); Close(Now("Time"), b.E.Controls.OfType<LabSlider>().First(c => c.Id == "t").Max, 1e-9, at + "the weeks end");
+            }
+        });
+        yield return ("exam-calculus-filling-dam: wrong answers earn the marks that follow from them", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                void Twice(Question q, string t) { q.Type(t); if (!q.Closed) q.Type(t); Is(q.Closed && q.Got == 0, $"seed {seed}: {q.Concept} is closed, with no marks: {t} got {q.Got}"); } void Follows(Question q, string t) { q.Type(t); Is(q.Got == q.Marks && q.Codes.Contains("follow-through"), $"seed {seed}: {q.Concept}: {t} follows: {q.Feedback}"); }
+                var b = new Bench("exam-calculus-filling-dam", seed); var low = b.Q("When something is at its lowest"); string end = low.Slips.First(o => o.Code == "end-for-lowest").Typed(); Twice(low, end); Follows(b.Q("When something falls more and more slowly"), $"{b.Q("When something falls fastest").Reply.Model} < t < {end}");
+                var volume = b.Q("The volume of a wedge in terms of its depth"); string twice = volume.Slips.First(o => o.Code == "half-forgotten").Typed(); double c = Expr.Read(twice).At(_ => 1), rate = NumbersList(b.Q("The depth when a rate is given").Ask)[0], deep = NumbersList(Notation.Split(b.Q("The rate of change of a volume").Ask).First(o => o.StartsWith("h =")))[0]; Twice(volume, twice); Follows(b.Q("The rate of change of a volume"), Exact.Num(2 * c * deep)); Follows(b.Q("The depth when a rate is given"), Exact.Num(rate / (2 * c)));
+            }
+        });
     }
 }

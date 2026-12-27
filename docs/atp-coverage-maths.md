@@ -93,7 +93,7 @@ only its own section.
 | Cubic graphs: intercepts, turning points, nature of roots, finding the equation, transformations | `cubic-coaster`, `exam-calculus-cubic-graph`, `exam-calculus-find-cubic`, `exam-calculus-cubic-concave` |
 | Drawing and reading the graph of f′ | `three-graphs`, `exam-calculus-derivative-graph` |
 | Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve` |
-| Rates of change; motion: velocity and acceleration | `filling-cone`, `three-graphs`, `exam-calculus-motion`, `exam-calculus-filling-dam`\* |
+| Rates of change; motion: velocity and acceleration | `filling-cone`, `three-graphs`, `exam-calculus-motion`, `exam-calculus-filling-dam` |
 
 ### Counting and probability (15 marks)
 
@@ -131,7 +131,7 @@ only its own section.
 | Scatter plots, the least squares line through the mean point | `regression-line`, `exam-statistics-regression` |
 | The correlation coefficient, strength and direction; correlation is not a cause; the meaning of the gradient and the y-intercept | `regression-line`, `predict-or-not`, `exam-statistics-regression`, `exam-statistics-outlier-line` |
 | Interpolation and extrapolation; outliers in a scatter plot | `predict-or-not`, `exam-statistics-outlier-line` |
-| Changing every value; finding missing values from a mean | `move-the-mean`, `exam-statistics-regression`, `exam-statistics-ogive`, `exam-statistics-missing-values`\* |
+| Changing every value; finding missing values from a mean | `move-the-mean`, `exam-statistics-regression`, `exam-statistics-ogive`, `exam-statistics-missing-values` |
 
 ### Analytical geometry (40 marks)
 
