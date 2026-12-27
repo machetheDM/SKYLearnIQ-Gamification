@@ -229,7 +229,7 @@ namespace Quest
                 }
             }
             Words(list, "small-title", Display, "Your stars");
-            Words(list, "brief", null, "Two different exam problems with 80% or more give a topic its star. A star shows good practice. It is not a promise about your exam.");
+            Words(list, "brief", null, "Score 80% or more on two exam problems to earn a topic's star. The same problem with new numbers counts too. A star shows good practice. It is not a promise about your exam.");
             foreach (var paper in now.Stars().GroupBy(s => s.Paper))
             {
                 Words(list, "star-paper", Bold, "Paper " + paper.Key);

@@ -247,7 +247,7 @@ function progress(say = "") {
     + (say ? `<p class="note">${say}</p>` : "")
     + (done ? "" : `<div class="note"><p><b>Nothing is finished yet, and that is fine.</b> Choose any activity and try its questions. When you finish it, this page shows what to practise next.</p><button type="button" class="main" id="first">Choose an activity</button></div>`)
     + (done ? `<h3>Work on these next</h3>` + (weak.length ? `<ol class="next">${weak.map(next).join("")}</ol>` : `<p>Your newest work shows nothing to repair. Try an exam problem of a topic that has no star yet.</p>`) : "")
-    + `<h3>Your stars</h3><p>Two different exam problems with 80% or more give a topic its star. A star shows good practice. It is not a promise about your exam.</p>`
+    + `<h3>Your stars</h3><p>Score 80% or more on two exam problems to earn a topic's star. The same problem with new numbers counts too. A star shows good practice. It is not a promise about your exam.</p>`
     + `<div class="stars">${[1, 2].map(p => `<div><h4 id="stars-${p}">Paper ${p}</h4><ul aria-labelledby="stars-${p}">${stars.filter(s => s.paper === p).map(row).join("")}</ul></div>`).join("")}</div>`
     + (done ? `<h3>For your teacher or parent</h3><p>The report has your stars and what you practise next. Your name is not in it.</p><button type="button" class="main" id="report">Copy the report</button><p id="reported"></p>` : "")
     + (done || !whole ? `<h3>Start again</h3>` + (clearing ? `<div class="note" role="group" aria-labelledby="sure"><p id="sure">Clear all your results and stars on this device? You can't get them back.</p><div class="pair"><button type="button" id="clear-no">No, keep them</button><button type="button" id="clear-yes">Yes, clear everything</button></div></div>` : `<button type="button" id="clear">Clear everything</button>`) : "");
@@ -267,7 +267,7 @@ $("progress").onclick = async e => {
   else if (b.id === "report") {
     const text = lab.ProgressReport(today()), p = $("reported"); let say = "Copied. Paste it into a message.";
     try { await navigator.clipboard.writeText(text); p.textContent = say; }
-    catch { say = "This device didn't let us copy. Select the text below and copy it."; p.innerHTML = `${say}<textarea id="report-text" readonly rows="12" aria-label="The report"></textarea>`; $("report-text").value = text; $("report-text").focus(); $("report-text").select(); }
+    catch { say = "This device didn't let us copy. The report below is selected, so you can copy it yourself."; p.innerHTML = `${say}<textarea id="report-text" readonly rows="12" aria-label="The report"></textarea>`; $("report-text").value = text; $("report-text").focus(); $("report-text").select(); }
     $("live").textContent = say;
   }
 };
