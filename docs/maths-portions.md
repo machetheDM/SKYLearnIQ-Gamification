@@ -5,7 +5,7 @@ line. `docs/atp-coverage-maths.md` shows what is built: an id with a star is not
 
 ## Notes for the exam problems, from threads that read the papers
 
-**Algebra** (question 1 of all papers from 2019 to 2026 was read). The last exam problem: digits-and-powers, with simultaneous equations with `1/x` (November 2023, May/June 2022).
+**Algebra** (question 1 of all papers from 2019 to 2026 was read). All exam problems are built.
 
 **Calculus** (Paper 1 from 2022 to 2026 was read). The last exam problem: filling-dam, a rate of change.
 
@@ -41,9 +41,7 @@ For a teacher to check in tile-border: 1.3 proves "increasing" with the first di
 
 **Analytical.** All activities are built. The exam problems, in this order (question 4 of the papers from 2023 to 2026 was read):
 
-The last one is inclination (question 3): an unknown coordinate from a midpoint on the x-axis; the gradient from a given inclination (May/June 2023); an obtuse inclination from an equation, and an angle between two lines,
-also at an x-intercept with a parallel line (May/June 2023 and 2026); k in y = kx + c from a point (May/June 2024); an unknown coordinate from a ratio of squared lengths (May/June 2025); the foot of a perpendicular
-(2025); a ratio of areas with a shared angle (May/June 2024); a circle through three points with a right angle (May/June 2026); an angle at the centre from the angle at the circle (November 2023, 3.8).
+All exam problems are built.
 
  For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
@@ -62,3 +60,14 @@ question.
 
 For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. "Where is f increasing?" accepts x < p and
 x ≤ p, as the guideline of May/June 2022 does; that of May/June 2026 (4.2) names only x < p.
+
+## Question types of the papers that no item asks yet
+
+For the last comparison with the papers (step 5). Place each in a problem, or in one extra problem for a topic, or write down why not.
+
+- Algebra: the largest n with n^200 < 5^300; the products (1 + 1/2)(1 + 1/3)… and (1 − a)(1 + a)(1 + a²)…; 3^(y+1)/32 = √(96^x).
+- Analytical: an angle at the centre from the angle at the circle (November 2023, 3.8).
+- Probability: P(only A) from P(A and B) and P(only B) (November 2021, 4 marks).
+- Trigonometry: a long product of tan values (June 2025); sin 10° in k (November 2025); half angles in p with 45° (November 2024); 3 tan 4x = −2 cos 4x with "show that this is the only solution" (June 2023); an
+  equation inside an arithmetic sequence (November 2025) or exponents with sin x < 0 (June 2026).
+- Euclid: the last rider of a paper (10 last-rider in the Euclid section): bisector of an angle, a tangent parallel to a side, products of sides (November 2024 11, June 2026 11, November 2022 10).
