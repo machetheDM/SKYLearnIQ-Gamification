@@ -154,7 +154,7 @@ namespace Quest.Lab
             var first = new Fraction(d, c);
             Questions.Add(part = new Question
             {
-                Number = "1.5", Concept = "Ratio on another side of the triangle", Marks = 2, Level = 2, Ask = "In vineyard 2, write down the value of `QW/WT`.", Reply = Reply.Exact(first, rounded: 2),
+                Number = "1.5", Concept = "Ratio on another side of the triangle", Marks = 2, Level = 1, Ask = "In vineyard 2, write down the value of `QW/WT`.", Reply = Reply.Exact(first, rounded: 2),
                 Slips = { new Slip { Code = "ratio-upside-down", Typed = () => new Fraction(c, d).ToString(), Help = "QW belongs to QS, and WT belongs to SP." }, new Slip { Code = "whole-side", Typed = () => new Fraction(d, c + d).ToString(), Help = "That is `QW/QT`. The question asks for `QW/WT`." }, new Slip { Code = "wrong-ratio", Typed = () => new Fraction(a, b).ToString(), Help = "That is `QT/TR`. Look at triangle PQT, and at the path SW in it." } },
                 Working = () => new[] { $"`QW/WT = QS/SP` ({R.Prop("SW ∥ PT")})", $"`QW/WT = {first}`" },
                 Show = Look(5, "Look at the yellow triangle PQT. The path SW is parallel to its side PT."), Prove = Look(5, "Drag P. S and W still divide the two sides QP and QT in the same ratio.")

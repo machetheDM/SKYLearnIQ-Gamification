@@ -119,7 +119,7 @@ namespace Quest.Lab
             {
                 new Question
                 {
-                    Number = "1.1.1", Concept = "Derivative of a cubic", Marks = 3, Level = 2, Uses = new[] { "x" }, Ask = $"Determine `f'(x)` if `f(x) = {TextF}`.",
+                    Number = "1.1.1", Concept = "Derivative of a cubic", Marks = 3, Level = 1, Uses = new[] { "x" }, Ask = $"Determine `f'(x)` if `f(x) = {TextF}`.",
                     Reply = Reply.Expression(SlopeF),
                     Slips =
                     {

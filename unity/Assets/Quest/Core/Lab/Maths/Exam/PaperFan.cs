@@ -116,7 +116,7 @@ namespace Quest.Lab
             string expand = g == "sin" ? $"sin(90° - A) * {cosD} {r} cos(90° - A) * {sinD}" : $"cos(90° - A) * {cosD} - sin(90° - A) * {sinD}", flipped = end.Contains(" + ") ? end.Replace(" + ", " - ") : end.Replace(" - ", " + ");
             Questions.Add(new Question
             {
-                Number = "1.1", Concept = "Derive a compound angle formula", Marks = 3, Level = 2, Ask = $"It is given that `{given}`. Use this formula to derive that `{target}`. Put the lines in order. Two lines have mistakes: leave them out.",
+                Number = "1.1", Concept = "Derive a compound angle formula", Marks = 3, Level = 1, Ask = $"It is given that `{given}`. Use this formula to derive that `{target}`. Put the lines in order. Two lines have mistakes: leave them out.",
                 Steps = new Steps { Lines = new[] { $"`{name} = {g}(90° - (A {s} B))`", $"`= {g}((90° - A) {r} {d})`", $"`= {expand}`", $"`= {end}`" }, Extra = new[] { $"`{name} = {g} 90° - {g}(A {s} B)`", $"`= {flipped}`" } },
                 Why = $"`{f} C = {g}(90° - C)` changes the ratio. Then `90° - A` takes the place of `A` in the formula that is given" + (same ? "." : ", and `-B` takes the place of `B`."),
                 Show = Look($"An angle and its complement: `{f} C = {g}(90° - C)`. Which angle must you put in the place of `C`? Then make two angles of it."), Prove = Look($"Test it with the numbers above the scene: put `A = 52°` and `B = 25°` into both sides of the formula, and use a calculator.")

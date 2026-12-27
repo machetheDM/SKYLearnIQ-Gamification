@@ -134,7 +134,7 @@ namespace Quest.Lab
 
             Questions.Add(diagonal = new Question
             {
-                Number = "1.3", Concept = "Pythagoras in a vertical triangle", Marks = 2, Level = 2, Unit = "m", Ask = "Calculate the length of AC. Round your answer to TWO decimal places.", Reply = Reply.Rounded(ac, 2), Follow = () => { if (!height.Missed) return null; double v = height.TypedValue; return Sensible(Math.Sqrt(v * v * (1 + ratio * ratio)), 99); },
+                Number = "1.3", Concept = "Pythagoras in a vertical triangle", Marks = 2, Level = 1, Unit = "m", Ask = "Calculate the length of AC. Round your answer to TWO decimal places.", Reply = Reply.Rounded(ac, 2), Follow = () => { if (!height.Missed) return null; double v = height.TypedValue; return Sensible(Math.Sqrt(v * v * (1 + ratio * ratio)), 99); },
                 Slips = { new Slip { Code = "no-root", Typed = () => Fixed(ac * ac, 2), Help = "That is `AC^2`. One step is missing." }, new Slip { Code = "sides-added", Typed = () => Fixed(ab + bc, 2), Help = "Add the squares of the sides, and then take the square root." }, new Slip { Code = "squares-subtracted", Typed = () => Fixed(Math.Sqrt(bc * bc - ab * ab), 2), Help = "AC lies opposite the angle of 90° at B, so it is the longest side of `tri ABC`." } },
                 Working = () => new[] { $"`AC^2 = AB^2 + BC^2 = {a}^2 + {b}^2`", $"`AC = sqrt({Num(ab * ab + bc * bc, 2)}) = {Fixed(ac, 2)}` m" },
                 Show = Look(Screen, "AC is a diagonal of the screen. Look at `tri ABC`. Where is its right angle?"), Prove = Look(Screen, "The other diagonal, BD, has the same length.")

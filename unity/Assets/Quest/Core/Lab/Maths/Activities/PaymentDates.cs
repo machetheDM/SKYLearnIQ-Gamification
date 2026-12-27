@@ -107,7 +107,7 @@ namespace Quest.Lab
             string w = "(1 + i)"; var some = new Plan { X = 9000, I = 0.1, First = 1, N = 8, End = Long, Need = 0, P = true };
             Questions.Add(new Question
             {
-                Concept = "Where the P formula comes from", Marks = 3, Level = 3, Ask = "Each payment is carried back to the day of the loan. Put the lines in the right order to show where the formula for `P` comes from. Leave out the lines that are wrong.",
+                Concept = "Where the P formula comes from", Marks = 3, Level = 1, Ask = "Each payment is carried back to the day of the loan. Put the lines in the right order to show where the formula for `P` comes from. Leave out the lines that are wrong.",
                 Steps = new Steps
                 {
                     Lines = new[] { $"`P = x{w}^(-1) + x{w}^(-2) + ... + x{w}^(-n)`", $"`\"Geometric series with\" a = x{w}^(-1) \"and\" r = {w}^(-1)`", $"`P = (x{w}^(-1)(1 - {w}^(-n)))/(1 - {w}^(-1))`", $"`P = (x(1 - {w}^(-n)))/({w} - 1)`", $"`P = (x(1 - {w}^(-n)))/i`" },

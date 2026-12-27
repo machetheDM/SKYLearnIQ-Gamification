@@ -142,7 +142,7 @@ namespace Quest.Lab
             });
             Questions.Add(either = new Question
             {
-                Number = "1.4", Concept = "One event or the other", Marks = 2, Level = 2, Ask = "Calculate `P(E \"or\" O)` for Monday.", Reply = Reply.Exact(new Fraction(or, n1), rounded: 2),
+                Number = "1.4", Concept = "One event or the other", Marks = 2, Level = 1, Ask = "Calculate `P(E \"or\" O)` for Monday.", Reply = Reply.Exact(new Fraction(or, n1), rounded: 2),
                 Slips = { new Slip { Code = "both-counted-twice", Typed = () => new Fraction(export1 + oranges1, n1).ToString(), Help = "You counted the oranges for export twice." }, new Slip { Code = "or-without-both", Typed = () => $"{or - both1}/{n1}", Help = "In Mathematics, \"or\" also means both." }, new Slip { Code = "and-for-or", Typed = () => $"{both1}/{n1}", Help = "That is `P(E \"and\" O)`." } },
                 Follow = () => { int a = Mine(findBoth, both1, oranges1), e = Mine(findExport, export1, n1), sum = e + oranges1 - a; return (a != both1 || e != export1) && sum >= 0 && sum <= n1 ? Reply.Exact(new Fraction(sum, n1), rounded: 2) : null; },
                 Working = () => new[] { $"`P(E \"or\" O) = {export1}/{n1} + {oranges1}/{n1} - {both1}/{n1}`", $"`= {Part(or, n1)}`" },

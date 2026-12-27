@@ -141,7 +141,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.4", Concept = "Limit for a small outlier", Marks = 2, Level = 2, Unit = "cm", Ask = $"One learner of 12A slipped and jumped only {Num(a[0])} cm. A small value is an outlier if it is less than `Q_1 - 1.5 * IQR`. Calculate this limit, to test if {Num(a[0])} cm is an outlier.", Reply = Reply.Exact(Num(limit)),
+                Number = "1.4", Concept = "Limit for a small outlier", Marks = 2, Level = 1, Unit = "cm", Ask = $"One learner of 12A slipped and jumped only {Num(a[0])} cm. A small value is an outlier if it is less than `Q_1 - 1.5 * IQR`. Calculate this limit, to test if {Num(a[0])} cm is an outlier.", Reply = Reply.Exact(Num(limit)),
                 Slips = { new Slip { Code = "limit-from-the-median", Typed = () => Num(a[2] - 1.5 * Iqr), Help = "You started from the median. Start from the lower quartile." }, new Slip { Code = "limit-on-the-other-side", Typed = () => Num(a[3] + 1.5 * Iqr), Help = "That is the limit for the long jumps. The test is about a very SHORT jump." }, new Slip { Code = "limit-without-quartile", Typed = () => Num(1.5 * Iqr), Help = "That is `1.5 * IQR`. Now subtract it from the lower quartile." }, new Slip { Code = "subtracted-first", Typed = () => Num((a[1] - 1.5) * Iqr), Help = "Multiply first, and then subtract: `Q_1 - (1.5 * IQR)`." } },
                 Follow = () => range.Missed && !double.IsNaN(range.TypedValue) ? Reply.Exact(Num(a[1] - 1.5 * range.TypedValue)) : null,
                 Working = () => new[] { $"`Q_1 - 1.5 * IQR = {Num(a[1])} - 1.5({Num(Iqr)})`", $"`= {Num(limit)}` cm", $"`{Num(a[0])} < {Num(limit)}`, so the jump of {Num(a[0])} cm is an outlier." },
@@ -150,7 +150,7 @@ namespace Quest.Lab
             string[] skews = { "Skewed to the right: the box and the whisker are longer on the right side of the median", "Skewed to the left: the box and the whisker are longer on the left side of the median" };
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Skewness from a box and whisker diagram", Marks = 1, Level = 2, Ask = "Describe the skewness of the jumps of class 12B.",
+                Number = "1.5", Concept = "Skewness from a box and whisker diagram", Marks = 1, Level = 1, Ask = "Describe the skewness of the jumps of class 12B.",
                 Options = new[] { skews[tailRight ? 0 : 1], $"Skewed to the {(tailRight ? "left" : "right")}: the median lies closer to the {(tailRight ? "left" : "right")} end", "Symmetrical: there are equally many jumps on both sides of the median" },
                 Slips = { new Slip { Option = 1, Code = "skew-direction", Help = "Data is skewed to the side of the longer tail." }, new Slip { Option = 2, Code = "equal-numbers", Help = "There are equally many jumps on both sides of EVERY median. Compare how far they are spread out." } },
                 Why = $"From the median to `Q_3` is {Num(b[3] - b[2])} cm, and from `Q_1` to the median is {Num(b[2] - b[1])} cm. The longer tail is on the {sideLong}: the data is {(tailRight ? "positively" : "negatively")} skewed.",
