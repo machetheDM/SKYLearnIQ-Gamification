@@ -14,6 +14,7 @@ namespace Quest.Lab
             () => new WaterChain(),
             () => new WaterholeCamera(),
             () => new EndlessTower(),
+            () => new SoundGarden(),
         };
     }
 }
