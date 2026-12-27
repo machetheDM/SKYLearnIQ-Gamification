@@ -332,3 +332,15 @@ def EuclidExamGatePost():
     """The post of a gate. The part Post is 1 high and stands at the origin: stretch it. The part Cap lies on top of it."""
     join("Post", [tube("post", 0.24, 1, (0, 0.62, 0.5), mat("Paint", "6B7C8D"), axis="Z", seg=20)], (0, 0, 0))
     join("Cap", [tube("cap", 0.3, 0.14, (0, 0.62, 0), mat("Paint", "44525F"), axis="Z", seg=20)], (0, 0, 0))
+
+
+# ---- the round dam ----------------------------------------------------------------------------------------------------------
+@model
+def EuclidExamPark():
+    """Room: a park from above. The ground is at z = 0, and the middle is empty from -7.4 to 7.4 and from -4.9 to 4.9."""
+    rnd = random.Random(83)
+    join("Grass", [box("grass", (150, 120, 0.2), (0, 0, -0.2), mat("Matte", "BFD79A"))] + [box("mown", (1.5, 120, 0.02), (x, 0, -0.095), mat("Matte", "C8DEA5")) for x in range(-36, 37, 3)])
+    trees = []
+    for x, y, r in [(rnd.uniform(-22, 22), s * rnd.uniform(6.2, 15), rnd.uniform(0.5, 0.95)) for s in (-1, 1) for _ in range(16)] + [(s * rnd.uniform(8.6, 20), rnd.uniform(-5, 5), rnd.uniform(0.5, 0.9)) for s in (-1, 1) for _ in range(8)]:
+        trees.append(exam_stone(x, y, 0.3, r, r, 0.5 * r, mat("Matte", rnd.choice(("6E9A4C", "7DA857", "5F8A42"))), 2))
+    join("Trees", trees)
