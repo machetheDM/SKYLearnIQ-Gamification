@@ -28,7 +28,7 @@ only its own section.
 | Exponential laws; surds; simplifying without a calculator | `power-blocks`, `surd-squares`, `exam-algebra-surd-tiles` |
 | Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd` |
 | Simultaneous equations, one linear and one quadratic | `paths-that-meet`, `exam-algebra-two-paths` |
-| Problem solving with number facts and equations | `exam-algebra-digits-and-powers`\* |
+| Problem solving with number facts and equations | `exam-algebra-digits-and-powers` |
 
 ### Patterns, sequences and series (25 marks)
 

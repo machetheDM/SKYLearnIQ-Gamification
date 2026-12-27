@@ -200,5 +200,42 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("exam-algebra-digits-and-powers: every answer, worked out another way", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>(); System.Numerics.BigInteger Pow(int k, int e) => System.Numerics.BigInteger.Pow(k, e);
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-digits-and-powers", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; seen.Add(e.Problem[1] + string.Join("", e.Questions.Select(k => k.Ask)));
+                // 1.1: look for the places where both sides of the equation are equal.
+                double L = NumbersList(Notation.Split(e.Problem[1]).Last(s => s.StartsWith("x + y")))[0]; var sides = Notation.Split(e.Problem[2]).First(s => s.StartsWith("1/x")).Split('='); double sum = Expr.Read(sides[1]).Value; var roots = new List<double>(); double Off(double x) => 1 / x + 1 / (L - x) - sum;
+                for (double x = 0.105; x < L - 0.2; x += 0.1) if (Off(x) > 0 != Off(x + 0.1) > 0) { double low = x, high = x + 0.1; for (int i = 0; i < 50; i++) { double half = (low + high) / 2; if (Off(half) > 0 == Off(low) > 0) low = half; else high = half; } roots.Add(low); }
+                Is(roots.Count == 2, at + "two places"); var mine = b.Q("Simultaneous equations with 1/x and 1/y").Reply.Model.Split(new[] { " or " }, StringSplitOptions.None).Select(s => Expr.Read(s.Split('=')[1]).Value).OrderBy(v => v).ToArray(); Close(mine[0], roots[0], 1e-6, at + "x"); Close(mine[1], roots[1], 1e-6, at + "x");
+                var point = NumbersIn(b.Q("Which solution fits the picture").Reply.Model); Is(point.y > point.x && Math.Abs(point.x - roots[0]) < 1e-6 && Math.Abs(point.x + point.y - L) < 1e-9, at + "the larger picture");
+                // 1.3 and 1.4: the whole number, with all its digits.
+                var q = b.Q("The number of digits of a large product"); var m = System.Text.RegularExpressions.Regex.Match(q.Ask, @"2\^(\d+) \* 5\^(\d+)"); Is((Pow(2, int.Parse(m.Groups[1].Value)) * Pow(5, int.Parse(m.Groups[2].Value))).ToString().Length == (int)Expr.Read(q.Reply.Model).Value, at + q.Ask);
+                q = b.Q("Zeros at the end of a long product"); int last = int.Parse(System.Text.RegularExpressions.Regex.Match(q.Ask, @"\* (\d+)`").Groups[1].Value); System.Numerics.BigInteger all = 1; for (int k = 2; k <= last; k++) all *= k; string text = all.ToString(); Is(text.Length - text.TrimEnd('0').Length == (int)Expr.Read(q.Reply.Model).Value, at + q.Ask);
+                // 1.5: the first examples, and every line of the proof has the same value.
+                q = b.Q("Prove that a number ends in 0"); var ten = Expr.Read(Notation.Split(q.Ask).First(s => s.Contains("^"))); kinds.Add(q.Ask); for (int n = 1; n <= 6; n++) { double v = Math.Round(ten.At(_ => n)); Is(v > 0 && v % 10 == 0, at + q.Ask); foreach (string line in q.Steps.Lines.Take(3)) foreach (string part in Notation.Split(line).First(s => s.Contains("=")).Split('=').Where(s => s.Trim() != "")) Close(Expr.Read(part).At(_ => n) / v, 1, 1e-9, at + line); Is(Math.Abs(Expr.Read(Notation.Split(q.Steps.Extra[0]).First(s => s.Contains("=")).Split('=')[1]).At(_ => n) - v) > 0.5, at + "the wrong line is wrong"); }
+                // 1.6: try all the small integers.
+                q = b.Q("One equation with two different bases"); var both = Notation.Split(q.Ask).First(s => s.Contains("=")).Split('=').Select(s => Expr.Read(s)).ToArray(); var found = new List<int>(); for (int u = -12; u <= 14; u++) { double left = both[0].At(_ => u); for (int v = -12; v <= 14; v++) if (Math.Abs(left / both[1].At(_ => v) - 1) < 1e-9) found.Add(u + v); } Is(found.Count == 1 && found[0] == (int)Expr.Read(q.Reply.Model).Value, $"{at}{q.Ask}: {string.Join(", ", found)}"); kinds.Add(q.Ask);
+            }
+            Is(seen.Count > 190, $"{seen.Count} different problems"); Is(kinds.Count > 60, $"{kinds.Count} kinds of equations");
+        });
+        yield return ("exam-algebra-digits-and-powers: the two exhibits show what the equations say", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var b = new Bench("exam-algebra-digits-and-powers", seed); var e = b.E; string at = $"seed {seed}: "; Is(e.Controls.OfType<LabSlider>().First(c => c.Id == "x").Text == "?", at + "the place of the lens is hidden"); var p = NumbersIn(b.Q("Which solution fits the picture").Reply.Model); double L = p.x + p.y;
+                // The three rays meet on the screen only at the two solutions.
+                double Apart(double x) { b.Set("x", x); b.Wait(0.04); var ray = e.Scene.Shapes.First(s => s.Colour == "F59E0B"); var ends = Enumerable.Range(0, ray.Points.Length / 3).Where(i => ray.Points[3 * i] > 5.55).Select(i => ray.Points[3 * i + 1]).ToArray(); return ends.Max() - ends.Min(); }
+                double thin = Apart(p.x); Is(thin < 0.06 && Math.Abs(Apart(p.y) - thin) < 0.02, at + "sharp"); foreach (double x in new[] { p.x + 0.75, L / 2, p.y - 0.5 }) Is(Apart(x) > thin + 0.01, $"{at}not sharp at {x}");
+                b.Pick("look", "The machine"); foreach (var (u, v) in new[] { (0, 0), (7, 3), (12, 12), (0, 12), (4, 9) })
+                {
+                    b.Set("a", u).Set("b", v).Wait(0.04); string text = System.Numerics.BigInteger.Multiply(System.Numerics.BigInteger.Pow(2, u), System.Numerics.BigInteger.Pow(5, v)).ToString(); var shown = e.Scene.Signs.Where(s => s.Visible && s.Pixels == 20 && s.Text != "").OrderBy(s => s.At.X).ToArray(); Is(string.Join("", shown.Select(s => s.Text)) == text, at + "the wheels show " + text); Is(shown.Count(s => s.Colour == "047857") == Math.Min(u, v), at + "one zero for each pair");
+                }
+                foreach (var q in e.Questions) { Bench.Answer(q); Is(q.Got == q.Marks, at + q.Concept); q.Prove(); b.Wait(1.5); }
+                b = new Bench("exam-algebra-digits-and-powers", seed); var first = b.Q("Simultaneous equations with 1/x and 1/y"); first.Type($"x = 1 or x = {L - 1}"); first.Type($"x = 1 or x = {L - 1}"); Is(first.Missed, at + "wrong"); var next = b.Q("Which solution fits the picture"); next.Type($"(1 ; {L - 1})"); Is(next.Got == next.Marks, at + "the larger picture follows");
+            }
+        });
     }
 }

@@ -152,3 +152,80 @@ def AlgebraExamFireStation():
         trees += [tube("trunk", 0.26, h * 0.6, (x, y, h * 0.3), bark, axis="Z", seg=10)] + [ball("crown", rnd.uniform(1.2, 1.8), (x + rnd.uniform(-1.2, 1.2), y + rnd.uniform(-1, 1), h * 0.72 + rnd.uniform(-0.6, 0.9)), mat("Matte", c)) for _ in range(6)]
     join("Trees", trees)
     join("Sky", [box("sky", (340, 0.1, 190), (0, 74, 40), mat("Flat", "CBE7F5"))])
+
+
+# ---- exam-algebra-digits-and-powers: two exhibits in a science centre. 1 unit is about 1 dm on the bench ---------------------
+@model
+def AlgebraExamNumberRoom():
+    """Room: a hall of a science centre with number pictures on the walls. The floor is at z = 0, the back wall is at y = 10 and the left wall at x = -19."""
+    wall, side, skirt = mat("Matte", "E4E9F2"), mat("Matte", "D3DCEA"), mat("Matte", "5B6B8C")
+    join("Floor", [box("floor", (110, 70, 0.2), (30, -12, -0.1), mat("Matte", "C6B79E"))] + [box("line", (110, 0.05, 0.01), (30, y, 0.004), mat("Matte", "B3A388")) for y in range(-20, 10, 2)])
+    join("Hall", [box("back", (110, 0.4, 30), (30, 10.4, 15), wall), box("left", (0.4, 70, 30), (-19.4, -12, 15), side), box("skirt", (110, 0.5, 0.9), (30, 10.3, 0.45), skirt), box("skirt", (0.5, 70, 0.9), (-19.3, -12, 0.45), skirt), box("band", (110, 0.42, 0.25), (30, 10.36, 11.2), mat("Matte", "9FB0CC")), box("band", (0.42, 70, 0.25), (-19.36, -12, 11.2), mat("Matte", "9FB0CC"))])
+    # Pictures: dots in triangles and squares, the number patterns of Grade 10.
+    art = []
+    def picture(x, z, w, h, colour, dots, at_side=False):
+        def place(a, d, b):
+            return (-19.1 + d, a, b) if at_side else (a, 10.1 - d, b)
+        def flat(a, b, wide, high, deep, m):
+            art.append(box("art", (deep, wide, high) if at_side else (wide, deep, high), place(a, deep / 2, b), m))
+        flat(x, z, w + 0.3, h + 0.3, 0.1, mat("Matte", "334155"))
+        flat(x, z, w, h, 0.14, mat("Matte", "FFFFFF"))
+        for a, b in dots:
+            art.append(ball("dot", 0.17, place(x + a, 0.16, z + b), mat("Matte", colour)))
+    picture(-13, 7, 3.4, 3.4, "DC2626", [((c - r / 2) * 0.62, (1.5 - r) * 0.62) for r in range(4) for c in range(r + 1)])
+    picture(13, 7, 3.4, 3.4, "2563EB", [((c - 1.5) * 0.62, (r - 1.5) * 0.62) for r in range(4) for c in range(4)])
+    picture(22, 7, 3.4, 3.4, "047857", [((c - r / 2) * 0.62, (1.5 - r) * 0.62) for r in range(4) for c in range(r + 1)])
+    picture(-6, 7, 3.4, 3.4, "7C3AED", [((c - 1.5) * 0.62, (r - 1.5) * 0.62) for r in range(4) for c in range(4)], at_side=True)
+    picture(2, 7, 3.4, 3.4, "D97706", [((c - r / 2) * 0.62, (1.5 - r) * 0.62) for r in range(4) for c in range(r + 1)], at_side=True)
+    join("Pictures", art)
+
+
+@model
+def AlgebraExamLensBench():
+    """A bench with a rail along x. Its top is at z = 1.6 and it is 14 long."""
+    top, leg, rail = mat("Matte", "B98A54"), mat("Matte", "7A5A38"), mat("Metal", "9CA3AF")
+    join("Bench", [box("top", (14, 2.6, 0.16), (0, 0, 1.52), top, 0.02)] + [box("leg", (0.22, 0.22, 1.45), (x, y, 0.72), leg) for x in (-6.5, 0, 6.5) for y in (-1.1, 1.1)] + [box("rail", (13.2, 0.07, 0.07), (0, y, 1.63), rail) for y in (-0.2, 0.2)])
+
+
+@model
+def AlgebraExamLamp():
+    """A lamp box on a foot. Its white front looks along x and is at x = 0; the middle of the front is at z = 2.6 above the origin on the bench."""
+    dark = mat("Matte", "334155")
+    join("Lamp", [box("foot", (0.7, 0.8, 0.1), (-0.35, 0, 0.1), dark, 0.02), tube("post", 0.08, 1.9, (-0.35, 0, 1.0), mat("Metal", "9CA3AF"), axis="Z", seg=14), box("box", (0.75, 1.7, 1.7), (-0.43, 0, 2.6), dark, 0.05), box("front", (0.05, 1.45, 1.45), (-0.03, 0, 2.6), mat("Flat", "FFF7DB"))])
+
+
+@model
+def AlgebraExamLens():
+    """A glass lens in a ring on a foot. Its middle is at z = 2.6 above the origin, and it looks along x."""
+    steel, dark = mat("Metal", "9CA3AF"), mat("Matte", "1E3A5F")
+    ring = [((1.02) * math.cos(i * math.tau / 40), (1.02) * math.sin(i * math.tau / 40)) for i in range(41)]
+    join("Lens", [box("foot", (0.6, 0.9, 0.1), (0, 0, 0.1), dark, 0.02), tube("post", 0.07, 1.45, (0, 0, 0.82), steel, axis="Z", seg=14), pipe("ring", [(0, a, 2.6 + b) for a, b in ring], 0.075, dark, 8)])
+    glass = lathe("glass", [(0, -0.2), (0.5, -0.15), (0.97, 0), (0.5, 0.15), (0, 0.2)], mat("Glass", "7CC4F2"), at=(0, 0, 0), seg=40)
+    glass.rotation_euler, glass.location = (0, math.pi / 2, 0), (0, 0, 2.6)
+    join("Glass", [glass])
+
+
+@model
+def AlgebraExamScreen():
+    """The frame of a thin paper screen on a foot. The paper is 4.2 wide and high, at x = 0, and its middle is at z = 2.6 above the origin."""
+    dark = mat("Matte", "334155")
+    join("Frame", [box("side", (0.12, 0.12, 4.4), (0, s * 2.15, 2.6), dark) for s in (-1, 1)] + [box("side", (0.12, 4.42, 0.12), (0, 0, 2.6 + s * 2.15), dark) for s in (-1, 1)] + [box("foot", (0.9, 3.0, 0.08), (0, 0, 0.1), dark, 0.02), box("post", (0.12, 0.3, 0.4), (0, 0, 0.3), dark)])
+
+
+@model
+def AlgebraExamWheel():
+    """One wheel of a counting machine, 0.84 wide. It turns about x, and its middle is the origin. Its front is at y = -0.62."""
+    pale, dark = mat("Matte", "FAF6EA"), mat("Matte", "475569")
+    parts = [tube("wheel", 0.62, 0.78, (0, 0, 0), pale, seg=28), tube("rim", 0.65, 0.05, (-0.4, 0, 0), dark, seg=28), tube("rim", 0.65, 0.05, (0.4, 0, 0), dark, seg=28)]
+    for o in parts:
+        o.rotation_euler = (0, math.pi / 2, 0)
+    join("Wheel", parts)
+
+
+@model
+def AlgebraExamCounter():
+    """The case of the counting machine: 13 wheels wide (0.9 each). The wheels stand in the slot at z = 5.6; the shelves for the blocks are at z = 3.1 and 1.6."""
+    case, dark, shelf = mat("Paint", "31577F"), mat("Matte", "1F2F47"), mat("Matte", "D9C39A")
+    join("Case", [box("back", (12.9, 0.3, 7.2), (0, 1.35, 3.7), case, 0.04), box("slot", (11.9, 0.1, 1.7), (0, 1.17, 5.6), dark), box("top", (12.9, 1.5, 0.2), (0, 0.7, 7.3), case, 0.04), box("lip", (12.9, 1.5, 0.16), (0, 0.7, 4.62), case, 0.03),
+                  box("shelf", (12.3, 1.3, 0.12), (0, 0.6, 3.04), shelf, 0.02), box("shelf", (12.3, 1.3, 0.12), (0, 0.6, 1.54), shelf, 0.02), box("foot", (12.9, 1.6, 0.9), (0, 0.7, 0.45), dark, 0.03)]
+         + [box("side", (0.2, 1.5, 7.2), (s * 6.4, 0.7, 3.7), case, 0.03) for s in (-1, 1)])
