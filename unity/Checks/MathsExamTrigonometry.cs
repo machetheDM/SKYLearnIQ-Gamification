@@ -84,6 +84,47 @@ public static partial class LabTests
                 var q = b.Q("Compound angle with a special angle"); string m = q.Reply.Model, first = m.Contains("(-p") ? "p" : "√(1-p²)", second = first == "p" ? "√(1-p²)" : "p"; string sign = Regex.IsMatch(m, @" \+ sqrt\(3\)") ? "+" : "−"; Is(q.Reply.Judge($"{first}·(−1/2) {sign} {second}·√3/2").Is == Judged.Right, at + m);
             }
         });
+        yield return ("exam-trig-exact-values: the answers agree with a calculator, and with the ladder in the scene", () =>
+        {
+            const double rad = Math.PI / 180; var kinds = new HashSet<string>(); var random = new Random(5);
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-exact-values", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Is(e.Questions.Sum(x => x.Marks) == 20 && e.Questions.Where(x => x.Level == 1).Sum(x => x.Marks) == 5, at + "marks");
+                // The two proofs, with a triangle of any size: the right option is equal, and the wrong ones are not.
+                double r = 2 + random.NextDouble(), th = 20 + 20 * random.NextDouble(); double At(string t, double angle) => Expr.Read(t.Trim('`')).At(n => n == "r" ? r : n == "x" ? r * Math.Cos(angle * rad) : n == "y" ? r * Math.Sin(angle * rad) : angle);
+                void Same(Gap g, string of) { for (int k = 0; k < 3; k++) Is((Math.Abs(At(g.Options[k], th) - At(of, th)) < 1e-9) == (k == g.Right), at + g.Options[k] + " for " + of); }
+                var one = b.Q("Where tan = sin/cos comes from").Gaps.All; Same(one[0], "sin theta"); Same(one[1], "cos theta"); Same(one[2], "tan theta"); var two = b.Q("Where sin² + cos² = 1 comes from").Gaps.All; Same(two[0], "1"); Is(two[1].Options[two[1].Right] == "Pythagoras", at + "reason");
+                // The letter k, from the words of the question.
+                var co = b.Q("Co-function in terms of a letter"); var words = Notation.Split(co.Ask); double k0 = Expr.Read(words[1].Split('=')[0]).Value; Close(Expr.Read(co.Reply.Model).At(_ => k0), Expr.Read(words[3]).Value, 1e-9, at + co.Ask);
+                var square = b.Q("Square of a ratio from a double angle"); string asked = Notation.Split(square.Ask)[1]; Close(Expr.Read(square.Reply.Model).At(_ => k0), Expr.Read(asked).Value, 1e-9, at + asked); kinds.Add("square " + asked.Substring(0, 4));
+                foreach (var s in co.Slips.Concat(square.Slips)) Is(Math.Abs(Expr.Read(s.Typed()).At(_ => k0) - (co.Slips.Contains(s) ? k0 : Expr.Read(asked).Value)) > 1e-3, at + s.Code);
+                var ratio = b.Q("A value from two double angles"); string text = Notation.Split(ratio.Ask)[1]; double value = Expr.Read(ratio.Reply.Model).Value; Close(value, Expr.Read(text).Value, 1e-9, at + text); foreach (var s in ratio.Slips) Is(ratio.Reply.Judge(s.Typed()).Is == Judged.Wrong, at + s.Code); kinds.Add("ratio " + System.Text.RegularExpressions.Regex.Replace(text, @"\d+°", ""));
+                // The half angle, for several values of beta.
+                var half = b.Q("Half angles with 45°"); words = Notation.Split(half.Ask); var given = Expr.Read(words[1].Split('=')[0]); var whole = Expr.Read(words[5]); foreach (double beta in new[] { 11.0, 36, 52, 83 }) { double p = given.At(_ => beta); Close(Expr.Read(half.Reply.Model).At(_ => p), whole.At(_ => beta), 1e-9, at + words[5]); foreach (var s in half.Slips) Is(Math.Abs(Expr.Read(s.Typed()).At(_ => p) - whole.At(_ => beta)) > 1e-3, at + s.Code); }
+                kinds.Add("half " + words[5].Substring(1));
+                // The product, one factor after another.
+                var product = b.Q("A long product of tan"); var n = Regex.Matches(Notation.Split(product.Ask)[1], @"\d+").Cast<Match>().Select(m => int.Parse(m.Value)).ToArray(); Is(n.Length == 4 && n[2] - n[1] == n[1] - n[0] && (n[3] - n[0]) % (n[1] - n[0]) == 0 && n[3] > n[2] && product.Ask.Contains($"steps of {n[1] - n[0]}°"), at + product.Ask);
+                double all = 1; int count = 0; for (int t = n[0]; t <= n[3]; t += n[1] - n[0]) { all *= Math.Tan(t * rad); count++; } Close(Expr.Read(product.Reply.Model).Value, all, 1e-9, at + product.Ask); kinds.Add("product " + n[0] + n[1]);
+                if (seed > 14) continue;
+                // The scene: the top of the ladder, and the same height and reach in the other order.
+                var plane = e.Scene.Planes[0]; var engine = e.Scene.Props.First(x => x.Model.Name == "TrigonometryFireEngine"); (double x, double y) Top() => plane.Of(plane.Origin + new V3(4.4, 0, 0).Turned(engine["Ladder"].Turn));
+                b.Set("raise", 71).Wait(4); var (tx, ty) = Top(); Close(tx, Math.Cos(71 * rad), 1e-6, at + "reach"); Close(ty, Math.Sin(71 * rad), 1e-6, at + "height");
+                co.Show(); b.Wait(4); (tx, ty) = Top(); Close(ty, k0, 1e-6, at + "k is the height of the ladder");
+                product.Prove(); b.Wait(4); bool Line(Shape q) { var far = Enumerable.Range(0, q.Points.Length / 3).Select(i => Math.Sqrt(Math.Pow(q.Points[3 * i], 2) + Math.Pow(q.Points[3 * i + 1] - 2, 2))).ToArray(); return far.Length > 1 && far.Min() < 0.1 && Math.Abs(far.Max() - 4.4) < 0.1; } int lines = e.Scene.Shapes.Count(q => q.Visible && Line(q)); Is(lines == count, $"{at}{lines} lines for {count} factors");
+                foreach (var q in e.Questions) { q.Show(); b.Wait(3); Apart(b, at + q.Number + " show"); q.Prove(); b.Wait(3); Apart(b, at + q.Number + " prove"); }
+            }
+            Is(kinds.Count > 40, $"{kinds.Count} different questions");
+        });
+        yield return ("exam-trig-exact-values: other forms are right, and an own wrong ratio still earns the square", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("exam-trig-exact-values", seed); string at = $"seed {seed}: "; var co = b.Q("Co-function in terms of a letter"); var square = b.Q("Square of a ratio from a double angle"); var m = Regex.Match(Notation.Split(square.Ask)[1], @"^(\d+)(sin|cos)"); int h = int.Parse(m.Groups[1].Value) / 2; string s = m.Groups[2].Value == "sin" ? "−" : "+";
+                Is(square.Reply.Judge($"{h} {s} {h}k").Is == Judged.Right, at + "without brackets"); var half = b.Q("Half angles with 45°").Reply; string open = half.Model.Contains("(") ? Regex.Replace(half.Model, @"^(\d+)\(1 ([-+]) p\)$", "$1 $2 $1p") : half.Model.Replace("p", "·p"); Is(half.Judge(open).Is == Judged.Right, at + open);
+                var product = b.Q("A long product of tan").Reply; Is(product.Judge(product.Model.EndsWith("/3") ? "1/√3" : "3/√3").Is == Judged.Right && product.Judge(product.Model.EndsWith("/3") ? "0,577" : "1,73").Is == Judged.Wrong, at + "product");
+                co.Type("-k"); co.Type("-k"); Is(co.Closed && co.Got == 0, at + "a wrong sign"); square.Type($"{h}(1 {(s == "+" ? "−" : "+")} k)"); Is(square.Got == 3 && square.Codes[0] == "follow-through", $"{at}{square.Typed} follows from -k");
+            }
+        });
         yield return ("exam-trig-prove-identity: every line is equal, and the undefined angles are where the formula divides by 0", () =>
         {
             const double rad = Math.PI / 180; var kinds = new HashSet<string>(); var some = new[] { 17.0, 52, 111, 163, 201, 256, 287, 349 };

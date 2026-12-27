@@ -123,6 +123,7 @@ namespace Quest.Lab
             // Trigonometry
             new Plan(MathsTopic.Trigonometry, "exam-trig-terminal-arm", "1:2:1 2.1:1:1<1 2.2:2:2<1 3:3:2<1 4:3:2 5:4:3<1,4 6:4:4<1"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-reduction", "1.1:2:1! 1.2:3:2 1.3:3:2 1.4:4:3 1.5:3:4 2:5:3"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-exact-values", "1.1:2:1b 1.2:2:1b 2.1:1:1 2.2:3:2<2.1 3:4:3 4:4:3 5:4:4"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-prove-identity", "1.1:4:3 1.2:3:2<1.1 1.3:3:3<1.2 2.1:4:3 2.2:4:4<2.1"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-general-solution", "1.1:3:2! 1.2:4:2<1.1 2.1:5:3! 2.2:3:3<2.1 3:5:3!"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-double-in-terms", "1.1:2:2 1.2:5:3 2.1:6:3 2.2:3:4<2.1 3.1:3:3 3.2:1:2<3.1"),

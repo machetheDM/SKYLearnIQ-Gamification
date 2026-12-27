@@ -47,6 +47,8 @@ namespace Quest.Lab
             new Model("TrigonometryArtMotor", new[] { "Box", "Dial" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryArtLight", new[] { "Bar", "Stand" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryArtWall", new[] { "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryFireYard", new[] { "Far", "Ground", "Station", "Tower", "Trees" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryFireEngine", new[] { "Body", "Ladder", "Turntable", "Wheels" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
