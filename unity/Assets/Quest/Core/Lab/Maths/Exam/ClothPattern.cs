@@ -70,25 +70,34 @@ namespace Quest.Lab
             what = Choice("what", "What do you turn over a line?", new[] { $"The circle, over `y = {k}`", "The point C, over the `y`-axis" }, () => { turn.Value = 0; see = what.Index == 0 ? See.Turn : See.TurnC; });
             turn = Slider("turn", "Turn the red copy over the line", 0, 180, 5, 0, "°", () => { if (turn.Value > Limit) turn.Value = Limit; see = what.Index == 0 ? See.Turn : See.TurnC; });
             slide = Slider("slide", $"Move the pink circle to the {Side}", 0, by + 2, 0.5, by, "units", () => see = See.Shift);
-            Ask(); slide.Visible = () => touch.Closed; Read("The copy", () => $"turned {Num(turn.Value)}°"); ReadAfter(apart, "From P to R", () => $"{Text.Num(Between, 2)} units"); ReadAfter(touch, "Between the circles", () => Between < 2 * R - 1e-9 ? "they cut" : Between < 2 * R + 1e-9 ? "they touch" : $"{Text.Num(Between - 2 * R, 2)} units");
+            Ask(); slide.Visible = () => touch.Closed; Read("The copy", () => $"turned {Num(turn.Value)}°"); ReadAfter(touch, "Between the circles", () => Between < 2 * R - 1e-9 ? "they cut" : Between < 2 * R + 1e-9 ? "they touch" : $"{Text.Num(Between - 2 * R, 2)} units");
             Formula = () => see == See.Shift && apart.Closed ? $"`PR = sqrt({Num(slide.Value)}^2 + {2 * Math.Abs(h)}^2)`" : see == See.Turn && image.Closed ? $"`col({LightQ} ; {Centred(a, Qy, r2)})`" : $"`col({LightP} ; {Centred(a, b, r2)})`";
             Message = "This is the pattern. Turn the red copy of the circle over the dashed line, and watch where it goes.";
         }
         double Between => Math.Sqrt(slide.Value * slide.Value + 4.0 * h * h); double Limit => (what.Index == 0 ? centre.Closed : area.Closed) ? 180 : 90;
 
+        /// <summary>Only the part of the paper that a question needs, so that it is large enough on a phone. The origin is always in it.</summary>
+        void Zoom()
+        {
+            var x = new List<double> { 0, a - R, a + R }; var y = new List<double> { 0, b - R, b + R };
+            if (see == See.Turn || see == See.Shift) { y.Add(Qy - R); y.Add(Qy + R); } if (see == See.Shift) { x.Add(Rx - R); x.Add(Rx + R); }
+            if (see == See.All || see == See.Quad || see == See.TurnC) { x.Add(C.x); y.Add(C.y); y.Add(D.y); if (see != See.All) x.Add(-C.x); } if (see == See.All) y.Add(k);
+            plane.Window(x.Min() - 1.1, x.Max() + 1.1, y.Min() - 1.1, y.Max() + 1.1);
+        }
+
         protected override void Pose(double dt)
         {
-            plane.Fill(66, 62); bool lift = (see == See.Turn || see == See.TurnC) && turn.Value > 0 && turn.Value < 180; if (lift) { Scene.Pitch = 48; Scene.Distance *= 1.02; }
+            Zoom(); plane.Fill(66, 62); bool lift = (see == See.Turn || see == See.TurnC) && turn.Value > 0 && turn.Value < 180; if (lift) { Scene.Pitch = 48; Scene.Distance *= 1.02; }
             bool moving = see == See.Turn || see == See.Shift, inside = see == See.Angle; quad.Visible = !moving && !inside && see != See.TurnC || see == See.TurnC && !full; quad.Alpha = see == See.Quad ? 0.55 : 0.3; triangle.Visible = see == See.TurnC && full; sC.Visible = sD.Visible = !moving && !inside; sA.Visible = sB.Visible = !moving; sS.Visible = see == See.All || inside; sa.Visible = sb.Visible = sS.Visible; pa.Visible = pb.Visible = inside;
             circleQ.Visible = sQ.Visible = centre.Closed && (see == See.All || see == See.Turn && turn.Value >= 180 || see == See.Shift); circleR.Visible = sR.Visible = link.Visible = see == See.Shift; double x = a + way * slide.Value; circleR.To(Plane.Round(x, Qy, R)); sR.To(x, Qy); link.To((a, b), (x, Qy)); circleQ.Pixels = see == See.Shift ? 1.5 : 4; if (see == See.Shift && slide.Value < 0.4) circleQ.Visible = sQ.Visible = false;
             double far = Between; gap.Visible = see == See.Shift && apart.Closed && far > 2 * R + 1e-6; if (gap.Visible) { double u = (x - a) / far, v = (Qy - b) / far; gap.To((a + u * R, b + v * R), (x - u * R, Qy - v * R)); }
-            lineK.Visible = nameK.Visible = see != See.Quad && see != See.TurnC && !inside; nameK.To(a > (plane.X0 + plane.X1) / 2 ? plane.X0 + 1.4 : plane.X1 - 1.4, k); sC2.Visible = see == See.TurnC && area.Closed && turn.Value >= 180;
+            lineK.Visible = nameK.Visible = see != See.Quad && see != See.TurnC && !inside; lineK.To((plane.X0, k), (plane.X1, k)); nameK.To(a > (plane.X0 + plane.X1) / 2 ? plane.X0 + 1.4 : plane.X1 - 1.4, k); sC2.Visible = see == See.TurnC && area.Closed && turn.Value >= 180;
             Turned();
         }
         /// <summary>The copy on its way over the line. Every point keeps its distance from the line.</summary>
         void Turned()
         {
-            bool one = see == See.Turn, two = see == See.TurnC; copy.Visible = one || two; path.Visible = ball.Visible = mirror.Visible = one || two; if (!one && !two) return; double px = plane.Pixel;
+            bool one = see == See.Turn, two = see == See.TurnC; copy.Visible = one || two; copy.Colour = ball.Colour = turn.Value < 180 ? Copy : one ? InkQ : InkS; path.Visible = ball.Visible = mirror.Visible = one || two; if (!one && !two) return; double px = plane.Pixel;
             V3 Over(double x, double y, double degrees) { double t = degrees * Math.PI / 180, d = one ? y - k : x; var flat = one ? plane.At(x, k + d * Math.Cos(t), 5) : plane.At(d * Math.Cos(t), y, 5); return flat + V3.Up * (Math.Abs(d) * Math.Sin(t) * unit); }
             var points = one ? Plane.Round(a, b, R) : new (double x, double y)[] { D, C }; var line = points.Select(o => Over(o.x, o.y, turn.Value)).ToList(); if (one) line.Add(line[0]); copy.Tubes(new[] { (IList<V3>)line }, 1.8 * px, 6);
             double mx = one ? a : C.x, my = one ? b : C.y; ball.At = Over(mx, my, turn.Value); ball.Scale = V3.One * (6 * px); path.Visible = turn.Value > 0; if (path.Visible) path.Tubes(new[] { (IList<V3>)Enumerable.Range(0, 25).Select(i => Over(mx, my, turn.Value * i / 24)).ToList() }, 0.8 * px, 5);
