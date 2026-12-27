@@ -57,11 +57,29 @@ function createLabView(host) {
     return { g, parts };
   }
 
+  // Mathematics in a label: the C# code has laid it out, so only paint it.
+  const written = {};
+  function mathematics(s) {
+    const m = written[s.text] = written[s.text] || api.written(s.text), px = 64, pad = s.k ? 20 : 8, c = document.createElement("canvas"), k = c.getContext("2d");
+    const up = Math.max(m.up, .8), down = Math.max(m.down, .22), w = c.width = Math.ceil(m.w * px + pad * 2), h = c.height = Math.ceil((up + down) * px + pad * 1.2), y0 = up * px + pad * .6;
+    if (s.k) card(k, w, h);
+    k.lineJoin = k.lineCap = "round"; k.textBaseline = "alphabetic";
+    for (const pass of s.k ? [1] : [0, 1]) {            // without a card, a light edge goes first
+      for (const [t, x, y, size, italic, colour] of m.runs) { k.font = `${italic ? "italic " : ""}600 ${size * px}px "Barlow", Arial, sans-serif`; if (pass) { k.fillStyle = "#" + (colour || s.c); k.fillText(t, pad + x * px, y0 - y * px); } else { k.strokeStyle = "rgba(255,255,255,.9)"; k.lineWidth = 12; k.strokeText(t, pad + x * px, y0 - y * px); } }
+      for (const [thick, colour, ...p] of m.lines) { k.lineWidth = thick * px * 1.25 + (pass ? 0 : 10); k.strokeStyle = pass ? "#" + (colour || s.c) : "rgba(255,255,255,.9)"; k.beginPath(); for (let i = 0; i < p.length; i += 2) k[i ? "lineTo" : "moveTo"](pad + p[i] * px, y0 - p[i + 1] * px); k.stroke(); }
+    }
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4;
+    return { t, w: w / px, h: h / px };
+  }
+  function card(k, w, h) { k.fillStyle = "rgba(255,255,255,.88)"; k.beginPath(); k.moveTo(18, 0); k.arcTo(w, 0, w, h, 18); k.arcTo(w, h, 0, h, 18); k.arcTo(0, h, 0, 0, 18); k.arcTo(0, 0, w, 0, 18); k.fill(); }
+
   function letters(s) {
+    if (s.text.includes("`")) return mathematics(s);
     const c = document.createElement("canvas"), k = c.getContext("2d"), px = 64, font = `600 ${px}px "Barlow", Arial, sans-serif`, lines = s.text.split("\n");
     k.font = font; const w = Math.max(8, ...lines.map(l => k.measureText(l).width)) + (s.f ? 40 : 8), h = px * 1.2 * lines.length + (s.f ? 20 : 0);
     c.width = w; c.height = h; k.font = font; k.textAlign = "center"; k.textBaseline = "middle";
-    if (s.f) { k.fillStyle = "rgba(255,255,255,.88)"; k.beginPath(); k.moveTo(18, 0); k.arcTo(w, 0, w, h, 18); k.arcTo(w, h, 0, h, 18); k.arcTo(0, h, 0, 0, 18); k.arcTo(0, 0, w, 0, 18); k.fill(); }
+    if (s.f && s.k) card(k, w, h);
+    else if (s.f) { k.strokeStyle = "rgba(255,255,255,.9)"; k.lineWidth = 12; k.lineJoin = "round"; lines.forEach((l, i) => k.strokeText(l, w / 2, 10 + px * 1.2 * (i + 0.53))); }
     k.fillStyle = "#" + s.c; lines.forEach((l, i) => k.fillText(l, w / 2, (s.f ? 10 : 0) + px * 1.2 * (i + 0.53)));
     const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4;
     return { t, w: w / px, h: h / px };
@@ -109,7 +127,8 @@ function createLabView(host) {
       for (const s of f.signs) {
         let o = signs[s.id];
         if (!o) { o = signs[s.id] = s.f ? new T.Sprite(new T.SpriteMaterial({ depthTest: false })) : new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); o.renderOrder = s.f ? 9 : 6; (s.in ? props[s.in].g : stage).add(o); }
-        const key = s.text + s.c + s.size; if (o.key !== key) { o.key = key; if (o.material.map) o.material.map.dispose(); const l = letters(s); o.material.map = l.t; o.material.transparent = true; o.material.needsUpdate = true; o.scale.set(l.w * s.size, l.h * s.size, 1); }
+        const key = s.text + s.c + s.size; if (o.key !== key && o.words === s.text + s.c && o.box) { o.key = key; o.scale.set(o.box.w * s.size, o.box.h * s.size, 1); }
+        if (o.key !== key) { o.key = key; o.words = s.text + s.c; if (o.material.map) o.material.map.dispose(); const l = o.box = letters(s); o.material.map = l.t; o.material.transparent = true; o.material.needsUpdate = true; o.scale.set(l.w * s.size, l.h * s.size, 1); }
         place(o, s.at, [0, 0, 0]); o.visible = !!s.v && s.text !== "";
       }
       const d = f.dots, n = Math.min(MAX, d.length / 7);
@@ -117,32 +136,42 @@ function createLabView(host) {
       dots.count = n; dots.instanceMatrix.needsUpdate = true; if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
       // Ease towards the camera the experiment asks for, plus the learner's own orbit and zoom.
       const w = f.camera, k = cam ? 1 - Math.exp(-4 * dt) : 1; cam = cam || w.slice(); for (let i = 0; i < 6; i++) cam[i] += (w[i] - cam[i]) * k;
-      const o = api.orbit, narrow = Math.max(1, 1.25 / camera.aspect), r = cam[3] * o.zoom * narrow, y = (cam[4] + o.yaw) * D, p = Math.min(80, Math.max(2, cam[5] + o.pitch)) * D;
-      camera.position.set(cam[0] + r * Math.sin(y) * Math.cos(p), cam[1] + r * Math.sin(p), -cam[2] + r * Math.cos(y) * Math.cos(p)); camera.lookAt(cam[0], cam[1], -cam[2]);
+      const o = api.orbit, narrow = Math.max(1, 1.25 / camera.aspect), r = cam[3] * o.zoom * narrow, y = (cam[4] + o.yaw) * D, p = Math.min(f.high, Math.max(f.low, cam[5] + o.pitch)) * D;
+      camera.position.set(cam[0] + r * Math.sin(y) * Math.cos(p), cam[1] + r * Math.sin(p), -cam[2] + r * Math.cos(y) * Math.cos(p)); camera.up.set(0, 1, 0); if (Math.abs(p) > 1.5) camera.up.set(-Math.sin(y), 0, -Math.cos(y)); camera.lookAt(cam[0], cam[1], -cam[2]);
       renderer.render(scene, camera);
     },
-    orbit: { yaw: 0, pitch: 0, zoom: 1 }, onTap: null
+    orbit: { yaw: 0, pitch: 0, zoom: 1 }, onTap: null,
+    // The lab's code says what a finger touches in a mathematical scene, moves its grips, and lays out its labels.
+    pick: null, drag: null, written: null, sized: null
   };
+  function look(e) {
+    const b = el.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - b.left) / b.width * 2 - 1, y: 1 - (e.clientY - b.top) / b.height * 2 }, camera);
+    const o = ray.ray.origin, d = ray.ray.direction; return [o.x, o.y, -o.z, d.x, d.y, -d.z];
+  }
+  const touch = (e, points) => api.pick ? api.pick(...look(e), points * 2 * Math.tan(16 * D) / Math.max(1, el.clientHeight)) : "";
+  let held = null;
 
   // ---- drag to look around, pinch or scroll to zoom, tap to use
   const fingers = new Map(); let moved = 0, gap = 0; const el = renderer.domElement, ray = new T.Raycaster(); el.style.touchAction = "none";
   const zoom = k => { api.orbit.zoom = Math.min(1.8, Math.max(0.35, api.orbit.zoom * k)); };
   function find(e) {
+    const got = touch(e, 24); if (got.startsWith("tap ")) return got.slice(4);
     const b = el.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - b.left) / b.width * 2 - 1, y: 1 - (e.clientY - b.top) / b.height * 2 }, camera);
     for (const h of ray.intersectObjects(stage.children, true)) { const p = props[h.object.userData.prop]; if (p && p.tap) return p.tap; if (h.object.material.transparent === false && h.object !== dots) return null; }
     return null;
   }
-  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) moved = 0; gap = 0; });
+  el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); if (fingers.size === 1) { moved = 0; const got = touch(e, e.pointerType === "mouse" ? 20 : 30); held = got.startsWith("drag ") ? got.slice(5) : null; if (held) el.style.cursor = "grabbing"; } else held = null; gap = 0; });
   el.addEventListener("pointermove", e => {
-    const f = fingers.get(e.pointerId); if (!f) { el.style.cursor = find(e) ? "pointer" : "grab"; return; }
+    const f = fingers.get(e.pointerId); if (!f) { el.style.cursor = touch(e, 20).startsWith("drag ") ? "move" : find(e) ? "pointer" : "grab"; return; }
     const dx = e.clientX - f[0], dy = e.clientY - f[1]; f[0] = e.clientX; f[1] = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (held && fingers.size === 1) { if (moved > 3) api.drag(held, ...look(e)); return; }
     if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) zoom(gap / g); gap = g; return; }
     api.orbit.yaw = Math.min(75, Math.max(-75, api.orbit.yaw - dx * 0.35)); api.orbit.pitch = Math.min(60, Math.max(-20, api.orbit.pitch + dy * 0.3));
   });
-  const lift = e => { if (fingers.delete(e.pointerId) && e.type === "pointerup" && moved < 8) { const id = find(e); if (id && api.onTap) api.onTap(id); } gap = 0; };
+  const lift = e => { const was = held; if (fingers.size < 2) held = null; if (fingers.delete(e.pointerId) && !was && e.type === "pointerup" && moved < 8) { const id = find(e); if (id && api.onTap) api.onTap(id); } gap = 0; };
   el.addEventListener("pointerup", lift); el.addEventListener("pointercancel", lift);
   el.addEventListener("wheel", e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.001)); }, { passive: false });
-  const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-  new ResizeObserver(fit).observe(host); fit();
+  const fit = () => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (api.sized) api.sized(w, h); };
+  api.fit = fit; new ResizeObserver(fit).observe(host); fit();
   return api;
 }

@@ -15,7 +15,7 @@ namespace Quest.Lab
         public abstract string Id { get; }
         public abstract string Title { get; }
         public abstract string Topic { get; }
-        public abstract string Subject { get; }          // "Physics" or "Chemistry"
+        public abstract string Subject { get; }          // "Physics", "Chemistry" or "Mathematics"
         public abstract Kind Kind { get; }
         public abstract string Aim { get; }
         /// <summary>Short steps, in order.</summary>
@@ -35,7 +35,17 @@ namespace Quest.Lab
         public readonly Table Table = new Table();
         public readonly List<Question> Questions = new List<Question>();
         /// <summary>A short message about what just happened or what to do next.</summary>
-        public string Message = "";
+        public string Message { get => Sealed ? "" : words(message); set => message = value; }
+        string message = "";
+        /// <summary>A mock paper is being written with this problem. The scene moves as always, but it says nothing, and what waits for a closed question stays shut.</summary>
+        public bool Sealed { get; private set; }
+        Func<string, string> words = t => t;
+        /// <summary>The equation that the scene shows now, in mathematics between ` signs. It stands large at the foot of the scene.</summary>
+        public Func<string> Formula;
+        /// <summary>The Mathematics paper that asks this topic, or 0.</summary>
+        public virtual int PaperNumber => 0;
+        /// <summary>What a learner calls this kind of activity.</summary>
+        public string KindName => Kind == Kind.Exam ? "Exam problem" : Subject == "Mathematics" ? (Kind == Kind.Formal ? "Investigation" : Kind == Kind.Informal ? "Concept activity" : "Demonstration") : Kind == Kind.Formal ? "Formal experiment" : Kind == Kind.Informal ? "Informal experiment" : "Demonstration";
         /// <summary>Different for each learner's attempt: use it to choose unknown values.</summary>
         public int Seed { get; private set; }
         protected Random Random { get; private set; }
@@ -57,6 +67,17 @@ namespace Quest.Lab
             Step(0);
         }
 
+        /// <summary>For a mock paper: seals every question. Words changes the numbers of the questions in a text to those of the paper.</summary>
+        internal void Seal(Func<string, string> words)
+        {
+            Sealed = true; this.words = words; foreach (var q in Questions) q.Seal(words);
+            foreach (var c in Controls) { c.Label = words(c.Label); if (c is LabChoice h) h.Options = h.Options.Select(words).ToArray(); if (c is LabButton b && b.Text is Func<string> text) b.Text = () => words(text()); }
+        }
+        /// <summary>The paper is handed in, and its questions are marked: the scene speaks again.</summary>
+        internal void Unseal() { Sealed = false; message = ""; }
+        /// <summary>A text of this problem as it must be read now: in a mock paper the questions have other numbers.</summary>
+        public string Numbered(string text) => words(text);
+
         /// <summary>Put out the apparatus, and add the controls, readings, table columns and questions.</summary>
         protected abstract void Build();
         /// <summary>Move time on by dt seconds and update the scene. dt is 0 for the first call.</summary>
@@ -70,7 +91,7 @@ namespace Quest.Lab
 
         public void Record()
         {
-            if (Table.Rows.Count >= Table.MaxRows) { Message = "The table is full. Delete a row to record another."; return; }
+            if (Table.Rows.Count >= Table.MaxRows) { Message = CanDelete ? "The table is full. Delete a row to record another." : "The table is full. Answer the questions."; return; }
             var row = Measure();
             if (row == null) return;
             if (row.Length != Table.Columns.Length) throw new InvalidOperationException($"{Id}: the row has {row.Length} cells and the table has {Table.Columns.Length} columns.");
@@ -78,7 +99,7 @@ namespace Quest.Lab
         }
 
         /// <summary>Rows can't be removed after the questions start, because the answers use them.</summary>
-        public bool CanDelete => Questions.All(q => q.Codes.Count == 0);
+        public virtual bool CanDelete => Questions.All(q => q.Codes.Count == 0);
         public void DeleteRow(int i) { if (CanDelete && i >= 0 && i < Table.Rows.Count) Table.Rows.RemoveAt(i); }
 
         public string Report() => string.Join("\n", new[] { $"SKYLearnIQ Quest lab: {Title}", $"{Got}/{Total} ({Percent}%)" }
@@ -112,7 +133,10 @@ namespace Quest.Lab
         {
             AtpForcesLab.All, MechanicsLab.All, WavesLab.All, AtpMotionLab.All, ElectricityLab.All, AtpMatterLab.All, OrganicLab.All, AtpOrganicLab.All, AtpChangeLab.All, RatesEquilibriumLab.All, AcidsLab.All, ElectrochemLab.All, AtpIonsLab.All,
             NewtonExam.All, ProjectileExam.All, MomentumExam.All, EnergyExam.All, WavesExam.All, ElectrostaticsExam.All, CircuitsExam.All, ElectrodynamicsExam.All,
-            OrganicExam.All, RatesEquilibriumExam.All, AcidsExam.All, ElectrochemExam.All
+            OrganicExam.All, RatesEquilibriumExam.All, AcidsExam.All, ElectrochemExam.All,
+            // Mathematics: activities and then exam problems, in the order of the papers
+            AlgebraMaths.All, PatternsMaths.All, FunctionsMaths.All, FinanceMaths.All, CalculusMaths.All, ProbabilityMaths.All, StatisticsMaths.All, AnalyticalMaths.All, TrigonometryMaths.All, EuclidMaths.All,
+            AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All
         }.SelectMany(x => x).ToArray();
 
         public static Experiment Open(string id, int seed)

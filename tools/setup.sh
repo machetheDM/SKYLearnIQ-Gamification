@@ -4,6 +4,7 @@ set -euo pipefail
 W=${SKYLEARN_WORK:-/tmp/skylearn}; mkdir -p "$W/nuget"
 if ! command -v dotnet >/dev/null; then apt-get update -qq; apt-get install -y -qq dotnet-sdk-8.0; fi
 if ! command -v pdftotext >/dev/null; then apt-get install -y -qq poppler-utils; fi
+if ! command -v tesseract >/dev/null; then apt-get install -y -qq tesseract-ocr; fi
 python3 -c "import PIL, fontTools" 2>/dev/null || python3 -m pip install -q --break-system-packages pillow fonttools
 if [ ! -x "$W/bpyenv/bin/python" ]; then
   command -v uv >/dev/null || python3 -m pip install -q --break-system-packages uv

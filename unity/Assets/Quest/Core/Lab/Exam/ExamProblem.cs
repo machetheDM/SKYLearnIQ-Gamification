@@ -11,6 +11,8 @@ namespace Quest.Lab
         public sealed override Kind Kind => Kind.Exam;
         /// <summary>The problem as the learner reads it, one paragraph for each item. It is read after Build, so it can use this attempt's values.</summary>
         public abstract string[] Problem { get; }
+        /// <summary>The problem for the screen. In a mock paper it names the questions by their numbers in the paper.</summary>
+        public string[] Paragraphs => System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(Problem, Numbered));
         /// <summary>Past questions with the same idea, such as "NSC November 2024 P1, question 3". The newest comes first.</summary>
         public abstract string[] PastPapers { get; }
         public override string[] Method => new[] { "Read the problem.", "Run the scene and look at it from all sides.", "Answer the questions. Press Show me to see the moment that a question is about." };

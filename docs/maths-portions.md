@@ -1,0 +1,95 @@
+# The next portions of the Mathematics lab
+
+One line is one portion for one thread (see section 8 of `docs/mathematics-master-prompt.md`). Take the top open line of a topic. When it is merged, delete the
+line. `docs/atp-coverage-maths.md` shows what is built: an id with a star is not.
+
+## Notes for the exam problems, from threads that read the papers
+
+**Algebra** (question 1 of all papers from 2019 to 2026 was read). All exam problems are built.
+
+**Calculus** (Paper 1 from 2022 to 2026 was read). All exam problems are built.
+
+**Finance** (question 6 or 7 of all papers from 2019 to 2026 was read). All activities are built. All exam problems are built. The same ideas return: finding r; n with logs; sinking funds; missed first
+payments; the final payment; an extra payment that ends a loan earlier; withdrawals from a fund. For a teacher to check: the scale in loan-offers compares total rands only, and says that it leaves out that money now is worth more than money later. In pyramid-scheme, check the law (Consumer Protection Act, section 43, and 20% above the repo rate), and the figures of 63 million people and 8% a year at a bank. The number of payments (n with logs) and the balance are Level 3 in house-loan and Level 2 in exam-finance-home-loan: one of the two should change.
+
+**Statistics.** All activities are built. (questions 1 and 2 of the papers from November 2019 to June 2026 were read.) The exam problems, in this order:
+
+All exam problems are built.
+
+ For a teacher to check: the prediction question of regression-line accepts answers within 0,6 cups, so that rounded and
+unrounded a and b both earn full marks. In predict-or-not, the y-intercept is explained although 0 km lies just outside the data.
+
+**Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). All activities are built, except kite-sticks, a small optional one on the properties of quadrilaterals.
+Prescribed proofs are Level 1, as the exam guidelines say. In a problem the learner can move the free points, and the sizes asked for stay hidden until Prove. The exam problems:
+
+
+**Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. The exam problems, in this order:
+
+All exam problems are built. Not placed: P(only A) from P(A and B) and P(only B) (November 2021, 4 marks).
+
+**Patterns** (questions 2 and 3 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
+
+All exam problems are built.
+
+For a teacher to check in tile-border: 1.3 proves "increasing" with the first differences, where the November 2023 guideline uses the turning point or the derivative.
+
+**Analytical.** All activities are built. The exam problems, in this order (question 4 of the papers from 2023 to 2026 was read):
+
+All exam problems are built.
+
+ For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
+two-circles, question 1.
+
+**Trigonometry** (questions 5 to 7 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
+
+All exam problems are built.
+Not placed yet: a long product of tan values (June 2025); sin 10° in k (November 2025); half angles in p with 45° (November 2024); 3 tan 4x = −2 cos 4x with "show that this is the only solution" (June 2023); an equation inside an arithmetic sequence (November 2025) or exponents with sin x < 0 (June 2026).
+
+For a teacher to check: in trig-reduction, 3 marks for the half angle, and Level 3 for the 5-mark expression; in trig-general-solution, `k ∈ ℤ` is named in the feedback and takes no mark off, and there is no Level 4
+question.
+
+**Functions** (questions 4 to 6 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
+
+All exam problems of the plan are built.
+
+For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. "Where is f increasing?" accepts x < p and
+x ≤ p, as the guideline of May/June 2022 does; that of May/June 2026 (4.2) names only x < p.
+
+## Gaps found in step 5
+
+Checked: 218 points of the ATP, the Grade 11 work and the guidelines, and the 61 accepted reasons, against the 1 083 questions in the code
+and the plans of the problems that are still being built. Of the 218 points, 177 are asked in an exam problem, 19 only in an activity, 6 are only
+shown, 4 are asked nowhere, and 12 are not examined. "Papers" are the 13 Papers 1 or the 13 Papers 2 from November 2019 to June 2026; they
+were read by a program from scans, so a count can be one or two too low.
+
+Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 marks. The ids are proposals. Start each new problem with 5 to
+6 marks of Level 1 (see "Marks" below).
+
+**13. Optional. Build kite-sticks (planned before).** The properties and tests of quadrilaterals. These reasons are nowhere in the lab: opp sides of quad || or =, opp ∠s of quad =, diags of quad bisect each other, pair of opp sides = and ||, diag bisects area of ||m, sides of rhombus, sides of square, diags of rect. Also nowhere: "adj ∠s supp" and AAS.
+
+Accepted reasons that the learner sees only in a worked answer, and never chooses: vert opp ∠s =; alt ∠s with ||; Pythagoras and its converse; line through midpt || to 2nd side; ||| Δs; Sides of Δ in prop; chord subtends 90°; Tans from same pt;
+converse tan chord theorem (exam-euclid-prove-tangent will ask it); opp sides, opp ∠s and diags of ||m; diags of rhombus. Use them as gaps in portions 1 and 2.
+
+### Marks of the exam problems
+
+With the five problems whose questions could be read in the other worktrees (not exam-euclid-prove-tangent). The paper asks 20 / 35 / 30 / 15 %.
+
+| Topic | Marks | In the paper | Papers of marks | Level 1 % | Level 2 % | Level 3 % | Level 4 % |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Algebra | 174 | 25 | 7,0 | 11 | 26 | 44 | 20 |
+| Patterns | 147 | 25 | 5,9 | 10 | 22 | 51 | 17 |
+| Functions | 204 | 35 | 5,8 | 13 | 42 | 28 | 17 |
+| Finance | 155 | 15 | 10,3 | 12 | 34 | 34 | 20 |
+| Calculus | 212 | 35 | 6,1 | 1 | 42 | 43 | 14 |
+| Probability | 153 | 15 | 10,2 | 5 | 35 | 41 | 19 |
+| **Paper 1** | 1 045 | 150 | 7,0 | 8 | 34 | 40 | 18 |
+| Statistics | 126 | 20 | 6,3 | 10 | 43 | 41 | 6 |
+| Analytical | 210 | 40 | 5,3 | 9 | 37 | 36 | 18 |
+| Trigonometry | 225 | 50 | 4,5 | 8 | 29 | 49 | 14 |
+| Euclid | 195 | 40 | 4,9 | 18 | 31 | 37 | 13 |
+| **Paper 2** | 756 | 150 | 5,0 | 11 | 34 | 41 | 13 |
+
+- Level 1 is short in every topic but Euclid: 8 % and 11 % where the paper has 20 %. Level 3 has about 10 % too much. The new problems alone can't repair this. A mock paper must choose single questions by level, or some levels must
+  change. For a teacher to check: one known step or one press on the calculator now often has Level 2, such as exam-calculus-rules 1.1.1, exam-probability-events 1.1 and the first formula of a least squares line.
+- Level 4 is short in statistics only (6 %). Euclid and trigonometry are nearly right, and portions 1 and 5 bring them more.
+- Trigonometry, Euclid and analytical geometry have the fewest marks for their weight. Finance and probability have twice as many as they need, so portion 6 is there for its question types, not for its marks.

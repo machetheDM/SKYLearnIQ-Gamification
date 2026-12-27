@@ -1,6 +1,7 @@
 // Tests the game rules without Unity.
 //   dotnet run --project unity/Checks            run the tests
 //   dotnet run --project unity/Checks -- dump    print every judgement as JSON, for compare.js
+//   dotnet run --project unity/Checks -- part 1/4   run every fourth lab test, starting at the first. tools/test.sh runs all the parts together
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -32,7 +33,8 @@ if (args.Contains("dump"))
 
 void Test(string name, Action body)
 {
-    try { body(); Console.WriteLine("ok    " + name); }
+    var clock = System.Diagnostics.Stopwatch.StartNew();
+    try { body(); Console.WriteLine("ok    " + name + (clock.Elapsed.TotalSeconds > 8 ? $"   SLOW: {clock.Elapsed.TotalSeconds:0} s" : "")); }
     catch (Exception e) { failed++; Console.WriteLine($"FAIL  {name}\n      {e.Message}"); }
 }
 void Is(bool ok, string what) { if (!ok) throw new Exception(what); }
@@ -135,14 +137,19 @@ Test("the report names every concept and mistake", () =>
 });
 
 // ---- the virtual lab. Add words to run only matching lab tests: dotnet run --project unity/Checks -- titration
-string root = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../.."));
+string root = Environment.GetEnvironmentVariable("SKYLEARN_ROOT") ?? System.IO.Path.GetFullPath(System.IO.Path.Combine(AppContext.BaseDirectory, "../../../../.."));
 Test("every lab model has its files", () => LabTests.ModelsExist(root));
 var labs = Quest.Lab.Catalogue.All.Select(make => ("contract: " + make().Id, (Action)(() => LabTests.Contract(make))))
     .Concat(LabTests.Common()).Concat(LabTests.Mechanics()).Concat(LabTests.Waves()).Concat(LabTests.Electricity())
     .Concat(LabTests.Organic()).Concat(LabTests.RatesEquilibrium()).Concat(LabTests.Acids()).Concat(LabTests.Electrochem())
     .Concat(LabTests.AtpForces()).Concat(LabTests.AtpMotion()).Concat(LabTests.AtpMatter()).Concat(LabTests.AtpOrganic()).Concat(LabTests.AtpChange()).Concat(LabTests.AtpIons()).Concat(LabTests.AtpCoverage())
+    .Concat(LabTests.MathsEngine()).Concat(LabTests.MathsCoverage()).Concat(LabTests.MathsPapers()).Concat(LabTests.MathsMastery())
+    .Concat(LabTests.MathsAlgebra()).Concat(LabTests.MathsPatterns()).Concat(LabTests.MathsFunctions()).Concat(LabTests.MathsFinance()).Concat(LabTests.MathsCalculus()).Concat(LabTests.MathsProbability()).Concat(LabTests.MathsStatistics()).Concat(LabTests.MathsAnalytical()).Concat(LabTests.MathsTrigonometry()).Concat(LabTests.MathsEuclid())
+    .Concat(LabTests.MathsExamAlgebra()).Concat(LabTests.MathsExamPatterns()).Concat(LabTests.MathsExamFunctions()).Concat(LabTests.MathsExamFinance()).Concat(LabTests.MathsExamCalculus()).Concat(LabTests.MathsExamProbability()).Concat(LabTests.MathsExamStatistics()).Concat(LabTests.MathsExamAnalytical()).Concat(LabTests.MathsExamTrigonometry()).Concat(LabTests.MathsExamEuclid())
     .Concat(LabTests.ExamNewton()).Concat(LabTests.ExamProjectile()).Concat(LabTests.ExamMomentum()).Concat(LabTests.ExamEnergy()).Concat(LabTests.ExamWaves()).Concat(LabTests.ExamElectrostatics()).Concat(LabTests.ExamCircuits()).Concat(LabTests.ExamElectrodynamics()).Concat(LabTests.ExamOrganic()).Concat(LabTests.ExamRatesEquilibrium()).Concat(LabTests.ExamAcids()).Concat(LabTests.ExamElectrochem());
-foreach (var (name, body) in labs) if (args.Length == 0 || args.Any(name.Contains)) Test(name, body);
+// "part 2/4 words ..." runs the second quarter of the tests whose names have one of the words. Without words, a quarter of them all.
+int[] part = args.Length > 1 && args[0] == "part" ? args[1].Split('/').Select(int.Parse).ToArray() : null; string[] wanted = part == null ? args : args.Skip(2).ToArray(); int at = 0;
+foreach (var (name, body) in labs) if ((wanted.Length == 0 || wanted.Any(name.Contains)) && (part == null || at++ % part[1] == part[0] - 1)) Test(name, body);
 
 Console.WriteLine(failed == 0 ? "All tests passed." : $"{failed} failed.");
 return failed == 0 ? 0 : 1;

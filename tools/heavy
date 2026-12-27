@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Runs a command in one of three slots, so that several threads don't overload a small machine.
+# Without these, every build leaves a compiler of almost 1 GB in memory for ten minutes.
+export UseSharedCompilation=false MSBUILDDISABLENODEREUSE=1
 W=${SKYLEARN_WORK:-/tmp/skylearn}; mkdir -p "$W"
 for _ in $(seq 1 2400); do
   for n in 1 2 3; do

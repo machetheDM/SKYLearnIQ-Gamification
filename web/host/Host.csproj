@@ -8,6 +8,8 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <NoWarn>CA1416</NoWarn>
     <DebugType>none</DebugType>
+    <LabTest Condition="'$(LabTest)' == ''">LABTEST</LabTest>
+    <DefineConstants>$(DefineConstants);$(LabTest)</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../unity/Assets/Quest/Core/Text.cs" />
