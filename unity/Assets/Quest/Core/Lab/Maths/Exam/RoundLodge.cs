@@ -51,7 +51,7 @@ namespace Quest.Lab
             EuclidBand Line(string colour, params EuclidPin[] pins) => board.Band(colour, pins); kl = Line(EuclidBoard.Blue, K, L); om = Line(EuclidBoard.Blue, O, M); ok = board.Dashed(EuclidBoard.Purple, O, K); ol = board.Dashed(EuclidBoard.Purple, O, L);
             ab = Line(EuclidBoard.Blue, A, B); bc = Line(EuclidBoard.Blue, B, C); cd = Line(EuclidBoard.Blue, C, D); da = Line(EuclidBoard.Blue, D, A); ae = Line(EuclidBoard.Blue, A, E); ac = Line(EuclidBoard.Blue, A, C); ct = Line(EuclidBoard.Blue, C, T); bt = Line(EuclidBoard.Blue, B, T); gn = Line(EuclidBoard.Blue, N, G);
             EuclidAngle Corner(EuclidPin a, EuclidPin v, EuclidPin c, string colour, Func<string> text) => board.Angle(a, v, c, colour, text); const string red = EuclidBoard.Red, green = EuclidBoard.Green, amber = EuclidBoard.Amber;
-            atM = Corner(O, M, K, red, () => ""); atB = Corner(A, B, C, red, () => "`x`"); atD = Corner(A, D, E, red, () => "`x`"); atE = Corner(A, E, D, red, () => "`x`"); dae = Corner(D, A, E, green, () => apex.Closed ? "" : "?"); eac = Corner(E, A, C, amber, () => middle.Closed ? "" : "?"); bac = Corner(B, A, C, EuclidBoard.Purple, () => "`90° - x`"); atT = Corner(A, T, B, red, () => "`x`"); ang = Corner(A, N, G, EuclidBoard.Purple, () => "`90° + x`");
+            atM = Corner(O, M, K, red, () => ""); atB = Corner(A, B, C, red, () => "`x`"); atD = Corner(A, D, E, red, () => "`x`"); atE = Corner(A, E, D, red, () => "`x`"); dae = Corner(D, A, E, green, () => apex.Closed ? "" : "?"); eac = Corner(E, A, C, amber, () => middle.Closed ? "" : "?"); bac = Corner(B, A, C, EuclidBoard.Purple, () => about == 5 && Narrow ? "" : "`90° - x`"); atT = Corner(A, T, B, red, () => "`x`"); ang = Corner(A, N, G, amber, () => "`90° + x`");
             acb = Corner(A, C, B, EuclidBoard.Ink, () => ""); abt = Corner(A, B, T, EuclidBoard.Ink, () => ""); bac.Reach = 40; dae.Reach = 30; eac.Reach = 52;
             k1 = board.Equal(K, M); k2 = board.Equal(M, L); r1 = board.Equal(O, K, 2, EuclidBoard.Purple); r2 = board.Equal(O, L, 2, EuclidBoard.Purple); s1 = board.Equal(A, D); s2 = board.Equal(A, E); g1 = board.Equal(B, G); g2 = board.Equal(G, T); p1 = board.Parallel(N, G); p2 = board.Parallel(A, C);
             ngL = board.Length(N, G, () => $"{Num(ng / 10.0)} m"); bgL = board.Length(B, G, () => $"{Num(bg / 10.0)} m"); aeL = board.Length(A, E, () => wall.Closed ? $"{Num(Long, 2)} m" : "?", red);
@@ -61,6 +61,8 @@ namespace Quest.Lab
         }
         /// <summary>AE = BC in metres: the height on the longest side of triangle ABT, which has a right angle at B.</summary>
         double Long => 2.0 * nb * bg / ng / 10;
+        /// <summary>On a phone there is no room for the names of both angles between NG and AT. The learner knows the one at A from question 1.4.</summary>
+        bool Narrow => Big * board.Plane.UnitX / board.Plane.Pixel < 105;
         string Free => First ? "Drag M. The counter KL moves, and OM stays perpendicular to it. Compare KM and ML." : "Drag C. ABCD stays a parallelogram, and E moves along the wall. Which lengths stay equal?";
         Action Look(int question, string say) => () => { figure.Index = question == 1 ? 0 : 1; about = question; moveC.Value = 0; Message = say; };
 
