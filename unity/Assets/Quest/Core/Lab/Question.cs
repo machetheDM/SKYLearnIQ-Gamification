@@ -100,7 +100,7 @@ namespace Quest.Lab
         /// <summary>There is an answer, whether it is right or not.</summary>
         public bool Answered => Reply != null || IsNumber ? !string.IsNullOrWhiteSpace(Typed) : Steps != null ? Placed.Length > 0 : Gaps != null ? Gaps.Picks.Any(p => p >= 0) : Check != null ? Drawing != "" : IsMany ? Chosen.Length > 0 : Picked >= 0;
         /// <summary>False when a typed answer has a mistake in its form, such as an open bracket, so that it can't be marked. It doesn't say if an answer is right.</summary>
-        public bool CanRead { get { if (!Answered || Reply == null) return true; var v = Reply.Judge(Typed); return v.Is != Judged.Unread || v.Rewrite; } }
+        public bool CanRead { get { if (!Answered || Reply == null) return !Answered || !IsNumber || Read(Typed, out _); var v = Reply.Judge(Typed); return v.Is != Judged.Unread || v.Rewrite; } }
 
         /// <summary>Takes a sealed answer away.</summary>
         public void Clear()
