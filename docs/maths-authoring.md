@@ -125,6 +125,25 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
 - Keep each test under about 5 seconds. Parse an expression once, not in the loop.
 - Play it as a learner who is weak in Mathematics: is it clear what to do, are the hints useful, and does the scene explain why?
 
+## Mock papers
+
+`Core/Lab/Maths/Papers` puts a Paper 1 or 2 of 150 marks together from the exam problems. The screens call `MockPaper` and nothing else.
+
+- **What a paper asks.** `PaperPlan.cs` has a line for each problem, such as `4:2:3!<1,2`: question 1.4 has 2 marks at level 3, it is always asked (`!`), and never
+  without 1.1 and 1.2. `x` is a question that can't be answered in a paper, and `b` is a proof to know by heart. A paper leaves out only questions that no other one in it
+  needs. The tests find a need in the words, the memo and `Follow`. They can't find a value that stands only in an earlier `Ask`: read for that yourself.
+- **A new problem** is used without a line, but then a paper can leave out only its last questions. Write a line, and the papers get more choice.
+- **Marks and levels.** 150 marks, and each topic within 3 marks of the guidelines. A paper has one Statistics problem, so that problem needs 17 marks or more.
+  Levels 1 to 4 are within 9, 6, 6 and 4 % of the paper from 20, 35, 30 and 15 %. In fact level 1 has about 13 %, and never less than 11 %, because the problems have few
+  questions at that level. When there are more, make `LevelTolerance` smaller. Paper 2 has the proof of a Euclid theorem, and at most 12 marks of bookwork.
+- **While it is written** every problem and question is `Sealed`. Answers are only kept. `Closed` stays false, so all that waits for a closed question stays shut: readings show "?",
+  and pictures don't open. `Message` is empty, because messages give hints. `Show`, `Prove` and `Working` give nothing. The learner can still move the scene. So a paper can't ask for
+  a drawing that needs an earlier answer first, as in `exam-functions-log-inverse` 1.7. A drawing counts as it stands in the scene.
+- **Handed in**, every question is marked in order, with one try and with `Follow`. An empty answer has no marks and no code. An answer that is equal to the right one but not in the form
+  that is asked loses one mark (`Verdict.Again`). An answer that can't be read has no marks: `CanRead` lets the screen say so before, without a word about right or wrong.
+- **Numbers.** Question 1.3 of the third problem is 3.2 if 1.2 is left out. A number like 1.3 in the words of a text is changed by itself; between ` signs it is never changed. So write
+  the number of a question outside the mathematics. The screens show `Paragraphs`, not `Problem`.
+
 ## Limits
 
 - At most 24 marks and 4 to 8 questions for a problem; 8 to 16 marks and 4 to 8 questions for an activity.

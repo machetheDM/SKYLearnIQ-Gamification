@@ -169,6 +169,14 @@ public static partial class LabTests
                 Is(followed > 20, $"only {followed} answers follow a wrong one");
             });
         }
+        yield return ("maths: papers: a new problem works without a line in the plan", () =>
+        {
+            foreach (var p in Plan.All)
+            {
+                var w = Plan.Whole(p.Id); Is(w.Topic == p.Topic && w.Questions.Select(q => $"{q.Number}:{q.Marks}:{q.Level}").SequenceEqual(p.Questions.Select(q => $"{q.Number}:{q.Marks}:{q.Level}")), p.Id);
+                for (int i = 0; i < w.Questions.Length; i++) { var needs = PaperNeeds(w, i); Is(needs.Count == i, p.Id + ": each question needs all those before it"); Is(!p.Questions[i].Always || w.Questions[i].Always || p.Questions.Skip(i).Any(q => q.Always), $"{p.Id} 1.{p.Questions[i].Number} must always be asked"); Is(!p.Questions[i].Never || w.Questions[i].Never, $"{p.Id} 1.{p.Questions[i].Number} can't be answered"); }
+            }
+        });
         yield return ("maths: papers: every kind of strange answer is marked, and none stops the paper", () =>
         {
             var odd = new[] { "2x+", "((", "abc", "1/0", "x = = 3", "sqrt(-1)", "∞", "(1 ; ", new string('7', 300), "x < 2 or", "k", "\u0000\ud800~", "y = z", "0", "-0", "x elem R", "no solution" }; int n = 0;

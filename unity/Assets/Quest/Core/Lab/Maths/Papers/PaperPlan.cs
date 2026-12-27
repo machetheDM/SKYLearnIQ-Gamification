@@ -155,7 +155,7 @@ namespace Quest.Lab
         /// The careful plan of a problem that has no line yet: each question needs the one before it, so a paper can only leave out the last ones. A question that the
         /// problem or a control names is always asked, and a drawing that can't be made while the paper is sealed is never asked, nor are the questions after it.
         /// </summary>
-        static Plan Whole(string id)
+        internal static Plan Whole(string id)
         {
             var e = Open(id, 1); var all = e.Questions; string named = string.Join(" ", e.Problem.Concat(e.Controls.Select(c => c.Label)).Concat(e.Controls.OfType<LabChoice>().SelectMany(c => c.Options)));
             bool Shut(Question q) => q.Check != null && q.Uses.Select(u => e.Controls.FirstOrDefault(c => c.Id == u)).All(c => c == null || !c.Visible() || !c.Enabled());
