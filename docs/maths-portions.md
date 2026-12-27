@@ -65,18 +65,6 @@ were read by a program from scans, so a count can be one or two too low.
 Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 marks. The ids are proposals. Start each new problem with 5 to
 6 marks of Level 1 (see "Marks" below).
 
-**7. New: exam-patterns-two-facts.** It brings four things into an exam problem that only an activity asks once each.
-- The proof of S_n for an arithmetic or a geometric series (4 marks, Level 1): stadium-rows 4 and geometric-strips 2. It is in the guidelines as "derivation of formulae", but none of the 13 papers was found to ask it.
-- a and d, or a and r, from two terms, or from a term and a sum (June 2021 3.2, June 2022 2.1, June 2024 3.2): stadium-rows 3.
-- A term from S_n, with T_n = S_n − S_(n−1): sigma-conveyor 6.
-- The first term that is smaller, or the last that is larger, than a value, with logarithms (November 2019 2.2.2): bouncing-ball-series 2.
-
-**8. New: exam-calculus-shifted-cubic.** The guidelines ask to "apply knowledge of transformations on a given function to obtain its image" for cubics. Nothing does this; only f(x) = k is asked (cubic-coaster 5, exam-calculus-cubic-graph 1.6).
-- Start with Level 1 marks: calculus has 2 in 212. A derivative with the rules, the y-intercept, and the turning points of −f(x) and f(x − 2) from those of f.
-- Roots of f(x − 1) = k, one negative and two positive (November 2021 10.4).
-- Draw f from a list of facts, such as f(−1) = 0, f′(−1) = 0 and where f′(x) > 0, without the equation (June 2021 10.1).
-- A tangent with a given angle of inclination (June 2026 8.4), and the line perpendicular to a tangent (November 2019 7.4).
-
 **9. Optional. New: exam-calculus-cone-and-sphere.** The guidelines let the paper ask the largest volume or least surface of a cone, sphere or pyramid, with a list of formulae from which the learner chooses, and shapes made of two shapes. No question asks either (filling-cone has only a rate). None of the 13 papers was found to ask it.
 
 **10. Optional. New: exam-trig-exact-values.** Values without a calculator: a product tan 1° · tan 2° · … · tan 89°; sin 10° in k; half angles in p with 45°; where sin² x + cos² x = 1 and tan x = sin x/cos x come from (Level 1, shown and never asked).
