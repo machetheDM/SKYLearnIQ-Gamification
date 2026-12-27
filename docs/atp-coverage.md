@@ -44,7 +44,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Smallest power of a pump for a borehole | `exam-energy-borehole` |
 | Doppler effect with sound and ultrasound; the equation; uses | `doppler-ambulance`, `doppler-measure`, `exam-siren-drives-past`, `exam-drive-towards-siren`, `exam-train-hooter-echo` |
 | Red shift and the expanding universe | `red-shift`, `exam-star-spectra-shift` |
-| Heat of reaction, exothermic and endothermic, activation energy, energy graphs with a catalyst | `energy-profile`, `exam-rates-energy-pass` |
+| Heat of reaction, exothermic and endothermic, activation energy, energy graphs with a catalyst | `energy-profile`, `energy-recreate-graph`, `exam-rates-energy-pass` |
 | Reaction rate from data; ways to measure it | `rate-thiosulphate`, `rate-gas-syringe`, `rate-recreate-graph`, `exam-rates-mass-loss`, `exam-rates-sealed-gas` |
 | Factors: kind of substance, surface area, concentration, pressure, temperature, catalyst; collision theory | `rate-metals`, `rate-gas-syringe`, `rate-recreate-graph`, `rate-catalyst`, `collision-theory`, `exam-rates-gas-syringe` |
 | Maxwell–Boltzmann curves | `collision-theory`, `exam-rates-energy-pass` |

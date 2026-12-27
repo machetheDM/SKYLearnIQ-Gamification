@@ -10,7 +10,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | Built in `titration-oxalic`: instruments, end point, the bead board of moles, and the calculation with fading help (a worked example, then gaps, then none) |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | Built (`titration-back`): the two reactions, the bar, the calculation, and five variations of the papers: a diprotic acid, a base in excess, the pH of the excess, a sample of a larger flask, an unknown metal |
 | 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | To do, design agreed; do step A first |
-| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`) and generators (`generator-recreate-graph`); the other topics to do |
+| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". The topics marked "Sometimes" are still to do |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table` |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | Built (`organic-four-steps`): the four steps, an answer to mark, heating to see which compound boils first, help that fades, and the data round |
 | 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | Built: three moves and the base twins (`organic-three-moves`), the detective board (`organic-detective`) and the equation builder (`organic-equations`) |
@@ -260,7 +260,12 @@ brightness is accepted.
 **Built on 27 December 2026: generators** (`generator-recreate-graph`). Emf against time. The learner sets slip rings or a split
 ring, the speed, the turns, the field and the position of the coil at the start. The speed changes the period and the peak; the
 turns and the field change only the peak, so they can stand in for each other, and every setting that makes the same graph is
-accepted. Still to do: energy of a reaction, and the topics marked "Sometimes".
+accepted.
+
+**Built on 27 December 2026: energy of a reaction** (`energy-recreate-graph`). A potential energy diagram. The learner sets ΔH, the
+activation energy and the catalyst; a catalyst lowers the peak by 40 kJ·mol⁻¹ and leaves ΔH as it is, so it can stand in for a
+lower activation energy. A reaction whose peak is not above the products is refused. Maxwell–Boltzmann curves and the topics
+marked "Sometimes" are still to do.
 
 ## Items 6 to 8: what the organic questions ask
 
