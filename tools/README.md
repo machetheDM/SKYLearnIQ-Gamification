@@ -7,6 +7,7 @@ Everything goes into a work folder outside the repository: `$SKYLEARN_WORK`, or 
 | `tools/setup.sh` | Installs the .NET 8 SDK (Debian or Ubuntu), Blender as a Python module, and Unity's libraries for compile checks. Run it once on a new machine. It prints the `BPY` line to use |
 | `tools/heavy <command>` | Runs a command in one of three slots, so that many threads don't overload one machine. Put it before every slow command |
 | `python3 tools/papers.py "Mathematics"` | Downloads the national NSC papers and marking guidelines of a subject from the Department's site, with their text. They are copyright: keep them out of the repository |
+| `python3 tools/exam_marks.py` | Counts what organic questions 2 to 4 of Paper 2 ask, by skill, marks and sitting. Use it as the pattern for other topics |
 | `node tools/exam-shots.js . <folder> 1100x640 "<id pattern>" [part/parts]` | Pictures of an exam problem: the problem, the scene, and every Show and Prove. It also reports page errors |
 | `node tools/gallery.js . <folder> 1100x640 "<id pattern>"` | Pictures of experiments and demonstrations at the start and in the middle |
 | `node tools/tour.js . <folder> 1100x640 "<id pattern>" [most]` | Walks through every option of an experiment and takes a picture of each |

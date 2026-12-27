@@ -7,10 +7,31 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | No. | Topic | What | Asked on | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | To do, design agreed |
-| 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | To do |
-| 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | To do |
-| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | To do; do step A first |
-| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | To do, after item 1 |
+| 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | To do, design agreed |
+| 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | To do, design agreed |
+| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | To do, design agreed; do step A first |
+| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | To do, design agreed; after item 1 |
+| 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | To do |
+| 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | To do |
+| 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | To do |
+
+## Where learners lose marks in Paper 2
+
+The Department's diagnostic reports give the average mark for each question, and the mistakes that markers saw. The averages come
+from samples of scripts, so use them to compare questions and not as exact national results.
+
+| November paper | Q2 naming | Q3 physical properties | Q4 organic reactions | Q7 acids and bases |
+| --- | --- | --- | --- | --- |
+| 2020 | 57 % | 50 % | 46 % | 37 % |
+| 2021 | 63 % | 49 % | 34 % | 46 % |
+| 2022 | 50 % | 58 % | 50 % | 54 % |
+| 2023 | 53 % | 51 % | 48 % | 40 % |
+| 2024 | 65 % | 60 % | 49 % | 41 % |
+| 2025 | 49 % | 55 % | 43 % | 35 % |
+| **Mean** | **56 %** | **54 %** | **45 %** | **42 %** |
+
+The reports are at https://www.education.gov.za/Resources/Reports.aspx ("Diagnostic Report", the book or part with Physical
+Sciences). Read them for every topic before its item is built.
 
 ## 1. Chemical equilibrium: recreate the graph
 
@@ -137,7 +158,7 @@ counts sittings only. Go one level deeper, with **one row for each sub-question*
 | Given and asked | Given pH, asked mass |
 | Steps, and what makes it hard | 5 steps; ratio 1 : 2; excess; total volume |
 | Cognitive level | 1 to 4, as in the guidelines |
-| What learners got wrong | From the marking guidelines, and the DBE diagnostic reports if we can get them |
+| What learners got wrong | From the marking guidelines, and the DBE diagnostic reports (see "Where learners lose marks") |
 
 Then answer with counts and graphs: which ideas come every year, how many marks each is worth, which come together in one question,
 what is new since 2021, and what was never asked. Each count must be checked a second time against the papers. Rank the work by
@@ -219,3 +240,212 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 
 **Suggested order:** the shared graph screen with chemical equilibrium (item 1), then projectiles, then the other topics marked
 "Often", then the rest.
+
+## Items 6 to 8: what the organic questions ask
+
+Based on 13 sittings read in full with this purpose (November 2019 to June 2026), marking guidelines of the newest ones, and six
+diagnostic reports (2020 to 2025). `python3 tools/exam_marks.py` prints the counts; every question adds up to its total in the
+paper. The coding was done once: check it again before building. Older sittings are in `docs/exam-scenarios/organic.md`, by kind
+of scenario only.
+
+**Questions 2, 3 and 4 together are about 49 of the 150 marks of Paper 2, almost a third.** Definitions alone are about 4 marks in
+each paper, and markers take off a mark for each key word that is missing.
+
+## 6. Organic question 2: complete the table
+
+**What the owner asked for.** "Another kind of assessment that requires a learner to complete a table of different organic
+compounds", with the columns: IUPAC name, structural formula, condensed structural formula, saturated or unsaturated, homologous
+series, type of intermolecular force, general formula, and structural isomer (whichever is possible: functional, chain, positional).
+
+**The pattern in question 2** (about 19 marks). In 12 of the 13 sittings it starts with a table of 5 to 8 compounds with letters, and each
+compound is shown in a different way: a name, a structure, a condensed or a molecular formula. So the owner's table is the
+question itself, turned around.
+
+| What is asked | Share of the marks | Sittings of 13 |
+| --- | --- | --- |
+| IUPAC name from a structure | 30 % | 13 |
+| Isomers: find, draw or name one | 21 % | 13 |
+| Draw a structure from a name or condensed formula | 9 % | 9 |
+| Definitions (unsaturated, functional isomer, hydrocarbon) | 9 % | 8 |
+| Homologous series, functional group, general formula | 7 % | 9 |
+| Find a compound in the table, such as an alcohol or an unsaturated one | 6 % | 9 |
+| Empirical or molecular formula, volumes of gas | 7 % | 5 |
+| Combustion equation; primary, secondary or tertiary; making an ester | the rest | |
+
+**What learners get wrong**, from the reports:
+- Hyphens and commas in names; numbering from the wrong end; substituents not in alphabetical order.
+- Giving the halogen preference over an alkyl group. All substituents count the same.
+- Numbers where none belong (butan-1-al), and "butan-2-ene" for but-2-ene.
+- Reading condensed formulae, such as (CH₃)₂ or (CH₂)₃. The reports say: change it to a structural formula first.
+- They can define functional isomers but can't find them. They draw the same molecule turned around and call it an isomer.
+- The name of the series in the place of the functional group: ketone for carbonyl, alcohol for hydroxyl.
+- Missing H atoms or bonds; more or fewer than four bonds on a C atom.
+
+**Suggested design: "Molecule passports".** Each compound is a card with its 3D molecule and the owner's eight fields.
+
+1. **One field is given, and the learner fills in the rest.** Every time another field is given, so that learners practise in all
+   directions: from name to structure, from condensed formula to name, and so on.
+2. **Names are built from tiles or typed**, with hyphens and commas, and each kind of mistake has its own hint.
+3. **Structures are drawn on a grid.** Each C atom shows how many of its four bonds are used.
+4. **Isomers are drawn.** The program names the drawing. If the name is the same, it turns the two molecules until they fit on each
+   other: "This is the same molecule." "Not possible" is a right answer when no isomer of that kind exists.
+5. **Levels**: one card with help; a table of six cards with gaps; then an exam table with letters and questions, against the clock.
+
+**Fields to add to the owner's eight**, because the papers ask them: the name of the functional group; the molecular formula; and
+primary, secondary or tertiary for alcohols and haloalkanes.
+
+**Take care.**
+- Saturated means no multiple bonds **between C atoms** in the chain (exam guidelines). An aldehyde with C=O is saturated.
+- Forces: London only for alkanes, alkenes and alkynes; also dipole–dipole for haloalkanes, aldehydes, ketones and esters; also
+  hydrogen bonds for alcohols (one site) and carboxylic acids (two sites). The field asks for the strongest one, and then for all.
+- Functional isomers in CAPS: aldehyde with ketone, carboxylic acid with ester. Limits: 8 C atoms, three alkyl groups (methyl or
+  ethyl), no rings.
+- A table of eleven columns doesn't fit on a phone. Show one card at a time there, and the full table on a wide screen.
+
+**Use what exists.** The naming code of `name-the-molecule` already names a drawn molecule; `molecule-builder` makes the models and
+isomers; `exam-organic-table` and `exam-organic-carbonyl` are the exam step.
+
+## 7. Organic question 3: explain a physical property, point by point
+
+**What the owner asked for.** "Physical properties that determine the b.p., m.p., v.p. of organic compounds": "train learners to know
+the general point forms which need to be identified when answering questions in these sub-questions."
+
+**The pattern in question 3** (about 12 marks).
+
+| What is asked | Share of the marks | Sittings of 13 |
+| --- | --- | --- |
+| **Explain** a difference or a trend | **41 %** | **13** |
+| Define boiling point, vapour pressure, melting point or homologous series | 15 % | 13 |
+| Choose or read a value, a curve or a phase | 12 % | 9 |
+| Name a compound from the data | 8 % | 5 |
+| Variables, and why a comparison is fair | 6 % | 7 |
+| Name or compare a force | 5 % | 4 |
+| Trend or conclusion | 5 % | 5 |
+| Another air pressure or temperature; draw a curve | 3 % | 4 |
+| Homologous series, functional group or a structure | the rest | |
+
+**The points that earn the marks.** The explanations are marked in the same way year after year, and the diagnostic reports of 2021 to
+2025 ask teachers to teach these steps:
+
+| Step | Same homologous series | Different homologous series |
+| --- | --- | --- |
+| First ask | What changed: chain length or branches? | What changed: the functional group |
+| 1. **Structure or type** | Compare the chain length, branches or surface area | Name the strongest force in **each** compound |
+| 2. **Strength** | Whose intermolecular forces are stronger? | Whose intermolecular forces are stronger? |
+| 3. **Energy** | Who needs more energy **to overcome the intermolecular forces**? | The same |
+| 4. **Property** | So the boiling or melting point is higher, or the vapour pressure is lower | The same |
+
+An alcohol and a carboxylic acid both have hydrogen bonds. There, step 1 is the number of sites: one against two or more.
+
+**What learners get wrong**, from the reports:
+- "Breaking bonds". Say "overcoming intermolecular forces". This costs marks every year.
+- "The molecule is stronger". The **forces** are stronger.
+- They name the forces but don't compare them, or leave out the energy.
+- With three compounds they write "stronger" and not "strongest".
+- Key words missing in definitions: temperature, equilibrium, closed system.
+- Negative temperatures: −90 °C is lower than −70 °C.
+- A conclusion the wrong way round, or "directly proportional" when the line doesn't pass through the origin.
+
+**Suggested design: "Four steps to full marks".**
+
+1. **Spot what changed.** Two or three molecules appear. The learner says what is different and what is the same (the controlled
+   variable).
+2. **See it.** The molecules lie against each other; the learner pulls them apart and feels the difference in energy. Then they boil
+   or evaporate in closed flasks.
+3. **Build the answer.** The learner fills the four steps with word cards: stronger or strongest, overcome or break, force or bond.
+   Each step gets its tick, as in a marking guideline, and a wrong card gets the reason why it costs a mark.
+4. **Mark somebody else.** An answer of an imaginary learner has one mistake. Find it and correct it.
+5. **Less help each time**: all steps shown, then only their names, then an empty page. At the end the learner writes the answer on
+   paper and ticks it off against the four steps.
+6. **Data round**: a table or graph with the short questions: phase, variables, conclusion, which curve, another air pressure.
+
+**Use what exists.** `intermolecular-forces`, `boiling-points`, `heating-curve`, `exam-organic-forces`, `exam-organic-branch`.
+
+## 8. Organic question 4: organic reactions made simple
+
+**What the owner asked for.** "Same with question 4: organic reactions. Go through question 4 from previous questions to see the
+pattern", and "come with your own approach that can simplify things for them."
+
+**The pattern in question 4** (about 17 marks). Usually a flow diagram or a chain of reactions with unknown compounds. This is the
+organic question with the lowest average.
+
+| What is asked | Share of the marks | Sittings of 13 |
+| --- | --- | --- |
+| Balanced equation with structural or condensed formulae | 25 % | 9 |
+| Type of reaction, often two terms | 15 % | 13 |
+| IUPAC name of an unknown compound | 14 % | 11 |
+| Structure of an unknown compound | 13 % | 10 |
+| Condition, catalyst or method | 10 % | 11 |
+| Inorganic reactant or product | 5 % | 8 |
+| Definitions, cracking formulae, primary or tertiary, bromine water, combustion | the rest | |
+
+| Reaction | Sittings of 13 |
+| --- | --- |
+| Haloalkane to alcohol (hydrolysis) | 10 |
+| Haloalkane to alkene (dehydrohalogenation) | 10 |
+| Alkene with a hydrogen halide; cracking | 6 each |
+| Ester; alcohol to alkene; alkene with hydrogen; alkene with bromine | 5 each |
+| Alkane with a halogen; alkene with water | 4 each |
+| Alcohol with a hydrogen halide; combustion | 2 each |
+
+**The big find: a haloalkane with a strong base was in all 13 papers.** The same two chemicals give two different products, and only
+the condition decides: dilute and mild heat, or concentrated and heat. The reports mention lost marks on these conditions again
+and again, because learners leave out "dilute", "concentrated" or "strong".
+
+**What else learners get wrong**, from the reports:
+- They start a flow diagram at the first arrow. Often the key is in the middle or at the end.
+- They write the wrong kind of formula: structural, condensed or molecular.
+- Hydrolysis, hydration and hydrogenation are mixed up. So are halogen, halide and haloalkane.
+- The equation has no arrow, or no inorganic reactant or product, or shows the minor product.
+- The definition of cracking: **longer** chain **hydrocarbons** broken into **shorter, more useful** molecules. This part of November
+  2024 had an average of 28 %.
+
+### Our approach: three moves and a detective
+
+**1. Three moves, and look only at the C–C bonds.** Every reaction in the flow diagrams is one of these, except the ester (Join) and
+combustion (Burn).
+
+| Move | What happens to the molecule | Exam word | Products |
+| --- | --- | --- | --- |
+| **Add** | C=C becomes C–C. Two pieces click on | Addition | One |
+| **Take out** | C–C becomes C=C. A small molecule leaves, or a long chain breaks | Elimination | Two or more |
+| **Swap** | Stays saturated. One piece changes places | Substitution | Two |
+
+So the learner asks: "Was it saturated before? Is it saturated after?" Unsaturated to saturated is addition; saturated to unsaturated
+is elimination; saturated to saturated is substitution. **The second term comes from the piece**: hydrogen is hydrogenation, water is
+hydration, a halogen is halogenation, HX is hydrohalogenation. With "de-" in front, the same piece is taken out.
+
+**2. The base twins.** Two flasks with the same haloalkane and NaOH stand side by side. **Dilute** has plenty of water: swap, and an
+alcohol forms. **Concentrated** and hot: take out, and an alkene forms. The learner runs both until the pair is easy to remember.
+
+**3. The detective method for flow diagrams.**
+1. Read the whole diagram first. Mark every box that you know.
+2. Write the homologous series on each box, from the formula, the name or the condition.
+3. Count the C atoms. The number stays the same, except in cracking and esters.
+4. Start where you know most, and go forwards or backwards.
+5. Name the move on each arrow, and then its condition.
+6. Look at the question again: structural, condensed or molecular formula? Major product? Arrow and inorganic product written?
+
+**4. Major product**, with one picture for each. Adding HX or H₂O: the H atom goes to the C atom of the double bond that already has
+more H atoms. Taking out: the double bond forms towards the C atom that has fewer H atoms.
+
+**Suggested activities**
+- **Three moves**: the learner snaps pieces on and off a 3D molecule and names the move. Fast rounds follow.
+- **Base twins**, as above.
+- **Detective board**: a new flow diagram each time, made from the reaction map, with some boxes and arrows hidden. The learner solves
+  it in any order. Each hint points to the next clue. It grows from two arrows to six.
+- **Equation builder**: reactant + inorganic reactant → product + inorganic product, with the condition on the arrow, marked point by
+  point as in the marking guidelines.
+
+**Use what exists.** `reaction-map` has 12 reactions with reagents and conditions: hide parts of it for the detective board. Also
+`cracking`, `alkane-alkene-bromine`, `esters`, `exam-organic-flow`, `exam-organic-major` and `exam-organic-cracking`.
+
+**Take care.** Accept every condition and form of a name that the marking guidelines accept. Check the conditions against CAPS and the
+guidelines, not against summaries: a table in the 2022 report gives an alkane as the product of dehydration, but it is an alkene.
+
+### Order for items 6 to 8
+
+Build the passports (item 6) first, because names and formulae are also needed in questions 3 and 4. Then the reactions (item 8),
+where learners lose the most marks. Then the explanations (item 7), the smallest of the three. For learners the order is 6, 7, 8,
+as in the paper. All three share one **exact words** trainer for definitions: the learner finds the missing key word, and sees which
+mark it costs.

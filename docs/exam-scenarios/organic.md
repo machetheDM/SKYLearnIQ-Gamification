@@ -25,3 +25,5 @@ NSC Physical Sciences P2, questions 2, 3 and 4. The newest papers weigh the most
 | Melting points of isomers | Nov 2022 Q3, Nov 2021 Q3 | None. The explanation has the same three parts as for boiling points in `exam-organic-branch`. |
 | Heating curves of organic compounds | Jun 2023 Q3 | None. Only one paper asked it. |
 | Making a polymer from its monomer | 2014 to 2019 only | None. The papers of the last five years don't ask it. |
+
+The marks for each skill in the last 13 sittings, and what learners get wrong, are in `docs/physical-sciences-grade-12-next.md`, items 6 to 8 (`python3 tools/exam_marks.py`).
