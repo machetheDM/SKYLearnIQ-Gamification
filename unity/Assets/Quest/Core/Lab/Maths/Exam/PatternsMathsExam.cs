@@ -11,6 +11,7 @@ namespace Quest.Lab
             () => new MosaicPanels(),
             () => new DiverDepth(),
             () => new SigmaShelves(),
+            () => new IlalaBasket(),
             () => new WaterChain(),
             () => new WaterholeCamera(),
             () => new EndlessTower(),

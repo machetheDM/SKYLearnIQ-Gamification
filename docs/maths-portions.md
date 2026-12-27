@@ -65,29 +65,6 @@ were read by a program from scans, so a count can be one or two too low.
 Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 marks. The ids are proposals. Start each new problem with 5 to
 6 marks of Level 1 (see "Marks" below).
 
-**3. New: exam-functions-draw-graphs.** Drawing a hyperbola or an exponential graph from its equation, with asymptotes and both intercepts, has 3 or 4 marks in at least 5 of the 13 papers (November 2020 4.1.3, June 2021 4.3, November 2021 5.5, June 2023 4.2.3, November 2024 4.3). No exam problem asks it. The nearest are hyperbola-share 5, graph-shifter 5 and exam-functions-log-inverse 1.7.
-- Asymptotes, x-intercept and y-intercept, then draw the hyperbola; the same for y = a^x + q.
-- The effect of af(x), which the guidelines name and nothing asks.
-- An inequality read from the learner's own graph, such as h(x) ≤ 1.
-
-**4. New: exam-analytical-moved-circle.** A circle or a point that is reflected or shifted is in at least 7 of the 13 papers. Only a slide along an axis is asked (exam-analytical-two-circles 1.4, exam-analytical-tangent-length 1.7).
-- Reflect a circle in the line y = 1, in an axis or in y = x: the new centre (Level 1) and the new equation; then a shift, and the distance between the circles.
-- Reflect a point in the y-axis, and the area of the triangle or quadrilateral with its image.
-- Prove that a quadrilateral is a trapezium (it occurs in no item).
-- An angle at the centre from the angle at the circle (November 2023, 3.8), with the inclinations of two lines.
-
-**5. New: exam-trig-conditions.** Equations of 6 or 7 marks that need more than one step. exam-trig-general-solution has the k-method, a co-function and a common factor, and no Level 4 question.
-- Factorise by grouping, and then use tan: an equation of four terms, in which sin x and a multiple of cos x share the same bracket (June 2022, 7 marks).
-- An equation with a condition: cos x < 0 (November 2021), or exponents with sin x < 0 (June 2026).
-- An equation inside an arithmetic sequence (November 2025).
-- "Show that this is the only solution", as in 3 tan 4x = −2 cos 4x (June 2023), Level 4.
-- The value of x for which a vertical distance PQ between two trigonometric graphs is a maximum (November 2019, 6 marks).
-
-**6. New: exam-probability-only-one.** A Venn diagram with probabilities, not numbers, in at least 3 of the 13 papers (November 2021, November 2022, June 2023). The nearest is exam-probability-events 1.3, which counts nights.
-- P(only A) from P(A and B) and P(only B) for independent events; P(only C) from P(A or C) and P(A and C).
-- P(at least one) and P(none), and an unknown from them. Start with these: probability has only 5 % at Level 1.
-- P(A or B or C) for any three events as a formula. The ATP has "deriving and applying formulae for any three events A, B and C", and nothing asks it.
-
 **7. New: exam-patterns-two-facts.** It brings four things into an exam problem that only an activity asks once each.
 - The proof of S_n for an arithmetic or a geometric series (4 marks, Level 1): stadium-rows 4 and geometric-strips 2. It is in the guidelines as "derivation of formulae", but none of the 13 papers was found to ask it.
 - a and d, or a and r, from two terms, or from a term and a sum (June 2021 3.2, June 2022 2.1, June 2024 3.2): stadium-rows 3.

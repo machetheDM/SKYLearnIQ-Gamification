@@ -28,7 +28,14 @@ namespace Quest
         /// <summary>Keeps a Mathematics item that is finished. Other items are left out.</summary>
         public void Add(Lab.Experiment e)
         {
-            if (Now.Add(e, DateTime.Today) == null) return;
+            if (Now.Add(e, DateTime.Today) != null) Keep();
+        }
+
+        /// <summary>Keeps all the problems of a mock paper that is handed in. A second call adds nothing.</summary>
+        public void Add(Lab.MockPaper p) { if (p.Kept == 0 && p.AddTo(Now, DateTime.Today) > 0) Keep(); }
+
+        void Keep()
+        {
             try
             {
                 if (!Whole && File.Exists(file)) File.Copy(file, old, true);

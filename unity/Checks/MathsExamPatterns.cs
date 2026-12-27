@@ -135,6 +135,45 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("exam-patterns-two-facts: the answers are right when the baskets are sewn and the jars are filled", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                const string id = "exam-patterns-two-facts", two = "General term from two terms", part = "A term from the sum", ratio = "Constant ratio from two sums", under = "First term under a value"; var b = new Bench(id, seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double Model(string concept) => Expr.Read(b.Q(concept).Reply.Model).Value;
+                // Try every first round and every difference, and sew the basket round by round. Only one basket fits the two facts.
+                var facts = NumbersList(e.Problem[1]); Is(facts.Count == 4 && b.Q(two).Ask.Contains($"{facts[0]} stitches in round {facts[1]}, and {facts[2]} stitches in round {facts[3]}"), at + "the facts"); var fits = new List<int[]>();
+                for (int one = 1; one <= 40; one++) for (int more = 1; more <= 30; more++) { var round = new int[61]; round[1] = one; for (int n = 2; n <= 60; n++) round[n] = round[n - 1] + more; if (round[(int)facts[1]] == facts[0] && round[(int)facts[3]] == facts[2]) fits.Add(round); }
+                Is(fits.Count == 1, at + "one basket"); var rule = Expr.Read(b.Q(two).Reply.Model.Split('=')[1]); for (int n = 1; n <= 60; n++) Close(rule.At(_ => n), fits[0][n], 1e-9, at + "T_n");
+                // Basket B: the round is what the sum grows by.
+                string ask = b.Q(part).Ask; var sum = Expr.Read(AlgebraIn(ask).First(m => m.StartsWith("S_n")).Split('=')[1]); double S(int n) => n == 0 ? 0 : sum.At(_ => n); int lastRound = (int)NumbersList(ask).Last(); var ends = Enumerable.Range(1, 200).Where(n => Math.Abs(S(n) - S(n - 1) - lastRound) < 1e-9).ToArray();
+                Is(ends.Length == 1 && S(ends[0]) == Model(part) && S(1) == Math.Round(S(1)) && S(2) == Math.Round(S(2)), at + "basket B");
+                // Every line of the two proofs, with numbers.
+                for (int n = 1; n <= 7; n++) { double a = 5, d = 3, l = a + (n - 1) * d, total = 0, r0 = 0.7, geo = 0; for (int i = 0; i < n; i++) { total += a + i * d; geo += a * Math.Pow(r0, i); } double V(string m) => Expr.Read(m.Replace("[", "(").Replace("]", ")").Replace("S_n", $"({total})")).At(c => c == "a" ? a : c == "d" ? d : c == "l" ? l : n); foreach (var (lines, right) in new[] { (b.E.Questions[0].Steps.Lines, true), (b.E.Questions[0].Steps.Extra, false) }) foreach (string text in lines) { bool all = true; foreach (string m in AlgebraIn(text)) if (m.Contains("=") && !m.Contains("...")) all &= Math.Abs(V(m.Split('=')[0]) - V(m.Split('=')[1])) < 1e-9; Is(all == right, at + text); } Close(Expr.Read(b.E.Questions[1].Reply.Model).At(c => c == "a" ? a : c == "r" ? r0 : n), geo - r0 * geo, 1e-9, at + "what is left"); }
+                // The jars: rinse again and again with every simple r, and compare the sums with the text.
+                double whole = NumbersList(b.Q(ratio).Ask)[0], pair = NumbersList(b.Q(ratio).Ask).Last(), few = NumbersList(b.Q(under).Ask)[0]; Is(e.Problem[2].Replace("\u00a0", "").Contains($"There is {whole} mg") , at + "the dye in the text"); var good = new List<double>();
+                for (int k = 1; k < 60; k++) { double r = k / 60.0, left = whole, out2 = 0; for (int i = 1; i <= 2; i++) { double jar = left * (1 - r); out2 += jar; left -= jar; } if (Math.Abs(out2 - pair) < 1e-6) good.Add(r); } Is(good.Count == 1 && Math.Abs(good[0] - Model(ratio)) < 1e-12, at + "r");
+                double rest = whole; int which = 0; double mass; do { mass = rest * (1 - good[0]); rest -= mass; which++; } while (mass >= few); Is(which == Model(under) && which >= 7 && which < 30, at + $"jar {which}");
+                foreach (var q in b.E.Questions.Where(q => q.Reply != null)) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is == Judged.Wrong, at + slip.Code);
+                Is(b.Q(ratio).Reply.Judge(Math.Round(good[0], 2).ToString(System.Globalization.CultureInfo.InvariantCulture)).Is == Judged.Right, at + "r as a decimal"); foreach (string typed in new[] { "a(1 - r^n)", "-ar^n + a", "a - a * r^n" }) Is(b.E.Questions[1].Reply.Judge(typed).Is == Judged.Right, at + typed);
+                if (seed > 25) continue;
+                // The stitches in the scene. A block without its underside has 20 corners.
+                int Drawn(params string[] colours) => b.E.Scene.Shapes.Where(s => s.Visible && colours.Contains(s.Colour)).Sum(s => s.Points.Length / 60);
+                b.Set("n", 7).Set("d", 5).Wait(0.1); Is(Drawn("E3BE7A", "7C3F1D") == 7 * 8 + 5 * 21 && b.Read("`T_n`") == "38 stitches", at + "the example basket"); b.Press("open").Wait(3); Is(Drawn("DC2626") == 56 && Drawn("2563EB") == 105, at + "the open rounds");
+                foreach (var q in b.E.Questions)
+                {
+                    q.Show?.Invoke(); b.Wait(4); string seen = b.E.Message + " " + b.E.Formula() + " " + string.Join(" ", b.E.Scene.Signs.Where(s => s.Visible).Select(s => s.Text));
+                    if (q.Number == "1.1") { int yellow = Drawn("FBBF24"); Is(yellow > 0 && yellow == Drawn("DC2626", "2563EB"), at + "the copy"); }
+                    if (q.Number == "1.3") Is(Drawn("F97316", "7C3F1D") == 0 || Drawn("F97316", "FBBF24") == facts[0] + facts[2], at + "only the two rounds have stitches"); if (q.Number == "1.6") Is(!NumbersList(seen).Contains(which), at + "Show gives the jar");
+                    Bench.Answer(q); q.Prove?.Invoke(); b.Wait(4);
+                    if (q.Number == "1.3") Is(Drawn("DC2626", "2563EB") == fits[0].Skip(1).Take((int)facts[3]).Sum(), at + "basket A in the scene");
+                    if (q.Number == "1.6") { var water = b.E.Scene.Shapes.First(s => s.Visible && s.Colour == "C2410C"); double line = b.E.Scene.Shapes.First(s => s.Visible && s.Colour == "047857").Points.Where((_, i) => i % 3 == 1).Average(); int per = 56 * 3; var tops = Enumerable.Range(0, water.Points.Length / per).Select(k => Enumerable.Range(0, 56).Max(i => water.Points[k * per + 3 * i + 1])).ToArray(); Is(tops.Length == 6 && tops.Take(4).All(t => t > line) && tops.Skip(4).All(t => t < line), at + "the green line"); }
+                }
+            }
+        });
+        yield return ("exam-patterns-two-facts: a wrong ratio still earns the marks after it", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++) AlgebraFollows("exam-patterns-two-facts", seed, "Constant ratio from two sums", "0.55", "First term under a value", _ => { var b = new Bench("exam-patterns-two-facts", seed); double mass = 0.45 * NumbersList(b.Q("Constant ratio from two sums").Ask)[0], few = NumbersList(b.Q("First term under a value").Ask)[0]; int n = 1; while (mass >= few) { mass *= 0.55; n++; } return n.ToString(); });
+        });
         yield return ("exam-patterns-savings-chain: the answers are right when the messages are sent round by round", () =>
         {
             for (int seed = 1; seed <= 200; seed++)

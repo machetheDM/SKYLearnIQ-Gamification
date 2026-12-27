@@ -38,6 +38,7 @@ namespace Quest.Lab
             Add("exam-patterns-tile-border", "tile-pattern", "stadium-rows: The sum of the first differences");
             Add("exam-patterns-diver-depth", "tile-pattern");
             Add("exam-patterns-sigma-shelves", "sigma-conveyor", "stadium-rows: The difference between two terms");
+            Add("exam-patterns-two-facts", "stadium-rows", "geometric-strips: Proof of the sum of a geometric series", "sigma-conveyor: A term from the sum", "bouncing-ball-series: Constant ratio from two sums | First term under a value");
             Add("exam-patterns-savings-chain", "bouncing-ball-series", "geometric-strips: How many more terms give a sum | A new term and the sum before it", "sigma-conveyor: An unknown lower value");
             Add("exam-patterns-converge-x", "bouncing-ball-series");
             Add("exam-patterns-bounce-forever", "bouncing-ball-series");
@@ -69,6 +70,7 @@ namespace Quest.Lab
             Add("exam-calculus-rules", "growing-square", "headlight-tangent: Equation of the tangent to a cubic | A common tangent: find a | A common tangent: find b");
             Add("exam-calculus-tangent-road", "headlight-tangent", "factor-theorem-box: Where the tangent meets the curve again", "cubic-coaster: Lines that cut a cubic three times");
             Add("exam-calculus-cubic-graph", "cubic-coaster", "factor-theorem-box: The x-intercepts of a cubic");
+            Add("exam-calculus-shifted-cubic", "cubic-coaster", "growing-square: Derivative of a cubic", "headlight-tangent: The line perpendicular to a tangent | Tangent with a given angle of inclination", "three-graphs: Draw a cubic from facts about f and f′");
             Add("exam-calculus-cubic-concave", "cubic-coaster", "three-graphs: Where a cubic increases or decreases", "headlight-tangent: The tangent at the point of inflection", "fold-a-box: The largest vertical distance between f and its derivative");
             Add("exam-calculus-derivative-graph", "three-graphs");
             Add("exam-calculus-motion", "three-graphs");

@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 namespace Quest
 {
     /// <summary>The list of experiments, and the panel beside the bench: steps, controls, results and questions.</summary>
-    public class LabScreen : Page
+    public partial class LabScreen : Page
     {
         public event Action<string> Opened;             // an experiment's id
         public event Action Left, CrashLab, Again, ToProgress;
@@ -53,7 +53,7 @@ namespace Quest
             crashLab = withCrashLab;
             header = Box(Root, "header");
             name = Words(header, "name", Display, "SKYLearnIQ virtual lab");
-            back = Press(header, "sound", () => Left?.Invoke(), "All experiments");
+            back = Press(header, "sound", () => { if (leave != null) leave(); else Left?.Invoke(); }, "All experiments");
 
             home = Box(Root, "home");
             branches = Box(home, "choices");
@@ -63,6 +63,7 @@ namespace Quest
             homeScroll = Scroller(home);
             list = Box(homeScroll, "list");
 
+            BuildBar();
             body = Box(Root, "body");
             stage = Box(body, "stage");
             readings = Box(stage, "readings"); readings.pickingMode = PickingMode.Ignore;
@@ -158,7 +159,7 @@ namespace Quest
         // ---- the list
         public void ShowHome(Lab.Experiment[] experiments)
         {
-            all = experiments; e = null;
+            all = experiments; e = null; LeavePaper();
             Show(home, true); Show(body, false); Show(back, false); Show(sorts, true); Show(subjects, true);
             sorts.Clear(); subjects.Clear(); branches.Clear(); extras.Clear(); Show(extras, Maths);
             name.text = Maths ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab";
@@ -174,6 +175,7 @@ namespace Quest
             {
                 // Other pages of Mathematics have their buttons here, such as mock papers.
                 Press(extras, "extra-page", ShowProgress, "My progress");
+                Press(extras, "extra-page", () => ShowPapers(), "Mock papers");
                 Words(extras, "note", null, $"{stars.Count(s => s.Earned)} of {stars.Length} stars earned");
             }
             foreach (var group in all.Where(x => BranchOf(x) == branch && x.Kind == Lab.Kind.Exam == exam && (subject == "All" || (Maths ? x.PaperNumber.ToString() : x.Subject) == subject)).GroupBy(x => x.Topic))
@@ -194,6 +196,12 @@ namespace Quest
             Words(c, "kind", Bold, kind); Words(c, "card-name", Bold, name); Rich(c, "card-aim", null, aim);
         }
 
+        /// <summary>The page with only the back button and the list, for My progress and the mock papers.</summary>
+        void ListPage()
+        {
+            Show(home, true); Show(body, false); Show(sorts, false); Show(subjects, false); Show(branches, false); Show(extras, false); Show(back, true);
+        }
+
         // ---- the learner's progress in Mathematics
         VisualElement StarLine(VisualElement parent, Lab.TopicStar s, string text)
         {
@@ -203,7 +211,7 @@ namespace Quest
         public void ShowProgress() => ShowProgress(false, "");
         void ShowProgress(bool clearing, string said)
         {
-            Show(sorts, false); Show(subjects, false); Show(branches, false); Show(extras, false); Show(back, true);
+            LeavePaper(); ListPage();
             back.text = exam ? "All exam problems" : "All activities";
             var now = Progress.Now; bool done = now.Attempts.Count > 0; list.Clear();
             Words(list, "title", Display, "My progress");
@@ -252,14 +260,9 @@ namespace Quest
         // ---- one experiment
         public void ShowExperiment(Lab.Experiment experiment)
         {
-            e = experiment; exam = e.Kind == Lab.Kind.Exam; reread = counted = false; shownAt = -1; say = null; ticks.Clear(); orders.Clear(); fills.Clear(); gapAt.Clear(); branch = BranchOf(e);
-            name.text = Maths ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab"; back.text = exam ? "All exam problems" : Maths ? "All activities" : "All experiments";
-            Show(home, false); Show(body, true); Show(back, true);
+            LeavePaper(); Begin(experiment);
             title.text = e.Title;
             topic.text = $"{e.Topic}, {e.KindName.ToLowerInvariant()}";
-            controlsKey = tableKey = questionsKey = readingsKey = null;
-            fields.Clear();
-            prepare.Clear();
             var problem = e as Lab.ExamProblem;
             foreach (var p in problem != null ? problem.Problem : new[] { e.Aim }) Rich(prepare, "brief", null, p);
             Lines("What to do", e.Method.Select((m, i) => $"{i + 1}. {m}"));
@@ -271,6 +274,16 @@ namespace Quest
             Press(prepare, "main", () => Tab("do"), exam ? "See the scene" : Maths ? "Start exploring" : "Go to the bench");
             Tab("prepare");
             Refresh();
+        }
+
+        /// <summary>Clears what belongs to the last experiment, and shows the bench with the panel.</summary>
+        void Begin(Lab.Experiment experiment)
+        {
+            e = experiment; exam = e.Kind == Lab.Kind.Exam; reread = counted = false; shownAt = -1; say = null; ticks.Clear(); orders.Clear(); fills.Clear(); gapAt.Clear(); branch = BranchOf(e);
+            name.text = Maths ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab"; back.text = exam ? "All exam problems" : Maths ? "All activities" : "All experiments";
+            Show(home, false); Show(body, true); Show(back, true);
+            controlsKey = tableKey = questionsKey = readingsKey = null;
+            fields.Clear(); prepare.Clear(); questions.Clear();
         }
 
         void Lines(string heading, IEnumerable<string> lines)
@@ -286,17 +299,17 @@ namespace Quest
             if (tab == to && tabs.childCount > 0 && to == "do") return;
             tab = to;
             tabs.Clear();
-            foreach (var (id, name) in new[] { ("prepare", exam ? "Problem" : Maths ? "Start" : "Prepare"), ("do", exam ? "Scene" : Maths ? "Explore" : e.Kind == Lab.Kind.Demonstration ? "Watch" : "Experiment"), ("questions", "Questions") })
+            foreach (var (id, name) in sitting ? new[] { ("questions", "Questions"), ("do", "Scene") } : new[] { ("prepare", exam ? "Problem" : Maths ? "Start" : "Prepare"), ("do", exam ? "Scene" : Maths ? "Explore" : e.Kind == Lab.Kind.Demonstration ? "Watch" : "Experiment"), ("questions", "Questions") })
                 Press(tabs, "choice", () => Tab(id), name).EnableInClassList("chosen", id == tab);
             Show(prepare, tab == "prepare"); Show(work, tab == "do"); Show(questions, tab == "questions");
             scroll.scrollOffset = Vector2.zero;
         }
 
-        /// <summary>Brings the panel up to date. Only what changed is built again, so sliders and typing aren't disturbed.</summary>
-        public void Refresh()
+        /// <summary>Brings the panel up to date. Idle says that only time passed. Only what changed is built again, so sliders and typing aren't disturbed.</summary>
+        public void Refresh(bool idle = false)
         {
             if (e == null) return;
-            if (e.Finished && !counted) { counted = true; if (Maths) Progress.Add(e); }
+            if (e.Finished && !counted) { counted = true; if (Maths && !sitting) Progress.Add(e); }
             Set(message, e.Message); Set(formula, e.Formula?.Invoke() ?? "");
             if (say != null) Set(say, e.Message);
             ShowReadings();
@@ -305,6 +318,7 @@ namespace Quest
             var g = e.Graph();
             Show(graph, g != null);
             if (g != null) graph.Show(g.Draw());
+            if (Writing && !idle) KeptLines();
             string key = $"{e.QuestionsOpen} {(e.QuestionsOpen ? 0 : e.Table.Rows.Count)} {string.Join(",", e.Questions.Select(q => q.Codes.Count + q.Feedback.Length))}"; foreach (var u in used) u();
             if (key != questionsKey) { questionsKey = key; ShowQuestions(); }
         }
@@ -384,10 +398,11 @@ namespace Quest
                 Words(questions, "brief", null, $"Record {e.Table.Needed} {(e.Table.Needed == 1 ? "row" : "rows")} of results first. You have {e.Table.Rows.Count}.");
                 return;
             }
-            if (e is Lab.ExamProblem problem)
+            if (sitting) PaperProblem();
+            else if (e is Lab.ExamProblem problem)
             {
                 Press(questions, "plain", () => { reread = !reread; ShowQuestions(); }, reread ? "Hide the problem" : "Read the problem again");
-                if (reread) foreach (var p in problem.Problem) Rich(questions, "brief", null, p);
+                if (reread) foreach (var p in problem.Paragraphs) Rich(questions, "brief", null, p);
             }
             for (int i = 0; i < e.Questions.Count; i++)
             {
@@ -401,7 +416,7 @@ namespace Quest
                 if (q.Reply != null) TypedLine(box, q, i, typed);
                 else if (q.Steps != null) StepLines(box, q, i);
                 else if (q.Gaps != null) GapRows(box, q, i);
-                else if (q.Check != null) { if (!q.Closed) Press(box, "main", () => { q.CheckDrawing(); Refresh(); }, "Check my drawing"); }
+                else if (q.Check != null) { if (Writing) Words(box, "note", null, "Your drawing counts as it stands in the scene."); else if (!q.Closed) Press(box, "main", () => { q.CheckDrawing(); Refresh(); }, "Check my drawing"); }
                 else if (q.IsNumber)
                 {
                     var row = Box(box, "type");
@@ -409,7 +424,8 @@ namespace Quest
                     field.AddToClassList("field"); field.SetEnabled(!q.Closed);
                     row.Add(field); Words(row, "unit", null, q.Unit);
                     fields[i] = field;
-                    if (!q.Closed) Press(row, "check", () => { q.Type(field.value); Refresh(); }, "Check");
+                    if (Writing) Typing(field, q);
+                    else if (!q.Closed) Press(row, "check", () => { q.Type(field.value); Refresh(); }, "Check");
                 }
                 else if (q.IsMany)
                 {
@@ -417,17 +433,18 @@ namespace Quest
                     for (int k = 0; k < q.Options.Length; k++)
                     {
                         int option = k; Button b = null;
-                        b = PressRich(box, "option", () => { if (!mine.Remove(option)) mine.Add(option); b.EnableInClassList("chosen", mine.Contains(option)); }, q.Options[k] + (q.Closed && q.Rights.Contains(k) ? "  (correct)" : ""));
+                        b = PressRich(box, "option", () => { if (!mine.Remove(option)) mine.Add(option); if (Writing) Keep(() => q.Choose(mine)); b.EnableInClassList("chosen", mine.Contains(option)); }, q.Options[k] + (q.Closed && q.Rights.Contains(k) ? "  (correct)" : ""));
                         b.EnableInClassList("chosen", mine.Contains(k)); b.SetEnabled(!q.Closed);
                     }
-                    if (!q.Closed) Press(box, "main", () => { q.Choose(mine); Refresh(); }, "Check");
+                    if (!q.Closed && !Writing) Press(box, "main", () => { q.Choose(mine); Refresh(); }, "Check");
                 }
                 else for (int k = 0; k < q.Options.Length; k++)
                 {
                     int option = k;
-                    var b = PressRich(box, "option", () => { q.Pick(option); Refresh(); }, (q.IsSolution ? $"Line {k + 1}:  " : "") + q.Options[k] + (q.Closed && k == q.Right ? "  (correct)" : ""));
+                    var b = PressRich(box, "option", () => { if (Writing) { Keep(() => q.Pick(option)); ShowQuestions(); } else { q.Pick(option); Refresh(); } }, (q.IsSolution ? $"Line {k + 1}:  " : "") + q.Options[k] + (q.Closed && k == q.Right ? "  (correct)" : ""));
                     b.EnableInClassList("chosen", k == q.Picked); b.SetEnabled(!q.Closed);
                 }
+                if (Writing) KeptLine(box, q, n); else if (sitting) Given(box, q);
                 void Say() { if (shownAt == n) say = Rich(box, "message", null, e.Message); }
                 if (q.Feedback == "") { Say(); continue; }
                 var answer = Box(box, "result");
@@ -439,6 +456,7 @@ namespace Quest
                 if (q.Prove != null) Press(box, "plain", () => { shownAt = n; q.Prove(); ShowQuestions(); }, "See why in the scene");
                 Say();
             }
+            if (sitting) { PaperTurn(); return; }
             if (!e.Finished) return;
             Words(questions, "percent", Display, e.Percent + "%");
             Words(questions, "sum", Bold, $"{e.Got} of {e.Total} marks");
@@ -457,7 +475,8 @@ namespace Quest
         {
             var row = Box(box, "type"); var field = new TextField { value = q.Closed || !typed.TryGetValue(i, out var old) ? q.Typed : old };
             field.AddToClassList("field"); field.AddToClassList("long"); field.SetEnabled(!q.Closed); row.Add(field); Words(row, "unit", null, q.Unit); fields[i] = field;
-            if (!q.Closed) Press(row, "check", () => { q.Type(field.value); Refresh(); }, "Check");
+            if (Writing) Typing(field, q);
+            else if (!q.Closed) Press(row, "check", () => { q.Type(field.value); Refresh(); }, "Check");
             string Seen(string t) => string.IsNullOrWhiteSpace(t) ? "" : $"You wrote: `{t.Replace("`", "")}`";
             var see = Rich(box, "typed", null, !q.Closed ? field.value == "" ? "Write " + q.Reply.Hint + "." : Seen(field.value) : q.Got == q.Marks ? "" : $"Right answer: `{q.Reply.Model}`");
             if (q.Closed) return;
@@ -474,11 +493,11 @@ namespace Quest
         {
             if (!orders.TryGetValue(i, out var mine)) orders[i] = mine = new List<int>(q.Placed);
             var show = q.Closed ? q.Steps.Model.ToList() : mine; Words(box, "note", null, q.Closed ? "The solution" : mine.Count == 0 ? "Your solution: tap the lines below in the right order." : "Your solution. Tap a line to take it out.");
-            for (int n = 0; n < show.Count; n++) { int line = show[n]; var b = PressRich(box, "option", () => { mine.Remove(line); ShowQuestions(); }, $"{n + 1}.  {q.Steps.Shown[line]}"); b.AddToClassList("chosen"); b.SetEnabled(!q.Closed); }
+            for (int n = 0; n < show.Count; n++) { int line = show[n]; var b = PressRich(box, "option", () => { mine.Remove(line); if (Writing) Keep(() => q.Place(mine)); ShowQuestions(); }, $"{n + 1}.  {q.Steps.Shown[line]}"); b.AddToClassList("chosen"); b.SetEnabled(!q.Closed); }
             if (q.Closed) return;
             var left = Enumerable.Range(0, q.Steps.Shown.Length).Except(mine).ToList(); if (left.Count > 0) Words(box, "note", null, "Lines to use");
-            foreach (int line in left) PressRich(box, "option", () => { mine.Add(line); ShowQuestions(); }, q.Steps.Shown[line]);
-            Press(box, "main", () => { q.Place(mine); Refresh(); }, "Check");
+            foreach (int line in left) PressRich(box, "option", () => { mine.Add(line); if (Writing) Keep(() => q.Place(mine)); ShowQuestions(); }, q.Steps.Shown[line]);
+            if (!Writing) Press(box, "main", () => { q.Place(mine); Refresh(); }, "Check");
         }
 
         void GapRows(VisualElement box, Lab.Question q, int i)
@@ -506,9 +525,9 @@ namespace Quest
             {
                 Words(box, "note", null, "Choose for the open gap");
                 for (int k = 0; k < g.All[now].Options.Length; k++)
-                { int pick = k, gap = now; var b = PressRich(box, "option", () => { mine[gap] = pick; int next = Array.FindIndex(mine, v => v < 0); gapAt[i] = next < 0 ? gap : next; ShowQuestions(); }, g.All[now].Options[k]); b.EnableInClassList("chosen", mine[now] == k); }
+                { int pick = k, gap = now; var b = PressRich(box, "option", () => { mine[gap] = pick; if (Writing) Keep(() => q.Fill(mine)); int next = Array.FindIndex(mine, v => v < 0); gapAt[i] = next < 0 ? gap : next; ShowQuestions(); }, g.All[now].Options[k]); b.EnableInClassList("chosen", mine[now] == k); }
             }
-            if (!q.Closed) Press(box, "main", () => { q.Fill(mine); Refresh(); }, "Check");
+            if (!q.Closed && !Writing) Press(box, "main", () => { q.Fill(mine); Refresh(); }, "Check");
         }
     }
 }

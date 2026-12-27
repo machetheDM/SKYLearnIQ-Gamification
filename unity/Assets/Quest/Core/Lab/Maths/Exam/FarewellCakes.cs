@@ -21,6 +21,9 @@ namespace Quest.Lab
 
         Plane plane; Prop cake, bag; readonly Prop[] candles = new Prop[11]; Curve sketch, true1, true2, stretched; Outline ribbonX, ribbonY, line, edgeV; readonly Outline[] bars = new Outline[2], arrows = new Outline[4]; Spot sA, sB, sT; Name nameX, nameY, nameH, nameG, nameV, nameLine;
         LabChoice which; LabSlider v, w, ax, by, tx, ty, u, cx, dy, stretch; Handle gripX, gripY, gripA, gripB, gripT; double pipe1, pipe2; string known = "", word = "v"; int lineAt = -1; bool green, arrowsOn, edgeOn; int sets; Question lines, start, domain, meet, drawH, less, drawG, range, miss;
+        /// <summary>The sweets of cake 1 can move: the ribbons are right, or this is a mock paper, where the learner's own ribbons stay as they are.</summary>
+        bool Free => lines.Closed || Sealed; double AtX => lines.Closed ? p : v.Value; double AtY => lines.Closed ? q : w.Value;
+        double[] begun; bool Moved(int from) => Places().Skip(from).Take(from == 0 ? 4 : 3).Where((x, i) => !Same(x, begun[from + i])).Any(); double[] Places() => new[] { ax, by, tx, ty, u, dy, cx }.Select(o => o.Value).ToArray();
         bool First => which.Index == 0; static readonly string[] Cakes = { "Cake 1: `h`", "Cake 2: `g`" };
 
         public override string Id => "exam-functions-draw-graphs";
@@ -64,12 +67,12 @@ namespace Quest.Lab
 
             which = Choice("cake", "Which cake do you see?", Cakes, () => { });
             LabSlider Move(string id, string label, double at, Func<bool> on) { var o = Slider(id, label, -5.5, 5.5, 0.5, at); o.Visible = on; return o; }
-            bool Lines() => First && !lines.Closed; bool Points() => First && lines.Closed && !drawH.Closed; bool Second() => !First && !drawG.Closed;
+            bool Lines() => First && !lines.Closed; bool Points() => First && Free && !drawH.Closed; bool Second() => !First && !drawG.Closed;
             v = Move("v", "The upright ribbon, at `x`", 3.5, Lines); w = Move("w", "The flat ribbon, at `y`", -3.5, Lines); ax = Move("ax", "A, on the `x`-axis", 0, Points); by = Move("by", "B, on the `y`-axis", 0, Points); tx = Move("tx", "T, at `x`", 0, Points); ty = Move("ty", "T, at `y`", 0, Points);
             u = Move("u", "The ribbon, at `y`", 4, Second); cx = Move("cx", "A, on the `x`-axis", -4, Second); dy = Move("dy", "B, on the `y`-axis", 2, Second); stretch = Slider("a", "The number `a` in `v(x) = a * g(x)`", -3, 3, 0.25, 1); stretch.Visible = () => !First && drawG.Closed;
             ax.Value = p < 0 ? -4.5 : 4.5; if (zero == new Fraction(p < 0 ? -9 : 9, 2)) ax.Value *= 0.5 / 4.5; by.Value = Up.Value > 0 ? -4 : 4; tx.Value = p < 0 ? 4 : -4; ty.Value = q > 0 ? -5 : 5;
             gripX = plane.Grip("ribbon-x", "the upright ribbon", 0, 0, (x, _) => v.Set(x), 0.5, Mine); gripY = plane.Grip("ribbon-y", "the flat ribbon", 0, 0, (_, y) => (First ? w : u).Set(y), 0.5, Mine); gripA = plane.Grip("a", "A", 0, 0, (x, _) => (First ? ax : cx).Set(x), 0.5, Mine); gripB = plane.Grip("b", "B", 0, 0, (_, y) => (First ? by : dy).Set(y), 0.5, Mine); gripT = plane.Grip("t", "T", 0, 0, (x, y) => { tx.Set(x); ty.Set(y); }, 0.5, Mine);
-            Ask(); Read("The ribbons", () => First ? $"`x = {Num(ribbonX.Points[0].x)}` and `y = {Num(ribbonY.Points[0].y)}`" : $"`y = {Num(ribbonY.Points[0].y)}`");
+            begun = Places(); Ask(); Read("The ribbons", () => First ? $"`x = {Num(ribbonX.Points[0].x)}` and `y = {Num(ribbonY.Points[0].y)}`" : $"`y = {Num(ribbonY.Points[0].y)}`");
             Formula = () => First ? $"`h(x) = col({LightH} ; {TextH})`" : stretched.Visible ? $"`{word}(x) = col({LightV} ; {Num(stretch.Value, 3)} * g(x))`, `g(x) = col({LightG} ; {TextG})`" : $"`g(x) = col({LightG} ; {TextG})`";
             Clear(); Place(); Message = "The cakes are ready, but they have no graphs yet. Begin with the two ribbons on cake 1.";
         }
@@ -77,7 +80,7 @@ namespace Quest.Lab
         /// <summary>The graph through the learner's points, next to the ribbons. It is the true graph when all the points are right.</summary>
         double Sketch1(double x)
         {
-            var at = new[] { (x: ax.Value, y: 0.0), (x: 0.0, y: by.Value), (x: tx.Value, y: ty.Value) }.Where(o => (o.x - p) * (x - p) > 1e-9).Select(o => (o.x, area: (o.x - p) * (o.y - q))).OrderBy(o => o.x).ToList(); if (at.Count == 0) return double.NaN; double area = at[0].area;
+            double p = AtX, q = AtY; var at = new[] { (x: ax.Value, y: 0.0), (x: 0.0, y: by.Value), (x: tx.Value, y: ty.Value) }.Where(o => (o.x - p) * (x - p) > 1e-9).Select(o => (o.x, area: (o.x - p) * (o.y - q))).OrderBy(o => o.x).ToList(); if (at.Count == 0) return double.NaN; double area = at[0].area;
             for (int i = 1; i < at.Count; i++) if (x > at[i - 1].x && at[i].x > at[i - 1].x) area = at[i - 1].area + (at[i].area - at[i - 1].area) * Math.Min(1, (x - at[i - 1].x) / (at[i].x - at[i - 1].x));
             return area / (x - p) + q;
         }
@@ -92,7 +95,7 @@ namespace Quest.Lab
             ribbonX.Visible = nameX.Visible = one; ribbonX.To((x, -Side), (x, Side)); ribbonY.To((-Side, y), (Side, y)); nameX.Text = $"`x = {Num(x)}`"; nameX.To(x, -4.9); nameY.Text = $"`y = {Num(y)}`"; nameY.To(one ? p > 0 ? -4.6 : 4.6 : b.Value > 1 ? -4.6 : 4.6, y);
             plane.Put(gripX, x, 4.8); plane.Put(gripY, 4.8, y); gripX.Visible = one && !fixedLines; gripY.Visible = !fixedLines;
             // The learner's own points while the graph isn't finished. After that, or to show an answer, the true ones.
-            bool points = one ? lines.Closed && !done : !done, trueA = done || one && known == "A", trueB = done || one && known == "B"; double za = (trueA ? one ? zero.Value : root.Value : (one ? ax : cx).Value), zb = (trueB ? one ? Up.Value : Low.Value : (one ? by : dy).Value);
+            bool points = one ? Free && !done : !done, trueA = done || one && known == "A", trueB = done || one && known == "B"; double za = (trueA ? one ? zero.Value : root.Value : (one ? ax : cx).Value), zb = (trueB ? one ? Up.Value : Low.Value : (one ? by : dy).Value);
             sA.To(za, 0); sB.To(0, zb); sT.To(tx.Value, ty.Value); bool free = points && (known == "" || !one); sA.Visible = trueA || free; sB.Visible = trueB || free; sT.Visible = free && one; sA.Colour = trueA ? one ? InkH : InkG : Mine; sB.Colour = trueB ? one ? InkH : InkG : Mine;
             plane.Put(gripA, za, 0); plane.Put(gripB, 0, zb); plane.Put(gripT, tx.Value, ty.Value); gripA.Visible = gripB.Visible = free; gripT.Visible = free && one; sketch.Visible = free;
         }
@@ -131,7 +134,7 @@ namespace Quest.Lab
         static bool Own(Question ask, bool first, double place) { if (!ask.Missed) return false; try { var o = Pair(ask.Typed); return Same(first ? o.x : o.y, place); } catch (MathError) { return false; } }
         Verdict Drawn1()
         {
-            if (!First) return Verdict.Unread("You see cake 2 now. Choose cake 1, and draw the graph of `h` there."); if (!lines.Closed) return Verdict.Unread("Answer question 1.1 first. When the ribbons are in place, you can move the three sweets.");
+            if (!First && !Moved(0)) return Verdict.Unread("You see cake 2 now. Choose cake 1, and draw the graph of `h` there."); if (!lines.Closed) return Verdict.Unread("Answer question 1.1 first. When the ribbons are in place, you can move the three sweets.");
             bool one = Same(ax.Value, zero.Value) || Own(meet, true, ax.Value), two = Same(by.Value, Up.Value) || Own(start, false, by.Value), on = tx.Value != p && Same((tx.Value - p) * (ty.Value - q), a), far = (tx.Value - p) * p > 0, three = on && far; if (one && two && three) return Verdict.Right(); double part = ((one ? 1 : 0) + (two ? 1 : 0) + (three ? 1 : 0)) / 3.0;
             if (one && two && on) return Verdict.Wrong("one-part-only", "A and B are right. T is on the graph too, but on the same part as A and B. A hyperbola has two parts: put T on the other one.", part);
             if (one && two) return Verdict.Wrong("other-part-wrong", $"A and B are right. For T, choose a value of `x` on the other side of the ribbon `x = {p}`, and calculate `h(x)`.", part);
@@ -140,7 +143,7 @@ namespace Quest.Lab
         }
         Verdict Drawn2()
         {
-            if (First) return Verdict.Unread("You see cake 1 now. Choose cake 2, and draw the graph of `g` there.");
+            if (First && !Moved(4)) return Verdict.Unread("You see cake 1 now. Choose cake 2, and draw the graph of `g` there.");
             bool one = Same(u.Value, s), two = Same(dy.Value, Low.Value), three = Same(cx.Value, root.Value); if (one && two && three) return Verdict.Right(); double part = ((one ? 1 : 0) + (two ? 1 : 0) + (three ? 1 : 0)) / 3.0;
             if (one && two && Same(cx.Value, -root.Value)) return Verdict.Wrong("increasing-or-decreasing", $"The ribbon and B are right. But is the graph of a power with the base `{b}` increasing or decreasing?", part);
             if (one && Same(dy.Value, s)) return Verdict.Wrong("power-0-is-0", $"The ribbon is right. At B, `x = 0`. What is `{Base}^0`? It is not 0.", part);
