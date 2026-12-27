@@ -81,6 +81,7 @@ namespace Quest.Lab
             Add("exam-probability-table", "two-way-table");
             Add("exam-probability-bag-tree", "tree-roads");
             Add("exam-probability-events", "venn-field");
+            Add("exam-probability-only-one", "venn-field", "two-way-table: Independent is not mutually exclusive | P(only A) for independent events");
             Add("exam-probability-rain-traffic", "tree-roads", "many-tries: Expected number from a probability | Pay-out for a planned profit");
             Add("exam-probability-seating", "seats-in-a-row");
             Add("exam-probability-word-letters", "seats-in-a-row", "number-plates: Two colours that don't go together | The same colour twice is not allowed | Space for all of them | Is there enough space? | Not exactly one of a digit", "venn-field: Test for mutually exclusive events", "tree-roads: Taking turns until the first hit");
@@ -116,6 +117,7 @@ namespace Quest.Lab
             Add("exam-trig-two-dimensions", "triangle-rules");
             Add("exam-trig-tower-letters", "tower-two-observers");
             Add("exam-trig-net-stage", "tower-two-observers", "triangle-rules: Proof of the cosine rule | A quadratic equation from the cosine rule");
+            Add("exam-trig-conditions", "general-solution-coil", "wave-printer: Range of a trigonometric function | Period | Vertical distance between two graphs | Where the distance between two trigonometric graphs is greatest");
             // ---- Euclidean geometry
             Add("exam-euclid-chord-lengths", "chord-and-centre", "angle-at-centre: Angle in a semicircle");
             Add("exam-euclid-circle-angles", "angle-at-centre", "cyclic-quad-hinges: Opposite angles of a cyclic quadrilateral | Exterior angle of a cyclic quadrilateral");

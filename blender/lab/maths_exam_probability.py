@@ -306,3 +306,29 @@ def ProbabilityExamStand():
         others += [box("table", (6, 2.4, 0.2), (x, y, 1.4), wood), box("cloth", (6.1, 0.1, 1.9), (x, y - 1.2, 0.5), mat("Matte", "F1F5F9")), tube("tent", 4.8, 1.8, (x, y, 6), mat("Matte", c), axis="Z", seg=4, top=0.1)] + [tube("pole", 0.1, 5.8, (x + dx, y + dy, 2.2), STEEL, axis="Z", seg=6) for dx in (-3.1, 3.1) for dy in (-1.8, 1.8)]
     join("Stands", others)
     join("Sky", [box("sky", (400, 0.1, 200), (0, 90, 40), mat("Flat", "CDE5F3"))])
+
+
+# ---- the alarms at the water works -------------------------------------------------------------------------------------------
+@model
+def ProbabilityExamAlarm():
+    """An alarm lamp, 1.1 high, that stands on z = 0. Colour the part Dome, and let it glow when the alarm rings."""
+    dark = mat("Paint", "334155")
+    join("Base", [tube("base", 0.5, 0.22, (0, 0, 0.11), dark, seg=24), tube("ring", 0.42, 0.1, (0, 0, 0.27), mat("Paint", "94A3B8"), seg=24)])
+    join("Dome", [lathe("dome", [(0, 0.32), (0.36, 0.32), (0.36, 0.72), (0.3, 0.92), (0.17, 1.05), (0, 1.09)], mat("Paint", "F8FAFC"), seg=24)], (0, 0, 0))
+
+
+@model
+def ProbabilityExamControlRoom():
+    """Room: the control room of a water works. The top of the desk is at z = 0: x -9.4 to 9.4 and y -9.2 to 8. The floor is at z = -4."""
+    top, edge, floor, wall = mat("Matte", "9DB0C4"), mat("Paint", "475569"), mat("Matte", "7F8E9C"), mat("Matte", "D6E2EA")
+    join("Desk", [box("top", (18.8, 17.2, 0.3), (0, -0.6, -0.17), top, 0.08), box("edge", (19.1, 17.5, 0.24), (0, -0.6, -0.34), edge, 0.08)] + [box("leg", (0.8, 0.8, 3.6), (x, y, -2.2), edge) for x in (-8.2, 8.2) for y in (-7.8, 6.6)])
+    join("Floor", [box("floor", (120, 90, 0.2), (0, 0, -4.1), floor)] + [box("joint", (120, 0.06, 0.01), (0, y * 4, -3.99), mat("Matte", "738290")) for y in range(-8, 6)] + [box("joint", (0.06, 90, 0.01), (x * 4, 0, -3.99), mat("Matte", "738290")) for x in range(-12, 13)])
+    join("Back", [box("wall", (120, 0.4, 40), (0, 24, 12), wall), box("band", (120, 0.1, 1.2), (0, 23.7, -3.2), mat("Matte", "7DA7BF"))])
+    pipes = []
+    for i, z in enumerate((-1.6, 0.4, 2.4)):
+        colour = mat("Paint", ("2F6DA8", "3F8F5B", "2F6DA8")[i])
+        pipes += [tube("pipe", 0.5, 120, (0, 22.6, z), colour, axis="X", seg=16)] + [tube("collar", 0.66, 0.4, (x * 7 + 2 * i, 22.6, z), STEEL, axis="X", seg=16) for x in range(-7, 8)]
+    pipes += [tube("wheel", 0.9, 0.16, (x, 21.7, 0.4), mat("Paint", "C62828"), axis="Y", seg=20) for x in (-16, -4, 9, 20)]
+    join("Pipes", pipes)
+    tanks = [tube("tank", 2.6, 6.5, (x, 14 + (abs(x) % 3), -0.8), mat("Paint", "B8CAD6"), seg=28) for x in (-20, -14, 14, 20)] + [tube("lid", 2.7, 0.3, (x, 14 + (abs(x) % 3), 2.5), edge, seg=28) for x in (-20, -14, 14, 20)]
+    join("Tanks", tanks)

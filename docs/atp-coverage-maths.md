@@ -117,12 +117,12 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 
 | Concept | Where |
 | --- | --- |
-| Venn diagrams for two and three events; P(A or B); complementary events | `venn-field`, `exam-probability-venn-sports` |
+| Venn diagrams for two and three events; P(A or B); complementary events | `venn-field`, `exam-probability-venn-sports`, `exam-probability-only-one` |
 | Why P(A and B) is taken away in P(A or B) = P(A) + P(B) − P(A and B): it is counted twice | `venn-field` |
 | Three events with an unknown *x* in the Venn diagram | `venn-field`, `exam-probability-venn-sports` |
-| Venn diagrams with probabilities, not numbers: P(only A), P(only C), P(none) | Gap. The nearest is `exam-probability-events`, which counts nights |
-| A formula for P(A or B or C) for any three events | Gap |
-| Mutually exclusive and independent events: the difference | `venn-field`, `two-way-table`, `exam-probability-events` |
+| Venn diagrams with probabilities, not numbers: P(only A), P(only C), P(none) | `exam-probability-only-one` |
+| A formula for P(A or B or C) for any three events: deriving and using it | `exam-probability-only-one` |
+| Mutually exclusive and independent events: the difference | `venn-field`, `two-way-table`, `exam-probability-events`, `exam-probability-only-one` |
 | Finding P(B) from P(A or B), for exclusive and for independent events; P(A or not B) and P(not A or not B) | `exam-probability-events` |
 | Tree diagrams, with and without putting back | `tree-roads`, `exam-probability-bag-tree`, `exam-probability-rain-traffic` |
 | An unknown *x* on the branches of a tree; two or more out of three; the expected number, and a pay-out for a planned profit | `exam-probability-rain-traffic` |
@@ -184,9 +184,10 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Identities: tan = sin/cos, square identity; proving identities and when they are undefined | `identity-balance`, `exam-trig-prove-identity` |
 | Compound angles: deriving and using them | `compound-angle-ladder`, `exam-trig-compound` |
 | Double angles | `identity-balance`, `exam-trig-double-in-terms` |
-| General solutions, and solutions in an interval | `general-solution-coil`, `exam-trig-general-solution` |
-| Equations that factorise by grouping, or that also have a condition such as cos x < 0 | Gap |
-| Graphs of sin, cos and tan: amplitude, period, shifts; reading and solving with graphs | `wave-printer`, `exam-trig-graphs-cross`, `exam-trig-graph-shift` |
+| General solutions, and solutions in an interval | `general-solution-coil`, `exam-trig-general-solution`, `exam-trig-conditions` |
+| Equations that factorise by grouping, or that also have a condition such as cos x < 0; an equation inside an arithmetic sequence; "show that this is the only solution" | `exam-trig-conditions` |
+| The greatest vertical distance between two trigonometric graphs | `exam-trig-conditions` |
+| Graphs of sin, cos and tan: amplitude, period, shifts; reading and solving with graphs | `wave-printer`, `exam-trig-graphs-cross`, `exam-trig-graph-shift`, `exam-trig-conditions` |
 | Sine, cosine and area rules: the three proofs, when to use which, the ambiguous case of the sine rule, and use in two dimensions | `triangle-rules`, `twelve-matches`, `exam-trig-rule-proof`, `exam-trig-two-dimensions` |
 | Problems in three dimensions, with numbers and with letters | `tower-two-observers`, `exam-trig-tower-letters`, `exam-trig-net-stage` |
 

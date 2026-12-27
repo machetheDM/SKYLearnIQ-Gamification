@@ -29,6 +29,8 @@ namespace Quest.Lab
             new Model("ProbabilityExamShorts", new[] { "Band", "Shorts" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("ProbabilityExamBag", new[] { "Bag", "Print" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("ProbabilityExamStand", new[] { "Grass", "Roof", "School", "Sky", "Stands", "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamAlarm", new[] { "Base", "Dome" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("ProbabilityExamControlRoom", new[] { "Back", "Desk", "Floor", "Pipes", "Tanks" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
