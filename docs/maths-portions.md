@@ -65,8 +65,6 @@ were read by a program from scans, so a count can be one or two too low.
 Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 marks. The ids are proposals. Start each new problem with 5 to
 6 marks of Level 1 (see "Marks" below).
 
-**9. Optional. New: exam-calculus-cone-and-sphere.** The guidelines let the paper ask the largest volume or least surface of a cone, sphere or pyramid, with a list of formulae from which the learner chooses, and shapes made of two shapes. No question asks either (filling-cone has only a rate). None of the 13 papers was found to ask it.
-
 **10. Optional. New: exam-trig-exact-values.** Values without a calculator: a product tan 1° · tan 2° · … · tan 89°; sin 10° in k; half angles in p with 45°; where sin² x + cos² x = 1 and tan x = sin x/cos x come from (Level 1, shown and never asked).
 
 **11. Optional. Change power-blocks and surd-squares.** The largest n with n^200 < 5^300; the products (1 + 1/2)(1 + 1/3)… and (1 − a)(1 + a)(1 + a²)…. One question of Level 4 each.
@@ -76,8 +74,6 @@ Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 m
 **13. Optional. Build kite-sticks (planned before).** The properties and tests of quadrilaterals. These reasons are nowhere in the lab: opp sides of quad || or =, opp ∠s of quad =, diags of quad bisect each other, pair of opp sides = and ||, diag bisects area of ||m, sides of rhombus, sides of square, diags of rect. Also nowhere: "adj ∠s supp" and AAS.
 
 **14. Optional. Change similar-shadows and exam-finance-changing-rate.** The ATP has the proof that triangles with sides in proportion are similar (not examinable; similar-shadows 4 only uses it). A nominal rate from an effective rate is only in effective-rate 3; the guidelines ask to "convert fluently between them".
-
-**15. Optional, and quick. Correct levels only: exam-trig-compound and triangle-rules, then compound-angle-ladder and identity-balance.** The guidelines put "proofs of prescribed theorems and derivation of formulae" at Level 1, as exam-trig-rule-proof and exam-trig-net-stage do. These have Level 2 or 3: exam-trig-compound 1.1, triangle-rules 2 to 4, compound-angle-ladder 1 and 2, identity-balance 2. The same holds for savings-jar 2 and payment-dates 1, if a teacher agrees.
 
 Accepted reasons that the learner sees only in a worked answer, and never chooses: vert opp ∠s =; alt ∠s with ||; Pythagoras and its converse; line through midpt || to 2nd side; ||| Δs; Sides of Δ in prop; chord subtends 90°; Tans from same pt;
 converse tan chord theorem (exam-euclid-prove-tangent will ask it); opp sides, opp ∠s and diags of ||m; diags of rhombus. Use them as gaps in portions 1 and 2.
