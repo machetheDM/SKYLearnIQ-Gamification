@@ -215,5 +215,65 @@ public static partial class LabTests
             }
             Is(some > 10, "the wrong t was not tried");
         });
+        yield return ("exam-patterns-bounce-forever: the answers are right when the tower is built cube by cube", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                const string id = "exam-patterns-bounce-forever"; var b = new Bench(id, seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double Model(string concept) => Expr.Read(b.Q(concept).Reply.Model).Value;
+                // Build the tower as the text says, with 600 cubes.
+                int a = (int)NumbersList(e.Problem[1])[0]; double r = Expr.Read(AlgebraIn(e.Problem[1])[0]).Value; Is(a > 40 && r > 0.5 && r < 1, at + "the text"); var edge = new List<double> { a }; for (int i = 1; i < 600; i++) edge.Add(edge[i - 1] * r); double high = edge.Sum();
+                Close(Model("A term of a geometric sequence"), edge[2], 1e-9, at + "cube 3"); int some = (int)NumbersList(b.Q("The sum of areas").Ask)[0]; double paper = 0; for (int i = 0; i < some; i++) paper += edge[i] * edge[i]; Close(Model("The sum of areas"), paper, 0.00501, at + "the gold paper");
+                double ribbon = Expr.Read(AlgebraIn(b.Q("Which term has this value?").Ask)[0]).Value; var found = Enumerable.Range(1, 600).Where(i => Math.Abs(4 * edge[i - 1] - ribbon) < 1e-9 * ribbon).ToArray(); Is(found.Length == 1 && found[0] == Model("Which term has this value?"), at + "the ribbon");
+                var never = b.Q("A value that the sum never reaches"); int goal = (int)NumbersList(never.Ask).Last(); Is(goal > high + 3 && goal < high + 14, at + "the height of the question"); var limits = never.Options.Select(o => o.StartsWith("No") && o.Contains("S_oo") ? Expr.Read(AlgebraIn(o)[0].Split('=')[1]).Value : double.NaN).ToArray(); Close(limits[never.Right], high, 1e-6, at + "S_oo"); Is(limits.Count(v => Math.Abs(v - high) < 1e-6) == 1, at + "one right option");
+                double outside = 0; for (int i = 0; i < 599; i++) outside += 4 * edge[i] * edge[i] + edge[i] * edge[i] - edge[i + 1] * edge[i + 1]; Close(Model("The outside of a tower without end"), outside, 1e-6, at + "the painted area"); Is(b.Q("The outside of a tower without end").Reply.Judge(Exact.Fixed(outside, 2)).Is == Judged.Right, at + "the rounded area");
+                var rule = Expr.Read(AlgebraIn(b.Q("The sum of 1/T_n").Ask)[0].Split('=')[1]); double litres = 0; for (int i = 1; i <= 60; i++) litres += 1 / rule.At(_ => i); Close(Model("The sum of 1/T_n"), litres, 1e-9, at + "the paint");
+                foreach (var w in b.E.Questions.Where(w => w.Reply != null)) foreach (var slip in w.Slips) Is(w.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code);
+                if (seed > 40) continue;
+                // The cubes in the scene, from their corners. Before the questions are closed, the readings hide the answers.
+                List<(double low, double high, double wide)> Drawn() => b.E.Scene.Shapes.Take(4).SelectMany(s => Enumerable.Range(0, s.Points.Length / 72).Select(k => { var c = s.Points.Skip(72 * k).Take(72).ToArray(); double[] P(int j) => c.Where((_, i) => i % 3 == j).ToArray(); return (P(1).Min(), P(1).Max(), P(0).Max() - P(0).Min()); })).OrderBy(x => x.Item1).ToList();
+                b.Set("n", 9).Wait(0.05); var cubes = Drawn(); double unit = cubes[0].wide / a; Is(cubes.Count == 9, at + "nine cubes"); for (int i = 0; i < 9; i++) { Close(cubes[i].wide, edge[i] * unit, 1e-6, at + "an edge"); Close(cubes[i].high - cubes[i].low, edge[i] * unit, 1e-6, at + "a height"); Close(cubes[i].low, i == 0 ? 0 : cubes[i - 1].high, 1e-6, at + "on top of the cube below"); }
+                Is(b.Read("Edge of the top cube") == "?" && b.Read("Height") == "?", at + "the readings are hidden"); b.Set("n", 3).Wait(0.05); Is(b.Read("Edge of the top cube") == "?", at + "cube 3 is hidden");
+                foreach (var w in b.E.Questions)
+                {
+                    w.Show?.Invoke(); b.Wait(0.05); if (w.Number == "1.4") Is(b.Read("Height") == "?" && !b.E.Scene.Signs.Any(s => s.Visible && s.Text == $"{Quest.Text.Num(high, 2)} cm"), at + "the height is hidden");
+                    Bench.Answer(w); w.Prove?.Invoke(); b.Wait(0.05);
+                    if (w.Number == "1.3") Close(NumbersList(b.Read("Edge of the top cube"))[0], ribbon / 4, 0.0051, at + "the cube with the ribbon");
+                    if (w.Number == "1.4") { Close(Drawn().Last().high, high * unit, 0.001, at + "the height of the tower"); Close(NumbersList(b.Read("Height"))[0], high, 0.0051, at + "the reading of the height"); }
+                    if (w.Number == "1.6") { var row = Drawn(); for (int i = 1; i < 5; i++) Close(Math.Pow(row.OrderByDescending(x => x.wide).ElementAt(i - 1).wide / row.OrderByDescending(x => x.wide).ElementAt(i).wide, 2), rule.At(_ => i + 1) / rule.At(_ => i), 1e-6, at + "the areas of the loose cubes"); }
+                }
+            }
+        });
+        yield return ("exam-patterns-two-in-one: the answers are right when every pipe and every light is counted", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                const string id = "exam-patterns-two-in-one", mixed = "An unknown from the sum of a mixed pattern", same = "Two sequences with the same first term", powers = "The terms that are not powers of another number"; var b = new Bench(id, seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double Model(string concept) => Expr.Read(b.Q(concept).Reply.Model).Value;
+                // Go on with the row pipe by pipe, for any x: a blue pipe comes from the blue one before it, and an orange pipe from the orange one before it.
+                var six = AlgebraIn(e.Problem[1])[0].Split('=')[1].Split(';').Take(6).Select(s => Expr.Read(s)).ToArray();
+                double[] Garden(double x, int many) { var row = six.Select(s => s.At(_ => x)).ToList(); Close(row[4] - row[2], row[2] - row[0], 1e-9, at + "arithmetic"); Close(row[5] / row[3], row[3] / row[1], 1e-9, at + "geometric"); while (row.Count < many) { int i = row.Count; row.Add(i % 2 == 0 ? 2 * row[i - 2] - row[i - 4] : row[i - 2] * row[i - 2] / row[i - 4]); } return row.Take(many).ToArray(); }
+                var pair = b.Q("The next two terms of a mixed pattern").Reply; var terms = pair.Model.Split(';').Select(s => Expr.Read(s)).ToArray(); foreach (double v in new[] { 3.0, 17, 40 }) { Close(terms[0].At(_ => v), Garden(v, 8)[6], 1e-9, at + "P_7"); Close(terms[1].At(_ => v), Garden(v, 8)[7], 1e-9, at + "P_8"); }
+                Is(pair.Judge($"{Garden(0, 8)[6]} + x ; {Garden(0, 8)[7]}").Is == Judged.Right && pair.Judge($"x ; {Garden(0, 8)[7]}") is var half && half.Is == Judged.Wrong && half.Part == 0.5 && pair.Judge("x + 1").Is == Judged.Unread, at + "the marking of two terms");
+                int place = int.Parse(AlgebraIn(b.Q("A term with a large position").Ask)[0].Substring(2)); Close(Model("A term with a large position"), Garden(1, place)[place - 1], 1e-9, at + "the orange pipe");
+                var said = NumbersList(b.Q(mixed).Ask); int many = (int)said[0]; double total = said[1]; var fits = Enumerable.Range(1, 200).Where(v => Math.Abs(Garden(v, many).Sum() - total) < 1e-6).ToArray(); Is(fits.Length == 1 && fits[0] == Model(mixed) && Garden(fits[0], many).All(v => v >= 1) && place <= many, at + "x");
+                // The two rows: add the pipes one by one, for every a.
+                var ask = AlgebraIn(b.Q(same).Ask); double d = Expr.Read(ask[1].Split('=')[1]).Value, r = Expr.Read(ask[2].Split('=')[1]).Value; var plain = NumbersList(b.Q(same).Ask.Substring(b.Q(same).Ask.IndexOf("The sum of"))); int first = (int)plain[0];
+                double More(double one) { double s = 0, p = one, q = one; for (int i = 0; i < first; i++) { s += p; p += d; } for (int i = 0; i < 300; i++) { s -= q; q *= r; } return s; } var starts = Enumerable.Range(1, 300).Where(v => Math.Abs(More(v) - plain[1]) < 1e-6).ToArray(); Is(starts.Length == 1 && starts[0] == Model(same), at + "a");
+                // The light show: try for every number if it is a power.
+                var rule = Expr.Read(AlgebraIn(b.Q(powers).Ask)[1].Split('=')[1]); var text = b.Q(powers).Ask; int four = (int)NumbersList(text).Last(), steps = (int)NumbersList(text.Substring(text.IndexOf("The show has")))[0]; bool Power(long v) { while (v % four == 0) v /= four; return v == 1; } long yellow = 0; for (int i = 1; i <= steps; i++) { long v = (long)Math.Round(rule.At(_ => i)); if (!Power(v)) yellow += v; } Is(yellow == Model(powers), at + "the yellow lights");
+                foreach (var w in b.E.Questions) foreach (var slip in w.Slips) { Is(w.Reply.Judge(slip.Typed()).Is == Judged.Wrong, at + slip.Code); Is(w.Reply.Same(slip.Typed(), slip.Typed()), at + "the slip is found: " + slip.Code); }
+                if (seed > 40) continue;
+                // The pipes in the scene: 48 corners for each one. The row and the two groups have the same pipes.
+                (double at, double high)[] Pipes(int s) => Enumerable.Range(0, b.E.Scene.Shapes[s].Points.Length / 144).Select(k => { var c = b.E.Scene.Shapes[s].Points.Skip(144 * k).Take(144).ToArray(); return (c.Where((_, i) => i % 3 == 0).Take(12).Average(), c.Where((_, i) => i % 3 == 1).Max()); }).ToArray();
+                void Same(double x, string what) { var row = Garden(x, many); var blue = Pipes(0); var orange = Pipes(1); Is(blue.Length == (many + 1) / 2 && orange.Length == many / 2, at + "the number of pipes" + what); double unit = blue[0].high / row[0]; for (int i = 0; i < many; i++) Close((i % 2 == 0 ? blue : orange)[i / 2].high, Math.Max(row[i] * unit, 0.02), 1e-6, at + "a pipe" + what); }
+                b.Set("x", 100).Set("n", many).Wait(0.05); if (Garden(100, many).All(v => v > 0)) Same(100, " in the row"); Is(Pipes(0)[1].at > Pipes(1)[0].at, at + "they take turns"); b.Press("sort").Wait(2); Is(Pipes(0).Max(p => p.at) < Pipes(1).Min(p => p.at), at + "they are sorted"); Is(b.E.Scene.Signs.Count(s => s.Visible && s.Text == "?") == many - 6, at + "the hidden lengths");
+                foreach (var w in b.E.Questions)
+                {
+                    w.Show?.Invoke(); b.Wait(0.05); Bench.Answer(w); w.Prove?.Invoke(); b.Wait(2);
+                    if (w.Number == "1.3") Same(fits[0], " with x");
+                    if (w.Number == "1.4") { var blue = Pipes(0); var orange = Pipes(1); double unit = blue[0].high / starts[0]; Close(orange[0].high, blue[0].high, 1e-9, at + "the same first pipe"); for (int i = 0; i < 8; i++) { Close(blue[i].high, (starts[0] + d * i) * unit, 1e-6, at + "row A"); Close(orange[i].high, Math.Max(starts[0] * Math.Pow(r, i) * unit, 0.02), 1e-6, at + "row B"); } }
+                    if (w.Number == "1.5") { long square = 0, other = 0; for (int i = 1; rule.At(_ => i) <= (four == 4 ? 130 : 250); i++) { long v = (long)Math.Round(rule.At(_ => i)); if (Power(v)) square += v; else other += v; } int Lamps(string colour) => b.E.Scene.Shapes.Where(s => s.Visible && s.Colour == colour).Sum(s => s.Points.Length / 72); Is(Lamps("F8FAFC") == square && Lamps("FBBF24") == other, at + "the lights in the scene"); }
+                }
+            }
+        });
     }
 }
