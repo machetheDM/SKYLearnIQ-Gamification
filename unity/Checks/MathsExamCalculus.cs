@@ -190,6 +190,56 @@ public static partial class LabTests
                 Fresh(); Miss(q[0], $"x = {N(z[0])} or x = {N(z[1] + 2)} or x = {N(z[2])}"); Follows(Between(z[1] + 2, bend));
             }
         });
+        yield return ("exam-calculus-shifted-cubic: the answers agree with the curve on the wall, measured another way", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-shifted-cubic", seed); var e = (ExamProblem)b.E; var q = e.Questions; string at = $"seed {seed}: "; var of = Expr.Read(Notation.Split(e.Problem[1])[1].Split('=')[1]); double F(double x) => of.At(_ => x);
+                // The turning points of a curve, by walking along it.
+                List<(double x, double y)> Turns(Func<double, double> f) { var all = new List<(double, double)>(); for (int i = -48; i <= 48; i++) { double x = i / 4.0, u = f(x - 0.004), v = f(x), w = f(x + 0.004); if ((v - u) * (w - v) < 0) all.Add((x, v)); } return all; }
+                var turns = Turns(F); var given = Notation.Split(e.Problem[2]).Where(m => m.StartsWith("D(") || m.StartsWith("E(")).Select(m => NumbersIn(m.Substring(1))).ToArray(); Is(turns.Count == 2 && given.Length == 2, at + "two turning points"); for (int i = 0; i < 2; i++) { Close(turns[i].x, given[i].Item1, 1e-9, at + "D or E"); Close(turns[i].y, given[i].Item2, 1e-9, at + "D or E"); }
+                var slope = Expr.Read(q[0].Reply.Model.Split('=')[1]); for (double x = -6; x < 6; x += 0.7) Close(slope.At(_ => x), (F(x + 1e-4) - F(x - 1e-4)) / 2e-4, 1e-4, at + "the derivative");
+                var (zero, cuts) = NumbersIn(q[1].Reply.Model); Is(zero == 0 && Math.Abs(F(0) - cuts) < 1e-9 && cuts != 0, at + "the y-intercept");
+                var (fx, fy) = NumbersIn(q[2].Reply.Model); var over = Turns(x => -F(x)); Close(over[0].x, fx, 1e-9, at + "the image of D"); Close(over[0].y, fy, 1e-9, at + "the image of D"); string moved = Notation.Split(q[3].Ask).First(m => m.StartsWith("y =")); var inside = Expr.Read(moved.Substring(moved.IndexOf("f(") + 1)); double M(double x) => F(inside.At(_ => x)); var (sx, sy) = NumbersIn(q[3].Reply.Model); var slid = Turns(M); Close(slid[1].x, sx, 1e-9, at + "the image of E"); Close(slid[1].y, sy, 1e-9, at + "the image of E");
+                // The line through P: it makes a right angle with a very short piece of the curve.
+                var (px, py) = NumbersIn(Notation.Split(q[4].Ask).First(m => m.StartsWith("P(")).Substring(1)); Close(F(px), py, 1e-9, at + "P is on the curve"); var right = Expr.Read(q[4].Reply.Model.Split('=')[1]); Close(right.At(_ => px), py, 1e-9, at + "through P"); Close(1 + (right.At(_ => 1) - right.At(_ => 0)) * (F(px + 1e-4) - F(px - 1e-4)) / 2e-4, 0, 1e-5, at + "a right angle");
+                // The tangent: the angle is right, it touches the curve once and cuts it once, and it touches at the place in the text.
+                string ask = q[5].Ask; double angle = double.Parse(System.Text.RegularExpressions.Regex.Match(ask, @"([0-9]+,[0-9]+)°").Groups[1].Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); var tan = Expr.Read(q[5].Reply.Model.Split('=')[1]); double m2 = tan.At(_ => 1) - tan.At(_ => 0), turned = Math.Atan2(m2, 1) * 180 / Math.PI; Close(turned < 0 ? turned + 180 : turned, angle, 0.0051, at + "the angle"); Close(Math.Round(Math.Tan(angle * Math.PI / 180)), m2, 1e-9, at + "the rounded gradient");
+                var touch = Turns(x => F(x) - tan.At(_ => x)).Where(p => Math.Abs(p.y) < 1e-6).ToArray(); Is(touch.Length == 1, at + "it touches once"); double place = touch[0].x; Is(ask.Contains("left of D") ? place < given[0].Item1 : ask.Contains("right of E") ? place > given[1].Item1 : ask.Contains("where `x <") ? place < NumbersList(Notation.Split(ask).First(s => s.StartsWith("x <")))[0] : place > NumbersList(Notation.Split(ask).First(s => s.StartsWith("x >")))[0], at + "where it touches");
+                var range = NumberLine.Read(q[6].Reply.Model); int left = q[6].Ask.Contains("ONE negative") ? 1 : 2; Is(q[6].Ask.Contains(moved.Substring(4)), at + "the same slide"); var wall = Enumerable.Range(0, 1401).Select(i => M(-14 + i / 50.0 + 0.0031)).ToArray();
+                for (int k = -45; k <= 45; k++) { int minus = 0, plus = 0; for (int i = 0; i < 1400; i++) if ((wall[i] - k) * (wall[i + 1] - k) < 0) { if (i < 700) minus++; else plus++; } if (k != Math.Round(M(0)) && k != turns[0].y && k != turns[1].y) Is(range.Has(k) == (minus == left && plus == 3 - left), $"{at}k = {k}: {minus} negative and {plus} positive"); } Is(!range.Has(M(0)) && !range.Has(turns[0].y) && !range.Has(turns[1].y), at + "the ends of the interval");
+                foreach (var w in q.Where(w => w.Reply != null)) foreach (var slip in w.Slips) Is(w.Reply.Judge(slip.Typed()).Is == Judged.Wrong, at + w.Number + " " + slip.Code);
+                Is(b.AnswerAll() == 20, at + "20 marks"); seen.Add(e.Problem[1] + q[7].Ask);
+            }
+            Is(seen.Count > 100, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-calculus-shifted-cubic: the drawing of g is marked point by point, from the facts alone", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                Bench b = null; Question w = null; void Fresh() { b = new Bench("exam-calculus-shifted-cubic", seed); w = b.E.Questions.Last(); } Fresh(); string at = $"seed {seed}: "; var facts = Notation.Split(w.Ask); double Of(string m) => NumbersList(m.Substring(m.IndexOf('(')))[0];
+                // Build the cubic from the zeros, with either sign, and keep the one that goes up or down where the text says so.
+                var zeros = facts.Where(m => m.StartsWith("g(") && m.EndsWith("= 0")).Select(Of).ToArray(); var level = facts.Where(m => m.StartsWith("g'(") && m.EndsWith("= 0") && !m.Contains("x")).Select(Of).ToArray(); double twice = zeros.Intersect(level).Single(), once = zeros.Except(level).Single(), other = level.Except(zeros).Single(); string sign = facts.First(m => m.StartsWith("g'(x) ") && !m.EndsWith("= 0")); var part = NumberLine.Read(facts.First(m => m.Contains("< x <"))); double G(double x, int s) => s * (x - twice) * (x - twice) * (x - once);
+                var fits = new[] { 1, -1 }.Where(s => { for (double x = -9.05; x < 9; x += 0.1) if ((G(x + 0.001, s) > G(x - 0.001, s)) != (part.Has(x) == sign.Contains(">"))) return false; return true; }).ToArray(); Is(fits.Length == 1, at + "one graph fits all the facts"); double high = Math.Sign(G(other, fits[0])) * 10;
+                void Put(string p, double x, double y = 0) { b.Pick("mode", "Draw stencil g").Pick("point", p); b.Set("px", x); if (p != "A") b.Set("py", y); }
+                void Ends(int got, string code) { w.CheckDrawing(); Is(!w.Closed && w.Codes.Last() == code, $"{at}{code}, but it says {w.Feedback}"); w.CheckDrawing(); Is(w.Closed && w.Got == got, $"{at}{code} gave {w.Got}"); }
+                Put("A", once); Put("B", twice); Put("C", other, high); b.Wait(0.05); foreach (var p in b.E.Scene.Shapes.Where(s => s.Colour == "B45309" && s.Visible && s.Points.Length > 600)) for (int i = 0; i + 2 < p.Points.Length; i += 3) { var (x, y) = b.E.Scene.Planes[0].Of(new V3(p.Points[i], p.Points[i + 1], 0)); if (Math.Abs(G(x, fits[0])) > 1 && Math.Abs(y) > 1 && Math.Abs(x) < 6) Is(G(x, fits[0]) * y > 0, $"{at}the drawing at {x} is {y}"); }
+                w.CheckDrawing(); Is(w.Got == 4, at + "by hand: " + w.Feedback); Fresh(); Put("A", once); Put("C", twice); Put("B", other, high); w.CheckDrawing(); Is(w.Got == 4, at + "B and C exchanged");
+                Fresh(); Put("A", once); Put("B", twice); Put("C", other, -high); Ends(2, "upside-down"); Fresh(); Put("A", other); Put("B", twice); Put("C", once, high); Ends(1, "intercept"); Fresh(); Put("A", twice); Put("B", once); Put("C", other, high); Ends(1, "intercept"); Fresh(); b.Pick("mode", "Draw stencil g"); w.CheckDrawing(); Is(!w.Correct, at + "the first drawing");
+            }
+        });
+        yield return ("exam-calculus-shifted-cubic: the scene keeps the new points to itself, and a wrong derivative earns the marks after it", () =>
+        {
+            for (int seed = 1; seed <= 14; seed++)
+            {
+                var b = new Bench("exam-calculus-shifted-cubic", seed); string at = $"seed {seed}: "; var q = b.E.Questions; var plane = b.E.Scene.Planes[0]; string Names() => string.Join(" ", b.E.Scene.Signs.Where(s => s.Visible).Select(s => s.Text));
+                b.Set("slide", 2).Wait(0.1); Is(!plane.Numbers && !Names().Contains(";"), at + "the slide shows numbers"); b.Set("slide", 0).Press("turn").Wait(3); Is(!plane.Numbers && !Names().Contains(";"), at + "the flip shows numbers"); b.Press("turn").Wait(3); Is(plane.Numbers && Names().Contains(";"), at + "the first position");
+                foreach (var w in q) { w.Show?.Invoke(); b.Wait(2); string say = b.E.Message; if (w.Number == "1.4") Is(!say.Contains(w.Reply.Model), at + "1.4 is shown"); Bench.Answer(w); w.Prove?.Invoke(); b.Wait(2); if (w.Number is "1.3" or "1.4") { var (x, y) = NumbersIn(w.Reply.Model); Is(b.E.Scene.Signs.Any(s => s.Visible && s.Text.Contains($"({Exact.Num(x)} ; {Exact.Num(y)})")), at + "the image in the scene of " + w.Number + ": " + Names()); } }
+                // f'(x) with a wrong middle term: the gradient at P, and then the perpendicular line, follow from it.
+                b = new Bench("exam-calculus-shifted-cubic", seed); q = b.E.Questions; string wrong = q[0].Reply.Model.Split('=')[1] + " + 7"; q[0].Type(wrong); q[0].Type(wrong); Is(q[0].Missed, at + "7 more is wrong"); var (px, py) = NumbersIn(Notation.Split(q[4].Ask).First(m => m.StartsWith("P(")).Substring(1)); double m1 = Expr.Read(wrong).At(_ => px); if (m1 == 0) continue; q[4].Type($"y = -1/({Exact.Num(m1)}) * (x - ({Exact.Num(px)})) + ({Exact.Num(py)})"); Is(q[4].Got == 3 && q[4].Codes[0] == "follow-through", at + "the line follows: " + q[4].Feedback);
+            }
+        });
         yield return ("exam-calculus-cubic-concave: the answers agree with the two strips, measured another way", () =>
         {
             var seen = new HashSet<string>(); int ups = 0;

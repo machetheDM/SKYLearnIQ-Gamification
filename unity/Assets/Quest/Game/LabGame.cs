@@ -26,7 +26,7 @@ namespace Quest
             view = new GameObject("Bench").AddComponent<LabView>();
             var document = gameObject.AddComponent<UIDocument>();
             document.panelSettings = panel;
-            screen = new LabScreen(document.rootVisualElement, Application.CanStreamedLevelBeLoaded("Momentum")) { Progress = new LabProgress() };
+            screen = new LabScreen(document.rootVisualElement, Application.CanStreamedLevelBeLoaded("Momentum")) { Progress = new LabProgress(), Papers = new LabPapers() };
             screen.ViewChanged += view.SetView;
             screen.Turned += view.Turn;
             screen.Zoomed += view.Zoom;
@@ -37,6 +37,7 @@ namespace Quest
             screen.Opened += Open;
             screen.Again += () => Open(experiment.Id);
             screen.Left += Home;
+            screen.Showed += Show;
             screen.ToProgress += () => { Home(); screen.ShowProgress(); };
             screen.CrashLab += () => SceneManager.LoadScene("Momentum");
             screen.Copied += text => GUIUtility.systemCopyBuffer = text;
@@ -54,6 +55,14 @@ namespace Quest
             screen.ShowExperiment(experiment);
         }
 
+        /// <summary>A problem of a mock paper, or null for a page without a scene.</summary>
+        void Show(Lab.Experiment e) { last = ""; experiment = e; view.Open(e?.Scene); }
+
+        // The learner may close the app at any time.
+        void OnApplicationPause(bool away) { if (away) screen?.SavePaper(); }
+        void OnApplicationFocus(bool here) { if (!here) screen?.SavePaper(); }
+        void OnApplicationQuit() => screen?.SavePaper();
+
         /// <summary>A tap on the apparatus works its control, just like the panel.</summary>
         void Tap(Vector2 at)
         {
@@ -70,12 +79,13 @@ namespace Quest
         void Update()
         {
             screen.Fit(panel);
+            screen.Pass(Mathf.Min(Time.unscaledDeltaTime, 5f));
             if (experiment == null) return;
             var stage = screen.StageSize; experiment.Scene.View(stage.x, stage.y); screen.ShowStraighten(experiment.Subject == "Mathematics" && view.Turned);
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             for (float left = dt; left > 1e-5f; left -= 0.05f) experiment.Step(Mathf.Min(left, 0.05f));
             view.Draw(dt);
-            if ((wait += dt) > 0.15f) { wait = 0; screen.Refresh(); }
+            if ((wait += dt) > 0.15f) { wait = 0; screen.Refresh(true); }
         }
     }
 }

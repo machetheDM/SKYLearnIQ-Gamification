@@ -100,7 +100,7 @@ namespace Quest.Lab
         /// <summary>There is an answer, whether it is right or not.</summary>
         public bool Answered => Reply != null || IsNumber ? !string.IsNullOrWhiteSpace(Typed) : Steps != null ? Placed.Length > 0 : Gaps != null ? Gaps.Picks.Any(p => p >= 0) : Check != null ? Drawing != "" : IsMany ? Chosen.Length > 0 : Picked >= 0;
         /// <summary>False when a typed answer has a mistake in its form, such as an open bracket, so that it can't be marked. It doesn't say if an answer is right.</summary>
-        public bool CanRead { get { if (!Answered || Reply == null) return true; var v = Reply.Judge(Typed); return v.Is != Judged.Unread || v.Rewrite; } }
+        public bool CanRead { get { if (!Answered || Reply == null) return !Answered || !IsNumber || Read(Typed, out _); var v = Reply.Judge(Typed); return v.Is != Judged.Unread || v.Rewrite; } }
 
         /// <summary>Takes a sealed answer away.</summary>
         public void Clear()
@@ -192,10 +192,16 @@ namespace Quest.Lab
             Mark(Near(right), Slips.FirstOrDefault(s => s.Value != null && Near(s.Value())));
         }
 
+        /// <summary>
+        /// Whether the answer follows from the learner's own wrong answer to an earlier question. An earlier answer can be anything, such as a number of 300 digits,
+        /// and then nothing follows from it.
+        /// </summary>
+        bool Follows() { try { return Follow?.Invoke() is Reply mine && mine.Judge(Typed).Is == Judged.Right; } catch (Exception) { return false; } }
+
         void MarkReply()
         {
             var v = Reply.Judge(Typed);
-            if (v.Is == Judged.Wrong && Follow?.Invoke() is Reply mine && mine.Judge(Typed).Is == Judged.Right)
+            if (v.Is == Judged.Wrong && Follows())
             {
                 Codes.Add("follow-through"); Helps.Add(""); Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true;
                 Feedback = "Your method is right for your earlier answer, so you get the marks. With the right earlier answer it is worked out below.";

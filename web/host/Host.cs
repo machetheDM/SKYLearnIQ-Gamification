@@ -20,9 +20,14 @@ public static partial class Host
     [JSExport]
     public static string Open(string id, int seed)
     {
-        e = Catalogue.Open(id, seed); sent.Clear();
+        e = Catalogue.Open(id, seed); return Info();
+    }
+
+    static string Info()
+    {
+        sent.Clear();
         return Obj(("id", S(e.Id)), ("title", S(e.Title)), ("topic", S(e.Topic)), ("subject", S(e.Subject)), ("kind", S(e.Kind.ToString())), ("aim", S(e.Aim)), ("paper", N(e.PaperNumber)), ("name", S(e.KindName)),
-            ("method", Arr(e.Method.Select(S))), ("safety", Arr(e.Safety.Select(S))), ("model", S(e.Model)), ("sheet", Arr(e.DataSheet.Select(S))), ("problem", Arr(((e as ExamProblem)?.Problem ?? new string[0]).Select(S))), ("past", Arr(((e as ExamProblem)?.PastPapers ?? new string[0]).Select(S))),
+            ("method", Arr(e.Method.Select(S))), ("safety", Arr(e.Safety.Select(S))), ("model", S(e.Model)), ("sheet", Arr(e.DataSheet.Select(S))), ("problem", Arr(((e as ExamProblem)?.Paragraphs ?? new string[0]).Select(S))), ("past", Arr(((e as ExamProblem)?.PastPapers ?? new string[0]).Select(S))),
             ("variables", Arr(e.Variables.Select(v => Arr(new[] { S(v.name), S(v.value) })))), ("room", S(e.Scene.Room)),
             ("models", Arr(e.Scene.Props.Select(p => p.Model.Name).Distinct().Select(S))), ("columns", Arr(e.Table.Columns.Select(c => S(c.Heading)))));
     }
@@ -47,6 +52,7 @@ public static partial class Host
             else q.Pick(int.Parse(value));
             return;
         }
+        if (kind == "clear") { e.Questions[int.Parse(id)].Clear(); return; }      // only in a mock paper
         var c = e.Controls.FirstOrDefault(x => x.Id == id);
         if (c == null || !c.Visible() || !c.Enabled()) return;
         if (c is LabSlider s) { if (kind == "nudge") s.Set(s.Value + s.Step * double.Parse(value, CultureInfo.InvariantCulture)); else s.Set(double.Parse(value, CultureInfo.InvariantCulture)); }
@@ -178,6 +184,44 @@ public static partial class Host
     [JSExport]
     public static string Weak() => Obj(("done", N(progress.Attempts.Count)), ("weak", Arr(progress.Weak().Select(w => Obj(("topic", S(w.Topic)), ("concept", S(w.Concept)), ("mistake", S(w.Mistake)), ("from", S(w.FromTitle)),
         ("open", S(w.Open)), ("activity", S(w.Activity)), ("problem", S(w.Problem)), ("activityTitle", S(Teaches.Title(w.Activity))), ("problemTitle", S(w.Problem == "" ? "" : Teaches.Title(w.Problem))))))));
+
+    // ---- mock papers. One paper is open here, and the page keeps its text on the device.
+    static MockPaper paper;
+
+    [JSExport]
+    public static string PaperNotice() => MockPaper.Notice;
+    [JSExport]
+    public static void PaperMake(int number, int seed) => paper = MockPaper.Make(number, seed);
+    /// <summary>Opens a paper that the page kept. False when it can't be read, and then nothing changes.</summary>
+    [JSExport]
+    public static bool PaperRead(string text) { var p = MockPaper.FromText(text); if (p != null) paper = p; return p != null; }
+    [JSExport]
+    public static string PaperText() => paper.ToText();
+    /// <summary>The paper without the answers. It has marks only after it is handed in.</summary>
+    [JSExport]
+    public static string Paper()
+    {
+        string Rows((string name, int got, int marks)[] rows) => Arr((paper.Done ? rows : rows.Take(0)).Select(r => Arr(new[] { S(r.name), N(r.got), N(r.marks) })));
+        return Obj(("n", N(paper.Number)), ("seed", N(paper.Seed)), ("left", N(paper.Left)), ("clock", S(paper.Clock)), ("done", B(paper.Done)), ("up", B(paper.TimeUp)), ("got", N(paper.Got)), ("total", N(paper.Total)), ("percent", N(paper.Percent)),
+            ("result", S(paper.Done ? paper.Result() : "")), ("topics", Rows(paper.Topics)), ("levels", Rows(paper.Levels)),
+            ("parts", Arr(paper.Parts.Select(p => Obj(("n", N(p.Number)), ("title", S(p.Problem.Title)), ("marks", N(p.Marks)), ("got", N(p.Got)))))));
+    }
+    /// <summary>The questions of one problem: number, answered or not, and if the answer can be read.</summary>
+    [JSExport]
+    public static string PaperQuestions(int i) => Arr(paper.Parts[i].Questions.Select(q => { if (q.Sealed && q.Check != null) q.CheckDrawing(); return Obj(("at", S(q.Number)), ("on", B(q.Answered)), ("ok", B(paper.Done || q.CanRead))); }));
+    /// <summary>Puts one problem of the paper on the page, as Open does.</summary>
+    [JSExport]
+    public static string PaperOpen(int i) { e = paper.Parts[i].Problem; return Info(); }
+    /// <summary>Moves the clock on, and gives the seconds that are left. At 0 the paper is handed in.</summary>
+    [JSExport]
+    public static double PaperTick(double seconds) { paper.Tick(seconds); return paper.Left; }
+    [JSExport]
+    public static string PaperClock() => paper.Clock;
+    [JSExport]
+    public static void PaperHandIn() => paper.HandIn();
+    /// <summary>Adds the marked paper to the learner's progress once, and returns the text of the progress.</summary>
+    [JSExport]
+    public static string PaperAdd(string day) { paper.AddTo(progress, Day(day)); return progress.ToText(); }
 
     // ---- JSON
     static string N(double v) => Math.Round(v, 5).ToString("R", CultureInfo.InvariantCulture);
