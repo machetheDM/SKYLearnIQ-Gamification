@@ -65,10 +65,6 @@ were read by a program from scans, so a count can be one or two too low.
 Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 marks. The ids are proposals. Start each new problem with 5 to
 6 marks of Level 1 (see "Marks" below).
 
-**10. Optional. New: exam-trig-exact-values.** Values without a calculator: a product tan 1° · tan 2° · … · tan 89°; sin 10° in k; half angles in p with 45°; where sin² x + cos² x = 1 and tan x = sin x/cos x come from (Level 1, shown and never asked).
-
-**12. Optional. Change exam-statistics-deviation and histogram-to-ogive.** What a smaller standard deviation says when two sets are compared (November 2020; Level 3), the variance (only move-the-mean 3 asks it), and drawing a frequency polygon (only one point is read now). Add a question of Level 4: statistics has 6 %.
-
 **13. Optional. Build kite-sticks (planned before).** The properties and tests of quadrilaterals. These reasons are nowhere in the lab: opp sides of quad || or =, opp ∠s of quad =, diags of quad bisect each other, pair of opp sides = and ||, diag bisects area of ||m, sides of rhombus, sides of square, diags of rect. Also nowhere: "adj ∠s supp" and AAS.
 
 Accepted reasons that the learner sees only in a worked answer, and never chooses: vert opp ∠s =; alt ∠s with ||; Pythagoras and its converse; line through midpt || to 2nd side; ||| Δs; Sides of Δ in prop; chord subtends 90°; Tans from same pt;
