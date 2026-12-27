@@ -116,6 +116,7 @@ namespace Quest.Lab
             Add("exam-trig-two-dimensions", "triangle-rules");
             Add("exam-trig-tower-letters", "tower-two-observers");
             Add("exam-trig-net-stage", "tower-two-observers", "triangle-rules: Proof of the cosine rule | A quadratic equation from the cosine rule");
+            Add("exam-trig-conditions", "general-solution-coil", "wave-printer: Range of a trigonometric function | Period | Vertical distance between two graphs | Where the distance between two trigonometric graphs is greatest");
             // ---- Euclidean geometry
             Add("exam-euclid-chord-lengths", "chord-and-centre", "angle-at-centre: Angle in a semicircle");
             Add("exam-euclid-circle-angles", "angle-at-centre", "cyclic-quad-hinges: Opposite angles of a cyclic quadrilateral | Exterior angle of a cyclic quadrilateral");

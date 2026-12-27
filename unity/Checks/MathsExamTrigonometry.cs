@@ -512,6 +512,51 @@ public static partial class LabTests
                 b = new Bench("exam-trig-net-stage", seed); q = b.E.Questions; kc = Expr.Read(q[3].Reply.Model).Value + 0.5; Mine(q[3], kc); ak = Expr.Read(q[2].Reply.Model).Value; angle = Math.Acos(1 - kc * kc / (2 * ak * ak)) / D; if (Math.Abs(angle - Expr.Read(q[4].Reply.Model).Value) > 0.2 && !new[] { angle }.Any(double.IsNaN)) { var exact = Math.Sqrt(Math.Pow(NumbersList(((ExamProblem)b.E).Problem[1])[0] / times, 1) * (1 + times * times)); Mine(q[4], Math.Acos(1 - kc * kc / (2 * exact * exact)) / D); Is(q[4].Got == 4, $"{at}only KC was wrong: {q[4].Feedback}"); }
             }
         });
+        yield return ("exam-trig-conditions: a search finds every answer, and the balls and the light in the scene agree", () =>
+        {
+            const double rad = Math.PI / 180; var inv = System.Globalization.CultureInfo.InvariantCulture; var kinds = new HashSet<string>(); double Num1(string v) => double.Parse(v.Replace(',', '.').Replace('−', '-'), inv);
+            // The angles from 0° to 360° of a general solution, from its text.
+            List<double> Turn(string model) => model.Split(new[] { " or " }, StringSplitOptions.None).SelectMany(part => { var m = Regex.Matches(part, @"-?\d+(,\d+)?"); return Enumerable.Range(-3, 7).Select(i => Num1(m[0].Value) + i * Num1(m[1].Value)); }).Where(v => v >= 0 && v < 360).OrderBy(v => v).ToList();
+            void Same(List<double> found, List<double> said, string at) => Is(found.Count == said.Count && found.Zip(said, (u, v) => Math.Abs(u - v)).All(g => g < 0.0051), $"{at}: {string.Join(" ", found)} and {string.Join(" ", said)}");
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-conditions", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Is(e.Questions.Sum(x => x.Marks) == 22 && e.Questions.Where(x => x.Level == 1).Sum(x => x.Marks) == 5, at + "marks");
+                foreach (var x in e.Questions.Where(x => x.Reply != null)) foreach (var s in x.Slips) Is(x.Reply.Judge(s.Typed()).Is == Judged.Wrong, $"{at}{x.Number} {s.Code}: {s.Typed()}");
+                // 1.1 to 1.4, from the two formulas in the problem.
+                var words = Notation.Split(e.Problem[1]); var f = Expr.Read(words.First(w => w.StartsWith("f(x)")).Split('=')[1]); var g = Expr.Read(words.First(w => w.StartsWith("g(x)")).Split('=')[1]); double F(double t) => f.At(_ => t); double PQ(double t) => F(t) - g.At(_ => t);
+                var degrees = Enumerable.Range(0, 361).ToArray(); double least = degrees.Min(t => F(t)), most = degrees.Max(t => F(t)); Is(b.Q("Range of a trigonometric function").Reply.Judge($"[{least:0};{most:0}]").Is == Judged.Right, at + "range"); Is(degrees.All(t => Math.Abs(F(t + 180) - F(t)) < 1e-9) && Math.Abs(F(90) - F(0)) > 1, at + "period"); Is(degrees.Min(t => PQ(t)) > 0.9, at + "Q is always below P");
+                var length = b.Q("Vertical distance between two graphs"); Close(Expr.Read(length.Reply.Model).Value, PQ(double.Parse(Regex.Match(length.Ask, @"(\d+)°").Groups[1].Value)), 1e-9, at + "PQ");
+                var top = b.Q("Where the distance between two trigonometric graphs is greatest"); var ends = Regex.Matches(top.Ask, @"\d+(?=°)"); double lo = double.Parse(ends[0].Value), hi = double.Parse(ends[1].Value), best = lo; for (double t = lo; t <= hi; t += 0.01) if (PQ(t) > PQ(best)) best = t;
+                Is(best > lo + 1 && best < hi - 1, at + "the longest cord is inside the interval"); Close(Num1(top.Reply.Model), best, 0.02, at + "the longest cord"); kinds.Add("PQ" + (words.First(w => w.StartsWith("g(x)")).Contains("sin") ? "sin" : "cos") + lo + hi);
+                // 1.5: the equation, all its solutions, and those with cos x < 0.
+                var only = b.Q("Show that there is only one solution"); var parts = Notation.Split(only.Ask); var two = parts[1].Split('=').Select(Expr.Read).ToArray(); var found = AnglesWhere(t => Math.Cos(t * rad) * (two[0].At(_ => t) - two[1].At(_ => t)), -0.13, 360.2); Is(found.Count == 2, at + parts[1]);
+                double sin = Expr.Read(parts[3].Split('=')[1]).Value; Is(found.All(t => Math.Abs(Math.Sin(t * rad) - sin) < 1e-6), at + parts[3]); bool Fits(string line) { var p = Notation.Split(line)[1].Split('=').Select(Expr.Read).ToArray(); return found.All(t => Math.Abs(p[0].At(_ => t) - p[1].At(_ => t)) < 1e-5); }
+                foreach (var x in only.Steps.Lines.Take(5)) Is(Fits(x), at + x); Is(!Fits(only.Steps.Extra[0]), at + only.Steps.Extra[0]); Is(only.Steps.Lines[5].Contains(parts[3]) && only.Steps.Lines[6].Contains(parts[3]) && !only.Steps.Extra[1].Contains(parts[3]), at + "the last lines"); kinds.Add("light" + parts[1]);
+                var general = b.Q("General solution with a condition"); Same(found.Where(t => Math.Cos(t * rad) < 0).ToList(), Turn(general.Reply.Model), at + general.Reply.Model);
+                // 1.6: every angle where three equal steps are possible, without those where all the steps are 0.
+                var line = b.Q("Group four terms, and then use tan"); var three = Notation.Split(line.Ask).Where((_, i) => i == 1 || i == 3 || i == 5).Select(Expr.Read).ToArray(); double T(int i, double t) => three[i].At(_ => t); var steps = AnglesWhere(t => T(0, t) + T(2, t) - 2 * T(1, t), -0.13, 360.1);
+                var some = steps.Where(t => Math.Abs(T(1, t) - T(0, t)) > 1e-3).ToList(); Is(steps.Count == 2 && some.Count == 2, $"{at}{steps.Count} and {some.Count}"); var flat = degrees.Take(360).Where(t => Math.Abs(T(0, t) + T(2, t) - 2 * T(1, t)) < 1e-9).ToArray(); Is(flat.Length == 1 && Enumerable.Range(0, 3).All(i => Math.Abs(T(i, flat[0])) < 1e-9) && line.Slips[0].Typed().StartsWith($"x = {flat[0]}°"), at + "the level stick"); Same(some, Turn(line.Reply.Model), at + line.Reply.Model); kinds.Add("three" + Notation.Split(line.Ask)[1] + Notation.Split(line.Ask)[3]);
+                foreach (var t in some) { double d = T(1, t) - T(0, t); Close(T(2, t) - T(1, t), d, 1e-6, at + "equal steps"); }
+                if (seed > 40) continue;
+                // The scene. Balls and light are measured where they are drawn.
+                Prop[] Balls() => e.Scene.Props.Where(x => x.Model.Name == "TrigonometryArtBall" && x.Visible).ToArray(); double High(int i) => Balls()[i].At.Y - 3.9;
+                b.Pick("work", "Two balls").Set("turn", 40).Wait(4); double a1 = High(0) - High(1); b.Set("turn", 200).Wait(4); double a2 = High(0) - High(1); Close(a1 / a2, PQ(40) / PQ(200), 1e-6, at + "the cord in the scene");
+                b.Pick("work", "The light"); top.Show(); only.Show(); b.Wait(4); var lamp = e.Scene.Props.First(x => x.Model.Name == "TrigonometryArtLight"); var wall = e.Scene.Props.First(x => x.Model.Name == "TrigonometryArtWall");
+                double Apart(double t) { b.Set("turn", t).Wait(4); return (wall.At.X - lamp.At.X) * Math.Tan(lamp["Bar"].Turn.Z * rad) - High(0); } double before = Apart(Turn(general.Reply.Model)[0] - 3), after = Apart(Turn(general.Reply.Model)[0] + 3); Is(before * after < 0, at + "the light passes the ball");
+                b.Pick("work", "Three balls"); double Bend(double t) { b.Set("turn", t).Wait(4); return High(0) + High(2) - 2 * High(1); } Is(Balls().Length == 3 || Bend(10) is var _ && Balls().Length == 3, at + "three balls"); foreach (var t in some) Is(Bend(t - 3) * Bend(t + 3) < 0, at + "the stick passes the middle ball"); Close(Balls()[1].At.X * 2, Balls()[0].At.X + Balls()[2].At.X, 1e-9, at + "equal distances");
+                foreach (var x in e.Questions.Skip(3)) { x.Show(); double now = b.E.Controls.OfType<LabSlider>().First(c => c.Id == "turn").Value; Is(new[] { best }.Concat(found).Concat(some).Where((_, i) => x.Number == "1.4" ? i == 0 : x.Number == "1.6" ? i > 2 : i == 1 || i == 2).Min(t => Math.Abs(t - now)) > 5, $"{at}{x.Number}: Show at {now}"); }
+            }
+            Is(kinds.Count(x => x.StartsWith("PQ")) == 5 && kinds.Count(x => x.StartsWith("light")) == 8 && kinds.Count(x => x.StartsWith("three")) >= 40, $"{kinds.Count} different questions");
+        });
+        yield return ("exam-trig-conditions: other forms are right", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-trig-conditions", seed); string at = $"seed {seed}: "; var general = b.Q("General solution with a condition").Reply; var line = b.Q("Group four terms, and then use tan").Reply; var inv = System.Globalization.CultureInfo.InvariantCulture; double First(Reply r) => double.Parse(Regex.Match(r.Model, @"\d+,\d+").Value.Replace(',', '.'), inv); string Two(double v) => v.ToString("0.00", inv).Replace('.', ',').Replace('-', '−');
+                double t = First(line); Is(line.Judge($"x = {Two(t)}° + k·360° or x = {Two(t + 180)}° + k·360°, k ∈ ℤ").Is == Judged.Right, at + "two parts of 360°"); Is(line.Judge($"x = {Two(t - 180)}° + k·180°").Is == Judged.Right, at + "a negative angle"); Is(general.Judge($"{Two(First(general))}° + 360°k").Is == Judged.Right, at + "k behind"); Is(general.Judge($"x = {Two(First(general) - 360)}° + k·360°, k ∈ ℤ").Is == Judged.Right, at + "a negative angle");
+                var range = b.Q("Range of a trigonometric function").Reply; var n = Regex.Matches(range.Model, @"-?\d+"); Is(range.Judge($"y ∈ [{n[0].Value} ; {n[1].Value}]").Is == Judged.Right && range.Judge($"{n[1].Value} ≥ y ≥ {n[0].Value}").Is == Judged.Right, at + "range"); var top = b.Q("Where the distance between two trigonometric graphs is greatest").Reply; Is(top.Judge("x = " + top.Model + "°").Is == Judged.Right, at + "with x = and °");
+            }
+        });
     }
 
     /// <summary>The places in the scene of the letters of a figure in three dimensions: the dots, in the order in which their names were made.</summary>

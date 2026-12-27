@@ -432,3 +432,53 @@ def TrigonometryCampChair():
     """A folding chair for a person who watches a film. It stands on the origin and looks along the blender axis y."""
     frame, cloth = mat("Paint", "64748B"), mat("Matte", "C2552D")
     join("Chair", [box("seat", (0.28, 0.26, 0.025), (0, 0, 0.24), cloth, 0.008), box("back", (0.28, 0.025, 0.24), (0, -0.14, 0.42), cloth, 0.008)] + [pipe("leg", [(s * 0.14, -0.14, 0.54), (s * 0.14, -0.14, 0.0)], 0.013, frame, 6) for s in (-1, 1)] + [pipe("leg", [(s * 0.14, 0.13, 0.24), (s * 0.14, 0.13, 0.0)], 0.013, frame, 6) for s in (-1, 1)])
+
+
+# ---- exam-trig-conditions: moving artworks in an art centre. The balls slide on rails in the plane y = 0; the floor is at z = 0.
+@model
+def TrigonometryArtRoom():
+    """Room: a bright art centre with a wooden floor. Everything stands behind y = 3."""
+    wall, wood, joint, frame = mat("Matte", "E9EDF2"), mat("Matte", "BFA27C"), mat("Matte", "A88B66"), mat("Matte", "4B5563")
+    join("Back", [box("wall", (160, 0.3, 80), (0, 7, 30), wall), box("skirt", (160, 0.1, 0.35), (0, 6.8, 0.17), mat("Matte", "CBD2DB"))])
+    join("Floor", [box("floor", (160, 9, 0.4), (0, 3.2, -0.2), wood), box("edge", (160, 0.1, 7), (0, -1.35, -3.5), mat("Matte", "8C7150"))] + [box("joint", (160, 0.02, 0.004), (0, y, 0.002), joint) for y in (0.6, 2.2, 3.8, 5.4)])
+    parts = []
+    for i, (x, w, h) in enumerate(((-24, 3.4, 4.2), (-18, 4.4, 3.0), (-12.2, 3.0, 4.0), (12.4, 3.2, 4.2), (18, 4.2, 3.0), (24, 3.2, 4.0))):
+        colours = (("C2552D", "F2B705", "1E3A8A"), ("0F766E", "FDE68A", "7F1D1D"), ("1D4ED8", "F97316", "F8FAFC"))[i % 3]
+        parts += [box("frame", (w + 0.25, 0.12, h + 0.25), (x, 6.78, 5.2), frame, 0.03), box("canvas", (w, 0.04, h), (x, 6.7, 5.2), mat("Matte", colours[2]))]
+        parts += [box("stripe", (w, 0.02, h * 0.16), (x, 6.67, 5.2 + h * (0.3 - 0.3 * k)), mat("Matte", colours[k % 2])) for k in range(3)]
+    join("Paintings", parts)
+
+
+@model
+def TrigonometryArtRail():
+    """A thin rail with a foot. It stands on the origin and is 7.3 high. A ball slides on it."""
+    steel = mat("Paint", "94A3B8")
+    join("Rail", [tube("rail", 0.045, 7.2, (0, 0.24, 3.7), steel, seg=12), tube("foot", 0.45, 0.1, (0, 0.24, 0.05), mat("Paint", "475569"), seg=28), tube("cap", 0.09, 0.08, (0, 0.24, 7.32), mat("Paint", "475569"), seg=14)])
+
+
+@model
+def TrigonometryArtBall():
+    """A ball that slides on a rail. Its middle is just behind the origin. Colour the part Ball."""
+    join("Ball", [ball("ball", 0.2, (0, 0.24, 0), mat("Paint", "F8FAFC"))])
+
+
+@model
+def TrigonometryArtMotor():
+    """The motor box of the artworks. The middle of its dial is the origin and the dial has a radius of 0.62. Turn the part Dial about z: its hand points right at 0."""
+    dark, white, red = mat("Paint", "334155"), mat("Paint", "F8FAFC"), mat("Paint", "7C3AED")
+    join("Box", [box("box", (1.6, 0.6, 1.6), (0, 0.55, 0), dark, 0.08), box("post", (0.7, 0.4, 1.5), (0, 0.6, -1.4), dark, 0.03)])
+    join("Dial", [tube("dial", 0.62, 0.06, (0, 0.2, 0), white, axis="Y", seg=48), box("hand", (0.56, 0.03, 0.07), (0.28, 0.15, 0), red), tube("pin", 0.08, 0.08, (0, 0.14, 0), dark, axis="Y", seg=16)] + [tube("mark", 0.035, 0.02, (0.52 * math.cos(math.radians(t)), 0.16, 0.52 * math.sin(math.radians(t))), dark, axis="Y", seg=10) for t in (90, 180, 270)], (0, 0, 0))
+
+
+@model
+def TrigonometryArtLight():
+    """A light bar that shines from both ends, red at the end x > 0 and blue at the other end. Turn the part Bar about z. The stand reaches 3.9 down to the floor."""
+    dark, steel = mat("Paint", "1E293B"), mat("Paint", "94A3B8")
+    join("Stand", [box("post", (0.14, 0.14, 3.8), (0, 0.55, -1.95), steel, 0.02), tube("base", 0.5, 0.08, (0, 0.55, -3.86), steel, seg=28)])
+    join("Bar", [box("bar", (0.9, 0.2, 0.2), (0, 0.24, 0), dark, 0.04), tube("end", 0.09, 0.1, (0.48, 0.24, 0), mat("Flat", "F87171"), axis="X", seg=16), tube("end", 0.09, 0.1, (-0.48, 0.24, 0), mat("Flat", "60A5FA"), axis="X", seg=16), tube("pin", 0.06, 0.06, (0, 0.12, 0), mat("Paint", "FACC15"), axis="Y", seg=14)], (0, 0, 0))
+
+
+@model
+def TrigonometryArtWall():
+    """A tall grey board that stands on edge, so that we see it as a strip. Its middle line is x = 0 and it is 7.2 high from the floor."""
+    join("Wall", [box("board", (0.16, 1.2, 7.1), (0, 1.1, 3.65), mat("Paint", "64748B"), 0.01), box("edge", (0.16, 0.06, 7.1), (0, 0.47, 3.65), mat("Matte", "64748B")), box("foot", (0.9, 1.0, 0.1), (0, 1.1, 0.05), mat("Paint", "475569"), 0.02)])

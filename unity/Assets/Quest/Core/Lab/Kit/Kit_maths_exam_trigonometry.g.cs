@@ -41,6 +41,12 @@ namespace Quest.Lab
             new Model("TrigonometryFilmScreen", new[] { "Cloth", "FootLeft", "FootRight", "Left", "Right" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryProjector", new[] { "Projector" }, new Dictionary<string, V3> {  }, new double[] {  }),
             new Model("TrigonometryCampChair", new[] { "Chair" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryArtRoom", new[] { "Back", "Floor", "Paintings" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryArtRail", new[] { "Rail" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryArtBall", new[] { "Ball" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryArtMotor", new[] { "Box", "Dial" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryArtLight", new[] { "Bar", "Stand" }, new Dictionary<string, V3> {  }, new double[] {  }),
+            new Model("TrigonometryArtWall", new[] { "Wall" }, new Dictionary<string, V3> {  }, new double[] {  }),
         };
     }
 }
