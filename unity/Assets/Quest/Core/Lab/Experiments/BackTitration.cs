@@ -264,6 +264,96 @@ namespace Quest.Lab
                 },
                 Working = () => new[] { $"n(HCl) used = 0,02 − {Num(LeftFound, 5)} = {Num(Added0 - LeftFound, 5)} mol", $"n(CaCO₃) = ½ × {Num(Added0 - LeftFound, 5)} = {Num((Added0 - LeftFound) / 2, 5)} mol", $"m = nM = {Num((Added0 - LeftFound) / 2, 5)} × 100 = {Num((Added0 - LeftFound) / 2 * M, 3)} g", $"Percentage = {Num((Added0 - LeftFound) / 2 * M, 3)} ÷ 1,00 × 100 = {Num(PurityFound, 1)} %" }
             });
+
+            Variations();
+        }
+
+        /// <summary>The ways the papers change the story: a diprotic acid, a base in excess, a pH in place of a titration, a sample
+        /// of a larger flask, and an unknown metal. The numbers are new for every learner, and each one comes out exactly.</summary>
+        void Variations()
+        {
+            // 1. A diprotic acid in excess. MgCO₃ + H₂SO₄ → MgSO₄ + H₂O + CO₂, then H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O.
+            double left1 = 0.001 * Random.Next(4, 9), v1 = 2 * left1 / 0.5 * 1000, used1 = 0.02 - left1, pct1 = used1 * 84 / 1.5 * 100;
+            Questions.Add(new Question
+            {
+                Concept = "A diprotic acid in excess", Marks = 5, Unit = "%", Within = 0.01,
+                Ask = $"1,5 g of impure magnesium carbonate is added to 40 cm³ of 0,5 mol·dm⁻³ H₂SO₄, which is in excess: MgCO₃ + H₂SO₄ → MgSO₄ + H₂O + CO₂. The acid that is left needs {Num(v1, 0)} cm³ of 0,5 mol·dm⁻³ NaOH: H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O. Calculate the percentage of MgCO₃ in the sample. M(MgCO₃) = 84 g·mol⁻¹.",
+                Answer = () => pct1,
+                Slips =
+                {
+                    new Slip { Code = "titration-ratio", Value = () => (0.02 - 2 * left1) * 84 / 1.5 * 100, Help = "H₂SO₄ is diprotic: one H₂SO₄ needs two NaOH. So the acid left is HALF the moles of NaOH." },
+                    new Slip { Code = "forgot-subtract", Value = () => left1 * 84 / 1.5 * 100, Help = "That is the acid that is LEFT. The carbonate used the acid added minus the acid left." },
+                    new Slip { Code = "cm3-not-dm3", Value = () => (20 - left1 * 1000) * 84 / 1.5 * 100, Help = "Change 40 cm³ to dm³ before n = cV." }
+                },
+                Working = () => new[] { "n(H₂SO₄) added = (0,5)(0,04) = 0,02 mol", $"n(NaOH) = (0,5)({Num(v1 / 1000, 3)}) = {Num(2 * left1, 3)} mol, so n(H₂SO₄) left = ½ × {Num(2 * left1, 3)} = {Num(left1, 3)} mol", $"n(H₂SO₄) used = 0,02 − {Num(left1, 3)} = {Num(used1, 3)} mol = n(MgCO₃)", $"m = nM = {Num(used1, 3)} × 84 = {Num(used1 * 84, 3)} g", $"Percentage = {Num(used1 * 84, 3)} ÷ 1,5 × 100 = {Num(pct1, 1)} %" }
+            });
+            // 2. A base in excess, titrated with an acid. NH₄Cl + NaOH → NaCl + NH₃ + H₂O; the ammonia is boiled off. Then NaOH + HCl.
+            double left2 = 0.001 * Random.Next(4, 9), v2 = left2 / 0.25 * 1000, used2 = 0.025 - left2;
+            Questions.Add(new Question
+            {
+                Concept = "A base in excess", Marks = 4, Unit = "g", Within = 0.01,
+                Ask = $"A fertiliser sample is boiled with 50 cm³ of 0,5 mol·dm⁻³ NaOH, which is in excess, until all the ammonia has gone: NH₄Cl + NaOH → NaCl + NH₃ + H₂O. The NaOH that is left needs {Num(v2, 0)} cm³ of 0,25 mol·dm⁻³ HCl. Calculate the mass of NH₄Cl in the sample. M(NH₄Cl) = 53,5 g·mol⁻¹.",
+                Answer = () => used2 * 53.5,
+                Slips =
+                {
+                    new Slip { Code = "forgot-subtract", Value = () => left2 * 53.5, Help = "That is the base that is LEFT. The ammonium chloride used the base added minus the base left." },
+                    new Slip { Code = "added-for-used", Value = () => 0.025 * 53.5, Help = "Not all the NaOH reacted with the fertiliser: some was left for the titration. Subtract it." }
+                },
+                Working = () => new[] { "n(NaOH) added = (0,5)(0,05) = 0,025 mol", $"n(NaOH) left = n(HCl) = (0,25)({Num(v2 / 1000, 3)}) = {Num(left2, 3)} mol", $"n(NaOH) used = 0,025 − {Num(left2, 3)} = {Num(used2, 3)} mol = n(NH₄Cl)", $"m = nM = {Num(used2, 3)} × 53,5 = {Num(used2 * 53.5, 3)} g" }
+            });
+            // 3. The pH of the acid that is left, in place of a titration. The volume stays 100 cm³.
+            double ph = new[] { 1.0, 1.3 }[Random.Next(2)], h = Math.Pow(10, -ph), left3 = h * 0.1, used3 = 0.05 - left3, m3 = used3 / 2 * 100;
+            Questions.Add(new Question
+            {
+                Concept = "The pH of the excess", Marks = 5, Unit = "g", Within = 0.02,
+                Ask = $"A piece of marble is added to 100 cm³ of 0,5 mol·dm⁻³ HCl, which is in excess: CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂. When the bubbles stop, the pH of the solution is {Num(ph, 1)}. Take the volume as 100 cm³. Calculate the mass of CaCO₃ that reacted. M(CaCO₃) = 100 g·mol⁻¹.",
+                Answer = () => m3,
+                Slips =
+                {
+                    new Slip { Code = "forgot-subtract", Value = () => left3 / 2 * 100, Help = "The pH gives the acid that is LEFT. The marble used the acid added minus the acid left." },
+                    new Slip { Code = "wrong-ratio", Value = () => used3 * 100, Help = "CaCO₃ : HCl = 1 : 2. There is half as much CaCO₃ as HCl used." }
+                },
+                Working = () => new[] { $"[H₃O⁺] = 10^(−{Num(ph, 1)}) = {Num(h, 4)} mol·dm⁻³", $"n(HCl) left = cV = ({Num(h, 4)})(0,1) = {Num(left3, 5)} mol", $"n(HCl) used = 0,05 − {Num(left3, 5)} = {Num(used3, 5)} mol", $"n(CaCO₃) = ½ × {Num(used3, 5)} = {Num(used3 / 2, 5)} mol", $"m = nM = {Num(m3, 3)} g" }
+            });
+            // 4. Only a sample of a larger flask is titrated: 25 cm³ of 250 cm³.
+            double part4 = 0.0001 * Random.Next(20, 41), v4 = part4 / 0.2 * 1000, left4 = 10 * part4, used4 = 0.1 - left4, pct4 = used4 / 2 * 100 / 4.5 * 100;
+            Questions.Add(new Question
+            {
+                Concept = "Only a sample is titrated", Marks = 6, Unit = "%", Within = 0.01,
+                Ask = $"4,5 g of limestone reacts with 100 cm³ of 1,0 mol·dm⁻³ HCl, which is in excess. The solution is made up to 250 cm³ with water in a volumetric flask. 25 cm³ of it needs {Num(v4, 1)} cm³ of 0,2 mol·dm⁻³ NaOH. Calculate the percentage of CaCO₃ in the limestone.",
+                Answer = () => pct4,
+                Slips =
+                {
+                    new Slip { Code = "sample-only", Value = () => (0.1 - part4) / 2 * 100 / 4.5 * 100, Help = "Only 25 cm³ of the 250 cm³ was titrated. The whole flask holds ten times as much acid." },
+                    new Slip { Code = "forgot-subtract", Value = () => left4 / 2 * 100 / 4.5 * 100, Help = "That is the acid that is LEFT. The limestone used the acid added minus the acid left." },
+                    new Slip { Code = "wrong-ratio", Value = () => used4 * 100 / 4.5 * 100, Help = "CaCO₃ : HCl = 1 : 2. There is half as much CaCO₃ as HCl used." }
+                },
+                Working = () => new[] { "n(HCl) added = (1,0)(0,1) = 0,1 mol", $"In 25 cm³: n(HCl) = n(NaOH) = (0,2)({Num(v4 / 1000, 5)}) = {Num(part4, 4)} mol", $"In 250 cm³: n(HCl) left = 10 × {Num(part4, 4)} = {Num(left4, 3)} mol", $"n(HCl) used = 0,1 − {Num(left4, 3)} = {Num(used4, 3)} mol, n(CaCO₃) = {Num(used4 / 2, 4)} mol", $"m = {Num(used4 / 2 * 100, 2)} g, percentage = {Num(pct4, 1)} %" }
+            });
+            // 5. Find M of an unknown carbonate MCO₃, and name the metal.
+            var metals = new[] { ("magnesium", 24.0), ("calcium", 40.0), ("zinc", 65.0), ("barium", 137.0) }; var (metal, ar) = metals[Random.Next(metals.Length)];
+            double n5 = 0.001 * Random.Next(10, 21), mm = ar + 60, mass5 = Math.Round(n5 * mm, 2), left5 = 0.05 - 2 * n5, v5 = left5 / 1.0 * 1000;
+            n5 = mass5 / mm;   // the mass is rounded to 2 decimals, so work back from it
+            left5 = 0.05 - 2 * n5; v5 = Math.Round(left5 * 1000, 1); left5 = v5 / 1000; n5 = (0.05 - left5) / 2;
+            Questions.Add(new Question
+            {
+                Concept = "An unknown metal carbonate", Marks = 5, Unit = "g·mol⁻¹", Within = 0.02,
+                Ask = $"{Num(mass5, 2)} g of a pure metal carbonate, MCO₃, reacts with 50 cm³ of 1,0 mol·dm⁻³ HCl, which is in excess: MCO₃ + 2HCl → MCl₂ + H₂O + CO₂. The acid that is left needs {Num(v5, 1)} cm³ of 1,0 mol·dm⁻³ NaOH. Calculate the molar mass of MCO₃.",
+                Answer = () => mass5 / n5,
+                Slips =
+                {
+                    new Slip { Code = "wrong-ratio", Value = () => mass5 / (0.05 - left5), Help = "MCO₃ : HCl = 1 : 2. There are half as many moles of MCO₃ as of HCl used." },
+                    new Slip { Code = "forgot-subtract", Value = () => mass5 / (left5 / 2), Help = "That uses the acid that is LEFT. The carbonate used the acid added minus the acid left." }
+                },
+                Working = () => new[] { "n(HCl) added = (1,0)(0,05) = 0,05 mol", $"n(HCl) left = n(NaOH) = {Num(left5, 4)} mol", $"n(HCl) used = {Num(0.05 - left5, 4)} mol, n(MCO₃) = {Num(n5, 4)} mol", $"M = m ÷ n = {Num(mass5, 2)} ÷ {Num(n5, 4)} = {Num(mass5 / n5, 0)} g·mol⁻¹" }
+            });
+            var names = metals.Select(x => x.Item1).ToArray();
+            Questions.Add(new Question
+            {
+                Concept = "Name the metal", Marks = 2, Ask = "Use your molar mass of MCO₃ from the question before. CO₃ has a molar mass of 60 g·mol⁻¹. Which metal is M?",
+                Options = names.Select(x => char.ToUpperInvariant(x[0]) + x.Substring(1)).ToArray(), Right = Array.IndexOf(names, metal),
+                Why = $"M(MCO₃) − 60 = {Num(mm, 0)} − 60 = {Num(ar, 0)} g·mol⁻¹, the relative atomic mass of {metal} in the periodic table."
+            });
         }
 
         // ---- for the tests

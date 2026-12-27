@@ -21,3 +21,28 @@ public static partial class LabTests
         });
     }
 }
+
+public static partial class LabTests
+{
+    public static IEnumerable<(string, Action)> BackVariations()
+    {
+        yield return ("back titration: the variations of the papers work out, and every mistake gives another answer", () =>
+        {
+            string[] concepts = { "A diprotic acid in excess", "A base in excess", "The pH of the excess", "Only a sample is titrated", "An unknown metal carbonate" };
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("titration-back", seed);
+                foreach (var c in concepts)
+                {
+                    var q = b.Q(c); double a = q.Answer(); Is(a > 0, $"{c}: {a}");
+                    if (q.Unit == "%") Is(a > 40 && a < 100, $"{c}: {a} %");
+                    foreach (var s in q.Slips) { double v = s.Value(); Is(Math.Abs(v - a) > Math.Abs(a) * 0.05, $"{c}: slip {s.Code} gives {v}, too close to {a}"); }
+                    Is(q.Working().Length >= 3, c + " has working");
+                }
+                // The molar mass names one metal only, as in the periodic table.
+                var m = b.Q("An unknown metal carbonate").Answer(); var name = b.Q("Name the metal"); var ar = new Dictionary<string, double> { ["Magnesium"] = 24, ["Calcium"] = 40, ["Zinc"] = 65, ["Barium"] = 137 };
+                Is(Math.Abs(ar[name.Options[name.Right]] + 60 - m) < 2 && ar.Values.Count(x => Math.Abs(x + 60 - m) < 10) == 1, $"M = {m}");
+            }
+        });
+    }
+}
