@@ -53,6 +53,7 @@ namespace Quest.Lab
         }
 
         int Nv => (int)n.Value; int Mv => (int)m.Value; static string Area(int area, int cuts) => $"{Num((double)area / (cuts * cuts), 2)} dm²"; static bool Neat(int area, int cuts) => area % (cuts * cuts) == 0;
+        static int Gcd(int a, int b) => b == 0 ? a : Gcd(b, a % b);
         /// <summary>Which number of cuts leaves no square number in the patch.</summary>
         static int Best(int area) => (int)Surd(area).outside;
         bool Solved => now.What == 0 ? Nv == Best(now.N) : now.What == 1 ? Nv == Best(now.N) && Mv == Best(now.M) : Nv * now.M == now.N;
@@ -65,6 +66,8 @@ namespace Quest.Lab
             if (now.What == 3) return $"`sqrt({now.N}) * sqrt({now.M})" + (secret ? " = ?`" : $" = sqrt({now.N * now.M}) = {Root(now.N * now.M)}`");
             if (secret) return now.What == 0 ? $"`sqrt({now.N}) = ?`" : now.What == 1 ? $"`sqrt({now.N}) + sqrt({now.M}) = ?`" : $"`{now.N}/sqrt({now.M}) = ?`";
             if (now.What == 0) return Nv == 1 ? $"`sqrt({now.N})`" : Neat(now.N, Nv) ? $"`sqrt({now.N}) = sqrt(col({InkN} ; {Nv * Nv}) * {now.N / (Nv * Nv)}) = col({InkN} ; {Nv}) sqrt({now.N / (Nv * Nv)})`" : $"`sqrt({now.N}) = {Split(now.N, Nv)}`";
+            // Two cloths without equal patches: only their areas can be compared.
+            if (now.What == 1 && Solved && Nv + Mv == 2 && now.N != now.M) return $"`(sqrt({now.N}))^2 - (sqrt({now.M}))^2 = {now.N - now.M}`";
             if (now.What == 1) return Solved ? $"`{Split(now.N, Nv)} + {Split(now.M, Mv)} = {Patchy(Nv + Mv, now.N / (Nv * Nv))}`" : $"`sqrt({now.N}) + sqrt({now.M}) = {Split(now.N, Nv)} + {Split(now.M, Mv)}`";
             return Solved ? $"`{now.N}/sqrt({now.M}) = {Nv}sqrt({now.M})`" : $"`{now.N}/sqrt({now.M})`";
         }
@@ -188,6 +191,31 @@ namespace Quest.Lab
                 Slips = { new Slip { Option = firstLarger ? 1 : 0, Code = "smaller-surd", Help = "Compare the areas of two squares with these sides. Square both surds." }, new Slip { Option = 3, Code = "square-to-compare", Help = "Square both surds. Then you compare whole numbers." } },
                 Why = $"`({x}sqrt({u}))^2 = {x * x * u}` and `({y}sqrt({v}))^2 = {y * y * v}`. The larger square has the longer side."
             });
+
+            // A long product: either the fractions under the roots cancel, or each pair of brackets is a difference of two squares.
+            const string Long = "A long product with surds";
+            if (Random.Next(2) == 0)
+            {
+                int s7 = 2 + Random.Next(2), t = s7 == 2 ? 4 + Random.Next(4) : 4 + Random.Next(3), end = s7 * t * t; string One(int d) => $"sqrt(1 + 1/{d})"; string Part(int d) => $"sqrt({d + 1}/{d})";
+                Questions.Add(new Question
+                {
+                    Concept = Long, Marks = 3, Level = 4, Ask = $"Calculate `{One(s7)} * {One(s7 + 1)} * {One(s7 + 2)} * ... * {One(end - 1)}` without a calculator.", Reply = Reply.Exact(t.ToString(), true),
+                    Slips = { new Slip { Code = "forgot-the-root", Typed = () => $"{t * t}", Help = "The fractions are right. What must you still do with the root?" }, new Slip { Code = "lost-the-first-number", Typed = () => $"sqrt({end})", Help = "Look at the first fraction again. Which number below a line does not cancel?" } },
+                    Working = () => new[] { $"`= {Part(s7)} * {Part(s7 + 1)} * {Part(s7 + 2)} * ... * {Part(end - 1)}`", $"`= sqrt({end}/{s7})`, because all the other numbers cancel", $"`= sqrt({t * t}) = {t}`" },
+                    Show = See($"First write each number under a root as one fraction. Then see what cancels. A shorter product that ends with `{Part(9 * s7 - 1)}` is `sqrt({9 * s7})/sqrt({s7})`. The cloth shows it: how many patches lie next to each other?", new Job { N = 9 * s7 }, 3, 1, true), Prove = See($"`sqrt({end})/sqrt({s7}) = {t}`: a side of `sqrt({end})` is {t} times as long as a side of `sqrt({s7})`.", new Job { N = end }, t, 1, false)
+                });
+            }
+            else
+            {
+                int g, h; do { g = 5 + Random.Next(19); h = 2 + Random.Next(10); } while (g - h < 3 || Best(g) > 1 || Best(h) > 1 || Gcd(g, h) > 1); string p4 = $"root(4 ; {g})", q4 = $"root(4 ; {h})";
+                Questions.Add(new Question
+                {
+                    Concept = Long, Marks = 3, Level = 4, Ask = $"Calculate `({p4} - {q4})({p4} + {q4})(sqrt({g}) + sqrt({h}))` without a calculator.", Reply = Reply.Exact((g - h).ToString(), true),
+                    Slips = { new Slip { Code = "stopped-too-early", Typed = () => $"sqrt({g}) - sqrt({h})", Help = "That is the product of the first two brackets. Now multiply it by the last bracket." }, new Slip { Code = "sign-of-squares", Typed = () => $"{g + h}", Help = "`(a - b)(a + b)` is a difference. Which sign does the second square have?" } },
+                    Working = () => new[] { $"`({p4} - {q4})({p4} + {q4}) = sqrt({g}) - sqrt({h})`", $"`(sqrt({g}) - sqrt({h}))(sqrt({g}) + sqrt({h})) = (sqrt({g}))^2 - (sqrt({h}))^2`", $"`= {g} - {h} = {g - h}`" },
+                    Show = See("Don't multiply all the brackets at once. Start with the first two: `(a - b)(a + b) = a^2 - b^2`. The last bracket is the length of these two cloths together.", new Job { What = 1, N = g, M = h }, 1, 1, true), Prove = See($"The brackets give the difference of the squares of `sqrt({g})` and `sqrt({h})`. Those are the areas of the two cloths: `{g} - {h} = {g - h}`.", new Job { What = 1, N = g, M = h }, 1, 1, false)
+                });
+            }
         }
     }
 }

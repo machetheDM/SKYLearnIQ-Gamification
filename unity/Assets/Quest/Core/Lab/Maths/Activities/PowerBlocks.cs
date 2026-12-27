@@ -136,9 +136,9 @@ namespace Quest.Lab
             int p = 2 + Random.Next(4), q = 1 + Random.Next(p - 1); var up = new Fraction(1 << p - q);
             Questions.Add(new Question
             {
-                Concept = "Laws of exponents", Marks = 3, Level = 2, Ask = $"Simplify `(2^(n+{p}) * 2^(n-{q}))/4^n` without a calculator.", Reply = Reply.Exact(up),
+                Concept = "Laws of exponents", Marks = 2, Level = 2, Ask = $"Simplify `(2^(n+{p}) * 2^(n-{q}))/4^n` without a calculator.", Reply = Reply.Exact(up),
                 Slips = { new Slip { Code = "multiplied-exponents", Typed = () => $"2^(-{p * q})", Help = "When you multiply powers with the same base, do you add or multiply the exponents?" }, new Slip { Code = "sign-of-exponent", Typed = () => $"{1 << p + q}", Help = $"Add the exponents again: `n + {p} + n - {q}`." } },
-                Working = () => new[] { $"`= 2^(n + {p} + n - {q})/(2^2)^n`", $"`= 2^(2n + {p - q})/2^(2n)`", $"`= 2^{p - q} = {up}`" },
+                Working = () => new[] { $"`= 2^(n + {p} + n - {q})/(2^2)^n = 2^(2n + {p - q})/2^(2n)`", $"`= 2^{p - q} = {up}`" },
                 Show = See("The three exponents are added to get all the boxes. The same law works for letters.", new Job { A = 1, C = 2, N = 5 }, 2, false)
             });
             var (m, minus, under) = new[] { (3, false, 3), (4, true, 5), (4, true, 3), (5, false, 11) }[Random.Next(4)]; int layers = (1 << m) + (minus ? -1 : 1), value = layers / under; string sign = minus ? "-" : "+", top = $"2^(x+{m}) {sign} 2^x";
@@ -171,12 +171,18 @@ namespace Quest.Lab
                 Why = "A negative exponent gives a small positive number, such as `2^(-2) = 1/4`. It never gives a negative one.",
                 Slips = { new Slip { Option = 1, Code = "negative-exponent", Help = "What is `2^(-1)`? Is it negative?" } }
             });
-            int r = 2 + Random.Next(4), right = r * r, cube = r * r * r;
+            // n^inner < bs^outer in small numbers. In the question both exponents are m times as large, so that no calculator shows the powers.
+            var (inner, root, outer) = new[] { (2, 2, 5), (2, 2, 7), (2, 3, 3), (2, 3, 5), (2, 6, 3), (2, 7, 3), (3, 2, 7), (3, 2, 8), (3, 3, 4), (3, 3, 5) }[Random.Next(10)]; int m6 = new[] { 25, 30, 40, 50, 60 }[Random.Next(5)], limit = (int)Math.Pow(root, outer), most = 1; while (Math.Pow(most + 1, inner) < limit) most++;
             Questions.Add(new Question
             {
-                Concept = "An exponent that is a fraction", Marks = 2, Level = 2, Ask = $"Solve for `x`: `x^(3/2) = {cube}`.", Reply = Reply.Values($"x = {right}"),
-                Slips = { new Slip { Code = "only-cube-root", Typed = () => $"x = {r}", Help = $"`{r}^3 = {cube}`, so `x^(1/2) = {r}`. One more step." } },
-                Working = () => new[] { $"`(x^(3/2))^(2/3) = {cube}^(2/3)`", $"`x = ({r}^3)^(2/3)`", $"`x = {r}^2 = {right}`" }
+                Concept = "Compare powers with large exponents", Marks = 3, Level = 4, Ask = $"Without a calculator: determine the largest whole number `n` for which `n^{inner * m6} < {root}^{outer * m6}`.", Reply = Reply.Exact(most.ToString()),
+                Slips =
+                {
+                    new Slip { Code = "one-too-large", Typed = () => $"{most + 1}", Help = "This number is just too large. Test it in the inequality with the small exponents." }, new Slip { Code = "same-base-only", Typed = () => $"{root}", Help = $"`n = {root}` makes the inequality true, but it is not the largest. Can you write both sides as a power with the same exponent?" },
+                    new Slip { Code = "stopped-at-power", Typed = () => $"{limit}", Help = $"That is the value of `{root}^{outer}`. It is the limit for `n^{inner}`, not for `n`." }
+                },
+                Working = () => new[] { $"`(n^{inner})^{m6} < ({root}^{outer})^{m6}`", $"`n^{inner} < {root}^{outer} = {limit}`, because both sides are positive", $"`{most}^{inner} = {Math.Pow(most, inner)}` and `{most + 1}^{inner} = {Math.Pow(most + 1, inner)}`, so `n = {most}`" },
+                Show = See("This stack has `2^2` boxes in each of three directions, so `2^6 = (2^2)^3`. You can split an exponent into two factors. Which large number divides both exponents in your question?", new Job { A = 2, C = 2, N = 6 }, 2, false)
             });
         }
     }

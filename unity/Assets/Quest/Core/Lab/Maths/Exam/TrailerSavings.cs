@@ -11,11 +11,13 @@ namespace Quest.Lab
     public class TrailerSavings : MathsProblem
     {
         const string InkX = "4ADE9C", InkI = "FBBF24", InkP = "7DB4FF", InkN = "F87171", Blue = "2563EB", PaleBlue = "A9C4F2", Green = "16A34A", PaleGreen = "A6DDB9", Orange = "EA7A17", PaleOrange = "F8D3AE"; const double LastX = 10.2; const int After = 5;
-        int years, more, quarters; double first, x, monthly, quarterly, price;             // years: before the change; more: the years until she buys; quarters: the answer of 1.6
+        int years, more, quarters; double first, x, monthly, quarterly, price;             // years: before the change; more: the years until she buys; quarters: the answer of 1.7
         double I => monthly / 12; double J => quarterly / 4; int Change => 12 * years; int Span => 12 * (years + After); int N => 4 * more;
         double Grown => Compound(first, I, Change); double Saved => FinanceSums.Future(x, I, Change); double Then => Grown + Saved; double Put => first + x * Change;
         double Left => Compound(Then, J, N); double Y => (price - Left) * J / (Math.Pow(1 + J, N) - 1); double Earned => Cents(Compound(Then, J, quarters)) - Put; double Effective => 100 * (Math.Pow(1 + I, 12) - 1);
-        FinanceGraph graph; FinanceStacks one, oneLater, two, twoLater, three, threeLater, road1, road2; Curve line; Prop trailer; LabChoice view; LabSlider month; Handle grip; Name rate1, rate2, goal, tag; Question effective, then, interest, left, deposit, wait;
+        /// <summary>The nominal rate in % that gives an effective rate in %, with interest `often` times a year.</summary>
+        static double Nominal(double effective, int often) => 100 * often * (Math.Pow(1 + effective / 100, 1.0 / often) - 1);
+        FinanceGraph graph; FinanceStacks one, oneLater, two, twoLater, three, threeLater, road1, road2; Curve line; Prop trailer; LabChoice view; LabSlider month; Handle grip; Name rate1, rate2, goal, tag; double offer; Question effective, nominal, then, interest, left, deposit, wait;
 
         public override string Id => "exam-finance-changing-rate";
         public override string Title => "The rate changes on the way";
@@ -107,9 +109,22 @@ namespace Quest.Lab
                 Working = () => new[] { $"`1 + i = (1 + {i})^12`", $"`i = {Digits(Effective / 100, 6)}`, so the effective rate is {Fixed(Effective, 2)}% p.a." },
                 Show = Look("Think of one rand in this account. The bank adds interest 12 times in a year. How much is the rand worth after the 12 months?", 0, 12), Prove = Look($"After 12 months, every rand has become `(1 + {i})^12` rand.", 0, 12)
             });
+            do offer = 6.5 + 0.05 * Random.Next(0, 61); while (Math.Abs(Nominal(offer, 12) - 100 * monthly) < 0.15); string whole = Num(1 + offer / 100, 4);
+            Questions.Add(nominal = new Question
+            {
+                Number = "1.2", Concept = "The nominal rate from an effective rate", Marks = 3, Level = 2, Unit = "%", Ask = $"On the day when she opens the account, another bank offers an effective interest rate of {Num(offer)}% p.a. That bank also compounds the interest monthly. Calculate its nominal annual interest rate. Give your answer as a percentage, rounded to TWO decimals.", Reply = Reply.Rounded(Nominal(offer, 12)),
+                Slips =
+                {
+                    new Slip { Code = "found-effective", Typed = () => Num(100 * (Math.Pow(1 + offer / 1200, 12) - 1), 2), Help = $"You worked the other way round. {Num(offer)}% is already the effective rate. So the nominal rate must be a little lower." },
+                    new Slip { Code = "rate-of-one-month", Typed = () => Num(Nominal(offer, 12) / 12, 2), Help = "That is the rate for one month. The nominal rate is for a year." }, new Slip { Code = "used-quarters", Typed = () => Num(Nominal(offer, 4), 2), Help = "This bank also compounds the interest monthly. How many months are there in a year?" },
+                    new Slip { Code = "gave-the-effective-rate", Typed = () => Num(offer, 2), Help = "That is the effective rate. It already has the interest on interest in it." }
+                },
+                Working = () => new[] { $"`{whole} = (1 + i/12)^12`", $"`i/12 = root(12 ; {whole}) - 1 = {Digits(Nominal(offer, 12) / 1200, 8)}`", $"`i = {Digits(Nominal(offer, 12) / 100, 6)}`, so the nominal rate is {Fixed(Nominal(offer, 12), 2)}% p.a., compounded monthly." },
+                Show = Look("Now you know what one rand becomes in a year. It grew 12 times, once a month, and each time with the same rate. Which calculation undoes a power of 12?", 0, 12), Prove = Look("Work back to check: one twelfth of your rate, 12 times with interest on interest, gives the effective rate of the other bank.", 0, 12)
+            });
             Questions.Add(then = new Question
             {
-                Number = "1.2", Concept = "One amount and monthly deposits", Marks = 4, Level = 2, Ask = $"How much is in the account right after the last monthly deposit?", Reply = Reply.Money(Then),
+                Number = "1.3", Concept = "One amount and monthly deposits", Marks = 4, Level = 2, Ask = $"How much is in Ms Mokoena's own account right after the last monthly deposit?", Reply = Reply.Money(Then),
                 Slips =
                 {
                     new Slip { Code = "forgot-the-first-amount", Typed = () => Rand(Saved), Help = $"That is only the monthly deposits. What happens to the {R(first)} in the same time?" }, new Slip { Code = "forgot-the-deposits", Typed = () => Rand(Grown), Help = "That is only the first amount. Now add the future value of the monthly deposits." },
@@ -121,7 +136,7 @@ namespace Quest.Lab
             });
             Questions.Add(interest = new Question
             {
-                Number = "1.3", Concept = "Interest is not her own money", Marks = 2, Level = 1, Ask = $"How much of the amount in 1.2 is interest?", Reply = Reply.Money(Then - Put),
+                Number = "1.4", Concept = "Interest is not her own money", Marks = 2, Level = 1, Ask = $"How much of the amount in 1.3 is interest?", Reply = Reply.Money(Then - Put),
                 Follow = () => Wrong(then) && then.TypedValue > Put ? Reply.Money(then.TypedValue - Put) : null,
                 Slips =
                 {
@@ -133,7 +148,7 @@ namespace Quest.Lab
             });
             Questions.Add(left = new Question
             {
-                Number = "1.4", Concept = "After the change of rate", Marks = 3, Level = 2, Ask = $"Suppose she makes no more deposits after the change, and leaves all the money in the account. How much is in the account {more} years after the change?", Reply = Reply.Money(Left),
+                Number = "1.5", Concept = "After the change of rate", Marks = 3, Level = 2, Ask = $"Suppose she makes no more deposits after the change, and leaves all the money in the account. How much is in the account {more} years after the change?", Reply = Reply.Money(Left),
                 Follow = () => Wrong(then) ? Reply.Money(Compound(then.TypedValue, J, N)) : null,
                 Slips =
                 {
@@ -142,30 +157,30 @@ namespace Quest.Lab
                     new Slip { Code = "years-for-quarters", Typed = () => Rand(Compound(Then, J, more)), Help = $"`n` counts the quarters. How many quarters are there in {more} years?" }, new Slip { Code = "rate-not-divided", Typed = () => Rand(Compound(Then, quarterly, N)), Help = "What is the rate for one quarter? Divide the yearly rate by 4." }
                 },
                 Working = () => new[] { $"For one quarter, `i = {j}`, and `n = 4 * {more} = {N}`.", $"`A = {Fixed(Then, 2)}(1 + {j})^{N}`", $"`= {Rand(Left)}`" },
-                Show = Look("The day of the change is a new start. The amount of 1.2 is now one amount that grows with the new rate. How many wide columns are in one year?", 0, Change), Prove = Look("Without deposits, only the orange part grows.", 0, Buys)
+                Show = Look("The day of the change is a new start. The amount of 1.3 is now one amount that grows with the new rate. How many wide columns are in one year?", 0, Change), Prove = Look("Without deposits, only the orange part grows.", 0, Buys)
             });
             Questions.Add(deposit = new Question
             {
-                Number = "1.5", Concept = "New deposits with the new rate", Marks = 4, Level = 3, Ask = $"The food trailer costs {R(price)}. She wants to have exactly this amount {more} years after the change. So she goes on saving: at the end of every quarter after the change, she deposits an equal amount. The last deposit is on the day when she buys the trailer. How much is each deposit?", Reply = Reply.Money(Y),
+                Number = "1.6", Concept = "New deposits with the new rate", Marks = 4, Level = 3, Ask = $"The food trailer costs {R(price)}. She wants to have exactly this amount {more} years after the change. So she goes on saving: at the end of every quarter after the change, she deposits an equal amount. The last deposit is on the day when she buys the trailer. How much is each deposit?", Reply = Reply.Money(Y),
                 Follow = () => { double own = Wrong(left) ? left.TypedValue : Wrong(then) ? Compound(then.TypedValue, J, N) : double.NaN; return own < price ? Reply.Money((price - own) * J / grow) : null; },
                 Slips =
                 {
                     new Slip { Code = "forgot-the-money-in-the-account", Typed = () => Rand(price * J / grow), Help = "There is already money in the account on the day of the change. How much of the price does that money pay?" },
-                    new Slip { Code = "money-did-not-grow", Typed = () => Rand((price - Then) * J / grow), Help = $"The money of 1.2 also grows until the day when she buys the trailer. Use your answer to 1.4." },
+                    new Slip { Code = "money-did-not-grow", Typed = () => Rand((price - Then) * J / grow), Help = $"The money of 1.3 also grows until the day when she buys the trailer. Use your answer to 1.5." },
                     new Slip { Code = "used-months", Typed = () => Rand((price - Left) * quarterly / 12 / (Math.Pow(1 + quarterly / 12, 12 * more) - 1)), Help = "She now saves at the end of every quarter. Count quarters, and use the rate for one quarter." },
                     new Slip { Code = "used-present-value", Typed = () => Rand(Instalment(price - Left, J, N)), Help = "She needs the money at the end of the deposits. Which formula gives the value at the end?" }
                 },
-                Working = () => new[] { $"The money that is there already grows to {Rand(Left)} (see 1.4).", $"The new deposits must give `{Num(price)} - {Fixed(Left, 2)} = {Fixed(price - Left, 2)}`.", $"`{Fixed(price - Left, 2)} = (x((1 + {j})^{N} - 1))/({j})`", $"`x = {Rand(Y)}`" },
-                Show = Look("The dashed line is the price. The money of 1.2 grows, but it doesn't reach the line on its own. How much must the new deposits give?", 1, Change), Prove = Look("With these deposits, she can buy the trailer on the right day.", 1, Buys)
+                Working = () => new[] { $"The money that is there already grows to {Rand(Left)} (see 1.5).", $"The new deposits must give `{Num(price)} - {Fixed(Left, 2)} = {Fixed(price - Left, 2)}`.", $"`{Fixed(price - Left, 2)} = (x((1 + {j})^{N} - 1))/({j})`", $"`x = {Rand(Y)}`" },
+                Show = Look("The dashed line is the price. The money of 1.3 grows, but it doesn't reach the line on its own. How much must the new deposits give?", 1, Change), Prove = Look("With these deposits, she can buy the trailer on the right day.", 1, Buys)
             });
             Questions.Add(wait = new Question
             {
-                Number = "1.6", Concept = "How long, from the total interest", Marks = 5, Level = 4, Unit = "quarters", Reply = Reply.Exact($"{quarters}"),
+                Number = "1.7", Concept = "How long, from the total interest", Marks = 5, Level = 4, Unit = "quarters", Reply = Reply.Exact($"{quarters}"),
                 Ask = $"Suppose again that she makes no deposits after the change. She leaves the money in the account for longer than {more} years, and then takes it all out. From the day when she opened the account until that day, it earned {Rand(Earned)} interest in total. How many quarters after the change does she take the money out?",
                 Follow = () => { double n = Wrong(then) ? Math.Round(Log(end / then.TypedValue)) : 0; return n > 0 && n < 200 ? Reply.Exact($"{n}") : null; },
                 Slips =
                 {
-                    new Slip { Code = "interest-only-after-the-change", Typed = () => $"{Math.Round(Log(1 + Earned / Then))}", Help = "The total interest starts on the day when she opened the account. Some of it was already in the amount of 1.2." },
+                    new Slip { Code = "interest-only-after-the-change", Typed = () => $"{Math.Round(Log(1 + Earned / Then))}", Help = "The total interest starts on the day when she opened the account. Some of it was already in the amount of 1.3." },
                     new Slip { Code = "forgot-the-first-amount", Typed = () => $"{Math.Round(Log((end - first) / Then))}", Help = $"The {R(first)} is also her own money. The amount that she takes out is all her own money and all the interest." },
                     new Slip { Code = "gave-years", Typed = () => Num(quarters / 4.0), Help = "That is the number of years. How many quarters is that?" },
                     new Slip { Code = "counted-from-the-start", Typed = () => $"{quarters + 4 * years}", Help = "Count only the quarters after the change of the rate." }

@@ -149,6 +149,9 @@ public static partial class LabTests
                 var m = b.Q("A mirror and similar triangles"); m.Show(); b.Wait(0.04); var (top, mirror, eye) = (V("A"), V("M"), V("P")); Close((mirror.x - top.x) / top.y, (eye.x - mirror.x) / eye.y, 1e-9, "the ray"); Close(top.y, Expr.Read(m.Reply.Model).Value, 1e-9, "the second tree"); var k2 = NumbersList(m.Ask); Close(k2[0], mirror.x, 1e-9, "BM"); Close(k2[1], eye.x - mirror.x, 1e-9, "MQ");
                 // The cards for the proof: DEF is as large as AXY, and fits on it.
                 var proof = b.Q("Proof: equiangular triangles are similar"); proof.Show(); b.Wait(0.04); var c = Pins(b); foreach (var (u, v, w, z) in new[] { ("A", "X", "D", "E"), ("A", "Y", "D", "F"), ("X", "Y", "E", "F") }) Close(Far(c[u], c[v]), Far(c[w], c[z]), 1e-9, "the small card"); Close(EuclidBoard.Angle(V("E"), V("D"), V("F")), EuclidBoard.Angle(V("B"), V("A"), V("C")), 1e-7, "equal angles");
+                // The second proof: the sides are in proportion, and the picture shows no angles before the answer.
+                var back = b.Q("Proof: triangles with sides in proportion are similar"); back.Show(); b.Wait(0.04); c = Pins(b); double all = Far(c["A"], c["B"]) / Far(c["D"], c["E"]); Is(all > 1.2, "a larger triangle"); Close(Far(c["A"], c["C"]) / Far(c["D"], c["F"]), all, 1e-9, "AC/DF"); Close(Far(c["B"], c["C"]) / Far(c["E"], c["F"]), all, 1e-9, "BC/EF"); Close(Far(c["X"], c["Y"]), Far(c["E"], c["F"]), 1e-9, "XY = EF");
+                Close(EuclidBoard.Angle(V("A"), V("X"), V("Y")), EuclidBoard.Angle(V("A"), V("B"), V("C")), 1e-7, "XY is parallel to BC"); Is(!b.E.Formula().Contains("hat"), "no angles are given"); Is(b.E.Total == 16, $"{b.E.Total} marks"); proof.Show(); b.Wait(0.04);
             }
         });
         yield return ("pythagoras-similar: the pieces have the shape of the cloth for one cut only, and the areas agree", () =>

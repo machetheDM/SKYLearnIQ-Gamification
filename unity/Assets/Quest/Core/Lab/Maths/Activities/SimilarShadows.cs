@@ -19,7 +19,8 @@ namespace Quest.Lab
         int[] big, small; int partner;                 // the converse: PQ, QR, PR and KL, LM, KM, and which of K, L and M is equal to P
         int[] degrees; bool paired;                    // the angles at K, L and M in whole degrees; true when the picture shows which sides belong together
         EuclidPin R1, K, L; readonly EuclidBand[] sides = new EuclidBand[6]; readonly EuclidLength[] lengths = new EuclidLength[6]; EuclidAngle atK, atL, atP, same;
-        LabSlider sun, pole, lay; EuclidBoard board; Prop baobab, rod, learner; Shape shade, shade2, glass, paper; EuclidPin A, B, T, D, E, far, C, F, X, Y, M, P, Q; EuclidBand rayA, rayD, treeLine, poleLine, ground, xy, one, two; EuclidPiece card, card2;
+        bool bySides, fitted;                          // the second proof starts with the sides; true when its picture shows what follows
+        readonly EuclidMark[] strokes = new EuclidMark[6]; LabSlider sun, pole, lay; EuclidBoard board; Prop baobab, rod, learner; Shape shade, shade2, glass, paper; EuclidPin A, B, T, D, E, far, C, F, X, Y, M, P, Q; EuclidBand rayA, rayD, treeLine, poleLine, ground, xy, one, two; EuclidPiece card, card2;
         EuclidAngle atT, atB, atE, a1, a2, b1, b2, c1, c2, m1, m2, foot; EuclidLength high, high2, eye, from, to; readonly EuclidPin[][] corners = new EuclidPin[4][]; readonly EuclidBand[] frames = new EuclidBand[4]; readonly EuclidPiece[] cards = new EuclidPiece[4]; readonly Name[] names = new Name[4];
 
         public override string Id => "similar-shadows";
@@ -58,10 +59,11 @@ namespace Quest.Lab
             R1 = board.Pin("R", 0, 0); K = board.Pin($"`hat(K) = {degrees[0]}°`", 0, 0); L = board.Pin($"`hat(L) = {degrees[1]}°`", 0, 0); var ends = new[] { (P, Q), (Q, R1), (P, R1), (K, L), (L, M), (K, M) };
             for (int i = 0; i < 6; i++) { int v = i < 3 ? big[i] : small[i - 3]; sides[i] = board.Band(EuclidBoard.Ink, ends[i].Item1, ends[i].Item2); lengths[i] = board.Length(ends[i].Item1, ends[i].Item2, () => $"{v}"); }
             atK = board.Angle(L, K, M, EuclidBoard.Grey, () => ""); atL = board.Angle(K, L, M, EuclidBoard.Grey, () => ""); atP = board.Angle(Q, P, R1, EuclidBoard.Purple, () => ""); same = board.Angle(L, K, M, EuclidBoard.Purple, () => ""); if (partner == 1) (same.V, same.A) = (L, K); if (partner == 2) (same.V, same.C) = (M, K);
+            var pairs = new[] { (A, X), (D, E), (A, Y), (D, F), (X, Y), (E, F) }; for (int i = 0; i < 6; i++) strokes[i] = board.Equal(pairs[i].Item1, pairs[i].Item2, i / 2 + 1);
             Shapes();
 
             Read("Shadow of the pole", () => view == View.Field ? Num(sun.Value, 1) + " m" : "?"); Read("Shadow of the tree", () => view == View.Field ? Num(Long, 1) + " m" : "?");
-            Formula = () => view == View.Field ? (Fits ? $"`tri ABT ||| tri DET`, `BT/ET = {Num(times, 1)}`" : "Bring the two ends together") : view == View.Mirror ? "`tri ABM ||| tri PQM`" : view == View.Sides ? "Compare the sides, from short to long" : view == View.Shapes ? "Compare each card with the square" : "Prove: `AB/DE = AC/DF = BC/EF`";
+            Formula = () => view == View.Field ? (Fits ? $"`tri ABT ||| tri DET`, `BT/ET = {Num(times, 1)}`" : "Bring the two ends together") : view == View.Mirror ? "`tri ABM ||| tri PQM`" : view == View.Sides ? "Compare the sides, from short to long" : view == View.Shapes ? "Compare each card with the square" : bySides ? "Prove: `tri ABC ||| tri DEF`" : "Prove: `AB/DE = AC/DF = BC/EF`";
             Table.Columns = new[] { new Column("`hat(T)`", "°", 0), new Column("ET", "m", 1), new Column("BT", "m", 1), new Column("`BT/ET`") };
             Message = Task; Ask();
         }
@@ -130,7 +132,7 @@ namespace Quest.Lab
             bool field = view == View.Field, proof = view == View.Proof, shapes = view == View.Shapes, mirror = view == View.Mirror, two3 = view == View.Sides; double tall = mirror ? tree2 : times * Pole;
             foreach (var p in new[] { T, D, E, C, F, X, Y, M, P, Q, R1, K, L }) p.Visible = false; A.Visible = B.Visible = field || proof || mirror; far.To(12.4, 0);
             baobab.Visible = rod.Visible = shade.Visible = shade2.Visible = learner.Visible = glass.Visible = false; paper.Visible = proof || shapes || two3; card.Visible = card2.Visible = one.Visible = two.Visible = xy.Visible = proof; ground.Visible = field || mirror; treeLine.Visible = field || mirror; poleLine.Visible = rayD.Visible = field; rayA.Visible = field;
-            atT.Visible = atB.Visible = atE.Visible = field; a1.Visible = a2.Visible = b1.Visible = b2.Visible = c1.Visible = c2.Visible = proof; m1.Visible = m2.Visible = foot.Visible = mirror; high.Visible = field || mirror; high2.Visible = field; eye.Visible = from.Visible = to.Visible = mirror; for (int i = 0; i < 4; i++) { cards[i].Visible = frames[i].Visible = names[i].Visible = shapes; }
+            atT.Visible = atB.Visible = atE.Visible = field; a1.Visible = a2.Visible = b1.Visible = b2.Visible = c1.Visible = c2.Visible = proof && (!bySides || fitted); m1.Visible = m2.Visible = foot.Visible = mirror; high.Visible = field || mirror; high2.Visible = field; eye.Visible = from.Visible = to.Visible = mirror; for (int i = 0; i < 4; i++) { cards[i].Visible = frames[i].Visible = names[i].Visible = shapes; }
             for (int i = 0; i < 6; i++) sides[i].Visible = lengths[i].Visible = two3; atK.Visible = atL.Visible = two3; atP.Visible = same.Visible = two3 && paired; if (two3) Triangles();
             E.Slider = field ? pole : null; E.From = field ? B : null;
             if (field)
@@ -144,8 +146,9 @@ namespace Quest.Lab
             if (proof)
             {
                 C.Visible = F.Visible = D.Visible = E.Visible = X.Visible = Y.Visible = true; const double k = 0.52; double t = lay.Value / 100; A.To(2.2, 7.3); B.To(-2.1, 0.5); C.To(6.9, 0.5); double dx = (1 - t) * 6.6, dy = (1 - t) * -0.9; D.To(A.X + dx, A.Y + dy); E.To(A.X + (B.X - A.X) * k + dx, A.Y + (B.Y - A.Y) * k + dy); F.To(A.X + (C.X - A.X) * k + dx, A.Y + (C.Y - A.Y) * k + dy);
-                X.To(A.X + (B.X - A.X) * k, A.Y + (B.Y - A.Y) * k); Y.To(A.X + (C.X - A.X) * k, A.Y + (C.Y - A.Y) * k); D.Visible = E.Visible = F.Visible = t < 0.95; A.Side = 90; B.Side = 230; C.Side = 310; D.Side = 90; E.Side = 230; F.Side = 310; X.Side = 160; Y.Side = 20; a1.Visible = t < 0.95;
+                X.To(A.X + (B.X - A.X) * k, A.Y + (B.Y - A.Y) * k); Y.To(A.X + (C.X - A.X) * k, A.Y + (C.Y - A.Y) * k); D.Visible = E.Visible = F.Visible = t < 0.95; A.Side = 90; B.Side = 230; C.Side = 310; D.Side = 90; E.Side = 230; F.Side = 310; X.Side = 160; Y.Side = 20; a1.Visible &= t < 0.95;
             }
+            for (int i = 0; i < 6; i++) strokes[i].Visible = proof && bySides && (i < 4 || fitted) && (i % 2 == 0 || lay.Value < 95);
             if (baobab.Visible = field || mirror)
             {   // the crown has a depth, so the tree stands a little behind the plane. It is enlarged so that it still looks as high as AB
                 double z = 0.55, by = 1 + z / (Scene.SeenHigh / Math.Tan(16 * Math.PI / 180)); baobab.Scale = tall / 10 * by; baobab.At = new V3(Scene.Target.X * (1 - by), Scene.Target.Y * (1 - by), z);
@@ -176,29 +179,49 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof: equiangular triangles are similar", Marks = 5, Level = 1, Uses = new[] { "lay" }, Ask = "In `tri ABC` and `tri DEF`, `hat(A) = hat(D)`, `hat(B) = hat(E)` and `hat(C) = hat(F)`. Prove that `AB/DE = AC/DF = BC/EF`. Fill the gaps.",
+                Concept = "Proof: equiangular triangles are similar", Marks = 3, Level = 1, Uses = new[] { "lay" }, Ask = "In `tri ABC` and `tri DEF`, `hat(A) = hat(D)`, `hat(B) = hat(E)` and `hat(C) = hat(F)`. Prove that `AB/DE = AC/DF = BC/EF`. Fill the gaps.",
                 Gaps = new Gaps
                 {
                     Rows = new[]
                     {
                         $"Mark X on AB with `AX = DE`, and Y on AC with `AY = DF`. Join XY. | {R.Construction}", "`tri AXY == tri DEF` | [0]", $"`:. A hat(X) Y = hat(E)` | {R.Congruent}", "`:. A hat(X) Y = hat(B)` | `hat(E) = hat(B)` (given)", "`:. XY || BC` | [1]",
-                        "`:. AB/AX =` [2] | [3]", "`:. AB/DE = AC/DF` | `AX = DE`, `AY = DF`", "In the same way, from the corner B: `AB/DE =` [4] |"
+                        "`:. AB/AX = AC/AY` | [2]", "`:. AB/DE = AC/DF` | `AX = DE`, `AY = DF`", "In the same way, from the corner B: `AB/DE = BC/EF` |"
                     },
                     All = new[]
                     {
                         new Gap(R.SAS, R.SSS, R.AAS) { Help = "You know two sides, AX and AY. What do you know about the angle between them?" },
-                        new Gap(R.CorrespEqual, R.AltEqual, R.CoIntSupp) { Help = "The angles at X and B are both below A on the line AB, on the same side of XY and BC." }, new Gap("`AC/AY`", "`AY/AC`", "`BC/AY`") { Help = "Keep the order: whole side over the part from A." },
-                        new Gap(R.PropLine, R.ConverseProp, R.Midpt) { Help = "Now you know that XY and BC are parallel. What do parallel lines do to the two sides?" }, new Gap("`BC/EF`", "`EF/BC`", "`BC/DF`") { Help = "Large triangle above, small triangle below. Which sides lie opposite A and D?" }
+                        new Gap(R.CorrespEqual, R.AltEqual, R.CoIntSupp) { Help = "The angles at X and B are both below A on the line AB, on the same side of XY and BC." },
+                        new Gap(R.PropLine, R.ConverseProp, R.Midpt) { Help = "Now you know that XY and BC are parallel. What do parallel lines do to the two sides?" }
                     }
                 },
                 Why = $"The reason in an exam is \"{R.Similar}\", or \"{R.Equiangular}\".",
-                Show = Look(View.Proof, "Slide the small card onto the large one. Where do E and F land?", () => lay.Value = 0), Prove = Look(View.Proof, "DEF fits on AXY, and XY is parallel to BC.", () => lay.Value = 100)
+                Show = Look(View.Proof, "Slide the small card onto the large one. Where do E and F land?", () => { bySides = false; lay.Value = 0; }), Prove = Look(View.Proof, "DEF fits on AXY, and XY is parallel to BC.", () => { bySides = false; lay.Value = 100; })
+            });
+            Questions.Add(new Question
+            {
+                Concept = "Proof: triangles with sides in proportion are similar", Marks = 3, Level = 3, Uses = new[] { "lay" }, Ask = "Now the other way round: you know the sides, and not the angles. In `tri ABC` and `tri DEF`, `AB/DE = AC/DF = BC/EF`. Prove that `tri ABC ||| tri DEF`. Fill the gaps.",
+                Gaps = new Gaps
+                {
+                    Rows = new[]
+                    {
+                        $"Mark X on AB with `AX = DE`, and Y on AC with `AY = DF`. Join XY. | {R.Construction}", "`:. AB/AX = AC/AY` | given; `AX = DE`, `AY = DF`", "`:. XY || BC` | [0]", $"`:. A hat(X) Y = hat(B)` and `A hat(Y) X = hat(C)` | {R.CorrespEqual}",
+                        $"`:. tri ABC ||| tri AXY` | {R.Equiangular}", $"`:. AB/AX = BC/XY` | {R.Similar}", "But `AB/DE = BC/EF` and `AX = DE`, `:. XY =` [1] |", "`:. tri AXY == tri DEF` | [2]",
+                        $"`:.` the angles of DEF are equal to those of AXY | {R.Congruent}", $"`:. tri ABC ||| tri DEF` | {R.Equiangular}"
+                    },
+                    All = new[]
+                    {
+                        new Gap(R.ConverseProp, R.PropLine, R.Midpt) { Help = "Here the ratios come first, and the parallel lines follow from them." }, new Gap("`EF`", "`DE`", "`BC`") { Help = "`BC/XY` and `BC/EF` are both equal to `AB/DE`. What does this say about XY?" },
+                        new Gap(R.SSS, R.SAS, R.AAS) { Help = "What do you know about these two triangles by now: sides, or angles?" }
+                    }
+                },
+                Why = $"This is the converse of the first proof. The reason in an exam is \"{R.SidesInProp}\". You don't have to know this proof for the exam, but you may use the fact.",
+                Show = Look(View.Proof, "Sides with the same marks are equal. Nobody told you anything about the angles. Slide the small card, and look at EF and XY.", () => { bySides = true; fitted = false; lay.Value = 0; }), Prove = Look(View.Proof, "All three sides of DEF are equal to those of AXY. So the angles are equal too, and AXY has the angles of ABC.", () => { bySides = fitted = true; lay.Value = 0; })
             });
             string[] angles = { "`hat(K)`", "`hat(L)`", "`hat(M)`" }; int times3 = big.Max() / small.Max(); var bigIn = big.OrderBy(v => v).ToArray(); var smallIn = small.OrderBy(v => v).ToArray(); string proportion = $"`{bigIn[0]}/{smallIn[0]} = {bigIn[1]}/{smallIn[1]} = {bigIn[2]}/{smallIn[2]} = {times3}`";
             Slip Wrong(int i) => new Slip { Code = "wrong-partner", Typed = () => $"{degrees[(partner + i) % 3]}", Help = "The equal angles lie opposite the sides that belong together. Which side lies opposite P? Which side of KLM belongs to it?" };
             Questions.Add(new Question
             {
-                Concept = "Converse: sides in proportion", Marks = 3, Level = 3, Unit = "°", Ask = $"In `tri PQR`, {Side("PQ", big[0])}, {Side("QR", big[1])} and {Side("PR", big[2])}. In `tri KLM`, {Side("KL", small[0])}, {Side("LM", small[1])} and {Side("KM", small[2])}. `hat(K) = {degrees[0]}°` and `hat(L) = {degrees[1]}°`, to the nearest degree. Compare the sides, and determine the size of `hat(P)` without the cosine rule.",
+                Concept = "Converse: sides in proportion", Marks = 2, Level = 3, Unit = "°", Ask = $"In `tri PQR`, {Side("PQ", big[0])}, {Side("QR", big[1])} and {Side("PR", big[2])}. In `tri KLM`, {Side("KL", small[0])}, {Side("LM", small[1])} and {Side("KM", small[2])}. `hat(K) = {degrees[0]}°` and `hat(L) = {degrees[1]}°`, to the nearest degree. Compare the sides, and determine the size of `hat(P)` without the cosine rule.",
                 Reply = Reply.Exact($"{degrees[partner]}"), Slips = { Wrong(1), Wrong(2) },
                 Working = () => new[] { $"{proportion}, `:. ` the triangles are similar ({R.SidesInProp})", $"P is opposite QR, and `{big[1]}/{big[1] / times3} = {times3}`. The angle opposite the side of {big[1] / times3} is {angles[partner]}, so `hat(P) =` {angles[partner]}", partner == 2 ? $"`hat(P) = 180° - {degrees[0]}° - {degrees[1]}° = {degrees[2]}°` ({R.AngleSum})" : $"`hat(P) = {degrees[partner]}°`" },
                 Why = "This is the converse: when the sides of two triangles are in proportion, their angles are equal, and the triangles are similar.",

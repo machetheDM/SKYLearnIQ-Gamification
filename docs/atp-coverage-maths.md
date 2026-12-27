@@ -30,8 +30,10 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Quadratic equations with fractions; the values of x that are not allowed | `share-the-bus`, `exam-algebra-two-pumps` |
 | Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`, `exam-algebra-safe-depth` |
 | Substitution (the k-method) and equations with exponents | `power-blocks`, `exam-algebra-hidden-quadratic` |
-| Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs (activity only) | `cube-powers`, `power-blocks` |
+| Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs (activity only) | `cube-powers` |
 | Exponential laws; surds; simplifying without a calculator | `power-blocks`, `surd-squares`, `exam-algebra-surd-tiles` |
+| The largest n with n<sup>a</sup> < b<sup>c</sup>, for large exponents (activity only) | `power-blocks` |
+| Long products that cancel, or that are differences of squares (activity only) | `surd-squares` |
 | Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd` |
 | Simultaneous equations, one linear and one quadratic | `paths-that-meet`, `exam-algebra-two-paths` |
 | Problem solving with number facts and equations | `exam-algebra-digits-and-powers` |
@@ -80,7 +82,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-two-banks`, `exam-finance-price-rise` |
 | Straight-line and reducing-balance depreciation | `taxi-loses-value`, `exam-finance-tractor` |
 | Effective rate from a nominal rate | `effective-rate`, `exam-finance-changing-rate` |
-| Nominal rate from an effective rate (activity only) | `effective-rate` |
+| Nominal rate from an effective rate | `effective-rate`, `exam-finance-changing-rate` |
 | Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate` |
 | Where the annuity formulae come from: a geometric series, for F and for P | `savings-jar`, `payment-dates` |
 | When the annuity formulae hold: first payment one period from now; payments that start now, start later or stop early | `payment-dates`, `savings-jar`, `exam-finance-late-start` |
@@ -202,7 +204,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`, `exam-euclid-proportion-proof`, `exam-euclid-equal-sides` |
 | Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`, `exam-euclid-similar-proof`, `exam-euclid-prove-tangent`, `exam-euclid-last-rider` |
 | Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`, `exam-euclid-proportion` |
-| Sides in proportion mean similar triangles: the proof (in the ATP, not examinable) | Gap. `similar-shadows` uses the fact |
+| Sides in proportion mean similar triangles: the proof (in the ATP, not examinable) | `similar-shadows` |
 | Riders that end in a product of sides, such as AB · AC = AD · AE | `exam-euclid-prove-tangent` and `exam-euclid-last-rider` (two or three pairs of triangles), `exam-euclid-similar-circle` (one pair) |
 | "Name, with reasons, three other angles equal to x" | `exam-euclid-last-rider` |
 | Proving that two sides are equal, that a chord is a diameter, or that a line is a tangent because it is ⊥ to a radius | `exam-euclid-equal-sides` |
