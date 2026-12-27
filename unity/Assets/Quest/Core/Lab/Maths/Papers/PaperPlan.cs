@@ -172,12 +172,28 @@ namespace Quest.Lab
     /// <summary>Chooses the problems of a paper, and which of their questions it leaves out.</summary>
     static class PaperPlan
     {
-        /// <summary>The marks of each topic in the exam guidelines, and how many problems share them. The guidelines allow 3 marks more or less.</summary>
-        public static readonly (string topic, int marks, int problems)[][] Topics =
+        /// <summary>
+        /// The marks of each topic in the exam guidelines, which allow 3 marks more or less, and the kinds of problem that share them, as in the real papers: Statistics
+        /// has a question with a line and one with a set of data, and Analytical geometry one with lines and one with circles. "" takes every problem that no other
+        /// kind of the topic names, so a new problem finds a place by itself.
+        /// </summary>
+        public static readonly (string topic, int marks, string[] kinds)[][] Topics =
         {
-            new[] { (MathsTopic.Algebra, 25, 2), (MathsTopic.Patterns, 25, 2), (MathsTopic.Functions, 35, 2), (MathsTopic.Finance, 15, 1), (MathsTopic.Calculus, 35, 2), (MathsTopic.Probability, 15, 1) },
-            new[] { (MathsTopic.Statistics, 20, 1), (MathsTopic.Analytical, 40, 2), (MathsTopic.Trigonometry, 50, 3), (MathsTopic.Euclid, 40, 2) }
+            new[]
+            {
+                (MathsTopic.Algebra, 25, new[] { "", "" }), (MathsTopic.Patterns, 25, new[] { "tile-border diver-depth", "" }),
+                (MathsTopic.Functions, 35, new[] { "exponential-parabola inverse-line log-graph log-inverse mirror-parabola", "" }), (MathsTopic.Finance, 15, new[] { "" }),
+                (MathsTopic.Calculus, 35, new[] { "first-principles rules", "water-tank rectangle-under-curve filling-dam motion", "" }), (MathsTopic.Probability, 15, new[] { "pin-codes seating word-letters", "" })
+            },
+            new[]
+            {
+                (MathsTopic.Statistics, 20, new[] { "regression outlier-line", "" }), (MathsTopic.Analytical, 40, new[] { "triangle-farm parallelogram-roof inclination kite", "" }),
+                (MathsTopic.Trigonometry, 50, new[] { "graph-shift graphs-cross", "rule-proof two-dimensions tower-letters net-stage", "" }), (MathsTopic.Euclid, 40, new[] { "proportion-proof proportion similar-proof similar-circle prove-tangent last-rider", "" })
+            }
         };
+        static bool Is(Plan p, string name) => p.Id.EndsWith("-" + name, StringComparison.Ordinal) && p.Id.Split('-').Length == 2 + name.Split('-').Length;
+        /// <summary>The problems of one kind of a topic.</summary>
+        public static Plan[] Kind(string topic, string[] kinds, string kind) => Plan.All.Where(p => p.Topic == topic && (kind == "" ? !kinds.Any(k => k.Split(' ').Any(n => Is(p, n))) : kind.Split(' ').Any(n => Is(p, n)))).ToArray();
         public const int Marks = 150, TopicTolerance = 3, Bookwork = 12, LeastOfProblem = 8;
         /// <summary>The marks at levels 1 to 4 that the guidelines ask: 20 %, 35 %, 30 % and 15 %, times ten.</summary>
         public static readonly int[] Levels = { 300, 525, 450, 225 };
@@ -191,15 +207,17 @@ namespace Quest.Lab
         class Try
         {
             public Plan[] Plans; public bool[][] Asked;
-            readonly (string topic, int marks, int problems)[] topics;
-            public Try((string topic, int marks, int problems)[] topics, Random random)
+            readonly (string topic, int marks, string[] kinds)[] topics;
+            public Try((string topic, int marks, string[] kinds)[] topics, Random random)
             {
                 this.topics = topics;
-                Plans = topics.SelectMany(t => Enumerable.Range(0, Plan.All.Length).Where(i => Plan.All[i].Topic == t.topic).OrderBy(_ => random.Next()).Take(t.problems).OrderBy(i => i).Select(i => Plan.All[i])).ToArray();
+var plans = new List<Plan>();
+                foreach (var t in topics) foreach (string kind in t.kinds) { var free = Kind(t.topic, t.kinds, kind).Where(p => !plans.Contains(p)).ToArray(); plans.Add(free[random.Next(free.Length)]); }
+                Plans = plans.OrderBy(p => Array.IndexOf(Plan.All, p)).ToArray();
                 Asked = Plans.Select(p => p.Questions.Select(q => !q.Never).ToArray()).ToArray();
             }
 
-            public Try((string topic, int marks, int problems)[] topics, Plan[] plans, bool[][] asked) { this.topics = topics; Plans = plans; Asked = asked; }
+            public Try((string topic, int marks, string[] kinds)[] topics, Plan[] plans, bool[][] asked) { this.topics = topics; Plans = plans; Asked = asked; }
 
             /// <summary>Asks a question that was left out, with those that it needs, or leaves one out, with those that need it. False when that may not be done.</summary>
             public bool Turn(int p, int q, List<(int p, int q)> turned)
@@ -217,7 +235,7 @@ namespace Quest.Lab
                 foreach (var t in topics)
                 {
                     int marks = 0;
-                    for (int n = 0; n < t.problems; n++, at++)
+                    for (int n = 0; n < t.kinds.Length; n++, at++)
                     {
                         int part = 0, count = 0; var all = Plans[at].Questions;
                         for (int i = 0; i < all.Length; i++)

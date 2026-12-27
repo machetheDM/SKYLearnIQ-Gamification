@@ -72,6 +72,13 @@ public static partial class LabTests
                     Is(asked.Sum(x => x.q.Marks) == 150, $"{at}: {asked.Sum(x => x.q.Marks)} marks"); Is(parts.Select(x => x.plan.Topic).Distinct().SequenceEqual(order), at + ": the order of the topics"); Is(chosen.Select(c => c.id).Distinct().Count() == chosen.Length, at + ": the same problem twice");
                     for (int t = 0; t < order.Length; t++) Is(Math.Abs(asked.Where(x => x.Topic == order[t]).Sum(x => x.q.Marks) - marksOf[t]) <= 3, $"{at}: {order[t]} has {asked.Where(x => x.Topic == order[t]).Sum(x => x.q.Marks)} marks");
                     var aim = new[] { 30, 52.5, 45, 22.5 }; for (int l = 1; l <= 4; l++) { int m = asked.Where(x => x.q.Level == l).Sum(x => x.q.Marks); Is(Math.Abs(m - aim[l - 1]) * 10 <= PaperPlan.LevelTolerance[l - 1], $"{at}: level {l} has {m} marks"); }
+                    foreach (var t in PaperPlan.Topics[kind - 1])
+                    {
+                        // Each kind of problem has its place: a line and a set of data in Statistics, lines and circles in Analytical geometry, and so on.
+                        var mine = parts.Where(x => x.plan.Topic == t.topic).Select(x => x.plan).ToArray(); Is(mine.Length == t.kinds.Length, $"{at}: {mine.Length} problems for {t.topic}");
+                        foreach (var g in t.kinds.GroupBy(k => k)) Is(mine.Count(p => PaperPlan.Kind(t.topic, t.kinds, g.Key).Contains(p)) == g.Count(), $"{at}: {t.topic} has no problem of the kind '{g.Key}'");
+                    }
+                    if (Environment.GetEnvironmentVariable("PAPERS") != null) Console.WriteLine($"PAPER{kind} {string.Join(" ", asked.GroupBy(x => x.q.Level).OrderBy(g => g.Key).Select(g => g.Sum(x => x.q.Marks)))} | {string.Join(" ", chosen.Select(c => c.id + ":" + c.numbers.Length))}");
                     foreach (var (plan, numbers) in parts)
                     {
                         Is(numbers.Length >= 3 && plan.Questions.Where(q => numbers.Contains(q.Number)).Sum(q => q.Marks) >= 8, $"{at}: too little is left of {plan.Id}");
@@ -84,6 +91,7 @@ public static partial class LabTests
                     if (kind == 2) { int proofs = asked.Where(x => x.q.Bookwork).Sum(x => x.q.Marks); Is(proofs <= 12 && asked.Any(x => x.q.Bookwork && x.Topic == MathsTopic.Euclid), $"{at}: {proofs} marks of bookwork"); }
                     seen.Add(string.Join(" ", chosen.Select(c => c.id))); var ids = chosen.Select(c => c.id).ToArray(); if (last != null) Is(ids.Intersect(last).Count() <= ids.Length - 2, at + ": almost the same problems as the paper before"); last = ids;
                 }
+                foreach (var t in PaperPlan.Topics[kind - 1]) foreach (string k in t.kinds.Where(k => k != "")) Is(PaperPlan.Kind(t.topic, t.kinds, k).Length == k.Split(' ').Length, $"a name in '{k}' has no problem");
                 Is(seen.Count >= 97, $"only {seen.Count} different papers"); Is(parts100(kind) >= 9 * Plan.All.Count(p => MathsTopic.PaperOf(p.Topic) == kind) / 10, "most problems are used");
             });
             yield return ($"maths: papers: a whole Paper {kind}: all right gives 150, nothing gives 0, and the numbers are right", () =>
@@ -102,7 +110,10 @@ public static partial class LabTests
                     p.HandIn(); Is(p.Got == (seed % 2 == 1 ? 150 : 0) && p.Done, $"{at}: {p.Got} marks. " + string.Join(" ", p.Questions.Where(q => q.Got != q.Marks).Take(5).Select(q => $"{q.Number} {q.Concept}: {string.Join(",", q.Codes)} {q.Feedback}")));
                     Is(p.Questions.All(q => q.Closed && !q.Sealed && q.Feedback != "" && (seed % 2 == 1 || q.Codes.Count == 0)), at + ": every question is closed, and an empty one has no mistake code");
                     Is(p.Topics.Sum(t => t.marks) == 150 && p.Levels.Sum(l => l.marks) == 150 && p.Topics.Sum(t => t.got) == p.Got && p.Levels.Sum(l => l.got) == p.Got, at + ": the sums");
-                    foreach (var part in p.Parts) { Is(!part.Problem.Sealed && part.All.All(q => q.Closed), at); foreach (string t in part.Questions.SelectMany(PaperTexts)) Is(!part.Problem.Numbered(t).Contains("not in this paper"), $"{at}: the memo names a question that is left out: {t}"); }
+                    foreach (var part in p.Parts) { Is(!part.Problem.Sealed && part.All.All(q => q.Closed), at); 
+                        // Why and the help of a slip get their new numbers when they are shown. The other texts have them already, and a second time would be wrong.
+                        foreach (var q in part.Questions) { var raw = q.Slips.Select(s => s.Help).Append(q.Why).ToArray(); foreach (string t in PaperTexts(q).Except(raw).Concat(raw.Select(part.Problem.Numbered))) Is(!t.Contains("not in this paper"), $"{at}: the memo names a question that is left out: {t}"); }
+                     }
                     foreach (string t in p.Questions.Select(q => q.Feedback)) { Is(!t.Contains("not in this paper"), $"{at}: {t}"); MathsText(at, t); }
                 }
             });
