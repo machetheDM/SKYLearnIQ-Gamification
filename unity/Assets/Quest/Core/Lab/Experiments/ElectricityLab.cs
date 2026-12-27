@@ -6,7 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new InternalResistance(), () => new SeriesParallel(), () => new LostVolts(), () => new OhmicLamp(), () => new Induction(), () => new DcMotor(), () => new Generator(), () => new AcRms(), () => new PowerLines()
+            () => new InternalResistance(), () => new SeriesParallel(), () => new LostVolts(), () => new OhmicLamp(), () => new Induction(), () => new DcMotor(), () => new Generator(), () => new RecreateGeneratorGraph(), () => new AcRms(), () => new PowerLines()
         };
     }
 }
