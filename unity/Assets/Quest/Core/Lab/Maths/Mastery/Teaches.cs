@@ -126,6 +126,7 @@ namespace Quest.Lab
             Add("exam-euclid-proportion", "parallel-line-ratio");
             Add("exam-euclid-similar-proof", "similar-shadows");
             Add("exam-euclid-similar-circle", "similar-shadows");
+            Add("exam-euclid-last-rider", "similar-shadows", "angle-at-centre: Three other angles equal to x", "tangent-chord-swing: A tangent parallel to a side");
         }
 
         // ---- the Mathematics items of the catalogue, made once

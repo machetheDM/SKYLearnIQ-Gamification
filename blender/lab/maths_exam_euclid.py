@@ -362,10 +362,10 @@ def EuclidExamBeadWall():
     join("Paint", paint)
     join("Cloth", [tube("edge", 3.56, 0.1, (0, 0.24, 0.75), mat("Matte", "B4532A"), axis="Y", seg=96), tube("cloth", 3.48, 0.1, (0, 0.2, 0.75), mat("Matte", "FFFBF0"), axis="Y", seg=96)])
     join("Cord", [pipe("cord", [(-1.1, 0.3, 4.1), (0, 0.3, 5.4), (1.1, 0.3, 4.1)], 0.045, mat("Matte", "7C5A3A"), 8), tube("nail", 0.12, 0.7, (0, 0.5, 5.42), STEEL, axis="Y", seg=16)])
-    join("Bar", [tube("bar", 0.13, 11.0, (0, 0.2, -2.88), mat("Matte", "C08A55"), axis="X", seg=16)] + [tube("end", 0.2, 0.2, (x, 0.2, -2.88), mat("Matte", "8A5A2B"), axis="X", seg=16) for x in (-5.55, 5.55)])
+    join("Bar", [pipe("bar", [(-5.5, 0.2, -2.88), (5.5, 0.2, -2.88)], 0.13, mat("Matte", "C08A55"), 16)] + [pipe("end", [(x - 0.1, 0.2, -2.88), (x + 0.1, 0.2, -2.88)], 0.2, mat("Matte", "8A5A2B"), 16) for x in (-5.55, 5.55)])
     beads = []
     for i in range(-13, 14):
-        x, count = 0.4 * i, 5 - min(abs((i + 13) % 6 - 3), 3) + 0
+        x, count = 0.4 * i, 5 - abs((i + 13) % 6 - 3)
         beads.append(tube("string", 0.018, 0.2 * count + 0.1, (x, 0.2, -3.0 - 0.1 * count), mat("Matte", "7C5A3A"), axis="Z", seg=6))
         for k in range(count):
             beads.append(tube("bead", 0.085, 0.15, (x, 0.2, -3.13 - 0.2 * k), mat("Matte", ("1D4ED8", "F4B740", "DC2626", "F8FAFC", "047857")[k % 5]), axis="Z", seg=10))
