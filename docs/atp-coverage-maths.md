@@ -147,8 +147,9 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Mean, median, quartiles, range, interquartile range | `move-the-mean`, `box-and-whisker`, `exam-statistics-box-plots`, `exam-statistics-deviation` |
 | Variance (activity only) | `move-the-mean` |
 | Standard deviation, and data within one standard deviation of the mean | `move-the-mean`, `exam-statistics-deviation` |
+| The variance; what the standard deviations say when two sets are compared; the standard deviation of two sets together | `exam-statistics-deviation`; `move-the-mean` (variance only) |
 | Five-number summary, box and whisker, outliers, skewness | `box-and-whisker`, `exam-statistics-ogive`, `exam-statistics-box-plots` |
-| Frequency polygons (activity only: one point is read, nothing is drawn) | `histogram-to-ogive` |
+| Frequency polygons: the learner draws one (activity only) | `histogram-to-ogive` |
 | Histograms and ogives; reading a median and quartiles from an ogive | `histogram-to-ogive`, `exam-statistics-ogive`, `exam-statistics-histogram` |
 | Scatter plots, the least squares line through the mean point | `regression-line`, `exam-statistics-regression` |
 | The correlation coefficient, strength and direction; correlation is not a cause; the meaning of the gradient and the y-intercept | `regression-line`, `predict-or-not`, `exam-statistics-regression`, `exam-statistics-outlier-line` |

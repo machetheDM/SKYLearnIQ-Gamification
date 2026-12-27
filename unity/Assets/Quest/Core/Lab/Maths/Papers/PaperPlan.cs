@@ -107,7 +107,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Probability, "exam-probability-only-one", "1.1:1:1 1.2:1:1<1.1 1.3:2:1<1.2 2.1:1:1 2.2:4:3 3:3:3 4.1:4:3 4.2:3:2"),
             // Statistics
             new Plan(MathsTopic.Statistics, "exam-statistics-regression", "1:3:2 2:2:2<1 3:2:2<1 4:1:1 5:2:2<3 6:3:3<1 7:1:2<1 8:2:3<1"),
-            new Plan(MathsTopic.Statistics, "exam-statistics-deviation", "1:2:1 2:1:1<1 3:2:2<2 4:3:2<2 5:2:3<2 6:4:4<1 7:3:3<1 8:1:3<1"),
+            new Plan(MathsTopic.Statistics, "exam-statistics-deviation", "1:2:1 2:1:1<1 3:2:2<2 4:3:2<2 5:3:3<2 6:2:3<2 7:4:4<2 8:4:4<1"),
             new Plan(MathsTopic.Statistics, "exam-statistics-box-plots", "1:2:1 2:3:2 3:2:2!<1,2 4:2:2<2 5:1:2 6:3:3<3,5 7:3:3 8:3:3"),
             new Plan(MathsTopic.Statistics, "exam-statistics-ogive", "1:1:1 2:3:2<1 3:1:1<2 4:2:2<1 5:3:2<4 6:3:3<1 7:1:2<2 8:4:4<2"),
             new Plan(MathsTopic.Statistics, "exam-statistics-histogram", "1:2:1 2:3:2<1 3:2:2<1 4:2:3<3 5:3:2 6:1:1<5 7:4:3<5 8:2:3<2"),

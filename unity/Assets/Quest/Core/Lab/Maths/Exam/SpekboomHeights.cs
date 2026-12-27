@@ -12,21 +12,22 @@ namespace Quest.Lab
     public class SpekboomHeights : MathsProblem
     {
         const int N = 12, More = 8, Most = N + More, Whorls = 7; const double UX = 1.6, UY = 0.2, Wide = 13, Top = 50; const string LineInk = "1D4ED8", BandInk = "047857", Inside = "059669", Outside = "DC2626", Dark = "0F172A";
-        double[] list = new double[0], extra = new double[0]; double mean, sd, mean20, meanMore, meanNew; int growth, edge, percent, unknown;
+        double[] list = new double[0], extra = new double[0]; double mean, sd, spread, sdAll, meanNew; int growth, edge, percent, unknown;
         double[] shown = new double[0]; bool marked;              // the heights in the scene (not a number is an empty pot), and whether the tops are coloured
         Plane plane; readonly Prop[] plants = new Prop[Most]; readonly Spot[] tops = new Spot[Most]; Outline line, band; LabSlider at, reach; Handle grip; Question average, deviation, count;
 
         public override string Id => "exam-statistics-deviation";
         public override string Title => "Spekboom in a nursery";
         public override string Topic => MathsTopic.Statistics;
-        public override string Aim => "Work with the mean and the standard deviation of twelve plants, and see what happens to them when the plants grow or when plants are added.";
+        public override string Aim => "Work with the mean and the standard deviation of twelve plants, and see what they tell you when the plants grow, and when you compare them with another group.";
         public override string[] Problem => new[]
         {
             "Learners in Graaff-Reinet grow spekboom plants in pots. They measure the height of each plant.",
             $"The heights of the {N} plants, in cm, are: {StatisticsTool.List(list)}.",
-            "In the scene, each plant is as high as the vertical axis says. You can move the blue line up and down, and make the green band around it wider."
+            "In the scene, each plant is as high as the vertical axis says. You can move the blue line up and down, and make the green band around it wider.",
+            $"Another group of learners, in Aberdeen, has {More} spekboom plants. Their mean height is the SAME as the mean height in Graaff-Reinet. The variance of their heights is {Num(spread * spread, 2)} `\"cm\"^2`."
         };
-        public override string[] PastPapers => new[] { "NSC May/June 2025 P2, question 1", "NSC November 2021 P2, question 1", "NSC May/June 2021 P2, question 1" };
+        public override string[] PastPapers => new[] { "NSC May/June 2025 P2, question 1", "NSC November 2021 P2, question 1", "NSC May/June 2021 P2, question 1", "NSC November 2020 P2, question 2" };
         public override string Model => "The plants have the right heights, but their leaves are all alike. Real plants don't all grow by the same percentage. The numbers on the pots are only their places in the list.";
         public override string[] DataSheet => new[] { "`bar(x) = (sum x)/n`", "`sigma^2 = (sum (x - bar(x))^2)/n`" };
 
@@ -41,8 +42,14 @@ namespace Quest.Lab
                 // Two groups of plants grow by different percentages, and the new mean has at most two decimals.
                 edge = 20 + Random.Next(6); double low = list.Where(v => v < edge).Sum(), high = list.Sum() - low; int few = list.Count(v => v < edge); if (few < 4 || few > 7) continue;
                 var fits = (from p in new[] { 30, 35, 40, 45 } from k in Enumerable.Range(8, 18) let sum = low * (100 + p) + high * (100 + k) where sum % N == 0 && k % 5 != 0 select (p, k, sum / 100 / N)).ToArray(); if (fits.Length == 0) continue; (percent, unknown, meanNew) = fits[Random.Next(fits.Length)];
-                // Eight plants more, with another mean.
-                extra = Enumerable.Range(0, More).Select(_ => 12.0 + Random.Next(28)).ToArray(); meanMore = extra.Average(); mean20 = (list.Sum() + extra.Sum()) / Most; if (!Whole(meanMore * 2) || Math.Abs(meanMore - mean) < 3 || Whole(mean20 * 2)) continue; break;
+                // Eight plants of another group, with the same mean and another spread.
+                bool less = Random.Next(2) == 0, found = false; int far = less ? 5 : 15;
+                for (int tries = 0; tries < 400 && !found; tries++)
+                {
+                    extra = Enumerable.Range(0, More).Select(_ => Math.Floor(mean) - far + Random.Next(2 * far + 1)).ToArray(); extra[More - 1] = More * mean - extra.Take(More - 1).Sum(); spread = StatisticsTool.Sd(extra); sdAll = StatisticsTool.Sd(list.Concat(extra).ToArray());
+                    found = extra.All(v => v >= 5 && v <= 46) && Whole(spread * spread * 100) && (less ? spread > 1.6 && spread < 0.6 * sd && spread * spread > sd + 0.3 : spread > 1.4 * sd) && Math.Abs(sdAll - (sd + spread) / 2) > 0.06 && Math.Abs(sdAll - Math.Sqrt((sd * sd + spread * spread) / 2)) > 0.06;
+                }
+                if (found) break;
             }
             shown = list; Scene.Room = "StatisticsExamNursery"; plane = new Plane(Scene, 0, Wide, 0, Top, UX, UY, new V3(-Wide / 2 * UX, 8.6, 0)) { StepX = 1, StepY = 10, BoardAlpha = 0, NameX = "", NameY = "height (cm)" };
             band = plane.Polygon(BandInk, "34D399"); band.Pixels = 2; band.Alpha = 0.28; line = plane.Line(LineInk); line.Pixels = 4;
@@ -74,9 +81,11 @@ namespace Quest.Lab
 
         void Ask()
         {
-            int one = Near(list, mean, sd), two = Near(list, mean, 2 * sd); double sum = list.Sum(), share = 100.0 * two / N, low = list.Where(v => v < edge).Sum(), high = sum - low, grown = 1 + growth / 100.0; string M = Num(mean), S = Fixed(sd, 2);
+            int one = Near(list, mean, sd), two = Near(list, mean, 2 * sd); double sum = list.Sum(), share = 100.0 * two / N, low = list.Where(v => v < edge).Sum(), high = sum - low, grown = 1 + growth / 100.0; string M = Num(mean), S = Fixed(sd, 2), V = Num(spread * spread, 2);
             double[] Fed() => list.Select(v => v * (1 + (v < edge ? percent : unknown) / 100.0)).ToArray();
-            Reply Bigger(double s) => StatisticsTool.About(s * grown, 0.011, 2, "You are close. Round only at the end.", "a number");
+            // Marks for a learner who squares a standard deviation that is already rounded, too.
+            Reply Bigger(double s) => StatisticsTool.About(s * s * grown * grown, 2 * s * grown * (0.005 * grown + 0.005) + 0.06, 1, "You are close. Round only at the end.", "a number");
+            double Both(double s) => Math.Sqrt((N * s * s + More * spread * spread) / Most); Reply Mixed(double s) => StatisticsTool.About(Both(s), 0.011, 2, "You are close. Round only at the end.", "two decimals");
             Questions.Add(average = new Question
             {
                 Number = "1.1", Concept = "Mean of a list", Marks = 2, Level = 1, Unit = "cm", Ask = "Calculate the mean height of the plants.", Reply = Reply.Exact(M),
@@ -109,37 +118,48 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Every value is multiplied", Marks = 2, Level = 3, Unit = "cm", Ask = $"Later, EVERY plant is {growth}% taller than the height in the list. Calculate the new standard deviation, to TWO decimal places.", Reply = Bigger(sd),
-                Slips = { new Slip { Code = "sd-stays", Typed = () => S, Help = $"The standard deviation stays the same when every plant grows by the same number of CENTIMETRES. Do a small and a tall plant grow equally much when both grow by {growth}%?" }, new Slip { Code = "added-the-percentage", Typed = () => Fixed(sd + growth, 2), Help = $"{growth} is a percentage. By which number do you multiply every height?" }, new Slip { Code = "only-the-increase", Typed = () => Fixed(sd * growth / 100, 2), Help = "That is how much larger it becomes. What is the new standard deviation?" }, new Slip { Code = "multiplied-twice", Typed = () => Fixed(sd * grown * grown, 2), Help = $"The variance is multiplied by `({Num(grown)})^2`. The standard deviation is its root." } },
+                Number = "1.5", Concept = "Variance when every value is multiplied", Marks = 3, Level = 3, Unit = "cm²", Ask = $"Later, EVERY plant in Graaff-Reinet is {growth}% taller than the height in the list. Calculate the VARIANCE of the new heights. Give ONE decimal place.", Reply = Bigger(sd),
+                Slips =
+                {
+                    new Slip { Code = "sd-for-variance", Typed = () => Fixed(sd * grown, 1), Help = "That is the new standard deviation. The variance is `sigma^2`." }, new Slip { Code = "variance-stays", Typed = () => Fixed(sd * sd, 1), Help = $"That is the variance of the first heights. Do a small and a tall plant grow equally many centimetres when both grow by {growth}%?" },
+                    new Slip { Code = "variance-times-factor", Typed = () => Fixed(sd * sd * grown, 1), Help = $"The standard deviation is multiplied by {Num(grown)}. What happens to its SQUARE?" }
+                },
                 Follow = () => deviation.Missed && !double.IsNaN(deviation.TypedValue) ? Bigger(deviation.TypedValue) : null,
-                Working = () => new[] { $"Every height is multiplied by {Num(grown)}. So the mean, and every distance to the mean, are multiplied by {Num(grown)} too.", $"New standard deviation: `{Num(grown)} * {Fixed(sd, 4)} = {Fixed(sd * grown, 2)}` cm", $"With the rounded `sigma = {S}` your answer can be 0,01 different. That is right too." },
-                Show = Look("These are the first heights. The taller a plant is, the more centimetres it grows. Do the tops come closer together, or move apart?"), Prove = Look($"All the plants are {growth}% taller. The mean is {Num(mean * grown, 2)} cm now, and the band reaches {Fixed(sd * grown, 2)} cm to each side.", () => list.Select(v => v * grown).ToArray(), mean * grown, sd * grown)
+                Working = () => new[] { $"Every height is multiplied by {Num(grown)}. So the mean, and every distance to the mean, are multiplied by {Num(grown)} too.", $"New standard deviation: `{Num(grown)} * {Fixed(sd, 4)} = {Fixed(sd * grown, 4)}` cm", $"New variance: `sigma^2 = ({Fixed(sd * grown, 4)})^2 = {Fixed(sd * sd * grown * grown, 1)}`. With a rounded `sigma` your answer can be a little different. That is right too." },
+                Show = Look("These are the first heights. The taller a plant is, the more centimetres it grows. Do the tops come closer together, or move apart?"), Prove = Look($"All the plants are {growth}% taller. The mean is {Num(mean * grown, 2)} cm now, and the band reaches one new standard deviation, {Fixed(sd * grown, 2)} cm, to each side.", () => list.Select(v => v * grown).ToArray(), mean * grown, sd * grown)
+            });
+            bool tidy = spread < sd; string[] group = { "The group in Graaff-Reinet", "The group in Aberdeen" };
+            Questions.Add(new Question
+            {
+                Number = "1.6", Concept = "Compare the spread of two groups", Marks = 2, Level = 3, Ask = "In which group are the heights of the plants more alike? Choose the answer with the right reason.",
+                Options = new[] { $"{group[tidy ? 1 : 0]}: its standard deviation is smaller, so its heights lie closer to the mean", $"{group[tidy ? 0 : 1]}: its standard deviation is smaller, so its heights lie closer to the mean", "Both groups are equally alike, because their means are the same", $"{group[tidy ? 0 : 1]}: its standard deviation is larger, so more of its heights lie close to the mean" },
+                Slips =
+                {
+                    new Slip { Option = 1, Code = "variance-for-sd", Help = $"The number {V} is a VARIANCE. Take its square root before you compare it with your standard deviation." }, new Slip { Option = 2, Code = "same-mean-same-spread", Help = "The mean tells where the middle is. It doesn't tell how far the heights lie from the middle." },
+                    new Slip { Option = 3, Code = "larger-is-closer", Help = "A larger standard deviation means that the heights lie FURTHER from the mean." }
+                },
+                Why = $"In Aberdeen `sigma = sqrt({V}) = {Fixed(spread, 2)}` cm, and in Graaff-Reinet `sigma = {S}` cm. The means are the same, so the smaller standard deviation belongs to the heights that are more alike.",
+                Show = Look("These are the plants in Graaff-Reinet. The band reaches one standard deviation to each side. How far would the band of the other group reach? You know its variance.", level: mean, far: sd), Prove = Look($"The {More} plants in Aberdeen could look like this. The band reaches {Fixed(spread, 2)} cm to each side. With the first group it was {S} cm.", () => extra, mean, spread)
             });
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "Unknown percentage from a new mean", Marks = 4, Level = 4, Ask = $"Go back to the heights in the list. Suppose that the plants that are shorter than {edge} cm become {percent}% taller, and all the other plants become `k`% taller. The new mean height is {Num(meanNew, 2)} cm. Calculate `k`.", Reply = Reply.Exact($"{unknown}"),
+                Number = "1.7", Concept = "Standard deviation of two groups together", Marks = 4, Level = 4, Unit = "cm", Ask = $"The two groups put all their plants together: the {N} plants in the list and the {More} plants from Aberdeen. Calculate the standard deviation of all {Most} heights. Give TWO decimal places.", Reply = Mixed(sd),
+                Slips =
+                {
+                    new Slip { Code = "mean-of-sds", Typed = () => Fixed((sd + spread) / 2, 2), Help = "You can't take the mean of two standard deviations. Start with the formula of `sigma^2`: what do the squares of the distances add up to in each group?" }, new Slip { Code = "groups-not-equal", Typed = () => Fixed(Math.Sqrt((sd * sd + spread * spread) / 2), 2), Help = $"The two groups don't have equally many plants. Give each variance the weight of its group: {N} and {More}." },
+                    new Slip { Code = "gave-the-variance", Typed = () => Fixed(sdAll * sdAll, 2), Help = "That is the variance of all the heights. Take its square root." }
+                },
+                Follow = () => deviation.Missed && !double.IsNaN(deviation.TypedValue) && deviation.TypedValue > 0 ? Mixed(deviation.TypedValue) : null,
+                Working = () => new[] { "The groups have the same mean, so that is the mean of all the plants too, and no distance to the mean changes.", $"Graaff-Reinet: `sum (x - bar(x))^2 = n * sigma^2 = {N} * ({Fixed(sd, 4)})^2 = {Num(N * sd * sd, 1)}`", $"Aberdeen: `sum (x - bar(x))^2 = {More} * {V} = {Num(More * spread * spread, 1)}`", $"All {Most}: `sigma^2 = ({Num(N * sd * sd, 1)} + {Num(More * spread * spread, 1)})/{Most} = {Fixed(sdAll * sdAll, 2)}`", $"`sigma = sqrt({Fixed(sdAll * sdAll, 2)}) = {Fixed(sdAll, 2)}` cm" },
+                Show = Look($"The {More} new pots stand on the right. The line is at the mean of both groups. What does the formula of `sigma^2` add up, and by which number does it divide?", () => list.Concat(Enumerable.Repeat(double.NaN, More)).ToArray(), mean, 0),
+                Prove = Look($"All {Most} plants together. The band reaches {Fixed(sdAll, 2)} cm to each side of the mean. That is between {Fixed(Math.Min(sd, spread), 2)} cm and {Fixed(Math.Max(sd, spread), 2)} cm.", () => list.Concat(extra).ToArray(), mean, sdAll)
+            });
+            Questions.Add(new Question
+            {
+                Number = "1.8", Concept = "Unknown percentage from a new mean", Marks = 4, Level = 4, Ask = $"Go back to the heights in the list. Suppose that the plants that are shorter than {edge} cm become {percent}% taller, and all the other plants become `k`% taller. The new mean height is {Num(meanNew, 2)} cm. Calculate `k`.", Reply = Reply.Exact($"{unknown}"),
                 Slips = { new Slip { Code = "factor-for-percentage", Typed = () => $"{100 + unknown}", Help = "That is the new height as a percentage of the old one. By how many percent did the plants GROW?" }, new Slip { Code = "decimal-for-percentage", Typed = () => Num(unknown / 100.0, 2), Help = "Write it as a percentage." }, new Slip { Code = "growth-of-the-mean", Typed = () => Num((meanNew / mean - 1) * 100, 2), Help = "That is how much the MEAN grew. The two groups of plants grew by different percentages, so work with the sum of each group." } },
                 Working = () => new[] { $"The {list.Count(v => v < edge)} short plants: `{Num(low)} * {Num(1 + percent / 100.0)} = {Num(low * (1 + percent / 100.0), 2)}`", $"`({Num(low * (1 + percent / 100.0), 2)} + {Num(high)}(1 + k/100))/{N} = {Num(meanNew, 2)}`", $"`{Num(high)}(1 + k/100) = {Num(N * meanNew, 2)} - {Num(low * (1 + percent / 100.0), 2)} = {Num(N * meanNew - low * (1 + percent / 100.0), 2)}`", $"`1 + k/100 = {Num(1 + unknown / 100.0, 2)}`, so `k = {unknown}`" },
                 Show = Look($"The blue line is at {edge} cm. Add the heights of the plants that end below it, and of the others. What must the new heights add up to?", level: edge, far: 0), Prove = Look($"The plants grew by {percent}% and by {unknown}%. The blue line is at the new mean, {Num(meanNew, 2)} cm.", Fed, meanNew, 0)
-            });
-            double all = Most * mean20;
-            Questions.Add(new Question
-            {
-                Number = "1.7", Concept = "Mean of the values that are added", Marks = 3, Level = 3, Unit = "cm", Ask = $"Go back to the heights in the list. The learners put {More} more plants next to the {N} plants. The mean height of all {Most} plants is {Num(mean20, 2)} cm. Calculate the mean height of the {More} new plants.", Reply = Reply.Exact(Num(meanMore)),
-                Slips = { new Slip { Code = "mean-of-means", Typed = () => Num(2 * mean20 - mean, 2), Help = $"The two groups don't have equally many plants. Work with the sums: what do all {Most} heights add up to?" }, new Slip { Code = "gave-the-sum", Typed = () => Num(More * meanMore), Help = $"That is the sum of the new heights. Now divide it by {More}." }, new Slip { Code = "divided-by-all", Typed = () => Num(More * meanMore / Most, 2), Help = $"You divided by {Most}. How many NEW plants are there?" } },
-                Follow = () => average.Missed && !double.IsNaN(average.TypedValue) ? Reply.Exact(Num((all - N * average.TypedValue) / More, 4), rounded: 2) : null,
-                Working = () => new[] { $"All {Most} plants together: `{Most} * {Num(mean20, 2)} = {Num(all)}` cm", $"The {More} new plants: `{Num(all)} - {Num(sum)} = {Num(all - sum)}` cm", $"`{Num(all - sum)}/{More} = {Num(meanMore)}` cm" },
-                Show = Look($"The {More} new pots stand on the right. The blue line is at the mean of all {Most} plants. Are the new plants taller or shorter than the first {N}, on average?", () => list.Concat(Enumerable.Repeat(double.NaN, More)).ToArray(), mean20, 0),
-                Prove = Look($"The {More} new plants could look like this. Their mean is {Num(meanMore)} cm, and the line is at the mean of all {Most}, {Num(mean20, 2)} cm.", () => list.Concat(extra).ToArray(), mean20, 0)
-            });
-            double sd14 = Math.Sqrt(N * sd * sd / (N + 2));
-            Questions.Add(new Question
-            {
-                Number = "1.8", Concept = "Values at the mean are added", Marks = 1, Level = 3, Ask = $"Suppose that the learners put only TWO plants next to the {N} plants in the list, and both are exactly {M} cm high. What happens to the standard deviation?",
-                Options = new[] { "It becomes smaller: the squares of the distances add up to the same, but we divide by a larger number", "It stays the same, because the mean stays the same", "It becomes larger, because there are more plants", "It stays the same, because the distances of the new plants to the mean are 0" },
-                Slips = { new Slip { Option = 1, Code = "same-mean-same-sd", Help = "The mean does stay the same. But two more plants lie close to the mean now." }, new Slip { Option = 2, Code = "more-is-larger", Help = "The standard deviation tells how far the values are spread out, not how many there are." }, new Slip { Option = 3, Code = "zero-changes-nothing", Help = "The distances are 0, so the sum of the squares stays the same. By which number do you divide it now?" } },
-                Why = $"The sum of the squares of the distances stays {Num(N * sd * sd, 1)}. Now we divide by {N + 2} and not by {N}. The standard deviation goes from {S} cm to {Fixed(sd14, 2)} cm.",
-                Show = Look("Think of two more dots exactly on the blue line. Are the dots closer to the mean now, on average?", level: mean, far: 0), Prove = Look($"The two new plants end on the blue line. The band reaches {Fixed(sd14, 2)} cm to each side now, not {S} cm.", () => list.Concat(new[] { mean, mean }).ToArray(), mean, sd14)
             });
         }
     }
