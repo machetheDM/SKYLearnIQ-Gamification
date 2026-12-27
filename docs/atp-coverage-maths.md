@@ -30,8 +30,10 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Quadratic equations with fractions; the values of x that are not allowed | `share-the-bus`, `exam-algebra-two-pumps` |
 | Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`, `exam-algebra-safe-depth` |
 | Substitution (the k-method) and equations with exponents | `power-blocks`, `exam-algebra-hidden-quadratic` |
-| Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs (activity only) | `cube-powers`, `power-blocks` |
+| Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs (activity only) | `cube-powers` |
 | Exponential laws; surds; simplifying without a calculator | `power-blocks`, `surd-squares`, `exam-algebra-surd-tiles` |
+| The largest n with n<sup>a</sup> < b<sup>c</sup>, for large exponents (activity only) | `power-blocks` |
+| Long products that cancel, or that are differences of squares (activity only) | `surd-squares` |
 | Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd` |
 | Simultaneous equations, one linear and one quadratic | `paths-that-meet`, `exam-algebra-two-paths` |
 | Problem solving with number facts and equations | `exam-algebra-digits-and-powers` |
