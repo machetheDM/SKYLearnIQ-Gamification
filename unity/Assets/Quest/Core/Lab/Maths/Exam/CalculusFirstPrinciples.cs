@@ -119,7 +119,7 @@ namespace Quest.Lab
             });
             Questions.Add(derivative = new Question
             {
-                Number = "1.1.3", Concept = "First principles: let h go to 0", Marks = 1, Level = 2, Ask = "Hence write down `f'(x)`.",
+                Number = "1.1.3", Concept = "First principles: let h go to 0", Marks = 1, Level = 1, Ask = "Hence write down `f'(x)`.",
                 Reply = Reply.Expression(slope), Follow = FollowDerivative,
                 Slips = { new Slip { Code = "h-still-there", Typed = () => over.Replace("h", "x"), Help = "Put 0 in the place of `h`, not `x`." }, new Slip { Code = "lost-constant", Typed = () => Sum((-2 * a, "x")), Help = "Only the term with `h` becomes 0. What happens to the other terms?" } },
                 Working = () => new[] { $"`f'(x) = {Lim} ({over})`", $"`f'(x) = {slope}`", "Keep `lim` in every line in which there is still an `h`. Then you lose no mark for notation." },

@@ -65,31 +65,11 @@ were read by a program from scans, so a count can be one or two too low.
 Do 1 to 8 in this order. 9 to 15 are optional. A new exam problem has 18 to 20 marks. The ids are proposals. Start each new problem with 5 to
 6 marks of Level 1 (see "Marks" below).
 
-**7. New: exam-patterns-two-facts.** It brings four things into an exam problem that only an activity asks once each.
-- The proof of S_n for an arithmetic or a geometric series (4 marks, Level 1): stadium-rows 4 and geometric-strips 2. It is in the guidelines as "derivation of formulae", but none of the 13 papers was found to ask it.
-- a and d, or a and r, from two terms, or from a term and a sum (June 2021 3.2, June 2022 2.1, June 2024 3.2): stadium-rows 3.
-- A term from S_n, with T_n = S_n − S_(n−1): sigma-conveyor 6.
-- The first term that is smaller, or the last that is larger, than a value, with logarithms (November 2019 2.2.2): bouncing-ball-series 2.
-
-**8. New: exam-calculus-shifted-cubic.** The guidelines ask to "apply knowledge of transformations on a given function to obtain its image" for cubics. Nothing does this; only f(x) = k is asked (cubic-coaster 5, exam-calculus-cubic-graph 1.6).
-- Start with Level 1 marks: calculus has 2 in 212. A derivative with the rules, the y-intercept, and the turning points of −f(x) and f(x − 2) from those of f.
-- Roots of f(x − 1) = k, one negative and two positive (November 2021 10.4).
-- Draw f from a list of facts, such as f(−1) = 0, f′(−1) = 0 and where f′(x) > 0, without the equation (June 2021 10.1).
-- A tangent with a given angle of inclination (June 2026 8.4), and the line perpendicular to a tangent (November 2019 7.4).
-
-**9. Optional. New: exam-calculus-cone-and-sphere.** The guidelines let the paper ask the largest volume or least surface of a cone, sphere or pyramid, with a list of formulae from which the learner chooses, and shapes made of two shapes. No question asks either (filling-cone has only a rate). None of the 13 papers was found to ask it.
-
 **10. Optional. New: exam-trig-exact-values.** Values without a calculator: a product tan 1° · tan 2° · … · tan 89°; sin 10° in k; half angles in p with 45°; where sin² x + cos² x = 1 and tan x = sin x/cos x come from (Level 1, shown and never asked).
-
-**11. Optional. Change power-blocks and surd-squares.** The largest n with n^200 < 5^300; the products (1 + 1/2)(1 + 1/3)… and (1 − a)(1 + a)(1 + a²)…. One question of Level 4 each.
 
 **12. Optional. Change exam-statistics-deviation and histogram-to-ogive.** What a smaller standard deviation says when two sets are compared (November 2020; Level 3), the variance (only move-the-mean 3 asks it), and drawing a frequency polygon (only one point is read now). Add a question of Level 4: statistics has 6 %.
 
 **13. Optional. Build kite-sticks (planned before).** The properties and tests of quadrilaterals. These reasons are nowhere in the lab: opp sides of quad || or =, opp ∠s of quad =, diags of quad bisect each other, pair of opp sides = and ||, diag bisects area of ||m, sides of rhombus, sides of square, diags of rect. Also nowhere: "adj ∠s supp" and AAS.
-
-**14. Optional. Change similar-shadows and exam-finance-changing-rate.** The ATP has the proof that triangles with sides in proportion are similar (not examinable; similar-shadows 4 only uses it). A nominal rate from an effective rate is only in effective-rate 3; the guidelines ask to "convert fluently between them".
-
-**15. Optional, and quick. Correct levels only: exam-trig-compound and triangle-rules, then compound-angle-ladder and identity-balance.** The guidelines put "proofs of prescribed theorems and derivation of formulae" at Level 1, as exam-trig-rule-proof and exam-trig-net-stage do. These have Level 2 or 3: exam-trig-compound 1.1, triangle-rules 2 to 4, compound-angle-ladder 1 and 2, identity-balance 2. The same holds for savings-jar 2 and payment-dates 1, if a teacher agrees.
 
 Accepted reasons that the learner sees only in a worked answer, and never chooses: vert opp ∠s =; alt ∠s with ||; Pythagoras and its converse; line through midpt || to 2nd side; ||| Δs; Sides of Δ in prop; chord subtends 90°; Tans from same pt;
 converse tan chord theorem (exam-euclid-prove-tangent will ask it); opp sides, opp ∠s and diags of ||m; diags of rhombus. Use them as gaps in portions 1 and 2.

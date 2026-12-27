@@ -114,7 +114,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.2", Concept = "Convergent or not", Marks = 2, Level = 2, Ask = "Does the series converge? Calculate `r`, and choose the answer with the right reason.",
+                Number = "1.2", Concept = "Convergent or not", Marks = 2, Level = 1, Ask = "Does the series converge? Calculate `r`, and choose the answer with the right reason.",
                 Options = new[] { "Yes, because `-1 < r < 1`.", "Yes, because `r < 1`.", "Yes, because the series has endless terms.", "No, because `r` is negative.", "No, because the terms change their sign all the time." }, Right = 0,
                 Slips = { new Slip { Option = 1, Code = "half-the-condition", Help = "That is not enough: `r = -3` is also less than 1, but such a series diverges." }, new Slip { Option = 2, Code = "endless-terms", Help = "Every infinite series has endless terms, but many of them diverge." }, new Slip { Option = 3, Code = "negative-ratio", Help = "A negative ratio is allowed. How large may `r` be?" }, new Slip { Option = 4, Code = "changing-signs", Help = "The camera goes to the right and to the left. But does it come closer and closer to one place?" } },
                 Why = $"`r = {second}/{a} = {r}`, and `-1 < {r} < 1`. So the terms come closer and closer to 0, and the sum comes closer and closer to one number.",

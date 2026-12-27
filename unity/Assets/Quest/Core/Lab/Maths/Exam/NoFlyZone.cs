@@ -141,7 +141,7 @@ namespace Quest.Lab
 
             Questions.Add(new Question
             {
-                Number = "1.4", Concept = "Distance from the centre", Marks = 2, Level = 2, Unit = "km", Ask = "Calculate the length of HM. Leave your answer in simplest surd form.",
+                Number = "1.4", Concept = "Distance from the centre", Marks = 2, Level = 1, Unit = "km", Ask = "Calculate the length of HM. Leave your answer in simplest surd form.",
                 Reply = Reply.Exact(Exact.Root((long)H2), simplest: true),
                 Follow = () => WrongPoint(centre) is (int, int) p ? Reply.Exact(Exact.Root((long)(hx - p.x) * (hx - p.x) + (hy - p.y) * (hy - p.y)), simplest: true) : null,
                 Working = () => new[] { $"`HM = sqrt(({hx} - {Sub(a)})^2 + ({hy} - {Sub(b)})^2)`", $"`HM = {(Surd(H2).outside > 1 ? $"sqrt({H2}) = " : "")}{Exact.Root((long)H2)}`" },

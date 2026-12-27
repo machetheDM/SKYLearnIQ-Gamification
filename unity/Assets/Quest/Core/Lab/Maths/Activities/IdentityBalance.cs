@@ -150,7 +150,7 @@ namespace Quest.Lab
             bool sine = Random.Next(2) == 0;
             Questions.Add(new Question
             {
-                Concept = "Derive a double angle", Marks = 3, Level = 2, Ask = sine ? "Use the compound angle formula for `sin(alpha + beta)` to derive the formula for `sin 2x`. Put the lines in order, and leave out the wrong line." : "Use the compound angle formula for `cos(alpha + beta)` to show that `cos 2x = 1 - 2sin^2 x`. Put the lines in order, and leave out the wrong line.",
+                Concept = "Derive a double angle", Marks = 3, Level = 1, Ask = sine ? "Use the compound angle formula for `sin(alpha + beta)` to derive the formula for `sin 2x`. Put the lines in order, and leave out the wrong line." : "Use the compound angle formula for `cos(alpha + beta)` to show that `cos 2x = 1 - 2sin^2 x`. Put the lines in order, and leave out the wrong line.",
                 Steps = new Steps { Lines = sine ? new[] { "`sin 2x = sin(x + x)`", "`= sin x cos x + cos x sin x`", "`= 2sin x cos x`" } : new[] { "`cos 2x = cos(x + x)`", "`= cos x cos x - sin x sin x`", "`= (1 - sin^2 x) - sin^2 x`", "`= 1 - 2sin^2 x`" }, Extra = new[] { sine ? "`= sin x + sin x`" : "`= (1 + sin^2 x) - sin^2 x`" } },
                 Why = sine ? "The two products are the same, so there are two of them." : "`cos^2 x = 1 - sin^2 x`, because `sin^2 x + cos^2 x = 1`.", Show = sine ? Look("Both sides are equal for every x. The formula for sin(α + β) shows why.", "sin 2x", "sin(x + x)", 35) : Look("Both sides are equal for every x. The formula for cos(α + β) shows why.", "cos 2x", "cos(x + x)", 35)
             });

@@ -544,5 +544,51 @@ public static partial class LabTests
                 var volume = b.Q("The volume of a wedge in terms of its depth"); string twice = volume.Slips.First(o => o.Code == "half-forgotten").Typed(); double c = Expr.Read(twice).At(_ => 1), rate = NumbersList(b.Q("The depth when a rate is given").Ask)[0], deep = NumbersList(Notation.Split(b.Q("The rate of change of a volume").Ask).First(o => o.StartsWith("h =")))[0]; Twice(volume, twice); Follows(b.Q("The rate of change of a volume"), Exact.Num(2 * c * deep)); Follows(b.Q("The depth when a rate is given"), Exact.Num(rate / (2 * c)));
             }
         });
+        yield return ("exam-calculus-cone-and-sphere: the answers agree with a search through all mountains and money boxes, cut into slices", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-calculus-cone-and-sphere", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double ball = NumbersList(e.Problem[1]).First(n => n > 2), space = NumbersList(Notation.Split(e.Problem[2]).First(t => t.EndsWith("pi")))[0] * Math.PI;
+                double Value(string concept) => Expr.Read(b.Q(concept).Reply.Model).Value; Expr End(string line) => Expr.Read(Notation.Split(line).Last(t => t.Contains("=")).Split('=').Last());
+                // A solid as many thin discs. The mountain gets thinner in a straight line from the circle where the glass cuts the ground.
+                double Discs(Func<double, double> r2, double low, double high) { const int n = 400; double d = (high - low) / n, sum = 0; for (int i = 0; i < n; i++) sum += Math.PI * r2(low + (i + 0.5) * d) * d; return sum; }
+                double Glass(double y) => ball * ball - y * y; double Hill(double x) { double floor = ball - x, wide = Glass(floor); return Discs(y => wide * Math.Pow((ball - y) / x, 2), floor, ball); }
+                double whole = Discs(Glass, -ball, ball); Close(Value("The volume of a sphere"), whole, 1e-4 * whole, at + "the ball");
+                double top = 0, best = 0; for (double x = ball; x < 2 * ball; x += 0.02) { double v = Hill(x); if (v > top) { top = v; best = x; } } Close(Value("The value of x for the largest volume"), best, 0.03, at + "the largest mountain"); Close(Value("The part of a sphere that the largest cone fills"), top / whole, 1e-3, at + "the part");
+                var cone = b.Q("The volume of a cone in a sphere").Steps; foreach (double x in new[] { 1.1 * ball, best, 1.8 * ball }) { double v = Hill(x), r2 = Glass(ball - x); Close(End(cone.Lines[1]).At(_ => x), r2, 1e-6, at + "r squared"); foreach (int i in new[] { 2, 3 }) Close(End(cone.Lines[i]).At(_ => x), v, 1e-4 * v, at + "V, line " + i); Is(Math.Abs(x * x + r2 - ball * ball) > 1 && Math.Abs(End(cone.Extra[1]).At(_ => x) - v) > 1, at + "the extra lines are wrong"); }
+                // The money box: the height comes from the space that is left under half a ball. The top is measured as thin bands.
+                double Under(double x) => (space - Discs(y => x * x - y * y, 0, x)) / (Math.PI * x * x); double Bands(double x) { double sum = 0; for (int i = 0; i < 400; i++) { double a = Math.PI / 2 * (i + 0.5) / 400; sum += 2 * Math.PI * x * Math.Cos(a) * x * Math.PI / 800; } return sum; } double Paint(double x) => Math.PI * x * x + 2 * Math.PI * x * Under(x) + Bands(x);
+                double low = 1e9, width = 0; for (double x = 2; x < 12; x += 0.01) if (Under(x) > 0 && Paint(x) < low) { low = Paint(x); width = x; } Close(Value("The value of x for the smallest surface"), width, 0.02, at + "the best money box"); Close(Under(width), width, 0.05, at + "it is as high as its radius");
+                var skin = b.Q("The surface of a shape made of two shapes").Steps; var half = Expr.Read(b.Q("The area of half a sphere").Reply.Model); foreach (double x in new[] { 0.7 * width, width, 1.2 * width }) { double s = Paint(x); Close(half.At(_ => x), Bands(x), 1e-3, at + "the top"); Close(End(skin.Lines[1]).At(_ => x), Under(x), 1e-3, at + "h"); foreach (int i in new[] { 2, 3 }) Close(End(skin.Lines[i]).At(_ => x), s, 1e-4 * s, at + "S, line " + i); Is(Math.Abs(End(skin.Extra[1]).At(_ => x) - s) > 1, at + "the extra line is wrong"); }
+                Is(b.AnswerAll() == 20, at + "20 marks"); seen.Add($"{ball} {space:0}");
+            }
+            Is(seen.Count > 150, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-calculus-cone-and-sphere: the gifts in the scene touch the glass and have the area and the volume of the readings", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("exam-calculus-cone-and-sphere", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; double ball = NumbersList(e.Problem[1]).First(n => n > 2); var x = e.Controls.OfType<LabSlider>().First(c => c.Id == "x"); var w = e.Controls.OfType<LabSlider>().First(c => c.Id == "w");
+                Shape Of(string colour) => e.Scene.Shapes.First(s => s.Colour == colour && s.Points.Length > 0); V3[] At(Shape s) => Enumerable.Range(0, s.Points.Length / 3).Select(i => new V3(s.Points[i * 3], s.Points[i * 3 + 1], s.Points[i * 3 + 2]) + s.At).ToArray();
+                double Area(string colour) { var s = Of(colour); var p = At(s); double sum = 0; for (int i = 0; i < s.Triangles.Length; i += 3) sum += V3.Cross(p[s.Triangles[i + 1]] - p[s.Triangles[i]], p[s.Triangles[i + 2]] - p[s.Triangles[i]]).Length / 2; return sum; }
+                foreach (double v in new[] { x.Min, 1.4 * ball, x.Max }) { b.Set("x", v); b.Wait(0.1); var glass = Of("BFE3F5"); foreach (var p in new[] { At(Of("F8FAFC")).OrderBy(p => p.Y).Last(), At(Of("4E8F4A")).OrderBy(p => p.X).Last() }) Close((p - glass.At).Length, 1.5, 1e-6, $"{at}the mountain of {v} touches the glass"); }
+                Is(b.Read("Volume of the mountain") == "?" && b.Read("Area to paint") == "–" && !e.Controls.First(c => c.Id == "view").Visible(), at + "the volume waits"); b.Pick("job", "The money box"); b.Wait(0.1); Is(b.Read("Area to paint") == "?", at + "the area waits"); b.AnswerAll();
+                foreach (double v in new[] { w.Min, w.Max }) foreach (int turn in new[] { 0, 1 })
+                {
+                    b.Set("w", v); b.Press("open"); b.Wait(turn == 0 ? 2.5 : 0.3); double scale = Math.Pow(At(Of("8C5A3C")).Max(p => p.X) / w.Value, 2), painted = (Area("D08A5B") + Area("E3B04B") + Area("8C5A3C")) / scale; Close(painted, NumbersList(b.Read("Area to paint"))[0], 0.01 * painted, $"{at}area at {v}"); if (turn == 1) { b.Press("open"); b.Wait(2.5); b.Press("open"); b.Wait(2.5); }
+                }
+                double Reading(string concept, string name) { b.Q(concept).Prove(); b.Wait(0.2); return NumbersList(b.Read(name))[0]; } double most = Reading("The value of x for the largest volume", "Volume of the mountain"), least = Reading("The value of x for the smallest surface", "Area to paint");
+                foreach (double v in new[] { 1.2 * ball, 1.45 * ball }) { b.Pick("job", "The glass ball"); b.Set("x", v); b.Wait(0.1); Is(NumbersList(b.Read("Volume of the mountain"))[0] < most, at + "other mountains are smaller"); } foreach (double v in new[] { w.Min, w.Max }) { b.Pick("job", "The money box"); b.Set("w", v); b.Wait(0.1); Is(NumbersList(b.Read("Area to paint"))[0] > least, at + "other boxes need more paint"); }
+            }
+        });
+        yield return ("exam-calculus-cone-and-sphere: the part of the ball follows from a wrong height", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("exam-calculus-cone-and-sphere", seed); double ball = NumbersList(((ExamProblem)b.E).Problem[1]).First(n => n > 2); var one = b.Q("The value of x for the largest volume"); var two = b.Q("The part of a sphere that the largest cone fills"); string wrong = Exact.Num(1.5 * ball); for (int i = 0; i < 2 && !one.Closed; i++) one.Type(wrong); Is(one.Closed && one.Got == 0, $"seed {seed}: {wrong} is wrong");
+                two.Type("9/32"); Is(two.Got == two.Marks && two.Codes.Contains("follow-through"), $"seed {seed}: 1.1.5 follows: {two.Feedback}");      // r^2 = 3/4 R^2, so V = 3/8 pi R^3
+            }
+        });
     }
 }

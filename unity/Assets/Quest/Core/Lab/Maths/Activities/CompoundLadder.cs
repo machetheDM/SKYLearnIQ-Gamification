@@ -100,7 +100,7 @@ namespace Quest.Lab
         {
             Questions.Add(new Question
             {
-                Concept = "Proof of cos(α − β)", Marks = 4, Level = 2, Ask = "P and Q are the tips of the two hands: `P(cos alpha ; sin alpha)` and `Q(cos beta ; sin beta)`. Complete the proof of the formula for `cos(alpha - beta)`.",
+                Concept = "Proof of cos(α − β)", Marks = 4, Level = 1, Ask = "P and Q are the tips of the two hands: `P(cos alpha ; sin alpha)` and `Q(cos beta ; sin beta)`. Complete the proof of the formula for `cos(alpha - beta)`.",
                 Gaps = new Gaps
                 {
                     Rows = new[] { "`PQ^2 = (cos alpha - cos beta)^2 +` [0] | distance formula", "`PQ^2 = 2 - 2(cos alpha cos beta + sin alpha sin beta)` | [1]", "`PQ^2 = 1^2 + 1^2 - 2(1)(1) *` [2] | cosine rule in `tri OPQ`", "`cos(alpha - beta) =` [3] | both are equal to `PQ^2`" },
@@ -117,7 +117,7 @@ namespace Quest.Lab
             int pick = Random.Next(3); Rung to = Rungs[pick + 1];
             Questions.Add(new Question
             {
-                Concept = "Derive another formula", Marks = 3, Level = 3, Ask = $"Use the formula for `cos(alpha - beta)` to derive a formula for `{to.Name}`. Put the lines in order, and leave out the wrong line.",
+                Concept = "Derive another formula", Marks = 3, Level = 1, Ask = $"Use the formula for `cos(alpha - beta)` to derive a formula for `{to.Name}`. Put the lines in order, and leave out the wrong line.",
                 Steps = new Steps
                 {
                     Lines = pick == 0 ? new[] { "`cos(alpha + beta) = cos(alpha - (-beta))`", "`= cos alpha cos(-beta) + sin alpha sin(-beta)`", "`= cos alpha cos beta - sin alpha sin beta`" }

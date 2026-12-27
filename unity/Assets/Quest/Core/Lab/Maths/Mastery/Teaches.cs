@@ -62,7 +62,7 @@ namespace Quest.Lab
             Add("exam-finance-sinking-fund", "savings-jar", "taxi-loses-value: The rate of depreciation", "simple-or-compound: The price of the new taxi", "payment-dates: Deposits that start at once and stop early", "money-timeline: A fund with yearly withdrawals");
             Add("exam-finance-home-loan", "house-loan");
             Add("exam-finance-two-banks", "loan-offers", "simple-or-compound: Simple interest | Finding the rate", "effective-rate: Two investments", "house-loan: The payment of a loan");
-            Add("exam-finance-changing-rate", "money-timeline", "effective-rate: The effective rate before the change", "savings-jar: One amount and monthly deposits | Interest is not her own money | New deposits with the new rate", "taxi-loses-value: How long, from the total interest");
+            Add("exam-finance-changing-rate", "money-timeline", "effective-rate: The effective rate before the change | The nominal rate from an effective rate", "savings-jar: One amount and monthly deposits | Interest is not her own money | New deposits with the new rate", "taxi-loses-value: How long, from the total interest");
             Add("exam-finance-how-long", "house-loan", "taxi-loses-value: How long an amount needs to grow", "simple-or-compound: The value on that day");
             Add("exam-finance-late-start", "house-loan", "payment-dates: The number of payments | A loan with a late first payment | The balance of a loan that started late");
             // ---- Calculus
@@ -77,6 +77,7 @@ namespace Quest.Lab
             Add("exam-calculus-filling-dam", "filling-cone", "three-graphs: When something is at its lowest | When something falls fastest | When something falls more and more slowly");
             Add("exam-calculus-find-cubic", "cubic-coaster");
             Add("exam-calculus-water-tank", "least-metal-can", "fold-a-box: A volume in terms of one variable | The value of x for the largest volume | The largest volume");
+            Add("exam-calculus-cone-and-sphere", "least-metal-can", "fold-a-box: The volume of a cone in a sphere | The value of x for the largest volume | The part of a sphere that the largest cone fills", "filling-cone: Choose the formula for a solid");
             Add("exam-calculus-rectangle-under-curve", "fold-a-box");
             // ---- Probability
             Add("exam-probability-venn-sports", "venn-field", "two-way-table: The product of two probabilities | Test for independent events | Use independence to find a number");
@@ -111,6 +112,7 @@ namespace Quest.Lab
             // ---- Trigonometry
             Add("exam-trig-terminal-arm", "unit-circle-wheel", "reduction-mirrors: Reduce, and then use the point", "identity-balance: Double angle from a point", "compound-angle-ladder: Compound angle with two arms");
             Add("exam-trig-reduction", "reduction-mirrors", "identity-balance: Double angle in terms of a letter | Half of the angle", "compound-angle-ladder: Compound angle with a special angle");
+            Add("exam-trig-exact-values", "identity-balance", "reduction-mirrors: Where tan = sin/cos comes from | Where sin² + cos² = 1 comes from | Co-function in terms of a letter | A long product of tan");
             Add("exam-trig-prove-identity", "identity-balance", "general-solution-coil: Use an identity to solve, and test the values");
             Add("exam-trig-general-solution", "general-solution-coil");
             Add("exam-trig-double-in-terms", "identity-balance", "reduction-mirrors: One ratio from tan, in terms of a letter", "wave-printer: Greatest or smallest value of an expression | Where the greatest or smallest value is");

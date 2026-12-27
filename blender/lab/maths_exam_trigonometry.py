@@ -482,3 +482,36 @@ def TrigonometryArtLight():
 def TrigonometryArtWall():
     """A tall grey board that stands on edge, so that we see it as a strip. Its middle line is x = 0 and it is 7.2 high from the floor."""
     join("Wall", [box("board", (0.16, 1.2, 7.1), (0, 1.1, 3.65), mat("Paint", "64748B"), 0.01), box("edge", (0.16, 0.06, 7.1), (0, 0.47, 3.65), mat("Matte", "64748B")), box("foot", (0.9, 1.0, 0.1), (0, 1.1, 0.05), mat("Paint", "475569"), 0.02)])
+
+
+# ---- exam-trig-exact-values: the ladder of a fire engine. It turns in the plane y = 0 about a point 2 above the ground, and is 4.4 long.
+@model
+def TrigonometryFireYard():
+    """Room: the yard of a fire station. The ground is at z = 0. Everything stands behind y = 7, and is pale, so that lines in front of it are easy to see."""
+    wall, door, frame, roof = mat("Matte", "EFE6D8"), mat("Paint", "D9857B"), mat("Matte", "CFC6B8"), mat("Paint", "A9B4C0")
+    join("Ground", [box("yard", (240, 60, 0.4), (0, 24, -0.2), mat("Matte", "C9C7C1")), box("edge", (240, 0.1, 6), (0, -6, -3.2), mat("Matte", "A5A29B"))] + [box("line", (0.12, 7, 0.01), (x, 3.2, 0.004), mat("Matte", "F3EFE4")) for x in range(-28, 29, 7)])
+    parts = [box("hall", (17, 5, 4.4), (-13, 13, 2.2), wall, 0.03), box("roof", (17.6, 5.6, 0.3), (-13, 13, 4.5), roof, 0.03), box("office", (9, 5, 3), (0.4, 13, 1.5), wall, 0.03), box("roof", (9.4, 5.6, 0.25), (0.6, 13, 3.1), roof, 0.03)]
+    for x in (-18.8, -13, -7.2):
+        parts += [box("frame", (4.4, 0.1, 3.5), (x, 10.46, 1.75), frame), box("door", (4.0, 0.08, 3.2), (x, 10.38, 1.6), door, 0.02)] + [box("slat", (4.0, 0.03, 0.05), (x, 10.32, 0.6 + 0.65 * k), frame) for k in range(4)]
+    parts += [box("window", (1.5, 0.08, 1.0), (x, 10.46, 1.8), mat("Paint", "A8CBE0"), 0.02) for x in (-1.6, 0.8, 3.2)]
+    join("Station", parts)
+    tower = [box("tower", (3.2, 3.2, 9), (12, 14, 4.5), wall, 0.03), box("cap", (3.6, 3.6, 0.3), (12, 14, 9.1), roof, 0.03)] + [box("window", (1.2, 0.08, 1.2), (12, 12.37, 1.8 + 2.5 * k), mat("Matte", "9AA3AD"), 0.02) for k in range(3)]
+    join("Tower", tower)
+    join("Far", [side_profile("hill", [(-120, -1), (-85, 5), (-45, 8), (-10, 5), (25, 9), (60, 6), (90, 8), (120, -1)], 1, mat("Matte", "A9BCA0"), at=(0, 70, 0), bevel=0.01), box("sky", (500, 0.1, 220), (0, 76, 40), mat("Flat", "D3E8F6"))])
+    join("Trees", [ball("tree", r, (x, 18, 1.6 + r * 0.5), mat("Matte", "8FAE7C")) for x, r in ((19, 1.6), (23, 2.0), (-26, 1.9), (-31, 1.6))] + [tube("trunk", 0.16, 2.0, (x, 18, 1.0), mat("Matte", "8C7355"), seg=8) for x in (19, 23, -26, -31)])
+
+
+@model
+def TrigonometryFireEngine():
+    """A fire engine that stands behind the plane y = 0. The part Ladder turns about z of the lab at (0, 0, 2) above the ground: at 0 it lies along x and is 4.4 long."""
+    red, white, dark, steel, glass = mat("Paint", "C62828"), mat("Paint", "F8FAFC"), mat("Paint", "27303B"), mat("Paint", "CBD5E1"), mat("Paint", "8FB8D0")
+    y = 0.95
+    body = [box("body", (3.3, 1.25, 1.0), (-1.05, y, 1.0), red, 0.05), box("band", (3.32, 1.27, 0.16), (-1.05, y, 0.78), white), box("floor", (5.0, 1.1, 0.16), (-1.85, y, 0.44), dark), box("deck", (3.2, 1.2, 0.06), (-1.05, y, 1.52), steel, 0.01)]
+    body += [box("locker", (0.72, 0.03, 0.56), (-2.2 + 0.82 * k, y - 0.64, 1.18), steel, 0.02) for k in range(4)]
+    body += [side_profile("cab", [(-4.35, 0.5), (-4.35, 1.15), (-4.05, 1.95), (-2.85, 1.95), (-2.85, 0.5)], 1.25, red, at=(0, y, 0), bevel=0.05), side_profile("glass", [(-4.14, 1.2), (-3.92, 1.8), (-3.45, 1.8), (-3.45, 1.2)], 0.03, glass, at=(0, y - 0.64, 0), bevel=0.005), box("glass", (0.42, 0.03, 0.6), (-3.14, y - 0.64, 1.5), glass, 0.02), box("light", (0.5, 0.9, 0.12), (-3.4, y, 2.02), mat("Flat", "3B82F6"), 0.03)]
+    join("Body", body)
+    join("Wheels", [tube("wheel", 0.42, 0.24, (x, y - 0.55, 0.42), dark, axis="Y", seg=28) for x in (-3.6, -1.1, -0.1)] + [tube("hub", 0.2, 0.03, (x, y - 0.68, 0.42), steel, axis="Y", seg=20) for x in (-3.6, -1.1, -0.1)] + [box("leg", (0.16, 0.16, 0.5), (0.45, y - 0.62, 0.25), steel, 0.01), box("foot", (0.4, 0.4, 0.05), (0.45, y - 0.62, 0.025), dark, 0.01)])
+    join("Turntable", [tube("table", 0.5, 0.12, (0, y, 1.61), dark, seg=28), box("arm", (0.3, 0.16, 0.5), (0, 0.42, 1.85), dark, 0.03), tube("pin", 0.09, 0.3, (0, 0.3, 2), steel, axis="Y", seg=16), box("block", (0.3, 0.7, 0.2), (0, 0.7, 1.72), dark, 0.02)])
+    ladder = [box("rail", (4.36, 0.05, 0.045), (2.2, 0.22, 2 + s * 0.1), steel) for s in (-1, 1)]
+    ladder += [pipe("bar", [(0.1 + 0.36 * k, 0.22, 2 + (0.1 if k % 2 else -0.1)), (0.46 + 0.36 * k, 0.22, 2 + (-0.1 if k % 2 else 0.1))], 0.014, steel, 5) for k in range(11)] + [box("end", (0.06, 0.4, 0.26), (4.37, 0.34, 2), red, 0.01)]
+    join("Ladder", ladder, (0, 0, 2))

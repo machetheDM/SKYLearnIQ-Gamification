@@ -130,7 +130,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.8", Concept = "The values of the other letter", Marks = 1, Level = 2, Ask = "Now write down both values of `y` for the equations in 1.7.", Reply = Reply.Values($"y = {low - d} or y = {r - d}"),
+                Number = "1.8", Concept = "The values of the other letter", Marks = 1, Level = 1, Ask = "Now write down both values of `y` for the equations in 1.7.", Reply = Reply.Values($"y = {low - d} or y = {r - d}"),
                 Follow = () => After(xs, s => Reply.Values(string.Join(" or ", Values(s).Select(v => "y = " + (v - d).ToString("R", System.Globalization.CultureInfo.InvariantCulture))))),
                 Slips = { new Slip { Code = "added", Typed = () => $"y = {low + d} or y = {r + d}", Help = $"Which one is larger, `x` or `y`? Test your values: `{c}^x` must be {power} times `{c}^y`." } },
                 Working = () => new[] { $"`y = x - {d}`", $"For `x = {low}`: `y = {low - d}`. For `x = {r}`: `y = {r - d}`." }

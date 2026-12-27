@@ -113,6 +113,20 @@ public static partial class LabTests
                 Is(b.E.Table.Rows.Count == 3, "three rows"); var eye = plane.At(30, 30) + new V3(0, 0, -30); b.E.Scene.Drag("point", eye, plane.At(10, 21, 8) - eye); Is(b.E.Controls.OfType<LabSlider>().First(c => c.Id == "runner").Value == 21, "the grip on the axis moves the reader"); b.AnswerAll(); Is(b.E.Percent == 100, "100%");
             }
         });
+        yield return ("histogram-to-ogive: the polygon can be drawn by hand, and each mistake has its own help", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("histogram-to-ogive", seed); var q = b.Q("Draw a frequency polygon"); var f = b.Q("Cumulative frequency").Gaps.Rows.Select(r => int.Parse(Gaps.Columns(r)[1])).ToArray(); var plane = b.E.Scene.Planes[0];
+                q.CheckDrawing(); Is(!q.Closed && q.Codes.Count == 0 && !b.E.Controls.First(c => c.Id == "left").Visible(), "press Show me first");
+                void Draw(Bench on, double shift, Func<int, double> high, bool ground) { on.Q("Draw a frequency polygon").Show(); for (int i = 0; i < 7; i++) on.Pick("corner", "ABCDEFG".Substring(i, 1)).Set("left", i == 0 ? 12.5 : i == 6 ? 42.5 : 10 + 5 * i + shift).Set("high", i == 0 || i == 6 ? ground ? 0 : 1 : high(i - 1)); }
+                foreach (var (code, shift, high, ground) in new (string, double, Func<int, double>, bool)[] { ("polygon-in-the-air", 2.5, i => f[i], false), ("polygon-at-end", 5, i => f[i], true), ("polygon-at-start", 0, i => f[i], true), ("polygon-cumulative", 2.5, i => f.Take(i + 1).Sum(), true) })
+                { var c = new Bench("histogram-to-ogive", seed); Draw(c, shift, high, ground); var w = c.Q(q.Concept); w.CheckDrawing(); Is(!w.Closed && w.Codes[0] == code, $"seed {seed}: {w.Codes[0]} is not {code}"); }
+                // Drag every point with the pointer, in another order.
+                q.Show(); b.Wait(0.2); for (int i = 0; i < 7; i++) { int to = 6 - i; var h = b.E.Scene.Handles.First(x => x.Id == "corner" + i); var eye = h.At + new V3(0, 0, -30); b.E.Scene.Drag("corner" + i, eye, plane.At(12.5 + 5 * to, to == 0 || to == 6 ? 0 : f[to - 1], 8) - eye); b.Wait(0.05); }
+                q.CheckDrawing(); Is(q.Got == 2, $"seed {seed}: dragged: {q.Feedback}"); b.Press("back"); b.Wait(0.2); Is(!b.E.Controls.First(c => c.Id == "left").Visible(), "back to the fun run");
+            }
+        });
         yield return ("histogram-to-ogive: the answers are right by another method", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
@@ -125,7 +139,9 @@ public static partial class LabTests
                 Is(Q("Median from an ogive").Reply.Judge(Quest.Text.Num(Straight(25), 1)).Is == Judged.Right, $"seed {seed}: median {Straight(25)} against {A("Median from an ogive")}"); double iqr = Straight(37.5) - Straight(12.5); Is(Q("Interquartile range from an ogive").Reply.Judge(Quest.Text.Num(iqr, 1)).Is == Judged.Right, $"seed {seed}: IQR {iqr} against {A("Interquartile range from an ogive")}");
                 var modal = NumberLine.Read(Q("Modal class").Reply.Model); int most = all.GroupBy(v => v).OrderByDescending(g => g.Count()).First().Count(); foreach (var g in all.GroupBy(v => v)) Is(modal.Has(g.Key) == (g.Count() == most), "modal class");
                 var asked = NumbersList(Notation.Split(Q("Point on the ogive").Ask)[1]); var p = NumbersIn(Q("Point on the ogive").Reply.Model); Close(p.x, asked[1], 1e-9, "the end of the class"); Close(p.y, all.Count(v => v < asked[1]), 1e-9, "everybody so far");
-                var top = NumbersIn(Q("Frequency polygon").Reply.Model); Close(top.y, all.Count(v => v == top.x), 1e-9, "polygon"); Close(top.y, most, 1e-9, "its highest point");
+                // The right polygon has as much area below it as the bars, and a corner at each time and height that the list gives.
+                var draw = Q("Draw a frequency polygon"); draw.Solve(); b.Wait(0.1); double Of(string id) => b.E.Controls.OfType<LabSlider>().First(c => c.Id == id).Value; var corner = new List<(double x, double y)>(); for (int i = 0; i < 7; i++) { b.Pick("corner", "ABCDEFG".Substring(i, 1)); corner.Add((Of("left"), Of("high"))); }
+                foreach (var (x, y) in corner) Close(y, all.Count(v => v == x), 1e-9, "corner"); Close(corner.Zip(corner.Skip(1), (u, v) => (v.x - u.x) * (u.y + v.y) / 2).Sum(), 250, 1e-9, "area"); draw.CheckDrawing(); Is(draw.Got == 2, "drawn");
                 double cut = NumbersList(Q("Percentage above a value").Ask)[1]; Close(A("Percentage above a value"), 100.0 * all.Count(v => v > cut) / 50, 1e-9, "percentage");
             }
         });

@@ -161,7 +161,10 @@ public static partial class LabTests
             {
                 var b = new Bench("power-blocks", seed);
                 foreach (var c in new[] { "Laws of exponents", "Take out a common factor" }) { var e = Expr.Read(AlgebraIn(b.Q(c).Ask).Last()); double v = Expr.Read(b.Q(c).Reply.Model).Value; foreach (double n in new[] { 0, 1, 2.5, -1.3 }) Close(e.At(_ => n), v, 1e-9, $"seed {seed} {c}"); }
-                foreach (var c in new[] { "Equation with a common factor", "The k-method", "An exponent that is a fraction" }) { string e = AlgebraIn(b.Q(c).Ask).Last(); double x = Expr.Read(b.Q(c).Reply.Model.Split('=')[1]).Value; var f = AlgebraSides(e); Close(f(x), 0, 1e-9, $"seed {seed}: {e}"); int turns = 0; for (double t = c.StartsWith("An") ? 0.05 : -9; t < 30; t += 0.1) if (f(t) > 0 != f(t + 0.1) > 0) turns++; Is(turns == 1, $"seed {seed}: {e} has {turns} roots"); }
+                foreach (var c in new[] { "Equation with a common factor", "The k-method" }) { string e = AlgebraIn(b.Q(c).Ask).Last(); double x = Expr.Read(b.Q(c).Reply.Model.Split('=')[1]).Value; var f = AlgebraSides(e); Close(f(x), 0, 1e-9, $"seed {seed}: {e}"); int turns = 0; for (double t = -9; t < 30; t += 0.1) if (f(t) > 0 != f(t + 0.1) > 0) turns++; Is(turns == 1, $"seed {seed}: {e} has {turns} roots"); }
+                // Both sides worked out in full, as whole numbers with hundreds of digits.
+                var large = b.Q("Compare powers with large exponents"); var power = System.Text.RegularExpressions.Regex.Match(large.Ask, @"n\^(\d+) < (\d+)\^(\d+)"); int Part(int i) => int.Parse(power.Groups[i].Value); var side = System.Numerics.BigInteger.Pow(Part(2), Part(3)); int most = 0; while (System.Numerics.BigInteger.Pow(most + 1, Part(1)) < side) most++;
+                Is(large.Reply.Model == $"{most}", $"seed {seed}: {power.Value} gives {most}, not {large.Reply.Model}"); Is(side.ToString().Length > 20, $"seed {seed}: {power.Value} is small"); Is(!large.Slips.Any(s => s.Typed() == $"{most}") && large.Slips.Select(s => s.Typed()).Distinct().Count() == 3, "the slips are different"); Is(b.E.Total == 16, $"{b.E.Total} marks");
             }
         });
         yield return ("surd-squares: every cloth has one simplest cut, and the patches have the area in the text", () =>
@@ -185,13 +188,19 @@ public static partial class LabTests
         });
         yield return ("surd-squares: the answers are right by another method", () =>
         {
+            int cancels = 0;
             for (int seed = 1; seed <= 200; seed++)
             {
                 var b = new Bench("surd-squares", seed); foreach (var c in new[] { "Simplest form of a surd", "Add and subtract surds", "Multiply surds" }) { var right = Expr.Read(b.Q(c).Reply.Model); Close(right.Value, Expr.Read(AlgebraIn(b.Q(c).Ask)[0]).Value, 1e-9, $"seed {seed} {c}"); Is(right.IsSimplest(), "simplest form"); }
                 var line = AlgebraIn(b.Q("No surd under the line").Ask)[0].Split('='); double a = Expr.Read(b.Q("No surd under the line").Reply.Model).Value; Close(Expr.Read(line[0]).Value, Expr.Read(line[1]).At(_ => a), 1e-9, "a");
                 var two = AlgebraIn(b.Q("Compare surds").Ask).Select(t => Expr.Read(t).Value).ToArray(); var big = b.Q("Compare surds"); Close(Expr.Read(AlgebraIn(big.Options[big.Right])[0]).Value, two.Max(), 1e-9, "the larger surd"); Is(two[0] != two[1], "different");
                 var sum = b.Q("The root of a sum"); var s = AlgebraIn(sum.Ask)[0]; double both = Expr.Read(s).Value, one = Expr.Read(AlgebraIn(sum.Options[sum.Right])[0]).Value; Is(one < both && NumbersIn(sum.Options[sum.Right]).x == both, "root of a sum");
+                // The long product, multiplied factor by factor.
+                var product = b.Q("A long product with surds"); string text = AlgebraIn(product.Ask)[0]; double full = 1;
+                if (text.Contains("...")) { var under = System.Text.RegularExpressions.Regex.Matches(text, @"1/(\d+)").Select(m => int.Parse(m.Groups[1].Value)).ToArray(); Is(under.Length == 4 && under[1] == under[0] + 1 && under[2] == under[0] + 2, text); for (int d = under[0]; d <= under[3]; d++) full *= Math.Sqrt(1 + 1.0 / d); cancels++; } else full = Expr.Read(text).Value;
+                Close(Expr.Read(product.Reply.Model).Value, full, 1e-9, $"seed {seed}: {text}"); product.Prove(); b.Wait(0.02); var line7 = AlgebraIn(b.E.Formula())[0].Replace("col(F87171 ; ", "(").Split('=').Select(t => Expr.Read(t).Value).ToArray(); Is(line7.Length > 1 && line7.All(v => Math.Abs(v - line7[0]) < 1e-9), $"seed {seed}: {b.E.Formula()}"); Is(Math.Abs(full - Math.Round(full)) < 1e-9 && full > 1.5, "a whole number"); foreach (var s7 in product.Slips) Is(!product.Reply.Same(s7.Typed(), product.Reply.Model), $"seed {seed}: {s7.Code}");
             }
+            Is(cancels > 50 && cancels < 150, $"both kinds of long product: {cancels}");
         });
         yield return ("squaring-trap: the balance finds the candidates, and only true solutions are recorded", () =>
         {

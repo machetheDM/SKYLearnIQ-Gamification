@@ -30,8 +30,10 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Quadratic equations with fractions; the values of x that are not allowed | `share-the-bus`, `exam-algebra-two-pumps` |
 | Quadratic inequalities, and answers in interval or inequality form | `tunnel-inequality`, `exam-algebra-safe-depth` |
 | Substitution (the k-method) and equations with exponents | `power-blocks`, `exam-algebra-hidden-quadratic` |
-| Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs (activity only) | `cube-powers`, `power-blocks` |
+| Equations with rational exponents, such as x<sup>2/3</sup> = 4; one answer or both signs (activity only) | `cube-powers` |
 | Exponential laws; surds; simplifying without a calculator | `power-blocks`, `surd-squares`, `exam-algebra-surd-tiles` |
+| The largest n with n<sup>a</sup> < b<sup>c</sup>, for large exponents (activity only) | `power-blocks` |
+| Long products that cancel, or that are differences of squares (activity only) | `surd-squares` |
 | Equations with surds: square both sides and test the roots | `squaring-trap`, `exam-algebra-ladder-surd` |
 | Simultaneous equations, one linear and one quadratic | `paths-that-meet`, `exam-algebra-two-paths` |
 | Problem solving with number facts and equations | `exam-algebra-digits-and-powers` |
@@ -80,7 +82,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Simple and compound growth; inflation; finding i or P | `simple-or-compound`, `exam-finance-two-banks`, `exam-finance-price-rise` |
 | Straight-line and reducing-balance depreciation | `taxi-loses-value`, `exam-finance-tractor` |
 | Effective rate from a nominal rate | `effective-rate`, `exam-finance-changing-rate` |
-| Nominal rate from an effective rate (activity only) | `effective-rate` |
+| Nominal rate from an effective rate | `effective-rate`, `exam-finance-changing-rate` |
 | Timelines with changes in the rate, deposits and withdrawals | `money-timeline`, `exam-finance-changing-rate` |
 | Where the annuity formulae come from: a geometric series, for F and for P | `savings-jar`, `payment-dates` |
 | When the annuity formulae hold: first payment one period from now; payments that start now, start later or stop early | `payment-dates`, `savings-jar`, `exam-finance-late-start` |
@@ -109,8 +111,8 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | The image of a cubic graph after a shift or a reflection, such as f(x − 1) and −f(x); the signs of the roots of f(x − 1) = k (f(−x) is only in a wrong answer) | `exam-calculus-shifted-cubic` |
 | Drawing a cubic graph from a list of facts about f and f′, without its equation | `exam-calculus-shifted-cubic`. The nearest is `exam-calculus-derivative-graph`, which draws f from the graph of f′ |
 | Drawing and reading the graph of f′ | `three-graphs`, `exam-calculus-derivative-graph` |
-| Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve` |
-| Optimisation of a cone, sphere or pyramid: choose the right formula from a list; shapes made of two shapes | Gap. The nearest are `filling-cone` and `least-metal-can` |
+| Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve`, `exam-calculus-cone-and-sphere` |
+| Optimisation of a cone, sphere or pyramid: choose the right formula from a list; shapes made of two shapes | `exam-calculus-cone-and-sphere` |
 | Rates of change; motion: velocity and acceleration | `filling-cone`, `three-graphs`, `exam-calculus-motion`, `exam-calculus-filling-dam` |
 
 ### Counting and probability (15 marks)
@@ -145,10 +147,10 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Concept | Where |
 | --- | --- |
 | Mean, median, quartiles, range, interquartile range | `move-the-mean`, `box-and-whisker`, `exam-statistics-box-plots`, `exam-statistics-deviation` |
-| Variance (activity only) | `move-the-mean` |
 | Standard deviation, and data within one standard deviation of the mean | `move-the-mean`, `exam-statistics-deviation` |
+| The variance; what the standard deviations say when two sets are compared; the standard deviation of two sets together | `move-the-mean` (variance), `exam-statistics-deviation` |
 | Five-number summary, box and whisker, outliers, skewness | `box-and-whisker`, `exam-statistics-ogive`, `exam-statistics-box-plots` |
-| Frequency polygons (activity only: one point is read, nothing is drawn) | `histogram-to-ogive` |
+| Frequency polygons: the learner draws one (activity only) | `histogram-to-ogive` |
 | Histograms and ogives; reading a median and quartiles from an ogive | `histogram-to-ogive`, `exam-statistics-ogive`, `exam-statistics-histogram` |
 | Scatter plots, the least squares line through the mean point | `regression-line`, `exam-statistics-regression` |
 | The correlation coefficient, strength and direction; correlation is not a cause; the meaning of the gradient and the y-intercept | `regression-line`, `predict-or-not`, `exam-statistics-regression`, `exam-statistics-outlier-line` |
@@ -179,11 +181,13 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Concept | Where |
 | --- | --- |
 | Definitions in all quadrants; ratios from a diagram without a calculator | `unit-circle-wheel`, `exam-trig-terminal-arm` |
-| Special angles; reduction formulae; negative angles; co-functions | `reduction-mirrors`, `exam-trig-reduction` |
-| Where the reduction formulae, tan = sin/cos and the square identity come from | shown in `reduction-mirrors`, not asked |
+| Special angles; reduction formulae; negative angles; co-functions | `reduction-mirrors`, `exam-trig-reduction`, `exam-trig-exact-values` |
+| Where tan = sin/cos and the square identity come from | shown in `reduction-mirrors`, asked in `exam-trig-exact-values` |
+| Where the reduction formulae come from | shown in `reduction-mirrors`, not asked |
+| Values without a calculator: two double angles in a fraction, half angles with 45°, a long product such as tan 32° · tan 34° · … · tan 60° | `exam-trig-exact-values` |
 | Identities: tan = sin/cos, square identity; proving identities and when they are undefined | `identity-balance`, `exam-trig-prove-identity` |
 | Compound angles: deriving and using them | `compound-angle-ladder`, `exam-trig-compound` |
-| Double angles | `identity-balance`, `exam-trig-double-in-terms` |
+| Double angles | `identity-balance`, `exam-trig-double-in-terms`, `exam-trig-exact-values` |
 | General solutions, and solutions in an interval | `general-solution-coil`, `exam-trig-general-solution`, `exam-trig-conditions` |
 | Equations that factorise by grouping, or that also have a condition such as cos x < 0; an equation inside an arithmetic sequence; "show that this is the only solution" | `exam-trig-conditions` |
 | The greatest vertical distance between two trigonometric graphs | `exam-trig-conditions` |
@@ -202,7 +206,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`, `exam-euclid-proportion-proof`, `exam-euclid-equal-sides` |
 | Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`, `exam-euclid-similar-proof`, `exam-euclid-prove-tangent`, `exam-euclid-last-rider` |
 | Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`, `exam-euclid-proportion` |
-| Sides in proportion mean similar triangles: the proof (in the ATP, not examinable) | Gap. `similar-shadows` uses the fact |
+| Sides in proportion mean similar triangles: the proof (in the ATP, not examinable) | `similar-shadows` |
 | Riders that end in a product of sides, such as AB · AC = AD · AE | `exam-euclid-prove-tangent` and `exam-euclid-last-rider` (two or three pairs of triangles), `exam-euclid-similar-circle` (one pair) |
 | "Name, with reasons, three other angles equal to x" | `exam-euclid-last-rider` |
 | Proving that two sides are equal, that a chord is a diameter, or that a line is a tangent because it is ⊥ to a radius | `exam-euclid-equal-sides` |
