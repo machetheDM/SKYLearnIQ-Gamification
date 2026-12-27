@@ -11,9 +11,9 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | To do, design agreed |
 | 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | To do, design agreed; do step A first |
 | 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | To do, design agreed; after item 1 |
-| 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | To do |
-| 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | To do |
-| 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | To do |
+| 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | To do, design agreed |
+| 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | To do, design agreed |
+| 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | To do, design agreed |
 
 ## Where learners lose marks in Paper 2
 
