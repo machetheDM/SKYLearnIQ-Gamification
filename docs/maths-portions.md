@@ -7,15 +7,14 @@ line. `docs/atp-coverage-maths.md` shows what is built: an id with a star is not
 
 **Algebra** (question 1 of all papers from 2019 to 2026 was read). All exam problems are built.
 
-**Calculus** (Paper 1 from 2022 to 2026 was read). The last exam problem: filling-dam, a rate of change.
+**Calculus** (Paper 1 from 2022 to 2026 was read). All exam problems are built.
 
 **Finance** (question 6 or 7 of all papers from 2019 to 2026 was read). All activities are built. All exam problems are built. The same ideas return: finding r; n with logs; sinking funds; missed first
 payments; the final payment; an extra payment that ends a loan earlier; withdrawals from a fund. For a teacher to check: the scale in loan-offers compares total rands only, and says that it leaves out that money now is worth more than money later. In pyramid-scheme, check the law (Consumer Protection Act, section 43, and 20% above the repo rate), and the figures of 63 million people and 8% a year at a bank. The number of payments (n with logs) and the balance are Level 3 in house-loan and Level 2 in exam-finance-home-loan: one of the two should change.
 
 **Statistics.** All activities are built. (questions 1 and 2 of the papers from November 2019 to June 2026 were read.) The exam problems, in this order:
 
-3 missing-values: a missing value from the mean, then σ, then how many lie OUTSIDE one σ (November 2025 2.2, 5 marks); two unknown frequencies from the total and the estimated mean (November 2019 2.2, 5); k people split
-  over two classes (November 2023 2.4); the largest total so that the mean is 80% of the first (June 2021 1.1.3); the number not sold, from two means (November 2021 1.2).
+All exam problems are built.
 
  For a teacher to check: the prediction question of regression-line accepts answers within 0,6 cups, so that rounded and
 unrounded a and b both earn full marks. In predict-or-not, the y-intercept is explained although 0 km lies just outside the data.
