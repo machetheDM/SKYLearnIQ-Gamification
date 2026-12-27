@@ -13,7 +13,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Projectiles built (`projectile-recreate-graph`); the other topics to do |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built (`organic-passports`): ten fields, one given, in all three ways. Names from tiles, drawing on a grid and the exam table are still to do |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | The four steps built (`organic-four-steps`), with an answer to mark. Pulling molecules apart, fading help and the data round are still to do |
-| 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | Three moves and the base twins built (`organic-three-moves`). The detective board and the equation builder are still to do |
+| 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | Three moves and the base twins built (`organic-three-moves`), and the detective board (`organic-detective`). The equation builder is still to do |
 
 ## Where learners lose marks in Paper 2
 
