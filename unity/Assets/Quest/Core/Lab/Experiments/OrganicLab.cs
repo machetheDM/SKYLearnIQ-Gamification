@@ -6,7 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new MoleculeBuilder(), () => new OrganicPassports(), () => new OrganicMoves(), () => new OrganicDetective(), () => new OrganicFourSteps(), () => new EsterPreparation(), () => new AlkaneAlkeneBromine(), () => new BoilingPoints(),
+            () => new MoleculeBuilder(), () => new OrganicPassports(), () => new OrganicMoves(), () => new OrganicDetective(), () => new OrganicEquations(), () => new OrganicFourSteps(), () => new EsterPreparation(), () => new AlkaneAlkeneBromine(), () => new BoilingPoints(),
             () => new SlimeCrossLinks(), () => new CrackingAlkanes(), () => new FuelSafety()
         };
     }

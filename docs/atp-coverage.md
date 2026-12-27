@@ -28,9 +28,9 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Boiling point, melting point, vapour pressure: forces, groups, chain length, branches | `intermolecular-forces`, `heating-curve`, `boiling-points`, `organic-four-steps`, `exam-organic-forces`, `exam-organic-branch`, `exam-organic-carbonyl` |
 | Alkanes as fuels; combustion | `fuel-safety`, `exam-organic-piston`, `exam-organic-cracking` |
 | Esters | `esters`, `exam-organic-flow`, `exam-organic-bottles` |
-| Addition: hydrohalogenation, halogenation, hydration, hydrogenation; major products | `reaction-map`, `organic-three-moves`, `organic-detective`, `exam-organic-major`, `exam-organic-flow` |
-| Elimination: dehydrohalogenation, dehydration, cracking | `reaction-map`, `organic-three-moves`, `organic-detective`, `cracking`, `exam-organic-cracking`, `exam-organic-major` |
-| Substitution: hydrolysis of haloalkanes, alcohols with HX, halogenation of alkanes | `reaction-map`, `organic-three-moves`, `organic-detective`, `alkane-alkene-bromine`, `exam-organic-flow` |
+| Addition: hydrohalogenation, halogenation, hydration, hydrogenation; major products | `reaction-map`, `organic-three-moves`, `organic-detective`, `organic-equations`, `exam-organic-major`, `exam-organic-flow` |
+| Elimination: dehydrohalogenation, dehydration, cracking | `reaction-map`, `organic-three-moves`, `organic-detective`, `organic-equations`, `cracking`, `exam-organic-cracking`, `exam-organic-major` |
+| Substitution: hydrolysis of haloalkanes, alcohols with HX, halogenation of alkanes | `reaction-map`, `organic-three-moves`, `organic-detective`, `organic-equations`, `alkane-alkene-bromine`, `exam-organic-flow` |
 | Practicals: conservation of momentum, acceleration due to gravity, esters, bromine water | `momentum-trolleys`, `free-fall-g`, `esters`, `alkane-alkene-bromine` |
 
 ## Term 2
