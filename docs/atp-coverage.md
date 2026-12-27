@@ -22,9 +22,9 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Projectiles and free fall; equations of motion | `free-fall-g`, `exam-drop-past-point`, `exam-thrown-past-door`, `exam-two-balls-meet`, `exam-two-balls-roof`, `exam-balloon-rising-stones` |
 | Graphs of position, velocity and acceleration: dropped, thrown up, thrown down, bouncing | `projectile-equations`, `ball-thrown-up`, `projectile-recreate-graph`, `exam-velocity-graph-bounce`, `exam-balcony-bounce`, `exam-balloon-drop-bounce` |
 | Equations for the graphs of projectile motion | `projectile-equations` |
-| Organic terms, functional groups, homologous series, saturated and unsaturated | `molecule-builder`, `exam-organic-table`, `alkane-alkene-bromine` |
-| Structural, condensed and molecular formulae; IUPAC names, with substituents and haloalkanes | `name-the-molecule`, `molecule-builder`, `exam-organic-table`, `exam-organic-carbonyl` |
-| Chain, positional and functional isomers; primary, secondary and tertiary | `molecule-builder`, `name-the-molecule`, `exam-organic-table`, `exam-organic-major`, `exam-organic-bottles` |
+| Organic terms, functional groups, homologous series, saturated and unsaturated | `molecule-builder`, `organic-passports`, `exam-organic-table`, `alkane-alkene-bromine` |
+| Structural, condensed and molecular formulae; IUPAC names, with substituents and haloalkanes | `name-the-molecule`, `molecule-builder`, `organic-passports`, `exam-organic-table`, `exam-organic-carbonyl` |
+| Chain, positional and functional isomers; primary, secondary and tertiary | `molecule-builder`, `organic-passports`, `name-the-molecule`, `exam-organic-table`, `exam-organic-major`, `exam-organic-bottles` |
 | Boiling point, melting point, vapour pressure: forces, groups, chain length, branches | `intermolecular-forces`, `heating-curve`, `boiling-points`, `exam-organic-forces`, `exam-organic-branch`, `exam-organic-carbonyl` |
 | Alkanes as fuels; combustion | `fuel-safety`, `exam-organic-piston`, `exam-organic-cracking` |
 | Esters | `esters`, `exam-organic-flow`, `exam-organic-bottles` |
