@@ -38,6 +38,7 @@ namespace Quest.Lab
             Add("exam-patterns-tile-border", "tile-pattern", "stadium-rows: The sum of the first differences");
             Add("exam-patterns-diver-depth", "tile-pattern");
             Add("exam-patterns-sigma-shelves", "sigma-conveyor", "stadium-rows: The difference between two terms");
+            Add("exam-patterns-two-facts", "stadium-rows", "geometric-strips: Proof of the sum of a geometric series", "sigma-conveyor: A term from the sum", "bouncing-ball-series: Constant ratio from two sums | First term under a value");
             Add("exam-patterns-savings-chain", "bouncing-ball-series", "geometric-strips: How many more terms give a sum | A new term and the sum before it", "sigma-conveyor: An unknown lower value");
             Add("exam-patterns-converge-x", "bouncing-ball-series");
             Add("exam-patterns-bounce-forever", "bouncing-ball-series");

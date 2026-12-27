@@ -40,18 +40,18 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 
 | Concept | Where |
 | --- | --- |
-| Arithmetic sequences: T<sub>n</sub>, d, finding n | `stadium-rows`, `exam-patterns-stadium-block` |
+| Arithmetic sequences: T<sub>n</sub>, d, finding n | `stadium-rows`, `exam-patterns-stadium-block`, `exam-patterns-two-facts` |
 | Quadratic patterns: second difference, T<sub>n</sub>, largest or smallest term, first differences as an arithmetic sequence | `tile-pattern`, `exam-patterns-tile-border`, `exam-patterns-diver-depth` |
 | Geometric sequences: T<sub>n</sub>, r, finding n | `bouncing-ball-series`, `exam-patterns-savings-chain` |
 | Sigma notation: reading it, writing it, counting the terms | `sigma-conveyor`, `exam-patterns-sigma-shelves` |
-| The proofs of the two sum formulae (activity only) | `stadium-rows`, `geometric-strips` |
+| The proofs of the two sum formulae (of the geometric series, the exam problem asks only one line) | `stadium-rows`, `geometric-strips`, `exam-patterns-two-facts` |
 | Sum of an arithmetic series: use, with S<sub>n</sub> = n/2[2a + (n − 1)d] and with S<sub>n</sub> = n/2(a + l) | `stadium-rows`, `exam-patterns-stadium-block`, `exam-patterns-sigma-shelves` |
-| T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub>: a term when the sum is given (activity only) | `sigma-conveyor` |
-| a and d from two facts, such as T<sub>4</sub> and T<sub>8</sub> (activity only) | `stadium-rows` |
-| The first term that is smaller than a value, with logarithms (activity only) | `bouncing-ball-series` |
+| T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub>: a term when the sum is given | `sigma-conveyor`, `exam-patterns-two-facts` |
+| a and d from two facts, such as T<sub>4</sub> and T<sub>8</sub>; r from S<sub>∞</sub> and S<sub>2</sub> | `stadium-rows`, `exam-patterns-two-facts` |
+| The first term that is smaller than a value, with logarithms | `bouncing-ball-series`, `exam-patterns-two-facts` |
 | Sum of a geometric series: use | `geometric-strips`, `exam-patterns-savings-chain`, `exam-patterns-bounce-forever` |
 | Convergence: the condition −1 < r < 1, and the values of x for which a series converges | `bouncing-ball-series`, `exam-patterns-converge-x` |
-| The sum to infinity, the sum of 1/T<sub>n</sub>; recurring decimals (activity only) | `bouncing-ball-series`, `exam-patterns-converge-x`, `exam-patterns-bounce-forever` |
+| The sum to infinity, the sum of 1/T<sub>n</sub>; recurring decimals (activity only) | `bouncing-ball-series`, `exam-patterns-converge-x`, `exam-patterns-bounce-forever`, `exam-patterns-two-facts` |
 | Mixed patterns: an arithmetic and a geometric sequence together; the terms of a sequence that are not powers of 4 | `exam-patterns-two-in-one` |
 
 ### Functions and graphs (35 marks)
