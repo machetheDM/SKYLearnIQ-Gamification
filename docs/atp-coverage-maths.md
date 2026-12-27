@@ -147,10 +147,10 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Concept | Where |
 | --- | --- |
 | Mean, median, quartiles, range, interquartile range | `move-the-mean`, `box-and-whisker`, `exam-statistics-box-plots`, `exam-statistics-deviation` |
-| Variance (activity only) | `move-the-mean` |
 | Standard deviation, and data within one standard deviation of the mean | `move-the-mean`, `exam-statistics-deviation` |
+| The variance; what the standard deviations say when two sets are compared; the standard deviation of two sets together | `move-the-mean` (variance), `exam-statistics-deviation` |
 | Five-number summary, box and whisker, outliers, skewness | `box-and-whisker`, `exam-statistics-ogive`, `exam-statistics-box-plots` |
-| Frequency polygons (activity only: one point is read, nothing is drawn) | `histogram-to-ogive` |
+| Frequency polygons: the learner draws one (activity only) | `histogram-to-ogive` |
 | Histograms and ogives; reading a median and quartiles from an ogive | `histogram-to-ogive`, `exam-statistics-ogive`, `exam-statistics-histogram` |
 | Scatter plots, the least squares line through the mean point | `regression-line`, `exam-statistics-regression` |
 | The correlation coefficient, strength and direction; correlation is not a cause; the meaning of the gradient and the y-intercept | `regression-line`, `predict-or-not`, `exam-statistics-regression`, `exam-statistics-outlier-line` |
@@ -181,11 +181,13 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Concept | Where |
 | --- | --- |
 | Definitions in all quadrants; ratios from a diagram without a calculator | `unit-circle-wheel`, `exam-trig-terminal-arm` |
-| Special angles; reduction formulae; negative angles; co-functions | `reduction-mirrors`, `exam-trig-reduction` |
-| Where the reduction formulae, tan = sin/cos and the square identity come from | shown in `reduction-mirrors`, not asked |
+| Special angles; reduction formulae; negative angles; co-functions | `reduction-mirrors`, `exam-trig-reduction`, `exam-trig-exact-values` |
+| Where tan = sin/cos and the square identity come from | shown in `reduction-mirrors`, asked in `exam-trig-exact-values` |
+| Where the reduction formulae come from | shown in `reduction-mirrors`, not asked |
+| Values without a calculator: two double angles in a fraction, half angles with 45°, a long product such as tan 32° · tan 34° · … · tan 60° | `exam-trig-exact-values` |
 | Identities: tan = sin/cos, square identity; proving identities and when they are undefined | `identity-balance`, `exam-trig-prove-identity` |
 | Compound angles: deriving and using them | `compound-angle-ladder`, `exam-trig-compound` |
-| Double angles | `identity-balance`, `exam-trig-double-in-terms` |
+| Double angles | `identity-balance`, `exam-trig-double-in-terms`, `exam-trig-exact-values` |
 | General solutions, and solutions in an interval | `general-solution-coil`, `exam-trig-general-solution`, `exam-trig-conditions` |
 | Equations that factorise by grouping, or that also have a condition such as cos x < 0; an equation inside an arithmetic sequence; "show that this is the only solution" | `exam-trig-conditions` |
 | The greatest vertical distance between two trigonometric graphs | `exam-trig-conditions` |

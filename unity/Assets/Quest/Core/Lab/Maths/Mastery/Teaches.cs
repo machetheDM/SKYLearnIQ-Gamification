@@ -112,6 +112,7 @@ namespace Quest.Lab
             // ---- Trigonometry
             Add("exam-trig-terminal-arm", "unit-circle-wheel", "reduction-mirrors: Reduce, and then use the point", "identity-balance: Double angle from a point", "compound-angle-ladder: Compound angle with two arms");
             Add("exam-trig-reduction", "reduction-mirrors", "identity-balance: Double angle in terms of a letter | Half of the angle", "compound-angle-ladder: Compound angle with a special angle");
+            Add("exam-trig-exact-values", "identity-balance", "reduction-mirrors: Where tan = sin/cos comes from | Where sin² + cos² = 1 comes from | Co-function in terms of a letter | A long product of tan");
             Add("exam-trig-prove-identity", "identity-balance", "general-solution-coil: Use an identity to solve, and test the values");
             Add("exam-trig-general-solution", "general-solution-coil");
             Add("exam-trig-double-in-terms", "identity-balance", "reduction-mirrors: One ratio from tan, in terms of a letter", "wave-printer: Greatest or smallest value of an expression | Where the greatest or smallest value is");

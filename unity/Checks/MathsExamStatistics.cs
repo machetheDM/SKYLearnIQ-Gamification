@@ -110,7 +110,7 @@ public static partial class LabTests
         });
         yield return ("exam-statistics-deviation: the answers are right by another method", () =>
         {
-            for (int seed = 1; seed <= 200; seed++)
+            var kinds = new HashSet<bool>(); for (int seed = 1; seed <= 200; seed++)
             {
                 var b = new Bench("exam-statistics-deviation", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}"; bool Good(string c, double v, int places = 4) => b.Q(c).Reply.Judge(Quest.Text.Num(v, places)).Is == Judged.Right; b.Wait(0.05); var plane = e.Scene.Planes[0];
                 var x = NumbersList(e.Problem[1].Split(':')[1]).ToList(); Is(x.Count == 12, at + ": twelve plants");
@@ -121,15 +121,16 @@ public static partial class LabTests
                 double m = Enumerable.Range(0, 101).Select(i => i / 2.0).OrderBy(c => Math.Abs(x.Sum(v => v - c))).First(), sd = Spread(x); Close(x.Sum(v => v - m), 0, 1e-9, "balance"); Is(Good("Mean of a list", m) && Good("Standard deviation of a list", sd, 2), at + ": mean and sigma");
                 // A learner who works with the rounded sigma finds the same numbers.
                 foreach (double s in new[] { sd, Math.Round(sd, 2), Math.Round(sd, 1) }) { Is(Good("Within one standard deviation", x.Count(v => v > m - s && v < m + s)), at + ": within one"); Is(Good("Percentage within two standard deviations", x.Count(v => v > m - 2 * s && v < m + 2 * s) / 0.12, 1), at + ": within two"); }
-                double g = NumbersList(b.Q("Every value is multiplied").Ask)[0]; var taller = x.Select(v => v + v * g / 100).ToList(); Is(Good("Every value is multiplied", Spread(taller), 2) && Good("Every value is multiplied", (double)Math.Round((decimal)(Math.Round(sd, 2) * (1 + g / 100)), 2), 2), at + ": multiplied");
+                double g = NumbersList(b.Q("Variance when every value is multiplied").Ask)[0]; var taller = x.Select(v => v + v * g / 100).ToList(); foreach (double s in new[] { Spread(taller), Math.Round(sd, 2) * (1 + g / 100), Math.Round(Math.Round(sd, 2) * (1 + g / 100), 2) }) Is(Good("Variance when every value is multiplied", s * s, 1), at + ": the new variance");
                 var k = b.Q("Unknown percentage from a new mean"); var said = NumbersList(k.Ask.Replace("`k`", "")); double limit = said[0], p = said[1], goal = said[2]; var fits = Enumerable.Range(0, 200).Where(q => Math.Abs(x.Select(v => v * (100 + (v < limit ? p : q)) / 100).Average() - goal) < 1e-9).ToList(); Is(fits.Count == 1 && Good(k.Concept, fits[0]), at + ": k");
-                var add = b.Q("Mean of the values that are added"); double m20 = NumbersList(add.Ask).Last(v => v != 8 && v != Math.Round(v)); foreach (var q in e.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}: the slip {s.Code} is marked right");
-                b.AnswerAll(); Is(e.Percent == 100 && e.Total == 18, at + ": 100%");
-                add.Prove(); var twenty = Tops(); Is(twenty.Count == 20 && twenty.Take(12).SequenceEqual(x), at + ": twenty plants"); Close(twenty.Average(), m20, 1e-6, at + ": mean of twenty"); Is(Good(add.Concept, twenty.Skip(12).Average()), at + ": new plants"); Close(NumbersList(b.Read("Blue line"))[0], m20, 1e-6, "the line");
-                b.Q("Every value is multiplied").Prove(); Is(Tops().Zip(taller, (u, v) => Math.Abs(u - v) < 1e-5).All(q => q), at + ": taller plants"); k.Prove(); Close(Tops().Average(), goal, 1e-5, at + ": the new mean in the scene"); Is(Tops().Max() < 50, "inside the plane");
-                var two = b.Q("Values at the mean are added"); two.Prove(); var fourteen = Tops(); Close(fourteen.Average(), m, 1e-6, "the mean stays"); Is(Spread(fourteen) < sd && two.Options[two.Right].StartsWith("It becomes smaller"), at + ": smaller"); Close(NumbersList(two.Feedback).Last(), Spread(fourteen), 0.0051, at + ": the new sigma");
+                double v2 = NumbersList(e.Problem[3]).ElementAt(1); var two = b.Q("Standard deviation of two groups together"); var alike = b.Q("Compare the spread of two groups"); Is(NumbersList(e.Problem[3])[0] == 8 && Math.Abs(Math.Sqrt(v2) - sd) > 0.5, at + ": the other group"); foreach (var q in e.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}: the slip {s.Code} is marked right");
+                b.AnswerAll(); Is(e.Percent == 100 && e.Total == 21, at + ": 100%");
+                two.Prove(); var twenty = Tops(); Is(twenty.Count == 20 && twenty.Take(12).SequenceEqual(x), at + ": twenty plants"); Close(twenty.Average(), m, 1e-6, at + ": the same mean"); Close(Math.Pow(Spread(twenty.Skip(12).ToList()), 2), v2, 1e-5, at + ": the variance in the problem"); foreach (double s in new[] { Spread(twenty), Math.Sqrt((12 * Math.Pow(Math.Round(sd, 2), 2) + 8 * v2) / 20) }) Is(Good(two.Concept, s, 2), at + ": both groups"); Close(NumbersList(b.Read("Blue line"))[0], m, 1e-6, "the line");
+                b.Q("Variance when every value is multiplied").Prove(); Is(Tops().Zip(taller, (u, v) => Math.Abs(u - v) < 1e-5).All(q => q), at + ": taller plants"); k.Prove(); Close(Tops().Average(), goal, 1e-5, at + ": the new mean in the scene"); Is(Tops().Max() < 50, "inside the plane");
+                alike.Prove(); var eight = Tops(); Is(eight.Count == 8 && alike.Options[alike.Right].StartsWith(Spread(eight) < sd ? "The group in Aberdeen: its standard deviation is smaller" : "The group in Graaff-Reinet: its standard deviation is smaller"), at + ": more alike"); kinds.Add(Spread(eight) < sd);
                 b.Q("Within one standard deviation").Prove(); b.Wait(0.05); Is(e.Scene.Shapes.Count(q => q.Visible && q.Colour == "059669") == x.Count(v => Math.Abs(v - m) < sd), at + ": green dots");
             }
+            Is(kinds.Count == 2, "either group can be more alike");
         });
         yield return ("exam-statistics-deviation: the line can be dragged, and wrong answers are followed through", () =>
         {
@@ -137,8 +138,8 @@ public static partial class LabTests
             {
                 var b = new Bench("exam-statistics-deviation", seed); b.Wait(0.05); var s = b.E.Scene; var plane = s.Planes[0]; var x = NumbersList(((ExamProblem)b.E).Problem[1].Split(':')[1]).ToList(); string at = $"seed {seed}"; string N(double v, int n = 2) => Quest.Text.Num(v, n);
                 var eye = s.Handles[0].At + new V3(0, 0, -30); s.Drag("grip", eye, plane.At(0, 23, 8) - eye); b.Wait(0.05); Close(NumbersList(b.Read("Blue line"))[0], 23, 0.051, "dragged");
-                double m = x.Average() + 2, d = 5.5, m20 = NumbersList(b.Q("Mean of the values that are added").Ask).Last(v => v != Math.Round(v)), g = NumbersList(b.Q("Every value is multiplied").Ask)[0]; void Say(string c, string typed, int got, bool again = false) { var q = b.Q(c); q.Type(typed); if (again) q.Type(typed); Is(q.Closed && q.Got == got, $"{at}: {c} got {q.Got}: {q.Feedback}"); }
-                Say("Mean of a list", N(m), 0, true); Say("Standard deviation of a list", N(d), 0, true); Say("Within one standard deviation", $"{x.Count(v => Math.Abs(v - m) < d)}", 2); Say("Percentage within two standard deviations", N(x.Count(v => Math.Abs(v - m) < 2 * d) / 0.12, 1), 3); Say("Every value is multiplied", N(d * (1 + g / 100)), 2); Say("Mean of the values that are added", N((20 * m20 - 12 * m) / 8), 3);
+                double m = x.Average() + 2, d = 5.5, v2 = NumbersList(((ExamProblem)b.E).Problem[3]).ElementAt(1), g = NumbersList(b.Q("Variance when every value is multiplied").Ask)[0]; void Say(string c, string typed, int got, bool again = false) { var q = b.Q(c); q.Type(typed); if (again) q.Type(typed); Is(q.Closed && q.Got == got, $"{at}: {c} got {q.Got}: {q.Feedback}"); }
+                Say("Mean of a list", N(m), 0, true); Say("Standard deviation of a list", N(d), 0, true); Say("Within one standard deviation", $"{x.Count(v => Math.Abs(v - m) < d)}", 2); Say("Percentage within two standard deviations", N(x.Count(v => Math.Abs(v - m) < 2 * d) / 0.12, 1), 3); Say("Variance when every value is multiplied", N(Math.Pow(d * (1 + g / 100), 2), 1), 3); Say("Standard deviation of two groups together", N(Math.Sqrt((12 * d * d + 8 * v2) / 20)), 4);
             }
         });
         yield return ("exam-statistics-histogram: the answers are right when the flats are counted one by one", () =>
