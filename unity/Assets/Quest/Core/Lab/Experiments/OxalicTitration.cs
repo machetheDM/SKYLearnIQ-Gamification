@@ -23,6 +23,10 @@ namespace Quest.Lab
         VectorArrow marker; Sign markerName, insideSign;
         readonly List<Sign> nameCards = new List<Sign>();
         int[] order; int asked, misses;
+        // The bead board on the wall: each bead is 0,0005 mol. One acid bead pairs with two NaOH beads, as in the equation.
+        public const int AcidBeads = 5, BaseBeads = 2 * AcidBeads, MostBeads = BaseBeads + 4;
+        readonly Shape[] acidBeads = new Shape[AcidBeads], baseBeads = new Shape[MostBeads]; Shape board; Sign boardName, pairName;
+        LabChoice beads;
 
         // ---- part 1: the instruments, what each one is for, and where to point at it
         static readonly string[] Instruments = { "Burette", "Tap of the burette", "Retort stand and clamp", "Pipette", "Conical flask", "White tile", "Funnel", "Volumetric flask" };
@@ -91,6 +95,12 @@ namespace Quest.Lab
             AddTap(); AddView("Bench", "Flask", "Burette scale"); Tap.Visible = View.Visible = () => part.Index == 1;
             var fresh = Button("fresh", "Start a fresh flask", Fresh); fresh.Enabled = () => Added > 0 && !Busy; fresh.Visible = () => part.Index == 1;
             insideSign = Scene.Label("", 1.0, 2.1, -0.2, 0.16, "1E293B"); insideSign.Pixels = 13; insideSign.Visible = false;
+            board = Scene.Shape("F8FAFC", 1, true).Panel(3.0, 1.45); board.At = new V3(BoardX, BoardY, BoardZ + 0.01);
+            for (int i = 0; i < AcidBeads; i++) acidBeads[i] = Scene.Shape("F59E0B", 1, true).Ball(0.11, 14);
+            for (int i = 0; i < MostBeads; i++) baseBeads[i] = Scene.Shape("3B82F6", 1, true).Ball(0.08, 12);
+            boardName = Scene.Label("1 (COOH)₂ pairs with 2 NaOH", BoardX, BoardY + 0.92, BoardZ, 0.15, "1E293B"); boardName.Pixels = 12;
+            pairName = Scene.Label("", BoardX, BoardY - 0.95, BoardZ, 0.15, "1E293B"); pairName.Pixels = 12;
+            beads = Choice("beads", "Moles as beads", new[] { "Shown", "Hidden" }); beads.Visible = () => part.Index == 1;
             Read("Burette reading", () => "about " + Num(Level, 0) + " cm³");
             Read("Reading at the start", () => One(FirstReading) + " cm³");
             Table.Columns = new[] { new Column("Initial reading", "cm³", 1), new Column("Final reading", "cm³", 1), new Column("Volume added", "cm³", 1), new Column("Flask colour") };
@@ -141,8 +151,33 @@ namespace Quest.Lab
             names.Index = 1; Message = "You know every instrument. The names stay on the bench, and you can hide them. Choose Part 2 to titrate.";
         }
 
+        const double BoardX = 2.3, BoardY = 4.35, BoardZ = 0.9;
+
+        /// <summary>The bead board: the acid beads in a row, and the NaOH beads that the burette has added, two under each acid bead.
+        /// Beads past the equivalence point stand on their own, in excess.</summary>
+        void Beads()
+        {
+            bool on = part.Index == 1 && beads.Index == 0 && View.Index == 0;
+            board.Visible = boardName.Visible = pairName.Visible = on;
+            int added = Math.Min(MostBeads, (int)Math.Floor(Added / endpoint * BaseBeads + 1e-6)), paired = Math.Min(AcidBeads, added / 2);
+            for (int i = 0; i < AcidBeads; i++)
+            {
+                acidBeads[i].Visible = on; acidBeads[i].At = new V3(BoardX - 0.9 + i * 0.45, BoardY + 0.3, BoardZ);
+                acidBeads[i].Colour = i < paired ? "16A34A" : "F59E0B";
+            }
+            for (int i = 0; i < MostBeads; i++)
+            {
+                baseBeads[i].Visible = on && i < added;
+                baseBeads[i].At = i < BaseBeads ? new V3(BoardX - 0.9 + i / 2 * 0.45 + (i % 2 == 0 ? -0.09 : 0.09), BoardY - 0.2, BoardZ) : new V3(BoardX - 0.9 + (i - BaseBeads) * 0.25, BoardY - 0.55, BoardZ);
+                baseBeads[i].Colour = i < BaseBeads ? "3B82F6" : "DC2626";
+            }
+            pairName.Text = added == 0 ? "Each bead is 0,0005 mol" : added < BaseBeads ? $"{paired} of {AcidBeads} acid beads paired, {added} NaOH"
+                : added == BaseBeads ? "All 5 paired, with 10 NaOH: n(NaOH) = 2 × n(acid)" : $"All paired. {added - BaseBeads} NaOH in excess (red)";
+        }
+
         void Point()
         {
+            Beads();
             bool bench = View.Index == 0, show = part.Index == 0 && asked < Instruments.Length && bench;
             if (show) { var at = Where(order[asked]); marker.Show(at + new V3(-0.75, 0.75, -0.3), new V3(0.62, -0.62, 0.25)); markerName.At = at + new V3(-0.95, 0.95, -0.3); }
             else marker.Show(V3.Zero, V3.Zero, false);
@@ -248,6 +283,26 @@ namespace Quest.Lab
                 Answer = () => Moles,
                 Slips = { new Slip { Code = "cm3-not-dm3", Value = () => Moles * 1000, Help = "Change 25 cm³ to dm³ first: divide by 1 000." } },
                 Working = () => new[] { "n = cV", $"= ({Num(AcidConcentration)})(0,025)", "= 0,0025 mol" }
+            });
+            // Help fades: a worked example with one gap, then the five steps with gaps, then a question with no help at all.
+            Questions.Add(new Question
+            {
+                Concept = "The mole ratio", Marks = 1,
+                Ask = "A worked example: 20 cm³ of 0,1 mol·dm⁻³ H₂SO₄ reacts exactly with 25 cm³ of NaOH. Read the steps, and fill the one gap.",
+                Gaps = new Gaps
+                {
+                    Heads = new[] { "Step", "Work" },
+                    Rows = new[]
+                    {
+                        "1. Balanced equation | H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O",
+                        "2. Given | Acid: c = 0,1 mol·dm⁻³, V = 0,020 dm³. Base: V = 0,025 dm³, c = ?",
+                        "3. n = cV for the acid | n(H₂SO₄) = 0,1 × 0,020 = 0,002 mol",
+                        "4. The mole ratio | n(NaOH) = [0] × 0,002 = 0,004 mol",
+                        "5. What is asked | c(NaOH) = 0,004 ÷ 0,025 = 0,16 mol·dm⁻³"
+                    },
+                    All = new[] { new Gap("2", "½", "1") { Help = "On the bead board, one acid bead pairs with two NaOH beads. Here too: read the numbers in front of H₂SO₄ and NaOH." } }
+                },
+                Why = "Each H₂SO₄ gives two H⁺ ions, so it needs two NaOH. The mole ratio is always read from the balanced equation, as the beads pair up on the board."
             });
             // The five steps, with help: the first steps are filled in. The next question has no help at all.
             double other = Math.Round(2 * 0.0025 / (0.16 + 0.01 * Random.Next(0, 9)) * 1000, 1), nb = 0.005, cb = nb / (other / 1000);
