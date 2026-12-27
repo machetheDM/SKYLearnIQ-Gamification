@@ -362,6 +362,39 @@ public static partial class LabTests
                 AlgebraFollows(id, seed, first, "(9 ; 11)", shift, b => { var t = AlgebraIn(b.Q(shift).Ask); return $"(9 - ({t[2].Split('=')[1]}) ; {t[1]} - 11)"; }); FunctionsFollows(id, seed, first, b => b.Q(first).Reply.Model.Replace(" ; ", " ; 1"), shift, b => { var t = AlgebraIn(b.Q(shift).Ask); var o = b.Q(first).Reply.Model.Trim('(', ')').Split(';'); return $"({o[0]} - ({t[2].Split('=')[1]}) ; {t[1]} - 1{o[1].Trim()})"; });
             }
         });
+        yield return ("exam-functions-bridge-cable: the answers are right when the cable is measured", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-functions-bridge-cable", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); FunctionsSlips(e, at); var given = Notation.Split(e.Problem[1]); (double x, double y) P(string name) => NumbersIn(given.First(t => t.StartsWith(name + "(")).Substring(2));
+                var show = Q("Equation of a parabola from its turning point"); var f = FunctionsRead(AlgebraWith(show, "f(x) =")); var C = P("C"); var B = P("B"); double d = NumbersList(given.Last(t => t.StartsWith("x = "))).Single(), n = NumbersIn(Notation.Split(e.Problem[2]).First(t => t.StartsWith("L(")).Substring(2)).y;
+                // C and B are on the graph, the graph is lowest at C, and only one parabola does this. The last line of the proof is the equation, and the wrong lines are false.
+                Close(f(C.x), C.y, 1e-9, at + "C"); Close(f(B.x), B.y, 1e-9, at + "B"); foreach (double w in new[] { 0.01, 1, 6 }) { Is(f(C.x + w) > C.y, at + "C is the lowest point"); Close(f(C.x + w), f(C.x - w), 1e-9, at + "the axis of symmetry"); }
+                var last = AlgebraIn(show.Steps.Lines[4])[0].Split('='); foreach (double w in new[] { -3, 0.5, 4 }) { Close(Expr.Read(last[1]).At(_ => w), f(w), 1e-9, at + "the last line"); Close(Expr.Read(last[2]).At(_ => w), f(w), 1e-9, at + "the last line"); Close(FunctionsRead(AlgebraIn(show.Steps.Lines[3])[0])(w), f(w), 1e-9, at + "line 4"); }
+                var falls = NumberLine.Read(Q("Where the cable decreases").Reply.Model); var product = NumberLine.Read(Q("Where x times the gradient is negative").Reply.Model); double Steep(double w) => (f(w + 1e-5) - f(w - 1e-5)) / 2e-5;
+                for (double w = -11.875; w < 12; w += 0.25) { Is(falls.Has(w) == f(w + 0.001) < f(w), at + "where f decreases"); Is(product.Has(w) == w * Steep(w) < 0, at + "where x f'(x) is negative"); } Is(!product.Has(0) && !product.Has(C.x), at + "the ends");
+                // The average gradient is the mean of very many small gradients between B and D. The tangent has no other point of f, and its gradient is not the average gradient.
+                double sum = 0; for (int i = 0; i < 400; i++) sum += Steep(B.x + (d - B.x) * (i + 0.5) / 400); double average = AlgebraAnswer(Q("Average gradient between two points of the cable")); Close(average, sum / 400, 1e-6, at + "the average gradient"); var line = FunctionsRead(Q("Equation of the tangent at a point").Reply.Model); Close(line(d), f(d), 1e-9, at + "the tangent goes through D"); foreach (double w in new[] { 0.01, 1, 5 }) Is(f(d + w) > line(d + w) && f(d - w) > line(d - w), at + "the tangent touches f only at D"); Is(Math.Abs(line(1) - line(0) - average) > 0.05, at + "the two gradients are different");
+                // Moved cables, and beams with many gradients: count the places in common by a search.
+                var none = NumberLine.Read(Q("f(x) + k with no real roots").Reply.Model); double Lowest(Func<double, double> h) { double low = -40, high = 40; for (int i = 0; i < 90; i++) { double s = low + (high - low) / 3, t = high - (high - low) / 3; if (h(s) > h(t)) low = s; else high = t; } return h(low); } for (double k = -12; k <= 12; k += 0.5) Is(none.Has(k) == Lowest(w => f(w) + k) > 1e-9, $"{at}k = {k}");
+                var both = AlgebraAnswers(Q("The gradients of the two tangents from a point")); Is(both.Length == 2 && both[0] < 0 && both[1] > 0, at + "one beam to the left and one to the right"); foreach (double m in both) { Close(Lowest(w => f(w) - m * w - n), 0, 1e-9, at + "the beam is a tangent"); foreach (double o in new[] { m - 0.1, m + 0.1 }) Is(Math.Abs(Lowest(w => f(w) - o * w - n)) > 0.01, at + "no other m"); }
+                Is(new HashSet<double> { C.x, B.x, d, 0 }.Count == 4 && Steep(d) != 0, at + "different points"); seen.Add(e.Problem[1] + e.Problem[2]); kinds.Add($"{C.x > 0} {f(C.x + 1) - C.y:0.###}"); if (seed > 40) continue;
+                // The scene: Nomvula hangs on the cable, the readings are right, and every point is in the picture.
+                foreach (var q in e.Questions) Bench.Answer(q); var plane = e.Scene.Planes[0]; foreach (double w in new[] { C.x, B.x, d, -Math.Sqrt((f(0) - n) / (f(C.x + 1) - C.y)), Math.Sqrt((f(0) - n) / (f(C.x + 1) - C.y)) }) Is(plane.Inside(w, f(w)), at + "a point is outside the picture"); Is(plane.Inside(0, n), at + "L");
+                foreach (double w in new[] { C.x, d }) { b.Pick("mode", "Nomvula, along the cable").Set("x", w).Wait(0.04); Is(b.Read("Nomvula") == $"`({Exact.Num(w)} ; {Exact.Num(f(w), 2)})`" && b.Read("Gradient there") == Quest.Text.Num(Math.Round(Steep(w), 5), 3), at + "the readings"); }
+                b.Pick("mode", "The whole cable, up or down"); foreach (var (k, count) in new[] { (-C.y, "1"), (-C.y + 0.5, "0"), (-C.y - 0.5, "2") }) { b.Set("k", k).Wait(0.04); Is(b.Read("Places in common") == count, at + "the cable and the deck"); }
+                b.Pick("mode", "The beam of the lamp"); foreach (double m in both) foreach (int o in new[] { -1, 0, 1 }) { b.Set("m", m + o * 0.25).Wait(0.04); double low = Lowest(w => f(w) - (m + o * 0.25) * w - n); Is(b.Read("Places in common") == (Math.Abs(low) < 1e-9 ? "1" : low > 0 ? "0" : "2"), at + "the beam and the cable"); }
+            }
+            Is(seen.Count > 80 && kinds.Count == 8, $"only {seen.Count} different problems and {kinds.Count} parabolas");
+        });
+        yield return ("exam-functions-bridge-cable: a wrong place for the turn still earns the later marks", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                const string id = "exam-functions-bridge-cable", first = "Where the cable decreases", then = "Where x times the gradient is negative"; AlgebraFollows(id, seed, first, "x < 9", then, _ => "0 < x < 9"); AlgebraFollows(id, seed, first, "x < -9", then, _ => "-9 < x < 0");
+            }
+        });
         yield return ("exam-functions-mirror-parabola: the answers are right when the leaf is measured", () =>
         {
             var seen = new HashSet<string>();
