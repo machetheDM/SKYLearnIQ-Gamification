@@ -147,6 +147,9 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
 - A topic earns its star with 80% or more on two of its exam problems with different numbers. Activities give no star.
 - A weak concept opens the activity that teaches it first, and then another exam problem. `Teaches.cs` says which activity teaches which question.
 
+- The screens are `web/lab/lab.js` (the part "the learner's progress", kept in `localStorage`) and `LabProgress.cs` with `LabScreen.ShowProgress` in Unity
+  (kept in a file). Physical Sciences items are never added. When the device can't keep the text, the screens say so and work for that visit.
+
 What an author must do:
 
 - Give each question a `Concept` that a learner understands outside the item, such as "Equation of a tangent" and not "Question 3". Use a name that another

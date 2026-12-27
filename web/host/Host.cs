@@ -158,6 +158,27 @@ public static partial class Host
     public static void Unlock() => e.Table.Needed = 0;
 #endif
 
+    // ---- the learner's progress in Mathematics. The page keeps the text on the device.
+    static Progress progress = new Progress();
+    static DateTime Day(string day) => DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : DateTime.Today;
+
+    /// <summary>Takes over the text that the page kept. False when some of it can't be read.</summary>
+    [JSExport]
+    public static bool LoadProgress(string text) { progress = Progress.FromText(text); return progress.ReadInFull; }
+    /// <summary>Adds the open item when it is finished, and returns the text to keep, or "" when there is nothing to add. Day is the learner's own date, as 2027-03-31.</summary>
+    [JSExport]
+    public static string AddProgress(string day) => progress.Add(e, Day(day)) == null ? "" : progress.ToText();
+    [JSExport]
+    public static void ClearProgress() => progress.Clear();
+    [JSExport]
+    public static string ProgressReport(string day) => progress.Report(Day(day));
+    [JSExport]
+    public static string Stars() => Arr(progress.Stars().Select(s => Obj(("topic", S(s.Topic)), ("paper", N(s.Paper)), ("earned", B(s.Earned)), ("good", N(s.Good)), ("tried", N(s.Tried)), ("best", N(s.Best)), ("say", S(s.Say)))));
+    /// <summary>What to work on next, and how many items are finished.</summary>
+    [JSExport]
+    public static string Weak() => Obj(("done", N(progress.Attempts.Count)), ("weak", Arr(progress.Weak().Select(w => Obj(("topic", S(w.Topic)), ("concept", S(w.Concept)), ("mistake", S(w.Mistake)), ("from", S(w.FromTitle)),
+        ("open", S(w.Open)), ("activity", S(w.Activity)), ("problem", S(w.Problem)), ("activityTitle", S(Teaches.Title(w.Activity))), ("problemTitle", S(w.Problem == "" ? "" : Teaches.Title(w.Problem))))))));
+
     // ---- JSON
     static string N(double v) => Math.Round(v, 5).ToString("R", CultureInfo.InvariantCulture);
     static string B(bool b) => b ? "1" : "0";

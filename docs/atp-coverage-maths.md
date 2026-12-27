@@ -59,13 +59,13 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Concept | Where |
 | --- | --- |
 | Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`, `exam-functions-exponential-parabola`, `exam-functions-mirror-parabola` |
-| Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`\*, `exam-functions-line-parabola`, `exam-functions-parabola-hyperbola` |
+| Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`, `exam-functions-line-parabola`, `exam-functions-parabola-hyperbola` |
 | Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`, `exam-functions-hyperbola-line` |
 | Exponential graph: asymptote, increasing and decreasing | `exponential-pond`, `exam-functions-exponential-parabola` |
 | Transformations: f(x) + q, f(x + p), −f(x), f(−x) | `graph-shifter`, `exam-functions-shift-reflect`, `exam-functions-hyperbola` |
 | The transformation af(x) | Gap |
 | Drawing a hyperbola or an exponential graph from its equation, with asymptotes and intercepts | Gap in the exam problems. `hyperbola-share` and `graph-shifter` only move a ready graph; `exam-functions-log-inverse` draws an inverse |
-| Average gradient; where a graph increases or decreases | `average-gradient-road`, `exam-functions-bridge-cable`\* |
+| Average gradient; where a graph increases or decreases | `average-gradient-road`, `exam-functions-bridge-cable` |
 | Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`, `exam-functions-hyperbola-line`, `exam-functions-exponential-parabola`, `exam-functions-parabola-hyperbola` |
 | Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`, `exam-functions-mirror-parabola`, `exam-functions-inverse-line`, `exam-functions-log-inverse` |
 | Definition of a logarithm; graph of y = log<sub>b</sub> x for b > 1 and 0 < b < 1 | `log-ladder`, `exam-functions-log-graph`, `exam-functions-log-inverse` |
@@ -197,12 +197,12 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Line from the centre to a chord, and its converse (examinable proofs) | `chord-and-centre`, `exam-euclid-chord-lengths`, `exam-euclid-equal-sides` |
 | Angle at the centre (examinable proof); angles in a semicircle and in the same segment | `angle-at-centre`, `exam-euclid-centre-proof`, `exam-euclid-circle-angles` |
 | Cyclic quadrilaterals (examinable proof), exterior angle, converses | `cyclic-quad-hinges`, `exam-euclid-cyclic-proof`, `exam-euclid-prove-cyclic` |
-| Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`, `exam-euclid-tangent-chord`, `exam-euclid-prove-tangent`\* |
+| Tangents: ⊥ radius, from one point, tangent–chord theorem (examinable proof), converses | `tangent-chord-swing`, `exam-euclid-tangent-chord`, `exam-euclid-prove-tangent` |
 | Line parallel to one side of a triangle (examinable proof), converse, midpoint theorem | `parallel-line-ratio`, `exam-euclid-proportion`, `exam-euclid-proportion-proof`, `exam-euclid-equal-sides` |
-| Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`, `exam-euclid-similar-proof`, `exam-euclid-last-rider` |
+| Similar polygons and triangles; equiangular triangles are similar (examinable proof); sides in proportion | `similar-shadows`, `exam-euclid-similar-circle`, `exam-euclid-similar-proof`, `exam-euclid-prove-tangent`, `exam-euclid-last-rider` |
 | Pythagoras by similar triangles; areas of triangles with the same height or base | `parallel-line-ratio`, `pythagoras-similar`, `exam-euclid-proportion` |
 | Sides in proportion mean similar triangles: the proof (in the ATP, not examinable) | Gap. `similar-shadows` uses the fact |
-| Riders that end in a product of sides, such as AB · AC = AD · AE, also with a second pair of triangles | `exam-euclid-similar-circle`, `exam-euclid-last-rider` |
+| Riders that end in a product of sides, such as AB · AC = AD · AE | `exam-euclid-prove-tangent` and `exam-euclid-last-rider` (two or three pairs of triangles), `exam-euclid-similar-circle` (one pair) |
 | "Name, with reasons, three other angles equal to x" | `exam-euclid-last-rider` |
 | Proving that two sides are equal, that a chord is a diameter, or that a line is a tangent because it is ⊥ to a radius | `exam-euclid-equal-sides` |
 | Quadrilaterals inside riders: parallelogram, rhombus, kite | `exam-euclid-centre-proof`, `exam-euclid-proportion`, `exam-euclid-similar-proof`, `exam-euclid-tangent-chord`, `exam-euclid-equal-sides`; the learner chooses a reason for the kite and the parallelogram |
