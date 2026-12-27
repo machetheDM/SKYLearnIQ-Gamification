@@ -31,9 +31,7 @@ All exam problems are built. Not placed: P(only A) from P(A and B) and P(only B)
 
 **Patterns** (questions 2 and 3 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-5 bounce-forever: nested circles and their areas (November 2024); a clock that never reaches a time (May/June 2026); the sum of 1/`T_n`.
-6 two-in-one: two interleaved sequences with x and a sum of 21 terms (May/June 2023); an arithmetic and a geometric sequence with the same first term (November 2023); the sum of the terms that are not powers of 4
-  (May/June 2025).
+All exam problems are built.
 
 For a teacher to check in tile-border: 1.3 proves "increasing" with the first differences, where the November 2023 guideline uses the turning point or the derivative.
 
