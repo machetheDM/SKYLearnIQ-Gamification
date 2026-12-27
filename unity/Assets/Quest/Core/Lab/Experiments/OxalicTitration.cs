@@ -249,6 +249,36 @@ namespace Quest.Lab
                 Slips = { new Slip { Code = "cm3-not-dm3", Value = () => Moles * 1000, Help = "Change 25 cm³ to dm³ first: divide by 1 000." } },
                 Working = () => new[] { "n = cV", $"= ({Num(AcidConcentration)})(0,025)", "= 0,0025 mol" }
             });
+            // The five steps, with help: the first steps are filled in. The next question has no help at all.
+            double other = Math.Round(2 * 0.0025 / (0.16 + 0.01 * Random.Next(0, 9)) * 1000, 1), nb = 0.005, cb = nb / (other / 1000);
+            Questions.Add(new Question
+            {
+                Concept = "The five steps of a titration calculation", Marks = 6, KeepOrder = true,
+                Ask = $"In another school, 25 cm³ of the same 0,1 mol·dm⁻³ oxalic acid needs {Num(other, 1)} cm³ of a sodium hydroxide solution. Fill the gaps in the five steps to find the concentration of the base.",
+                Gaps = new Gaps
+                {
+                    Heads = new[] { "Step", "Work" },
+                    Rows = new[]
+                    {
+                        "1. Write the balanced equation. | (COOH)₂ + 2NaOH → (COONa)₂ + 2H₂O",
+                        $"2. Write what is given under each substance, with V in dm³. | Acid: c = 0,1 mol·dm⁻³, V = [0]. Base: V = {Num(other / 1000, 4)} dm³, c = ?",
+                        "3. Find n of the substance whose c and V are both known. | n(acid) = cV = [1]",
+                        "4. Use the mole ratio of the equation. | n(NaOH) = [2] × n(acid) = [3]",
+                        "5. Calculate what is asked. | c(NaOH) = n ÷ V = [4]",
+                        "Check with the formula. | c<sub>a</sub>V<sub>a</sub> ÷ c<sub>b</sub>V<sub>b</sub> = n<sub>a</sub> ÷ n<sub>b</sub> = [5]"
+                    },
+                    All = new[]
+                    {
+                        new Gap("0,025 dm³", "25 dm³", "0,25 dm³") { Help = "Divide cm³ by 1 000 to get dm³." },
+                        new Gap("0,0025 mol", "2,5 mol", "0,025 mol") { Help = "Multiply c by V in dm³: 0,1 × 0,025." },
+                        new Gap("2", "½", "1") { Help = "Read the numbers in front of (COOH)₂ and NaOH in the equation." },
+                        new Gap("0,005 mol", "0,00125 mol", "0,0025 mol") { Help = "There are twice as many moles of NaOH as of acid." },
+                        new Gap($"{Num(cb, 3)} mol·dm⁻³", $"{Num(cb / 2, 3)} mol·dm⁻³", $"{Num(nb / other, 5)} mol·dm⁻³") { Help = "Divide the moles of NaOH by its volume in dm³, not in cm³." },
+                        new Gap("1 ÷ 2", "2 ÷ 1", "1 ÷ 1") { Help = "n<sub>a</sub> is the number in front of the acid, and n<sub>b</sub> the one in front of the base." }
+                    }
+                },
+                Why = $"c(NaOH) = 0,005 ÷ {Num(other / 1000, 4)} = {Num(cb, 3)} mol·dm⁻³. The same five steps work for every titration, and also when a reactant is in excess. The formula works only when the acid and the base have reacted exactly."
+            });
             Questions.Add(new Question
             {
                 Concept = "Concentration from a titration", Marks = 4, Unit = "mol·dm⁻³", Ask = "Calculate the concentration of the sodium hydroxide solution.",
