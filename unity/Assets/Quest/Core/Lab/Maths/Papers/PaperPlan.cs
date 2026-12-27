@@ -92,6 +92,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Calculus, "exam-calculus-water-tank", "1.1:4:3 1.2:3:2<1.1 1.3:2:2<1.2 2.1:1:2 2.2:4:3<2.1 2.3:4:3<2.2 2.4:2:4<2.3"),
             new Plan(MathsTopic.Calculus, "exam-calculus-rectangle-under-curve", "1:3:2 2:4:3<1 3:5:3 4:3:3 5:5:4<4"),
             new Plan(MathsTopic.Calculus, "exam-calculus-filling-dam", "1.1:3:2 1.2:2:2 1.3:3:2 1.4:2:3 1.5:2:4<1.3,1.4 2.1:3:3 2.2:2:2<2.1 2.3:2:2<2.1"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-cone-and-sphere", "1.1:1:1 1.2:2:1 1.3:3:3 1.4:3:2 1.5:2:4<1.4 2.1:2:1 2.2:4:3 2.3:3:2"),
             // Probability
             new Plan(MathsTopic.Probability, "exam-probability-venn-sports", "1:1:1 2:3:2<1 3:3:3<2 4:2:2<3 5:2:2<3 6.1:3:2<3 6.2:2:3<6.1 7:3:4<6.2"),
             new Plan(MathsTopic.Probability, "exam-probability-pin-codes", "1:2:1 2:2:2 3:4:3 4:2:2<2,3 5:3:3<1 6:2:3<3 7:4:4"),
@@ -183,7 +184,7 @@ namespace Quest.Lab
             {
                 (MathsTopic.Algebra, 25, new[] { "", "" }), (MathsTopic.Patterns, 25, new[] { "tile-border diver-depth", "" }),
                 (MathsTopic.Functions, 35, new[] { "exponential-parabola inverse-line log-graph log-inverse mirror-parabola", "" }), (MathsTopic.Finance, 15, new[] { "" }),
-                (MathsTopic.Calculus, 35, new[] { "first-principles rules", "water-tank rectangle-under-curve filling-dam motion", "" }), (MathsTopic.Probability, 15, new[] { "pin-codes seating word-letters", "" })
+                (MathsTopic.Calculus, 35, new[] { "first-principles rules", "water-tank rectangle-under-curve cone-and-sphere filling-dam motion", "" }), (MathsTopic.Probability, 15, new[] { "pin-codes seating word-letters", "" })
             },
             new[]
             {

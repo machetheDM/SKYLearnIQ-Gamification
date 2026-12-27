@@ -75,6 +75,7 @@ namespace Quest.Lab
             Add("exam-calculus-filling-dam", "filling-cone", "three-graphs: When something is at its lowest | When something falls fastest | When something falls more and more slowly");
             Add("exam-calculus-find-cubic", "cubic-coaster");
             Add("exam-calculus-water-tank", "least-metal-can", "fold-a-box: A volume in terms of one variable | The value of x for the largest volume | The largest volume");
+            Add("exam-calculus-cone-and-sphere", "least-metal-can", "fold-a-box: The volume of a cone in a sphere | The value of x for the largest volume | The part of a sphere that the largest cone fills", "filling-cone: Choose the formula for a solid");
             Add("exam-calculus-rectangle-under-curve", "fold-a-box");
             // ---- Probability
             Add("exam-probability-venn-sports", "venn-field", "two-way-table: The product of two probabilities | Test for independent events | Use independence to find a number");

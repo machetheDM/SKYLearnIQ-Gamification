@@ -109,8 +109,8 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | The image of a cubic graph after a shift or a reflection, such as f(x − 1), −f(x) and f(−x) | Gap |
 | Drawing a cubic graph from a list of facts about f, f′ and f″, without its equation | Gap. The nearest is `exam-calculus-derivative-graph`, which draws f from the graph of f′ |
 | Drawing and reading the graph of f′ | `three-graphs`, `exam-calculus-derivative-graph` |
-| Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve` |
-| Optimisation of a cone, sphere or pyramid: choose the right formula from a list; shapes made of two shapes | Gap. The nearest are `filling-cone` and `least-metal-can` |
+| Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve`, `exam-calculus-cone-and-sphere` |
+| Optimisation of a cone, sphere or pyramid: choose the right formula from a list; shapes made of two shapes | `exam-calculus-cone-and-sphere` |
 | Rates of change; motion: velocity and acceleration | `filling-cone`, `three-graphs`, `exam-calculus-motion`, `exam-calculus-filling-dam` |
 
 ### Counting and probability (15 marks)
