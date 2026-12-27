@@ -10,17 +10,21 @@ namespace Quest
     public class LabScreen : Page
     {
         public event Action<string> Opened;             // an experiment's id
-        public event Action Left, CrashLab, Again;
+        public event Action Left, CrashLab, Again, ToProgress;
         public event Action<string> Copied;
         public event Action<float, float> Turned;       // drag, in panel units
         public event Action<float> Zoomed;
         public event Action<Vector2> Tapped;            // a place on the stage, 0 to 1 from the bottom left
 
+        /// <summary>The learner's progress in Mathematics.</summary>
+        public LabProgress Progress;
+        const string NotKept = "This device can't keep your results. They stay only until you close the app.";
+
         public Func<Vector2, string> Held = _ => null;  // the grip under a finger, or null
         public event Action<string, Vector2> Dragged;
         public event Action Straightened;
 
-        readonly VisualElement header, home, list, body, stage, readings, tabs, prepare, work, controls, results, table, questions, subjects, sorts, branches;
+        readonly VisualElement header, home, list, body, stage, readings, tabs, prepare, work, controls, results, table, questions, subjects, sorts, branches, extras;
         readonly Label name, title, topic;
         readonly MathsText message, formula;
         readonly Button back, record, straight;
@@ -30,7 +34,7 @@ namespace Quest
         readonly Dictionary<int, TextField> fields = new Dictionary<int, TextField>();
         readonly Dictionary<int, HashSet<int>> ticks = new Dictionary<int, HashSet<int>>();     // options chosen but not yet checked
         readonly bool crashLab;
-        bool exam, reread;
+        bool exam, reread, counted;
         int shownAt = -1;                               // the question whose moment the scene shows
         MathsText say;
         readonly Dictionary<int, List<int>> orders = new Dictionary<int, List<int>>();          // lines placed but not yet checked
@@ -55,6 +59,7 @@ namespace Quest
             branches = Box(home, "choices");
             sorts = Box(home, "choices");
             subjects = Box(home, "choices");
+            extras = Box(home, "extras");
             homeScroll = Scroller(home);
             list = Box(homeScroll, "list");
 
@@ -154,8 +159,8 @@ namespace Quest
         public void ShowHome(Lab.Experiment[] experiments)
         {
             all = experiments; e = null;
-            Show(home, true); Show(body, false); Show(back, false);
-            sorts.Clear(); subjects.Clear(); branches.Clear();
+            Show(home, true); Show(body, false); Show(back, false); Show(sorts, true); Show(subjects, true);
+            sorts.Clear(); subjects.Clear(); branches.Clear(); extras.Clear(); Show(extras, Maths);
             name.text = Maths ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab";
             var parts = all.Select(BranchOf).Distinct().ToArray(); Show(branches, parts.Length > 1);
             foreach (var x in parts) Press(branches, "choice", () => { branch = x; subject = "All"; ShowHome(all); }, x).EnableInClassList("chosen", x == branch);
@@ -163,10 +168,18 @@ namespace Quest
             Press(sorts, "choice", () => { exam = true; ShowHome(all); }, "Exam problems").EnableInClassList("chosen", exam);
             foreach (var (s, name) in Maths ? new[] { ("All", "All"), ("1", "Paper 1"), ("2", "Paper 2") } : new[] { ("All", "All"), ("Physics", exam ? "Paper 1" : "Physics"), ("Chemistry", exam ? "Paper 2" : "Chemistry") })
                 Press(subjects, "choice", () => { subject = s; ShowHome(all); }, name).EnableInClassList("chosen", s == subject);
-            list.Clear();
+            list.Clear(); homeScroll.scrollOffset = Vector2.zero;
+            var stars = Maths ? Progress.Now.Stars() : new Lab.TopicStar[0];
+            if (Maths)
+            {
+                // Other pages of Mathematics have their buttons here, such as mock papers.
+                Press(extras, "extra-page", ShowProgress, "My progress");
+                Words(extras, "note", null, $"{stars.Count(s => s.Earned)} of {stars.Length} stars earned");
+            }
             foreach (var group in all.Where(x => BranchOf(x) == branch && x.Kind == Lab.Kind.Exam == exam && (subject == "All" || (Maths ? x.PaperNumber.ToString() : x.Subject) == subject)).GroupBy(x => x.Topic))
             {
                 Words(list, "topic", Display, group.Key);
+                foreach (var s in stars.Where(s => s.Topic == group.Key)) StarLine(list, s, s.Say);
                 var cards = Box(list, "cards");
                 foreach (var x in group) Card(cards, x.KindName, x.Title, x.Aim, () => Opened?.Invoke(x.Id));
                 if (crashLab && !exam && group.Key == "Momentum and impulse") Card(cards, "Game", "Momentum crash lab", "Solve five crash tests with a minibus taxi. Each mission is marked.", () => CrashLab?.Invoke());
@@ -181,10 +194,65 @@ namespace Quest
             Words(c, "kind", Bold, kind); Words(c, "card-name", Bold, name); Rich(c, "card-aim", null, aim);
         }
 
+        // ---- the learner's progress in Mathematics
+        VisualElement StarLine(VisualElement parent, Lab.TopicStar s, string text)
+        {
+            var line = Box(parent, "star-line"); line.Add(new StarMark(s.Good)); Words(line, "star-text", null, text); return line;
+        }
+
+        public void ShowProgress() => ShowProgress(false, "");
+        void ShowProgress(bool clearing, string said)
+        {
+            Show(sorts, false); Show(subjects, false); Show(branches, false); Show(extras, false); Show(back, true);
+            back.text = exam ? "All exam problems" : "All activities";
+            var now = Progress.Now; bool done = now.Attempts.Count > 0; list.Clear();
+            Words(list, "title", Display, "My progress");
+            Words(list, "brief", null, !Progress.Keeps ? NotKept : "Your results stay on this device." + (done ? " You can copy a report for your teacher or parent." : ""));
+            if (!Progress.Whole) Words(list, "message", null, "Some of your older results could not be read. This page shows the rest.");
+            if (said != "") Words(list, "message", null, said);
+            if (!done)
+            {
+                Words(list, "message", null, "Nothing is finished yet, and that is fine. Choose any activity and try its questions. When you finish it, this page shows what to practise next.");
+                Press(list, "main", () => { exam = false; subject = "All"; ShowHome(all); }, "Choose an activity");
+            }
+            else
+            {
+                Words(list, "small-title", Display, "Work on these next");
+                var weak = now.Weak(); if (weak.Length == 0) Words(list, "brief", null, "Your newest work shows nothing to repair. Try an exam problem of a topic that has no star yet.");
+                foreach (var w in weak)
+                {
+                    var box = Box(list, "question"); Rich(box, "card-name", Bold, w.Concept); Words(box, "note", null, w.Topic); Rich(box, "sheet", null, $"In “{w.FromTitle}”: {w.Mistake}");
+                    var cards = Box(box, "cards"); bool did = w.Open == w.Problem;
+                    void Activity() => Card(cards, did ? "Activity, to do again" : "First: the activity", Lab.Teaches.Title(w.Activity), "", () => Opened?.Invoke(w.Activity));
+                    void Problem() { if (w.Problem != "") Card(cards, did ? "Now: an exam problem" : "Then: an exam problem", Lab.Teaches.Title(w.Problem), "", () => Opened?.Invoke(w.Problem)); }
+                    if (did) { Problem(); Activity(); } else { Activity(); Problem(); }
+                }
+            }
+            Words(list, "small-title", Display, "Your stars");
+            Words(list, "brief", null, "Two different exam problems with 80% or more give a topic its star. A star shows good practice. It is not a promise about your exam.");
+            foreach (var paper in now.Stars().GroupBy(s => s.Paper))
+            {
+                Words(list, "star-paper", Bold, "Paper " + paper.Key);
+                foreach (var s in paper) StarLine(list, s, $"<b>{s.Topic}</b>\n{s.Say}" + (s.Tried > 0 && s.Good == 0 ? $" Your best score so far is {s.Best}%." : "")).AddToClassList("ruled");
+            }
+            if (done)
+            {
+                Words(list, "small-title", Display, "For your teacher or parent"); Words(list, "brief", null, "The report has your stars and what you practise next. Your name is not in it.");
+                var copied = new Label(); copied.AddToClassList("note");
+                Press(list, "main", () => { Copied?.Invoke(now.Report(DateTime.Today)); copied.text = "Copied. Paste it into a message."; }, "Copy the report"); list.Add(copied);
+            }
+            if (!done && Progress.Whole) return;
+            Words(list, "small-title", Display, "Start again");
+            if (!clearing) { Press(list, "plain", () => ShowProgress(true, ""), "Clear everything"); return; }
+            Words(list, "message", null, "Clear all your results and stars on this device? You can't get them back.");
+            Press(list, "plain", () => ShowProgress(false, ""), "No, keep them");
+            Press(list, "plain", () => { Progress.Clear(); ShowProgress(false, "Everything is cleared."); homeScroll.scrollOffset = Vector2.zero; }, "Yes, clear everything");
+        }
+
         // ---- one experiment
         public void ShowExperiment(Lab.Experiment experiment)
         {
-            e = experiment; exam = e.Kind == Lab.Kind.Exam; reread = false; shownAt = -1; say = null; ticks.Clear(); orders.Clear(); fills.Clear(); gapAt.Clear(); branch = BranchOf(e);
+            e = experiment; exam = e.Kind == Lab.Kind.Exam; reread = counted = false; shownAt = -1; say = null; ticks.Clear(); orders.Clear(); fills.Clear(); gapAt.Clear(); branch = BranchOf(e);
             name.text = Maths ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab"; back.text = exam ? "All exam problems" : Maths ? "All activities" : "All experiments";
             Show(home, false); Show(body, true); Show(back, true);
             title.text = e.Title;
@@ -228,6 +296,7 @@ namespace Quest
         public void Refresh()
         {
             if (e == null) return;
+            if (e.Finished && !counted) { counted = true; if (Maths) Progress.Add(e); }
             Set(message, e.Message); Set(formula, e.Formula?.Invoke() ?? "");
             if (say != null) Set(say, e.Message);
             ShowReadings();
@@ -377,6 +446,9 @@ namespace Quest
             Press(questions, "main", () => { Copied?.Invoke(e.Report()); copied.text = "Copied. Paste it into a message to your teacher."; }, "Copy my results");
             Press(questions, "plain", () => Again?.Invoke(), "Do it again with new values");
             questions.Add(copied);
+            if (!Maths) return;
+            var star = Progress.Now.Star(e.Topic); StarLine(questions, star, $"{star.Topic}: {star.Say}{(Progress.Keeps ? "" : " " + NotKept)}");
+            Press(questions, "extra-page", () => ToProgress?.Invoke(), "My progress");
         }
 
         // ---- the answers of mathematics
