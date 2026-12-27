@@ -89,7 +89,7 @@ namespace Quest.Lab
             Reply Guess(double u, double v) => StatisticsTool.About(u + v * t, 0.6, 2, "You are close. Use the line with two decimals, and round only at the end.", "a number"); Reply Part(double u, double v) => StatisticsTool.About(100 * (u + v * p) / u, 0.6, 1, "You are close. Round only at the end.", "a number");
             Questions.Add(own = new Question
             {
-                Number = "1.1", Concept = "Equation of the least squares line", Marks = 3, Level = 2, Ask = "Determine the equation of the least squares regression line for the data. Give `a` and `b` to TWO decimal places.", Reply = StatisticsTool.LineReply(() => (a, b)),
+                Number = "1.1", Concept = "Equation of the least squares line", Marks = 3, Level = 1, Ask = "Determine the equation of the least squares regression line for the data. Give `a` and `b` to TWO decimal places.", Reply = StatisticsTool.LineReply(() => (a, b)),
                 Slips = { new Slip { Code = "x-and-y-exchanged", Typed = () => "y = " + StatisticsTool.Straight(turned.a, turned.b), Help = "You typed `x` and `y` in the wrong columns. The time is `x`." } },
                 Working = () => new[] { "Statistics mode for a line: type the eight pairs, `x` first.", $"`a = {Fixed(a, 2)}`", $"`b = {Fixed(b, 2)}`", $"`hat(y) = {StatisticsTool.Straight(a, b)}`" },
                 Show = Look("Look along the tops of the candles. Do they go up or down? So what sign must `b` have?")
@@ -103,7 +103,7 @@ Why = $"At `x = 0` the height is {Fixed(A, 2)} mm. At `x = {End1}` it is `{Fixed
             });
             Questions.Add(predict = new Question
             {
-                Number = "1.3", Concept = "Predict with the line", Marks = 2, Level = 2, Unit = "mm", Ask = $"Predict the height of a candle of this kind that burned for {T} hours. Do not round to a whole number.", Reply = Guess(A, B),
+                Number = "1.3", Concept = "Predict with the line", Marks = 2, Level = 1, Unit = "mm", Ask = $"Predict the height of a candle of this kind that burned for {T} hours. Do not round to a whole number.", Reply = Guess(A, B),
                 Slips = { new Slip { Code = "sign-of-b", Typed = () => Fixed(A - B * t, 2), Help = "Look at the sign of `b`. Can the candle become higher than a new one?" }, new Slip { Code = "only-the-loss", Typed = () => Fixed(-B * t, 2), Help = "That is how much the candle lost. How high is it now?" } },
                 Follow = () => Mine() is (double, double) m ? Guess(m.a, m.b) : null, Working = () => new[] { $"`hat(y) = {Fixed(A, 2)} - {Fixed(-B, 2)}({T})`", $"`hat(y) = {Fixed(At(t), 2)}` mm" },
                 Show = Look($"Find {T} h on the horizontal axis. Between which two candles does it lie? That tells you about how large the answer is."), Prove = Look($"The red candle burned for {T} h. Its top lies on the line.", t)

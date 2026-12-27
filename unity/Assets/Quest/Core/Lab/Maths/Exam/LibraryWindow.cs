@@ -99,7 +99,7 @@ namespace Quest.Lab
 
             Questions.Add(centre = new Question
             {
-                Number = "1.4", Concept = "Angle at the centre", Marks = 2, Level = 2, Unit = "°", Ask = "Calculate the size of `A hat(O) B`.", Reply = Reply.Exact($"{180 - 2 * a}"),
+                Number = "1.4", Concept = "Angle at the centre", Marks = 2, Level = 1, Unit = "°", Ask = "Calculate the size of `A hat(O) B`.", Reply = Reply.Exact($"{180 - 2 * a}"),
                 Follow = () => Wrong(first, 0, 90) is double w ? Reply.Exact(Num(2 * w)) : null,
                 Slips = { new Slip { Code = "not-doubled", Typed = () => $"{90 - a}", Help = "That is the angle at C, on the circle. O is the centre." }, new Slip { Code = "other-angle-at-centre", Typed = () => $"{2 * a}", Help = "That is `B hat(O) C`. The arms of `A hat(O) B` end at A and B." } },
                 Working = () => new[] { $"`A hat(O) B = 2 * A hat(C) B` ({R.AtCentre})", $"`A hat(O) B = 2 * {90 - a}° = {180 - 2 * a}°`" },

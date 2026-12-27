@@ -109,8 +109,8 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | The image of a cubic graph after a shift or a reflection, such as f(x − 1) and −f(x); the signs of the roots of f(x − 1) = k (f(−x) is only in a wrong answer) | `exam-calculus-shifted-cubic` |
 | Drawing a cubic graph from a list of facts about f and f′, without its equation | `exam-calculus-shifted-cubic`. The nearest is `exam-calculus-derivative-graph`, which draws f from the graph of f′ |
 | Drawing and reading the graph of f′ | `three-graphs`, `exam-calculus-derivative-graph` |
-| Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve` |
-| Optimisation of a cone, sphere or pyramid: choose the right formula from a list; shapes made of two shapes | Gap. The nearest are `filling-cone` and `least-metal-can` |
+| Optimisation: volume, surface area, distance, cost | `fold-a-box`, `least-metal-can`, `exam-calculus-water-tank`, `exam-calculus-rectangle-under-curve`, `exam-calculus-cone-and-sphere` |
+| Optimisation of a cone, sphere or pyramid: choose the right formula from a list; shapes made of two shapes | `exam-calculus-cone-and-sphere` |
 | Rates of change; motion: velocity and acceleration | `filling-cone`, `three-graphs`, `exam-calculus-motion`, `exam-calculus-filling-dam` |
 
 ### Counting and probability (15 marks)
@@ -145,9 +145,8 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Concept | Where |
 | --- | --- |
 | Mean, median, quartiles, range, interquartile range | `move-the-mean`, `box-and-whisker`, `exam-statistics-box-plots`, `exam-statistics-deviation` |
-| Variance (activity only) | `move-the-mean` |
 | Standard deviation, and data within one standard deviation of the mean | `move-the-mean`, `exam-statistics-deviation` |
-| The variance; what the standard deviations say when two sets are compared; the standard deviation of two sets together | `exam-statistics-deviation`; `move-the-mean` (variance only) |
+| The variance; what the standard deviations say when two sets are compared; the standard deviation of two sets together | `move-the-mean` (variance), `exam-statistics-deviation` |
 | Five-number summary, box and whisker, outliers, skewness | `box-and-whisker`, `exam-statistics-ogive`, `exam-statistics-box-plots` |
 | Frequency polygons: the learner draws one (activity only) | `histogram-to-ogive` |
 | Histograms and ogives; reading a median and quartiles from an ogive | `histogram-to-ogive`, `exam-statistics-ogive`, `exam-statistics-histogram` |

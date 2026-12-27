@@ -167,7 +167,7 @@ namespace Quest.Lab
 
             Questions.Add(opposite = new Question
             {
-                Number = "1.5.1", Concept = "Opposite angles in terms of y", Marks = 2, Level = 2, Ask = "In figure 3, `K hat(N) M = y`. Write down the size of `K hat(L) M` in terms of `y`.", Reply = Reply.Expression("180° - y"),
+                Number = "1.5.1", Concept = "Opposite angles in terms of y", Marks = 2, Level = 1, Ask = "In figure 3, `K hat(N) M = y`. Write down the size of `K hat(L) M` in terms of `y`.", Reply = Reply.Expression("180° - y"),
                 Slips = { new Slip { Code = "opposite-equal", Typed = () => "y", Help = "N and L are opposite corners of the cyclic quadrilateral KLMN. What is the sum of their angles?" }, new Slip { Code = "angle-at-centre", Typed = () => "2y", Help = "That is the obtuse angle `K hat(O) M`. L is on the circle." }, new Slip { Code = "used-360", Typed = () => "360° - y", Help = "All four angles of KLMN add up to 360°. What is the sum of two opposite angles?" } },
                 Working = () => new[] { "KLMN is a cyclic quadrilateral: K, L, M and N are on the circle.", $"`K hat(L) M = 180° - y` ({R.OppCyclic})" },
                 Show = Look(2, "K, L, M and N are all on the circle. Which corner of KLMN lies opposite N?"), Prove = Look(2, "N and L are opposite corners of the cyclic quadrilateral KLMN. So their angles add up to 180°.")

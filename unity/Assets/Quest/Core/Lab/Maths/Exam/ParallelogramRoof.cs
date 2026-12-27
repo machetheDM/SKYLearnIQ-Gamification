@@ -125,7 +125,7 @@ namespace Quest.Lab
 
             Questions.Add(new Question
             {
-                Number = "1.3", Concept = "Diagonals of a parallelogram", Marks = 2, Level = 2, Ask = "A lamp hangs at K, where the diagonals AC and BD cross. Calculate the coordinates of K.", Reply = Reply.Point(Kx, Ky),
+                Number = "1.3", Concept = "Diagonals of a parallelogram", Marks = 2, Level = 1, Ask = "A lamp hangs at K, where the diagonals AC and BD cross. Calculate the coordinates of K.", Reply = Reply.Point(Kx, Ky),
                 Follow = () => Wrong(corner) is (int, int) w ? Reply.Point(new Fraction(Ax + w.x, 2), new Fraction(Ay + w.y, 2)) : null,
                 Working = () => new[] { "K is the midpoint of AC (diags of ∥m).", $"`K(({Ax} + {Sub(Cx)})/2 ; ({Ay} + {Sub(Cy)})/2) = K{Point(Kx, Ky)}`" },
                 Show = Look("What do the diagonals of a parallelogram do to each other?", Diagonals), Prove = Look("K is halfway along AC, and also halfway along BD.", () => { Diagonals(); k.Name.Text = $"`K{Point(Kx, Ky)}`"; }, true)

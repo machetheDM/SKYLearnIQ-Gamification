@@ -123,7 +123,7 @@ namespace Quest.Lab
             });
             Questions.Add(wave = new Question
             {
-                Number = "1.6", Concept = "The inverse of a logarithm", Marks = 1, Level = 2, Ask = "Write down the equation of `g` in the form `y = ...`", Reply = Reply.Equation($"y = {Power("x")}", "y"), Follow = () => After(number, t => Reply.Equation($"y = ({Num(Base(t), 8)})^x", "y")),
+                Number = "1.6", Concept = "The inverse of a logarithm", Marks = 1, Level = 1, Ask = "Write down the equation of `g` in the form `y = ...`", Reply = Reply.Equation($"y = {Power("x")}", "y"), Follow = () => After(number, t => Reply.Equation($"y = ({Num(Base(t), 8)})^x", "y")),
                 Slips = { new Slip { Code = "power-of-x", Typed = () => $"y = x^({a})", Help = "The base is a number, and `x` is the exponent." }, new Slip { Code = "base-upside-down", Typed = () => $"y = ({1 / a})^x", Help = "The graph of this function decreases. Does the steel wave go up or down from left to right?" }, new Slip { Code = "one-over-f", Typed = () => $"y = 1/({Log} x)", Help = "The inverse is not `1/(f(x))`. Change the places of `x` and `y`, and then make `y` the subject." } },
                 Working = () => new[] { $"`x = {Log} y`, so `y = {Power("x")}`" },
                 Show = Drive("On the sand, `y = log_a x`. For the image, `x` and `y` change places. Write `x = log_a y` as a power.", 1), Prove = Drive($"The robot is at `({a} ; 1)`, and its image is at `(1 ; {a})`: `{Power("1")} = {a}`.", 1)
