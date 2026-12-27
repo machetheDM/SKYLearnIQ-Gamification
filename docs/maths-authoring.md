@@ -134,8 +134,8 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
   needs. The tests find a need in the words, the memo and `Follow`. They can't find a value that stands only in an earlier `Ask`: read for that yourself.
 - **A new problem** is used without a line, but then a paper can leave out only its last questions. Write a line, and the papers get more choice.
 - **Marks and levels.** 150 marks, and each topic within 3 marks of the guidelines. A paper has one Statistics problem, so that problem needs 17 marks or more.
-  Levels 1 to 4 are within 9, 6, 6 and 4 % of the paper from 20, 35, 30 and 15 %. In fact level 1 has about 13 %, and never less than 11 %, because the problems have few
-  questions at that level. When there are more, make `LevelTolerance` smaller. Paper 2 has the proof of a Euclid theorem, and at most 12 marks of bookwork.
+  Levels 1 to 4 are within 6, 5, 5 and 4 % of the paper from 20, 35, 30 and 15 % (`LevelTolerance`). On average level 1 has 16 % in Paper 1 and 19 % in Paper 2, and
+  never less than 14 %. Paper 2 has the proof of a Euclid theorem, and at most 12 marks of bookwork.
 - **While it is written** every problem and question is `Sealed`. Answers are only kept. `Closed` stays false, so all that waits for a closed question stays shut: readings show "?",
   and pictures don't open. `Message` is empty, because messages give hints. `Show`, `Prove` and `Working` give nothing. The learner can still move the scene. So a paper can't ask for
   a drawing that needs an earlier answer first, as in `exam-functions-log-inverse` 1.7. A drawing counts as it stands in the scene. When a question waits for an earlier
