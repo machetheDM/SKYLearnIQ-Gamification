@@ -22,7 +22,6 @@ unrounded a and b both earn full marks. In predict-or-not, the y-intercept is ex
 **Euclid** (questions 8 to 11 of the papers from 2022 to June 2026 were read). All activities are built, except kite-sticks, a small optional one on the properties of quadrilaterals.
 Prescribed proofs are Level 1, as the exam guidelines say. In a problem the learner can move the free points, and the sizes asked for stay hidden until Prove. The exam problems:
 
-7 prove-tangent: AB parallel to the tangent at C, P on AB produced, CP cuts at Q: CA is a tangent to circle AQP, CA^2 = CQ.CP.  Nov 2023 Q10
 10 last-rider: bisector AD of angle A, tangent at D parallel to BC, AB.AC = AD.AE = AE^2 + BE.EC, DB^2 = DE.DA.  Nov 2024 Q11, Jun 2026 Q11, Nov 2022 Q10
 
 **Probability** (the last question of the papers from 2022 to 2026 was read). All activities are built. The exam problems, in this order:
@@ -52,7 +51,7 @@ question.
 
 **Functions** (questions 4 to 6 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
 
-3 bridge-cable: show that the equation is right; k for no real roots; where g increases; the tangent at a point.
+All exam problems of the plan are built.
 
 For a teacher to check: log-ladder says one step of magnitude is 10 times more shaking, which is true for shaking and not for energy. In functions-line-parabola, 1.7 has 2 marks because it uses 1.6. "Where is f increasing?" accepts x < p and
 x ≤ p, as the guideline of May/June 2022 does; that of May/June 2026 (4.2) names only x < p.
