@@ -370,3 +370,29 @@ def EuclidExamBeadWall():
         for k in range(count):
             beads.append(tube("bead", 0.085, 0.15, (x, 0.2, -3.13 - 0.2 * k), mat("Matte", ("1D4ED8", "F4B740", "DC2626", "F8FAFC", "047857")[k % 5]), axis="Z", seg=10))
     join("Beads", beads)
+
+
+# ---- the round lodge ----------------------------------------------------------------------------------------------------------
+@model
+def EuclidExamMeadow():
+    """Room: grass with sandstone and bushes, from above. The middle is empty from -6.9 to 6.9 and from -5 to 5."""
+    rnd = random.Random(97)
+    join("Grass", [box("grass", (150, 120, 0.2), (0, 0, -0.4), mat("Matte", "D3DDAA"))])
+    rocks, bushes = [], []
+    for k in range(44):
+        s = rnd.choice((-1, 1))
+        x, y = (rnd.uniform(-20, 20), s * rnd.uniform(6, 14)) if k % 2 else (s * rnd.uniform(8, 20), rnd.uniform(-6, 6))
+        r = rnd.uniform(0.3, 0.8)
+        if k % 3:
+            bushes.append(exam_stone(x, y, -0.1, r, r, 0.4 * r, mat("Matte", rnd.choice(("8DAA5B", "7C9C4E", "9DB56B"))), 2))
+        else:
+            rocks.append(exam_stone(x, y, -0.2, 1.3 * r, r, 0.4 * r, mat("Matte", rnd.choice(("E2C08D", "D6AF7A"))), 1))
+    join("Rocks", rocks)
+    join("Bushes", bushes)
+
+
+@model
+def EuclidExamLodge():
+    """The floor and the wall of a round lodge, from above. The middle of the wall is a circle with radius 3.3 around the origin, and its top is at 0."""
+    join("Floor", [tube("floor", 3.3, 0.1, (0, 0, -0.16), mat("Matte", "FFF6E3"), axis="Z", seg=96)], (0, 0, 0))
+    join("Wall", [lathe("wall", [(3.2, -0.3), (3.4, -0.3), (3.4, -0.01), (3.2, -0.01), (3.2, -0.3)], mat("Matte", "C98F5A"), seg=96, smooth=False)], (0, 0, 0))

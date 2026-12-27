@@ -126,6 +126,7 @@ namespace Quest.Lab
             Add("exam-euclid-proportion", "parallel-line-ratio");
             Add("exam-euclid-similar-proof", "similar-shadows");
             Add("exam-euclid-similar-circle", "similar-shadows");
+            Add("exam-euclid-equal-sides", "chord-and-centre", "cyclic-quad-hinges: Proof: two sides are equal | The third angle of an isosceles triangle in terms of x | An angle between parallel lines in terms of x", "tangent-chord-swing: Proof: a diameter, a tangent and a midpoint", "similar-shadows: A length from all the proofs");
             Add("exam-euclid-last-rider", "similar-shadows", "angle-at-centre: Three other angles equal to x", "tangent-chord-swing: A tangent parallel to a side");
         }
 
