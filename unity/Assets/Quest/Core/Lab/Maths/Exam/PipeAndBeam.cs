@@ -107,7 +107,7 @@ namespace Quest.Lab
 
             Questions.Add(foot = new Question
             {
-                Number = "1.3", Concept = "Where a line cuts the x-axis", Marks = 2, Level = 2, Ask = "Calculate the coordinates of D.",
+                Number = "1.3", Concept = "Where a line cuts the x-axis", Marks = 2, Level = 1, Ask = "Calculate the coordinates of D.",
                 Reply = Reply.Point(D, 0),
                 Follow = () => line.Missed && Typed(line) is (double, double) own && Math.Abs(own.m) > 1e-9 && Near(-own.c / own.m) is Fraction x ? Reply.Point(x, 0) : null,
                 Working = () => new[] { $"At D `y = 0`: `0 = {Sum((M2, "x"), (C, ""))}`", $"`x = {D}`, so `D{Point(D, 0)}`" },
@@ -116,7 +116,7 @@ namespace Quest.Lab
 
             Questions.Add(length = new Question
             {
-                Number = "1.4", Concept = "Length of a side", Marks = 2, Level = 2, Unit = "units", Ask = "Calculate the length of PD. Leave your answer in simplest surd form if necessary.",
+                Number = "1.4", Concept = "Length of a side", Marks = 2, Level = 1, Unit = "units", Ask = "Calculate the length of PD. Leave your answer in simplest surd form if necessary.",
                 Reply = Reply.Exact(AnalyticalTools.Root(PD2), simplest: true),
                 Follow = () => WrongPlace(foot) is (Fraction, Fraction) w ? Reply.Exact(AnalyticalTools.Root(Far2(Px, Py, w.x, w.y)), simplest: true) : null,
                 Working = () => new[] { $"`PD = sqrt(({D} - {Sub(Px)})^2 + (0 - {Py})^2)`", $"`PD = {(AnalyticalTools.Root(PD2) == $"sqrt({PD2})" ? "" : $"sqrt({PD2}) = ")}{AnalyticalTools.Root(PD2)}`" },

@@ -173,7 +173,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof of the area rule", Marks = 3, Level = 2, Ask = "Complete the proof of the area rule for an acute-angled `tri ABC`. `CD perp AB` and `CD = h`.",
+                Concept = "Proof of the area rule", Marks = 3, Level = 1, Ask = "Complete the proof of the area rule for an acute-angled `tri ABC`. `CD perp AB` and `CD = h`.",
                 Gaps = new Gaps
                 {
                     Rows = new[] { "`\"Area\" = 1/2 *` [0] `* h` | half base times height", "`sin A =` [1] | in the right-angled `tri ACD`", "`h = b sin A` | multiply by `b`", "`\"Area\" =` [2] | substitute `h`" },
@@ -183,13 +183,13 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Proof of the sine rule", Marks = 3, Level = 2, Ask = "Prove that `a/(sin A) = b/(sin B)` in an acute-angled `tri ABC`, with `CD perp AB` and `CD = h`. Put the lines in order, and leave out the wrong line.",
+                Concept = "Proof of the sine rule", Marks = 3, Level = 1, Ask = "Prove that `a/(sin A) = b/(sin B)` in an acute-angled `tri ABC`, with `CD perp AB` and `CD = h`. Put the lines in order, and leave out the wrong line.",
                 Steps = new Steps { Lines = new[] { "In `tri ACD`: `sin A = h/b`, so `h = b sin A`", "In `tri BCD`: `sin B = h/a`, so `h = a sin B`", "`a sin B = b sin A`, because both are equal to `h`", "`a/(sin A) = b/(sin B)`" }, Rank = new[] { 0, 0, 1, 2 }, Extra = new[] { "`a sin A = b sin B`, because both are equal to `h`" } },
                 Why = "The height `h` belongs to both right-angled triangles. That is why the two products are equal.", Show = Look("The height h belongs to two right-angled triangles. Write it in two ways.", true)
             });
             Questions.Add(new Question
             {
-                Concept = "Proof of the cosine rule", Marks = 4, Level = 2, Ask = "Prove that `a^2 = b^2 + c^2 - 2bc cos A` in an acute-angled `tri ABC`, with `CD perp AB`, `CD = h` and `AD = x`. Put the lines in order, and leave out the wrong line.",
+                Concept = "Proof of the cosine rule", Marks = 4, Level = 1, Ask = "Prove that `a^2 = b^2 + c^2 - 2bc cos A` in an acute-angled `tri ABC`, with `CD perp AB`, `CD = h` and `AD = x`. Put the lines in order, and leave out the wrong line.",
                 Steps = new Steps { Lines = new[] { "In `tri BCD`: `a^2 = h^2 + (c - x)^2`", "`a^2 = h^2 + c^2 - 2cx + x^2`", "`a^2 = b^2 + c^2 - 2cx`, because `h^2 + x^2 = b^2`", "`a^2 = b^2 + c^2 - 2bc cos A`, because `x = b cos A`" }, Extra = new[] { "`a^2 = b^2 + c^2 - 2bc sin A`, because `x = b sin A`" } },
                 Why = "Use Pythagoras in both right-angled triangles, and `cos A = x/b` in `tri ACD`.", Show = Look("D divides the side c into two parts: x and c − x. Use Pythagoras in both triangles.", true)
             });

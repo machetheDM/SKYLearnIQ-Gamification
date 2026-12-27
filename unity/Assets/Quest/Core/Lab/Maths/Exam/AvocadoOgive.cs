@@ -98,7 +98,7 @@ namespace Quest.Lab
             });
             Questions.Add(median = new Question
             {
-                Number = "1.4", Concept = "Median from an ogive", Marks = 2, Level = 2, Unit = "g", Uses = new[] { "count" }, Ask = "Use the ogive to estimate the median mass.", Reply = StatisticsTool.About(m, 8, 0),
+                Number = "1.4", Concept = "Median from an ogive", Marks = 2, Level = 1, Unit = "g", Uses = new[] { "count" }, Ask = "Use the ogive to estimate the median mass.", Reply = StatisticsTool.About(m, 8, 0),
                 Slips = new List<Slip> { new Slip { Code = "read-the-number", Typed = () => $"{N / 2}", Help = $"{N / 2} is the place of the median on the vertical axis. Go across to the curve, and then down to the mass." }, new Slip { Code = "middle-of-axis", Typed = () => $"{(First + Edge(K)) / 2}", Help = "That is the middle of the horizontal axis. The median has half of the AVOCADOS below it." } }.Where(s => s.Code != "middle-of-axis" || Math.Abs(280 - m) > 17).ToList(),
                 Working = () => new[] { $"Half of {N} is {N / 2}.", $"From {N / 2} on the vertical axis, across to the curve and down: about {G(m)} g. Answers from {G(Math.Ceiling(m - 8))} to {G(Math.Floor(m + 8))} are accepted." },
                 Show = Look("The median has half of the avocados below it. At which number must the orange line start?", 10), Prove = Look($"Start at {N / 2}. The line comes down at about {G(m)} g.", N / 2.0)
@@ -119,7 +119,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.7", Concept = "Skewness from an ogive", Marks = 1, Level = 2, Ask = "Which words describe the distribution of the masses?", Options = right ? new[] { Right1, Left1, Both1, None1 } : new[] { Left1, Right1, Both1, None1 },
+                Number = "1.7", Concept = "Skewness from an ogive", Marks = 1, Level = 1, Ask = "Which words describe the distribution of the masses?", Options = right ? new[] { Right1, Left1, Both1, None1 } : new[] { Left1, Right1, Both1, None1 },
                 Slips = { new Slip { Option = 1, Code = "skew-direction", Help = "Data is skewed to the side of the longer tail." }, new Slip { Option = 2, Code = "skew-symmetrical", Help = "Compare the distances from the median to the two quartiles." }, new Slip { Option = 3, Code = "ogive-always-rises", Help = "Every ogive rises. Look where it rises steeply, and where it rises slowly." } },
                 Why = $"The distances from the median, {G(m)} g, to the quartiles are about {G(Math.Round(m) - Math.Round(q1))} g on the left and {G(Math.Round(q3) - Math.Round(m))} g on the right. The {(right ? "right" : "left")} side is longer.",
                 Show = () => Look(table.Closed ? "Each stack now has only the avocados of its own class. Which side has the longer tail?" : "Answer question 1.2 first. Then look at the frequencies: on which side of the highest one is the longer tail?", colours: true, hill: true)()

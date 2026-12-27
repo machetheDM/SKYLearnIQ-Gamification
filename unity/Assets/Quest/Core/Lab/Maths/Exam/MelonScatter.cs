@@ -106,14 +106,14 @@ namespace Quest.Lab
             string Y = above ? "above" : "below", S = Fixed(sd, 2), L = Fixed(limit, 2), P = Pair(data[bad]); var ys = data.Select(q => q.y).ToArray(); var turned = StatisticsTool.Line(data.Select(q => (q.y, q.x)).ToArray()); int inside = ys.Count(y => Math.Abs(y - mean) < sd), other = ys.Count(y => above ? y < mean - sd : y > mean + sd);
             Questions.Add(draw = new Question
             {
-                Number = "1.1", Concept = "Draw a scatter plot", Marks = 3, Level = 2, Uses = new[] { "point", "px", "py" }, Ask = $"Complete the scatter plot. The last four pairs are {string.Join(", ", data.Skip(Given).Select(Pair))}. Drag the points 7 to 10 to the right places in the scene, or use the sliders.",
+                Number = "1.1", Concept = "Draw a scatter plot", Marks = 3, Level = 1, Uses = new[] { "point", "px", "py" }, Ask = $"Complete the scatter plot. The last four pairs are {string.Join(", ", data.Skip(Given).Select(Pair))}. Drag the points 7 to 10 to the right places in the scene, or use the sliders.",
                 Check = Drawn, Solve = () => { for (int i = 0; i < 4; i++) (gx[i], gy[i]) = data[Given + i]; Pick(); },
                 Why = $"The width is on the horizontal axis, and the mass is on the vertical axis. For {Pair(data[Given])}, go to {Num(data[Given].x)} cm, and then up to {Num(data[Given].y)} kg. Don't join the points of a scatter plot.",
                 Show = Look("This is watermelon 1. The dashed lines go from its point to its width and its mass on the axes.", which: 1), Prove = Look("This is watermelon 7. Move the slider to compare the other points with your drawing.", which: 7)
             });
             Questions.Add(own = new Question
             {
-                Number = "1.2", Concept = "Equation of the least squares line", Marks = 3, Level = 2, Ask = "Determine the equation of the least squares regression line for the ten pairs. Give `a` and `b` to TWO decimal places.", Reply = StatisticsTool.LineReply(() => (a, b)),
+                Number = "1.2", Concept = "Equation of the least squares line", Marks = 3, Level = 1, Ask = "Determine the equation of the least squares regression line for the ten pairs. Give `a` and `b` to TWO decimal places.", Reply = StatisticsTool.LineReply(() => (a, b)),
                 Slips = { new Slip { Code = "x-and-y-exchanged", Typed = () => "y = " + StatisticsTool.Straight(turned.a, turned.b), Help = "You typed `x` and `y` in the wrong columns. The width is `x`." } },
                 Working = () => new[] { "Statistics mode for a line: type the ten pairs, `x` first.", $"`a = {Fixed(a, 2)}`", $"`b = {Fixed(b, 2)}`", $"`hat(y) = {StatisticsTool.Straight(a, b)}`" },
                 Show = Look("Do wider watermelons have a larger or a smaller mass? So what sign must `b` have?"), Prove = Look("The red line is the least squares line. One point lies far below it.")

@@ -126,7 +126,7 @@ namespace Quest.Lab
 
             Questions.Add(atD = new Question
             {
-                Number = "1.3", Concept = "Angle between a tangent and a chord", Marks = 2, Level = 2, Unit = "°", Ask = "Write down the size of `A hat(D) B`.", Reply = Reply.Exact($"{base_}"), Follow = () => atA.Missed && atA.TypedValue > 0 && atA.TypedValue < 90 ? Reply.Exact(Num(atA.TypedValue)) : null,
+                Number = "1.3", Concept = "Angle between a tangent and a chord", Marks = 2, Level = 1, Unit = "°", Ask = "Write down the size of `A hat(D) B`.", Reply = Reply.Exact($"{base_}"), Follow = () => atA.Missed && atA.TypedValue > 0 && atA.TypedValue < 90 ? Reply.Exact(Num(atA.TypedValue)) : null,
                 Slips = { new Slip { Code = "angle-at-centre", Typed = () => $"{2 * base_}", Help = "That is the angle `A hat(O) B` at the centre. D is on the circle." }, new Slip { Code = "angle-at-s", Typed = () => $"{atS}", Help = "S is not on the circle, so `A hat(S) B` and `A hat(D) B` are not in the same segment. Use the tangent SA." }, new Slip { Code = "supplementary", Typed = () => $"{180 - base_}", Help = "The angle between a tangent and a chord is EQUAL to the angle in the opposite segment." } },
                 Working = () => new[] { $"`A hat(D) B = S hat(A) B = {base_}°` ({R.TanChord})" },
                 Show = Look(1, 3, "Look at the tangent SA and the chord AB. D lies on the other side of this chord."), Prove = Look(1, 3, "The two red angles are equal. Drag O: they stay equal.")

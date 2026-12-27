@@ -129,7 +129,7 @@ namespace Quest.Lab
             string sum = "x + x(1 + i) + x(1 + i)^2 + ... + x(1 + i)";
             Questions.Add(new Question
             {
-                Concept = "Where the formula comes from", Marks = 3, Level = 3, Ask = "Put the lines in the right order to show where the formula for `F` comes from. Leave out the lines that are wrong.",
+                Concept = "Where the formula comes from", Marks = 3, Level = 1, Ask = "Put the lines in the right order to show where the formula for `F` comes from. Leave out the lines that are wrong.",
                 Steps = new Steps
                 {
                     Lines = new[] { $"`F = {sum}^(n-1)`", "`\"Geometric series with\" a = x \"and\" r = 1 + i`", "`F = (x((1 + i)^n - 1))/((1 + i) - 1)`", "`F = (x((1 + i)^n - 1))/i`" },

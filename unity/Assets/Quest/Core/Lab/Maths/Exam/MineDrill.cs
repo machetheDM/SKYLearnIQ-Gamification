@@ -118,7 +118,7 @@ namespace Quest.Lab
 
             Questions.Add(slope = new Question
             {
-                Number = "1.2", Concept = "Gradient from an inclination", Marks = 2, Level = 2, Ask = "Calculate the gradient of AC. Round your answer to TWO decimal places.",
+                Number = "1.2", Concept = "Gradient from an inclination", Marks = 2, Level = 1, Ask = "Calculate the gradient of AC. Round your answer to TWO decimal places.",
                 Reply = Reply.Rounded(m.Value, 2),
                 Working = () => new[] { $"`m_AC = tan {Given}°`", $"`m_AC = {Fixed(m.Value, 2)}{(m.IsWhole ? "" : $" = {m}")}`" },
                 Show = Look("The blue angle is the angle of inclination of the track. How do you get a gradient from it?", () => { NoDrill(); NoTunnel(); }),
