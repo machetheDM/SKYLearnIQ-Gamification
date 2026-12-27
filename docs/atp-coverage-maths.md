@@ -60,13 +60,13 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | --- | --- |
 | Definition of a function; one-to-one and many-to-one; vertical and horizontal line tests | `function-scanner`, `exam-functions-exponential-parabola`, `exam-functions-mirror-parabola` |
 | Line and parabola: intercepts, turning point, axis of symmetry, range, finding the equation | `water-jet-parabola`, `exam-functions-bridge-cable`, `exam-functions-line-parabola`, `exam-functions-parabola-hyperbola` |
-| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`, `exam-functions-hyperbola-line` |
+| Hyperbola: asymptotes, axes of symmetry, domain and range | `hyperbola-share`, `exam-functions-hyperbola`, `exam-functions-hyperbola-line`, `exam-functions-draw-graphs` |
 | Exponential graph: asymptote, increasing and decreasing | `exponential-pond`, `exam-functions-exponential-parabola` |
 | Transformations: f(x) + q, f(x + p), −f(x), f(−x) | `graph-shifter`, `exam-functions-shift-reflect`, `exam-functions-hyperbola` |
-| The transformation af(x) | Gap |
-| Drawing a hyperbola or an exponential graph from its equation, with asymptotes and intercepts | Gap in the exam problems. `hyperbola-share` and `graph-shifter` only move a ready graph; `exam-functions-log-inverse` draws an inverse |
+| The transformation af(x): range, asymptote, and the values of a for which the graph misses a line | `exam-functions-draw-graphs` |
+| Drawing a hyperbola or an exponential graph from its equation, with asymptotes and intercepts | `exam-functions-draw-graphs`. `hyperbola-share` and `graph-shifter` move a ready graph; `exam-functions-log-inverse` draws an inverse |
 | Average gradient; where a graph increases or decreases | `average-gradient-road`, `exam-functions-bridge-cable` |
-| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`, `exam-functions-hyperbola-line`, `exam-functions-exponential-parabola`, `exam-functions-parabola-hyperbola` |
+| Reading graphs: f(x) ≥ g(x), f(x)·g(x) < 0, number of roots of f(x) = k, longest vertical distance | `compare-graphs`, `exam-functions-line-parabola`, `exam-functions-hyperbola-line`, `exam-functions-exponential-parabola`, `exam-functions-parabola-hyperbola`, `exam-functions-draw-graphs` |
 | Inverses of y = ax + q, y = ax² and y = b<sup>x</sup>; reflection in y = x; restricted domain | `mirror-inverse`, `exam-functions-mirror-parabola`, `exam-functions-inverse-line`, `exam-functions-log-inverse` |
 | Definition of a logarithm; graph of y = log<sub>b</sub> x for b > 1 and 0 < b < 1 | `log-ladder`, `exam-functions-log-graph`, `exam-functions-log-inverse` |
 | Domain, range, intercepts and asymptotes of the inverse next to those of the function; f<sup>−1</sup>(x) against 1/f(x); the inverse written as x = f(y) | `mirror-inverse`, `exam-functions-log-inverse` |
@@ -159,8 +159,8 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 
 | Concept | Where |
 | --- | --- |
-| The image of a circle or a point after a reflection or a shift, and the equation of the new circle | Gap. The nearest are `exam-analytical-two-circles` and `exam-analytical-tangent-length`, where a circle slides |
-| A trapezium in the plane; an angle at the centre from an angle at the circle | Gap |
+| The image of a circle or a point after a reflection or a shift, and the equation of the new circle | `exam-analytical-moved-circle`. In `exam-analytical-two-circles` and `exam-analytical-tangent-length` a circle only slides |
+| A trapezium in the plane; an angle at the centre from an angle at the circle | `exam-analytical-moved-circle` |
 | Distance, midpoint, gradient; collinear points | `town-map`, `exam-analytical-triangle-farm` |
 | Equations of lines; parallel and perpendicular lines | `town-map`, `exam-analytical-triangle-farm`, `exam-analytical-parallelogram-roof` |
 | Median, altitude and perpendicular bisector of a side of a triangle, as equations | `triangle-lines`, `town-map`, `exam-analytical-kite` |
@@ -170,7 +170,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Circle with any centre; from the expanded form to centre and radius | `circle-equation`, `exam-analytical-circle-expanded`, `exam-mast-and-road` |
 | Equation of a tangent; tangent ⊥ radius | `tangent-course`, `exam-mast-and-road`, `exam-analytical-circle-triangle` |
 | Length of a tangent from an outside point | `tangent-course`, `exam-analytical-tangent-length` |
-| Position of two circles; lines that cut, touch or miss a circle | `two-circles`, `exam-analytical-two-circles`, `exam-mast-and-road` |
+| Position of two circles; lines that cut, touch or miss a circle | `two-circles`, `exam-analytical-two-circles`, `exam-analytical-moved-circle`, `exam-mast-and-road` |
 | Points where a line cuts a circle; equal roots mean a tangent | `two-circles`, `tangent-course`, `exam-analytical-semicircle` |
 | Euclidean geometry inside analytical problems: angle in a semicircle, tan ⊥ radius, tans from same pt | `circle-equation`, `tangent-course`, `exam-analytical-circle-triangle`, `exam-analytical-semicircle` |
 
