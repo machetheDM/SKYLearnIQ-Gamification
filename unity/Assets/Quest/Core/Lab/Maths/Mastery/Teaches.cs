@@ -127,7 +127,7 @@ namespace Quest.Lab
             // ---- Euclidean geometry
             Add("exam-euclid-chord-lengths", "chord-and-centre", "angle-at-centre: Angle in a semicircle");
             Add("exam-euclid-circle-angles", "angle-at-centre", "cyclic-quad-hinges: Opposite angles of a cyclic quadrilateral | Exterior angle of a cyclic quadrilateral");
-            Add("exam-euclid-centre-proof", "angle-at-centre", "cyclic-quad-hinges: Opposite angles in terms of y");
+            Add("exam-euclid-centre-proof", "angle-at-centre", "cyclic-quad-hinges: Opposite angles in terms of y", "kite-sticks: A rhombus with a corner at the centre");
             Add("exam-euclid-cyclic-proof", "cyclic-quad-hinges", "angle-at-centre: Angle at the centre in terms of x");
             Add("exam-euclid-tangent-chord", "tangent-chord-swing");
             Add("exam-euclid-prove-cyclic", "cyclic-quad-hinges", "angle-at-centre: Angles in the same segment | The centre of the circle through four points");

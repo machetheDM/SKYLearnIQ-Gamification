@@ -317,3 +317,50 @@ def EuclidLearner():
     parts += [pipe("arm", [(0, s * 0.17, 1.22), (0.02, s * 0.21, 1.0), (-0.04, s * 0.2, 0.8)], 0.036, skin, 8) for s in (-1, 1)] + [from_bmesh("hair", lambda bm: (bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=0.135), bmesh.ops.scale(bm, vec=(1, 1, 0.62), verts=bm.verts)), mat("Matte", "1C1512"), at=(0.02, 0, 1.55))]
     parts += [ball("eye", 0.018, (-0.12, s * 0.04, 1.5), mat("Matte", "FFFFFF")) for s in (-1, 1)] + [box("tie", (0.02, 0.05, 0.3), (-0.165, 0, 1.1), mat("Matte", "1D4ED8"))]
     join("Learner", parts)
+
+
+@model
+def EuclidStick():
+    """A bamboo stick from the origin to (1, 0, 0). Stretch the part Stick along x. Its front is just behind y = 0."""
+    def along(name, radius, x0, x1, colour):
+        return pipe(name, [(x0, 0.16, 0), (x1, 0.16, 0)], radius, mat("Matte", colour), 12)
+    parts = [along("cane", 0.13, 0, 1, "D9B26A")] + [along("joint", 0.155, x - 0.006, x + 0.006, "A97C3C") for x in (0.13, 0.31, 0.5, 0.69, 0.87)]
+    join("Stick", parts, (0, 0, 0))
+
+
+@model
+def EuclidKnot():
+    """Red string around the place where two sticks cross. It faces the viewer, and the origin is its middle."""
+    red, dark = mat("Paint", "DC2626"), mat("Paint", "991B1B")
+    parts = [tube("wrap", 0.27, 0.1, (0, 0.05, 0), red, axis="Y", seg=24), tube("middle", 0.13, 0.03, (0, -0.01, 0), dark, axis="Y", seg=18)]
+    for r in (0.18, 0.24):
+        parts.append(pipe("turn", [(r * math.cos(math.radians(15 * i)), 0.0, r * math.sin(math.radians(15 * i))) for i in range(25)], 0.018, dark, 5))
+    join("Knot", parts)
+
+
+@model
+def EuclidKiteShop():
+    """Room: the wall of a kite maker, with a pale panel to work on, finished kites on both sides, and a table top at a height of -5.6."""
+    join("Wall", [box("wall", (90, 0.3, 60), (0, 1.5, 6), mat("Matte", "DDE7EC")), box("low", (90, 0.06, 7), (0, 1.32, -5), mat("Matte", "C7D6DE")), box("rail", (90, 0.14, 0.16), (0, 1.28, -1.5), mat("Matte", "F8FAFC"))])
+    join("Panel", [box("frame", (13.4, 0.2, 11.8), (0, 1.1, 0.3), mat("Matte", "9C6B3E"), 0.04), box("panel", (13.0, 0.2, 11.4), (0, 1.0, 0.3), mat("Matte", "FBF7EC"))])
+    join("Table", [box("top", (70, 5, 0.4), (0, -0.7, -5.95), mat("Matte", "B98A5A"), 0.04), box("edge", (70, 0.1, 0.5), (0, -3.22, -5.98), mat("Matte", "8F6539"))])
+    string, cane = mat("Matte", "475569"), mat("Matte", "C89B52")
+    kites = []
+    for x, z, up, down, wide, one, two in ((-10.2, 2.6, 1.5, 3.0, 1.7, "F2B134", "E4572E"), (10.3, 2.4, 2.1, 2.1, 1.6, "2E86AB", "7FC8E8"), (-14.6, 1.6, 1.8, 1.8, 1.8, "059669", "A7E3C4"), (14.7, 1.9, 1.3, 2.7, 1.6, "BE185D", "F9A8D4")):
+        for s, c in ((-1, one), (1, two)):
+            half = side_profile("paper", [(0, up), (s * wide, 0), (0, -down)], 0.04, mat("Matte", c), bevel=0)
+            half.location = (x, 1.1, z)
+            kites.append(half)
+        kites += [tube("spine", 0.05, up + down, (x, 1.04, z + (up - down) / 2), cane, seg=8), pipe("cross", [(x - wide, 1.03, z), (x + wide, 1.03, z)], 0.05, cane, 8)]
+        tail = [(x + 0.32 * math.sin(i * 0.8), 1.08, z - down - 0.22 * i) for i in range(12)]
+        kites.append(pipe("tail", tail, 0.025, string, 5))
+        for i in (3, 6, 9):
+            kites.append(box("bow", (0.5, 0.04, 0.2), tail[i], mat("Matte", one), 0.02))
+    join("Kites", kites)
+    things = []
+    for x, c in ((-9.4, "DC2626"), (-8.1, "1D4ED8")):
+        things += [tube("reel", 0.42, 0.7, (x, -0.6, -5.35), mat("Matte", c), seg=22), tube("end", 0.55, 0.1, (x, -0.6, -5.7), WOOD, seg=22), tube("end", 0.55, 0.1, (x, -0.6, -5.0), WOOD, seg=22)]
+    for i, c in enumerate(("F2B134", "2E86AB", "E4572E")):
+        y, z = -0.6 if i == 2 else -0.9 + 0.6 * i, -4.99 if i == 2 else -5.47
+        things.append(pipe("roll", [(8.1, y, z), (11.5, y, z)], 0.28, mat("Matte", c), 18))
+    join("Things", things)
