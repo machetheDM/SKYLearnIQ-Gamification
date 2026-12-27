@@ -152,9 +152,9 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "Two metals on one graph", Marks = 2, Ask = "The lines of two metals are drawn on the same graph. How do they compare?",
-                Options = new[] { "They are parallel, and the metal with the larger work function is further to the right", "They have different gradients", "They meet the frequency axis at the same point", "They are parallel, and the metal with the larger work function is further to the left" }, Right = 0,
+                Options = new[] { "They are parallel, and the metal with the larger work function is further to the right", "They have different gradients", "They are parallel, and the metal with the larger work function is further to the left" }, Right = 0,
                 Why = "The gradient is h for every metal. A larger work function needs a higher threshold frequency, so the line starts further to the right.",
-                Slips = { new Slip { Option = 1, Code = "gradient-differs", Help = "The gradient is Planck's constant. Is that different for another metal?" }, new Slip { Option = 3, Code = "threshold-side", Help = "A larger work function needs photons with more energy, so a higher frequency." } }
+                Slips = { new Slip { Option = 1, Code = "gradient-differs", Help = "The gradient is Planck's constant. Is that different for another metal?" }, new Slip { Option = 2, Code = "threshold-side", Help = "A larger work function needs photons with more energy, so a higher frequency." } }
             });
         }
 
