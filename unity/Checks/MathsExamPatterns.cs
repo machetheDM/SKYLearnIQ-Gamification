@@ -204,6 +204,13 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("exam-patterns-converge-x: any other interval is marked wrong and not refused", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++) foreach (var typed in new[] { "x > 98765", "x < -98765 or x > 98765", "-98765 < x < 98765", "x = 98765" })
+            {
+                var b = new Bench("exam-patterns-converge-x", seed); var q = b.Q("Values of x for convergence"); q.Type(typed); Is(q.Codes.Count == 1 && q.Codes[0] != "correct" && !q.Closed, $"seed {seed}: {typed} gave {q.Feedback}");
+            }
+        });
         yield return ("exam-patterns-converge-x: a wrong t still earns the marks after it", () =>
         {
             int some = 0;
