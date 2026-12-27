@@ -23,7 +23,7 @@ public static partial class LabTests
         {
             for (int seed = 1; seed <= 8; seed++)
             {
-                var b = new Bench("titration-oxalic", seed);
+                var b = new Bench("titration-oxalic", seed); b.Pick("part", "2. Titrate");
                 for (int run = 0; run < 3; run++)
                 {
                     b.Press("indicator").Wait(2);
@@ -44,12 +44,35 @@ public static partial class LabTests
         });
         yield return ("oxalic titration: the reading must be at the bottom of the meniscus", () =>
         {
-            var b = new Bench("titration-oxalic", 3);
+            var b = new Bench("titration-oxalic", 3); b.Pick("part", "2. Titrate");
             b.Press("indicator").Wait(2).Set("tap", 9).Wait(5).Set("tap", 0).Wait(1);
             b.E.Record(); Is(b.E.Table.Rows.Count == 0 && b.E.Message.Contains("Burette scale"), b.E.Message);
             b.Pick("view", "Burette scale"); b.Set("line", Titration(b).Level - 0.3); b.E.Record();
             Is(b.E.Table.Rows.Count == 0 && b.E.Message.Contains("top edge"), b.E.Message);
             b.Set("line", Titration(b).Level); b.Record();
+        });
+        yield return ("oxalic titration: every instrument is named and its use given, and wrong answers get a hint", () =>
+        {
+            string[] names = { "Burette", "Tap of the burette", "Retort stand and clamp", "Pipette", "Conical flask", "White tile", "Funnel", "Volumetric flask" };
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var b = new Bench("titration-oxalic", seed); var e = b.E; var name = e.Controls.OfType<LabChoice>().First(c => c.Id == "name"); var use = e.Controls.OfType<LabChoice>().First(c => c.Id == "use");
+                Is(name.Visible() && !e.Controls.First(c => c.Id == "indicator").Visible(), "part 1 comes first");
+                var found = new HashSet<string>();
+                for (int k = 0; k < names.Length; k++)
+                {
+                    string right = null; int tries = 0;
+                    foreach (var n in name.Options) { if (right != null) break; b.Pick("name", n).Pick("use", use.Options[0]).Press("check"); tries++; if (e.Message.StartsWith("Yes") || e.Message.StartsWith("Right") || e.Message.StartsWith("You know")) right = n; }
+                    Is(right != null && tries >= 1, "one name is right"); found.Add(right);
+                    if (!e.Message.StartsWith("Right") && !e.Message.StartsWith("You know"))
+                    {
+                        bool ok = false; foreach (var u in use.Options) { if (ok) break; b.Pick("name", right).Pick("use", u).Press("check"); ok = e.Message.StartsWith("Right") || e.Message.StartsWith("You know"); if (ok) Is(Array.IndexOf(use.Options, u) == Array.IndexOf(names, right), $"{right}: {u}"); }
+                        Is(ok, "one use is right");
+                    }
+                }
+                Is(found.Count == names.Length && !name.Visible() && e.Message.StartsWith("You know"), "all eight named: " + e.Message);
+                b.Pick("part", "2. Titrate").Press("indicator").Wait(2); Is(e.Controls.First(c => c.Id == "tap").Visible(), "then the titration");
+            }
         });
         yield return ("oxalic titration: forgetting the mole ratio is recognised", () =>
         {

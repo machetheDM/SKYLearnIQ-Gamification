@@ -17,16 +17,30 @@ namespace Quest.Lab
         double shownPink, clock, before;
         bool indicator, recorded;
 
-        Prop flask, dropper;
+        Prop flask, dropper, pipette, acid, funnel;
         Emitter tears;
+        LabChoice part, name, use, inside, names;
+        VectorArrow marker; Sign markerName, insideSign;
+        readonly List<Sign> nameCards = new List<Sign>();
+        int[] order; int asked, misses;
+
+        // ---- part 1: the instruments, what each one is for, and where to point at it
+        static readonly string[] Instruments = { "Burette", "Tap of the burette", "Retort stand and clamp", "Pipette", "Conical flask", "White tile", "Funnel", "Volumetric flask" };
+        static readonly string[] Uses =
+        {
+            "Measures the volume of solution that is added", "Lets the solution run fast, slowly or drop by drop", "Holds the burette upright and still",
+            "Measures an exact volume of solution into the flask", "Holds the solution that reacts, and can be swirled without spilling",
+            "Makes the change of colour easy to see", "Fills the burette without spilling. Take it out before you titrate", "Makes a standard solution with an exact volume"
+        };
 
         public override string Id => "titration-oxalic";
         public override string Title => "Titrate oxalic acid with sodium hydroxide";
         public override Kind Kind => Kind.Formal;
-        public override string Aim => "Find the concentration of a sodium hydroxide solution by titrating it against a standard oxalic acid solution.";
+        public override string Aim => "Name the instruments of a titration and say what each one is for. Then find the concentration of a sodium hydroxide solution by titrating it against a standard oxalic acid solution.";
         public override string[] Method => new[]
         {
-            "Add phenolphthalein to the 25 cm³ of oxalic acid in the flask.",
+            "Part 1: name each instrument that the arrow points at, and say what it is for.",
+            "Part 2: add phenolphthalein to the 25 cm³ of oxalic acid in the flask.",
             "Open the burette tap. Close it to single drops when pink flashes start to linger.",
             "Stop when one drop leaves a faint pink that stays.",
             "Go close to the burette scale. Move the red line to the bottom of the meniscus and record.",
@@ -52,25 +66,37 @@ namespace Quest.Lab
             flask.Tap = "indicator";
             var bottle = Scene.Add("Bottle", 2.35, 0, 0.5);
             Scene.Display(bottle, "Label", 0.15).Text = "NaOH\nc = ?";
-            var acid = Scene.Add("MeasuringFlask", -1.9, 0, 0.3);
+            acid = Scene.Add("MeasuringFlask", -1.9, 0, 0.3);
             acid.Liquid.Volume = 175;
             BenchLabels.Add(Scene.Label("Oxalic acid\n0,1 mol·dm⁻³", -1.9, 2.25, 0.3, 0.17));
-            var pipette = Scene.Add("Pipette", -4.7, 0.24, 1.5); pipette.Turn = new V3(0, 0, -90); pipette.Tap = "fresh";
+            pipette = Scene.Add("Pipette", -4.7, 0.24, 1.5); pipette.Turn = new V3(0, 0, -90); pipette.Tap = "fresh";
             var phenol = Scene.Add("Dropper", 1.45, 0, -0.5);
             phenol.Tap = "indicator";
             BenchLabels.Add(Scene.Label("Phenolphthalein", 1.45, 1.38, -0.5, 0.15));
             dropper = Scene.Add("DropPipette", Rest.X, Rest.Y, Rest.Z); dropper.Turn = Lying; dropper.Tap = "indicator";
             tears = Scene.Emit(new Emitter { Size = 0.035, Colour = "B9D3E3", Gravity = 20, Life = 0.35 });
+            funnel = Scene.Add("Funnel", 3.35, 0, -0.6);
+            marker = new VectorArrow(Scene, "7C3AED", 0.05); markerName = Scene.Label("?", 0, 0, 0, 0.3, "6D28D9"); markerName.Pixels = 18;
+            foreach (var n in Instruments) { var card = Scene.Label(n, 0, 0, 0, 0.2, "1E293B"); card.Pixels = 13; card.Visible = false; nameCards.Add(card); }
 
-            var add = Button("indicator", "Add indicator", AddIndicator, true); add.Enabled = () => !Busy; add.Visible = () => !indicator;
-            AddTap(); AddView("Bench", "Flask", "Burette scale");
-            Button("fresh", "Start a fresh flask", Fresh).Enabled = () => Added > 0 && !Busy;
+            part = Choice("part", "Part", new[] { "1. Know the instruments", "2. Titrate" }, () => { Tap.Set(0); Message = part.Index == 0 ? Ask1() : indicator ? "Open the burette tap." : "Add the indicator to the acid in the flask."; });
+            name = Choice("name", "What is this instrument?", Instruments); use = Choice("use", "What is it used for?", Uses);
+            var check = Button("check", "Check", Check, true);
+            name.Visible = use.Visible = check.Visible = () => part.Index == 0 && asked < Instruments.Length;
+            names = Choice("names", "Names on the instruments", new[] { "Hidden", "Shown" }); names.Visible = () => asked >= Instruments.Length;
+            inside = Choice("inside", "Inside the flask", new[] { "Hidden", "Shown" }); inside.Visible = () => part.Index == 1;
+            order = Enumerable.Range(0, Instruments.Length).OrderBy(_ => Random.Next()).ToArray();
+
+            var add = Button("indicator", "Add indicator", AddIndicator, true); add.Enabled = () => !Busy; add.Visible = () => !indicator && part.Index == 1;
+            AddTap(); AddView("Bench", "Flask", "Burette scale"); Tap.Visible = View.Visible = () => part.Index == 1;
+            var fresh = Button("fresh", "Start a fresh flask", Fresh); fresh.Enabled = () => Added > 0 && !Busy; fresh.Visible = () => part.Index == 1;
+            insideSign = Scene.Label("", 1.0, 2.1, -0.2, 0.16, "1E293B"); insideSign.Pixels = 13; insideSign.Visible = false;
             Read("Burette reading", () => "about " + Num(Level, 0) + " cm³");
             Read("Reading at the start", () => One(FirstReading) + " cm³");
             Table.Columns = new[] { new Column("Initial reading", "cm³", 1), new Column("Final reading", "cm³", 1), new Column("Volume added", "cm³", 1), new Column("Flask colour") };
             Table.Needed = 3; Table.MaxRows = 6;
             Refill(); Measured();
-            Message = "Add the indicator to the acid in the flask.";
+            Message = Ask1();
             Ask();
         }
 
@@ -84,6 +110,51 @@ namespace Quest.Lab
             Then(0.6, k => { tears.At = dropper.Anchor("Tip"); tears.Rate = 5; });
             Then(() => { tears.Rate = 0; indicator = true; Message = "Three drops of phenolphthalein added. Open the burette tap."; });
             Carry(0.5, dropper, Rest, Lying, 0.4);
+        }
+
+        /// <summary>Where the arrow points for each instrument, on the bench.</summary>
+        V3 Where(int i)
+        {
+            switch (i)
+            {
+                case 0: return new V3(0.09, 4.4, 0);
+                case 1: return Burette.Anchor("Tip") + new V3(0.1, 0.62, 0);
+                case 2: return new V3(-0.25, 3.35, 0);
+                case 3: return pipette.At + new V3(0.9, 0.05, 0);
+                case 4: return flask.At + new V3(0.3, 0.6, 0);
+                case 5: return new V3(0.3, 0.12, -0.6);
+                case 6: return funnel.At + new V3(0.15, 0.38, 0);
+                default: return acid.At + new V3(0.2, 1.2, 0);
+            }
+        }
+
+        string Ask1() => asked >= Instruments.Length ? "You know every instrument. Choose Part 2 to titrate." : asked == 0 ? "The purple arrow points at an instrument. What is it called, and what is it used for?" : "What is this instrument, and what is it used for?";
+
+        void Check()
+        {
+            if (asked >= Instruments.Length) return; int k = order[asked];
+            if (name.Index < 0 || use.Index < 0) { Message = "Choose a name and a use first."; return; }
+            if (name.Index != k) { misses++; Message = name.Index == 0 && k == 1 || name.Index == 1 && k == 0 ? "Look closely: is the arrow at the whole tube, or at the part that opens and closes?" : $"That is not the {Instruments[name.Index].ToLowerInvariant()}. Look at the shape of the instrument that the arrow points at."; return; }
+            if (use.Index != k) { misses++; Message = $"Yes, it is the {Instruments[k].ToLowerInvariant()}. But that is not what it is used for. Try another use."; return; }
+            nameCards[k].Visible = true; asked++; name.Index = use.Index = -1;
+            if (asked < Instruments.Length) { Message = $"Right: the {Instruments[k].ToLowerInvariant()}. {Uses[k]}. Now the next one."; return; }
+            names.Index = 1; Message = "You know every instrument. The names stay on the bench, and you can hide them. Choose Part 2 to titrate.";
+        }
+
+        void Point()
+        {
+            bool bench = View.Index == 0, show = part.Index == 0 && asked < Instruments.Length && bench;
+            if (show) { var at = Where(order[asked]); marker.Show(at + new V3(-0.75, 0.75, -0.3), new V3(0.62, -0.62, 0.25)); markerName.At = at + new V3(-0.95, 0.95, -0.3); }
+            else marker.Show(V3.Zero, V3.Zero, false);
+            markerName.Visible = show;
+            // What happens inside the flask: the acid that is left, and then the base in excess. The indicator changes just after the equivalence point.
+            insideSign.Visible = part.Index == 1 && inside.Index == 1 && View.Index < 2;
+            insideSign.Text = Added < endpoint ? $"Oxalic acid not yet neutralised: {Num(100 * (1 - Added / endpoint), 0)} %" : Added - endpoint < 0.005 ? "Equivalence point: all the acid has reacted" : $"All the acid has reacted. NaOH in excess: {Num(Added - endpoint, 2)} cm³";
+            for (int i = 0; i < nameCards.Count; i++)
+            {
+                bool done = Array.IndexOf(order, i) < asked;
+                nameCards[i].Visible = bench && done && (part.Index == 0 || names.Index == 1); nameCards[i].At = Where(i) + new V3(0.35, 0.22, -0.3);
+            }
         }
 
         // A pipette is good to about 0,1 %, so each flask differs slightly.
@@ -103,7 +174,7 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            StepMoves(dt); StepBurette(dt);
+            StepMoves(dt); StepBurette(dt); Point();
             // Pink flashes near the end where the drops land, before they mix.
             double near = Added > before && indicator ? Math.Max(0, 1 - (endpoint - Added) / 5) * 0.35 : 0;
             before = Added; clock += dt;
@@ -123,7 +194,9 @@ namespace Quest.Lab
             if (last == null) return null;
             recorded = true;
             string colour = Pink < 0.1 ? "Colourless" : Added - endpoint < 0.4 ? "Faint pink" : "Dark pink";
-            Message = colour == "Faint pink" ? "Good endpoint. Start a fresh flask to check it." : colour == "Dark pink" ? "Past the endpoint, so this is a rough run." : "The acid is not neutralised yet, so this is not an endpoint.";
+            Message = colour == "Faint pink" ? "Good end point. The equivalence point, where all the acid had reacted, came a moment before it: the indicator needs a tiny excess of base to turn pink. Start a fresh flask to check your volume."
+                : colour == "Dark pink" ? "Past the end point, so this is a rough run. Every drop after the equivalence point makes the volume, and the concentration of the acid you work out, too large." : "The acid is not neutralised yet, so this is not an end point.";
+            if (Table.Rows.Count == 0 && inside.Index == 0) Message += " To see the acid and the base inside the flask, choose Inside the flask: Shown.";
             return new Cell[] { FirstReading, last.Value, Math.Round(last.Value - FirstReading, 1), colour };
         }
 
@@ -135,6 +208,26 @@ namespace Quest.Lab
 
         void Ask()
         {
+            Questions.Add(new Question
+            {
+                Concept = "Name the apparatus", Marks = 1, Ask = "Which apparatus measures exactly 25 cm³ of the oxalic acid solution into the conical flask?",
+                Options = new[] { "A pipette", "A burette", "A volumetric flask", "A beaker" }, Right = 0,
+                Why = "A pipette delivers one exact volume. The burette measures the volume that is added during the titration, and the volumetric flask is for making the standard solution.",
+                Slips = { new Slip { Option = 1, Code = "burette-for-pipette", Help = "The burette measures what you add from it during the titration. Which instrument puts the sample into the flask?" }, new Slip { Option = 2, Code = "volumetric-flask", Help = "The volumetric flask holds a larger exact volume, for a standard solution. How do you take 25 cm³ out of it?" } }
+            });
+            Questions.Add(new Question
+            {
+                Concept = "End point and equivalence point", Marks = 2, Ask = "What is the difference between the equivalence point and the end point of a titration?",
+                Options = new[]
+                {
+                    "At the equivalence point the acid and the base have reacted completely. At the end point the indicator changes colour",
+                    "At the end point the acid and the base have reacted completely. At the equivalence point the indicator changes colour",
+                    "There is no difference: both are the moment when the pH is 7",
+                    "The equivalence point is when the burette is empty, and the end point is when the flask is full"
+                },
+                Right = 0, Why = "The equivalence point is where the moles of acid and base are in the ratio of the balanced equation. The end point is what you see: the colour change. A good indicator changes colour very close to the equivalence point.",
+                Slips = { new Slip { Option = 1, Code = "points-swapped", Help = "Which of the two can you see in the flask?" }, new Slip { Option = 2, Code = "always-ph-7", Help = "Here a weak acid reacts with a strong base. Is the solution neutral when they have reacted completely?" } }
+            });
             Questions.Add(new Question
             {
                 Concept = "Indicators", Marks = 1, Ask = "Why is phenolphthalein a suitable indicator here?",
