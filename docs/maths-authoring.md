@@ -137,3 +137,22 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
 2. You looked at every picture of `tools/maths-shots.js`, at both sizes and for two seeds (`SEED=11`), and fixed what you saw.
 3. `tools/unity-compile.sh` and `python3 tools/glyphs.py` find nothing.
 4. You read the output of `tools/content` for your items as a teacher would: right, clear, and in plain words.
+
+## Mastery
+
+`Core/Lab/Maths/Mastery` keeps what a learner finished and works out the stars and the weak concepts. The summary of `Progress` has the exact rules.
+
+- `Progress.Add(experiment, day, paper)` keeps a finished item: for each question its `Concept`, `Level`, marks, mistake codes and help. `ToText` and
+  `FromText` save it on the learner's device. `Stars`, `Weak` and `Report` give the screens their words.
+- A topic earns its star with 80% or more on two of its exam problems with different numbers. Activities give no star.
+- A weak concept opens the activity that teaches it first, and then another exam problem. `Teaches.cs` says which activity teaches which question.
+
+What an author must do:
+
+- Give each question a `Concept` that a learner understands outside the item, such as "Equation of a tangent" and not "Question 3". Use a name that another
+  item has only for the same idea.
+- Give each `Slip` a `Help` that says what the mistake is. A learner reads it again later under the title of the item, without the question.
+- **For a new exam problem, add a line to `Teaches.cs`**: its id, the activity that teaches most of it, and other activities with their Concepts. When you
+  change a `Concept`, change it there too. A test names what is missing.
+- A new code in `Reply`, `Steps`, `Gaps` or `Question` needs a sentence in `Mistakes.cs`.
+- Ids of exam problems begin with `exam-`, and a `Title` doesn't change with the numbers.

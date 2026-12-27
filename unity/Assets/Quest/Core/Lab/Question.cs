@@ -70,6 +70,8 @@ namespace Quest.Lab
         public bool Closed { get; private set; }
         public string Feedback { get; private set; } = "";
         public readonly List<string> Codes = new List<string>();
+        /// <summary>The help that belongs to each of Codes, or "" for a right answer. The mastery rules keep it.</summary>
+        public readonly List<string> Helps = new List<string>();
         public int Picked { get; private set; } = -1;
         public int[] Chosen { get; private set; } = new int[0];
         public string Typed { get; private set; } = "";
@@ -139,7 +141,7 @@ namespace Quest.Lab
             var v = Reply.Judge(Typed);
             if (v.Is == Judged.Wrong && Follow?.Invoke() is Reply mine && mine.Judge(Typed).Is == Judged.Right)
             {
-                Codes.Add("follow-through"); Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true;
+                Codes.Add("follow-through"); Helps.Add(""); Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true;
                 Feedback = "Your method is right for your earlier answer, so you get the marks. With the right earlier answer it is worked out below.";
                 return;
             }
@@ -185,7 +187,7 @@ namespace Quest.Lab
 
         void Mark(bool right, Slip slip)
         {
-            Codes.Add(right ? "correct" : slip?.Code ?? "other");
+            Codes.Add(right ? "correct" : slip?.Code ?? "other"); Helps.Add(right ? "" : slip?.Help ?? "");
             if (right) { Got = Codes.Count == 1 ? Marks : (Marks + 1) / 2; Closed = true; Feedback = Why == "" ? "Right." : Why; return; }
             Closed = Codes.Count >= Tries;
             string help = slip?.Help ?? (IsNumber ? "Check your substitution and units." : "");
