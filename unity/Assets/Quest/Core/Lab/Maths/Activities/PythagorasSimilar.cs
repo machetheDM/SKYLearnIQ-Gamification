@@ -178,7 +178,7 @@ namespace Quest.Lab
             Questions.Add(new Question
             {
                 Concept = "A side from similar triangles", Marks = 2, Level = 3, Unit = "cm", Ask = $"In the same triangle, with `BD = {p}` cm and `DC = {q}` cm, calculate AC. If the answer is not a whole number, leave it in simplest surd form.",
-                Reply = Reply.Exact(Root(q * (p + q)), simplest: true), Slips = { new Slip { Code = "wrong-part", Typed = () => Root(p * (p + q)), Help = "That is AB. Which part of BC touches C?" }, new Slip { Code = "used-height", Typed = () => Root(p * q), Help = "That is AD." }, new Slip { Code = "not-the-root", Typed = () => $"{q * (p + q)}", Help = "That is AC². Take the square root." } },
+                Reply = Reply.Exact(Root(q * (p + q)), simplest: true), Slips = { new Slip { Code = "wrong-part", Typed = () => Root(p * (p + q)), Help = "That is AB. Which part of BC touches C?" }, new Slip { Code = "used-height", Typed = () => Root(p * q), Help = "That is AD, the height. AC is the longest side of the triangle ADC." }, new Slip { Code = "not-the-root", Typed = () => $"{q * (p + q)}", Help = "That is AC². Take the square root." } },
                 Working = () => new[] { $"`AC^2 = DC * BC` ({R.Similar})", $"`= {q} * {p + q} = {q * (p + q)}`", $"`AC = {Root(q * (p + q))}` cm" },
                 Show = Look(View.Proof, "AC is the longest side of the red triangle. It is also a side of the whole triangle.")
             });
