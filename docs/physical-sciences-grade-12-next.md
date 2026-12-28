@@ -9,7 +9,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | Built (`equilibrium-recreate-graph`); not on the online page yet |
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | Built in `titration-oxalic`: instruments, end point, the bead board of moles, and the calculation with fading help (a worked example, then gaps, then none) |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | Built (`titration-back`): the two reactions, the bar, the calculation, and five variations of the papers: a diprotic acid, a base in excess, the pH of the excess, a sample of a larger flask, an unknown metal |
-| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) the titration extras (`titration-extras`) the definitions drill (`acids-definitions`) the strength board (`acids-strength`) and conjugate pairs with hydrolysis (`acids-pairs`) are done; next indicators and K<sub>w</sub>. The diagnostic reports are still to read |
+| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) the titration extras (`titration-extras`) the definitions drill (`acids-definitions`) the strength board (`acids-strength`) conjugate pairs with hydrolysis (`acids-pairs`) and indicators with K<sub>w</sub> (`indicators-kw`) are done: the whole agreed order of step B. Still open: the diagnostic reports and the marking guidelines The diagnostic reports are still to read |
 | 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". The topics marked "Sometimes" are still to do |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table` |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | Built (`organic-four-steps`): the four steps, an answer to mark, heating to see which compound boils first, help that fades, and the data round |
@@ -180,7 +180,7 @@ Every line of the guidelines on acids and bases is in one of these steps. "To ad
 | 3 | Conjugate pairs; ampholytes | `neutralisation`, `exam-acids-water`, `exam-acids-cleaner`, `acids-pairs` | Done: `acids-pairs` |
 | 4 | Strong or weak, against concentrated or dilute | `strong-weak-acids`, `exam-acids-lamps`, `acids-strength` | Done: `acids-strength` |
 | 5 | K<sub>a</sub> and K<sub>b</sub>; pH, conductivity and reaction rate compared | `ph-scale`, `strong-weak-acids`, `exam-acids-lamps` | Equal concentrations of HCl, H₂SO₄ and CH₃COOH: predict the order of the pH |
-| 6 | Auto-ionisation, K<sub>w</sub>, the pH scale | `ph-scale`, `exam-acids-water` | Decide after the data |
+| 6 | Auto-ionisation, K<sub>w</sub>, the pH scale | `ph-scale`, `exam-acids-water`, `indicators-kw` | Done: `indicators-kw` |
 | 7 | pH of strong acids and strong bases | `ph-scale`, `exam-acids-mixture`, `exam-acids-barium`, `ph-trainer` | Done: `ph-trainer` |
 | 8 | Neutralisation equations | `neutralisation` | Practice with the reactions listed in the guidelines |
 | 9 | Hydrolysis of salts | `hydrolysis-salts`, `exam-acids-cleaner`, `exam-acids-limestone`, `acids-pairs` | Done: `acids-pairs` |
@@ -230,6 +230,11 @@ values backs questions on the stronger acid, the stronger conjugate base, the br
 the two pairs joined on the board; let five ampholytes react with an acid and with a base; dissolve eight salts, predict and measure
 the pH, and see the equation of the ion that reacts with water. Questions on the roles, a conjugate, finding and writing an
 ampholyte, the pH of a salt with its reason, the hydrolysis equation and the salt at the equivalence point.
+
+**Done on 28 December 2026: indicators and K<sub>w</sub>** (`indicators-kw`). An indicator as the equilibrium HIn ⇌ In⁻ + H₃O⁺: add
+acid or base a drop at a time and watch the two colours on the board, with Le Chatelier's principle in each message. Warm pure water
+from 10 to 60 °C and read K<sub>w</sub>, [H₃O⁺] and the pH, which drops while the water stays neutral. Choose an indicator from a table of
+ranges and the pH at four equivalence points. These are the two ways that the papers of 2026 asked for the first time.
 
 ## 5. Every topic with graphs: recreate the graph
 
