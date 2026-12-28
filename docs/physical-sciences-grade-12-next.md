@@ -9,7 +9,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | Built (`equilibrium-recreate-graph`); not on the online page yet |
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | Built in `titration-oxalic`: instruments, end point, the bead board of moles, and the calculation with fading help (a worked example, then gaps, then none) |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | Built (`titration-back`): the two reactions, the bar, the calculation, and five variations of the papers: a diprotic acid, a base in excess, the pH of the excess, a sample of a larger flask, an unknown metal |
-| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) the titration extras (`titration-extras`) the definitions drill (`acids-definitions`) and the strength board (`acids-strength`) are done; next hydrolysis and conjugate pairs. The diagnostic reports are still to read |
+| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) the titration extras (`titration-extras`) the definitions drill (`acids-definitions`) the strength board (`acids-strength`) and conjugate pairs with hydrolysis (`acids-pairs`) are done; next indicators and K<sub>w</sub>. The diagnostic reports are still to read |
 | 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". The topics marked "Sometimes" are still to do |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table` |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | Built (`organic-four-steps`): the four steps, an answer to mark, heating to see which compound boils first, help that fades, and the data round |
@@ -177,13 +177,13 @@ Every line of the guidelines on acids and bases is in one of these steps. "To ad
 | --- | --- | --- | --- |
 | 1 | Arrhenius and Lowry–Brønsted definitions | `neutralisation`, `exam-acids-antacid`, `exam-acids-limestone`, `acids-definitions` | Done: `acids-definitions` |
 | 2 | Ionisation and dissociation equations; monoprotic and diprotic acids | `neutralisation`, `exam-acids-water` | **Acid builder**: choose an acid, let it give its protons to water one at a time, and write each equation. Monoprotic and diprotic side by side |
-| 3 | Conjugate pairs; ampholytes | `neutralisation`, `exam-acids-water`, `exam-acids-cleaner` | Pairs game, with both equations of an ampholyte |
+| 3 | Conjugate pairs; ampholytes | `neutralisation`, `exam-acids-water`, `exam-acids-cleaner`, `acids-pairs` | Done: `acids-pairs` |
 | 4 | Strong or weak, against concentrated or dilute | `strong-weak-acids`, `exam-acids-lamps`, `acids-strength` | Done: `acids-strength` |
 | 5 | K<sub>a</sub> and K<sub>b</sub>; pH, conductivity and reaction rate compared | `ph-scale`, `strong-weak-acids`, `exam-acids-lamps` | Equal concentrations of HCl, H₂SO₄ and CH₃COOH: predict the order of the pH |
 | 6 | Auto-ionisation, K<sub>w</sub>, the pH scale | `ph-scale`, `exam-acids-water` | Decide after the data |
 | 7 | pH of strong acids and strong bases | `ph-scale`, `exam-acids-mixture`, `exam-acids-barium`, `ph-trainer` | Done: `ph-trainer` |
 | 8 | Neutralisation equations | `neutralisation` | Practice with the reactions listed in the guidelines |
-| 9 | Hydrolysis of salts | `hydrolysis-salts`, `exam-acids-cleaner`, `exam-acids-limestone` | Decide after the data |
+| 9 | Hydrolysis of salts | `hydrolysis-salts`, `exam-acids-cleaner`, `exam-acids-limestone`, `acids-pairs` | Done: `acids-pairs` |
 | 10 | Titration: indicator, end point and equivalence point, apparatus, standard solution, calculation, purity | The four titration labs, `titration-extras` | Items 2 and 3, and `titration-extras` |
 | 11 | Excess: concentration or pH after mixing | `exam-acids-mixture`, `exam-acids-barium`, `excess-trainer` | Done: `excess-trainer` |
 
@@ -225,6 +225,11 @@ me for one of the nine that the papers asked. A question with two gaps for each 
 acid, weak acid, strong base and weak base, with a reason for each mistake; place eight solutions on a board of strength against
 concentration; and close the switch on 0,1 mol·dm⁻³ HCl, H₂SO₄ and CH₃COOH to see the lamps follow the ions. A table of K<sub>a</sub>
 values backs questions on the stronger acid, the stronger conjugate base, the brightest lamp and the lower pH.
+
+**Done on 28 December 2026: conjugate pairs, ampholytes and salts** (`acids-pairs`). Label the four species of eight equations and see
+the two pairs joined on the board; let five ampholytes react with an acid and with a base; dissolve eight salts, predict and measure
+the pH, and see the equation of the ion that reacts with water. Questions on the roles, a conjugate, finding and writing an
+ampholyte, the pH of a salt with its reason, the hydrolysis equation and the salt at the equivalence point.
 
 ## 5. Every topic with graphs: recreate the graph
 
