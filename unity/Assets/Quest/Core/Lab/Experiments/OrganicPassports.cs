@@ -75,7 +75,12 @@ namespace Quest.Lab
         class Card { public string Name; public OrganicStructure M; public int Given; public Field[] Fields; public bool Done; }
         static readonly string[] GivenWords = { "the IUPAC name", "the condensed structural formula", "the structural formula" };
 
-        readonly List<Card> cards = new List<Card>(); Card now; int at; double clock;
+        readonly List<Card> cards = new List<Card>(), race = new List<Card>(); Card now; int at, raceAt; double clock;
+        // Against the clock: six passports, no hints, one check each, then the score and what to practise again.
+        public const int RaceCards = 6; public const double RaceTime = 720;
+        LabChoice mode; double left; int raceRight, raceFields; bool over; readonly Dictionary<string, int> missed = new Dictionary<string, int>();
+        bool Racing => mode != null && mode.Index == 1;
+        List<Card> List => Racing ? race : cards;
         OrganicModel model; OrganicPage page; Sign given, title, hidden;
         readonly Dictionary<string, LabChoice> choices = new Dictionary<string, LabChoice>();
         static readonly string[] FieldIds = { "name", "condensed", "molecular", "series", "group", "saturated", "force", "general", "isomer", "degree" };
@@ -152,25 +157,42 @@ namespace Quest.Lab
             OrganicArt.Card(Scene, 0, 1.75, 0, 10, 4.1);
             model = new OrganicModel(Scene, 0.8); page = new OrganicPage(Scene);
             title = Scene.Label("", 0, 4.05, -0.4, 0.3, "334155"); given = Scene.Label("", 0, 1.75, -0.4, 0.5, "0F172A"); hidden = Scene.Label("The model and the structural formula appear\nwhen the passport is complete.", 0, 5.9, -0.4, 0.26, "64748B");
+            mode = Choice("mode", "Mode", new[] { "Practice, with hints", $"Against the clock: {RaceCards} passports in {RaceTime / 60:0} minutes" }, ModeChanged);
             for (int i = 0; i < FieldIds.Length; i++) { int k = i; var c = Choice(FieldIds[i], FieldLabels[i], new[] { "" }); c.Visible = () => now != null && !now.Done && now.Fields[k].Shown; choices[FieldIds[i]] = c; }
-            var check = Button("check", "Check my passport", Check, true); check.Visible = () => !now.Done;
-            Button("next", "Next passport", Next, true).Visible = () => now.Done;
+            var check = Button("check", "Check my passport", Check, true); check.Visible = () => !now.Done && !(Racing && over); check.Text = () => Racing ? "Hand in this passport" : "Check my passport";
+            Button("next", "Next passport", Next, true).Visible = () => now.Done && !(Racing && over);
+            Button("again", "Start a new round", StartRace, true).Visible = () => Racing && over;
+            Read("Time left", () => Racing ? $"{(int)(left / 60)}:{(int)(left % 60):00}" : "–");
+            Read("Score", () => Racing ? $"{raceRight} of {raceFields}" : "–");
             Table.Columns = new[] { new Column("Compound"), new Column("Series"), new Column("Strongest force"), new Column("A structural isomer") }; Table.Needed = 3; Table.MaxRows = 30;
             var order = Cards.OrderBy(_ => Random.Next()).ToList(); var first = order.First(c => !None.Contains(c) && SeriesOf(c) == Series.Alcohol); order.Remove(first); order.Insert(0, first);
             for (int i = 0; i < order.Count; i++) cards.Add(Make(order[i], i % 3));
             Open(0); Ask();
         }
 
+        void ModeChanged() { if (Racing) StartRace(); else Open(at); }
+
+        void StartRace()
+        {
+            race.Clear(); missed.Clear(); raceRight = raceFields = 0; over = false; left = RaceTime; raceAt = 0;
+            var order = Cards.OrderBy(_ => Random.Next()).Take(RaceCards).ToList();
+            for (int i = 0; i < order.Count; i++) race.Add(Make(order[i], (i + Random.Next(3)) % 3));
+            Open(0);
+            Message = $"Against the clock: {RaceCards} passports in {RaceTime / 60:0} minutes, with no hints. Each passport is handed in once. Passport 1: {GivenWords[now.Given]} is given.";
+        }
+
         void Open(int i)
         {
-            at = i; now = cards[i];
+            if (Racing) raceAt = i; else at = i;
+            now = List[i];
             for (int k = 0; k < FieldIds.Length; k++) { var f = now.Fields[k]; var c = choices[FieldIds[k]]; c.Options = f.Options; c.Index = -1; c.Enabled = () => true; f.Choice = c; }
-            title.Text = $"Passport {i + 1}. Given: {GivenWords[now.Given]}";
-            Message = $"Passport {i + 1}: {GivenWords[now.Given]} is given. Fill in every other field, then check your passport.";
+            title.Text = Racing ? $"Passport {i + 1} of {RaceCards}. Given: {GivenWords[now.Given]}" : $"Passport {i + 1}. Given: {GivenWords[now.Given]}";
+            Message = Racing ? $"Passport {i + 1} of {RaceCards}: {GivenWords[now.Given]} is given. Fill in every other field, then hand it in." : $"Passport {i + 1}: {GivenWords[now.Given]} is given. Fill in every other field, then check your passport.";
         }
 
         void Check()
         {
+            if (Racing) { HandIn(); return; }
             int wrong = 0; string help = null; Field first = null;
             foreach (var f in now.Fields.Where(f => f.Shown))
             {
@@ -181,10 +203,41 @@ namespace Quest.Lab
             Message = $"{now.Fields.Count(f => f.Shown) - wrong} fields are right. {first.Label}: {help}";
         }
 
-        void Next() { if (at + 1 < cards.Count) Open(at + 1); else Message = "You have done every passport."; }
+        void HandIn()
+        {
+            if (over || now.Done) return;
+            var shown = now.Fields.Where(f => f.Shown).ToList(); int right = shown.Count(f => f.Choice.Index == f.Right);
+            foreach (var f in shown) { f.Choice.Enabled = () => false; if (f.Choice.Index != f.Right) missed[f.Label] = missed.TryGetValue(f.Label, out var n) ? n + 1 : 1; }
+            raceRight += right; raceFields += shown.Count; now.Done = true;
+            if (raceAt + 1 >= RaceCards) { End(); return; }
+            Message = $"{right} of {shown.Count} fields right. The right answers show on the model. Go on to passport {raceAt + 2}.";
+        }
+
+        /// <summary>Time is up or every passport is in: the score, and the fields to practise again, most missed first.</summary>
+        void End()
+        {
+            if (over) return;
+            // A passport that is open when the time is up is marked as it stands; the ones after it count as not answered.
+            for (int i = raceAt; i < race.Count; i++)
+            {
+                if (race[i].Done) continue; var shown = race[i].Fields.Where(f => f.Shown).ToList(); raceFields += shown.Count;
+                foreach (var f in shown) { bool ok = i == raceAt && f.Choice != null && f.Choice.Index == f.Right; if (ok) raceRight++; else missed[f.Label] = missed.TryGetValue(f.Label, out var n) ? n + 1 : 1; }
+                race[i].Done = i == raceAt;
+            }
+            over = true; double used = RaceTime - left;
+            string again = missed.Count == 0 ? "Nothing to practise again: every field was right." : "Practise again: " + string.Join("; ", missed.OrderByDescending(x => x.Value).Select(x => $"{x.Key.ToLowerInvariant()} ({x.Value})")) + ".";
+            Message = $"{(left <= 0 ? "Time is up." : $"Done in {(int)(used / 60)}:{(int)(used % 60):00}.")} You scored {raceRight} of {raceFields} ({Math.Round(100.0 * raceRight / Math.Max(1, raceFields))} %). {again}";
+        }
+
+        void Next()
+        {
+            if (Racing) { if (raceAt + 1 < race.Count) Open(raceAt + 1); return; }
+            if (at + 1 < cards.Count) Open(at + 1); else Message = "You have done every passport.";
+        }
 
         protected override Cell[] Measure()
         {
+            if (Racing) { Message = "In a round against the clock only the score counts. Record your passports in Practice."; return null; }
             if (!now.Done) { Message = "Check your passport first. Only a complete, right passport can be recorded."; return null; }
             if (Table.Rows.Any(r => r[0].Text == now.Name)) { Message = "This passport is recorded already. Go on to the next one."; return null; }
             Message = "Recorded. Go on to the next passport.";
@@ -193,7 +246,8 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            clock += dt; var m = now.M; bool structure = now.Given == 2 || now.Done;
+            clock += dt; if (Racing && !over) { left = Math.Max(0, left - dt); if (left <= 0) End(); }
+            var m = now.M; bool structure = now.Given == 2 || now.Done;
             model.Show(m, null, m.Group); model.Visible = structure;
             double size = Math.Min(7.8 / (m.Long + 0.9), 3.1 / (m.Tall + 0.4)) / model.Scale; model.Put(new V3(0, 5.9, 0), new V3(-14, 28 * Math.Sin(clock * 0.55), 0), Math.Min(1, size));
             page.Show(m, new V3(0, 1.75, -0.02), 9.4, 3.4, 0.85, m.Group); page.Visible = structure;
@@ -238,5 +292,7 @@ namespace Quest.Lab
         public int GivenWay => now.Given;
         public string RightOf(string id) { var f = now.Fields[Array.IndexOf(FieldIds, id)]; return f.Shown ? f.Options[f.Right] : null; }
         public static IEnumerable<string> AllCards => Cards;
+        public bool Over => over; public int RaceRight => raceRight; public int RaceFields => raceFields; public double Left => left; public IReadOnlyDictionary<string, int> Missed => missed;
+        public IEnumerable<string> ShownFields => now.Fields.Where(f => f.Shown).Select(f => f.Id);
     }
 }

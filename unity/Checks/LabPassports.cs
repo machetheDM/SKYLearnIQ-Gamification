@@ -34,7 +34,7 @@ public static partial class LabTests
                 if (iso == OrganicPassports.NotPossible) Is(!OrganicNames.All.Any(o => o != name && OrganicNames.Get(o).Formula == m.Formula), $"{name} has an isomer");
                 else { var p = iso.Split(':'); var other = OrganicNames.Get(p[0]); Is(other.Formula == m.Formula && p[0] != name, $"{name}: {iso}"); Is(p[1].Contains("functional") == (SeriesFromAtoms(other) != series), $"{name}: {iso}"); }
                 // Each choice has one right option, and every other one has a hint.
-                foreach (var c in e.Controls.OfType<LabChoice>().Where(c => c.Visible()))
+                foreach (var c in e.Controls.OfType<LabChoice>().Where(c => c.Visible() && c.Id != "mode"))
                 {
                     Is(c.Options.Distinct().Count() == c.Options.Length && c.Options.Length >= 2, $"{name}: options of {c.Id}");
                     string right = e.RightOf(c.Id); Is(c.Options.Count(x => x == right) == 1, $"{name}: one right option in {c.Id}");

@@ -11,7 +11,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | Built (`titration-back`): the two reactions, the bar, the calculation, and five variations of the papers: a diprotic acid, a base in excess, the pH of the excess, a sample of a larger flask, an unknown metal |
 | 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) the titration extras (`titration-extras`) the definitions drill (`acids-definitions`) the strength board (`acids-strength`) conjugate pairs with hydrolysis (`acids-pairs`) and indicators with K<sub>w</sub> (`indicators-kw`) are done: the whole agreed order of step B. Still open: the diagnostic reports and the marking guidelines The diagnostic reports are still to read |
 | 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". The topics marked "Sometimes" are still to do |
-| 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table` |
+| 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table`. Against the clock added on 28 December 2026 |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | Built (`organic-four-steps`): the four steps, an answer to mark, heating to see which compound boils first, help that fades, and the data round |
 | 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | Built: three moves and the base twins (`organic-three-moves`), the detective board (`organic-detective`) and the equation builder (`organic-equations`) |
 
@@ -387,6 +387,10 @@ primary, secondary or tertiary for alcohols and haloalkanes.
 - Functional isomers in CAPS: aldehyde with ketone, carboxylic acid with ester. Limits: 8 C atoms, three alkyl groups (methyl or
   ethyl), no rings.
 - A table of eleven columns doesn't fit on a phone. Show one card at a time there, and the full table on a wide screen.
+
+**Built on 28 December 2026: against the clock** (in `organic-passports`, mode *Against the clock*). Six new passports in 12 minutes,
+with no hints. Each passport is handed in once and marked field by field. At the end, or when the time is up, the learner sees the
+score and the fields to practise again, most missed first. A round records nothing in the table; practice does.
 
 **Use what exists.** The naming code of `name-the-molecule` already names a drawn molecule; `molecule-builder` makes the models and
 isomers; `exam-organic-table` and `exam-organic-carbonyl` are the exam step.
