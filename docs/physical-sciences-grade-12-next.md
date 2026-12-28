@@ -9,7 +9,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | Built (`equilibrium-recreate-graph`); not on the online page yet |
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | Built in `titration-oxalic`: instruments, end point, the bead board of moles, and the calculation with fading help (a worked example, then gaps, then none) |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | Built (`titration-back`): the two reactions, the bar, the calculation, and five variations of the papers: a diprotic acid, a base in excess, the pH of the excess, a sample of a larger flask, an unknown metal |
-| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) and the titration extras (`titration-extras`) are done; next the drill of definitions. The diagnostic reports are still to read |
+| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) the titration extras (`titration-extras`) and the definitions drill (`acids-definitions`) are done; next the strength board. The diagnostic reports are still to read |
 | 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". The topics marked "Sometimes" are still to do |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table` |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | Built (`organic-four-steps`): the four steps, an answer to mark, heating to see which compound boils first, help that fades, and the data round |
@@ -175,7 +175,7 @@ Every line of the guidelines on acids and bases is in one of these steps. "To ad
 
 | Step | Lines of the ATP and guidelines | We have | To add |
 | --- | --- | --- | --- |
-| 1 | Arrhenius and Lowry–Brønsted definitions | `neutralisation`, `exam-acids-antacid`, `exam-acids-limestone` | Fast practice of the exact definitions |
+| 1 | Arrhenius and Lowry–Brønsted definitions | `neutralisation`, `exam-acids-antacid`, `exam-acids-limestone`, `acids-definitions` | Done: `acids-definitions` |
 | 2 | Ionisation and dissociation equations; monoprotic and diprotic acids | `neutralisation`, `exam-acids-water` | **Acid builder**: choose an acid, let it give its protons to water one at a time, and write each equation. Monoprotic and diprotic side by side |
 | 3 | Conjugate pairs; ampholytes | `neutralisation`, `exam-acids-water`, `exam-acids-cleaner` | Pairs game, with both equations of an ampholyte |
 | 4 | Strong or weak, against concentrated or dilute | `strong-weak-acids`, `exam-acids-lamps` | Sort the listed acids and bases on a 2 × 2 board |
@@ -216,6 +216,10 @@ acid is made up to 250 cm³ and 25 cm³ of it is titrated, so the stock is ten t
 crystals are weighed, made up to 250 cm³ and titrated, for M and then x. Burette readings: the volume is final minus first. Mistakes:
 six common ones, each run on the bench, with a bar for the true volume and one for the volume with the mistake, and whether the
 answer comes out higher, lower or the same.
+
+**Done on 28 December 2026: the definitions drill** (`acids-definitions`). Sixteen definitions of the guidelines in three groups, in
+our own words with the key words in orange, and how often each was asked from 2018 to 2026. Hide the key words to test, or press Test
+me for one of the nine that the papers asked. A question with two gaps for each of the nine, and one on strong against concentrated.
 
 ## 5. Every topic with graphs: recreate the graph
 
