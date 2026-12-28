@@ -81,7 +81,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 
 | Concept | Where |
 | --- | --- |
-| Friction: static and kinetic; what it depends on, and what it doesn't | `newton-friction`, `exam-newton-slip-graph`, `exam-newton-angled-pull` |
+| Friction: static and kinetic; what it depends on, and what it doesn't | `newton-friction`, `exam-newton-slip-graph`, `exam-newton-angled-pull`, `friction-recreate-graph` |
 | Newton's first law and seat belts; third law and action–reaction pairs | `newton-seat-belt`, `exam-newton-steady-slope`, `exam-newton-ramp-pair` |
 | Newton's second law: one object on a flat or sloping surface, two joined objects, pulleys | `exam-newton-table-pulley`, `exam-newton-ramp-pair`, `exam-newton-sloping-string`, `exam-newton-ceiling-pulley` |
 | Motion in the vertical plane: lifts | `newton-lift` |

@@ -271,7 +271,7 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 | Momentum | Velocity or momentum against time; force against time | Masses, velocities, contact time. The area under F–t is the impulse | Sometimes | `momentum-change`; built: `momentum-recreate-graph` |
 | Electric circuits | Potential difference against current | Emf is the intercept; internal resistance is the size of the gradient | Sometimes | `internal-resistance`; built: `circuit-recreate-graph` |
 | Doppler effect | Detected frequency against time, or against speed | Speed, frequency of the source, moving nearer or away | Sometimes | `exam-siren-drives-past`; built: `doppler-recreate-graph` |
-| Newton's laws | Friction against applied force | Mass and surfaces, up to the moment of slipping and after it | Sometimes | `newton-friction` |
+| Newton's laws | Friction against applied force | Mass and surfaces, up to the moment of slipping and after it | Sometimes | `newton-friction`; built: `friction-recreate-graph` |
 | Electrostatics | Field or force against distance, or against 1/r² | Size of the charge | Sometimes | `exam-field-distance` |
 | Work and energy | Kinetic and potential energy against time or height | Height, mass, friction on or off | Sometimes | To choose |
 | Organic molecules | Vapour pressure against temperature; heating curve | The compound: chain length, branches, functional group | Sometimes | `heating-curve` |
@@ -340,7 +340,12 @@ same graph, so every setting that makes the graph is right.
 **Built on 28 December 2026: an ambulance drives past** (`doppler-recreate-graph`). The frequency heard beside a road against time.
 The learner sets the siren (the middle of the drop), the speed (how far the frequency moves up and down) and where the listener stands
 (how sharp the drop is). Each graph has one setting. Questions on the frequency as it approaches, and the speed from the high and low
-frequencies. Next here: the other topics marked "Sometimes".
+frequencies.
+
+**Built on 28 December 2026: friction against the pull** (`friction-recreate-graph`). Friction rises with the pull, drops when the
+block slips, and stays flat. The learner sets the block, the surface (the ratio of the peak to the flat part is μs ÷ μk) and a mass
+on top. A 2 kg block alone and a 1 kg block with 1 kg on top make the same graph, because only N counts. Next here: the other topics
+marked "Sometimes".
 
 ## 6. Organic question 2: complete the table
 
