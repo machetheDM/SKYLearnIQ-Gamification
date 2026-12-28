@@ -9,7 +9,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | Built (`equilibrium-recreate-graph`); not on the online page yet |
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | Built in `titration-oxalic`: instruments, end point, the bead board of moles, and the calculation with fading help (a worked example, then gaps, then none) |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | Built (`titration-back`): the two reactions, the bar, the calculation, and five variations of the papers: a diprotic acid, a base in excess, the pH of the excess, a sample of a larger flask, an unknown metal |
-| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer is done (`excess-trainer`); next the pH trainer. The diagnostic reports are still to read |
+| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`) and the pH trainer (`ph-trainer`) are done; next the titration extras. The diagnostic reports are still to read |
 | 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". The topics marked "Sometimes" are still to do |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table` |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | Built (`organic-four-steps`): the four steps, an answer to mark, heating to see which compound boils first, help that fades, and the data round |
@@ -181,7 +181,7 @@ Every line of the guidelines on acids and bases is in one of these steps. "To ad
 | 4 | Strong or weak, against concentrated or dilute | `strong-weak-acids`, `exam-acids-lamps` | Sort the listed acids and bases on a 2 × 2 board |
 | 5 | K<sub>a</sub> and K<sub>b</sub>; pH, conductivity and reaction rate compared | `ph-scale`, `strong-weak-acids`, `exam-acids-lamps` | Equal concentrations of HCl, H₂SO₄ and CH₃COOH: predict the order of the pH |
 | 6 | Auto-ionisation, K<sub>w</sub>, the pH scale | `ph-scale`, `exam-acids-water` | Decide after the data |
-| 7 | pH of strong acids and strong bases | `ph-scale`, `exam-acids-mixture`, `exam-acids-barium` | **pH trainer**: forwards and backwards, with 2H₃O⁺ from H₂SO₄ and 2OH⁻ from Ba(OH)₂ |
+| 7 | pH of strong acids and strong bases | `ph-scale`, `exam-acids-mixture`, `exam-acids-barium`, `ph-trainer` | Done: `ph-trainer` |
 | 8 | Neutralisation equations | `neutralisation` | Practice with the reactions listed in the guidelines |
 | 9 | Hydrolysis of salts | `hydrolysis-salts`, `exam-acids-cleaner`, `exam-acids-limestone` | Decide after the data |
 | 10 | Titration: indicator, end point and equivalence point, apparatus, standard solution, calculation, purity | The four titration labs | Items 2 and 3 |
@@ -204,6 +204,12 @@ concentration, a mass, a percentage or a metal) and a monoprotic or diprotic aci
 the same five steps: a worked solution with gaps, then the pH with H₂SO₄ left over, the pH with Ba(OH)₂ left over, and four backwards
 problems (a concentration from the final pH, a mass from a back titration, a percentage with only a sample of a flask titrated, and the
 molar mass of a carbonate from the pH, with the metal to name). Each learner gets their own numbers; every slip has its own answer.
+
+**Done on 28 December 2026: the pH trainer** (`ph-trainer`). A ladder of four boxes on the wall: c, then [H₃O⁺] or [OH⁻] (× 2 for
+H₂SO₄ and Ba(OH)₂), then K<sub>w</sub> for a base, then the pH. Forwards the learner fills it from c to the pH; backwards from the
+pH that the meter reads down to c, with the inverse of each step on the arrows. Questions: the ladder for Ba(OH)₂ with gaps, the pH of
+H₂SO₄ and of NaOH, c of HCl from its pH, [OH⁻] from a pH, c of Ba(OH)₂ and of H₂SO₄ from the pH, and HCl against H₂SO₄ at the same
+concentration.
 
 ## 5. Every topic with graphs: recreate the graph
 
