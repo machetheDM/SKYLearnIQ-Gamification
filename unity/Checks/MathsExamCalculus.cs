@@ -96,7 +96,7 @@ public static partial class LabTests
             var seen = new HashSet<string>();
             for (int seed = 1; seed <= 200; seed++)
             {
-                var b = new Bench("exam-calculus-tangent-road", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr of = Expr.Read(Notation.Split(e.Problem[0])[1].Split('=')[1]); double F(double x) => of.At(_ => x); double Gradient(double x) => (F(x + 1e-5) - F(x - 1e-5)) / 2e-5;
+                var b = new Bench("exam-calculus-tangent-road", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr of = Expr.Read(Notation.Split(e.Problem[0])[1].Split('=')[1]); double F(double x) => of.At(_ => x); double Gradient(double x) => (F(x + 1e-5) - F(x - 1e-5)) / 2e-5; { var der = Expr.Read(b.Q("Derivative of a cubic").Reply.Model.Split('=')[1]); for (int i = -3; i <= 3; i++) Close(der.At(_ => i), Gradient(i), 1e-4, at + "f'(x)"); }
                 Question line = b.Q("Equation of a tangent to a cubic"), where = b.Q("Where the tangent meets the curve again"), angle = b.Q("Angle of inclination of the tangent"), other = b.Q("Another tangent with the same gradient"), values = b.Q("Lines that cut a cubic three times");
                 double p = NumbersList(Notation.Split(e.Problem[1])[1])[0]; var own = Expr.Read(line.Reply.Model.Split('=')[1]); double G(double x) => own.At(_ => x); double m = G(1) - G(0), c = G(0); double[] Pair(Question q) => q.Reply.Model.Trim('(', ')').Split(';').Select(t => Expr.Read(t).Value).ToArray();
                 Close(G(p), F(p), 1e-9, at + "the tangent passes through P"); Close(m, Gradient(p), 1e-4, at + "the gradient at P");
@@ -120,8 +120,8 @@ public static partial class LabTests
         {
             var b = new Bench("exam-calculus-tangent-road", 3); var x = b.E.Controls.OfType<LabSlider>().First(s => s.Id == "x"); var k = b.E.Controls.OfType<LabSlider>().First(s => s.Id == "k"); b.Wait(0.1); var plane = b.E.Scene.Planes[0];
             Is(b.Read("Gradient under the taxi") == "?" && x.Format(1) == "?" && k.Format(1) == "?" && !plane.Numbers, "hidden at first"); foreach (var q in b.E.Questions) { q.Show(); b.Wait(0.1); Is(!plane.Numbers, "Show hides " + q.Concept); }
-            Bench.Answer(b.E.Questions[1]); b.Wait(0.1); Is(!plane.Numbers, "R is still open"); Bench.Answer(b.E.Questions[0]); Bench.Answer(b.E.Questions[3]); b.Wait(0.1); Is(plane.Numbers && x.Format(1) != "?" && k.Format(1) == "?", "Q and R are found, and k is open"); b.Pick("mode", "A taxi on the old road"); Is(b.Read("Gradient under the taxi") != "?", "the gradient");
-            var fresh = new Bench("exam-calculus-tangent-road", 3); Bench.Answer(fresh.E.Questions[1]); fresh.E.Questions[1].Prove(); fresh.Wait(6); var taxi = fresh.E.Scene.Props.First(p => p.Id.StartsWith("AnalyticalTaxi")); var o = fresh.E.Scene.Planes[0].Of(taxi.At); var want = fresh.E.Questions[1].Reply.Model.Trim('(', ')').Split(';'); Close(o.x, Expr.Read(want[0]).Value, 0.01, "the taxi reaches Q"); Close(o.y, Expr.Read(want[1]).Value, 0.01, "the taxi reaches Q");
+            Bench.Answer(b.E.Questions[2]); b.Wait(0.1); Is(!plane.Numbers, "R is still open"); Bench.Answer(b.E.Questions[1]); Bench.Answer(b.E.Questions[4]); b.Wait(0.1); Is(plane.Numbers && x.Format(1) != "?" && k.Format(1) == "?", "Q and R are found, and k is open"); b.Pick("mode", "A taxi on the old road"); Is(b.Read("Gradient under the taxi") != "?", "the gradient");
+            var fresh = new Bench("exam-calculus-tangent-road", 3); Bench.Answer(fresh.E.Questions[2]); fresh.E.Questions[2].Prove(); fresh.Wait(6); var taxi = fresh.E.Scene.Props.First(p => p.Id.StartsWith("AnalyticalTaxi")); var o = fresh.E.Scene.Planes[0].Of(taxi.At); var want = fresh.E.Questions[2].Reply.Model.Trim('(', ')').Split(';'); Close(o.x, Expr.Read(want[0]).Value, 0.01, "the taxi reaches Q"); Close(o.y, Expr.Read(want[1]).Value, 0.01, "the taxi reaches Q");
         });
         yield return ("exam-calculus-tangent-road: wrong answers earn the marks that follow from them", () =>
         {
@@ -131,13 +131,13 @@ public static partial class LabTests
                 Bench b = null; Question[] q = null; void Fresh() { b = new Bench("exam-calculus-tangent-road", seed); q = b.E.Questions.ToArray(); } void Miss(Question a, string t) { a.Type(t); if (!a.Closed) a.Type(t); Is(a.Closed && a.Missed, $"seed {seed}: {a.Concept}: {t} is wrong"); }
                 void Follows(Question a, string t) { a.Type(t); Is(a.Got == a.Marks && a.Codes.Contains("follow-through"), $"seed {seed}: {a.Concept}: {t} follows: {a.Feedback}"); }
                 Fresh(); Expr of = Expr.Read(Notation.Split(((ExamProblem)b.E).Problem[0])[1].Split('=')[1]); double F(double x) => of.At(_ => x); double p = NumbersList(Notation.Split(((ExamProblem)b.E).Problem[1])[1])[0], y = F(p); string N(double v) => Exact.Num(v, 6);
-                double m = Expr.Read(q[0].Reply.Model.Split('=')[1]).At(_ => 1) - Expr.Read(q[0].Reply.Model.Split('=')[1]).At(_ => 0);
-                Miss(q[0], $"y = {N(m)}x + 11,5"); Follows(q[4], $"{N(Math.Min(11.5, F(R(q[3])) - m * R(q[3])))} < k < {N(Math.Max(11.5, F(R(q[3])) - m * R(q[3])))}");
-                Fresh(); Miss(q[0], $"y = -5x + {N(y + 5 * p)}"); Follows(q[2], "101,31");
+                double m = Expr.Read(q[1].Reply.Model.Split('=')[1]).At(_ => 1) - Expr.Read(q[1].Reply.Model.Split('=')[1]).At(_ => 0);
+                Miss(q[1], $"y = {N(m)}x + 11,5"); Follows(q[5], $"{N(Math.Min(11.5, F(R(q[4])) - m * R(q[4])))} < k < {N(Math.Max(11.5, F(R(q[4])) - m * R(q[4])))}");
+                Fresh(); Miss(q[1], $"y = -5x + {N(y + 5 * p)}"); Follows(q[3], "101,31");
                 // With this line through P, the other meeting points are the roots of a quadratic equation: divide by x − p.
-                double s = (F(3) - 3 * F(2) + 3 * F(1) - F(0)) / 6, b2 = (F(1) + F(-1)) / 2 - F(0), b1 = F(1) - F(0) - s - b2, w = b2 + s * p, u = b1 + 5 + w * p, d = w * w - 4 * s * u; if (d > 0.01) { double x = (-w + Math.Sqrt(d)) / (2 * s); if (Math.Abs(x) < 19 && Math.Abs(x - p) > 0.1) { Follows(q[1], $"({Exact.Fixed(x, 2)} ; {Exact.Fixed(-5 * x + y + 5 * p, 2)})"); points++; } }
-                double e2 = b2 * b2 - 3 * s * (b1 + 5); if (e2 > 0.01) { double x = (-b2 - Math.Sqrt(e2)) / (3 * s); if (Math.Abs(x - p) > 0.1) { Follows(q[3], $"({Exact.Fixed(x, 2)} ; {Exact.Fixed(F(x), 2)})"); others++; } }
-                Fresh(); Miss(q[3], "(20 ; 3)"); double c = Expr.Read(q[0].Reply.Model.Split('=')[1]).At(_ => 0), z = 3 - 20 * m; Follows(q[4], $"{N(Math.Min(c, z))} < k < {N(Math.Max(c, z))}");
+                double s = (F(3) - 3 * F(2) + 3 * F(1) - F(0)) / 6, b2 = (F(1) + F(-1)) / 2 - F(0), b1 = F(1) - F(0) - s - b2, w = b2 + s * p, u = b1 + 5 + w * p, d = w * w - 4 * s * u; if (d > 0.01) { double x = (-w + Math.Sqrt(d)) / (2 * s); if (Math.Abs(x) < 19 && Math.Abs(x - p) > 0.1) { Follows(q[2], $"({Exact.Fixed(x, 2)} ; {Exact.Fixed(-5 * x + y + 5 * p, 2)})"); points++; } }
+                double e2 = b2 * b2 - 3 * s * (b1 + 5); if (e2 > 0.01) { double x = (-b2 - Math.Sqrt(e2)) / (3 * s); if (Math.Abs(x - p) > 0.1) { Follows(q[4], $"({Exact.Fixed(x, 2)} ; {Exact.Fixed(F(x), 2)})"); others++; } }
+                Fresh(); Miss(q[4], "(20 ; 3)"); double c = Expr.Read(q[1].Reply.Model.Split('=')[1]).At(_ => 0), z = 3 - 20 * m; Follows(q[5], $"{N(Math.Min(c, z))} < k < {N(Math.Max(c, z))}");
             }
             Is(points > 5 && others > 5, $"{points} and {others} answers were tried"); static double R(Question a) => Expr.Read(a.Reply.Model.Trim('(', ')').Split(';')[0]).Value;
         });
@@ -245,7 +245,7 @@ public static partial class LabTests
             var seen = new HashSet<string>(); int ups = 0;
             for (int seed = 1; seed <= 200; seed++)
             {
-                var b = new Bench("exam-calculus-cubic-concave", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var f = Expr.Read(Notation.Split(e.Problem[1])[1].Split('=')[1]); double F(double x) => f.At(_ => x); double Slope(double x) => (F(x + 1e-4) - F(x - 1e-4)) / 2e-4;
+                var b = new Bench("exam-calculus-cubic-concave", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var f = Expr.Read(Notation.Split(e.Problem[1])[1].Split('=')[1]); double F(double x) => f.At(_ => x); double Slope(double x) => (F(x + 1e-4) - F(x - 1e-4)) / 2e-4; { var der = Expr.Read(b.Q("Derivative of a cubic").Reply.Model.Split('=')[1]); for (int i = -3; i <= 3; i++) Close(der.At(_ => i), Slope(i), 1e-5, at + "f'(x)"); }
                 // Where f rises and where it bends up, from the heights of three points that are close together.
                 var grows = b.Q("Where a cubic increases or decreases"); bool up = grows.Ask.Contains("increasing"); var part = NumberLine.Read(grows.Reply.Model);
                 for (double x = -8.03; x < 8; x += 0.1) { bool rises = F(x + 0.001) > F(x - 0.001); Is(part.Pieces.Any(p => x > p.Low && x < p.High) == (rises == up), $"{at}{grows.Reply.Model} at {x}"); }
@@ -258,7 +258,7 @@ public static partial class LabTests
                 var rail = Expr.Read(b.Q("The tangent at the point of inflection").Reply.Model.Split('=')[1]); double cube = F(px + 1) - rail.At(_ => px + 1); foreach (double t in new[] { -2, 0, 0.5, 3 }) Close(F(px + t) - rail.At(_ => px + t), cube * t * t * t, 1e-9, at + "the rail");
                 var ends = NumbersList(Notation.Split(e.Problem[3])[1]); double u = ends[0], v = ends[1], best = 0, side = 0; for (double x = u + 0.001; x < v - 0.0005; x += 0.001) { double now = F(x) - Slope(x); if (side == 0) side = Math.Sign(now); Is(now * side > 0, at + "the strips don't cross between the ends"); best = Math.Max(best, now * side); }
                 var last = b.Q("The largest vertical distance between f and its derivative"); Close(Expr.Read(last.Reply.Model).Value, best, 2e-5, at + "the longest string"); Is(Math.Abs(F(u) - Slope(u)) < best - 0.2 && Math.Abs(F(v) - Slope(v)) < best - 0.2, at + "the longest one is not at an end"); Is(v - u >= 2, at + "the interval");
-                Is(b.AnswerAll() == 19, at + "19 marks"); seen.Add(string.Join(" ", e.Problem) + grows.Ask);
+                Is(b.AnswerAll() == 21, at + "21 marks"); seen.Add(string.Join(" ", e.Problem) + grows.Ask);
             }
             Is(seen.Count > 60 && ups > 40 && ups < 160, $"{seen.Count} different problems, {ups} concave up");
         });

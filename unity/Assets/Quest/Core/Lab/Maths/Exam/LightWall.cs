@@ -100,9 +100,16 @@ namespace Quest.Lab
         void Ask()
         {
             bool outside = a > 0 == rise; string word = rise ? "increasing" : "decreasing", lo = $"{m - d}", hi = $"{m + d}", outer = $"x < {lo} or x > {hi}", inner = $"{lo} < x < {hi}"; string Factors(int k) => $"{(k == 1 ? "" : k == -1 ? "-" : $"{k}")}{(m + d == 0 ? Factor("x", 0) + Factor("x", m - d) : Factor("x", m - d) + Factor("x", m + d))}";
+            Questions.Add(new Question
+            {
+                Number = "1.1", Concept = "Derivative of a cubic", Marks = 2, Level = 1, Ask = "Determine `f'(x)`.", Reply = Reply.Expression($"f'(x) = {TextD}"),
+                Slips = { new Slip { Code = "constant-stays", Typed = () => Poly("x", 3 * a, 2 * B, C + D), Help = $"The derivative of a constant such as `{D}` is 0." }, new Slip { Code = "power-not-lower", Typed = () => Poly("x", 3 * a, 2 * B, C, 0), Help = "Multiply by the power, and then make the power 1 less." } },
+                Working = () => new[] { $"`f'(x) = {TextD}`. Multiply each term by its power, and make the power 1 less. The constant falls away." },
+                Show = Look(0, m, "Move the ruler along the blue strip. The derivative gives the gradient of the ruler at every `x`."), Prove = Look(0, m, "The derivative is a quadratic. Where it is 0, the ruler is level.")
+            });
             Questions.Add(increasing = new Question
             {
-                Number = "1.1", Concept = "Where a cubic increases or decreases", Marks = 4, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` is `f` {word}?", Reply = Reply.Increasing(outside ? outer : inner),
+                Number = "1.2", Concept = "Where a cubic increases or decreases", Marks = 4, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` is `f` {word}?", Reply = Reply.Increasing(outside ? outer : inner),
                 Slips =
                 {
                     new Slip { Code = "other-direction", Typed = () => outside ? inner : outer, Help = $"The two numbers are right. But `f` is {word} where `f'(x)` is {(rise ? "positive" : "negative")}. Test a value of `x` in each part." },
@@ -115,7 +122,7 @@ namespace Quest.Lab
             bool up = D2(e) > 0; string Way(bool b) => b ? "Concave up" : "Concave down"; string Is(int n) => $"{n} {(n > 0 ? ">" : "<")} 0";
             Questions.Add(hollow = new Question
             {
-                Number = "1.2", Concept = "The concavity at a point, with a reason", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"Is `f` concave up or concave down at `x = {e}`? Choose the answer with the correct reason.",
+                Number = "1.3", Concept = "The concavity at a point, with a reason", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"Is `f` concave up or concave down at `x = {e}`? Choose the answer with the correct reason.",
                 Options = new[] { $"{Way(up)}, because `f''({e}) = {Is(D2(e))}`", $"{Way(!up)}, because `f''({e}) = {Is(D2(e))}`", $"{Way(D1(e) > 0)}, because `f'({e}) = {Is(D1(e))}`", $"{Way(F(e) > 0)}, because `f({e}) = {Is(F(e))}`" }, Right = 0,
                 Slips =
                 {
@@ -127,7 +134,7 @@ namespace Quest.Lab
             });
             Questions.Add(inflection = new Question
             {
-                Number = "1.3", Concept = "The coordinates of the point of inflection", Marks = 4, Level = 2, Uses = new[] { "x" }, Ask = "Calculate the coordinates of the point where the connector must be: the point of inflection of `f`.", Reply = Reply.Point(m, h),
+                Number = "1.4", Concept = "The coordinates of the point of inflection", Marks = 4, Level = 2, Uses = new[] { "x" }, Ask = "Calculate the coordinates of the point where the connector must be: the point of inflection of `f`.", Reply = Reply.Point(m, h),
                 Slips =
                 {
                     new Slip { Code = "y-from-derivative", Typed = () => Point(m, Slope), Help = "The `x`-coordinate is right. For the `y`-coordinate, substitute it into `f(x)`, and not into `f'(x)`." }, new Slip { Code = "y-from-second-derivative", Typed = () => Point(m, 0), Help = "The `x`-coordinate is right. `f''(x)` is 0 there, but the `y`-coordinate is `f(x)`." },
@@ -138,7 +145,7 @@ namespace Quest.Lab
             });
             Questions.Add(tangent = new Question
             {
-                Number = "1.4", Concept = "The tangent at the point of inflection", Marks = 3, Level = 3, Uses = new[] { "x" }, Ask = "A straight wooden rail holds the connector. The rail lies along the tangent to `f` at the point of inflection. Determine the equation of the rail in the form `y = mx + c`.", Reply = Reply.Equation($"y = {TextLine}", "y"), Follow = FollowRail,
+                Number = "1.5", Concept = "The tangent at the point of inflection", Marks = 3, Level = 3, Uses = new[] { "x" }, Ask = "A straight wooden rail holds the connector. The rail lies along the tangent to `f` at the point of inflection. Determine the equation of the rail in the form `y = mx + c`.", Reply = Reply.Equation($"y = {TextLine}", "y"), Follow = FollowRail,
                 Slips =
                 {
                     new Slip { Code = "level-tangent", Typed = () => $"y = {h}", Help = "At the point of inflection `f''(x) = 0`. The gradient of the tangent is `f'(x)`, and that is not 0 here." }, new Slip { Code = "gradient-only", Typed = () => $"y = {Poly("x", Slope, h)}", Help = $"The gradient is right. But {h} is the `y`-coordinate where `x = {m}`, and `c` is the value where `x = 0`.".Replace("But -", "But −") },
@@ -150,7 +157,7 @@ namespace Quest.Lab
             string upper = sign > 0 ? "f(x) - f'(x)" : "f'(x) - f(x)", first = sign > 0 ? TextF : TextD, second = sign > 0 ? TextD : TextF; int k2 = 2 * (B - 3 * a) / (3 * a), k0 = (C - 2 * B) / (3 * a); double x1st = m + 1 - Math.Sqrt(R), x2nd = m + 1 + Math.Sqrt(R);
             Questions.Add(longest = new Question
             {
-                Number = "1.5", Concept = "The largest vertical distance between f and its derivative", Marks = 6, Level = 3, Uses = new[] { "w" }, Ask = $"Calculate the length of the LONGEST string of lights: the maximum vertical distance between the graphs of `f` and `f'` for `{u} < x < {v}`. Round your answer to TWO decimal places.", Reply = Reply.Exact(Surd, rounded: 2),
+                Number = "1.6", Concept = "The largest vertical distance between f and its derivative", Marks = 6, Level = 3, Uses = new[] { "w" }, Ask = $"Calculate the length of the LONGEST string of lights: the maximum vertical distance between the graphs of `f` and `f'` for `{u} < x < {v}`. Round your answer to TWO decimal places.", Reply = Reply.Exact(Surd, rounded: 2),
                 Slips =
                 {
                     new Slip { Code = "x-for-distance", Typed = () => Fixed(Longest, 2), Help = "That is the value of `x` where the longest string hangs. Substitute it into the distance." }, new Slip { Code = "negative-distance", Typed = () => Fixed(-Most, 2), Help = "A distance can't be negative. Which graph lies above the other one here?" },

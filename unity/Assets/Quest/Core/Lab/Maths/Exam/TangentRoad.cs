@@ -122,9 +122,16 @@ namespace Quest.Lab
         void Ask()
         {
             string side = R > p ? "to the right of" : "to the left of";
+            Questions.Add(new Question
+            {
+                Number = "1.1", Concept = "Derivative of a cubic", Marks = 2, Level = 1, Ask = $"Determine `f'(x)` for the old road, `f(x) = {TextF}`.", Reply = Reply.Expression($"f'(x) = {TextD}"),
+                Slips = { new Slip { Code = "constant-stays", Typed = () => Poly("x", 3 * s, 2 * B2, B1 + B0), Help = $"The derivative of a constant such as `{B0}` is 0." }, new Slip { Code = "power-not-lower", Typed = () => Poly("x", 3 * s, 2 * B2, B1, 0), Help = "Multiply by the power, and then make the power 1 less." } },
+                Working = () => new[] { $"`f'(x) = {TextD}`. Multiply each term by its power, and make the power 1 less. The constant falls away." },
+                Show = Look(0, p, "Drive the taxi along the old road. The derivative gives the gradient of the road under the taxi, at every `x`."), Prove = Look(0, p, "The derivative is the gradient of the old road at every `x`. At P you will need its value for the new road.")
+            });
             Questions.Add(line = new Question
             {
-                Number = "1.1", Concept = "Equation of a tangent to a cubic", Marks = 3, Level = 2, Ask = $"Determine the equation of the new road, which is the tangent to `f(x) = {TextF}` at P, where `x = {p}`. Give it in the form `y = mx + c`.",
+                Number = "1.2", Concept = "Equation of a tangent to a cubic", Marks = 3, Level = 2, Ask = $"Determine the equation of the new road, which is the tangent to `f(x) = {TextF}` at P, where `x = {p}`. Give it in the form `y = mx + c`.",
                 Reply = Reply.Equation($"y = {TextG}", "y"),
                 Slips =
                 {
@@ -138,7 +145,7 @@ namespace Quest.Lab
             });
             Questions.Add(where = new Question
             {
-                Number = "1.2", Concept = "Where the tangent meets the curve again", Marks = 5, Level = 3, Ask = "Calculate the coordinates of Q, where the new road meets the old road again.",
+                Number = "1.3", Concept = "Where the tangent meets the curve again", Marks = 5, Level = 3, Ask = "Calculate the coordinates of Q, where the new road meets the old road again.",
                 Reply = Reply.Point(q, (int)G(q)), Follow = FollowWhere,
                 Slips =
                 {
@@ -156,7 +163,7 @@ namespace Quest.Lab
             });
             Questions.Add(angle = new Question
             {
-                Number = "1.3", Concept = "Angle of inclination of the tangent", Marks = 2, Level = 2, Unit = "°", Ask = "Calculate `theta`, the angle of inclination of the new road. Round your answer to TWO decimal places.",
+                Number = "1.4", Concept = "Angle of inclination of the tangent", Marks = 2, Level = 2, Unit = "°", Ask = "Calculate `theta`, the angle of inclination of the new road. Round your answer to TWO decimal places.",
                 Reply = Reply.Rounded(Angle, 2), Follow = () => line.Missed && Own(out double u, out _) && u != 0 ? Reply.Rounded((Math.Atan(u) * 180 / Math.PI + 180) % 180, 2) : null,
                 Slips =
                 {
@@ -168,7 +175,7 @@ namespace Quest.Lab
             });
             Questions.Add(other = new Question
             {
-                Number = "1.4", Concept = "Another tangent with the same gradient", Marks = 4, Level = 3, Uses = new[] { "x" }, Ask = $"There is one other point, R, where the tangent to the old road is parallel to PQ. Calculate the coordinates of R.",
+                Number = "1.5", Concept = "Another tangent with the same gradient", Marks = 4, Level = 3, Uses = new[] { "x" }, Ask = $"There is one other point, R, where the tangent to the old road is parallel to PQ. Calculate the coordinates of R.",
                 Reply = Reply.Point(R, (int)F(R)), Follow = FollowOther,
                 Slips =
                 {
@@ -181,7 +188,7 @@ namespace Quest.Lab
             });
             Questions.Add(values = new Question
             {
-                Number = "1.5", Concept = "Lines that cut a cubic three times", Marks = 3, Level = 4, Uses = new[] { "k" }, Ask = "A third road, `y = mx + k`, is also straight and parallel to PQ. For which values of `k` does it meet the old road at THREE different points?",
+                Number = "1.6", Concept = "Lines that cut a cubic three times", Marks = 3, Level = 4, Uses = new[] { "k" }, Ask = "A third road, `y = mx + k`, is also straight and parallel to PQ. For which values of `k` does it meet the old road at THREE different points?",
                 Reply = Reply.Interval($"{Low} < k < {Up}"), Follow = FollowValues,
                 Slips =
                 {
