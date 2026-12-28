@@ -27,10 +27,12 @@ public static partial class LabTests
             {
                 if (q.Gaps != null && q.Gaps.Heads.Last() == "Reason") for (int i = 0; i < q.Gaps.All.Length; i++) if (q.Gaps.Rows.Any(row => Gaps.Columns(row).Last() == $"[{i}]")) picked.Add(q.Gaps.All[i].Options[q.Gaps.All[i].Right]);
                 if (q.Gaps == null && q.Steps == null && q.Reply == null && q.Options.Length > 1 && q.Options.All(EuclidReason.Accepted)) picked.Add(q.Options[q.Right]);
+                // An answer that ends with its reason in brackets, when the other answers have other reasons or none
+                if (q.Gaps == null && q.Steps == null && q.Reply == null && q.Options.Length > 1) foreach (var r in EuclidReason.Section41) if (q.Options[q.Right].EndsWith($"({r})") && q.Options.Where((o, i) => i != q.Right).All(o => !o.EndsWith($"({r})"))) picked.Add(r);
             }
             foreach (var make in Catalogue.All.Where(m => m().Topic == MathsTopic.Euclid)) for (int seed = 1; seed <= 6; seed++) { var e = make(); e.Start(seed); foreach (var q in e.Questions) { q.Show?.Invoke(); Add(q); } }
             // Still only in worked answers. Take a reason off this list when a learner can pick it (docs/maths-portions.md).
-            var notYet = new[] { EuclidReason.AdjSupp, EuclidReason.Pythagoras, EuclidReason.ConversePythagoras, EuclidReason.SidesInProp, EuclidReason.EqualBases, EuclidReason.TanDiameter, EuclidReason.EqualCircles };
+            var notYet = new string[0];
             var missing = EuclidReason.Section41.Where(r => !picked.Contains(r) && !notYet.Contains(r)).ToList();
             Is(missing.Count == 0, $"{missing.Count} reasons are never a right answer to pick: " + string.Join(" / ", missing));
             foreach (var r in notYet) Is(!picked.Contains(r), $"'{r}' can be picked now: take it off the list notYet");

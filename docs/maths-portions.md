@@ -63,7 +63,7 @@ the 13 Papers 2 from November 2019 to June 2026 were read by a program from scan
 
 What could still be added, in small portions:
 
-- Learners pick 55 of the 62 accepted reasons of section 4.1 as a right answer. These 7 are still only in worked answers: adj ∠s supp (only inside an answer in kite-sticks); Pythagoras; Converse Pythagoras; Sides of Δ in prop; equal bases; equal height; tan ⊥ diameter; equal circles; equal chords; equal ∠s. The test "maths euclid: learners pick every accepted reason of section 4.1 as a right answer somewhere" keeps this list: take a reason off its list `notYet` when a learner can pick it.
+- Done: learners pick all 62 accepted reasons of section 4.1 as a right answer somewhere. The test "maths euclid: learners pick every accepted reason of section 4.1 as a right answer somewhere" keeps it so.
 - The full proof of the sum of a geometric series in an exam problem: `exam-patterns-two-facts` asks one line of it, and `geometric-strips` the whole.
 - More questions of Level 1 for Calculus and Probability (see the table).
 

@@ -104,7 +104,7 @@ namespace Quest.Lab
                     All = new[]
                     {
                         new Gap(R.SemiCircle, R.TanRadius, R.SameSeg) { Help = "KN is a diameter, and L is on the circle." }, new Gap("`90°`", "`180°`", "`hat(R)`") { Help = "These two angles together are `N hat(K) Q`. What do you know about a tangent and a radius?" },
-                        new Gap(R.TanRadius, R.SemiCircle, R.StraightLine) { Help = "KQ touches the circle at K, and KN goes through O." }, new Gap("`hat(N)`", "`N hat(K) L`", "`K hat(L) N`") { Help = "Compare the two lines that end in 90°. Which angle is in both of them?" },
+                        new Gap(R.TanDiameter, R.SemiCircle, R.StraightLine) { Help = "KQ touches the circle at K, and KN is a diameter." }, new Gap("`hat(N)`", "`N hat(K) L`", "`K hat(L) N`") { Help = "Compare the two lines that end in 90°. Which angle is in both of them?" },
                         new Gap(R.SameSeg, R.AtCentre, R.TanChord) { Help = "N and R are both on the circle, on the same side of KL. You may not use the theorem that you are proving." }
                     }
                 },

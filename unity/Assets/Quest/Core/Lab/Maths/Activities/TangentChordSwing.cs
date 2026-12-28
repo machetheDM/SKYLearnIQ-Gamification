@@ -145,6 +145,22 @@ namespace Quest.Lab
                 Working = () => new[] { $"`O hat(A) S = 90°` ({R.TanRadius})", $"`SA^2 = {two.d}^2 - {two.r}^2 = {two.t * two.t}` ({R.Pythagoras})", $"`SB = SA = {two.t}` cm ({R.Tangents})" },
                 Show = Look(View.Two, "Two tangents from S touch the circle at A and B. Where are the right angles?")
             });
+            Questions.Add(new Question
+            {
+                Concept = "Reasons with two tangents", Marks = 1, Level = 1, Ask = "Choose the reason for each line. The last two lines go the other way round: you know only the three lengths, and you prove that SA is a tangent.",
+                Gaps = new Gaps
+                {
+                    Rows = new[] { "`O hat(A) S = 90°` | [0]", "`SA^2 = OS^2 - OA^2` | [1]", "`SB = SA` | [2]", "You know only OA, SA and OS: `OA^2 + SA^2 = OS^2` |", "`:. O hat(A) S = 90°` | [3]", "`:.` SA is a tangent at A | [4]" },
+                    All = new[]
+                    {
+                        new Gap(R.TanRadius, R.TanChord, R.SemiCircle) { Help = "SA is a tangent, and OA is a radius." }, new Gap(R.Pythagoras, R.ConversePythagoras, R.TanRadius) { Help = "You know that the angle at A is 90°, and you use it to find a side." },
+                        new Gap(R.Tangents, R.TanRadius, R.OppEqualSides) { Help = "SA and SB are both tangents, and both start at S." }, new Gap(R.ConversePythagoras, R.Pythagoras, R.TanRadius) { Help = "Here the sides come first, and the right angle follows from them." },
+                        new Gap(R.ConverseTanRadius, R.TanRadius, R.ConverseTanChord) { Help = "You proved the right angle between OA and SA. Now you prove that the line is a tangent." }
+                    }
+                },
+                Why = $"\"{R.Pythagoras}\" finds a side from a right angle. \"{R.ConversePythagoras}\" finds a right angle from the sides.",
+                Show = Look(View.Two, "OA and OB are radii, and SA and SB are tangents. Which sides of the triangle OAS do you know?")
+            });
             int other = (180 - corner) / 2;
             Questions.Add(new Question
             {

@@ -164,6 +164,13 @@ namespace Quest.Lab
                 Working = () => new[] { $"`BC = 2DE` ({R.Midpt})", $"`{Sum((3, "x"), (mq, ""))} = 2({Sum((1, "x"), (mp, ""))})`", $"`x = {mx}`" },
                 Show = Look(View.Middle, "The marks show the equal parts. How long is DE when you compare it with BC?")
             });
+            Questions.Add(new Question
+            {
+                Concept = "Areas with a midpoint", Marks = 1, Level = 1, Ask = "D is the midpoint of AB. Join CD. Why is the area of `tri ADC` equal to the area of `tri DBC`?",
+                Options = new[] { R.EqualBases, R.SameBase, R.Midpt, R.PropLine }, Why = "AD and DB are equal bases on one line, and both triangles have the same height from C to AB.",
+                Slips = { new Slip { Option = 1, Code = "same-base", Help = "The two triangles have the side DC in common, but their bases on AB are AD and DB: two equal bases, not one." }, new Slip { Option = 2, Code = "midpoint-theorem", Help = "The midpoint theorem is about a line through two midpoints. Here only D is a midpoint." } },
+                Show = Look(View.Middle, "D is in the middle of AB. Imagine the line from C to D. What do the two triangles share?")
+            });
             int whole = ap + aq; var ratio = new Fraction(ap * ap, whole * whole);
             Questions.Add(new Question
             {

@@ -206,15 +206,16 @@ namespace Quest.Lab
                     {
                         $"Mark X on AB with `AX = DE`, and Y on AC with `AY = DF`. Join XY. | {R.Construction}", "`:. AB/AX = AC/AY` | given; `AX = DE`, `AY = DF`", "`:. XY || BC` | [0]", $"`:. A hat(X) Y = hat(B)` and `A hat(Y) X = hat(C)` | {R.CorrespEqual}",
                         $"`:. tri ABC ||| tri AXY` | {R.Equiangular}", $"`:. AB/AX = BC/XY` | {R.Similar}", "But `AB/DE = BC/EF` and `AX = DE`, `:. XY =` [1] |", "`:. tri AXY == tri DEF` | [2]",
-                        $"`:.` the angles of DEF are equal to those of AXY | {R.Congruent}", $"`:. tri ABC ||| tri DEF` | {R.Equiangular}"
+                        $"`:.` the angles of DEF are equal to those of AXY | {R.Congruent}", $"`:. tri ABC ||| tri DEF` | {R.Equiangular}", "In an exam, you know the sides: `AB/DE = AC/DF = BC/EF`, `:. tri ABC ||| tri DEF` | [3]"
                     },
                     All = new[]
                     {
                         new Gap(R.ConverseProp, R.PropLine, R.Midpt) { Help = "Here the ratios come first, and the parallel lines follow from them." }, new Gap("`EF`", "`DE`", "`BC`") { Help = "`BC/XY` and `BC/EF` are both equal to `AB/DE`. What does this say about XY?" },
-                        new Gap(R.SSS, R.SAS, R.AAS) { Help = "What do you know about these two triangles by now: sides, or angles?" }
+                        new Gap(R.SSS, R.SAS, R.AAS) { Help = "What do you know about these two triangles by now: sides, or angles?" },
+                        new Gap(R.SidesInProp, R.Equiangular, R.SSS) { Help = "You proved this theorem above. It starts with the ratios of the sides, not with the angles. And the triangles are not congruent." }
                     }
                 },
-                Why = $"This is the converse of the first proof. The reason in an exam is \"{R.SidesInProp}\". You don't have to know this proof for the exam, but you may use the fact.",
+                Why = $"This is the converse of the first proof. You don't have to know this proof for the exam, but you may use the fact with the reason \"{R.SidesInProp}\".",
                 Show = Look(View.Proof, "Sides with the same marks are equal. Nobody told you anything about the angles. Slide the small card, and look at EF and XY.", () => { bySides = true; fitted = false; lay.Value = 0; }), Prove = Look(View.Proof, "All three sides of DEF are equal to those of AXY. So the angles are equal too, and AXY has the angles of ABC.", () => { bySides = fitted = true; lay.Value = 0; })
             });
             string[] angles = { "`hat(K)`", "`hat(L)`", "`hat(M)`" }; int times3 = big.Max() / small.Max(); var bigIn = big.OrderBy(v => v).ToArray(); var smallIn = small.OrderBy(v => v).ToArray(); string proportion = $"`{bigIn[0]}/{smallIn[0]} = {bigIn[1]}/{smallIn[1]} = {bigIn[2]}/{smallIn[2]} = {times3}`";
