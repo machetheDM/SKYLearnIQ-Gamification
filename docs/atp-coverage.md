@@ -52,7 +52,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Le Chatelier's principle; graphs of equilibrium | `equilibrium-cobalt`, `equilibrium-no2`, `exam-equilibrium-three-changes`, `exam-equilibrium-two-rates`, `equilibrium-recreate-graph`, `haber-process` |
 | K<sub>c</sub>: expression, calculations, what changes it, what a high or low value means | `kc-size`, `equilibrium-kc`, `exam-equilibrium-carbon-furnace`, `exam-equilibrium-ammonia-yield` |
 | Arrhenius and Lowry–Brønsted; conjugate pairs; ampholytes | `neutralisation`, `exam-acids-water`, `exam-acids-antacid`, `exam-acids-limestone`, `exam-acids-cleaner`, `acids-definitions` |
-| Strong and weak, concentrated and dilute; pH, conductivity and rate compared; K<sub>a</sub> and K<sub>b</sub> | `strong-weak-acids`, `ph-scale`, `exam-acids-lamps` |
+| Strong and weak, concentrated and dilute; pH, conductivity and rate compared; K<sub>a</sub> and K<sub>b</sub> | `strong-weak-acids`, `ph-scale`, `exam-acids-lamps`, `acids-strength` |
 | Equations for neutralisation | `neutralisation`, `titration-oxalic`, `exam-acids-antacid` |
 | Hydrolysis of salts | `hydrolysis-salts` |
 | pH scale, pH calculations, auto-ionisation of water, K<sub>w</sub> | `ph-scale`, `exam-acids-water`, `exam-acids-mixture`, `exam-acids-barium`, `excess-trainer`, `ph-trainer` |
