@@ -59,7 +59,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Patterns, "exam-patterns-converge-x", "1:3:2! 2:2:1<1 3:2:1<1 4:3:4<1 5:4:3! 6:3:3<5"),
             new Plan(MathsTopic.Patterns, "exam-patterns-bounce-forever", "1:2:1 2:4:3 3:4:3 4:2:3 5:4:4 6:3:3"),
             new Plan(MathsTopic.Patterns, "exam-patterns-two-in-one", "1:2:1! 2:3:2 3:6:3 4:5:3 5:4:4"),
-            new Plan(MathsTopic.Patterns, "exam-patterns-two-facts", "1:4:1 2:1:1 3:4:2 4:3:4 5:4:3 6:4:3<5"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-two-facts", "1:4:1 2:4:1 3:4:2 4:3:4 5:4:3 6:4:3<5"),
             // Functions
             new Plan(MathsTopic.Functions, "exam-functions-line-parabola", "1:3:1 2:2:2 3:1:1<2 4:3:2<1 5:2:2<1 6:4:3<4 7:2:3<6 8:2:4<4"),
             new Plan(MathsTopic.Functions, "exam-functions-hyperbola", "1:2:1 2:1:1<1 3:2:2 4:3:3<3 5:2:2<1 6:3:3<5 7:2:2<1 8:2:4"),

@@ -148,9 +148,13 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.2", Concept = "Proof of the sum of a geometric series", Marks = 1, Level = 1, Ask = "The proof for a geometric series begins with `S_n = a + ar + ar^2 + ... + ar^(n - 1)`. Then every term is multiplied by `r`. Subtract `rS_n` from `S_n`. Write down what is left on the right side: `S_n - rS_n = ...`", Reply = Terms("a - ar^n"),
-                Slips = { new Slip { Code = "wrong-way-round", Typed = () => "ar^n - a", Help = "That is `rS_n - S_n`. The question asks for `S_n - rS_n`." }, new Slip { Code = "last-term-not-multiplied", Typed = () => "a - ar^(n-1)", Help = "The last term of `rS_n` is `r` times `ar^(n - 1)`. What is its power?" } },
-                Working = () => new[] { "`rS_n = ar + ar^2 + ... + ar^(n - 1) + ar^n`, so `S_n - rS_n = a - ar^n`. All the other terms cancel.", "The proof goes on with `S_n (1 - r) = a(1 - r^n)`, and then you divide by `1 - r`, because `r != 1`." },
+                Number = "1.2", Concept = "Proof of the sum of a geometric series", Marks = 4, Level = 1, Ask = "A geometric series has the first term `a` and the constant ratio `r`, with `r != 1`. Prove that the sum of its first `n` terms is `S_n = (a(1 - r^n))/(1 - r)`. Put the lines of the proof in the right order. Leave out the lines with a mistake.",
+                Steps = new Steps
+                {
+                    Lines = new[] { "`S_n = a + ar + ar^2 + ... + ar^(n - 1)`", "`rS_n = ar + ar^2 + ... + ar^(n - 1) + ar^n`", "`S_n - rS_n = a - ar^n`", "`S_n (1 - r) = a(1 - r^n)`", "`S_n = (a(1 - r^n))/(1 - r)`, because `r != 1`" },
+                    Extra = new[] { "`rS_n = ar + ar^2 + ... + ar^(n - 1)`", "`S_n - rS_n = a - ar^(n - 1)`" }
+                },
+                Why = "Multiply every term by `r`: each term of `rS_n` is the next term of `S_n`. Subtract, and all the terms cancel except `a` and `ar^n`. Take `S_n` out as a common factor, and divide by `1 - r`, which is not 0 because `r != 1`. The data sheet writes the same sum as `(a(r^n - 1))/(r - 1)`: multiply the top and the bottom by `-1`.",
                 Show = See("The top row is `S_n`, and the bottom row is `rS_n`. Equal terms stand above each other. What do they do when you subtract?", 5), Prove = See("The equal terms cancel. Only `a` from the top row and `ar^n` from the bottom row are left.", 5, false, "`S_n - rS_n = a - ar^n`", true)
             });
             Questions.Add(new Question

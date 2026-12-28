@@ -64,7 +64,7 @@ the 13 Papers 2 from November 2019 to June 2026 were read by a program from scan
 What could still be added, in small portions:
 
 - Done: learners pick all 62 accepted reasons of section 4.1 as a right answer somewhere. The test "maths euclid: learners pick every accepted reason of section 4.1 as a right answer somewhere" keeps it so.
-- The full proof of the sum of a geometric series in an exam problem: `exam-patterns-two-facts` asks one line of it, and `geometric-strips` the whole.
+- Done: `exam-patterns-two-facts` 1.2 asks the full proof of the sum of a geometric series (4 marks, lines in order), as `geometric-strips` does.
 - More questions of Level 1 for Calculus and Probability (see the table).
 
 ### Marks of the exam problems
@@ -74,12 +74,12 @@ The paper asks 20 / 35 / 30 / 15 % at levels 1 to 4. The mock papers choose sing
 | Topic | Problems | Marks | In the paper | Level 1 % | Level 2 % | Level 3 % | Level 4 % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Algebra | 9 | 174 | 25 | 11 | 25 | 44 | 20 |
-| Patterns | 9 | 167 | 25 | 13 | 21 | 50 | 17 |
+| Patterns | 9 | 170 | 25 | 14 | 21 | 49 | 16 |
 | Functions | 12 | 224 | 35 | 15 | 40 | 28 | 17 |
 | Finance | 8 | 158 | 15 | 11 | 35 | 34 | 20 |
 | Calculus | 13 | 252 | 35 | 6 | 37 | 43 | 13 |
 | Probability | 9 | 172 | 15 | 10 | 30 | 43 | 17 |
-| **Paper 1** | 60 | 1147 | 150 | 11 | 32 | 40 | 17 |
+| **Paper 1** | 60 | 1150 | 150 | 11 | 32 | 40 | 17 |
 | Statistics | 7 | 129 | 20 | 22 | 29 | 40 | 9 |
 | Analytical | 11 | 230 | 40 | 15 | 32 | 36 | 17 |
 | Trigonometry | 14 | 267 | 50 | 13 | 24 | 48 | 15 |

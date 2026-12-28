@@ -46,7 +46,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Quadratic patterns: second difference, T<sub>n</sub>, largest or smallest term, first differences as an arithmetic sequence | `tile-pattern`, `exam-patterns-tile-border`, `exam-patterns-diver-depth` |
 | Geometric sequences: T<sub>n</sub>, r, finding n | `bouncing-ball-series`, `exam-patterns-savings-chain` |
 | Sigma notation: reading it, writing it, counting the terms | `sigma-conveyor`, `exam-patterns-sigma-shelves` |
-| The proofs of the two sum formulae (of the geometric series, the exam problem asks only one line) | `stadium-rows`, `geometric-strips`, `exam-patterns-two-facts` |
+| The proofs of the two sum formulae | `stadium-rows`, `geometric-strips`, `exam-patterns-two-facts` |
 | Sum of an arithmetic series: use, with S<sub>n</sub> = n/2[2a + (n − 1)d] and with S<sub>n</sub> = n/2(a + l) | `stadium-rows`, `exam-patterns-stadium-block`, `exam-patterns-sigma-shelves` |
 | T<sub>n</sub> = S<sub>n</sub> − S<sub>n−1</sub>: a term when the sum is given | `sigma-conveyor`, `exam-patterns-two-facts` |
 | a and d from two facts, such as T<sub>4</sub> and T<sub>8</sub>; r from S<sub>∞</sub> and S<sub>2</sub> | `stadium-rows`, `exam-patterns-two-facts` |
