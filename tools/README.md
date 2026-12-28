@@ -12,6 +12,7 @@ Everything goes into a work folder outside the repository: `$SKYLEARN_WORK`, or 
 | `python3 -I tools/paper-pages.py` | Finds and shows the pages of past Mathematics papers that ask a topic. It needs `tesseract` |
 | `node tools/maths-shots.js <folder> <id pattern>` | Pictures of Mathematics items: every page, question and answer, on a wide screen and on a phone |
 | `web/build.sh publish-maths` | Makes `web/dist-maths`, the Mathematics lab alone, for the online page |
+| `web/build.sh publish-science` | Makes `web/dist-science`, the Physical Sciences lab alone, for a page that the owner can open |
 | `node tools/exam-shots.js . <folder> 1100x640 "<id pattern>" [part/parts]` | Pictures of an exam problem: the problem, the scene, and every Show and Prove. It also reports page errors |
 | `node tools/gallery.js . <folder> 1100x640 "<id pattern>"` | Pictures of experiments and demonstrations at the start and in the middle |
 | `node tools/tour.js . <folder> 1100x640 "<id pattern>" [most]` | Walks through every option of an experiment and takes a picture of each |
