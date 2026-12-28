@@ -188,9 +188,16 @@ namespace Quest.Lab
             });
 
             double q = red / 100.0, exact = 3 * q * q * (1 - q), three = q * q * q;
+            Questions.Add(new Question
+            {
+                Number = "1.4", Concept = "Three independent events together", Marks = 2, Level = 1, Ask = "Calculate the probability that the taxi must stop for a red light at ALL three traffic lights.", Reply = Reply.Exact(D(three)),
+                Slips = { new Slip { Code = "added", Typed = () => D(3 * q), Help = "Add probabilities for one event OR another. Here the taxi stops at the first AND the second AND the third light." }, new Slip { Code = "one-light", Typed = () => D(q), Help = "That is one red light. The taxi must stop at all three." } },
+                Working = () => new[] { $"The traffic lights work independently, so multiply: `({D(q)})^3 = {D(three)}`" },
+                Show = Look(2, "Tap the row where all three lamps are red. How do you get the probability of that one row?"), Prove = Look(2, "One of the eight ways has three red lights. Multiply along it.", i => i == 0, $"`{D(q)} * {D(q)} * {D(q)} = {D(three)}`")
+            });
             Questions.Add(reds = new Question
             {
-                Number = "1.4", Concept = "At least two out of three", Marks = 3, Level = 3, Ask = "Calculate the probability that the taxi must stop for a red light at TWO OR MORE of the three traffic lights.", Reply = Reply.Exact(D(exact + three), rounded: 2),
+                Number = "1.5", Concept = "At least two out of three", Marks = 3, Level = 3, Ask = "Calculate the probability that the taxi must stop for a red light at TWO OR MORE of the three traffic lights.", Reply = Reply.Exact(D(exact + three), rounded: 2),
                 Slips =
                 {
                     new Slip { Code = "exactly-two", Typed = () => D(exact), Help = "\"Two or more\" means two or three." }, new Slip { Code = "one-order-only", Typed = () => D(q * q * (1 - q) + three), Help = "The green light can be the first, the second or the third one." },
@@ -203,14 +210,14 @@ namespace Quest.Lab
             int money = price * tickets, give = money * (100 - keep) / 100; double both = r * a;
             Questions.Add(winners = new Question
             {
-                Number = "1.5.1", Concept = "Expected number from a probability", Marks = 3, Level = 3, Unit = "tickets", Ask = $"How many of the {tickets} rain tickets does Nosipho expect to pay out?", Reply = Reply.Exact($"{paid}"),
+                Number = "1.6.1", Concept = "Expected number from a probability", Marks = 3, Level = 3, Unit = "tickets", Ask = $"How many of the {tickets} rain tickets does Nosipho expect to pay out?", Reply = Reply.Exact($"{paid}"),
                 Slips = { new Slip { Code = "rain-only", Typed = () => D(tickets * r), Help = "It must rain AND the taxi must be late." }, new Slip { Code = "weather-forgotten", Typed = () => D(tickets * a), Help = $"{lateWet}% is only for the mornings with rain." }, new Slip { Code = "all-late", Typed = () => D(tickets * late), Help = "A ticket does not pay out if the taxi is late on a morning without rain." } },
                 Working = () => new[] { $"`P(\"rain and late\") = {D(r)} * {D(a)}`", $"`= {D(both)}`", $"`{D(both)} * {tickets} = {paid}` tickets" },
                 Show = Look(0, "On which route does a rain ticket pay out? Tap the end of this route."), Prove = Look(0, $"Only the yellow route pays out. It is {D(both)} of all the width.", i => i == 0, $"`{D(both)} * {tickets} = {paid}`")
             });
             Questions.Add(payout = new Question
             {
-                Number = "1.5.2", Concept = "Pay-out for a planned profit", Marks = 3, Level = 4, Ask = $"What is the largest amount that each of these tickets can pay out, if Nosipho wants to keep {keep}% of the ticket money?", Reply = Reply.Money(back / 100.0),
+                Number = "1.6.2", Concept = "Pay-out for a planned profit", Marks = 3, Level = 4, Ask = $"What is the largest amount that each of these tickets can pay out, if Nosipho wants to keep {keep}% of the ticket money?", Reply = Reply.Money(back / 100.0),
                 Slips = { new Slip { Code = "profit-forgotten", Typed = () => Fixed((double)money / paid, 2), Help = $"Nosipho wants to keep {keep}% of the money." }, new Slip { Code = "profit-paid-out", Typed = () => Fixed((double)(money - give) / paid, 2), Help = "You shared out the money that Nosipho wants to keep." }, new Slip { Code = "all-tickets", Typed = () => Fixed((double)give / tickets, 2), Help = "Not every ticket pays out." } },
                 Follow = () => winners.Missed && winners.TypedValue is double w && w > 0 && w <= tickets ? Reply.Money(give / w) : null,
                 Working = () => new[] { $"Ticket money: `{tickets} * {Rand(price)} = {Rand(money)}`", $"Money to pay out: `{D((100 - keep) / 100.0)} * {Rand(money)} = {Rand(give)}`", $"For each ticket: `{Rand(give)} / {paid} = {Rand(back / 100.0)}`" },

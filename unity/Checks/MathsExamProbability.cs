@@ -212,11 +212,11 @@ public static partial class LabTests
                 // Tea: try every number of cups on a dry morning, and sell the drinks of 20 mornings.
                 var two = NumbersList(e.Problem[1]); int people = (int)two[0], often = e.Problem[1].Contains(" twice ") ? 2 : e.Problem[1].Contains("three times") ? 3 : 4; var fits = Enumerable.Range(1, people).Where(c => often * c <= people && Math.Abs(wet * often * c + (20 - wet) * c - two[1] * 20 * people) < 1e-6).ToArray(); Is(fits.Length == 1 && fits[0] == A("An unknown x on the branches"), $"{at}cups: {string.Join(", ", fits)}");
                 // Traffic lights: 1 000 journeys, one for each number from 000 to 999. A digit below the limit is a red light.
-                double q = NumbersList(e.Problem[2])[0]; int stop = (int)Math.Round(q * 10); Close(A("At least two out of three"), Enumerable.Range(0, 1000).Count(n => (n / 100 < stop ? 1 : 0) + (n / 10 % 10 < stop ? 1 : 0) + (n % 10 < stop ? 1 : 0) >= 2) / 1000.0, 1e-9, at + "red lights");
+                double q = NumbersList(e.Problem[2])[0]; int stop = (int)Math.Round(q * 10); Close(A("At least two out of three"), Enumerable.Range(0, 1000).Count(n => (n / 100 < stop ? 1 : 0) + (n / 10 % 10 < stop ? 1 : 0) + (n % 10 < stop ? 1 : 0) >= 2) / 1000.0, 1e-9, at + "red lights"); Close(A("Three independent events together"), Enumerable.Range(0, 1000).Count(n => n / 100 < stop && n / 10 % 10 < stop && n % 10 < stop) / 1000.0, 1e-9, at + "three red lights");
                 // Tickets: after all the pay-outs, Nosipho has the part of the money that was planned.
                 var four = NumbersList(e.Problem[3]); double paid = A("Expected number from a probability"), left = four[1] * four[0] - paid * A("Pay-out for a planned profit"); Close(paid, four[1] * both / 400.0, 1e-9, at + "tickets that pay out"); Close(left / (four[1] * four[0]), four[2] / 100, 1e-9, at + "the part that she keeps"); Is(paid >= 10, at + "enough tickets pay out");
                 foreach (var ask in b.E.Questions.Where(k => k.Reply != null)) foreach (var slip in ask.Slips) Is(ask.Reply.Judge(slip.Typed()).Is == Judged.Wrong, $"{at}the slip {slip.Code} ({slip.Typed()}) is not wrong");
-                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 19, at + "all the marks");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 21, at + "all the marks");
             }
         });
         yield return ("exam-probability-rain-traffic: the widths of the roads are the probabilities", () =>
