@@ -47,7 +47,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Heat of reaction, exothermic and endothermic, activation energy, energy graphs with a catalyst | `energy-profile`, `energy-recreate-graph`, `exam-rates-energy-pass` |
 | Reaction rate from data; ways to measure it | `rate-thiosulphate`, `rate-gas-syringe`, `rate-recreate-graph`, `exam-rates-mass-loss`, `exam-rates-sealed-gas` |
 | Factors: kind of substance, surface area, concentration, pressure, temperature, catalyst; collision theory | `rate-metals`, `rate-gas-syringe`, `rate-recreate-graph`, `rate-catalyst`, `collision-theory`, `exam-rates-gas-syringe` |
-| Maxwell–Boltzmann curves | `collision-theory`, `exam-rates-energy-pass` |
+| Maxwell–Boltzmann curves | `collision-theory`, `exam-rates-energy-pass`, `maxwell-recreate-graph` |
 | Open and closed systems, reversible reactions, dynamic equilibrium | `kc-size`, `equilibrium-chromate`, `equilibrium-kc`, `exam-equilibrium-carbon-furnace` |
 | Le Chatelier's principle; graphs of equilibrium | `equilibrium-cobalt`, `equilibrium-no2`, `exam-equilibrium-three-changes`, `exam-equilibrium-two-rates`, `equilibrium-recreate-graph`, `haber-process` |
 | K<sub>c</sub>: expression, calculations, what changes it, what a high or low value means | `kc-size`, `equilibrium-kc`, `exam-equilibrium-carbon-furnace`, `exam-equilibrium-ammonia-yield` |
