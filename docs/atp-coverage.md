@@ -64,7 +64,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Concept | Where |
 | --- | --- |
 | Series and parallel circuits with up to four resistors | `series-parallel`, `exam-circuit-four-resistors`, `exam-circuit-same-bulbs` |
-| Emf, internal resistance, lost volts | `internal-resistance`, `emf-terminal-pd`, `exam-circuit-battery-graph`, `exam-circuit-car-battery`, `exam-circuit-voltmeters`, `exam-circuit-short-circuit` |
+| Emf, internal resistance, lost volts | `internal-resistance`, `emf-terminal-pd`, `exam-circuit-battery-graph`, `exam-circuit-car-battery`, `exam-circuit-voltmeters`, `exam-circuit-short-circuit`, `circuit-recreate-graph` |
 | Generators: energy, induction, parts and what they do, uses of AC and DC | `electromagnetic-induction`, `ac-dc-generator`, `generator-recreate-graph`, `machines-at-work`, `exam-coil-positions`, `exam-unknown-pole`, `exam-dc-generator-graph` |
 | Motors: energy, motor effect, parts and what they do, uses | `dc-motor`, `machines-at-work`, `exam-dc-motor-direction` |
 | Why the mains is AC; voltage and current graphs; rms and average power | `power-to-the-home`, `ac-rms`, `machines-at-work`, `exam-same-heat-ac-dc`, `exam-kettle-and-heater` |

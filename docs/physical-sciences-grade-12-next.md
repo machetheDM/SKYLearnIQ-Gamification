@@ -269,7 +269,7 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 | Photoelectric effect | E<sub>k(max)</sub> against frequency | The metal moves the intercept. The gradient is always h. Brighter light changes nothing on this graph | Often | `photoelectric` |
 | Generators | Emf against time | Speed changes the height and the period. Field and turns change only the height. Starting position; slip rings or commutator | Often | `ac-dc-generator` |
 | Momentum | Velocity or momentum against time; force against time | Masses, velocities, contact time. The area under F–t is the impulse | Sometimes | `momentum-change` |
-| Electric circuits | Potential difference against current | Emf is the intercept; internal resistance is the size of the gradient | Sometimes | `internal-resistance` |
+| Electric circuits | Potential difference against current | Emf is the intercept; internal resistance is the size of the gradient | Sometimes | `internal-resistance`; built: `circuit-recreate-graph` |
 | Doppler effect | Detected frequency against time, or against speed | Speed, frequency of the source, moving nearer or away | Sometimes | `exam-siren-drives-past` |
 | Newton's laws | Friction against applied force | Mass and surfaces, up to the moment of slipping and after it | Sometimes | `newton-friction` |
 | Electrostatics | Field or force against distance, or against 1/r² | Size of the charge | Sometimes | `exam-field-distance` |
@@ -325,8 +325,12 @@ each paper, and markers take off a mark for each key word that is missing.
 **Built on 28 December 2026: Maxwell–Boltzmann curves** (`maxwell-recreate-graph`). The number of particles against their kinetic
 energy, with the activation energy marked. The learner sets the temperature (the peak drops and moves right, and the area stays the
 same), the amount of gas (the area) and the catalyst (only the E<sub>a</sub> line moves). Each graph has one setting. After a match the
-learner says what the area to the right of E<sub>a</sub> shows and why heating speeds up a reaction. Next here: the topics marked
-"Sometimes".
+learner says what the area to the right of E<sub>a</sub> shows and why heating speeds up a reaction.
+
+**Built on 28 December 2026: emf and internal resistance** (`circuit-recreate-graph`). The potential difference across a battery
+against the current. The learner sets the emf (where the line meets the V axis), the internal resistance (the size of the gradient)
+and the smallest resistance of the rheostat (where the line ends). Each graph has one setting. After a match the learner says what the
+intercept and the gradient mean. Next here: the other topics marked "Sometimes".
 
 ## 6. Organic question 2: complete the table
 
