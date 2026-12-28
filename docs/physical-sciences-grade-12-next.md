@@ -10,7 +10,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | Built in `titration-oxalic`: instruments, end point, the bead board of moles, and the calculation with fading help (a worked example, then gaps, then none) |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | Built (`titration-back`): the two reactions, the bar, the calculation, and five variations of the papers: a diprotic acid, a base in excess, the pH of the excess, a sample of a larger flask, an unknown metal |
 | 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) the titration extras (`titration-extras`) the definitions drill (`acids-definitions`) the strength board (`acids-strength`) conjugate pairs with hydrolysis (`acids-pairs`) and indicators with K<sub>w</sub> (`indicators-kw`) are done: the whole agreed order of step B. Still open: the diagnostic reports and the marking guidelines The diagnostic reports are still to read |
-| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". The topics marked "Sometimes" are still to do |
+| 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". Every topic marked "Sometimes" is built too, on 28 December 2026: Maxwell–Boltzmann curves, circuits, momentum, Doppler, friction, electrostatics, the titration curve, vapour pressure, copper refining and work and energy |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table`. Against the clock added on 28 December 2026 |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | Built (`organic-four-steps`): the four steps, an answer to mark, heating to see which compound boils first, help that fades, and the data round |
 | 8 | Organic chemistry, question 4 | Organic reactions made simple: Add, Take out, Swap | 27 December 2026 | Built: three moves and the base twins (`organic-three-moves`), the detective board (`organic-detective`) and the equation builder (`organic-equations`) |
@@ -273,7 +273,7 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 | Doppler effect | Detected frequency against time, or against speed | Speed, frequency of the source, moving nearer or away | Sometimes | `exam-siren-drives-past`; built: `doppler-recreate-graph` |
 | Newton's laws | Friction against applied force | Mass and surfaces, up to the moment of slipping and after it | Sometimes | `newton-friction`; built: `friction-recreate-graph` |
 | Electrostatics | Field or force against distance, or against 1/r² | Size of the charge | Sometimes | `exam-field-distance`; built: `field-recreate-graph` |
-| Work and energy | Kinetic and potential energy against time or height | Height, mass, friction on or off | Sometimes | To choose |
+| Work and energy | Kinetic and potential energy against time or height | Height, mass, friction on or off | Sometimes | built: `slope-recreate-graph` |
 | Organic molecules | Vapour pressure against temperature; heating curve | The compound: chain length, branches, functional group | Sometimes | `heating-curve`; built: `vapour-recreate-graph` |
 | Electrochemistry | Emf against concentration; mass of an electrode against time | Concentrations; current | Sometimes | `cell-goes-flat`; built: `plating-recreate-graph` |
 | Acids and bases | pH against volume of base | Strong or weak, concentration, which one is in the burette | Rare | `indicator-choice`; built: `ph-recreate-curve` |
@@ -309,8 +309,8 @@ accepted.
 
 **Built on 27 December 2026: energy of a reaction** (`energy-recreate-graph`). A potential energy diagram. The learner sets ΔH, the
 activation energy and the catalyst; a catalyst lowers the peak by 40 kJ·mol⁻¹ and leaves ΔH as it is, so it can stand in for a
-lower activation energy. A reaction whose peak is not above the products is refused. Maxwell–Boltzmann curves and the topics
-marked "Sometimes" are still to do.
+lower activation energy. A reaction whose peak is not above the products is refused. The topics marked "Sometimes" followed on
+28 December 2026; see below.
 
 ## Items 6 to 8: what the organic questions ask
 
@@ -362,7 +362,11 @@ chain length and a methyl branch. Eighteen compounds, each with its own graph; t
 **Built on 28 December 2026: the mass of an electrode in copper refining** (`plating-recreate-graph`). The mass of one copper
 electrode against time. The learner sets which electrode is weighed (the cathode gains, the anode loses), the current (the
 gradient, from m = MIt ÷ 2F) and when the current is switched off (the line goes flat). The board now stands on the bench when
-its axis starts above zero; the Doppler graph uses this too. Next here: work and energy.
+its axis starts above zero; the Doppler graph uses this too.
+
+**Built on 28 December 2026: energy of a trolley down a slope** (`slope-recreate-graph`). Ep and Ek against the distance down a
+30° slope, from rest. The learner sets the height of the top, the mass and the friction. Ep falls from mgh to zero at the bottom;
+Ek rises as (mg sin 30° − f) × distance, so friction makes it end below mgh. With this, every "Sometimes" topic of item 5 is built.
 
 ## 6. Organic question 2: complete the table
 

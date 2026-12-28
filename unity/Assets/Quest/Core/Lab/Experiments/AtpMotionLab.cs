@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new ProjectileEquations(), () => new EnergyConstantSpeed(), () => new FieldLines(), () => new RecreateFieldGraph(), () => new MachinesAtWork(),
+            () => new ProjectileEquations(), () => new EnergyConstantSpeed(), () => new RecreateSlopeGraph(), () => new FieldLines(), () => new RecreateFieldGraph(), () => new MachinesAtWork(),
         };
     }
 }

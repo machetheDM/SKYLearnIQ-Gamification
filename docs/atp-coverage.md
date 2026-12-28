@@ -38,7 +38,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Concept | Where |
 | --- | --- |
 | Work by a constant force, positive and negative work, net work | `work-energy-incline`, `exam-energy-floor-pull`, `escape-road` |
-| Work–energy theorem on horizontal, vertical and inclined planes | `work-energy-incline`, `exam-energy-ramp-down`, `exam-energy-chute`, `exam-energy-rope-breaks`, `exam-energy-carpet-test` |
+| Work–energy theorem on horizontal, vertical and inclined planes | `work-energy-incline`, `slope-recreate-graph`, `exam-energy-ramp-down`, `exam-energy-chute`, `exam-energy-rope-breaks`, `exam-energy-carpet-test` |
 | Conservative and non-conservative forces; conservation of mechanical energy; W<sub>nc</sub> = ΔE<sub>k</sub> + ΔE<sub>p</sub> | `exam-energy-wrecking-ball`, `exam-energy-unknown-mass`, `exam-energy-chute` |
 | Power; P = Fv at a constant speed on a rough road and a rough slope | `exam-energy-constant-speed`, `power-stairs`, `exam-energy-rope-breaks` |
 | Smallest power of a pump for a borehole | `exam-energy-borehole` |
