@@ -276,7 +276,7 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 | Work and energy | Kinetic and potential energy against time or height | Height, mass, friction on or off | Sometimes | To choose |
 | Organic molecules | Vapour pressure against temperature; heating curve | The compound: chain length, branches, functional group | Sometimes | `heating-curve` |
 | Electrochemistry | Emf against concentration; mass of an electrode against time | Concentrations; current | Sometimes | `cell-goes-flat` |
-| Acids and bases | pH against volume of base | Strong or weak, concentration, which one is in the burette | Rare | `indicator-choice` |
+| Acids and bases | pH against volume of base | Strong or weak, concentration, which one is in the burette | Rare | `indicator-choice`; built: `ph-recreate-curve` |
 
 **Take care.**
 - One graph can have more than one correct setting. A v–t graph, for example, does not show the starting height unless the ball lands.
@@ -348,8 +348,12 @@ on top. A 2 kg block alone and a 1 kg block with 1 kg on top make the same graph
 
 **Built on 28 December 2026: field against 1/r²** (`field-recreate-graph`). A straight line through the origin with gradient kQ. The
 learner sets the charge, whether a neutral sphere of the same size touched it first (half the charge), and how close the probe goes
-(where the line ends). A 4 nC sphere that was touched makes the same graph as a 2 nC one. Next here: work and energy, organic vapour
-pressure, electrochemistry and the pH curve.
+(where the line ends). A 4 nC sphere that was touched makes the same graph as a 2 nC one.
+
+**Built on 28 December 2026: a titration curve** (`ph-recreate-curve`). pH against the volume of 0,1 mol·dm⁻³ NaOH, worked out from
+the balance of charges in the flask. The learner sets the acid (HCl or CH₃COOH), its concentration and its volume. A weak acid starts
+higher, rises gently with pH = pK<sub>a</sub> halfway, and has its equivalence point above 7; the steep part is where caVa = cbVb. Next
+here: work and energy, organic vapour pressure and electrochemistry.
 
 ## 6. Organic question 2: complete the table
 
