@@ -9,7 +9,7 @@ This list is for Grade 12 only. Another grade gets its own file, for example `ph
 | 1 | Chemical equilibrium | Recreate the graph: practice on Le Chatelier's principle | 26 December 2026 | Built (`equilibrium-recreate-graph`); not on the online page yet |
 | 2 | Acids and bases | A clear titration lab: instruments, end point, calculation | 26 December 2026 | Built in `titration-oxalic`: instruments, end point, the bead board of moles, and the calculation with fading help (a worked example, then gaps, then none) |
 | 3 | Acids and bases | Two-step titration: the acid left over is neutralised in a second reaction | 26 December 2026 | Built (`titration-back`): the two reactions, the bar, the calculation, and five variations of the papers: a diprotic acid, a base in excess, the pH of the excess, a sample of a larger flask, an unknown metal |
-| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`) and the pH trainer (`ph-trainer`) are done; next the titration extras. The diagnostic reports are still to read |
+| 4 | Acids and bases | A path through the whole topic, planned from the data of past papers | 26 December 2026 | Step A done on 28 December 2026 (`docs/exam-scenarios/acids-subquestions.md`), and the owner agreed the order. Step B: the excess trainer (`excess-trainer`), the pH trainer (`ph-trainer`) and the titration extras (`titration-extras`) are done; next the drill of definitions. The diagnostic reports are still to read |
 | 5 | Every topic with graphs | Recreate the graph, as in item 1: projectiles and the others | 26 December 2026 | Built: projectiles (`projectile-recreate-graph`), reaction rates (`rate-recreate-graph`), the photoelectric effect (`photoelectric-recreate-graph`), generators (`generator-recreate-graph`) and energy of a reaction (`energy-recreate-graph`): all the topics marked "Often". The topics marked "Sometimes" are still to do |
 | 6 | Organic chemistry, question 2 | Complete the table: names, formulae, series, forces, isomers | 27 December 2026 | Built: `organic-passports` (ten fields, one given, in all three ways, and names built from tiles) and `organic-draw-structure` (draw from a name, and draw isomers, with Not possible). The exam table with letters is `exam-organic-table` |
 | 7 | Organic chemistry, question 3 | Explain boiling point, melting point and vapour pressure, point by point | 27 December 2026 | Built (`organic-four-steps`): the four steps, an answer to mark, heating to see which compound boils first, help that fades, and the data round |
@@ -184,7 +184,7 @@ Every line of the guidelines on acids and bases is in one of these steps. "To ad
 | 7 | pH of strong acids and strong bases | `ph-scale`, `exam-acids-mixture`, `exam-acids-barium`, `ph-trainer` | Done: `ph-trainer` |
 | 8 | Neutralisation equations | `neutralisation` | Practice with the reactions listed in the guidelines |
 | 9 | Hydrolysis of salts | `hydrolysis-salts`, `exam-acids-cleaner`, `exam-acids-limestone` | Decide after the data |
-| 10 | Titration: indicator, end point and equivalence point, apparatus, standard solution, calculation, purity | The four titration labs | Items 2 and 3 |
+| 10 | Titration: indicator, end point and equivalence point, apparatus, standard solution, calculation, purity | The four titration labs, `titration-extras` | Items 2 and 3, and `titration-extras` |
 | 11 | Excess: concentration or pH after mixing | `exam-acids-mixture`, `exam-acids-barium`, `excess-trainer` | Done: `excess-trainer` |
 
 The path ends with **exam practice**: new questions in the proportions that the data shows, marked like the NSC, with stars for each
@@ -210,6 +210,12 @@ H₂SO₄ and Ba(OH)₂), then K<sub>w</sub> for a base, then the pH. Forwards t
 pH that the meter reads down to c, with the inverse of each step on the arrows. Questions: the ladder for Ba(OH)₂ with gaps, the pH of
 H₂SO₄ and of NaOH, c of HCl from its pH, [OH⁻] from a pH, c of Ba(OH)₂ and of H₂SO₄ from the pH, and HCl against H₂SO₄ at the same
 concentration.
+
+**Done on 28 December 2026: the titration extras** (`titration-extras`), in four parts on one bench. Diluted first: 25 cm³ of an
+acid is made up to 250 cm³ and 25 cm³ of it is titrated, so the stock is ten times the answer. Water of crystallisation: oxalic acid
+crystals are weighed, made up to 250 cm³ and titrated, for M and then x. Burette readings: the volume is final minus first. Mistakes:
+six common ones, each run on the bench, with a bar for the true volume and one for the volume with the mistake, and whether the
+answer comes out higher, lower or the same.
 
 ## 5. Every topic with graphs: recreate the graph
 
