@@ -270,7 +270,7 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 | Generators | Emf against time | Speed changes the height and the period. Field and turns change only the height. Starting position; slip rings or commutator | Often | `ac-dc-generator` |
 | Momentum | Velocity or momentum against time; force against time | Masses, velocities, contact time. The area under F–t is the impulse | Sometimes | `momentum-change`; built: `momentum-recreate-graph` |
 | Electric circuits | Potential difference against current | Emf is the intercept; internal resistance is the size of the gradient | Sometimes | `internal-resistance`; built: `circuit-recreate-graph` |
-| Doppler effect | Detected frequency against time, or against speed | Speed, frequency of the source, moving nearer or away | Sometimes | `exam-siren-drives-past` |
+| Doppler effect | Detected frequency against time, or against speed | Speed, frequency of the source, moving nearer or away | Sometimes | `exam-siren-drives-past`; built: `doppler-recreate-graph` |
 | Newton's laws | Friction against applied force | Mass and surfaces, up to the moment of slipping and after it | Sometimes | `newton-friction` |
 | Electrostatics | Field or force against distance, or against 1/r² | Size of the charge | Sometimes | `exam-field-distance` |
 | Work and energy | Kinetic and potential energy against time or height | Height, mass, friction on or off | Sometimes | To choose |
@@ -335,7 +335,12 @@ intercept and the gradient mean.
 **Built on 28 December 2026: force against time in a collision** (`momentum-recreate-graph`). The force of a wall on a 0,5 kg ball.
 The learner sets the speed before and the bounce (the area, which is the impulse) and the padding of the wall (the contact time: the
 same impulse spread over longer has a lower peak). A ball that stops from 4 m·s⁻¹ and one that bounces back from 2 m·s⁻¹ give the
-same graph, so every setting that makes the graph is right. Next here: the other topics marked "Sometimes".
+same graph, so every setting that makes the graph is right.
+
+**Built on 28 December 2026: an ambulance drives past** (`doppler-recreate-graph`). The frequency heard beside a road against time.
+The learner sets the siren (the middle of the drop), the speed (how far the frequency moves up and down) and where the listener stands
+(how sharp the drop is). Each graph has one setting. Questions on the frequency as it approaches, and the speed from the high and low
+frequencies. Next here: the other topics marked "Sometimes".
 
 ## 6. Organic question 2: complete the table
 

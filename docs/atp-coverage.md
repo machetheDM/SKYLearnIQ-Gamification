@@ -42,7 +42,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Conservative and non-conservative forces; conservation of mechanical energy; W<sub>nc</sub> = ΔE<sub>k</sub> + ΔE<sub>p</sub> | `exam-energy-wrecking-ball`, `exam-energy-unknown-mass`, `exam-energy-chute` |
 | Power; P = Fv at a constant speed on a rough road and a rough slope | `exam-energy-constant-speed`, `power-stairs`, `exam-energy-rope-breaks` |
 | Smallest power of a pump for a borehole | `exam-energy-borehole` |
-| Doppler effect with sound and ultrasound; the equation; uses | `doppler-ambulance`, `doppler-measure`, `exam-siren-drives-past`, `exam-drive-towards-siren`, `exam-train-hooter-echo` |
+| Doppler effect with sound and ultrasound; the equation; uses | `doppler-ambulance`, `doppler-measure`, `exam-siren-drives-past`, `exam-drive-towards-siren`, `exam-train-hooter-echo`, `doppler-recreate-graph` |
 | Red shift and the expanding universe | `red-shift`, `exam-star-spectra-shift` |
 | Heat of reaction, exothermic and endothermic, activation energy, energy graphs with a catalyst | `energy-profile`, `energy-recreate-graph`, `exam-rates-energy-pass` |
 | Reaction rate from data; ways to measure it | `rate-thiosulphate`, `rate-gas-syringe`, `rate-recreate-graph`, `exam-rates-mass-loss`, `exam-rates-sealed-gas` |

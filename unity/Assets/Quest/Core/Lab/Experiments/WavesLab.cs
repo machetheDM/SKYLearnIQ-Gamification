@@ -8,7 +8,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new DopplerAmbulance(), () => new DopplerMeasure(), () => new RedShift(),
+            () => new DopplerAmbulance(), () => new DopplerMeasure(), () => new RecreateDopplerGraph(), () => new RedShift(),
             () => new Photoelectric(), () => new RecreatePhotoGraph(), () => new Spectra(), () => new NightVision()
         };
     }
