@@ -268,7 +268,7 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 | Energy of a reaction | Potential energy graph; Maxwell–Boltzmann curves | Exothermic or endothermic, activation energy, catalyst, temperature. A catalyst moves the E<sub>a</sub> line; a higher temperature changes the curve | Often | `energy-profile`; built: `energy-recreate-graph`, `maxwell-recreate-graph` |
 | Photoelectric effect | E<sub>k(max)</sub> against frequency | The metal moves the intercept. The gradient is always h. Brighter light changes nothing on this graph | Often | `photoelectric` |
 | Generators | Emf against time | Speed changes the height and the period. Field and turns change only the height. Starting position; slip rings or commutator | Often | `ac-dc-generator` |
-| Momentum | Velocity or momentum against time; force against time | Masses, velocities, contact time. The area under F–t is the impulse | Sometimes | `momentum-change` |
+| Momentum | Velocity or momentum against time; force against time | Masses, velocities, contact time. The area under F–t is the impulse | Sometimes | `momentum-change`; built: `momentum-recreate-graph` |
 | Electric circuits | Potential difference against current | Emf is the intercept; internal resistance is the size of the gradient | Sometimes | `internal-resistance`; built: `circuit-recreate-graph` |
 | Doppler effect | Detected frequency against time, or against speed | Speed, frequency of the source, moving nearer or away | Sometimes | `exam-siren-drives-past` |
 | Newton's laws | Friction against applied force | Mass and surfaces, up to the moment of slipping and after it | Sometimes | `newton-friction` |
@@ -330,7 +330,12 @@ learner says what the area to the right of E<sub>a</sub> shows and why heating s
 **Built on 28 December 2026: emf and internal resistance** (`circuit-recreate-graph`). The potential difference across a battery
 against the current. The learner sets the emf (where the line meets the V axis), the internal resistance (the size of the gradient)
 and the smallest resistance of the rheostat (where the line ends). Each graph has one setting. After a match the learner says what the
-intercept and the gradient mean. Next here: the other topics marked "Sometimes".
+intercept and the gradient mean.
+
+**Built on 28 December 2026: force against time in a collision** (`momentum-recreate-graph`). The force of a wall on a 0,5 kg ball.
+The learner sets the speed before and the bounce (the area, which is the impulse) and the padding of the wall (the contact time: the
+same impulse spread over longer has a lower peak). A ball that stops from 4 m·s⁻¹ and one that bounces back from 2 m·s⁻¹ give the
+same graph, so every setting that makes the graph is right. Next here: the other topics marked "Sometimes".
 
 ## 6. Organic question 2: complete the table
 

@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new NewtonLift(), () => new NewtonFriction(), () => new NewtonSeatBelt(), () => new MomentumChange()
+            () => new NewtonLift(), () => new NewtonFriction(), () => new NewtonSeatBelt(), () => new MomentumChange(), () => new RecreateMomentumGraph()
         };
     }
 }

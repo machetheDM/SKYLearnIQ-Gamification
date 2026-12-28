@@ -14,7 +14,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | --- | --- |
 | Momentum as a vector, change in momentum, vector diagrams | `momentum-change`, `exam-ball-vectors`, `momentum-trolleys` |
 | Newton's second law as rate of change of momentum: speeding up, slowing down, turning back | `momentum-change`, `exam-air-bag`, `exam-newton-ceiling-pulley` |
-| Impulse, the impulse–momentum theorem, force–time graphs | `exam-stick-ball`, `exam-bumper-cars`, `exam-skate-throw` |
+| Impulse, the impulse–momentum theorem, force–time graphs | `exam-stick-ball`, `exam-bumper-cars`, `exam-skate-throw`, `momentum-recreate-graph` |
 | Impulse and safety: air bags, seat belts, arrestor beds | `exam-air-bag`, `newton-seat-belt`, `escape-road` |
 | Systems, internal and external forces, isolated systems | `momentum-change`, `momentum-trolleys`, `exam-bullet-block`, `exam-skate-throw` |
 | Conservation of momentum for two objects in a line | `momentum-trolleys`, `exam-cocopans`, `exam-spring-ramp`, `exam-bullet-block` |
