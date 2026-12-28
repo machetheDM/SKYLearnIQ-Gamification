@@ -74,7 +74,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Galvanic cells: ions, electrons, salt bridge, half-reactions, cell notation, emf | `galvanic-cell`, `exam-chlorine-cell`, `exam-hydrogen-cell` |
 | Emf falls to zero at equilibrium: a flat cell | `cell-goes-flat`, `exam-emf-concentration` |
 | Hydrogen half-cell and standard conditions | `exam-hydrogen-cell`, `exam-chlorine-cell` |
-| Electrolytic cells: copper(II) chloride, electroplating, refining copper, concentrated sodium chloride | `electrolysis-copper-chloride`, `copper-refining`, `electrolysis-brine`, `exam-copper-chloride`, `exam-electroplating`, `exam-impure-copper`, `exam-brine-electrolysis` |
+| Electrolytic cells: copper(II) chloride, electroplating, refining copper, concentrated sodium chloride | `electrolysis-copper-chloride`, `copper-refining`, `plating-recreate-graph`, `electrolysis-brine`, `exam-copper-chloride`, `exam-electroplating`, `exam-impure-copper`, `exam-brine-electrolysis` |
 | Practicals: internal resistance and equivalent resistance, galvanic and electrolytic cells, a simple motor | `internal-resistance`, `series-parallel`, `galvanic-cell`, `electrolysis-copper-chloride`, `dc-motor` |
 
 ## Grade 10 and 11 work in the final papers

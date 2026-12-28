@@ -65,7 +65,7 @@ namespace Quest.Lab
         {
             ambulance = Scene.Add("Ambulance", -3.2, 0, 0.6); ambulance.Scale = 0.35; listener = Scene.Add("Listener", -2.4, 0, -0.6); listener.Scale = 0.6;
             card = Scene.Label("", -2.4, 2.6, 0.3, 0.15); card.Pixels = 12;
-            board = new GraphBoard(Scene, -0.6, 0.15) { Beside = (-3.85, -1.0, -0.4, 3.2) };
+            board = new GraphBoard(Scene, -0.6, 0.15) { Beside = (-3.85, -1.0, -0.4, 3.2), Standing = true };
             siren = Choice("siren", "Siren", SirenWords, Chosen); speed = Choice("speed", "Speed of the ambulance", SpeedWords, Chosen); distance = Choice("distance", "The listener stands", DistanceWords, Chosen);
             settings = new[] { siren, speed, distance };
             var draw = Button("draw", "Drive past and draw", Draw, true); draw.Text = () => running ? "Drawing…" : "Drive past and draw";

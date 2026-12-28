@@ -275,7 +275,7 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 | Electrostatics | Field or force against distance, or against 1/r² | Size of the charge | Sometimes | `exam-field-distance`; built: `field-recreate-graph` |
 | Work and energy | Kinetic and potential energy against time or height | Height, mass, friction on or off | Sometimes | To choose |
 | Organic molecules | Vapour pressure against temperature; heating curve | The compound: chain length, branches, functional group | Sometimes | `heating-curve`; built: `vapour-recreate-graph` |
-| Electrochemistry | Emf against concentration; mass of an electrode against time | Concentrations; current | Sometimes | `cell-goes-flat` |
+| Electrochemistry | Emf against concentration; mass of an electrode against time | Concentrations; current | Sometimes | `cell-goes-flat`; built: `plating-recreate-graph` |
 | Acids and bases | pH against volume of base | Strong or weak, concentration, which one is in the burette | Rare | `indicator-choice`; built: `ph-recreate-curve` |
 
 **Take care.**
@@ -357,7 +357,12 @@ higher, rises gently with pH = pK<sub>a</sub> halfway, and has its equivalence p
 **Built on 28 December 2026: vapour pressure and boiling point** (`vapour-recreate-graph`). The vapour pressure of an organic liquid
 against temperature, with the line at 101,3 kPa. The learner sets the series (alkane, aldehyde or alcohol: the kind of force), the
 chain length and a methyl branch. Eighteen compounds, each with its own graph; the hints go from the biggest effect to the smallest.
-Next here: work and energy, and electrochemistry.
+
+
+**Built on 28 December 2026: the mass of an electrode in copper refining** (`plating-recreate-graph`). The mass of one copper
+electrode against time. The learner sets which electrode is weighed (the cathode gains, the anode loses), the current (the
+gradient, from m = MIt ÷ 2F) and when the current is switched off (the line goes flat). The board now stands on the bench when
+its axis starts above zero; the Doppler graph uses this too. Next here: work and energy.
 
 ## 6. Organic question 2: complete the table
 
