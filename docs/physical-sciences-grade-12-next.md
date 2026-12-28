@@ -272,7 +272,7 @@ Build the graph screen, the matching and the hints **once**, with item 1, so tha
 | Electric circuits | Potential difference against current | Emf is the intercept; internal resistance is the size of the gradient | Sometimes | `internal-resistance`; built: `circuit-recreate-graph` |
 | Doppler effect | Detected frequency against time, or against speed | Speed, frequency of the source, moving nearer or away | Sometimes | `exam-siren-drives-past`; built: `doppler-recreate-graph` |
 | Newton's laws | Friction against applied force | Mass and surfaces, up to the moment of slipping and after it | Sometimes | `newton-friction`; built: `friction-recreate-graph` |
-| Electrostatics | Field or force against distance, or against 1/r² | Size of the charge | Sometimes | `exam-field-distance` |
+| Electrostatics | Field or force against distance, or against 1/r² | Size of the charge | Sometimes | `exam-field-distance`; built: `field-recreate-graph` |
 | Work and energy | Kinetic and potential energy against time or height | Height, mass, friction on or off | Sometimes | To choose |
 | Organic molecules | Vapour pressure against temperature; heating curve | The compound: chain length, branches, functional group | Sometimes | `heating-curve` |
 | Electrochemistry | Emf against concentration; mass of an electrode against time | Concentrations; current | Sometimes | `cell-goes-flat` |
@@ -344,8 +344,12 @@ frequencies.
 
 **Built on 28 December 2026: friction against the pull** (`friction-recreate-graph`). Friction rises with the pull, drops when the
 block slips, and stays flat. The learner sets the block, the surface (the ratio of the peak to the flat part is μs ÷ μk) and a mass
-on top. A 2 kg block alone and a 1 kg block with 1 kg on top make the same graph, because only N counts. Next here: the other topics
-marked "Sometimes".
+on top. A 2 kg block alone and a 1 kg block with 1 kg on top make the same graph, because only N counts.
+
+**Built on 28 December 2026: field against 1/r²** (`field-recreate-graph`). A straight line through the origin with gradient kQ. The
+learner sets the charge, whether a neutral sphere of the same size touched it first (half the charge), and how close the probe goes
+(where the line ends). A 4 nC sphere that was touched makes the same graph as a 2 nC one. Next here: work and energy, organic vapour
+pressure, electrochemistry and the pH curve.
 
 ## 6. Organic question 2: complete the table
 

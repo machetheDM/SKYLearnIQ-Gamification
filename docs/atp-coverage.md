@@ -88,7 +88,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Universal gravitation; mass and weight; weight on other planets; weightlessness | `exam-newton-gravitation`, `newton-lift` |
 | Coulomb's law in a line and at a right angle | `exam-three-in-line`, `exam-corner-charges`, `exam-hanging-share`, `exam-thread-angle` |
 | Field lines of one charge, two charges and a charged sphere | `field-lines`, `exam-field-pattern` |
-| Electric field at a point, for up to three charges in a line | `exam-zero-field`, `exam-field-distance`, `exam-floating-sphere` |
+| Electric field at a point, for up to three charges in a line | `exam-zero-field`, `exam-field-distance`, `exam-floating-sphere`, `field-recreate-graph` |
 | Ohm's law; ohmic and non-ohmic conductors | `ohms-law-lamp`, `exam-circuit-lamp-switch` |
 | Power, energy, the kilowatt hour and the cost of electricity | `exam-circuit-rated-bulbs`, `exam-kettle-and-heater` |
 | Balanced equations; atoms and mass are conserved | `conservation-of-mass`, `exam-organic-flow` |
