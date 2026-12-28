@@ -37,9 +37,9 @@ namespace Quest.Lab
         static string Letter(int k) => ((char)('A' + k)).ToString();
         static bool Vowel(int k) => k == 0 || k == 4 || k == 8;
         static int Consonants(int n) => Enumerable.Range(0, n).Count(k => !Vowel(k));
-        /// <summary>The rules of question 1.3, without the rule about repeats.</summary>
+        /// <summary>The rules of question 1.4, without the rule about repeats.</summary>
         bool Strict(int row, int key) => row == 0 ? !Vowel(key) : row == 1 ? key != no1 && key != no2 : row < 4 || key % 2 == (odd ? 1 : 0);
-        /// <summary>What Naledi remembers in question 1.7.</summary>
+        /// <summary>What Naledi remembers in question 1.8.</summary>
         bool Remembered(int row, int key) => row == 0 ? key == 2 : row == 1 ? key >= limit : row == 3 ? key == third : row < 4 || key % 2 == (evenEnd ? 0 : 1);
 
         protected override void Build()
@@ -61,7 +61,7 @@ namespace Quest.Lab
             Ask(); Read("Code", () => string.Join(" ", pick.Select((p, r) => p < 0 ? "–" : r == 0 ? Letter(p) : $"{p}")));
             Formula = () => formula ?? "`\"codes\" = ? * ? * ? * ? * ?`"; Clear("Press one key in each row to make a code. Then change the rule for the digits."); Pose(9);
         }
-        /// <summary>How many first digits are possible in question 1.7, even or odd.</summary>
+        /// <summary>How many first digits are possible in question 1.8, even or odd.</summary>
         int Firsts(bool even) => Enumerable.Range(limit, 10 - limit).Count(k => k != third && k % 2 == 0 == even);
 
         // ---- the keys
@@ -108,9 +108,16 @@ namespace Quest.Lab
                 Working = () => new[] { $"`{letters} * 10 * 10 * 10 * 10`", $"`= {N(any)}`" }, Show = Look("How many keys can you choose from in each row? Press the same digit in two rows: may you do that?", true),
                 Prove = Look("Digits may repeat, so no key sinks. Multiply the numbers at the end of the rows.", true, $"`{letters} * 10^4 = {N(any)}`", null, -1, (0, 1), (1, one), (2, 3), (3, one), (4, one))
             });
+            Questions.Add(new Question
+            {
+                Number = "1.2", Concept = "A probability from equal chances", Marks = 1, Level = 1, Ask = "Digits may be repeated, as in 1.1. What is the probability that a code starts with the letter A? Give a fraction.", Reply = Reply.Exact(new Fraction(1, letters)),
+                Slips = { new Slip { Code = "one-in-26", Typed = () => "1/26", Help = $"Only the first {letters} letters of the alphabet are used." }, new Slip { Code = "count-not-probability", Typed = () => $"{any / letters}", Help = "That is the number of codes that start with A. Divide it by the number of all the codes." } },
+                Working = () => new[] { $"Each of the {letters} letters has the same chance, and the digits don't matter: `P(A) = 1/{letters}`", $"Or: `{N(any / letters)}/{N(any)} = 1/{letters}`" },
+                Show = Look("Look at the row of the letter. How many keys can the computer choose from, and how many of them are A?", true)
+            });
             Questions.Add(noRepeat = new Question
             {
-                Number = "1.2", Concept = "Count codes without repeats", Marks = 2, Level = 2, Uses = new[] { "rule" }, Ask = "How many different codes are possible if no digit may be repeated?", Reply = Reply.Exact($"{differ}"),
+                Number = "1.3", Concept = "Count codes without repeats", Marks = 2, Level = 2, Uses = new[] { "rule" }, Ask = "How many different codes are possible if no digit may be repeated?", Reply = Reply.Exact($"{differ}"),
                 Slips = { new Slip { Code = "used-repeats", Typed = () => $"{any}", Help = "That is right if digits may repeat. How many digits are left after the first one?" }, new Slip { Code = "letter-forgotten", Typed = () => "5040", Help = "That counts the four digits. Which letters can stand in front of them?" }, new Slip { Code = "letter-as-digit", Typed = () => $"{letters * 3024}", Help = "The letter does not use up a digit. How many choices are there for the first digit?" } },
                 Working = () => new[] { $"`{letters} * 10 * 9 * 8 * 7`", $"`= {N(differ)}`" }, Show = Look("Press a digit. What happens to the same digit in the other rows?", false),
                 Prove = Look("Now fill the rows from the top. Before you press, count the keys that stand out: one less in each next row.", false, $"`{letters} * 10 * 9 * 8 * 7 = {N(differ)}`")
@@ -118,7 +125,7 @@ namespace Quest.Lab
             int l1 = Enumerable.Range(0, letters).First(k => !Vowel(k)); int last = odd ? 7 : 4;
             Questions.Add(strict = new Question
             {
-                Number = "1.3", Concept = "Fill the places with rules first", Marks = 4, Level = 3, Ask = $"The library makes new rules. The letter may not be a vowel ({list}). The first digit may not be {banned}. The last digit must be {kind}. No digit may be repeated. How many different codes are possible now?", Reply = Reply.Exact($"{strictly}"),
+                Number = "1.4", Concept = "Fill the places with rules first", Marks = 4, Level = 3, Ask = $"The library makes new rules. The letter may not be a vowel ({list}). The first digit may not be {banned}. The last digit must be {kind}. No digit may be repeated. How many different codes are possible now?", Reply = Reply.Exact($"{strictly}"),
                 Slips =
                 {
                     new Slip { Code = "rule-place-last", Typed = () => $"{c * (10 - b) * 9 * 8 * 5}", Help = "The last digit uses up a digit too. Fill the last place before the other digits." }, new Slip { Code = "vowels-counted", Typed = () => $"{letters * (9 - b) * 8 * 7 * 5}", Help = "Which letters are not vowels?" },
@@ -131,16 +138,16 @@ namespace Quest.Lab
             double Typed(Question q, long right) => q.Missed ? q.TypedValue : right; bool Count(double v) => v >= 1 && v < 1e7 && v == Math.Floor(v); var part = new Fraction(strictly, differ);
             Questions.Add(new Question
             {
-                Number = "1.4", Concept = "Probability from two counts", Marks = 2, Level = 2, Ask = "The computer chooses a code in which no digit is repeated, as in 1.2. What is the probability that this code follows all the rules of 1.3?", Reply = Reply.Exact(part, rounded: 2),
+                Number = "1.5", Concept = "Probability from two counts", Marks = 2, Level = 2, Ask = "The computer chooses a code in which no digit is repeated, as in 1.3. What is the probability that this code follows all the rules of 1.4?", Reply = Reply.Exact(part, rounded: 2),
                 Slips = { new Slip { Code = "wrong-sample-space", Typed = () => new Fraction(strictly, any).ToString(), Help = "The computer chooses only from codes without repeated digits. How many are there?" }, new Slip { Code = "upside-down", Typed = () => new Fraction(differ, strictly).ToString(), Help = "A probability is never more than 1." } },
                 Follow = () => { double top = Typed(strict, strictly), under = Typed(noRepeat, differ); return Count(top) && Count(under) && top <= under && (top != strictly || under != differ) ? Reply.Exact(new Fraction((long)top, (long)under), rounded: 2) : null; },
-                Working = () => new[] { $"`P = {N(strictly)}/({N(differ)})`", $"`= {part}`" }, Show = Look("All the codes of 1.2 can be chosen. Only some of them follow the rules of 1.3.", false),
-                Prove = Look($"Of the {N(differ)} codes of 1.2, only {N(strictly)} follow the rules of 1.3.", false, $"`P = {N(strictly)}/({N(differ)}) = {part}`", Strict, -1, (0, l1), (4, last))
+                Working = () => new[] { $"`P = {N(strictly)}/({N(differ)})`", $"`= {part}`" }, Show = Look("All the codes of 1.3 can be chosen. Only some of them follow the rules of 1.4.", false),
+                Prove = Look($"Of the {N(differ)} codes of 1.3, only {N(strictly)} follow the rules of 1.4.", false, $"`P = {N(strictly)}/({N(differ)}) = {part}`", Strict, -1, (0, l1), (4, last))
             });
             long exactly = letters * 4L * 729;
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Exactly one of a digit", Marks = 3, Level = 3, Ask = $"Digits may be repeated again, as in 1.1. How many codes have exactly one {one} in them?", Reply = Reply.Exact($"{exactly}"),
+                Number = "1.6", Concept = "Exactly one of a digit", Marks = 3, Level = 3, Ask = $"Digits may be repeated again, as in 1.1. How many codes have exactly one {one} in them?", Reply = Reply.Exact($"{exactly}"),
                 Slips = { new Slip { Code = "one-place-only", Typed = () => $"{letters * 729}", Help = $"That counts the codes with the {one} in one fixed place. Where else can it stand?" }, new Slip { Code = "at-least-one", Typed = () => $"{letters * 4000}", Help = $"With 10 choices for the other places, a second {one} can come in." }, new Slip { Code = "letter-forgotten", Typed = () => "2916", Help = "Which letters can stand in front of the digits?" }, new Slip { Code = "used-no-repeats", Typed = () => $"{letters * 4 * 504}", Help = "The other digits may be repeated." } },
                 Working = () => new[] { $"The {one} can stand in 4 places.", "Each of the other three digits has 9 choices.", $"`{letters} * 4 * 9 * 9 * 9 = {N(exactly)}`" },
                 Show = Look($"First choose a row for the {one}. Then look at the other three rows. Which digits may stand there?", true),
@@ -149,8 +156,8 @@ namespace Quest.Lab
             var rise = new Fraction(100 * (c2 - c), c);
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "Percentage increase of a count", Marks = 2, Level = 3, Unit = "%", Ask = $"The library buys more lockers. Now the letter may be one of the first {more} letters of the alphabet, A to {Letter(more - 1)}. The rules of 1.3 stay the same. By what percentage does the number of codes of 1.3 increase? Round to ONE decimal place if you need to.",
-                Reply = Reply.Exact(rise, rounded: 1), Slips = { new Slip { Code = "vowels-counted", Typed = () => Fixed(100.0 * (more - letters) / letters, 1), Help = "Which of the letters are allowed by the rules of 1.3?" }, new Slip { Code = "new-as-percentage", Typed = () => Fixed(100.0 * c2 / c, 1), Help = "That is the new number as a percentage of the old one. How much is the increase?" }, new Slip { Code = "divided-by-new", Typed = () => Fixed(100.0 * (c2 - c) / c2, 1), Help = "Compare the increase with the old number, not with the new one." } },
+                Number = "1.7", Concept = "Percentage increase of a count", Marks = 2, Level = 3, Unit = "%", Ask = $"The library buys more lockers. Now the letter may be one of the first {more} letters of the alphabet, A to {Letter(more - 1)}. The rules of 1.4 stay the same. By what percentage does the number of codes of 1.4 increase? Round to ONE decimal place if you need to.",
+                Reply = Reply.Exact(rise, rounded: 1), Slips = { new Slip { Code = "vowels-counted", Typed = () => Fixed(100.0 * (more - letters) / letters, 1), Help = "Which of the letters are allowed by the rules of 1.4?" }, new Slip { Code = "new-as-percentage", Typed = () => Fixed(100.0 * c2 / c, 1), Help = "That is the new number as a percentage of the old one. How much is the increase?" }, new Slip { Code = "divided-by-new", Typed = () => Fixed(100.0 * (c2 - c) / c2, 1), Help = "Compare the increase with the old number, not with the new one." } },
                 Working = () => new[] { $"The new number is `{c2} * {9 - b} * 8 * 7 * 5 = {N(strictly / c * c2)}`. Only the choices for the letter change.", $"`\"increase\" = ({c2} - {c})/{c} * 100 {(rise.IsWhole ? "=" : "≈")} {Num(rise.Value, 1)}`%" },
                 Show = Look("In which rows of keys does the number of choices change? In which rows does it stay the same?", false),
                 Prove = Look($"There are {c2} letters that may be used, and there were {c}. The other rows did not change.", false, $"`({c2} - {c})/{c} * 100 {(rise.IsWhole ? "=" : "≈")} {Num(rise.Value, 1)}`%", Strict, more)
@@ -158,7 +165,7 @@ namespace Quest.Lab
             int fe = Firsts(true), fo = Firsts(false), left = third % 2 == 0 == evenEnd ? 4 : 5, same = evenEnd ? fe : fo, other = evenEnd ? fo : fe, tries = 7 * (same * (left - 1) + other * left); string not = evenEnd ? "odd" : "even"; int start = Enumerable.Range(limit, 10 - limit).First(k => k != third && k % 2 == 0 == evenEnd);
             Questions.Add(new Question
             {
-                Number = "1.7", Concept = "Two cases for one code", Marks = 4, Level = 4, Ask = $"Naledi forgot her code. She remembers that the letter is C, that no digit is repeated, that the third digit is {third} and that the last digit is {ends}. The four digits make a number greater than {N(limit * 1000)}. She tries one code that fits. What is the probability that the locker opens? Give a fraction.", Reply = Reply.Exact(new Fraction(1, tries), rounded: 4),
+                Number = "1.8", Concept = "Two cases for one code", Marks = 4, Level = 4, Ask = $"Naledi forgot her code. She remembers that the letter is C, that no digit is repeated, that the third digit is {third} and that the last digit is {ends}. The four digits make a number greater than {N(limit * 1000)}. She tries one code that fits. What is the probability that the locker opens? Give a fraction.", Reply = Reply.Exact(new Fraction(1, tries), rounded: 4),
                 Slips =
                 {
                     new Slip { Code = "count-for-probability", Typed = () => $"{tries}", Help = "That is the number of codes that fit. Only one of them opens the locker." }, new Slip { Code = "no-cases", Typed = () => $"1/{7 * (fe + fo) * left}", Help = $"If the first digit is {ends}, how many {ends} digits are left for the last place?" },

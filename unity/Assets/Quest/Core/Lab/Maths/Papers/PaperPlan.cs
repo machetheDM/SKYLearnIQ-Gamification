@@ -86,7 +86,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Calculus, "exam-calculus-first-principles", "1.1:2:2<1.3 1.2:2:2<1.1 1.3:1:1<1.2 2:5:3 3:4:2 4:3:3<1.3 5:2:3<2"),
             new Plan(MathsTopic.Calculus, "exam-calculus-rules", "1.1:3:1 1.2:3:2 1.3:3:2 1.4:4:3 2:3:2<1.1 3.1:3:4<2 3.2:1:2<3.1"),
             new Plan(MathsTopic.Calculus, "exam-calculus-tangent-road", "1:2:1 2:3:2 3:5:3<2 4:2:2<2 5:4:3<2 6:3:4<2,5"),
-            new Plan(MathsTopic.Calculus, "exam-calculus-cubic-graph", "1:4:2 2:3:2 3:4:3<1,2 4:3:2 5:3:3<3,4 6:3:4<3"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-cubic-graph", "1:4:2 2:2:1 3:3:2 4:4:3<1,3 5:3:2 6:3:3<4,5 7:3:4<4"),
             new Plan(MathsTopic.Calculus, "exam-calculus-cubic-concave", "1:2:1 2:4:2 3:2:2 4:4:2 5:3:3<4 6:6:3"),
             new Plan(MathsTopic.Calculus, "exam-calculus-derivative-graph", "1:2:2 2:1:2 3:2:2 4:2:2<3 5:4:3<1,2 6:5:3 7:3:4<6"),
             new Plan(MathsTopic.Calculus, "exam-calculus-motion", "1.1:1:1 1.2:2:2 1.3:3:2 1.4:2:2 1.5:4:4<1.3 2.1:3:2 2.2:5:3"),
@@ -98,7 +98,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Calculus, "exam-calculus-shifted-cubic", "1:2:1 2:1:1 3:1:1 4:1:1<3 5:3:2<1 6:5:3<1 7:3:4 8:4:3"),
             // Probability
             new Plan(MathsTopic.Probability, "exam-probability-venn-sports", "1:1:1 2:3:2<1 3:3:3<2 4:2:2<3 5:2:2<3 6.1:3:2<3 6.2:2:3<6.1 7:3:4<6.2"),
-            new Plan(MathsTopic.Probability, "exam-probability-pin-codes", "1:2:1 2:2:2 3:4:3 4:2:2<2,3 5:3:3<1 6:2:3<3 7:4:4"),
+            new Plan(MathsTopic.Probability, "exam-probability-pin-codes", "1:2:1 2:1:1<1 3:2:2 4:4:3 5:2:2<3,4 6:3:3<1 7:2:3<4 8:4:4"),
             new Plan(MathsTopic.Probability, "exam-probability-table", "1:1:1 2:3:2<1 3:3:2<2 4:2:1<2 5.1:1:2 5.2:2:2<5.1 5.3:2:3<5.2 6:5:4"),
             new Plan(MathsTopic.Probability, "exam-probability-bag-tree", "1:3:2 2:3:2<1 3:3:3 4:1:1 5.1:2:3 5.2:4:4<5.1 5.3:2:2<5.2"),
             new Plan(MathsTopic.Probability, "exam-probability-events", "1:2:2 2.1:1:1 2.2:3:3 2.3:2:3<2.2 2.4:2:3<2.2 3.1:3:3 3.2:3:2<3.1 3.3:3:4<3.2"),

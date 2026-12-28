@@ -58,7 +58,7 @@ namespace Quest.Lab
             cut = plane.Spot(Mine, 0, Cut, $"`(0 ; {Cut})`", 0); bend = plane.Spot("7C3AED", Bend.Value, F(Bend).Value, $"`x = {Bend}`", 0); walker = plane.Spot("7C3AED", 0, 0); walker.Pixels = 7; nameF = plane.Name("`f`", 0, 0, 0); nameUp = plane.Name("concave up", 0, 0, 0, Up); nameDown = plane.Name("concave down", 0, 0, 0, Down);
             ship = Scene.Add("AnalyticalShip"); Country();
 
-            mode = Choice("mode", "What do you want to do?", new[] { "Draw the graph", "Walk along the graph", "Change the sea level" }, () => { Clear(); if (!Seen && mode.Index > 0) Message = "The fog is still there. Answer questions 1.1, 1.2 and 1.3 first."; });
+            mode = Choice("mode", "What do you want to do?", new[] { "Draw the graph", "Walk along the graph", "Change the sea level" }, () => { Clear(); if (!Seen && mode.Index > 0) Message = "The fog is still there. Answer questions 1.1, 1.3 and 1.4 first."; });
             point = Choice("point", "Which point do you move?", Letters, Pick); point.Visible = () => Drawing;
             px = Slider("px", "`x`", Math.Ceiling(x0 * 4) / 4, Math.Floor(x1 * 4) / 4, 0.25, 0, "", () => Put(point.Index, px.Value, gy[point.Index])); py = Slider("py", "`y`", Math.Ceiling(y0), Math.Floor(y1), 1, 0, "", () => Put(point.Index, gx[point.Index], py.Value)); px.Visible = () => Drawing; py.Visible = () => Drawing && point.Index > 2;
             x = Slider("x", "Your place, at `x`", Math.Ceiling(x0 * 4) / 4, Math.Floor(x1 * 4) / 4, 0.25, r[1]); x.Visible = () => mode.Index == 1 && Seen; k = Slider("k", "The sea level, `k`", Math.Ceiling(y0), Math.Floor(y1), 1, 0, "m"); k.Visible = () => mode.Index == 2 && Seen; k.Format = v => count.Closed ? $"{Text.Num(v)} m" : "?";
@@ -68,7 +68,7 @@ namespace Quest.Lab
             Formula = () => mode.Index == 2 && Seen ? $"`f(x) = {(count.Closed ? $"col(7DB4FF ; {Num(k.Value)})" : "col(7DB4FF ; k)")}`" : $"`f(x) = {TextF}`";
             Read("The point", () => mode.Index == 0 ? (Drawing ? $"`{Letters[point.Index]}({Num(gx[point.Index])} ; {Num(gy[point.Index])})`" : "–") : !Seen ? "?" : mode.Index == 1 ? $"`({Num(x.Value)} ; {Num(F(x.Value), 2)})`" : "–");
             Read("Shorelines", () => mode.Index == 2 && Seen ? Shores(k.Value) : "–");
-            Message = "This is your drawing paper in the fog. Do questions 1.1 and 1.2 first. Then drag the points A to E to the right places.";
+            Message = "This is your drawing paper in the fog. Do questions 1.1 and 1.3 first. Then drag the points A to E to the right places.";
         }
 
         /// <summary>The fog goes away when the drawing and the work before it are done. Until then the ground would give the answers.</summary>
@@ -137,9 +137,16 @@ namespace Quest.Lab
                 },
                 Show = Look(0, "At A, B and C the height of the ground is 0. Test small whole numbers such as 1, −1, 2 and −2 in the equation, until one of them gives 0. Then you have a factor."), Prove = Look(0, "Drag A, B and C to these places on the x-axis. They are the shorelines in the fog.")
             });
+            Questions.Add(new Question
+            {
+                Number = "1.2", Concept = "Derivative of a cubic", Marks = 2, Level = 1, Ask = "Determine `f'(x)`.", Reply = Reply.Expression($"f'(x) = {TextD}"),
+                Slips = { new Slip { Code = "constant-stays", Typed = () => Poly("x", 3 * s, -2 * s * Sum1, s * Sum2 + Cut), Help = $"The derivative of a constant such as `{Cut}` is 0." }, new Slip { Code = "power-not-lower", Typed = () => Poly("x", 3 * s, -2 * s * Sum1, s * Sum2, 0), Help = "Multiply by the power, and then make the power 1 less." } },
+                Working = () => new[] { $"`f'(x) = {TextD}`. Multiply each term by its power, and make the power 1 less. The constant falls away." },
+                Show = Look(0, "The derivative gives the gradient of the ground at every `x`. You will need it for the turning points."), Prove = Look(0, "Where `f'(x) = 0`, the ground is level: at the turning points.")
+            });
             Questions.Add(turns = new Question
             {
-                Number = "1.2", Concept = "The x-coordinates of the turning points", Marks = 3, Level = 2, Ask = "Calculate the `x`-coordinates of the turning points D and E.",
+                Number = "1.3", Concept = "The x-coordinates of the turning points", Marks = 3, Level = 2, Ask = "Calculate the `x`-coordinates of the turning points D and E.",
                 Reply = Reply.Values(wide, rounded: 2),
                 Slips =
                 {
@@ -151,7 +158,7 @@ namespace Quest.Lab
             });
             Questions.Add(draw = new Question
             {
-                Number = "1.3", Concept = "Draw the graph of a cubic", Marks = 4, Level = 3, Uses = new[] { "point", "px", "py" },
+                Number = "1.4", Concept = "Draw the graph of a cubic", Marks = 4, Level = 3, Uses = new[] { "point", "px", "py" },
                 Ask = $"Draw the graph of `f`. Drag A, B, C, D and E to the right places in the scene, or use the sliders. Given: where the `x`-coordinate of a turning point is not a whole number, its `y`-coordinate is `{Y(V)}`, correct to two decimal places. Put each point as near as you can.",
                 Check = Drawn, Solve = () => { mode.Index = 0; for (int i = 0; i < 3; i++) { gx[i] = r[i]; gy[i] = 0; } for (int i = 0; i < 2; i++) { gx[3 + i] = Math.Round(Turns[i].Value * 4) / 4; gy[3 + i] = Math.Round(F(Turns[i]).Value); } Pick(); },
                 Why = $"The intercepts are {r[0]}, {r[1]} and {r[2]}. `f({W}) = {Y(W)}`, so the turning points are `D({Turns[0]} ; {Y(Turns[0])})` and `E({Turns[1]} ; {Y(Turns[1])})`.".Replace("are -", "are −").Replace(", -", ", −").Replace("and -", "and −"),
@@ -159,7 +166,7 @@ namespace Quest.Lab
             });
             Questions.Add(shape = new Question
             {
-                Number = "1.4", Concept = "Where a cubic is concave up or down", Marks = 3, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` is `f` concave {bow}?",
+                Number = "1.5", Concept = "Where a cubic is concave up or down", Marks = 3, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` is `f` concave {bow}?",
                 Reply = Reply.Interval($"x {(right ? ">" : "<")} {Bend}", rounded: 2),
                 Slips =
                 {
@@ -172,7 +179,7 @@ namespace Quest.Lab
             string Product() => Signs(r.Select(v => (double)v).ToArray(), Bend.Value, 1);
             Questions.Add(product = new Question
             {
-                Number = "1.5", Concept = "Where f and its second derivative have opposite signs", Marks = 3, Level = 3, Uses = new[] { "x" }, Ask = "Use your graph to determine the values of `x` for which `f(x) * f''(x) < 0`.",
+                Number = "1.6", Concept = "Where f and its second derivative have opposite signs", Marks = 3, Level = 3, Uses = new[] { "x" }, Ask = "Use your graph to determine the values of `x` for which `f(x) * f''(x) < 0`.",
                 Reply = Reply.Interval(Product(), rounded: 2), Follow = FollowProduct,
                 Slips =
                 {
@@ -190,7 +197,7 @@ namespace Quest.Lab
             string lowest = $"{F(Turns.OrderBy(t => F(t).Value).First())}", highest = $"{F(Turns.OrderBy(t => F(t).Value).Last())}", LowY = Y(Turns.OrderBy(t => F(t).Value).First()), HighY = Y(Turns.OrderBy(t => F(t).Value).Last());
             Questions.Add(count = new Question
             {
-                Number = "1.6", Concept = "Number and signs of the roots of f(x) = k", Marks = 3, Level = 4, Uses = new[] { "k" }, Ask = $"Long ago the sea level was more than 100 m lower than now. Suppose that the sea level changes to `y = k`. Then the shorelines are where `f(x) = k`. For which values of `k` does `f(x) = k` have {kinds}?",
+                Number = "1.7", Concept = "Number and signs of the roots of f(x) = k", Marks = 3, Level = 4, Uses = new[] { "k" }, Ask = $"Long ago the sea level was more than 100 m lower than now. Suppose that the sea level changes to `y = k`. Then the shorelines are where `f(x) = k`. For which values of `k` does `f(x) = k` have {kinds}?",
                 Reply = Reply.Interval(top ? $"{Cut} < k < {highest}" : $"{lowest} < k < {Cut}", rounded: 2),
                 Slips =
                 {
@@ -232,7 +239,7 @@ namespace Quest.Lab
             if (mode.Index != 0) return Verdict.Unread("Choose \"Draw the graph\" first.");
             bool Cuts(double[] at) => at != null && at.Length == 3 && Enumerable.Range(0, 3).All(i => Math.Abs(gx[i] - at[i]) < 0.13); bool Turn(int i, double[] at) => at != null && at.Length == 2 && Math.Abs(gx[3 + i] - at[i]) < 0.3 && Math.Abs(gy[3 + i] - F(at[i])) < 2.1;
             double[] zeros = r.Select(v => (double)v).ToArray(), tops = Turns.Select(t => t.Value).ToArray(), myZeros = Own(roots, zeros), myTops = Own(turns, tops); bool a = Cuts(zeros) || Cuts(myZeros), d = Turn(0, tops) || Turn(0, myTops), e = Turn(1, tops) || Turn(1, myTops);
-            if (a && d && e) return Verdict.Right(Cuts(zeros) && Turn(0, tops) && Turn(1, tops) ? "" : "This is the graph for your own answers to 1.1 and 1.2."); double part = (a ? 0.5 : 0) + (d ? 0.25 : 0) + (e ? 0.25 : 0);
+            if (a && d && e) return Verdict.Right(Cuts(zeros) && Turn(0, tops) && Turn(1, tops) ? "" : "This is the graph for your own answers to 1.1 and 1.3."); double part = (a ? 0.5 : 0) + (d ? 0.25 : 0) + (e ? 0.25 : 0);
             if (gy[3] * s < 0 && gy[4] * s > 0) return Verdict.Wrong("upside-down", $"Your graph is upside down. The number in front of `x^3` is {(s > 0 ? "positive" : "negative")}. So does the graph go up or down on the far right?", part);
             return !a ? Verdict.Wrong("intercepts", "Look at A, B and C again. They must stand at your answers to question 1.1.", part) : Verdict.Wrong("turning-points", $"A, B and C are right. Look at {(d ? "E" : e ? "D" : "D and E")} again: both the `x`-coordinate and the height count.", part);
         }

@@ -66,7 +66,7 @@ public static partial class LabTests
                 double s = strict * Letters(L, true); Close(A("Count codes with repeats"), L * 10000, 0, at + "1.1"); Close(A("Count codes without repeats"), L * free, 0, at + "1.2"); Close(A("Fill the places with rules first"), s, 0, at + "1.3"); Close(A("Probability from two counts"), s / (L * free), 1e-12, at + "1.4"); Close(A("Exactly one of a digit"), L * single, 0, at + "1.5");
                 double grown = strict * Letters(more, true); Is(grown > s, at + "more letters"); Close(A("Percentage increase of a count"), (grown / s - 1) * 100, 1e-9, at + "1.6"); Close(A("Two cases for one code"), 1.0 / fits, 1e-12, at + "1.7");
                 foreach (var q in b.E.Questions) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, $"{at}the slip {slip.Code} of {q.Number} is marked right");
-                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 19, at + $"{b.E.Got} of {b.E.Total}");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 20, at + $"{b.E.Got} of {b.E.Total}");
             }
         });
         yield return ("exam-probability-pin-codes: the keys that stand out are the choices, and wrong counts are followed through", () =>
