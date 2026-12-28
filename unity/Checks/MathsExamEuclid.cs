@@ -20,6 +20,21 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("maths euclid: learners pick every accepted reason of section 4.1 as a right answer somewhere", () =>
+        {
+            var picked = new HashSet<string>();
+            void Add(Question q)
+            {
+                if (q.Gaps != null && q.Gaps.Heads.Last() == "Reason") for (int i = 0; i < q.Gaps.All.Length; i++) if (q.Gaps.Rows.Any(row => Gaps.Columns(row).Last() == $"[{i}]")) picked.Add(q.Gaps.All[i].Options[q.Gaps.All[i].Right]);
+                if (q.Gaps == null && q.Steps == null && q.Reply == null && q.Options.Length > 1 && q.Options.All(EuclidReason.Accepted)) picked.Add(q.Options[q.Right]);
+            }
+            foreach (var make in Catalogue.All.Where(m => m().Topic == MathsTopic.Euclid)) for (int seed = 1; seed <= 6; seed++) { var e = make(); e.Start(seed); foreach (var q in e.Questions) { q.Show?.Invoke(); Add(q); } }
+            // Still only in worked answers. Take a reason off this list when a learner can pick it (docs/maths-portions.md).
+            var notYet = new[] { EuclidReason.AdjSupp, EuclidReason.Pythagoras, EuclidReason.ConversePythagoras, EuclidReason.SidesInProp, EuclidReason.EqualBases, EuclidReason.TanDiameter, EuclidReason.EqualCircles };
+            var missing = EuclidReason.Section41.Where(r => !picked.Contains(r) && !notYet.Contains(r)).ToList();
+            Is(missing.Count == 0, $"{missing.Count} reasons are never a right answer to pick: " + string.Join(" / ", missing));
+            foreach (var r in notYet) Is(!picked.Contains(r), $"'{r}' can be picked now: take it off the list notYet");
+        });
         yield return ("exam-euclid-chord-lengths: the lengths are right when the circle is searched for them", () =>
         {
             // How far from the centre is the chord of this width in a circle with radius r? Halve the interval, without Pythagoras.

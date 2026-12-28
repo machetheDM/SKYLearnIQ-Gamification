@@ -145,10 +145,11 @@ namespace Quest.Lab
                 Number = "1.5", Concept = "Proof: parallel lines in a circle with two tangents", Marks = 4, Level = 3, Ask = "Prove that `DB || OS`. Fill the gaps.",
                 Gaps = new Gaps
                 {
-                    Rows = new[] { "`A hat(B) D = 90°` | [0]", $"`OA = OB` and `SA = SB` | {R.Radii}; {R.Tangents}", "`:.` AOBS is a [1]. |", "`:. A hat(M) O = 90°` | [2]", "`:. A hat(M) O = A hat(B) D` | both 90°", "`:. DB || OS` | [3]" },
+                    Rows = new[] { "`A hat(B) D = 90°` | [0]", $"`OA = OB` | {R.Radii}", "`SA = SB` | [1]", "`:.` AOBS is a [2]. |", "`:. A hat(M) O = 90°` | [3]", "`:. A hat(M) O = A hat(B) D` | both 90°", "`:. DB || OS` | [4]" },
                     All = new[]
                     {
-                        new Gap(R.SemiCircle, R.TanDiameter, R.TanChord) { Help = "The arms of this angle end at A and D. What is AD?" }, new Gap("kite", "rhombus", "parallelogram") { Help = "OA is as long as OB, and SA is as long as SB. Is OA as long as SA?" },
+                        new Gap(R.SemiCircle, R.TanDiameter, R.TanChord) { Help = "The arms of this angle end at A and D. What is AD?" },
+                        new Gap(R.Tangents, R.TanRadius, R.TanChord) { Help = "SA and SB are both tangents, and both start at S." }, new Gap("kite", "rhombus", "parallelogram") { Help = "OA is as long as OB, and SA is as long as SB. Is OA as long as SA?" },
                         new Gap(R.KiteDiags, R.ToMidpt, R.TanRadius) { Help = "Use the row above. AB and OS are the diagonals of AOBS." }, new Gap(R.CorrespEqual, R.AltEqual, R.Corresp("DB ∥ OS")) { Help = "Both angles lie on the same side of AB, and on the same side of the lines OS and DB. And here you PROVE that the lines are parallel." }
                     }
                 },

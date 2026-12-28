@@ -186,17 +186,24 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Concept = "Properties of special quadrilaterals", Marks = 2, Level = 1, Ask = "Now you know what kind of quadrilateral PQRS is. Choose the reason for each line.",
+                Concept = "Properties of special quadrilaterals", Marks = 2, Level = 1, Ask = "Now you know what kind of quadrilateral PQRS is. Its diagonals PR and QS meet at O. Choose the reason for each line.",
                 Gaps = new Gaps
                 {
-                    Rows = new[] { "PQRS is a rhombus: `PQ = QR` | [0]", "PQRS is a rectangle: `PR = QS` | [1]", "PQRS is a square: `QR = RS` | [2]", "PQRS is a parallelogram: area of `tri PQR` = area of `tri PRS` | [3]" },
+                    Rows = new[]
+                    {
+                        "PQRS is a rhombus: `PQ = QR` | [0]", "PQRS is a rectangle: `PR = QS` | [1]", "PQRS is a square: `QR = RS` | [2]", "PQRS is a parallelogram: area of `tri PQR` = area of `tri PRS` | [3]",
+                        "PQRS is a parallelogram: `PO = OR` | [4]", "PQRS is a rhombus: `P hat(O) Q = 90°` | [5]", "PQRS is a kite with `PQ = PS` and `RQ = RS`: `QO = OS` | [6]"
+                    },
                     All = new[]
                     {
                         new Gap(R.RhombusSides, R.ParmSides, R.RhombusDiags) { Help = "PQ and QR are two sides next to each other. In which shape are they always equal?" }, new Gap(R.RectDiags, R.ParmDiags, R.ParmSides) { Help = "PR and QS go from corner to corner. In most parallelograms they are not equal." },
-                        new Gap(R.SquareSides, R.RectDiags, R.ParmSides) { Help = "QR and RS are two sides next to each other." }, new Gap(R.ParmArea, R.ParmDiags, R.ParmAngles) { Help = "PR cuts the parallelogram into two triangles. This line is about their areas." }
+                        new Gap(R.SquareSides, R.RectDiags, R.ParmSides) { Help = "QR and RS are two sides next to each other." }, new Gap(R.ParmArea, R.ParmDiags, R.ParmAngles) { Help = "PR cuts the parallelogram into two triangles. This line is about their areas." },
+                        new Gap(R.ParmDiags, R.ParmSides, R.RectDiags) { Help = "PO and OR are the two parts of the diagonal PR. What do the diagonals of every parallelogram do?" },
+                        new Gap(R.RhombusDiags, R.RhombusSides, R.ParmDiags) { Help = "The diagonals of most parallelograms are not perpendicular. In which shape are they?" },
+                        new Gap(R.KiteDiag, R.KiteDiags, R.ParmDiags) { Help = $"A kite is not a parallelogram, so only PR cuts the other diagonal in half. \"{R.KiteDiags}\" is the reason for the angle of 90° at O." }
                     }
                 },
-                Why = $"For a kite the reasons are \"{R.KiteDiags}\" and \"{R.KiteDiag}\"."
+                Why = $"\"{R.ParmDiags}\": the diagonals bisect each other. \"{R.RhombusDiags}\": they also cross at 90°. \"{R.KiteDiags}\": the diagonals of a kite are perpendicular, and \"{R.KiteDiag}\": the diagonal PR bisects QS."
             });
             Questions.Add(new Question
             {

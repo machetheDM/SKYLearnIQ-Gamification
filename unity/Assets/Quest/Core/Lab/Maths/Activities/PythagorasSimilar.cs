@@ -143,11 +143,12 @@ namespace Quest.Lab
                 Concept = "Prove that the three triangles are similar", Marks = 3, Level = 2, Ask = "In `tri ABC`, `B hat(A) C = 90°` and `AD perp BC`. Prove that `tri BDA ||| tri BAC ||| tri ADC`. Fill the gaps.",
                 Gaps = new Gaps
                 {
-                    Rows = new[] { "`hat(B) = hat(B)` | [0]", "`B hat(D) A = B hat(A) C = 90°` | given", "`:. hat(A)_1 = hat(C)` | [1]", $"`:. tri BDA |||` [2] | {R.Equiangular}", $"In the same way, `tri ADC ||| tri BAC` | {R.Equiangular}", "`:. tri BDA ||| tri ADC` | both are similar to `tri BAC`" },
+                    Rows = new[] { "`hat(B) = hat(B)` | [0]", "`B hat(D) A = B hat(A) C = 90°` | given", "`:. hat(A)_1 = hat(C)` | [1]", "`:. tri BDA |||` [2] | [3]", $"In the same way, `tri ADC ||| tri BAC` | {R.Equiangular}", "`:. tri BDA ||| tri ADC` | both are similar to `tri BAC`" },
                     All = new[]
                     {
                         new Gap(R.Common, R.VertOpp, R.OppEqualSides) { Help = "It is the same angle in both triangles." }, new Gap(R.AngleSum, R.ExtAngle, R.StraightLine) { Help = "Two angles are equal. Why must the third angles be equal?" },
-                        new Gap("`tri BAC`", "`tri ABC`", "`tri CAB`") { Help = "Write the letters in the order of the equal angles: B first, then the corner with 90°." }
+                        new Gap("`tri BAC`", "`tri ABC`", "`tri CAB`") { Help = "Write the letters in the order of the equal angles: B first, then the corner with 90°." },
+                        new Gap(R.Equiangular, R.SidesInProp, R.AAS) { Help = "You proved that the three angles are equal. You know nothing yet about the sides." }
                     }
                 },
                 Why = "The order of the letters shows which angles are equal: B with B, D with A, and A with C.",
@@ -158,10 +159,10 @@ namespace Quest.Lab
                 Concept = "Prove Pythagoras with similar triangles", Marks = 3, Level = 3, Ask = "`tri BDA ||| tri BAC` and `tri ADC ||| tri BAC`. Use this to prove that `AB^2 + AC^2 = BC^2`. Fill the gaps.",
                 Gaps = new Gaps
                 {
-                    Rows = new[] { $"`BD/AB =` [0] | {R.Similar}", "`:. AB^2 =` [1] |", $"In the same way, `DC/AC = AC/BC` | {R.Similar}", "`:. AC^2 =` [2] |", "`:. AB^2 + AC^2 = BC(BD + DC)` |", "`= BC * BC = BC^2` | `BD + DC = BC`" },
+                    Rows = new[] { "`BD/AB =` [0] | [1]", "`:. AB^2 =` [2] |", $"In the same way, `DC/AC = AC/BC` | {R.Similar}", "`:. AC^2 =` [3] |", "`:. AB^2 + AC^2 = BC(BD + DC)` |", "`= BC * BC = BC^2` | `BD + DC = BC`" },
                     All = new[]
                     {
-                        new Gap("`AB/BC`", "`BC/AB`", "`AD/AC`") { Help = "Take both sides of a ratio from the triangles in the same order: small triangle above, whole triangle below." }, new Gap("`BD * BC`", "`BD * DC`", "`AD * BC`") { Help = "Multiply both sides by AB and by BC." },
+                        new Gap("`AB/BC`", "`BC/AB`", "`AD/AC`") { Help = "Take both sides of a ratio from the triangles in the same order: small triangle above, whole triangle below." }, new Gap(R.Similar, R.Equiangular, R.SidesInProp) { Help = "You know already that the triangles are similar. Now you use that fact to write a ratio of their sides." }, new Gap("`BD * BC`", "`BD * DC`", "`AD * BC`") { Help = "Multiply both sides by AB and by BC." },
                         new Gap("`DC * BC`", "`BD * DC`", "`AD * BC`") { Help = "Multiply both sides by AC and by BC." }
                     }
                 },

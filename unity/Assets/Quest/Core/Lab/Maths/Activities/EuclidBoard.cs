@@ -38,6 +38,8 @@ namespace Quest.Lab
             TanRadius, TanDiameter, ConverseTanRadius, ToMidpt, PerpToChord, PerpBisector, AtCentre, SemiCircle, ConverseSemiCircle, SameSeg, ConverseSameSeg, EqualChords, EqualCircles, OppCyclic, ConverseOppCyclic, ExtCyclic, ConverseExtCyclic, Tangents, TanChord, ConverseTanChord, QuadSum, ParmSides, ParmAngles, ParmDiags,
             ParmArea, ConverseParmParallel, ConverseParmSides, ConverseParmAngles, ConverseParmDiags, ParmPair, RhombusDiags, RhombusSides, SquareSides, RectDiags, KiteDiags, KiteDiag,
             Given, Radii, Common, Construction, Congruent, SameHeight, Proved };
+        /// <summary>The reasons of section 4.1 of the exam guidelines that need no names of lines (all but given, radii, common and the like).</summary>
+        public static string[] Section41 => fixedOnes.Take(Array.IndexOf(fixedOnes, Given)).ToArray();
         /// <summary>For tests: a text that may stand in the column Reason.</summary>
         public static bool Accepted(string reason) => fixedOnes.Contains(reason) || new[] { Alt(""), Corresp(""), CoInt(""), Prop("") }.Any(s => reason.StartsWith(s) && reason.Contains("∥") && reason.Length > s.Length);
     }

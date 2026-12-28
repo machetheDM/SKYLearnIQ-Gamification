@@ -212,7 +212,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Proving that two sides are equal, that a chord is a diameter, or that a line is a tangent because it is ⊥ to a radius | `exam-euclid-equal-sides` |
 | Properties and tests of quadrilaterals: parallelogram, rhombus, rectangle, square, kite; the property against its converse | `kite-sticks` |
 | Quadrilaterals inside riders: parallelogram, rhombus, kite | `kite-sticks`, `exam-euclid-centre-proof`, `exam-euclid-proportion`, `exam-euclid-similar-proof`, `exam-euclid-tangent-chord`, `exam-euclid-equal-sides` |
-| The accepted reasons: 51 of the 61 are chosen by the learner at least once; the others, such as Tans from same pt, diag of ∥m, diags of rhombus and Pythagoras, stand only in the worked answers | `kite-sticks`, `chord-and-centre`, `angle-at-centre`, `cyclic-quad-hinges`, `tangent-chord-swing`, `exam-euclid-circle-angles`, `exam-euclid-prove-cyclic`, `exam-euclid-proportion-proof`, `exam-euclid-similar-proof`, `exam-euclid-equal-sides` |
+| The accepted reasons: 55 of the 62 are chosen by the learner at least once (a test checks it); the others, such as Pythagoras, Converse Pythagoras and Sides of Δ in prop, stand only in the worked answers | `kite-sticks`, `pythagoras-similar`, `chord-and-centre`, `angle-at-centre`, `cyclic-quad-hinges`, `tangent-chord-swing`, `exam-euclid-tangent-chord`, `exam-euclid-circle-angles`, `exam-euclid-prove-cyclic`, `exam-euclid-proportion-proof`, `exam-euclid-similar-proof`, `exam-euclid-equal-sides` |
 
 ## Not examined, so not built as exam problems
 

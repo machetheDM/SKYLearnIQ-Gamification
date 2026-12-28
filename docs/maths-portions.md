@@ -63,8 +63,7 @@ the 13 Papers 2 from November 2019 to June 2026 were read by a program from scan
 
 What could still be added, in small portions:
 
-- Learners choose 51 of the 61 accepted reasons. These are only in worked answers: alt ∠s with ||; Pythagoras and its converse; line through midpt || to 2nd side; ||| Δs; Sides of Δ in prop;
-  chord subtends 90°; Tans from same pt; diag of ||m; diags of rhombus. (Count the first ones again before you use this list.)
+- Learners pick 55 of the 62 accepted reasons of section 4.1 as a right answer. These 7 are still only in worked answers: adj ∠s supp (only inside an answer in kite-sticks); Pythagoras; Converse Pythagoras; Sides of Δ in prop; equal bases; equal height; tan ⊥ diameter; equal circles; equal chords; equal ∠s. The test "maths euclid: learners pick every accepted reason of section 4.1 as a right answer somewhere" keeps this list: take a reason off its list `notYet` when a learner can pick it.
 - The full proof of the sum of a geometric series in an exam problem: `exam-patterns-two-facts` asks one line of it, and `geometric-strips` the whole.
 - More questions of Level 1 for Calculus and Probability (see the table).
 
