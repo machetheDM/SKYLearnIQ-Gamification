@@ -24,3 +24,4 @@ __pycache__/
 /tools/**/obj/
 /web/dist-maths/
 /web/dist-science/
+/web/dist-science-11/

@@ -27,6 +27,12 @@ static class ContentText
             Console.WriteLine(string.Join(" ", Catalogue.All.Where(make => make().Subject == args[1]).SelectMany(make => Enumerable.Range(1, 8).Select(seed => { var e = make(); e.Start(seed); return e; })).SelectMany(e => { return e.Scene.Props.Select(p => p.Model.Name).Append(e.Scene.Room); }).Where(n => n != "").Distinct()));
             return;
         }
+        if (args.Length == 2 && args[0] == "models-grade")
+        {   // the models that one grade's science shelf uses, for web/build.sh
+            int g = int.Parse(args[1]);
+            Console.WriteLine(string.Join(" ", Catalogue.All.Where(make => { var x = make(); return x.Subject != "Mathematics" && Grades.On(x, g); }).SelectMany(make => Enumerable.Range(1, 8).Select(seed => { var e = make(); e.Start(seed); return e; })).SelectMany(e => { return e.Scene.Props.Select(p => p.Model.Name).Append(e.Scene.Room); }).Where(n => n != "").Distinct()));
+            return;
+        }
         foreach (var make in Catalogue.All)
         {
             var e = make(); if (args.Length > 0 && !args.Any(a => (e.Subject + " " + e.Topic + " " + e.Id).Contains(a))) continue; e.Start(3);
