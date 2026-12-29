@@ -130,15 +130,29 @@ namespace Quest.Lab
                 Working = () => new[] { "`f(x) - k < 0` means `f(x) < k`: the whole arch is below the line `y = k`.", $"The maximum value of `f` is {Maths(Q)}, so `k > {Q}`." },
                 Show = Hang("`f(x) - k` is the height of the arch above the rope. It is negative where the arch is below the rope. How high must the rope be?", 1), Prove = Hang($"The rope is higher than {Say(Q.Value)} m, so no point of the arch reaches it.", Q.Value + 1)
             });
+            Fraction m = 2 * A, y0 = Q - A;
+            Questions.Add(new Question
+            {
+                Number = "1.5", Concept = "The point on a parabola with a given gradient", Marks = 3, Level = 2,
+                Ask = $"A straight support beam touches the arch at one point, as a tangent. The gradient of the beam is `{m}`. Calculate the coordinates of the point where the beam touches the arch.",
+                Reply = Reply.Point(P - 1, y0),
+                Slips =
+                {
+                    new Slip { Code = "height-for-gradient", Typed = () => Point(P - 1, m), Help = $"`{m}` is the gradient, and not the height. Put your `x` into `f` to find `y`." },
+                    new Slip { Code = "sign-of-x", Typed = () => Point(P + 1, y0), Help = "Where the arch goes up from left to right, its gradient is positive. Is your point on that side of D? Check the signs when you solve `f'(x) = " + $"{m}" + "`." }
+                },
+                Working = () => new[] { $"`f'(x) = {Sum((-2 * A, "x"), (2 * P * A, ""))}`", $"`{Sum((-2 * A, "x"), (2 * P * A, ""))} = {m}`, so `x = {P - 1}`", $"`y = f({P - 1}) = {y0}`", $"The point is `{Point(P - 1, y0)}`." },
+                Show = Ride("The arch is level at D and steeper further away. Where does it go UP from left to right? Only there is the gradient positive.", from + 1)
+            });
             Questions.Add(function = new Question
             {
-                Number = "1.5", Concept = "Why the arch is a function", Marks = 1, Level = 1, Ask = "Why is `f` a function?", Options = new[] { "For every value of `x` there is only one value of `y`.", "For every value of `y` there is only one value of `x`.", "The graph has no gaps.", "The graph has an axis of symmetry." },
+                Number = "1.6", Concept = "Why the arch is a function", Marks = 1, Level = 1, Ask = "Why is `f` a function?", Options = new[] { "For every value of `x` there is only one value of `y`.", "For every value of `y` there is only one value of `x`.", "The graph has no gaps.", "The graph has an axis of symmetry." },
                 Why = "A vertical line never cuts the graph more than once. This is the vertical line test.", Slips = { new Slip { Option = 1, Code = "mixed-up-x-and-y", Help = "That is true for a one-to-one function. The arch has two points at the same height." } },
                 Show = Ride("Think of a vertical line through the child. At how many places does it cut the arch? Try other places.", from + 2)
             });
             Questions.Add(equation = new Question
             {
-                Number = "1.6", Concept = "Equation of an exponential graph from its asymptote", Marks = 4, Level = 3, Ask = "Calculate the values of `a` and `q`. Then write down the equation of `g` in the form `y = ...`", Reply = Hinted(Reply.Equation($"y = {TextG}", "y"), "y = …"),
+                Number = "1.7", Concept = "Equation of an exponential graph from its asymptote", Marks = 4, Level = 3, Ask = "Calculate the values of `a` and `q`. Then write down the equation of `g` in the form `y = ...`", Reply = Hinted(Reply.Equation($"y = {TextG}", "y"), "y = …"),
                 Follow = () => After(turn, s => { var d = Pair(s); double own = Long.Value / Math.Pow(b.Value, d.x); return Math.Abs(own) > 1e6 ? null : Reply.Equation($"y = {Num(own, 8)} * ({b})^x + ({Num(d.y, 8)})", "y"); }),
                 Slips = { new Slip { Code = "a-is-the-pillar", Typed = () => $"y = {Of(Long.IsWhole ? $"{Long}" : $"({Long})", q)}", Help = $"The value of `q` is right. But the pillar stands at `x = {P}`, and there `({b})^x` is not 1." }, new Slip { Code = "asymptote-through-T", Typed = () => $"y = {Of(a.ToString(), $"{Q + Long}")}", Help = "The asymptote goes through D, and not through T." }, new Slip { Code = "forgot-q", Typed = () => $"y = {a} * ({b})^x", Help = "Where is the asymptote of your graph?" }, new Slip { Code = "sign-of-a", Typed = () => $"y = {Of($"-{a}", q)}", Help = "Is the slide above or below its asymptote?" } },
                 Working = () => new[] { $"The asymptote goes through D, so `q = {Q}`.", $"`T({P} ; {Q} + {Long}) = T{Point(P, Q + Long)}`", $"`{Q + Long} = a({b})^{P} + {Q}`, so `a * {Power(P)} = {Long}` and `a = {a}`", $"`y = {TextG}`" },
@@ -146,7 +160,7 @@ namespace Quest.Lab
             });
             Questions.Add(heights = new Question
             {
-                Number = "1.7", Concept = "Range when the domain has ends", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"Write down the range of `g` for `{from} <= x < {to}`.", Reply = Hinted(Reply.Interval(sorted, 2), "such as −1 < y ≤ 4"),
+                Number = "1.8", Concept = "Range when the domain has ends", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"Write down the range of `g` for `{from} <= x < {to}`.", Reply = Hinted(Reply.Interval(sorted, 2), "such as −1 < y ≤ 4"),
                 Follow = () => After(equation, s => { var e = Expr.Read(s.Substring(s.IndexOf('=') + 1)); double u = e.At(_ => from), v = e.At(_ => to); return !Expr.Real(u) || !Expr.Real(v) || Math.Abs(u - v) < 0.01 ? null : Reply.Interval(u > v ? $"{Num(v, 6)} < y <= {Num(u, 6)}" : $"{Num(u, 6)} <= y < {Num(v, 6)}", 2); }),
                 Slips = { new Slip { Code = "wrong-end-open", Typed = () => $"{Low} <= y < {Top}", Help = $"Which end belongs to the slide: `x = {from}` or `x = {to}`?" }, new Slip { Code = "range-for-all-x", Typed = () => $"y > {Q}", Help = "That is the range if the slide had no ends. How high are its two ends?" }, new Slip { Code = "gave-the-domain", Typed = () => $"{from} <= y < {to}", Help = "Those are values of `x`. Put them into `g`." }, new Slip { Code = "ends-included", Typed = () => $"{Low} <= y <= {Top}", Help = "Look at the open circle. Does this point belong to the slide?" } },
                 Working = () => new[] { $"`g({from}) = {a} * {Power(from)} + {Q} = {Top}`, and this point belongs to the graph.", $"`g({to}) = {a} * {Power(to)} + {Q} = {Low}`, but this point does not belong to it.", $"`{sorted}`" },
@@ -154,7 +168,7 @@ namespace Quest.Lab
             });
             Questions.Add(always = new Question
             {
-                Number = "1.8", Concept = "g(x) − k is always positive", Marks = 2, Level = 4, Uses = new[] { "k" }, Ask = "On paper, the engineer draws the graph of `g` for ALL real values of `x`. For which values of `k` is `g(x) - k > 0` for every value of `x`?", Reply = Hinted(Reply.Interval($"k <= {Q}"), "such as k > 7"), Follow = () => After(equation, s => { var e = Expr.Read(s.Substring(s.IndexOf('=') + 1)); double end = Math.Round(e.At(_ => 60), 6); return !Expr.Real(end) || Math.Abs(end) > 1e4 || e.At(_ => 0) <= end ? null : Reply.Interval($"k <= {Num(end, 6)}"); }),
+                Number = "1.9", Concept = "g(x) − k is always positive", Marks = 2, Level = 4, Uses = new[] { "k" }, Ask = "On paper, the engineer draws the graph of `g` for ALL real values of `x`. For which values of `k` is `g(x) - k > 0` for every value of `x`?", Reply = Hinted(Reply.Interval($"k <= {Q}"), "such as k > 7"), Follow = () => After(equation, s => { var e = Expr.Read(s.Substring(s.IndexOf('=') + 1)); double end = Math.Round(e.At(_ => 60), 6); return !Expr.Real(end) || Math.Abs(end) > 1e4 || e.At(_ => 0) <= end ? null : Reply.Interval($"k <= {Num(end, 6)}"); }),
                 Slips = { new Slip { Code = "asymptote-left-out", Typed = () => $"k < {Q}", Help = $"Try `k = {Q}`. Does the graph of `g` ever reach this height?" }, new Slip { Code = "used-the-end-of-the-slide", Typed = () => $"k <= {Low}", Help = "Now the graph does not stop there. It goes on, and it still goes down." }, new Slip { Code = "used-the-open-end", Typed = () => $"k < {Low}", Help = "Now the graph does not stop there. It goes on, and it still goes down." }, new Slip { Code = "wrong-side", Typed = () => $"k >= {Q}", Help = "The rope must be below the whole graph of `g`." } },
                 Working = () => new[] { $"The range of `g` is now `y > {Q}`: the graph comes as close to the asymptote as you like, but it never reaches it.", $"`g(x) > k` for every `x` if `k` is not above the asymptote, so `k <= {Q}`." },
                 Show = Hang("The dashed orange line shows how the graph goes on past the pool. The rope must stay below all of it. How high can the rope be?", Q.Value / 2, () => { rest.Visible = true; fall = false; }), Prove = Hang($"The rope is now at the asymptote, `k = {Q}`. The graph of `g` comes closer and closer to it, but it is always a little higher. So `k = {Q}` belongs to the answer.", Q.Value, () => { rest.Visible = floor.Visible = true; fall = false; })

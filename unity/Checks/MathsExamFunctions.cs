@@ -173,6 +173,17 @@ public static partial class LabTests
             }
             Is(seen.Count > 45, $"only {seen.Count} different problems");
         });
+        yield return ("exam-functions-exponential-parabola: the beam touches the arch where the gradient of the arch is the gradient of the beam", () =>
+        {
+            for (int seed = 1; seed <= 80; seed++)
+            {
+                var b = new Bench("exam-functions-exponential-parabola", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr of = Expr.Read(Notation.Split(e.Problem[0])[1].Split('=')[1]); double F(double x) => of.At(_ => x);
+                var q = b.Q("The point on a parabola with a given gradient"); double m = Expr.Read(Notation.Split(q.Ask)[1]).Value; var p = NumbersList(q.Reply.Model);
+                Close((F(p[0] + 1e-5) - F(p[0] - 1e-5)) / 2e-5, m, 1e-6, at + "the gradient there"); Close(F(p[0]), p[1], 1e-9, at + "on the arch"); Is(p[1] > 0, at + "above the ground");
+                foreach (var slip in q.Slips) { q.Type(slip.Typed()); Is(!q.Closed || q.Got < q.Marks, at + slip.Code); b = new Bench("exam-functions-exponential-parabola", seed); q = b.Q("The point on a parabola with a given gradient"); }
+                Bench.Answer(q); Is(q.Got == q.Marks, at + "full marks");
+            }
+        });
         yield return ("exam-functions-exponential-parabola: a wrong D or a wrong equation still earns the later marks", () =>
         {
             for (int seed = 1; seed <= 20; seed++)
