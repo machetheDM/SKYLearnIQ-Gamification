@@ -140,9 +140,16 @@ namespace Quest.Lab
         void Ask()
         {
             string D(double p) => Num(Math.Round(p, 4)); string pl = D(lions / 100.0), or1 = D((lions + zebras) / 100.0), pz = D(zebras / 100.0);
+            Questions.Add(new Question
+            {
+                Number = "1.1.1", Concept = "The complement of an event", Marks = 1, Level = 1, Ask = "Look at camera 1. What is the probability that NO lions came on the night of the photo?", Reply = Reply.Exact(D(1 - lions / 100.0)),
+                Slips = { new Slip { Code = "the-event-itself", Typed = () => pl, Help = "That is `P(L)`, the probability that lions came. The question asks for the other nights." } },
+                Working = () => new[] { $"`P(\"not \" L) = 1 - P(L) = 1 - {pl} = {D(1 - lions / 100.0)}`" },
+                Show = Look(0, "Every photo either has lions on it or not. What do the two probabilities add up to?")
+            });
             Questions.Add(first = new Question
             {
-                Number = "1.1", Concept = "P(B) for mutually exclusive events", Marks = 2, Level = 2, Uses = new[] { "camera", "z" }, Ask = "Look at camera 1. Calculate `P(Z)`.", Reply = Reply.Exact(pz),
+                Number = "1.1.2", Concept = "P(B) for mutually exclusive events", Marks = 2, Level = 2, Uses = new[] { "camera", "z" }, Ask = "Look at camera 1. Calculate `P(Z)`.", Reply = Reply.Exact(pz),
                 Slips = { new Slip { Code = "added", Typed = () => D((2 * lions + zebras) / 100.0), Help = "The nights with lions are already a part of `P(L \"or\" Z)`." }, new Slip { Code = "outside-both", Typed = () => D(1 - (lions + zebras) / 100.0), Help = "That is the probability that no lions and no zebras came." } },
                 Working = () => new[] { "`P(L \"or\" Z) = P(L) + P(Z)`, because `P(L \"and\" Z) = 0`", $"`P(Z) = {or1} - {pl} = {pz}`" },
                 Show = Look(0, "Mutually exclusive events never happen together, so no photo lies in both frames. How many photos must the two frames hold together?"), Prove = Look(0, $"{lions} photos with lions and {zebras} other photos with zebras: {lions + zebras} photos in the two frames.", null, $"`P(L \"or\" Z) = {pl} + {pz} = {or1}`", true)

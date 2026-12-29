@@ -117,9 +117,16 @@ namespace Quest.Lab
         void Ask()
         {
             string want = rise ? "INCREASE" : "DECREASE", bowed = up ? "up" : "down"; bool after = m > 0 == up;
+            Questions.Add(new Question
+            {
+                Number = "1.1", Concept = "A rate read from the graph of f′", Marks = 1, Level = 1, Unit = "cm/h", Ask = "How fast does the water level change at midnight, when `x = 0`? Give the rate in cm per hour, with a minus sign if the level falls.", Reply = Reply.Exact($"{R}"),
+                Slips = { new Slip { Code = "sign", Typed = () => $"{-R}", Help = $"Read the graph of `f'` where it cuts the `y`-axis. Is that point above or below the `x`-axis?" } },
+                Working = () => new[] { $"`f'(0) = {R}`: the graph of `f'` cuts the `y`-axis at `R(0 ; {R})`. So at midnight the level {(R > 0 ? "rises" : "falls")} by {Math.Abs(R)} cm per hour." },
+                Show = Look("This graph shows the rate. Where on it is midnight?", 0), Prove = Look($"At `x = 0` the graph of `f'` is at R. The level {(R > 0 ? "rises" : "falls")} at {Math.Abs(R)} cm per hour.", 0)
+            });
             Questions.Add(inc = new Question
             {
-                Number = "1.1", Concept = "Where f increases or decreases, from the graph of f′", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` does `f` {want}?", Reply = Reply.Increasing(rise ? Up : Down),
+                Number = "1.2", Concept = "Where f increases or decreases, from the graph of f′", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` does `f` {want}?", Reply = Reply.Increasing(rise ? Up : Down),
                 Slips =
                 {
                     new Slip { Code = "sign-of-derivative", Typed = () => rise ? Down : Up, Help = $"There the graph of `f'` lies {(rise ? "below" : "above")} the `x`-axis. Is the rate positive or negative there?" },
@@ -130,7 +137,7 @@ namespace Quest.Lab
             });
             Questions.Add(local = new Question
             {
-                Number = "1.2", Concept = "A local maximum or minimum, from the graph of f′", Marks = 1, Level = 2, Uses = new[] { "x" }, Ask = $"Write down the `x`-coordinate of the local {(top ? "MAXIMUM" : "MINIMUM")} of `f`.", Reply = Reply.Values($"x = {(top ? Max : Min)}"),
+                Number = "1.3", Concept = "A local maximum or minimum, from the graph of f′", Marks = 1, Level = 2, Uses = new[] { "x" }, Ask = $"Write down the `x`-coordinate of the local {(top ? "MAXIMUM" : "MINIMUM")} of `f`.", Reply = Reply.Values($"x = {(top ? Max : Min)}"),
                 Slips =
                 {
                     new Slip { Code = "other-turning-point", Typed = () => $"x = {(top ? Min : Max)}", Help = $"`f` has a turning point there. But does the level first {(top ? "fall and then rise, or first rise and then fall" : "rise and then fall, or first fall and then rise")}?" },
@@ -142,7 +149,7 @@ namespace Quest.Lab
             });
             Questions.Add(turn = new Question
             {
-                Number = "1.3", Concept = "The point of inflection, from the graph of f′", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = "Determine the `x`-coordinate of the point of inflection of `f`.", Reply = Reply.Values($"x = {Bend}"),
+                Number = "1.4", Concept = "The point of inflection, from the graph of f′", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = "Determine the `x`-coordinate of the point of inflection of `f`.", Reply = Reply.Values($"x = {Bend}"),
                 Slips =
                 {
                     new Slip { Code = "turning-points", Typed = () => $"x = {p} or x = {q}", Help = "Those are the turning points of `f`. At the point of inflection `f''(x) = 0`: there the graph of `f'` has gradient 0." }, new Slip { Code = "turning-points", Typed = () => $"x = {p}", Help = "That is a turning point of `f`. At the point of inflection `f''(x) = 0`." }, new Slip { Code = "turning-points", Typed = () => $"x = {q}", Help = "That is a turning point of `f`. At the point of inflection `f''(x) = 0`." },
@@ -153,7 +160,7 @@ namespace Quest.Lab
             });
             Questions.Add(bow = new Question
             {
-                Number = "1.4", Concept = "Where f is concave up or down, from the graph of f′", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` is `f` concave {bowed}?", Reply = Reply.Interval($"x {(after ? ">" : "<")} {Bend}"), Follow = () => turn.Missed && Learners(turn.Typed) is Expr own && Expr.Real(own.Value) ? Reply.Interval($"x {(after ? ">" : "<")} {Neat(own.Value)}") : null,
+                Number = "1.5", Concept = "Where f is concave up or down, from the graph of f′", Marks = 2, Level = 2, Uses = new[] { "x" }, Ask = $"For which values of `x` is `f` concave {bowed}?", Reply = Reply.Interval($"x {(after ? ">" : "<")} {Bend}"), Follow = () => turn.Missed && Learners(turn.Typed) is Expr own && Expr.Real(own.Value) ? Reply.Interval($"x {(after ? ">" : "<")} {Neat(own.Value)}") : null,
                 Slips =
                 {
                     new Slip { Code = "other-concavity", Typed = () => $"x {(after ? "<" : ">")} {Bend}", Help = $"Your number is right. But concave {bowed} means that `f''(x)` is {(up ? "positive, so the graph of `f'` goes up" : "negative, so the graph of `f'` goes down")}." },
@@ -164,7 +171,7 @@ namespace Quest.Lab
             });
             Questions.Add(draw = new Question
             {
-                Number = "1.5", Concept = "Draw f from the graph of f′", Marks = 4, Level = 3, Uses = new[] { "point", "px", "py" },
+                Number = "1.6", Concept = "Draw f from the graph of f′", Marks = 4, Level = 3, Uses = new[] { "point", "px", "py" },
                 Ask = $"Draw a sketch graph of `f` in the upper plane. A and B are its turning points, and C is where it cuts the `y`-axis. Remember that `f(0) = {d}`. You can't know the heights of A and B yet, but the shape must be right. Move A and B first, and then C.",
                 Check = Drawn, Solve = () => { gx[0] = p; gx[1] = q; gy[0] = Math.Round((y0 + y1) / 2 + Math.Sign(m) * (y1 - y0) / 5); gy[1] = Math.Round((y0 + y1) / 2 - Math.Sign(m) * (y1 - y0) / 5); Put(2, 0, d); },
                 Why = $"`f` has a local maximum at `x = {Max}`, a local minimum at `x = {Min}` and a point of inflection at `x = {Bend}`. It cuts the `y`-axis at `(0 ; {d})`.",
@@ -172,7 +179,7 @@ namespace Quest.Lab
             });
             Questions.Add(find = new Question
             {
-                Number = "1.6", Concept = "The equation of f, from the graph of f′", Marks = 5, Level = 3, Ask = "`f` is a cubic function. Determine the equation of `f`, in the form `f(x) = ax^3 + bx^2 + cx + d`.", Reply = Reply.Expression($"f(x) = {TextF}"),
+                Number = "1.7", Concept = "The equation of f, from the graph of f′", Marks = 5, Level = 3, Ask = "`f` is a cubic function. Determine the equation of `f`, in the form `f(x) = ax^3 + bx^2 + cx + d`.", Reply = Reply.Expression($"f(x) = {TextF}"),
                 Slips =
                 {
                     new Slip { Code = "derivative-not-changed", Typed = () => $"f(x) = {Poly("x", m, -m * (p + q), R, d)}", Help = $"Differentiate your answer: is it `{TextD}`? In `f'(x) = 3ax^2 + 2bx + c` the numbers are `3a` and `2b`." },
@@ -189,7 +196,7 @@ namespace Quest.Lab
             string what = m > 0 ? "fall" : "rise", limit = Num(Math.Abs(Peak.Value));
             Questions.Add(never = new Question
             {
-                Number = "1.7", Concept = "Shift f′ so that f never turns", Marks = 3, Level = 4, Uses = new[] { "t" }, Reply = Reply.Interval($"t >= {limit}"), Follow = FollowNever,
+                Number = "1.8", Concept = "Shift f′ so that f never turns", Marks = 3, Level = 4, Uses = new[] { "t" }, Reply = Reply.Interval($"t >= {limit}"), Follow = FollowNever,
                 Ask = m > 0 ? "Suppose that a second pump brings `t` cm per hour more water, all the time. Then the rate is `g'(x) = f'(x) + t`. For which values of `t` does the level NEVER fall?" : "Suppose that a second pipe takes out `t` cm per hour more, all the time. Then the rate is `g'(x) = f'(x) - t`. For which values of `t` does the level NEVER rise?",
                 Slips =
                 {

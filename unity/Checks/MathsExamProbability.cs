@@ -180,7 +180,7 @@ public static partial class LabTests
                 Is(fits.Count == 1 && onlyG >= 1 && fits[0].r >= 1 && fits[0].k >= 1, $"{at}{fits.Count} answers"); Close(A("Use independence to find a number"), fits[0].r + v + s + t, 0, at + "rhinos"); Close(A("Only the third event"), fits[0].k, 0, at + "kudus");
                 var gaps = b.Q("Fill in a Venn diagram with three events").Gaps; int[] want = { gk - t, onlyG, fits[0].r }; for (int i = 0; i < 3; i++) { var g = gaps.All[i]; Is(g.Options[g.Right] == $"`{want[i]}`" && g.Options.Distinct().Count() == 4, at + "gap " + i); }
                 foreach (var q in b.E.Questions.Where(q => q.Reply != null)) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, $"{at}the slip {slip.Code} is marked right");
-                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 19, at + "all the marks");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 20, at + "all the marks");
                 // Now the photos themselves, with the right values on the sliders.
                 int Photos(Func<bool, bool, bool, bool> f) => b.E.Scene.Props.Count(p => { if (!p.Visible) return false; string back = p["Photo"].Colour; return f(p["One"].Colour != back, p["Two"].Colour != back, p["Three"].Colour != back); });
                 b.Pick("camera", "1").Set("z", z[0]).Wait(0.1); Is(Photos((x, y, w) => x && y) == 0 && Photos((x, y, w) => x || y) == Math.Round(one[1] * 100) && Photos((x, y, w) => x) == Math.Round(one[0] * 100), at + "the photos of camera 1");
