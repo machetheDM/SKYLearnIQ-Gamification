@@ -18,6 +18,7 @@ namespace Quest.Lab
         int k, n, e;                                         // the third pattern: ∛(k³xⁿ) + e/x²
         int q, r;                                            // g(x) = q√x (x − r)²
         int at, u;                                           // the tangent to f is at x = at, and v(x) = ux² + wx + t has the same tangent there
+        int ta, tb, tc;                                      // the pattern in sizes: y = ta·t·x² − tb·t²·x + tc·x, differentiated with respect to t
         double[] low = new double[4], high = new double[4];
 
         int F(int x) => s * x * x * x + b2 * x * x + b1 * x + b0; int M => 3 * s * at * at + 2 * b2 * at + b1; int C0 => F(at) - M * at; int W => M - 2 * u * at; int V0 => C0 + u * at * at;
@@ -78,6 +79,7 @@ namespace Quest.Lab
             } while (high[0] < 3.2 || at > high[0] - 0.3 || M == 0 || Math.Abs(M) > 5 || M == F(at) || F(at) < 1 || C0 == 0 || V0 == 0 || W == 0 || Math.Abs(V0) > 12 || !Level());
             c = 1 + Random.Next(2); d = 2 + Random.Next(4); k = 2 + Random.Next(2); n = 1 + Random.Next(2); e = 1 + Random.Next(2); (q, r) = new[] { (1, 3), (2, 2), (3, 2) }[Random.Next(3)];
             for (int p = 1; p < 4; p++) Range(p);
+            ta = 1 + Random.Next(3); tb = 2 + Random.Next(4); tc = 2 + Random.Next(5);
         }
 
         /// <summary>There is a place on the sheet where the pattern f is level, away from its ends.</summary>
@@ -172,6 +174,22 @@ namespace Quest.Lab
                 }
             };
             Questions.AddRange(rules);
+
+            string Coef(int n) => n == 1 ? "" : $"{n}"; string sizes = $"y = {Coef(ta)}tx^2 - {tb}t^2 x + {tc}x", byT = $"{Coef(ta)}x^2 - {2 * tb}tx";
+            Questions.Add(new Question
+            {
+                Number = "1.1.5", Concept = "Derivative with respect to another letter", Marks = 2, Level = 2,
+                Ask = $"Bongani cuts one pattern in many sizes. For a size `t`, the pattern is `{sizes}`. The computer needs to know how `y` changes when ONLY the size changes. Determine `(dy)/(dt)`.",
+                Reply = Reply.Expression(byT),
+                Slips =
+                {
+                    new Slip { Code = "wrong-letter", Typed = () => $"{2 * ta}tx - {tb}t^2 + {tc}", Help = "That is `(dy)/(dx)`. Here `t` changes and `x` stays the same, so treat `x` as a number." },
+                    new Slip { Code = "other-letter-term", Typed = () => $"{Coef(ta)}x^2 - {2 * tb}tx + {tc}x", Help = $"`{tc}x` has no `t` in it. When only `t` changes, it is a constant, and its derivative is 0." },
+                    new Slip { Code = "exponent-kept", Typed = () => $"{Coef(ta)}x^2 - {tb}tx", Help = "Multiply by the old exponent of `t`, and then make the exponent 1 less." }
+                },
+                Working = () => new[] { $"`{sizes}`", "`x` stays the same, so treat it as a number.", $"`(dy)/(dt) = {byT}`" },
+                Show = Look(0, 1, "Only the size t changes here. Treat x as a number, just as the 5 in 5t is a number.")
+            });
 
             Questions.Add(line = new Question
             {

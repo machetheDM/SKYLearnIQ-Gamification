@@ -195,9 +195,23 @@ namespace Quest.Lab
             });
             int rises = (side == 1 ? -s : s) > 0 == top ? 1 : 0, plus = 2 - side + rises; string kinds = plus == 3 ? "THREE different positive roots" : plus == 0 ? "THREE different negative roots" : plus == 2 ? "TWO different positive roots and ONE negative root" : "TWO different negative roots and ONE positive root";
             string lowest = $"{F(Turns.OrderBy(t => F(t).Value).First())}", highest = $"{F(Turns.OrderBy(t => F(t).Value).Last())}", LowY = Y(Turns.OrderBy(t => F(t).Value).First()), HighY = Y(Turns.OrderBy(t => F(t).Value).Last());
+            Questions.Add(new Question
+            {
+                Number = "1.7", Concept = "The number of roots of f(x) = k at a turning point", Marks = 2, Level = 2, Uses = new[] { "k" },
+                Ask = "Long ago the sea level was more than 100 m lower than now. Suppose that the sea level changes to `y = k`. Then the shorelines are where `f(x) = k`. The sea level is at the height of the LOWER turning point. How many different real roots does `f(x) = k` have then?",
+                Options = new[] { "Two: the line touches the graph at the turning point and cuts it at one other place", "One: the line only touches the graph at the turning point", "Three: a horizontal line always cuts a cubic three times", "None: a turning point is not a root" }, Right = 0,
+                Slips =
+                {
+                    new Slip { Option = 1, Code = "touch-only", Help = "Follow the graph past the HIGHER turning point. Does it come back to the height of the lower one?" },
+                    new Slip { Option = 2, Code = "always-three", Help = "A horizontal line cuts a cubic three times only when it lies BETWEEN the two turning points. Move the sea level and count." },
+                    new Slip { Option = 3, Code = "turning-point-not-root", Help = "A root of `f(x) = k` is any `x` where the graph has the height `k`. The turning point itself has that height." }
+                },
+                Why = "The line `y = k` touches the graph at the lower turning point, which is one root. Beyond the higher turning point the graph passes this height once more, so the line cuts it there. That gives two different real roots.",
+                Show = Look(2, "Move the sea level up and down, and count the shorelines. What happens when the sea just reaches the lower turning point?", () => k.Value = 0)
+            });
             Questions.Add(count = new Question
             {
-                Number = "1.7", Concept = "Number and signs of the roots of f(x) = k", Marks = 3, Level = 4, Uses = new[] { "k" }, Ask = $"Long ago the sea level was more than 100 m lower than now. Suppose that the sea level changes to `y = k`. Then the shorelines are where `f(x) = k`. For which values of `k` does `f(x) = k` have {kinds}?",
+                Number = "1.8", Concept = "Number and signs of the roots of f(x) = k", Marks = 3, Level = 4, Uses = new[] { "k" }, Ask = $"Use the shorelines of 1.7 again. For which values of `k` does `f(x) = k` have {kinds}?",
                 Reply = Reply.Interval(top ? $"{Cut} < k < {highest}" : $"{lowest} < k < {Cut}", rounded: 2),
                 Slips =
                 {

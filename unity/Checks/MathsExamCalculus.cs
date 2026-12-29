@@ -78,6 +78,20 @@ public static partial class LabTests
             }
             Is(seen.Count >= 12, $"only {seen.Count} different tangents");
         });
+        yield return ("exam-calculus-rules: the derivative with respect to t treats x as a number, and each slip is wrong", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("exam-calculus-rules", seed); var q = b.Q("Derivative with respect to another letter"); string at = $"seed {seed}: ";
+                var y = Expr.Read(Notation.Split(q.Ask)[3].Split('=')[1]); var right = Expr.Read(q.Reply.Model);
+                foreach (var (x, t) in new[] { (0.7, 1.3), (2.0, -1.5), (-3.1, 2.2) })
+                {
+                    double Y(double tt) => y.At(v => v == "x" ? x : tt); Close(right.At(v => v == "x" ? x : t), (Y(t + 1e-5) - Y(t - 1e-5)) / 2e-5, 1e-4, at + "dy/dt");
+                    foreach (var slip in q.Slips) Is(Math.Abs(Expr.Read(slip.Typed()).At(v => v == "x" ? x : t) - right.At(v => v == "x" ? x : t)) > 1e-6, at + slip.Code + " is wrong");
+                }
+                Bench.Answer(q); Is(q.Got == q.Marks, at + "full marks");
+            }
+        });
         yield return ("exam-calculus-rules: wrong answers earn the marks that follow from them", () =>
         {
             for (int seed = 1; seed <= 30; seed++)
@@ -152,13 +166,24 @@ public static partial class LabTests
                 var cross = new List<double>(); var tops = new List<double>(); for (int i = -1500; i < 1500; i++) { double x = i / 100.0 + 0.003, u = F(x), v = F(x + 0.01), w = F(x + 0.02); if (u * v < 0) cross.Add(x + 0.005); if ((v - u) * (w - v) < 0) tops.Add(x + 0.01); }
                 double[] zeros = Values(q[0]), turns = Values(q[2]); Is(cross.Count == 3 && tops.Count == 2, at + "a cubic with three intercepts and two turning points"); for (int i = 0; i < 3; i++) { Close(zeros[i], cross[i], 0.006, at + "intercept"); Close(F(zeros[i]), 0, 1e-9, at + "intercept"); } for (int i = 0; i < 2; i++) Close(turns[i], tops[i], 0.011, at + "turning point");
                 double given = NumbersList(Notation.Split(q[3].Ask)[7])[0]; Is(turns.Count(t => Math.Abs(t - Math.Round(t)) > 0.1 && Math.Abs(F(t) - given) < 0.0051) == 1 && turns.Count(t => Math.Abs(t - Math.Round(t)) < 1e-9 && Math.Abs(F(t) - Math.Round(F(t))) < 1e-9) == 1, at + "the given height, and the other one is a whole number");
-                NumberLine hollow = NumberLine.Read(q[4].Reply.Model), opposite = NumberLine.Read(q[5].Reply.Model), range = NumberLine.Read(q[6].Reply.Model); bool up = q[4].Ask.Contains("concave up");
+                NumberLine hollow = NumberLine.Read(q[4].Reply.Model), opposite = NumberLine.Read(q[5].Reply.Model), range = NumberLine.Read(q[7].Reply.Model); bool up = q[4].Ask.Contains("concave up");
                 for (int i = -400; i <= 400; i++) { double x = i / 25.0 + 0.0137; if (Math.Abs(Bend(x)) > 0.1) Is(hollow.Has(x) == (Bend(x) > 0 == up), $"{at}concavity at {x}"); if (Math.Abs(F(x) * Bend(x)) > 0.1) Is(opposite.Has(x) == F(x) * Bend(x) < 0, $"{at}f f'' at {x}"); }
-                int plus = q[6].Ask.Contains("THREE different positive") ? 3 : q[6].Ask.Contains("TWO different positive") ? 2 : q[6].Ask.Contains("TWO different negative") ? 1 : 0;
+                int plus = q[7].Ask.Contains("THREE different positive") ? 3 : q[7].Ask.Contains("TWO different positive") ? 2 : q[7].Ask.Contains("TWO different negative") ? 1 : 0;
                 for (int k = -45; k <= 45; k++) { int left = 0, right = 0; for (int i = -1600; i < 1600; i++) { double x = i / 100.0 + 0.0031; if ((F(x) - k - 0.001) * (F(x + 0.01) - k - 0.001) < 0) { if (x < 0) left++; else right++; } } if (k != (int)F(0) && k != Math.Round(F(turns[0])) && k != Math.Round(F(turns[1]))) Is(range.Has(k) == (left + right == 3 && right == plus), $"{at}k = {k}: {left} negative and {right} positive roots"); }
-                Is(!range.Has(F(0)), at + "a root of 0 is not positive and not negative"); seen.Add(q[0].Reply.Model + q[6].Reply.Model); seeds++;
+                Is(!range.Has(F(0)), at + "a root of 0 is not positive and not negative"); seen.Add(q[0].Reply.Model + q[7].Reply.Model); seeds++;
             }
             Is(seen.Count >= 30, $"only {seen.Count} different coasts");
+        });
+        yield return ("exam-calculus-cubic-graph: at the height of the lower turning point f(x) = k has two different roots", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("exam-calculus-cubic-graph", seed); var e = (ExamProblem)b.E; Expr of = Expr.Read(Notation.Split(e.Problem[1])[1].Split('=')[1]); double F(double x) => of.At(_ => x);
+                var turns = e.Questions[2].Reply.Model.Split(new[] { "or" }, StringSplitOptions.None).Select(t => Expr.Read(t.Split('=')[1]).Value).ToArray(); double low = turns.Select(F).Min(); var q = b.Q("The number of roots of f(x) = k at a turning point");
+                int roots = 0; for (double x = -30; x < 30; x += 0.001) if ((F(x) - low - 1e-4) * (F(x + 0.001) - low - 1e-4) <= 0) roots++;
+                Is(roots == 3, $"seed {seed}: just above the lower turning point there are three crossings, so at it there are two roots: {roots}");
+                Is(q.Options[q.Right].StartsWith("Two"), $"seed {seed}: the right option"); Bench.Answer(q); Is(q.Got == q.Marks, $"seed {seed}: full marks");
+            }
         });
         yield return ("exam-calculus-cubic-graph: the drawing is marked point by point, and the fog hides the ground until it is done", () =>
         {
