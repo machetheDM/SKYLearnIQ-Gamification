@@ -65,7 +65,7 @@ What could still be added, in small portions:
 
 - Done: learners pick all 62 accepted reasons of section 4.1 as a right answer somewhere. The test "maths euclid: learners pick every accepted reason of section 4.1 as a right answer somewhere" keeps it so.
 - Done: `exam-patterns-two-facts` 1.2 asks the full proof of the sum of a geometric series (4 marks, lines in order), as `geometric-strips` does.
-- More questions of Level 1 for Calculus and Probability (see the table). Done so far: "Derivative of a cubic" (2 marks, Level 1) opens `exam-calculus-tangent-road` and `exam-calculus-cubic-concave`, and is 1.2 of `exam-calculus-cubic-graph`. "Three independent events together" (2 marks, Level 1) is 1.4 of `exam-probability-rain-traffic`. "A probability from equal chances" (1 mark, Level 1) is 1.2 of `exam-probability-pin-codes`.
+- More questions of Level 1 for Calculus and Probability (see the table). Done so far: "Derivative of a cubic" (2 marks, Level 1) opens `exam-calculus-tangent-road` and `exam-calculus-cubic-concave`, is 1.2 of `exam-calculus-cubic-graph`, and is 1.1.2 of `exam-calculus-filling-dam` (`D'(t)`). "Three independent events together" (2 marks, Level 1) is 1.4 of `exam-probability-rain-traffic`. "A probability from equal chances" (1 mark, Level 1) is 1.2 of `exam-probability-pin-codes` and of `exam-probability-seating`.
 
 ### Marks of the exam problems
 
@@ -77,9 +77,9 @@ The paper asks 20 / 35 / 30 / 15 % at levels 1 to 4. The mock papers choose sing
 | Patterns | 9 | 170 | 25 | 14 | 21 | 49 | 16 |
 | Functions | 12 | 224 | 35 | 15 | 40 | 28 | 17 |
 | Finance | 8 | 158 | 15 | 11 | 35 | 34 | 20 |
-| Calculus | 13 | 258 | 35 | 9 | 36 | 42 | 13 |
-| Probability | 9 | 175 | 15 | 11 | 30 | 42 | 17 |
-| **Paper 1** | 60 | 1159 | 150 | 12 | 32 | 39 | 17 |
+| Calculus | 13 | 260 | 35 | 9 | 36 | 42 | 13 |
+| Probability | 9 | 176 | 15 | 12 | 30 | 42 | 16 |
+| **Paper 1** | 60 | 1162 | 150 | 12 | 32 | 39 | 17 |
 | Statistics | 7 | 129 | 20 | 22 | 29 | 40 | 9 |
 | Analytical | 11 | 230 | 40 | 15 | 32 | 36 | 17 |
 | Trigonometry | 14 | 267 | 50 | 13 | 24 | 48 | 15 |

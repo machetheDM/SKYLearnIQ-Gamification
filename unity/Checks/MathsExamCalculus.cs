@@ -509,7 +509,7 @@ public static partial class LabTests
             var seen = new HashSet<string>();
             for (int seed = 1; seed <= 200; seed++)
             {
-                var b = new Bench("exam-calculus-filling-dam", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var given = Expr.Read(Notation.Split(e.Problem[1]).First(o => o.StartsWith("D(t) =")).Split('=')[1]); double D(double t) => given.At(_ => t); double end = NumbersList(Notation.Split(e.Problem[1]).First(o => o.StartsWith("0 <=")))[1];
+                var b = new Bench("exam-calculus-filling-dam", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var given = Expr.Read(Notation.Split(e.Problem[1]).First(o => o.StartsWith("D(t) =")).Split('=')[1]); double D(double t) => given.At(_ => t); double end = NumbersList(Notation.Split(e.Problem[1]).First(o => o.StartsWith("0 <=")))[1]; { var depth = Expr.Read(Notation.Split(e.Problem[1])[1].Split('=')[1]); var der = Expr.Read(b.Q("Derivative of a cubic").Reply.Model.Split('=')[1]); for (int i = 0; i <= 6; i++) Close(der.At(_ => i), (depth.At(_ => i + 1e-5) - depth.At(_ => i - 1e-5)) / 2e-5, 1e-4, $"seed {seed}: D'(t)"); }
                 double Right(string of) => Expr.Read(b.Q(of).Reply.Model).Value; double[] When(string of) => Notation.Split(b.Q(of).Ask).Where(o => o.StartsWith("t =") || o.StartsWith("h =")).Select(o => NumbersList(o)[0]).ToArray();
                 var span = When("An average rate of change"); double u = span[0], v = span[1], x = When("The rate of change at one moment")[0]; Is(v > u && v <= end && x > 0 && x < end, at + "times inside the weeks"); Close(Right("An average rate of change") * (v - u), D(v) - D(u), 1e-9, at + "average"); Close(Right("The rate of change at one moment"), (D(x + 1e-4) - D(x - 1e-4)) / 2e-4, 1e-6, at + "rate");
                 // Go through the weeks in small steps: where is the level lowest, in which step does it fall most, and in which steps does it fall less than in the step before?
@@ -519,7 +519,7 @@ public static partial class LabTests
                 double width = NumbersList(e.Problem[2])[0], full = NumbersList(e.Problem[3])[0], reach = NumbersList(e.Problem[3])[1]; Is(low > 1 && high < full, at + "never dry, and never over the wall"); double Fill(double h) { double sum = 0; const int m = 2000; for (int i = 0; i < m; i++) sum += h / m * width * reach * ((i + 0.5) * h / m / full); return sum; }
                 var own = Expr.Read(b.Q("The volume of a wedge in terms of its depth").Reply.Model.Split('=')[1]); foreach (double h in new[] { 0.7, 2.6, full }) Close(own.At(_ => h) / Fill(h), 1, 1e-6, at + "volume"); double deep = When("The rate of change of a volume")[0]; Close(Right("The rate of change of a volume"), (Fill(deep + 0.01) - Fill(deep - 0.01)) / 0.02, 0.01, at + "rate of the volume");
                 double found = Right("The depth when a rate is given"), rate = NumbersList(b.Q("The depth when a rate is given").Ask)[0]; Close((Fill(found + 0.01) - Fill(found - 0.01)) / 0.02, rate, 0.01, at + "the depth for this rate"); Is(found > 1 && found < full && found != deep, at + "a depth inside the dam");
-                Is(b.AnswerAll() == 19, at + "19 marks"); seen.Add(string.Join(" ", e.Problem));
+                Is(b.AnswerAll() == 21, at + "21 marks"); seen.Add(string.Join(" ", e.Problem));
             }
             Is(seen.Count > 150, $"only {seen.Count} different problems");
         });

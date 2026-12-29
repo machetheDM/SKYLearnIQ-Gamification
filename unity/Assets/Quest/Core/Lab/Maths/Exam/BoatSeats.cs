@@ -121,7 +121,14 @@ namespace Quest.Lab
             var reds = Enumerable.Range(0, a).ToArray(); var yellows = Enumerable.Range(a + b, c).ToArray(); long group = F(n - a + 1) * F(a);
             Questions.Add(new Question
             {
-                Number = "1.2", Concept = "One block", Marks = 2, Level = 2, Ask = $"In how many of these orders do the {a} Grade 12 learners all sit together, with nobody else between them?", Reply = Reply.Exact($"{group}"),
+                Number = "1.2", Concept = "A probability from equal chances", Marks = 1, Level = 1, Ask = $"What is the probability that {one} sits in seat 1? Give a fraction.", Reply = Reply.Exact(new Fraction(1, n)),
+                Slips = { new Slip { Code = "count-not-probability", Typed = () => $"{F(n - 1)}", Help = $"That is the number of orders with {one} in seat 1. Divide it by the number of all the orders." }, new Slip { Code = "grade-not-person", Typed = () => new Fraction(a, n).ToString(), Help = $"That is the probability for any Grade 12 learner. The question asks for {one} only." } },
+                Working = () => new[] { $"Each of the {n} learners has the same chance of seat 1: `1/{n}`", $"Or: `({n - 1}!)/({n}!) = 1/{n}`" },
+                Show = Look($"Every learner is as likely as every other one to draw seat 1. How many learners can it be?", () => With(true))
+            });
+            Questions.Add(new Question
+            {
+                Number = "1.3", Concept = "One block", Marks = 2, Level = 2, Ask = $"In how many of these orders do the {a} Grade 12 learners all sit together, with nobody else between them?", Reply = Reply.Exact($"{group}"),
                 Slips = { new Slip { Code = "inside-forgotten", Typed = () => $"{F(n - a + 1)}", Help = $"The {a} Grade 12 learners can change seats inside their block. Count these orders too." }, new Slip { Code = "block-forgotten", Typed = () => $"{F(n - a) * F(a)}", Help = "The block is one of the things in the row. How many things do you put in a row?" }, new Slip { Code = "rule-forgotten", Typed = () => $"{total}", Help = "That is the number of orders without a rule." } },
                 Working = () => new[] { $"The Grade 12 learners are one block. With the {n - a} others there are {n - a + 1} things: `{n - a + 1}!`", $"`{n - a + 1}! * {a}! = {N(group)}`" },
                 Show = Look("The learners at the orange line stay together. Think of them as one long thing. What else is in the row?", () => With(true, reds.Select(i => (i, i + 2)).ToArray()), null, null, reds),
@@ -130,7 +137,7 @@ namespace Quest.Lab
             int things = n - 1 - c; long ends = a * b * F(c) * F(things);
             Questions.Add(new Question
             {
-                Number = "1.3", Concept = "Rules for the ends, and a block", Marks = 4, Level = 3, Ask = $"Calculate the probability that a Grade 12 learner gets seat 1, a Grade 11 learner gets seat {n}, and the {c} Grade 10 learners all sit together. Give a fraction, or round to FOUR decimal places.", Reply = Reply.Exact(new Fraction(ends, total), rounded: 4),
+                Number = "1.4", Concept = "Rules for the ends, and a block", Marks = 4, Level = 3, Ask = $"Calculate the probability that a Grade 12 learner gets seat 1, a Grade 11 learner gets seat {n}, and the {c} Grade 10 learners all sit together. Give a fraction, or round to FOUR decimal places.", Reply = Reply.Exact(new Fraction(ends, total), rounded: 4),
                 Slips =
                 {
                     new Slip { Code = "inside-forgotten", Typed = () => P(a * b * F(things)), Help = $"The {c} Grade 10 learners can change seats inside their block." }, new Slip { Code = "ends-forgotten", Typed = () => P(F(c) * F(things)), Help = $"How many learners can get seat 1? And how many can get seat {n}?" },
@@ -145,7 +152,7 @@ namespace Quest.Lab
             long close = 2 * F(n - 1);
             Questions.Add(new Question
             {
-                Number = "1.4", Concept = "Not next to each other", Marks = 3, Level = 3, Uses = new[] { "first", "second", "mark" }, Ask = $"Calculate the probability that {one} and {two} do NOT sit {near}.", Reply = Reply.Exact(new Fraction(total - close, total), rounded: 2),
+                Number = "1.5", Concept = "Not next to each other", Marks = 3, Level = 3, Uses = new[] { "first", "second", "mark" }, Ask = $"Calculate the probability that {one} and {two} do NOT sit {near}.", Reply = Reply.Exact(new Fraction(total - close, total), rounded: 2),
                 Slips = { new Slip { Code = "counted-together", Typed = () => P(close), Help = $"That is the probability that they do sit {near}." }, new Slip { Code = "inside-forgotten", Typed = () => P(total - F(n - 1)), Help = $"Either {one} or {two} can be the one in front." }, new Slip { Code = "count-for-probability", Typed = () => $"{total - close}", Help = "That is the number of orders. Now compare it with all the orders." } },
                 Follow = () => Mine() > close ? Reply.Exact(new Fraction((long)Mine() - close, (long)Mine()), rounded: 2) : null,
                 Working = () => new[] { $"{char.ToUpperInvariant(near[0]) + near.Substring(1)}, as one block: `{n - 1}! * 2! = {N(close)}` orders", $"`P = 1 - ({n - 1}! * 2!)/({n}!)`", $"`= 1 - 2/{n} = {P(total - close)}`" },
@@ -155,7 +162,7 @@ namespace Quest.Lab
             int places = n - 1 - between; long apart = 2 * places * rest;
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Exactly so many between two", Marks = 4, Level = 3, Uses = new[] { "first", "second", "mark" }, Ask = $"Calculate the probability that exactly {between} learners sit between {one} and {two}.", Reply = Reply.Exact(new Fraction(apart, total), rounded: 2),
+                Number = "1.6", Concept = "Exactly so many between two", Marks = 4, Level = 3, Uses = new[] { "first", "second", "mark" }, Ask = $"Calculate the probability that exactly {between} learners sit between {one} and {two}.", Reply = Reply.Exact(new Fraction(apart, total), rounded: 2),
                 Slips =
                 {
                     new Slip { Code = "one-order-only", Typed = () => P(places * rest), Help = $"{two} can also sit in front of {one}." }, new Slip { Code = "one-place-only", Typed = () => P(2 * rest), Help = $"That is right for one pair of seats, such as 1 and {between + 2}. Which other pairs of seats are possible?" },
@@ -168,7 +175,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "One directly after the other", Marks = 2, Level = 2, Ask = $"In how many orders does {two} sit directly behind {one}?", Reply = Reply.Exact($"{F(n - 1)}"),
+                Number = "1.7", Concept = "One directly after the other", Marks = 2, Level = 2, Ask = $"In how many orders does {two} sit directly behind {one}?", Reply = Reply.Exact($"{F(n - 1)}"),
                 Slips = { new Slip { Code = "either-order", Typed = () => $"{close}", Help = $"Here {two} must be the one at the back. Can the two still change seats?" }, new Slip { Code = "one-place-only", Typed = () => $"{rest}", Help = $"That is the number of orders with {one} in seat 1 and {two} in seat 2. In which other seats can the two sit?" }, new Slip { Code = "rule-forgotten", Typed = () => $"{total}", Help = "That is the number of orders without a rule." } },
                 Working = () => new[] { $"The two are one block that can't change inside. With the {n - 2} others there are {n - 1} things.", $"`{n - 1}! * 1 = {N(F(n - 1))}`" },
                 Show = Look($"{two} sits directly behind {one}. If the two change seats, is the rule still true? Try it with a tap on another square.", () => With(true, (0, 3), (a, 4)), null, null, new[] { 0, a }),
@@ -177,7 +184,7 @@ namespace Quest.Lab
             int most = n - 1 - least; long pairs = most * (most + 1) / 2, far = pairs * rest; string word = new[] { "TWO", "THREE", "FOUR" }[least - 2], sum = string.Join(" + ", Enumerable.Range(1, most).Reverse());
             Questions.Add(new Question
             {
-                Number = "1.7", Concept = "At least so many between two, in this order", Marks = 4, Level = 4, Uses = new[] { "first", "second", "mark" }, Ask = $"Calculate the probability that {two} sits further back than {one}, with {word} OR MORE learners between them.", Reply = Reply.Exact(new Fraction(far, total), rounded: 2),
+                Number = "1.8", Concept = "At least so many between two, in this order", Marks = 4, Level = 4, Uses = new[] { "first", "second", "mark" }, Ask = $"Calculate the probability that {two} sits further back than {one}, with {word} OR MORE learners between them.", Reply = Reply.Exact(new Fraction(far, total), rounded: 2),
                 Slips =
                 {
                     new Slip { Code = "either-order", Typed = () => P(2 * far), Help = $"{two} must sit further back than {one}. Which of your orders have {one} at the back?" }, new Slip { Code = "exactly", Typed = () => P(most * rest), Help = $"That is right for exactly {least} learners between them. There may be more." },

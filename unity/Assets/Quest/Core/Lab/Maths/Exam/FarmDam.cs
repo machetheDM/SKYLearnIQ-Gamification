@@ -109,9 +109,16 @@ namespace Quest.Lab
                 Working = () => new[] { $"`D({from}) = {N(a)}` and `D({to}) = {N(b)}`", $"Average rate `= ({N(b)} - {N(a)})/({to} - {from})`", $"`= {N(Mean)}` m/week" },
                 Show = Time(from, "The purple line joins the two points on the graph. What does its gradient tell you?", false, true), Prove = Time(to, $"The gradient of the purple line is {Text.Num(Mean.Value, 6)}. On average the level {(Mean.Value > 0 ? "rises" : "falls")} {Text.Num(Math.Abs(Mean.Value), 6)} m each week.", true, true)
             });
+            Questions.Add(new Question
+            {
+                Number = "1.1.2", Concept = "Derivative of a cubic", Marks = 2, Level = 1, Ask = "Determine `D'(t)`.", Reply = Reply.Expression($"D'(t) = {TextRate}"),
+                Slips = { new Slip { Code = "constant-stays", Typed = () => $"{TextRate} + {N(start)}", Help = $"The derivative of a constant such as `{N(start)}` is 0." }, new Slip { Code = "factor-forgotten", Typed = () => $"3({Poly("t", 1, -(p + q), p * q)})", Help = $"The factor `1/{k}` stays in front when you differentiate." } },
+                Working = () => new[] { $"`D'(t) = 1/{k} ({Poly("t", 3, -3 * (p + q), 3 * p * q)}) = {TextRate}`. The constant {N(start)} falls away." },
+                Show = Time(from, "`D'(t)` gives the gradient of the graph of the depth at every moment: how fast the water rises or falls."), Prove = Time(from, "Where `D'(t) = 0`, the graph is level for a moment: the water stops rising or falling.")
+            });
             Questions.Add(moment = new Question
             {
-                Number = "1.1.2", Concept = "The rate of change at one moment", Marks = 2, Level = 2, Unit = "m/week", Uses = new[] { "t" }, Ask = $"At which rate does the depth change at the moment when `t = {at}`? Your answer must show if the level rises (+) or falls (−).", Reply = Reply.Exact(N(r)),
+                Number = "1.1.3", Concept = "The rate of change at one moment", Marks = 2, Level = 2, Unit = "m/week", Uses = new[] { "t" }, Ask = $"At which rate does the depth change at the moment when `t = {at}`? Your answer must show if the level rises (+) or falls (−).", Reply = Reply.Exact(N(r)),
                 Slips =
                 {
                     new Slip { Code = "depth-for-rate", Typed = () => N(D((Fraction)at)), Help = "That is the depth of the water. How FAST the depth changes is given by `D'(t)`." }, new Slip { Code = "factor-forgotten", Typed = () => N(r * k), Help = $"The factor `1/{k}` stays in front when you differentiate." },
@@ -122,7 +129,7 @@ namespace Quest.Lab
             });
             Questions.Add(lowest = new Question
             {
-                Number = "1.1.3", Concept = "When something is at its lowest", Marks = 3, Level = 2, Unit = "weeks", Uses = weeks, Ask = "After how many weeks is the water at its LOWEST level?", Reply = Reply.Exact(q),
+                Number = "1.1.4", Concept = "When something is at its lowest", Marks = 3, Level = 2, Unit = "weeks", Uses = weeks, Ask = "After how many weeks is the water at its LOWEST level?", Reply = Reply.Exact(q),
                 Slips =
                 {
                     new Slip { Code = "highest-for-lowest", Typed = () => $"{p}", Help = "`D'(t) = 0` there too. But is the level rising or falling just before that moment?" }, new Slip { Code = "second-derivative", Typed = () => $"{Middle}", Help = "There `D''(t) = 0`. At the lowest level the RATE of change is 0." },
@@ -133,14 +140,14 @@ namespace Quest.Lab
             });
             Questions.Add(fastest = new Question
             {
-                Number = "1.1.4", Concept = "When something falls fastest", Marks = 2, Level = 3, Unit = "weeks", Uses = weeks, Ask = "After how many weeks does the level fall FASTEST?", Reply = Reply.Exact(Middle),
+                Number = "1.1.5", Concept = "When something falls fastest", Marks = 2, Level = 3, Unit = "weeks", Uses = weeks, Ask = "After how many weeks does the level fall FASTEST?", Reply = Reply.Exact(Middle),
                 Slips = { new Slip { Code = "lowest-for-fastest", Typed = () => $"{q}", Help = "At the lowest level the water does not fall any more: the rate is 0." }, new Slip { Code = "highest-for-fastest", Typed = () => $"{p}", Help = "At the highest level the rate is 0. Where is the graph steepest on its way down?" } },
                 Working = () => new[] { $"The rate `D'(t)` has its smallest value where `D''(t) = 0`: `D''(t) = 3/{k} ({Poly("t", 2, -(p + q))}) = 0`", $"`t = {Middle}`" },
                 Show = Time(p + 0.25 * (q - p), "The level falls now. Move the time, and watch the tangent. When is it steepest on the way down?"), Prove = Time(Middle, $"The tangent is steepest here: the level falls {Text.Num(Math.Abs(Rate((double)Middle)), 3)} m per week. This is the point of inflection of the graph.", true)
             });
             Questions.Add(slower = new Question
             {
-                Number = "1.1.5", Concept = "When something falls more and more slowly", Marks = 2, Level = 4, Uses = weeks, Ask = "For which values of `t` does the level FALL, but more and more SLOWLY?", Reply = Reply.Increasing($"{Middle} < t < {q}"), Follow = FollowSlower,
+                Number = "1.1.6", Concept = "When something falls more and more slowly", Marks = 2, Level = 4, Uses = weeks, Ask = "For which values of `t` does the level FALL, but more and more SLOWLY?", Reply = Reply.Increasing($"{Middle} < t < {q}"), Follow = FollowSlower,
                 Slips =
                 {
                     new Slip { Code = "faster-for-slower", Typed = () => $"{p} < t < {Middle}", Help = "The level falls there, but the graph gets steeper and steeper. So it falls faster and faster." }, new Slip { Code = "whole-fall", Typed = () => $"{p} < t < {q}", Help = "The level falls all this time. But in the first part it falls faster and faster." },

@@ -249,7 +249,7 @@ public static partial class LabTests
                 var q5 = b.Q("Exactly so many between two"); var q7 = b.Q("At least so many between two, in this order"); int between = (int)NumbersList(q5.Ask)[0], least = q7.Ask.Contains("TWO OR") ? 2 : q7.Ask.Contains("THREE OR") ? 3 : 4;
                 double Part(Func<int, int, bool> f) { int yes = 0; for (int i = 0; i < n; i++) for (int k = 0; k < n; k++) if (i != k && f(i, k)) yes++; return (double)yes / (n * (n - 1)); }
                 Close(A("Not next to each other"), Part((i, k) => i - k != 1 && k - i != 1), 1e-12, at + "1.4"); Close(A("Exactly so many between two"), Part((i, k) => Enumerable.Range(0, n).Count(m => m > Math.Min(i, k) && m < Math.Max(i, k)) == between), 1e-12, at + "1.5"); Close(A("One directly after the other"), all * Part((i, k) => k == i + 1), 0.01, at + "1.6"); Close(A(q7.Concept), Part((i, k) => k > i && Enumerable.Range(0, n).Count(m => m > i && m < k) >= least), 1e-12, at + "1.7");
-                foreach (var q in b.E.Questions) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is == Judged.Wrong, $"{at}the slip {slip.Code} of {q.Number} ({slip.Typed()}) is not wrong"); b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 20, at + "all the marks");
+                foreach (var q in b.E.Questions) foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is == Judged.Wrong, $"{at}the slip {slip.Code} of {q.Number} ({slip.Typed()}) is not wrong"); b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 21, at + "all the marks");
             }
         });
         yield return ("exam-probability-seating: the squares on the board are the seats in the boat, and a wrong total is followed through", () =>
