@@ -1,0 +1,93 @@
+# Grade 11 Physical Sciences virtual lab: the data and the plan
+
+The owner asked on 29 December 2026 for a Grade 11 lab "with the same principles and descriptions" as the Grade 12 lab, planned
+from the ATP, CAPS and past papers: how the questions appear, and which similar ideas cluster together. This file holds the data
+and the plan. **Nothing is built until the owner agrees the order.** Requests after that go in `physical-sciences-grade-11-next.md`.
+
+## What the ATP and CAPS ask
+
+- **ATP in use for 2026** (2023/24 ATP, kept by Circular S19 of 2025). Term 1: vectors in two dimensions, Newton's laws and
+  friction, universal gravitation, electrostatics. Term 2: electromagnetism, electric circuits, atomic combinations (bonding),
+  intermolecular forces. Term 3: quantitative aspects of chemical change, energy and chemical change, acids and bases, ideal gases.
+  Term 4: redox, revision.
+- **Practicals.** Formal (SBA): Newton's second law (a against F) in Term 1; a titration or Boyle's law in Term 3. Informal: the
+  resultant of three forces, Ohm's law, preparing a standard solution.
+- **Exam weights (exam guidelines).** Paper 1, 150 marks: mechanics 68, waves, sound and light 32, electricity and magnetism 50.
+  Paper 2, 150 marks: chemical change 80, chemical systems 10, matter and materials 60. Cognitive levels about 15/35/40/10 % (P1) and
+  15/40/35/10 % (P2).
+- **Not in the 2023/24 ATP:** geometrical optics, 2D and 3D wavefronts and the lithosphere. None of the papers below asks them.
+- **2027.** Circular S19 of 2026 gives Grade 11 Physical Sciences a new ATP for 2027 (the only change in Physical Sciences). We have
+  not read what changed yet. Check it before building the topics it touches.
+
+## The papers: November provincial exams, 2022 to 2025
+
+Eleven papers read from the marking guidelines: Paper 1 of EC 2022, GP 2023, EC 2024, NW 2024, EC 2025, and Paper 2 of EC 2022,
+EC 2023, GP 2023, EC 2024, NW 2024, EC 2025. The 2022 papers had 100 marks. Every paper starts with 10 (2022: 7) multiple-choice
+questions of 2 marks. The shares below are of the written questions, which come in the same order every year.
+
+### Paper 1
+
+| Cluster | Share | Papers | How it is asked |
+| --- | --- | --- | --- |
+| Newton's laws with friction (flat, slope, pulled at an angle, two joined objects) | 35 % | 5 of 5 | Calculate 52 %, free-body diagram 16 %, explain 10 %, state a law 9 % |
+| Electrostatics: Coulomb's law and the electric field | 21 % | 5 of 5 | Calculate 57 %, state or define 20 %, draw field lines 10 % |
+| Electric circuits: Ohm's law, series and parallel, power; emf and internal resistance in 3 of 5 | 20 % | 5 of 5 | Calculate 64 %, explain 15 %, read a V–I graph 11 % |
+| Vectors: components and resultant of forces | 11 % | 5 of 5 | Calculate 70 %, define 14 %, draw 11 % |
+| Electromagnetism: flux and Faraday's law, field around a wire | 8 % | 4 of 5 | Calculate 49 %, state 17 %, explain 17 % |
+| Universal gravitation | 6 % | 4 of 5 | Calculate 62 %, state 17 % |
+
+### Paper 2
+
+| Cluster | Share | Papers | How it is asked |
+| --- | --- | --- | --- |
+| Moles and stoichiometry: empirical formula, limiting reagent, purity, gas volume, concentration | 27 % | 6 of 6 | Calculate 83 %, define 15 % |
+| Bonding: Lewis diagrams, shape, electronegativity and polarity, bond energy and length | 16 % | 6 of 6 | Explain 32 %, draw Lewis 26 %, define 23 % |
+| Acids and bases: definitions, pairs, pH, titration | 14 % | 6 of 6 | Calculate 51 %, identify 20 %, define 12 %, equation 11 % |
+| Ideal gases, asked as a Boyle's law investigation | 13 % | 6 of 6 | Calculate 31 %, explain (particles) 26 %, variables and investigative question 21 % |
+| Redox: oxidation numbers, half-reactions, balancing | 12 % | 6 of 6 | Equations 43 %, identify 26 %, define 15 % |
+| Intermolecular forces and boiling point | 11 % | 6 of 6 | Explain 63 % |
+| Energy and chemical change: the energy profile | 8 % | 6 of 6 | Explain, read and draw the profile |
+
+### Clusters that cross the topics
+
+1. **State a law or define a term**: about one mark in ten in both papers, every year (Newton's three laws, Coulomb, Faraday,
+   Ohm, Boyle, electric field, emf, electronegativity, bond energy, molar mass, limiting reagent, empirical formula, an acid,
+   oxidation). One drill for both papers.
+2. **Investigations**: the gas question is an investigation in every Paper 2 (variables, the investigative question, the graph,
+   the conclusion). Paper 1 asks the same of Ohm's law and of friction. The three practicals of the ATP share one frame.
+3. **Draw it**: free-body diagrams, field lines, Lewis diagrams, energy profiles and graphs from data. Each needs drawing
+   with checking, not a choice.
+4. **Chains of calculation**: two joined objects (Newton's second law for each, then solve) and stoichiometry (mass, moles, ratio,
+   moles, answer) are the long sums. Both use the same steps with help that fades, as in the Grade 12 titration.
+5. **Explain with a model**: particles for gas pressure, forces between molecules for boiling points, Newton's first law for
+   seat belts. Each has points that earn the marks, as in Grade 12 `organic-four-steps`.
+
+## Already in the lab
+
+These Grade 10 and 11 items exist and can be shown on the Grade 11 shelf: `newton-friction`, `friction-recreate-graph`,
+`newton-seat-belt`, `newton-lift`, `field-lines`, `field-recreate-graph`, `ohms-law-lamp`, `series-parallel`,
+`electromagnetic-induction`, `molar-gas-volume`, `conservation-of-mass`, `standard-solution`, `intermolecular-forces`,
+`energy-profile`, `energy-recreate-graph`, `oxidation-numbers`, `neutralisation`, `ph-scale`, `acids-definitions`, `acids-pairs`,
+the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's law and the field.
+
+## Proposed order (to agree with the owner)
+
+0. **A Grade 11 shelf**: a grade on each item, a Grade 11 page with the items above, and its own private preview page.
+1. **Newton's laws path**: a free-body diagram builder, the joined-objects and slope trainer with fading help, and the formal
+   practical as "recreate the graph" (a against F). Vectors of forces come in here.
+2. **Mole road map**: mass, particles, gas volume and concentration through moles; empirical and molecular formula; limiting reagent,
+   excess, purity and yield, on a bar like the Grade 12 excess trainer.
+3. **Coulomb and field board**: forces and fields of two or three charges in a line and at a right angle, as vectors, with field
+   lines to draw.
+4. **Circuits**: Ohm's law investigation with V–I graphs (ohmic and not), series and parallel, power and cost, emf and internal
+   resistance.
+5. **Lewis and shape builder**: dots and crosses, lone pairs, the shape, the polarity from electronegativity and shape, and the
+   bond energy graph.
+6. **Boyle's law investigation**: the formal practical, p against V and against 1/V, variables and the investigative question,
+   particle explanations, ideal against real gases.
+7. **Redox builder**: oxidation numbers, half-reactions and balancing with electrons.
+8. **Forces between molecules, point by point**, for small molecules such as H₂O, HF, H₂S and HBr.
+9. **Acids and bases for Grade 11**, mostly from the Grade 12 items.
+10. **Faraday's law**: flux and induced emf.
+11. **Definitions drill** for both papers.
+12. **Gravitation** and **energy profiles** (mostly in the lab already).
