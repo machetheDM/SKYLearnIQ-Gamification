@@ -79,7 +79,7 @@ namespace Quest.Lab
             if (now != shown)
             {
                 if (view != shown.Item1 || kind != shown.Item2) apart = 0; shown = now;
-                if (view == 0) { page.Show(m, new V3(0, 3.3, -0.02), 10, 1.55, 0.7, light ? m.Group : new int[0]); model.Show(m, null, light ? m.Group : new int[0]); }
+                if (view == 0) { page.Colours = light; page.Show(m, new V3(0, 3.3, -0.02), 10, 1.55, 0.7); model.Show(m, null, light ? m.Group : new int[0]); }
                 if (view == 1) { if (kind == Alkane) pair.Chains(m); else pair.Groups(m); }
             }
             bool one = view == 0, two = view == 1, flasks = view == 2; page.Visible = model.Visible = rim.Visible = card.Visible = one; pair.Visible = two;

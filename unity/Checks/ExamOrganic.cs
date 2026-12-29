@@ -161,7 +161,7 @@ public static partial class LabTests
                 var b = new Bench("exam-organic-branch", seed); var g = b.E.Graph(); double At(string curve, double t) => g.Series.First(s => s.Name == curve).Points.First(p => p.x == t).y;
                 double start = g.MinX.Value; var q = b.Q("Match a curve to a compound"); string top = new[] { "X", "Y", "Z" }.OrderByDescending(c => At(c, start)).First(); Is(q.Options[q.Right] == top, "the most branched compound has the highest curve");
                 // The learner can check the reading: the flask of B boils just above the answer, and not just below it.
-                var read = b.Q("Read a boiling point"); double t = read.Answer(); bool Boils() => b.E.Scene.Signs[3].Text == "It boils"; b.Pick("lid", "Open"); b.Set("temperature", Math.Ceiling(t)).Wait(0.1); Is(Boils(), "B boils"); b.Set("temperature", Math.Floor(t) - 1).Wait(0.1); Is(!Boils(), "B does not boil yet");
+                var read = b.Q("Read a boiling point"); double t = read.Answer(); bool Boils() => b.E.Scene.Signs.Where(x => x.Text == "It boils" || x.Text == "Liquid" || x.Text == "Liquid and vapour").ElementAt(1).Text == "It boils"; b.Pick("lid", "Open"); b.Set("temperature", Math.Ceiling(t)).Wait(0.1); Is(Boils(), "B boils"); b.Set("temperature", Math.Floor(t) - 1).Wait(0.1); Is(!Boils(), "B does not boil yet");
                 b.AnswerAll();
             }
         });

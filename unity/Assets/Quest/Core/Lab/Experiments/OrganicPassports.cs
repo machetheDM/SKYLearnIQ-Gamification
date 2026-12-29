@@ -155,7 +155,7 @@ namespace Quest.Lab
             clock = 0;
             Scene.Room = ""; Scene.Look(0, 3.65, 0, 15, 0, 4);
             OrganicArt.Card(Scene, 0, 1.75, 0, 10, 4.1);
-            model = new OrganicModel(Scene, 0.8); page = new OrganicPage(Scene);
+            model = new OrganicModel(Scene, 0.8); page = new OrganicPage(Scene) { Colours = true };
             title = Scene.Label("", 0, 4.05, -0.4, 0.3, "334155"); given = Scene.Label("", 0, 1.75, -0.4, 0.5, "0F172A"); hidden = Scene.Label("The model and the structural formula appear\nwhen the passport is complete.", 0, 5.9, -0.4, 0.26, "64748B");
             mode = Choice("mode", "Mode", new[] { "Practice, with hints", $"Against the clock: {RaceCards} passports in {RaceTime / 60:0} minutes" }, ModeChanged);
             for (int i = 0; i < FieldIds.Length; i++) { int k = i; var c = Choice(FieldIds[i], FieldLabels[i], new[] { "" }); c.Visible = () => now != null && !now.Done && now.Fields[k].Shown; choices[FieldIds[i]] = c; }
@@ -250,7 +250,7 @@ namespace Quest.Lab
             var m = now.M; bool structure = now.Given == 2 || now.Done;
             model.Show(m, null, m.Group); model.Visible = structure;
             double size = Math.Min(7.8 / (m.Long + 0.9), 3.1 / (m.Tall + 0.4)) / model.Scale; model.Put(new V3(0, 5.9, 0), new V3(-14, 28 * Math.Sin(clock * 0.55), 0), Math.Min(1, size));
-            page.Show(m, new V3(0, 1.75, -0.02), 9.4, 3.4, 0.85, m.Group); page.Visible = structure;
+            page.Show(m, new V3(0, 1.75, -0.02), 9.4, 3.4, 0.85); page.Visible = structure;
             given.Visible = hidden.Visible = !structure; given.Text = now.Given == 0 ? now.Name : m.Condensed;
             if (now.Done) title.Text = $"Passport {at + 1}: {now.Name}, {m.Condensed}";
         }

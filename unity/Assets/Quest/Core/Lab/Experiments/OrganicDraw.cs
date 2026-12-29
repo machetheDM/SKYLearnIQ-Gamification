@@ -57,7 +57,7 @@ namespace Quest.Lab
         {
             Scene.Room = ""; Scene.Look(0, 3.0, 0, 15, 0, 4);
             OrganicArt.Card(Scene, 0, 2.7, 0, 10.4, 5.2);
-            page = new OrganicPage(Scene);
+            page = new OrganicPage(Scene) { Colours = true };
             title = Scene.Label("", 0, 5.65, -0.4, 0.26, "0F172A"); result = Scene.Label("", 0, 0.45, -0.4, 0.22, "0F172A"); problem = Scene.Label("", 0, 2.7, -0.4, 0.22, "B91C1C");
             for (int i = 0; i < Most; i++) { numbers[i] = Scene.Label((i + 1).ToString(), 0, 0, -0.45, 0.16, "1D4ED8"); numbers[i].Card = false; }
             part = Choice("part", "Part", new[] { "1. Draw from the name", "2. Draw an isomer" }, () => { Fresh(); Message = Invite(); });

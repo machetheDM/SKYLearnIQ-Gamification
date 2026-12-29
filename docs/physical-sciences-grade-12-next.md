@@ -312,6 +312,12 @@ activation energy and the catalyst; a catalyst lowers the peak by 40 kJ·mol⁻�
 lower activation energy. A reaction whose peak is not above the products is refused. The topics marked "Sometimes" followed on
 28 December 2026; see below.
 
+**Added on 29 December 2026, at the owner's request: colours on structural formulas.** Where a structure is shown to teach, the
+atoms and bonds of the functional group are drawn in magenta and the branches (carbon atoms off the main chain, with their H atoms)
+in orange, with a key under the formula. It is on in `organic-draw-structure`, `organic-passports`, `exam-organic-branch`, and in
+`exam-organic-carbonyl` once the group is known. It stays off where finding the group or the chain is the learner's task, as in
+`name-the-molecule`.
+
 ## Items 6 to 8: what the organic questions ask
 
 Based on 13 sittings read in full with this purpose (November 2019 to June 2026), marking guidelines of the newest ones, and six

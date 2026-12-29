@@ -47,7 +47,7 @@ namespace Quest.Lab
             pairs = new OrganicPair[3]; lids = new Shape[3]; states = new Sign[3];
             for (int i = 0; i < 3; i++)
             {
-                pairs[i] = new OrganicPair(Scene, 0.42, 24).Chains(M(i)); new OrganicPage(Scene).Show(M(i), new V3(xs[i], 3.2, -0.02), 3.1, 1.85, 0.6);
+                pairs[i] = new OrganicPair(Scene, 0.42, 24).Chains(M(i)); new OrganicPage(Scene) { Colours = true }.Show(M(i), new V3(xs[i], 3.2, -0.02), 3.1, 1.85, 0.6);
                 var glass = Scene.Shape("BFDBFE", 0.3); glass.Spin(new[] { (0.0, 0.0), (1.3, 0.0), (1.3, 1.65) }); glass.At = new V3(xs[i], 0.05, 0);
                 var liquid = Scene.Shape("7DD3FC", 0.75); liquid.Spin(new[] { (0.0, 0.0), (1.24, 0.0), (1.24, 0.5), (0.0, 0.5) }); liquid.At = new V3(xs[i], 0.08, 0);
                 lids[i] = Scene.Shape("64748B"); lids[i].Spin(new[] { (0.0, 0.0), (1.36, 0.0), (1.36, 0.13), (0.0, 0.13) }); lids[i].At = new V3(xs[i], 1.7, 0);

@@ -152,27 +152,64 @@ namespace Quest.Lab
     /// <summary>A structural formula drawn on the page.</summary>
     class OrganicPage
     {
-        readonly Dictionary<string, Shape> letters = new Dictionary<string, Shape>(); readonly Shape lines, glow; readonly Scene scene;
+        readonly Dictionary<string, Shape> letters = new Dictionary<string, Shape>(); readonly Shape lines, glow, groupInk, branchInk; readonly Scene scene; Sign groupKey, branchKey;
         double scale; V3 at; OrganicStructure now;
-        public OrganicPage(Scene scene) { this.scene = scene; glow = scene.Shape("FDE047", 1, true); lines = scene.Shape("334155", 1, true); }
+        public const string GroupColour = "C026D3", BranchColour = "EA580C";
+        /// <summary>True draws the atoms and bonds of the functional group in magenta and the branches in orange, with a key under the formula.</summary>
+        public bool Colours;
+        public OrganicPage(Scene scene)
+        {
+            this.scene = scene; glow = scene.Shape("FDE047", 1, true); lines = scene.Shape("334155", 1, true); groupInk = scene.Shape(GroupColour, 1, true); branchInk = scene.Shape(BranchColour, 1, true);
+        }
+
+        /// <summary>The atoms that the colours mark: the functional group, and the branches, which are the carbon atoms off the main chain with their hydrogen atoms.</summary>
+        public static (HashSet<int> group, HashSet<int> branch) Parts(OrganicStructure m)
+        {
+            var group = new HashSet<int>(m.Group); var branch = new HashSet<int>();
+            for (int i = 0; i < m.Atoms.Count; i++) if (m.Atoms[i].El == "C" && !m.Atoms[i].Main && !group.Contains(i)) { branch.Add(i); foreach (var (n, _) in m.Next(i)) if (m.Atoms[n].El == "H") branch.Add(n); }
+            return (group, branch);
+        }
+        /// <summary>0 for an ordinary bond, 1 for a bond of the functional group, 2 for a bond of a branch or to a branch.</summary>
+        public static int Kind(OrganicStructure m, (HashSet<int> group, HashSet<int> branch) parts, int a, int b)
+        {
+            var (group, branch) = parts; bool ga = group.Contains(a), gb = group.Contains(b);
+            if ((ga && gb) || (ga && m.Atoms[a].El != "C") || (gb && m.Atoms[b].El != "C")) return 1;
+            bool ca = branch.Contains(a) && m.Atoms[a].El == "C", cb = branch.Contains(b) && m.Atoms[b].El == "C";
+            return ca || cb ? 2 : 0;
+        }
 
         /// <summary>Draws the formula in the middle of a space, as large as it fits but not larger than most for each bond.</summary>
         public void Show(OrganicStructure m, V3 at, double width, double height, double most = 0.85, params int[] light)
         {
             now = m; this.at = at; scale = Math.Min(most, Math.Min(width / (m.Width + 0.9), height / (m.Height + 0.9)));
             V3 P(int i) => new V3(m.Atoms[i].X, m.Atoms[i].Y, 0) * scale;
+            var parts = Colours ? Parts(m) : (new HashSet<int>(), new HashSet<int>());
+            int Ink(int i) => parts.Item1.Contains(i) ? 1 : parts.Item2.Contains(i) ? 2 : 0;
+            var inks = Enumerable.Range(0, 3).Select(_ => (points: new List<V3>(), tri: new List<int>())).ToArray();
+            void Put(List<V3> points, List<int> tri, Shape one, int i) { int k = points.Count; for (int j = 0; j < one.Points.Length; j += 3) points.Add(P(i) + new V3(one.Points[j], one.Points[j + 1], 0)); tri.AddRange(one.Triangles.Select(t => t + k)); }
             foreach (var el in OrganicArt.Elements)
             {
                 var some = Enumerable.Range(0, m.Atoms.Count).Where(i => m.Atoms[i].El == el).ToArray(); if (some.Length == 0 && !letters.ContainsKey(el)) continue;
                 if (!letters.TryGetValue(el, out var s)) s = letters[el] = scene.Shape(OrganicArt.Ink(el), 1, true);
-                var one = new Shape().Letters(el, 0.5 * scale); var points = new List<V3>(); var tri = new List<int>();
-                foreach (int i in some) { int k = points.Count; for (int j = 0; j < one.Points.Length; j += 3) points.Add(P(i) + new V3(one.Points[j], one.Points[j + 1], 0)); tri.AddRange(one.Triangles.Select(t => t + k)); }
-                s.Set(points, tri); s.At = at - new V3(0, 0, 0.05); s.Visible = some.Length > 0;
+                var one = new Shape().Letters(el, 0.5 * scale); var points = new List<V3>(); var tri = new List<int>(); int plain = 0;
+                foreach (int i in some) { int ink = Ink(i); if (ink == 0) { Put(points, tri, one, i); plain++; } else Put(inks[ink].points, inks[ink].tri, one, i); }
+                s.Set(points, tri); s.At = at - new V3(0, 0, 0.05); s.Visible = plain > 0;
             }
-            var p2 = new List<V3>(); var t2 = new List<int>();
-            foreach (var (a, b, order) in m.Bonds) { var d = (P(b) - P(a)).Unit; foreach (var side in OrganicArt.Beside(d, order, 0.15 * scale)) OrganicArt.Line(p2, t2, P(a) + d * (0.35 * scale) + side, P(b) - d * (0.35 * scale) + side, 0.028 * scale); }
-            lines.Set(p2, t2); lines.At = at - new V3(0, 0, 0.04); Light(light);
+            foreach (var (a, b, order) in m.Bonds) { var d = (P(b) - P(a)).Unit; int kind = Colours ? Kind(m, parts, a, b) : 0; foreach (var side in OrganicArt.Beside(d, order, 0.15 * scale)) OrganicArt.Line(inks[kind].points, inks[kind].tri, P(a) + d * (0.35 * scale) + side, P(b) - d * (0.35 * scale) + side, (kind == 0 ? 0.028 : 0.045) * scale); }
+            lines.Set(inks[0].points, inks[0].tri); lines.At = at - new V3(0, 0, 0.04);
+            groupInk.Set(inks[1].points, inks[1].tri); groupInk.At = at - new V3(0, 0, 0.045); groupInk.Visible = inks[1].points.Count > 0;
+            branchInk.Set(inks[2].points, inks[2].tri); branchInk.At = at - new V3(0, 0, 0.045); branchInk.Visible = inks[2].points.Count > 0;
+            double low = m.Atoms.Min(x => x.Y) * scale - 0.55 * scale, size = Math.Max(0.2, 0.36 * scale);
+            if (groupKey == null && Colours) { groupKey = scene.Label("", 0, 0, 0, 0.2, GroupColour); branchKey = scene.Label("", 0, 0, 0, 0.2, BranchColour); groupKey.Pixels = branchKey.Pixels = 13; }
+            if (groupKey == null) { Light(light); return; }
+            groupKey.Text = parts.Item1.Count > 0 ? "Functional group" : ""; branchKey.Text = parts.Item2.Count > 0 ? "Branch" : "";
+            groupKey.Size = branchKey.Size = size; bool both = groupKey.Text != "" && branchKey.Text != "";
+            groupKey.At = at + new V3(m.Atoms.Min(x => x.X) * scale + (both ? -0.2 : 0), low, -0.08); branchKey.At = at + new V3(m.Atoms.Max(x => x.X) * scale + (both ? 0.2 : 0), low, -0.08);
+            if (!both) { groupKey.At = branchKey.At = at + new V3((m.Atoms.Min(x => x.X) + m.Atoms.Max(x => x.X)) / 2 * scale, low, -0.08); }
+            keyOn = true; ShowKey(true); Light(light);
         }
+        bool keyOn;
+        void ShowKey(bool on) { if (groupKey == null) return; groupKey.Visible = on && keyOn && groupKey.Text != ""; branchKey.Visible = on && keyOn && branchKey.Text != ""; }
         public void Light(params int[] light)
         {
             var p = new List<V3>(); var t = new List<int>();
@@ -180,7 +217,7 @@ namespace Quest.Lab
             foreach (var (a, b, _) in now.Bonds) if (light.Contains(a) && light.Contains(b)) OrganicArt.Line(p, t, new V3(now.Atoms[a].X, now.Atoms[a].Y, 0) * scale, new V3(now.Atoms[b].X, now.Atoms[b].Y, 0) * scale, 0.22 * scale);
             glow.Set(p, t); glow.At = at - new V3(0, 0, 0.02); glow.Visible = light.Length > 0;
         }
-        public bool Visible { set { foreach (var s in letters.Values) s.Visible = value && s.Points.Length > 0; lines.Visible = value; glow.Visible = value && glow.Points.Length > 0; } }
+        public bool Visible { set { foreach (var s in letters.Values) s.Visible = value && s.Points.Length > 0; lines.Visible = value; glow.Visible = value && glow.Points.Length > 0; groupInk.Visible = value && groupInk.Points.Length > 0; branchInk.Visible = value && branchInk.Points.Length > 0; ShowKey(value); } }
         public V3 Point(int atom) => at + new V3(now.Atoms[atom].X, now.Atoms[atom].Y, 0) * scale - new V3(0, 0, 0.06);
         public double Scale => scale;
     }
