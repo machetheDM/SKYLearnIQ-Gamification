@@ -442,6 +442,40 @@ public static partial class LabTests
                 for (int k = 0; k < 2; k++) q[1].Type($"f(x) = 3({f})"); Is(q[1].Closed && q[1].Missed, "a wrong equation"); q[2].Type($"({Exact.Num(o[0])} ; {Exact.Num(3 * o[1])})"); Is(q[2].Got == 4 && q[2].Codes.Contains("follow-through"), $"seed {seed}: {q[2].Feedback}");
             }
         });
+        yield return ("exam-calculus-truck-and-tube: the answers agree with a search through all speeds and all tubes", () =>
+        {
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 150; seed++)
+            {
+                var b = new Bench("exam-calculus-truck-and-tube", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: ";
+                var trip = NumbersList(e.Problem[1]); double d = trip[1], n = 2 / trip[2], w = trip[3]; double Cost(double v) => d / v * (v * v / n + w);
+                double best = 0, low = double.MaxValue; for (double v = 1; v <= 300; v += 0.01) if (Cost(v) < low) { low = Cost(v); best = v; }
+                Close(Expr.Read(b.Q("A time in terms of a speed").Reply.Model).At(_ => 70), d / 70, 1e-9, at + "time");
+                var c = Expr.Read(Notation.Split(b.Q("A cost in terms of a speed").Ask)[1].Split('=')[1]); foreach (double v in new[] { 40.0, 77.0, 130.0 }) Close(c.At(_ => v), Cost(v), 1e-6, at + "C(v)");
+                Close(Expr.Read(b.Q("The speed for the lowest cost").Reply.Model).Value, best, 0.011, at + "the best speed"); Close(Expr.Read(b.Q("The lowest cost").Reply.Model).Value, low, 0.0051, at + "the lowest cost");
+                double p = NumbersList(e.Problem[2])[1]; double Vol(double x) { double r = x / (2 * Math.PI); return Math.PI * r * r * (p / 2 - x); }
+                double side = 0, most = 0; for (double x = 0.001; x < p / 2; x += 0.001) if (Vol(x) > most) { most = Vol(x); side = x; }
+                Close(Expr.Read(b.Q("A radius from a circumference").Reply.Model.Split('=')[1]).At(_ => 10), 10 / (2 * Math.PI), 1e-9, at + "r");
+                var vx = Expr.Read(Notation.Split(b.Q("A volume in terms of one variable").Ask)[1].Split('=')[1]); foreach (double x in new[] { 5.0, 17.0, 23.5 }) Close(vx.At(_ => x), Vol(x), 1e-6, at + "V(x)");
+                Close(Expr.Read(b.Q("The value of x for the largest volume").Reply.Model).Value, side, 0.0011, at + "the best side"); Close(Expr.Read(b.Q("The largest volume").Reply.Model).Value, most, 0.051, at + "the largest volume");
+                foreach (var q in e.Questions.Where(q => q.Reply != null)) foreach (var slip in q.Slips) { var t = slip.Typed(); Is(q.Reply.Judge(t).Is != Judged.Right, at + q.Concept + ": " + slip.Code + " is wrong"); }
+                seen.Add($"{d} {n} {w} {p}");
+            }
+            Is(seen.Count >= 30, $"only {seen.Count} different problems");
+        });
+        yield return ("exam-calculus-truck-and-tube: a wrong speed or a wrong side still earns the marks after it", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("exam-calculus-truck-and-tube", seed); var e = (ExamProblem)b.E; var trip = NumbersList(e.Problem[1]); double d = trip[1], n = 2 / trip[2], w = trip[3]; double p = NumbersList(e.Problem[2])[1];
+                var speed = b.Q("The speed for the lowest cost"); var cost = b.Q("The lowest cost"); double best = Expr.Read(speed.Reply.Model).Value; string wrong = Exact.Num(best + 10);
+                speed.Type(wrong); if (!speed.Closed) speed.Type(wrong); Is(speed.Missed, $"seed {seed}: a wrong speed"); cost.Type(Exact.Num(Math.Round(d / (best + 10) * ((best + 10) * (best + 10) / n + w), 2)));
+                Is(cost.Got == cost.Marks, $"seed {seed}: the cost follows from the wrong speed: {cost.Feedback}");
+                var side = b.Q("The value of x for the largest volume"); var most = b.Q("The largest volume"); double x = p / 3 - 2; double r = x / (2 * Math.PI);
+                side.Type(Exact.Num(x)); if (!side.Closed) side.Type(Exact.Num(x)); Is(side.Missed, $"seed {seed}: a wrong side"); most.Type(Exact.Num(Math.Round(Math.PI * r * r * (p / 2 - x), 1)));
+                Is(most.Got == most.Marks, $"seed {seed}: the volume follows from the wrong side: {most.Feedback}");
+            }
+        });
         yield return ("exam-calculus-water-tank: the answers agree with a search through all troughs and tanks", () =>
         {
             var seen = new HashSet<string>();

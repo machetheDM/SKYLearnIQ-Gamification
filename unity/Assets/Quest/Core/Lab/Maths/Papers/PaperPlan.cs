@@ -92,6 +92,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Calculus, "exam-calculus-motion", "1.1:1:1 1.2:2:2 1.3:3:2 1.4:2:2 1.5:4:4<1.3 2.1:3:2 2.2:5:3"),
             new Plan(MathsTopic.Calculus, "exam-calculus-find-cubic", "1:1:1 2:5:3 3:4:2<2 4:5:3 5:4:4"),
             new Plan(MathsTopic.Calculus, "exam-calculus-water-tank", "1.1:4:3 1.2:3:2<1.1 1.3:2:2<1.2 2.1:1:2 2.2:4:3<2.1 2.3:4:3<2.2 2.4:2:4<2.3"),
+            new Plan(MathsTopic.Calculus, "exam-calculus-truck-and-tube", "1.1:1:1 1.2:3:3<1.1 1.3:4:3<1.2 1.4:2:2<1.3 2.1:1:2 2.2:3:3<2.1 2.3:3:2<2.2 2.4:2:2<2.3"),
             new Plan(MathsTopic.Calculus, "exam-calculus-rectangle-under-curve", "1:3:2 2:4:3<1 3:5:3 4:3:3 5:5:4<4"),
             new Plan(MathsTopic.Calculus, "exam-calculus-filling-dam", "1.1:3:2 1.2:2:1 1.3:2:2 1.4:3:2 1.5:2:3 1.6:2:4<1.4,1.5 2.1:3:3 2.2:2:2<2.1 2.3:2:2<2.1"),
             new Plan(MathsTopic.Calculus, "exam-calculus-cone-and-sphere", "1.1:1:1 1.2:2:1 1.3:3:3 1.4:3:2 1.5:2:4<1.4 2.1:2:1 2.2:4:3 2.3:3:2"),
@@ -191,7 +192,7 @@ namespace Quest.Lab
             {
                 (MathsTopic.Algebra, 25, new[] { "", "" }), (MathsTopic.Patterns, 25, new[] { "tile-border diver-depth", "" }),
                 (MathsTopic.Functions, 35, new[] { "exponential-parabola inverse-line log-graph log-inverse mirror-parabola", "" }), (MathsTopic.Finance, 15, new[] { "" }),
-                (MathsTopic.Calculus, 35, new[] { "first-principles rules", "water-tank rectangle-under-curve cone-and-sphere filling-dam motion", "" }), (MathsTopic.Probability, 15, new[] { "pin-codes seating word-letters", "" })
+                (MathsTopic.Calculus, 35, new[] { "first-principles rules", "water-tank truck-and-tube rectangle-under-curve cone-and-sphere filling-dam motion", "" }), (MathsTopic.Probability, 15, new[] { "pin-codes seating word-letters", "" })
             },
             new[]
             {

@@ -1,13 +1,13 @@
 # Portions of the Mathematics lab
 
-Everything that was planned is built: 76 activities and 105 exam problems. `docs/atp-coverage-maths.md` shows what covers each line of the ATP. If more is needed, one line here is
+Everything that was planned is built: 76 activities and 106 exam problems. `docs/atp-coverage-maths.md` shows what covers each line of the ATP. If more is needed, one line here is
 one portion for one thread (see section 8 of `docs/mathematics-master-prompt.md`); delete the line when it is merged.
 
 ## Notes for the exam problems, from threads that read the papers
 
 **Algebra** (question 1 of all papers from 2019 to 2026 was read). All exam problems are built.
 
-**Calculus** (Paper 1 from 2022 to 2026 was read). All exam problems are built.
+**Calculus** (Paper 1 from 2022 to 2026 was read, and 14 sittings from November 2016 to November 2025 were counted kind by kind: see `docs/exam-scenarios/maths-calculus.md`). All exam problems are built, with `exam-calculus-truck-and-tube` for a cost that depends on a speed and a tube rolled from a sheet.
 
 **Finance** (question 6 or 7 of all papers from 2019 to 2026 was read). All activities are built. All exam problems are built. The same ideas return: finding r; n with logs; sinking funds; missed first
 payments; the final payment; an extra payment that ends a loan earlier; withdrawals from a fund. For a teacher to check: the scale in loan-offers compares total rands only, and says that it leaves out that money now is worth more than money later. In pyramid-scheme, check the law (Consumer Protection Act, section 43, and 20% above the repo rate), and the figures of 63 million people and 8% a year at a bank. The number of payments (n with logs) and the balance are Level 3 in house-loan and Level 2 in exam-finance-home-loan: one of the two should change.
@@ -75,11 +75,11 @@ The paper asks 20 / 35 / 30 / 15 % at levels 1 to 4. The mock papers choose sing
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Algebra | 9 | 175 | 25 | 12 | 25 | 43 | 19 |
 | Patterns | 9 | 171 | 25 | 15 | 20 | 49 | 16 |
-| Functions | 12 | 224 | 35 | 15 | 40 | 28 | 17 |
+| Functions | 12 | 227 | 35 | 15 | 41 | 27 | 17 |
 | Finance | 8 | 159 | 15 | 12 | 35 | 33 | 19 |
-| Calculus | 13 | 261 | 35 | 10 | 36 | 41 | 13 |
+| Calculus | 14 | 284 | 35 | 9 | 37 | 42 | 12 |
 | Probability | 9 | 177 | 15 | 12 | 29 | 42 | 16 |
-| **Paper 1** | 60 | 1167 | 150 | 13 | 32 | 39 | 17 |
+| **Paper 1** | 61 | 1193 | 150 | 12 | 32 | 39 | 16 |
 | Statistics | 7 | 129 | 20 | 22 | 29 | 40 | 9 |
 | Analytical | 11 | 230 | 40 | 15 | 32 | 36 | 17 |
 | Trigonometry | 14 | 267 | 50 | 13 | 24 | 48 | 15 |

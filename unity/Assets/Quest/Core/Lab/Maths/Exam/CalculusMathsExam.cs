@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
-            () => new CalculusFirstPrinciples(), () => new CalculusRules(), () => new TangentRoad(), () => new CubicGraph(), () => new StencilWall(), () => new LightWall(), () => new ReservoirRate(), () => new WarehouseRobots(), () => new SteelSnake(), () => new TroughAndTank(), () => new FloatingPanels(), () => new FarmDam(), () => new GlassMountain()
+            () => new CalculusFirstPrinciples(), () => new CalculusRules(), () => new TangentRoad(), () => new CubicGraph(), () => new StencilWall(), () => new LightWall(), () => new ReservoirRate(), () => new WarehouseRobots(), () => new SteelSnake(), () => new TroughAndTank(), () => new TruckAndTube(), () => new FloatingPanels(), () => new FarmDam(), () => new GlassMountain()
         };
     }
 }
