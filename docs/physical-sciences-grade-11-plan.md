@@ -2,7 +2,7 @@
 
 The owner asked on 29 December 2026 for a Grade 11 lab "with the same principles and descriptions" as the Grade 12 lab, planned
 from the ATP, CAPS and past papers: how the questions appear, and which similar ideas cluster together. This file holds the data
-and the plan. **Nothing is built until the owner agrees the order.** Requests after that go in `physical-sciences-grade-11-next.md`.
+and the plan. The owner agreed the order on 29 December 2026. Requests after that go in `physical-sciences-grade-11-next.md`.
 
 ## What the ATP and CAPS ask
 
@@ -73,8 +73,13 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
 ## Proposed order (to agree with the owner)
 
 0. **A Grade 11 shelf**: a grade on each item, a Grade 11 page with the items above, and its own private preview page.
+   *Built on 29 December 2026* (`Grades.cs`, `web/build.sh publish-science-11`).
 1. **Newton's laws path**: a free-body diagram builder, the joined-objects and slope trainer with fading help, and the formal
    practical as "recreate the graph" (a against F). Vectors of forces come in here.
+   *Built on 29 December 2026: the free-body diagram builder* (`free-body-diagrams`): ten situations, from a crate at rest to
+   two bodies over a pulley; one mark for each right arrow and one off for each force that isn't there; a hint for each mistake
+   of the marking guidelines (force of motion, net force as a force, normal force straight up on a slope, friction on a smooth
+   surface, a normal force on a hanging block, and so on); then the arrows to scale and the equations of Newton's second law.
 2. **Mole road map**: mass, particles, gas volume and concentration through moles; empirical and molecular formula; limiting reagent,
    excess, purity and yield, on a bar like the Grade 12 excess trainer.
 3. **Coulomb and field board**: forces and fields of two or three charges in a line and at a right angle, as vectors, with field

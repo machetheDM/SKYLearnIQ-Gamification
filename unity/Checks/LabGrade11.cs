@@ -25,5 +25,63 @@ public static partial class LabTests
             }
             Is(all.Count(e => Grades.On(e, 11)) >= 40, "the shelf has the items already in the lab");
         });
+        yield return ("free-body-diagrams: the right diagram of every situation earns full marks, and the sizes follow the physics", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+                for (int i = 0; i < FreeBodyDiagrams.Order.Length; i++)
+                {
+                    var b = new Bench("free-body-diagrams", seed); var e = (FreeBodyDiagrams)b.E;
+                    b.Pick("situation", b.E.Controls.OfType<LabChoice>().First(c => c.Id == "situation").Options[i]);
+                    var s = e.Now; Is(s.Sizes.Length == s.Forces.Length && s.Sizes.All(x => x > 0), s.Name + ": every force has a size");
+                    foreach (var (n, w) in s.Forces) b.Pick("force", FreeBodyDiagrams.Names[n]).Pick("way", FreeBodyDiagrams.Ways[w]).Press("add");
+                    Is(e.Drawn.Count == s.Forces.Length, s.Name + ": " + e.Message);
+                    b.Press("check").Wait(0.1); Is(e.Done && e.Message.StartsWith("Right: " + s.Forces.Length + "/" + s.Forces.Length), s.Name + ": " + e.Message);
+                    b.Press("scale").Wait(0.1); Is(b.E.Scene.Signs.Any(x => x.Visible && x.Text.StartsWith("w = ")), s.Name + ": the sizes show to scale");
+                    if (s.Name.Contains("Pulled at an angle")) Is(s.Sizes[1] < s.Sizes[0], "a rope at an angle makes N less than w");
+                    if (s.Name.Contains("Pushed at an angle")) Is(s.Sizes[1] > s.Sizes[0], "a pole at an angle makes N more than w");
+                    if (s.Name.Contains("Pulled up")) Is(s.Sizes[2] > s.Sizes[3] + s.Sizes[0] * 0.3, "the pull up the slope beats friction and the part of the weight");
+                    b.Press("next"); Is(!e.Done && e.Drawn.Count == 0, "the next situation starts empty");
+                }
+        });
+        yield return ("free-body-diagrams: each mistake of the marking guidelines gets its own help, and is marked as a memo does", () =>
+        {
+            var b = new Bench("free-body-diagrams", 3); var e = (FreeBodyDiagrams)b.E;
+            const int W = FreeBodyDiagrams.W, N = FreeBodyDiagrams.N, F = FreeBodyDiagrams.F, A = FreeBodyDiagrams.A, T = FreeBodyDiagrams.T;
+            void At(string id) => b.Pick("situation", b.E.Controls.OfType<LabChoice>().First(c => c.Id == "situation").Options[Array.IndexOf(FreeBodyDiagrams.Order, id)]);
+            void Expect(string id, string code, int marks, params (int, int)[] d) { At(id); var m = e.Mark(d); Is(m.code == code && m.marks == marks, $"{id}: wanted {code} {marks}, got {m.code} {m.marks}: {m.help}"); }
+            int up = FreeBodyDiagrams.Up, down = FreeBodyDiagrams.Down, left = FreeBodyDiagrams.Left, right = FreeBodyDiagrams.Right;
+            Expect("pulled", "force-of-motion", 3, (W, down), (N, up), (A, right), (F, left), (FreeBodyDiagrams.Motion, right));
+            Expect("pulled", "", 4, (W, down), (N, up), (T, right), (F, left));           // a rope's pull may be called T
+            Expect("pulled", "missing-friction", 3, (W, down), (N, up), (A, right));
+            Expect("smooth", "friction-on-smooth", 2, (W, down), (N, up), (A, right), (F, left));
+            Expect("rest", "net-as-force", 1, (W, down), (N, up), (FreeBodyDiagrams.Net, up));
+            Expect("hanging", "normal-without-surface", 1, (W, down), (T, up), (N, up));
+            Expect("hanging", "string-is-tension", 0, (W, down), (A, up));
+            Expect("table", "string-is-tension", 2, (W, down), (N, up), (A, right), (F, left));
+            Expect("slope-rest", "normal-straight-up", 2, (W, down), (N, up), (F, FreeBodyDiagrams.UpSlope));
+            Expect("slope-rest", "weight-not-down", 2, (W, FreeBodyDiagrams.Into), (N, FreeBodyDiagrams.Away), (F, FreeBodyDiagrams.UpSlope));
+            Expect("slope-rest", "friction-direction", 2, (W, down), (N, FreeBodyDiagrams.Away), (F, FreeBodyDiagrams.DownSlope));
+            Expect("angle-pull", "applied-direction", 3, (W, down), (N, up), (A, FreeBodyDiagrams.Below), (F, left));
+            Expect("rest", "missing-normal", 1, (W, down));
+            Expect("rest", "missing-weight", 1, (N, up));
+            Expect("rest", "pull-without-rope", 1, (W, down), (N, up), (A, right));
+            Expect("rest", "same-force-twice", 1, (W, down), (N, up), (W, down));
+            At("rest"); b.Pick("way", "Up the slope").Press("add"); Is(e.Drawn.Count == 0 && e.Message.Contains("no slope"), "slope directions need a slope");
+            b.Pick("force", "Weight w").Pick("way", "Up").Press("add").Press("check").Press("check"); Is(b.E.Controls.First(c => c.Id == "show").Visible(), "Show me comes after two tries");
+            b.Press("show"); Is(e.Done && e.Drawn.Count == 2, "Show me draws the diagram");
+        });
+        yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("free-body-diagrams", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber))
+                {
+                    double a = q.Answer(); Is(a > 0, q.Concept + ": " + a);
+                    foreach (var s in q.Slips) Is(Math.Abs(s.Value() - a) > a * 0.05, $"{q.Concept}: slip {s.Code} must differ from the answer");
+                }
+            }
+        });
+
     }
 }
