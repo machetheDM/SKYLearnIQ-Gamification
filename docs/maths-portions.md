@@ -65,21 +65,21 @@ What could still be added, in small portions:
 
 - Done: learners pick all 62 accepted reasons of section 4.1 as a right answer somewhere. The test "maths euclid: learners pick every accepted reason of section 4.1 as a right answer somewhere" keeps it so.
 - Done: `exam-patterns-two-facts` 1.2 asks the full proof of the sum of a geometric series (4 marks, lines in order), as `geometric-strips` does.
-- More questions of Level 1 for Calculus and Probability (see the table). Done so far: "Derivative of a cubic" (2 marks, Level 1) opens `exam-calculus-tangent-road` and `exam-calculus-cubic-concave`, is 1.2 of `exam-calculus-cubic-graph`, and is 1.1.2 of `exam-calculus-filling-dam` (`D'(t)`). "A rate read from the graph of f′" (1 mark) opens `exam-calculus-derivative-graph`. "Three independent events together" (2 marks, Level 1) is 1.4 of `exam-probability-rain-traffic`. "A probability from equal chances" (1 mark, Level 1) is 1.2 of `exam-probability-pin-codes` and of `exam-probability-seating`. "The complement of an event" (1 mark) is 1.1.1 of `exam-probability-events`.
+- More questions of Level 1 for Calculus and Probability (see the table). Done so far: "Derivative of a cubic" (2 marks, Level 1) opens `exam-calculus-tangent-road` and `exam-calculus-cubic-concave`, is 1.2 of `exam-calculus-cubic-graph`, and is 1.1.2 of `exam-calculus-filling-dam` (`D'(t)`). "A rate read from the graph of f′" (1 mark) opens `exam-calculus-derivative-graph`. "Three independent events together" (2 marks, Level 1) is 1.4 of `exam-probability-rain-traffic`. "A probability from equal chances" (1 mark, Level 1) is 1.2 of `exam-probability-pin-codes` and of `exam-probability-seating`. "The complement of an event" (1 mark) is 1.1.1 of `exam-probability-events`. Other topics of Paper 1: 1.1 of `exam-patterns-diver-depth` (what makes a pattern quadratic), `exam-finance-home-loan` (the monthly rate) and `exam-algebra-surd-tiles` (the area of tile 1), 1 mark each.
 
 ### Marks of the exam problems
 
-The paper asks 20 / 35 / 30 / 15 % at levels 1 to 4. The mock papers choose single questions, so they are nearer to that than this table.
+The paper asks 20 / 35 / 30 / 15 % at levels 1 to 4. The mock papers choose single questions, so they are nearer to that than this table. Since December 2026 a mock paper may be at most 3 marks from the 30 marks of level 1 (`PaperPlan.LevelTolerance`): 100 papers have 28,5 (Paper 1) and 30 (Paper 2) on average.
 
 | Topic | Problems | Marks | In the paper | Level 1 % | Level 2 % | Level 3 % | Level 4 % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Algebra | 9 | 174 | 25 | 11 | 25 | 44 | 20 |
-| Patterns | 9 | 170 | 25 | 14 | 21 | 49 | 16 |
+| Algebra | 9 | 175 | 25 | 12 | 25 | 43 | 19 |
+| Patterns | 9 | 171 | 25 | 15 | 20 | 49 | 16 |
 | Functions | 12 | 224 | 35 | 15 | 40 | 28 | 17 |
-| Finance | 8 | 158 | 15 | 11 | 35 | 34 | 20 |
+| Finance | 8 | 159 | 15 | 12 | 35 | 33 | 19 |
 | Calculus | 13 | 261 | 35 | 10 | 36 | 41 | 13 |
 | Probability | 9 | 177 | 15 | 12 | 29 | 42 | 16 |
-| **Paper 1** | 60 | 1164 | 150 | 12 | 32 | 39 | 17 |
+| **Paper 1** | 60 | 1167 | 150 | 13 | 32 | 39 | 17 |
 | Statistics | 7 | 129 | 20 | 22 | 29 | 40 | 9 |
 | Analytical | 11 | 230 | 40 | 15 | 32 | 36 | 17 |
 | Trigonometry | 14 | 267 | 50 | 13 | 24 | 48 | 15 |

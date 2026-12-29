@@ -206,10 +206,11 @@ namespace Quest.Lab
         /// <summary>The marks at levels 1 to 4 that the guidelines ask: 20 %, 35 %, 30 % and 15 %, times ten.</summary>
         public static readonly int[] Levels = { 300, 525, 450, 225 };
         /// <summary>
-        /// How far a paper may be from them, in marks times ten: 6 %, 5 %, 5 % and 4 % of the paper. The search goes on until a paper is inside, and takes the closest of its
-        /// round. On average 100 papers have 16 % (Paper 1) and 19 % (Paper 2) at level 1. That level has the fewest marks in the problems, so it gets the most room.
+        /// How far a paper may be from them, in marks times ten: 2 %, 5 %, 5 % and 4 % of the paper. The search goes on until a paper is inside, and takes the closest of its
+        /// round. Level 1 had 6 % of room until December 2026, and papers then had only 16 % at level 1. With more questions of level 1 in the problems, 100 papers now
+        /// have 19 % (Paper 1) and 20 % (Paper 2) at level 1, and a paper takes less time to find.
         /// </summary>
-        public static readonly int[] LevelTolerance = { 90, 75, 75, 60 };
+        public static readonly int[] LevelTolerance = { 30, 75, 75, 60 };
 
         class Try
         {
