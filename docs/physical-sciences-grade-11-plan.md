@@ -80,6 +80,9 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    two bodies over a pulley; one mark for each right arrow and one off for each force that isn't there; a hint for each mistake
    of the marking guidelines (force of motion, net force as a force, normal force straight up on a slope, friction on a smooth
    surface, a normal force on a hanging block, and so on); then the arrows to scale and the equations of Newton's second law.
+   *Built on 29 December 2026: the joined-bodies trainer* (`newton-joined-trainer`): over a pulley, two crates joined by a rope, and
+   up a rough slope; release it and read a and T; the board works the five steps with the same numbers, one at a time; questions
+   with a few gaps, then more gaps, then numbers to type. Still to build here: the formal practical, a against F.
 2. **Mole road map**: mass, particles, gas volume and concentration through moles; empirical and molecular formula; limiting reagent,
    excess, purity and yield, on a bar like the Grade 12 excess trainer.
 3. **Coulomb and field board**: forces and fields of two or three charges in a line and at a right angle, as vectors, with field

@@ -70,6 +70,33 @@ public static partial class LabTests
             b.Pick("force", "Weight w").Pick("way", "Up").Press("add").Press("check").Press("check"); Is(b.E.Controls.First(c => c.Id == "show").Visible(), "Show me comes after two tries");
             b.Press("show"); Is(e.Done && e.Drawn.Count == 2, "Show me draws the diagram");
         });
+        yield return ("newton-joined-trainer: every system gives a sensible a and T, and the board and readings agree", () =>
+        {
+            for (int seed = 1; seed <= 15; seed++)
+                foreach (var sys in NewtonJoined.Systems)
+                {
+                    var b = new Bench("newton-joined-trainer", seed); var e = (NewtonJoined)b.E; b.Pick("system", sys);
+                    Is(e.A > 0.8 && e.A < 6 && e.T > 0, $"{sys}: a = {e.A}, T = {e.T}");
+                    b.Press("go").Wait(2); Is(b.Read("Acceleration") == Quest.Text.Num(e.A, 2) + " m·s⁻²", "the reading is the acceleration");
+                    for (int i = 0; i < 5; i++) b.Press("step"); b.Wait(0.1);
+                    var lines = b.E.Scene.Signs.Where(x => x.Visible && x.Text.Contains("m·s⁻²")).Select(x => x.Text).ToList();
+                    Is(lines.Any(l => l.Contains(Quest.Text.Num(e.A, 2) + " m·s⁻²")), sys + ": the board gives a: " + string.Join(" / ", lines));
+                    b.Record(); Is(b.E.Table.Rows.Count == 1, "one row");
+                }
+        });
+        yield return ("newton-joined-trainer: the gaps have one right option each, and every slip gives another answer", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var b = new Bench("newton-joined-trainer", seed);
+                foreach (var q in b.E.Questions)
+                {
+                    if (q.Gaps != null) foreach (var g in q.Gaps.All) Is(g.Options.Distinct().Count() == g.Options.Length, $"{q.Concept}: the options of a gap differ: {string.Join(" / ", g.Options)}");
+                    if (q.IsNumber) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+                }
+                Is(b.AnswerAll() == b.E.Total, "right answers earn every mark");
+            }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)
