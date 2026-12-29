@@ -82,7 +82,11 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    surface, a normal force on a hanging block, and so on); then the arrows to scale and the equations of Newton's second law.
    *Built on 29 December 2026: the joined-bodies trainer* (`newton-joined-trainer`): over a pulley, two crates joined by a rope, and
    up a rough slope; release it and read a and T; the board works the five steps with the same numbers, one at a time; questions
-   with a few gaps, then more gaps, then numbers to type. Still to build here: the formal practical, a against F.
+   with a few gaps, then more gaps, then numbers to type.
+   *Built on 29 December 2026: the formal practical as recreate the graph* (`newton-recreate-graph`): set the mass, the runway (level or
+   tilted to make up for friction) and where the hanger's pieces come from, to match a given a–F graph; the gradient is 1/m, a line
+   that cuts the F axis shows friction, and pieces from outside bend the line. Questions: the second law in words, the mass from the
+   gradient, the crossing, and the controlled variable.
 2. **Mole road map**: mass, particles, gas volume and concentration through moles; empirical and molecular formula; limiting reagent,
    excess, purity and yield, on a bar like the Grade 12 excess trainer.
 3. **Coulomb and field board**: forces and fields of two or three charges in a line and at a right angle, as vectors, with field

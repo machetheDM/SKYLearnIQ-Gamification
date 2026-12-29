@@ -97,6 +97,42 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "right answers earn every mark");
             }
         });
+        yield return ("newton-recreate-graph: a = (F − f)/m, straight only with a constant mass, and each setting alone has one answer", () =>
+        {
+            foreach (var s in RecreateNewtonGraph.All())
+            {
+                var p = new RecreateNewtonGraph.Setup(s);
+                Is(p.A(0.05) == 0 || p.F0 == 0, "no motion until the pull beats friction");
+                double a1 = p.A(0.4), a2 = p.A(0.5), a3 = p.A(0.6); bool straight = Math.Abs((a3 - a2) - (a2 - a1)) < 1e-9;
+                Is(straight == (s[RecreateNewtonGraph.Pieces] == 0), "the line is straight only when the pieces come from the trolley");
+                Is(p.Curve().Max(x => x.y) < 1.3, "the graph fits the axes");
+                for (int k = 0; k < RecreateNewtonGraph.Count; k++)
+                    Is(Enumerable.Range(0, k == 0 ? 3 : 2).Count(v => { var o = (int[])s.Clone(); o[k] = v; return new RecreateNewtonGraph.Setup(o).Same(p); }) == 1, $"setting {k} alone has one answer");
+            }
+            string[] ids = { "mass", "runway", "pieces" };
+            for (int seed = 1; seed <= 3; seed++)
+            {
+                var b = new Bench("newton-recreate-graph", seed); var e = (RecreateNewtonGraph)b.E;
+                for (int round = 0; round < 6; round++)
+                {
+                    var t = e.Target; var free = Enumerable.Range(0, RecreateNewtonGraph.Count).Where(i => e.Free[i]).ToArray();
+                    LabChoice C(int k) => e.Controls.OfType<LabChoice>().First(x => x.Id == ids[k]);
+                    b.Press("draw"); Is(e.Message.StartsWith("First choose"), e.Message);
+                    int w = free[0]; foreach (int k in free) b.Pick(ids[k], C(k).Options[t[k]]);
+                    b.Pick(ids[w], C(w).Options[(t[w] + 1) % C(w).Options.Length]).Press("draw").Until(() => !e.Running); Is(!e.Matched && (e.Message.EndsWith("?") || e.Message.Contains("1/m") || e.Message.Contains("stay the same")), e.Message);
+                    foreach (int k in free) b.Pick(ids[k], C(k).Options[t[k]]);
+                    b.Press("draw").Until(() => !e.Running); Is(e.Matched, e.Message);
+                    b.Pick("gradient", "The mass of the system").Pick("crossing", "Friction that the runway doesn't make up for"); b.E.Record(); Is(e.Message.StartsWith("a = F/m"), e.Message);
+                    b.Pick("gradient", "1/m: one over the mass of the system").Record(); b.Press("next");
+                }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("newton-recreate-graph", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)

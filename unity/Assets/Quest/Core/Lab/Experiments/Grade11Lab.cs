@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new FreeBodyDiagrams(), () => new NewtonJoined()
+            () => new FreeBodyDiagrams(), () => new NewtonJoined(), () => new RecreateNewtonGraph()
         };
     }
 }
