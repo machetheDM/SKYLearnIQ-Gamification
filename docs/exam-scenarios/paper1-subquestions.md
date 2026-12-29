@@ -48,7 +48,7 @@ Every kind of question across the nine topics, without the multiple choice. Mome
 
 ## What the whole paper says
 
-1. **Laws and definitions are worth 14 to 19 marks in every sitting**, about one mark in eight. They come from a short list: 22 statements cover all 67 that were asked. The ones asked most are the law of conservation of linear momentum, the Doppler effect and Coulomb's law (6 times each), Newton's second law, free fall and the work function (5 each, the work function out of 7), and the work-energy theorem, non-conservative force, Ohm's law and rms current (3 each).
+1. **Laws and definitions are worth 14 to 19 marks in every sitting**, about one mark in eight. They come from a short list: 23 statements cover all 67 that were asked (rms current and rms potential difference are counted apart). The ones asked most are the law of conservation of linear momentum, the Doppler effect and Coulomb's law (6 times each), Newton's second law, free fall and the work function (5 each, the work function out of 7), and the work-energy theorem, non-conservative force, Ohm's law and rms current (3 each).
 2. **"Predict and explain" is growing.** Explain parts, with the one-mark choices of increases, decreases or stays the same, were worth 7 or 8 marks in June 2023 and June 2024, and 21 or 22 in November 2025 and both 2026 sittings. Circuits has the most of them.
 3. **A free-body diagram comes every sitting**, 4 to 9 marks, in Newton's laws (8 of 8) and work and energy (5 of 8).
 4. **A graph to draw or read comes every sitting**, 3 to 15 marks, most in projectile motion and electrodynamics.
@@ -211,7 +211,7 @@ Ranked by marks × how often. Every scenario already has an exam problem (see th
 
 | Rank | Work | Why | We have |
 | --- | --- | --- | --- |
-| 1 | **Paper 1 laws and definitions drill**: the 22 statements, with the words that carry the marks, from all nine topics | 134 marks, 8 of 8 sittings, about 17 a sitting | Slips inside some exam problems; no drill |
+| 1 | **Paper 1 laws and definitions drill**: the 23 statements, with the words that carry the marks, from all nine topics | 134 marks, 8 of 8 sittings, about 17 a sitting | Done on 29 December 2026: `paper1-definitions`, 30 statements in four groups, the 23 asked ones as questions |
 | 2 | **Circuits: what changes and why**: a chain builder (resistance, current, lost volts, reading or brightness) after a switch or a new part | 47 marks, 8 of 8 sittings, and growing | `emf-terminal-pd`, `series-parallel`; problems `exam-circuit-lamp-switch`, `exam-circuit-same-bulbs`, `exam-circuit-short-circuit` |
 | 3 | **Momentum before-and-after trainer** (see `momentum-subquestions.md`) | 28 marks, 7 of 8 sittings | `momentum-trolleys`; three exam problems |
 | 4 | **Projectile graph sketcher**: two balls, or a bounce, as position-time and velocity-time graphs with the marked points | 29 marks, 7 of 8 sittings | `projectile-recreate-graph` (one ball); problems `exam-two-balls-roof`, `exam-velocity-graph-bounce` |

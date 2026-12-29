@@ -71,7 +71,7 @@ Chemical equilibrium (question 6):
 
 | Rank | Work | Why | We have |
 | --- | --- | --- | --- |
-| 1 | **Kc backwards and forwards**: one table-of-moles trainer for the unknowns (Kc, starting moles, moles added, mass at equilibrium, with a solid left out of Kc) | 62 marks, 8 of 8 sittings, 5 of them backwards | `equilibrium-kc`, `kc-size`; exam problems with Kc |
+| 1 | **Kc backwards and forwards**: one table-of-moles trainer for the unknowns (Kc, starting moles, moles added, mass at equilibrium, with a solid left out of Kc) | 62 marks, 8 of 8 sittings, 5 of them backwards | `equilibrium-kc`, `kc-size`; exam problems with Kc. Done on 29 December 2026: `kc-trainer`, four reactions (one with a solid), the six steps on a board, eight questions |
 | 2 | **Rate chain trainer**: average rate to moles to mass, volume, concentration or purity, with the mole ratio between substances | 55 marks, 8 of 8 | `rate-thiosulphate`, `rate-gas-syringe`, `rate-recreate-graph`; exam problems |
 | 3 | **Le Chatelier sentence builder**: the change, the side that is favoured, and why | 32 marks, 8 of 8 | `equilibrium-cobalt`, `equilibrium-no2`, `equilibrium-chromate`, `haber-process` |
 | 4 | **Collision theory sentence builder** for the four factors | 30 marks, 8 of 8 | `collision-theory` |

@@ -7,7 +7,7 @@ namespace Quest.Lab
         public static readonly Func<Experiment>[] All =
         {
             () => new ThiosulphateRate(), () => new GasSyringeRate(), () => new RecreateRateGraph(), () => new RecreateEnergyGraph(), () => new RecreateMaxwellGraph(), () => new PeroxideCatalyst(), () => new CollisionTheory(),
-            () => new CobaltEquilibrium(), () => new No2Equilibrium(), () => new ChromateEquilibrium(), () => new KcSimulation(), () => new RecreateEquilibriumGraph(), () => new HaberProcess()
+            () => new CobaltEquilibrium(), () => new No2Equilibrium(), () => new ChromateEquilibrium(), () => new KcSimulation(), () => new KcTrainer(), () => new RecreateEquilibriumGraph(), () => new HaberProcess()
         };
     }
 }
