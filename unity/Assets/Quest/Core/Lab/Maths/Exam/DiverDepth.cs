@@ -8,14 +8,14 @@ namespace Quest.Lab
 {
     /// <summary>
     /// A diver whose depth at reading n is T_n = best - a(n - top)^2 metres: a quadratic pattern with a largest value. Readings 2 and 4 are
-    /// not known at first, only that reading 4 is some metres deeper than reading 2. They move together in the scene until question 1.1 is closed.
-    /// The way down shows after 1.3 and the way up after 1.4, so that the scene does not answer the questions.
+    /// not known at first, only that reading 4 is some metres deeper than reading 2. They move together in the scene until question 1.2 is closed.
+    /// The way down shows after 1.4 and the way up after 1.5, so that the scene does not answer the questions.
     /// </summary>
     public class DiverDepth : MathsProblem
     {
         const string Down = "FBBF24", Up = "F9A8D4", InkDown = "92400E", InkUp = "9D174D", Dot = "FFFFFF", Path = "DBF1FA"; const double Wide = 14, Deep = 45, UnitY = 0.2; const int Most = 13;
         static readonly (int a, int top, int low, int high)[] Plans = { (1, 5, 6, 14), (1, 6, 5, 12), (1, 7, 4, 4), (2, 5, 5, 8) };       // T_1 is from low to high
-        int a, top, first, count, again, some, d1, dd, far, cm;            // the pattern, how many readings, and the numbers of 1.4, 1.5 and 1.6
+        int a, top, first, count, again, some, d1, dd, far, cm;            // the pattern, how many readings, and the numbers of 1.5, 1.6 and 1.7
         LabSlider n; Plane plane; Curve path; Outline line, second; Region band; Name lineName, secondName; readonly Spot[] spots = new Spot[Most]; readonly Name[] steps = new Name[Most]; readonly Outline[] sides = new Outline[Most], ups = new Outline[Most];
         Prop diver, turtle, robot; Question wet, rule, deepest, back; double at = 1, clock, edge = double.NaN; bool showSteps, showTurtle, answer; int machine;       // machine: 0 the diver, 1 the first readings of the robot, 2 its last two
 
@@ -92,7 +92,7 @@ namespace Quest.Lab
             line.Points = new[] { (0.0, -high), (Wide - 0.2, -high) }; lineName.To(Wide - 1.6, -high); lineName.Side = answer ? 270 : 90; lineName.Text = answer ? $"`m = {-Inner}`" : showTurtle ? $"{Num(high)} m" : $"`m = {Num(-high)}`"; if (!answer) return;
             second.Points = new[] { (0.0, -(double)Outer), (Wide - 0.2, -Outer) }; secondName.To(Wide - 1.6, -Outer); secondName.Side = 90; secondName.Text = $"`m = {-Outer}`"; band.Top = _ => -Outer; band.Under = _ => -Inner;
         }
-        /// <summary>The smallest reading that must stay positive in 1.5, and the largest one that must not.</summary>
+        /// <summary>The smallest reading that must stay positive in 1.6, and the largest one that must not.</summary>
         int Inner => D(top + some / 2); int Outer => D(top + some / 2 + 1);
 
         Action Look(string say, int reading, Action also = null) => () => { Rest(); n.Max = Seen; n.Value = Math.Min(Seen, reading); also?.Invoke(); Message = say; };
@@ -100,16 +100,24 @@ namespace Quest.Lab
         void Ask()
         {
             int t1 = D(1), t3 = D(3), k = D(4) - D(2), x = D(2);
+            Questions.Add(new Question
+            {
+                Number = "1.1", Concept = "What makes a pattern quadratic", Marks = 1, Level = 1, Ask = "What is true for every quadratic number pattern, such as Naledi's depths?",
+                Options = new[] { "The second differences are equal.", "The first differences are equal.", "Each term is the term before it, times the same number.", "The terms are square numbers." },
+                Why = "In a quadratic pattern, the differences between the terms change by the same amount each time: the second differences are equal. Equal first differences make an arithmetic pattern, and the same factor makes a geometric one.",
+                Show = Look("Look at the readings that Naledi still has. How do the depths change from one reading to the next?", 1),
+                Slips = { new Slip { Option = 1, Code = "arithmetic", Help = "Equal first differences make an arithmetic pattern. Look one step further." }, new Slip { Option = 2, Code = "geometric", Help = "That is a geometric pattern." } }
+            });
             Questions.Add(wet = new Question
             {
-                Number = "1.1", Concept = "Missing terms of a quadratic pattern", Marks = 4, Level = 2, Ask = "Calculate the value of `x`.", Reply = Whole(x, "x = …"),
+                Number = "1.2", Concept = "Missing terms of a quadratic pattern", Marks = 4, Level = 2, Ask = "Calculate the value of `x`.", Reply = Whole(x, "x = …"),
                 Slips = { new Slip { Code = "treated-as-arithmetic", Typed = () => new Fraction(t1 + t3, 2).ToString(), Help = "You made the first two differences equal. In a quadratic pattern, the second differences are equal." }, new Slip { Code = "gave-reading-4", Typed = () => (x + k).ToString(), Help = "That is reading 4. The question asks for `x`, which is reading 2." } },
                 Working = () => new[] { $"First differences: `x - {t1}`; `{t3} - x`; `x + {k} - {t3} = {Shift("x", t3 - k)}`", $"Second differences: `{Exact.Sum((-2, "x"), (t1 + t3, ""))}` and `{Exact.Sum((2, "x"), (k - 2 * t3, ""))}`", $"They are equal: `{Exact.Sum((-2, "x"), (t1 + t3, ""))} = {Exact.Sum((2, "x"), (k - 2 * t3, ""))}`", $"`4x = {4 * x}`, so `x = {x}`" },
                 Show = Look("Points 2 and 4 move together, because reading 4 is always the same number of metres deeper. For only one value of `x` do all four points lie on one quadratic pattern. What is equal in a quadratic pattern?", 2), Prove = Look($"With `x = {x}`, the first differences are {D(2) - t1}, {t3 - x} and {D(4) - t3}. Each one is {2 * a} less than the one before it.", 4, () => showSteps = true)
             });
             Questions.Add(rule = new Question
             {
-                Number = "1.2", Concept = "General term with a negative second difference", Marks = 3, Level = 2, Ask = "Determine the general term of the pattern in the form `T_n = an^2 + bn + c`.", Reply = InN($"T_n = {Rule}"),
+                Number = "1.3", Concept = "General term with a negative second difference", Marks = 3, Level = 2, Ask = "Determine the general term of the pattern in the form `T_n = an^2 + bn + c`.", Reply = InN($"T_n = {Rule}"),
                 Follow = () => AlgebraExamParts.After(wet, typed => { double v = Expr.Read(typed.Split('=').Last()).Value; if (!Expr.Real(v) || v != Math.Round(v) || Math.Abs(v) > 500 || 2 * v == t1 + t3) return null; int w = (int)v; var p = new Fraction(t1 - 2 * w + t3, 2); var q = w - t1 - 3 * p; return InN($"T_n = {Poly("n", p, q, t1 - p - q)}"); }),
                 Slips = { new Slip { Code = "sign-of-a", Typed = () => Poly("n", a, x - t1 - 3 * a, t1 - (x - t1 - 2 * a)), Help = "The first differences get smaller. What does this say about the sign of the second difference?" }, new Slip { Code = "a-not-halved", Typed = () => Poly("n", -2 * a, x - t1 + 6 * a, t1 - (x - t1 + 4 * a)), Help = "The second difference is `2a`. What is `a`?" }, new Slip { Code = "c-is-first-term", Typed = () => Poly("n", -a, B, t1), Help = "Test your formula with `n = 1`. `T_1` is `a + b + c`, not only `c`." } },
                 Working = () => new[] { $"`2a = {-2 * a}`, so `a = {-a}`", $"`3a + b = T_2 - T_1 = {x - t1}`, so `b = {B}`", $"`a + b + c = {t1}`, so `c = {C}`", $"`T_n = {Rule}`" },
@@ -120,7 +128,7 @@ namespace Quest.Lab
             double Turn(Func<int, double> t) { double p = (t(1) - 2 * t(2) + t(3)) / 2, q = t(2) - t(1) - 3 * p; return p < 0 ? -q / (2 * p) : double.NaN; }
             Questions.Add(deepest = new Question
             {
-                Number = "1.3", Concept = "The largest term of a quadratic pattern", Marks = 3, Level = 2, Unit = "m", Ask = "Calculate Naledi's greatest depth.", Reply = Whole(Best, "a depth"), Follow = mine(t => { double v = Turn(t); return v >= 1 && v < 500 && v == Math.Round(v) ? t((int)v) : double.NaN; }),
+                Number = "1.4", Concept = "The largest term of a quadratic pattern", Marks = 3, Level = 2, Unit = "m", Ask = "Calculate Naledi's greatest depth.", Reply = Whole(Best, "a depth"), Follow = mine(t => { double v = Turn(t); return v >= 1 && v < 500 && v == Math.Round(v) ? t((int)v) : double.NaN; }),
                 Slips = { new Slip { Code = "gave-n", Typed = () => top.ToString(), Help = "That is the number of the reading. How deep is she at that reading?" }, new Slip { Code = "gave-c", Typed = () => C.ToString(), Help = "`c` is not a depth in this pattern. Find the turning point of the parabola." } },
                 Working = () => new[] { $"`n = -b/(2a) = -{B}/(2({-a})) = {top}`", $"`T_{top} = {Poly($"({top})", -a, B, C)}`", $"`T_{top} = {Best}`, so her greatest depth is {Best} m.", $"Or: the first differences are `{Row(Enumerable.Range(1, top).Select(i => $"{D(i + 1) - D(i)}"), false)}`. They change sign after reading {top}." },
                 Show = Look("The steps get smaller, and later they become negative. Then she comes up. At which reading is she deepest?", 4, () => showSteps = true), Prove = Look($"Her deepest reading is number {top}, at {Best} m. After it, the differences are negative.", top, () => showSteps = true)
@@ -128,7 +136,7 @@ namespace Quest.Lab
             int same = 2 * top - again, seen = D(again);
             Questions.Add(back = new Question
             {
-                Number = "1.4", Concept = "Two equal terms of a quadratic pattern", Marks = 3, Level = 3, Ask = $"At reading {again}, Naledi sees a turtle. On her way up, she has a second reading with the same depth as reading {again}. What is the number of this second reading?", Reply = Whole(same, "the number of the reading"), Follow = mine(t => 2 * Turn(t) - again),
+                Number = "1.5", Concept = "Two equal terms of a quadratic pattern", Marks = 3, Level = 3, Ask = $"At reading {again}, Naledi sees a turtle. On her way up, she has a second reading with the same depth as reading {again}. What is the number of this second reading?", Reply = Whole(same, "the number of the reading"), Follow = mine(t => 2 * Turn(t) - again),
                 Slips = { new Slip { Code = "first-time", Typed = () => again.ToString(), Help = "That is the reading on her way down. You need the other root of your equation." }, new Slip { Code = "counted-from-the-top", Typed = () => (top - again).ToString(), Help = $"That is how many readings there are from reading {again} to the deepest one. Which reading is just as far on the other side?" }, new Slip { Code = "gave-the-deepest", Typed = () => top.ToString(), Help = "That is the deepest reading. She is back at the depth of the turtle later." } },
                 Working = () => new[] { $"`{Rule} = {seen}`", $"`{Poly("n", a, -B, seen - C)} = 0`", (a == 1 ? "" : $"`{Poly("n", 1, -2 * top, 2 * top * again - again * again)} = 0`, so ") + $"`{Factor("n", again)}{Factor("n", same)} = 0`", $"`n = {again}` or `n = {same}`. The second time is reading {same}.", $"Or: reading {again} is {top - again} readings before the deepest one, so the other one is {top - again} readings after it: `{top} + {top - again} = {same}`" },
                 Show = Look($"The turtle is at {seen} m, like Naledi at reading {again}. Think of the shape of the whole dive. Where does it cross the line a second time?", again, () => showTurtle = true), Prove = Look($"At reading {same}, Naledi is at {seen} m again. The dive has the same shape on both sides of reading {top}.", same, () => showTurtle = true)
@@ -136,7 +144,7 @@ namespace Quest.Lab
             int half = some / 2, low = top - half, high = top + half;
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Add a number to every term", Marks = 3, Level = 4, Ask = $"The dive computer can add the same real number `m` to every reading. Then the pattern becomes `T_n + m`. Determine all the values of `m` for which exactly {some} of the new readings are positive.", Reply = InM($"-{Inner} < m <= -{Outer}"),
+                Number = "1.6", Concept = "Add a number to every term", Marks = 3, Level = 4, Ask = $"The dive computer can add the same real number `m` to every reading. Then the pattern becomes `T_n + m`. Determine all the values of `m` for which exactly {some} of the new readings are positive.", Reply = InM($"-{Inner} < m <= -{Outer}"),
                 Follow = () => AlgebraExamParts.After(rule, typed => { var t = Mine(typed); var all = Enumerable.Range(1, 60).Select(t).Where(Expr.Real).OrderByDescending(v => v).ToArray(); double u = all[some - 1], v = all[some]; return u > v && u == Math.Round(u) && v == Math.Round(v) ? InM($"{-u} < m <= {-v}") : null; }),
                 Slips = { new Slip { Code = "wrong-ends", Typed = () => $"-{Inner} <= m < -{Outer}", Help = $"Test both ends. With `m = -{Inner}`, a reading of {Inner} m becomes 0. Is 0 positive?" }, new Slip { Code = "both-ends-open", Typed = () => $"-{Inner} < m < -{Outer}", Help = $"Test `m = -{Outer}`. How many readings are positive then?" }, new Slip { Code = "both-ends-closed", Typed = () => $"-{Inner} <= m <= -{Outer}", Help = $"Test `m = -{Inner}`. How many readings are positive then?" }, new Slip { Code = "sign-of-m", Typed = () => $"{Outer} <= m < {Inner}", Help = "If you add a positive number, all the readings stay positive. So which sign must `m` have?" } },
                 Working = () => new[] { $"The {some} largest terms are `T_{low}` to `T_{high}`, because `T_{top}` is the largest one.", $"The smallest of them must stay positive: `T_{high} + m > 0`, so `{Inner} + m > 0` and `m > -{Inner}`", $"The next one must not be positive: `T_{high + 1} + m <= 0`, so `{Outer} + m <= 0` and `m <= -{Outer}`", $"`-{Inner} < m <= -{Outer}`" },
@@ -145,14 +153,14 @@ namespace Quest.Lab
             int jump = RobotStep(far - 1);
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "A term from the next term and the first differences", Marks = 3, Level = 3, Unit = "cm", Ask = $"On another day, an underwater robot dives to a shipwreck. It saves its depth in centimetres every second. These depths form a quadratic pattern too, and the first differences of this pattern are `{Row(RobotStep(1), RobotStep(2), RobotStep(3))}` Reading {far} is {cm} cm. Calculate reading {far - 1}.", Reply = Whole(cm - jump, "a depth"),
+                Number = "1.7", Concept = "A term from the next term and the first differences", Marks = 3, Level = 3, Unit = "cm", Ask = $"On another day, an underwater robot dives to a shipwreck. It saves its depth in centimetres every second. These depths form a quadratic pattern too, and the first differences of this pattern are `{Row(RobotStep(1), RobotStep(2), RobotStep(3))}` Reading {far} is {cm} cm. Calculate reading {far - 1}.", Reply = Whole(cm - jump, "a depth"),
                 Slips = { new Slip { Code = "difference-one-too-far", Typed = () => (cm - RobotStep(far)).ToString(), Help = $"You used first difference number {far}. That one takes the robot from reading {far} to reading {far + 1}." }, new Slip { Code = "added", Typed = () => (cm + jump).ToString(), Help = $"The robot goes down. Was it deeper at reading {far - 1}, or less deep?" }, new Slip { Code = "gave-difference", Typed = () => jump.ToString(), Help = "That is a first difference. Now use it to calculate the depth." } },
                 Working = () => new[] { $"The first differences are arithmetic, with `a = {d1}` and `d = {dd}`.", $"`T_{far} - T_{far - 1}` is first difference number {far - 1}: `{d1} + ({far - 1} - 1)({dd}) = {jump}`", $"`T_{far - 1} = {cm} - {jump} = {cm - jump}`" },
                 Show = Look($"These are the first four readings of the robot. The first difference takes it from reading 1 to reading 2. Which difference takes it from reading {far - 1} to reading {far}?", 1, () => { machine = 1; at = 1; }), Prove = Look($"First difference number {far - 1} is {jump} cm. The steps are not drawn to scale.", 1, () => { machine = 2; at = 1; })
             });
         }
         static Reply InM(string right) { var r = Reply.Interval(right); r.Hint = "such as −1 < m ≤ 4"; return r; }
-        /// <summary>The learner's own formula in 1.2 as a function of n.</summary>
+        /// <summary>The learner's own formula in 1.3 as a function of n.</summary>
         static Func<int, double> Mine(string typed) { var e = Expr.Read(typed.Split('=').Last()); return i => e.At(_ => i); }
     }
 }

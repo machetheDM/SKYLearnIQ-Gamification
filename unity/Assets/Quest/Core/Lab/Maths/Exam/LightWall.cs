@@ -14,7 +14,7 @@ namespace Quest.Lab
     public class LightWall : MathsProblem
     {
         const string Blue = "1D4ED8", Red = "DC2626", String = "7C3AED", Ruler = "0F172A", Up = "047857", Down = "BE123C", InkF = "7DB4FF", InkD = "F87171"; const double Wide = 14.5, High = 10.2;
-        int a, d, m, h, e, u, v, sign, left; bool rise;                                                    // h = f(m). e: the place of question 1.2. The strings hang from x = u to x = v. sign: 1 when f lies above f′ there
+        int a, d, m, h, e, u, v, sign, left; bool rise;                                                    // h = f(m). e: the place of question 1.3. The strings hang from x = u to x = v. sign: 1 when f lies above f′ there
         int R => d * d + 1; int B => -3 * a * m; int C => 3 * a * (m * m - d * d); int D => h - a * (m * m * m - 3 * d * d * m); int Slope => -3 * a * d * d; int Cut => h - Slope * m;
         double F(double x) { double t = x - m; return a * (t * t * t - 3 * d * d * t) + h; } double D1(double x) => 3 * a * ((x - m) * (x - m) - d * d); int F(int x) => (int)Math.Round(F((double)x)); int D1(int x) => (int)Math.Round(D1((double)x)); int D2(int x) => 6 * a * (x - m);
         double Longest => m + 1 + left * Math.Sqrt(R); double OtherPlace => m + 1 - left * Math.Sqrt(R); double Gap(double x) => sign * (F(x) - D1(x)); double Most => Gap(Longest);

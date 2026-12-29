@@ -60,14 +60,14 @@ namespace Quest.Lab
                 if (K >= Last && (more.Index == 1 ? months : count).Closed) return "Nothing is owed any more"; if (!Known || K == 0 || more.Index == 1 && K >= Moment) return "`\"loan\" = \"price\" - \"deposit\"`";
                 return $"`{Num(Loan)}(1 + {i})^{Ink(InkN, $"{K}")} - ({Ink(InkX, Num(x))}((1 + {i})^{Ink(InkN, $"{K}")} - 1))/({i})`";
             };
-            Message = "The orange part of the price is the deposit, and the bank lends the blue part. Each small block is the instalments of one year. Choose The loan she takes when you get to 1.2.";
+            Message = "The orange part of the price is the deposit, and the bank lends the blue part. Each small block is the instalments of one year. Choose The loan she takes when you get to 1.3.";
         }
         Name Name(string colour) { var s = graph.Plane.Name("", 0, 0, 60, colour); s.Pixels = 14; return s; }
 
         bool Taken => view.Index == 1; int Moment => 12 * (int)when.Value; int K => at >= 0 ? at : 12 * (int)year.Value;
         double Plain(int m) => m >= n ? 0 : Balance(Loan, I, x, m);
         double After => Math.Max(0, Plain(Moment) - extra); int Last => more.Index == 1 ? Moment + Count(Payments(After, I, x)) : n;
-        /// <summary>With the extra payment, the balance is a step of question 1.4.</summary>
+        /// <summary>With the extra payment, the balance is a step of question 1.5.</summary>
         bool Known => more.Index == 1 && K >= Moment ? months.Closed : balance.Closed;
         double Owed(int m) => m >= Last ? 0 : more.Index == 1 && m >= Moment ? Balance(After, I, x, m - Moment) : Plain(m);
 
@@ -94,9 +94,16 @@ namespace Quest.Lab
         void Ask()
         {
             string i = $"{Rate(rate)}/12"; double b = Balance(Loan, I, x, k), exact = Payments(Loan, I, x), rest = b - extra, exactLeft = Payments(rest, I, x); string keep = Rate(1 - part / 100.0);
+            Questions.Add(new Question
+            {
+                Number = "1.1", Concept = "The interest rate for one month", Marks = 1, Level = 1, Ask = $"The rate is {Percent(rate)} p.a., compounded monthly. Write down the value of `i` that you use in the formula for one month, as a fraction or a decimal.", Reply = Reply.Exact(Num(Math.Round(I, 10), 10)),
+                Slips = { new Slip { Code = "yearly-rate", Typed = () => Num(Math.Round(rate, 10), 10), Help = "That is the rate for a whole year. Interest is added every month." }, new Slip { Code = "percent-not-decimal", Typed = () => Num(Math.Round(rate * 100 / 12, 10), 10), Help = "Write the rate as a decimal: divide the percentage by 100 as well." } },
+                Working = () => new[] { $"`i = ({Num(Math.Round(rate * 100, 6), 6)})/(100 * 12) = {Num(Math.Round(I, 10), 10)}`. The rate is divided by 12, because interest is added 12 times a year." },
+                Show = Look("The bank adds interest to what she still owes at the end of every month.", 0)
+            });
             Questions.Add(largest = new Question
             {
-                Number = "1.1", Concept = "The deposit is a part of the price", Marks = 5, Level = 3, Ask = $"Calculate the deposit of {part}% on the most expensive house that she can buy with this plan.",
+                Number = "1.2", Concept = "The deposit is a part of the price", Marks = 5, Level = 3, Ask = $"Calculate the deposit of {part}% on the most expensive house that she can buy with this plan.",
                 Reply = Reply.Money(Least),
                 Slips =
                 {
@@ -109,7 +116,7 @@ namespace Quest.Lab
             });
             Questions.Add(count = new Question
             {
-                Number = "1.2", Concept = "How many payments a loan needs", Marks = 5, Level = 2, Unit = "payments",
+                Number = "1.3", Concept = "How many payments a loan needs", Marks = 5, Level = 2, Unit = "payments",
                 Ask = $"She finds a cheaper house for {R(price)}. She pays a deposit of {R(deposit)}, and borrows the rest at the same interest rate. Her instalment is now {R(x)} a month. How many payments does she make until the loan is paid off? The last payment is smaller than the others. Count it too.",
                 Reply = Reply.Rounded(n, 0),
                 Slips = { new Slip { Code = "rounded-down", Typed = () => $"{n - 1}", Help = "After that many payments, she still owes a small amount. She needs one more payment." }, new Slip { Code = "no-interest", Typed = () => $"{Math.Ceiling(Loan / x)}", Help = "That is without interest. A part of each payment is interest." }, new Slip { Code = "forgot-the-deposit", Typed = () => $"{Count(Payments(price, I, x))}", Help = "She doesn't borrow the whole price. Take the deposit away first." }, new Slip { Code = "used-future-value", Typed = () => $"{Count(Math.Log(1 + Loan * I / x) / Math.Log(1 + I))}", Help = "She gets the loan at the start, so use the formula for `P`." } },
@@ -118,7 +125,7 @@ namespace Quest.Lab
             });
             Questions.Add(balance = new Question
             {
-                Number = "1.3", Concept = "The balance after some years", Marks = 3, Level = 2, Ask = $"Look at the loan of 1.2 again. How much does she still owe after {k / 12} years, right after payment {k}?",
+                Number = "1.4", Concept = "The balance after some years", Marks = 3, Level = 2, Ask = $"Look at the loan of 1.3 again. How much does she still owe after {k / 12} years, right after payment {k}?",
                 Reply = Reply.Money(b),
                 Slips = { new Slip { Code = "only-took-payments-off", Typed = () => Rand(Math.Abs(Loan - x * k)), Help = "The bank also adds interest every month." }, new Slip { Code = "loan-without-interest", Typed = () => Rand(Math.Abs(Loan - FinanceSums.Future(x, I, k))), Help = $"The loan also grows with interest for {k} months." }, new Slip { Code = "part-that-is-paid", Typed = () => Rand(Loan - b), Help = "That is the part of the loan that is paid off. How much is still owed?" } },
                 Working = () => new[] { $"The loan after {k} months, without payments: `{Num(Loan)}(1 + {i})^{k}`", $"The payments after {k} months: `({Num(x)}((1 + {i})^{k} - 1))/({i})`", $"Balance `= {Rand(Compound(Loan, I, k))} - {Rand(FinanceSums.Future(x, I, k))} = {Rand(b)}`" },
@@ -126,7 +133,7 @@ namespace Quest.Lab
             });
             Questions.Add(months = new Question
             {
-                Number = "1.4", Concept = "An extra payment ends the loan earlier", Marks = 4, Level = 4, Unit = "months", Ask = $"Right after payment {k}, she also pays an extra {R(extra)} into the loan. After that she goes on with {R(x)} a month. How many months earlier is the loan paid off now?",
+                Number = "1.5", Concept = "An extra payment ends the loan earlier", Marks = 4, Level = 4, Unit = "months", Ask = $"Right after payment {k}, she also pays an extra {R(extra)} into the loan. After that she goes on with {R(x)} a month. How many months earlier is the loan paid off now?",
                 Reply = Reply.Rounded(Earlier, 0), Follow = () => Follow(rest),
                 Slips = { new Slip { Code = "forgot-the-first-payments", Typed = () => $"{n - left}", Help = $"You found how many payments are left. She already made {k} payments before that." }, new Slip { Code = "gave-payments-left", Typed = () => $"{left}", Help = "That is the number of payments that are left. How many months does she save?" }, new Slip { Code = "extra-without-interest", Typed = () => $"{Math.Round(extra / x)}", Help = "The extra amount also saves the interest on it, in every month that is left." } },
                 Working = () => new[] { $"She now owes `{Rand(b)} - {Num(extra)} = {Rand(rest)}`.", $"`{Amount(rest)} = ({Num(x)}(1 - (1 + {i})^(-n)))/({i})`", $"`n = -(log(1 - ({Amount(rest)} * {i})/{Num(x)}))/(log(1 + {i})) = {Num(exactLeft, 2)}`, so {left} payments are left.", $"The loan ends after `{k} + {left} = {k + left}` payments. That is `{n} - {k + left} = {Earlier}` months earlier." },
@@ -135,7 +142,7 @@ namespace Quest.Lab
             int later = k / 12 + 4;
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Why an early extra payment helps more", Marks = 2, Level = 2, Ask = $"Suppose she pays the extra {R(extra)} four years later, after {later} years, and not after {k / 12} years. What will be different?",
+                Number = "1.6", Concept = "Why an early extra payment helps more", Marks = 2, Level = 2, Ask = $"Suppose she pays the extra {R(extra)} four years later, after {later} years, and not after {k / 12} years. What will be different?",
                 Options = new[] { "The loan ends later, and she pays more interest in all.", "The loan ends on the same day, because the extra amount is the same.", "The loan ends earlier, because she owes less by then.", "The loan ends later, but she pays the same interest in all." },
                 Why = $"For four more years, the bank charges interest on the {R(extra)} that is still owed. So more of her instalments go to interest, and she needs more payments.",
                 Slips = { new Slip { Option = 1, Code = "time-does-not-matter", Help = "The amount is the same, but the time is not. What does the bank charge on money that is still owed?" }, new Slip { Option = 2, Code = "smaller-balance-ends-sooner", Help = "Compare the two plans in the years between the two dates. In which plan does she owe more?" }, new Slip { Option = 3, Code = "same-interest", Help = "She pays the same loan in more instalments. What is the rest of the money?" } },

@@ -97,37 +97,44 @@ namespace Quest.Lab
         void Ask()
         {
             int n1 = s * i * i, n2 = s * j * j, sum = i + j; string Half(int k) => k % 2 == 0 ? Many(k / 2) : $"({k}sqrt({s}))/2"; string Many(int k) => k == 1 ? $"sqrt({s})" : $"{k}sqrt({s})"; string T(int k) => $"1/(sqrt({k}) + sqrt({k + 1}))";
+            Questions.Add(new Question
+            {
+                Number = "1.1", Concept = "The area of a right-angled triangle", Marks = 1, Level = 1, Unit = "m²", Ask = "Write down the area of tile 1, in square metres.", Reply = Reply.Exact("1/2"),
+                Slips = { new Slip { Code = "forgot-the-half", Typed = () => "1", Help = "A tile is a triangle, not a square. Its area is half of base times height." } },
+                Working = () => new[] { "Area `= 1/2 * 1 * 1 = 1/2` m²" },
+                Show = See("Tile 1 is the first triangle of the spiral. Both of its short sides are 1 m long.", 0, () => 1)
+            });
             Questions.Add(area = new Question
             {
-                Number = "1.1", Concept = "Add surds from the areas of tiles", Marks = 3, Level = 2, Ask = $"The spiral can be made larger. Calculate the total area of tile {n1} and tile {n2}, in square metres. Give your answer in simplest surd form.", Reply = Reply.Exact(Half(sum), true),
+                Number = "1.2", Concept = "Add surds from the areas of tiles", Marks = 3, Level = 2, Ask = $"The spiral can be made larger. Calculate the total area of tile {n1} and tile {n2}, in square metres. Give your answer in simplest surd form.", Reply = Reply.Exact(Half(sum), true),
                 Slips = { new Slip { Code = "forgot-the-half", Typed = () => Many(sum), Help = "The surds are right. But a tile is a triangle and not a rectangle." }, new Slip { Code = "added-under-the-root", Typed = () => $"sqrt({n1 + n2})/2", Help = "`sqrt(4) + sqrt(9)` is `2 + 3`. Is it equal to `sqrt(13)`? Simplify each surd first." } },
                 Working = () => new[] { $"Total area `= 1/2 * 1 * sqrt({n1}) + 1/2 * 1 * sqrt({n2})`", $"`= ({i}sqrt({s}))/2 + ({j}sqrt({s}))/2`", $"`= {Half(sum)}` m²" },
                 Show = See("The blue tile is the last one. The right angle is between its two short sides. Use them as the base and the height.", 0, () => 8)
             });
             Questions.Add(grow = new Question
             {
-                Number = "1.2", Concept = "Make the denominator rational", Marks = 2, Level = 2, Ask = "In each tile the longest side is a little longer than `sqrt(n)`. The difference is `sqrt(n+1) - sqrt(n)`. Show that `1/(sqrt(n) + sqrt(n+1)) = sqrt(n+1) - sqrt(n)`. Put the lines in the right order, and leave out a line that is wrong.",
+                Number = "1.3", Concept = "Make the denominator rational", Marks = 2, Level = 2, Ask = "In each tile the longest side is a little longer than `sqrt(n)`. The difference is `sqrt(n+1) - sqrt(n)`. Show that `1/(sqrt(n) + sqrt(n+1)) = sqrt(n+1) - sqrt(n)`. Put the lines in the right order, and leave out a line that is wrong.",
                 Steps = new Steps { Lines = new[] { "`1/(sqrt(n) + sqrt(n+1)) = 1/(sqrt(n+1) + sqrt(n)) xx (sqrt(n+1) - sqrt(n))/(sqrt(n+1) - sqrt(n))`", "`= (sqrt(n+1) - sqrt(n))/((n+1) - n)`", "`= sqrt(n+1) - sqrt(n)`" }, Extra = new[] { "`= (sqrt(n+1) - sqrt(n))/((n+1) + n)`" } },
                 Why = "The product of a sum and a difference is a difference of two squares: `(sqrt(n+1) + sqrt(n))(sqrt(n+1) - sqrt(n)) = (n+1) - n = 1`. So the roots under the line go away.",
                 Show = See("The ruler shows every spoke of the spiral, one on top of the other. Each red or yellow piece is the difference `sqrt(n+1) - sqrt(n)` of one tile.", 0, () => 5, true)
             });
             Questions.Add(new Question
             {
-                Number = "1.3", Concept = "A long sum in which terms cancel", Marks = 2, Level = 4, Ask = $"Hence, calculate the value of `{T(p * p)} + {T(p * p + 1)} + ... + {T(q * q - 1)}`.", Reply = Reply.Exact($"{q - p}"),
+                Number = "1.4", Concept = "A long sum in which terms cancel", Marks = 2, Level = 4, Ask = $"Hence, calculate the value of `{T(p * p)} + {T(p * p + 1)} + ... + {T(q * q - 1)}`.", Reply = Reply.Exact($"{q - p}"),
                 Slips = { new Slip { Code = "forgot-the-first-root", Typed = () => $"{q}", Help = $"Which root stays at the start of the sum? The sum starts at `n = {p * p}`." }, new Slip { Code = "sign-turned", Typed = () => $"-{q - p}", Help = "Every fraction in the sum is positive. Can the total be negative?" }, new Slip { Code = "kept-both-with-plus", Typed = () => $"{q + p}", Help = "Write the first three differences under each other. What is the sign of the root that stays at the start?" }, new Slip { Code = "forgot-the-roots", Typed = () => $"{q * q - p * p}", Help = "What stays at the end are two square roots. Did you work them out?" } },
                 Working = () => new[] { $"`= (sqrt({p * p + 1}) - sqrt({p * p})) + (sqrt({p * p + 2}) - sqrt({p * p + 1})) + ... + (sqrt({q * q}) - sqrt({q * q - 1}))`", $"`= sqrt({q * q}) - sqrt({p * p}) = {q} - {p} = {q - p}`" },
                 Show = See("Each fraction is one red or yellow piece on the ruler. The pieces lie next to each other. How long are they together?", 0, () => 6, true), Prove = See("The purple curves bring the spokes to the ruler. The pieces from `sqrt(4)` to `sqrt(16)` are together `4 - 2 = 2` m. All the spokes between them cancel.", 0, () => Most - 1, true)
             });
             Questions.Add(tile = new Question
             {
-                Number = "1.4", Concept = "A fraction with a root under the line", Marks = 5, Level = 3, Ask = $"In the corner tile, the angle opposite the side `x` must be 45°. So `x/sqrt({a} - x) = 1`. Solve for `x`.", Reply = Reply.Values($"x = {keep}"),
+                Number = "1.5", Concept = "A fraction with a root under the line", Marks = 5, Level = 3, Ask = $"In the corner tile, the angle opposite the side `x` must be 45°. So `x/sqrt({a} - x) = 1`. Solve for `x`.", Reply = Reply.Values($"x = {keep}"),
                 Slips = { new Slip { Code = "kept-both", Typed = () => $"x = {keep} or x = -{keep + 1}", Help = $"Your algebra is right. Now put both values into `x/sqrt({a} - x)`. Which one gives 1?" }, new Slip { Code = "kept-the-wrong-one", Typed = () => $"x = -{keep + 1}", Help = "Can a side of a tile have a negative length?" }, new Slip { Code = "sign-of-factors", Typed = () => $"x = {keep + 1}", Help = $"Put your value into `x = sqrt({a} - x)`. Are both sides equal?" } },
                 Working = () => new[] { $"`x = sqrt({a} - x)`", $"`x^2 = {a} - x`", $"`x^2 + x - {a} = 0`", $"`(x - {keep})(x + {keep + 1}) = 0`, so `x = {keep}` or `x = -{keep + 1}`", $"Only `x = {keep}`, because at `x = -{keep + 1}` the fraction is `-1`, and a side is not negative." },
                 Show = See("With an angle of 45°, how long must the two short sides be? The slider stops before that place, so use algebra.", 1, () => keep), Prove = See($"At `x = {keep}` both short sides are {keep} dm, and the angle is 45°.", 1, () => keep)
             });
             Questions.Add(panel = new Question
             {
-                Number = "1.5", Concept = "The product of two roots", Marks = 4, Level = 3, Ask = $"The area of the glass panel, in square decimetres, is also `x`. So `sqrt(sqrt({b}) + x) * sqrt(sqrt({b}) - x) = x`. Solve for `x`.", Reply = Reply.Values($"x = {half}"),
+                Number = "1.6", Concept = "The product of two roots", Marks = 4, Level = 3, Ask = $"The area of the glass panel, in square decimetres, is also `x`. So `sqrt(sqrt({b}) + x) * sqrt(sqrt({b}) - x) = x`. Solve for `x`.", Reply = Reply.Values($"x = {half}"),
                 Slips = { new Slip { Code = "kept-both", Typed = () => $"x = {half} or x = -{half}", Help = "Your algebra is right. But `x` is an area here, and the left side is never negative." }, new Slip { Code = "forgot-the-2", Typed = () => $"x = sqrt({b})", Help = "There is an `x` on the right side too. What do you get when you square it?" }, new Slip { Code = "forgot-the-last-root", Typed = () => $"x = {half * half}", Help = "That is `x^2`. What is `x`?" } },
                 Working = () => new[] { $"`sqrt((sqrt({b}) + x)(sqrt({b}) - x)) = x`, so `sqrt({b} - x^2) = x`", $"`{b} - x^2 = x^2`", $"`2x^2 = {b}`, so `x^2 = {half * half}`", $"`x = {half}`, because an area is not negative: `x != -{half}`" },
                 Show = See("Two roots that are multiplied can go under one root. Then look for a difference of two squares.", 2, () => half), Prove = See($"At `x = {half}` the area of the panel is {half} dm², so it is equal to `x`.", 2, () => half)
@@ -135,7 +142,7 @@ namespace Quest.Lab
             var (g, up, plus, h2) = Powers[Random.Next(Powers.Length)]; int f = (int)Math.Pow(g, up) + (plus ? 1 : -1), under = Random.Next(101, 900), low = under + 2 * h2, ans = (int)Math.Pow(g, h2); string sign = plus ? "+" : "-";
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "Powers that are too large for a calculator", Marks = 4, Level = 3, Ask = $"This is another calculation without a calculator. Calculate the value of `sqrt(({Power(g, low + up)} {sign} {Power(g, low)})/({f} * {Power(g, under)}))`.", Reply = Reply.Exact($"{ans}"),
+                Number = "1.7", Concept = "Powers that are too large for a calculator", Marks = 4, Level = 3, Ask = $"This is another calculation without a calculator. Calculate the value of `sqrt(({Power(g, low + up)} {sign} {Power(g, low)})/({f} * {Power(g, under)}))`.", Reply = Reply.Exact($"{ans}"),
                 Slips = { new Slip { Code = "forgot-the-root", Typed = () => $"{Power(g, 2 * h2)}", Help = "Your fraction is right. What must you still do with it?" }, new Slip { Code = "took-out-the-wrong-power", Typed = () => $"{Power(g, up + 2 * h2)}", Help = $"Take out `{Power(g, low)}` as a common factor. What stays in the bracket?" }, new Slip { Code = "exponents-under-a-root", Typed = () => $"{Power(g, 2 * h2)}/2", Help = "The square root halves the exponent, not the number." } },
                 Working = () => new[] { $"`= sqrt(({Power(g, low)}({Power(g, up)} {sign} 1))/({f} * {Power(g, under)}))`", $"`= sqrt(({Power(g, low)} * {f})/({f} * {Power(g, under)}))`", $"`= sqrt({Power(g, 2 * h2)})`", $"`= {ans}`" }
             });
