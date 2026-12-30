@@ -115,6 +115,7 @@ Grade 12 papers also ask.
 | Redox: half-reactions in acid, equal electrons, the net equation, oxidising and reducing agents | `redox-balancer` |
 | Forces between small molecules and atoms; boiling point, melting point and vapour pressure explained point by point; ion–dipole forces | `imf-point-by-point` |
 | Lowry–Brønsted acids and bases, conjugate pairs, ampholytes; neutralisation products and equations; indicators | `acid-base-pairs` |
+| Magnetic flux, Φ = BA cos θ, Faraday's law and Lenz's law, step by step | `faraday-flux` |
 
 ## In the lab, but not asked by the ATP
 

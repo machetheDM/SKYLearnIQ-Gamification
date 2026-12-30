@@ -415,6 +415,31 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("faraday-flux: Φ = BA cos θ and ε = NΔΦ/Δt hold, every kind can be worked step by step, and every slip gets help", () =>
+        {
+            for (int seed = 1; seed <= 15; seed++)
+                foreach (var kind in FaradayFlux.Kinds)
+                {
+                    var b = new Bench("faraday-flux", seed); var e = (FaradayFlux)b.E; b.Pick("kind", kind); var p = e.Now;
+                    Is(Math.Abs(p.F1 - p.B1 * p.A * Math.Cos(p.T1 * Math.PI / 180)) < 1e-12, "Φ₁ = BA cos θ");
+                    Is(Math.Abs(p.Emf - p.N * Math.Abs(p.F2 - p.F1) / p.Dt) < 1e-9 && Math.Abs(p.I * p.R - p.Emf) < 1e-9, "ε = NΔΦ/Δt and I = ε/R");
+                    if (kind != FaradayFlux.Kinds[0]) Is(p.F2 == 0, "the flux ends at zero");
+                    Is(p.Steps.Count == 6, "six steps");
+                    foreach (var m in p.Steps)
+                    {
+                        Is(m.Options.Length >= 3 && m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": " + string.Join(" | ", m.Options));
+                        for (int j = 0; j < m.Options.Length; j++) Is((e.Help(j) == "") == (j == m.Right), $"{m.Ask} {j}");
+                        b.Pick("pick", m.Options[(m.Right + 1) % m.Options.Length]).Press("check"); b.Pick("pick", m.Options[m.Right]).Press("check");
+                    }
+                    Is(e.Solved && e.Message.StartsWith("Solved"), e.Message);
+                }
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("faraday-flux", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)

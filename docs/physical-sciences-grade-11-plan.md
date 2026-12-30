@@ -149,5 +149,10 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    hydroxides, ammonia, carbonates and an oxide: the products, the balanced equation and the indicator. Questions: an acid in words,
    ampholytes, a conjugate base, the products with a carbonate, and a titration calculation.
 10. **Faraday's law**: flux and induced emf.
+   *Built on 30 December 2026* (`faraday-flux`): three kinds, the field changes, the coil turns until its plane is parallel to the
+   field, the coil leaves the field. Six steps, each a choice: the area in m², Φ₁ = BA cos θ, Φ₂, ΔΦ, ε = NΔΦ/Δt and I = ε/R. Wrong
+   options are the slips the examiners report (cm² not changed, sin for cos, N in the flux, the flux for its change). The coil is drawn
+   edge-on with its normal and the field at θ. The shelf's `electromagnetic-induction` shows what changes the emf. Questions:
+   Faraday's law in words, ways to increase the emf, flux at an angle, a calculation, and Lenz's law.
 11. **Definitions drill** for both papers.
 12. **Gravitation** and **energy profiles** (mostly in the lab already).
