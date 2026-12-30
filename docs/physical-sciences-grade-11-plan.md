@@ -89,6 +89,11 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    gradient, the crossing, and the controlled variable.
 2. **Mole road map**: mass, particles, gas volume and concentration through moles; empirical and molecular formula; limiting reagent,
    excess, purity and yield, on a bar like the Grade 12 excess trainer.
+   *Built on 30 December 2026: the mole road map* (`mole-road-map`): two hubs, n(given) and n(asked), joined by the mole ratio,
+   with roads in from mass, particles, gas volume and concentration. Learners pick the road for each step and the board writes the
+   working line. Three kinds of problem: one substance to another, a limiting reagent (compare moles divided by coefficients), and
+   percentage purity. A wrong road gets a hint and is counted. Questions: the road for a gas at STP, the limiting reagent, the mass
+   formed, purity and Avogadro's number. Still to come: empirical and molecular formula, and percentage yield.
 3. **Coulomb and field board**: forces and fields of two or three charges in a line and at a right angle, as vectors, with field
    lines to draw.
 4. **Circuits**: Ohm's law investigation with V–I graphs (ohmic and not), series and parallel, power and cost, emf and internal

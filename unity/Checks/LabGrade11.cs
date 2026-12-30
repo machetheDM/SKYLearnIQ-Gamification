@@ -133,6 +133,33 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("mole-road-map: every problem of every kind can be walked, every other road is refused with help, and the answers are sound", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+                foreach (var kind in MoleRoadMap.Kinds)
+                    for (int round = 0; round < 6; round++)
+                    {
+                        var b = new Bench("mole-road-map", seed * 10 + round); var e = (MoleRoadMap)b.E; if (round == 0 || true) b.Pick("kind", kind);
+                        var p = e.Now; Is(p.Answer > 0 && !double.IsInfinity(p.Answer), p.Story);
+                        if (p.Unit == "%") Is(p.Answer > 50 && p.Answer < 100, p.Story + ": " + p.Answer);
+                        var order = p.Steps.Select(x => x.road).ToList(); if (p.Free == 2 && round % 2 == 1) { var t = order[0]; order[0] = order[1]; order[1] = t; }
+                        foreach (var want in order)
+                        {
+                            foreach (var other in Enumerable.Range(0, MoleRoadMap.Roads.Length).Where(r => !order.Skip(e.Done).Take(p.Free == 2 && e.Done < 2 ? 2 - e.Done : 1).Contains(r)))
+                                Is(e.Check(other) != "", $"{p.Story}: road {other} at step {e.Done} must be refused");
+                            b.Pick("road", MoleRoadMap.Roads[want]).Press("take"); 
+                        }
+                        Is(e.Solved && e.Message.StartsWith("Solved"), p.Story + ": " + e.Message);
+                        if (kind == MoleRoadMap.Kinds[0]) Is(p.Steps.Count == 3, "three moves");
+                        if (kind == MoleRoadMap.Kinds[1]) Is(p.Steps[2].line.Contains("limiting reagent"), "the limiting reagent is named");
+                    }
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("mole-road-map", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)
