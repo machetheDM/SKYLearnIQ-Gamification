@@ -9,12 +9,12 @@ namespace Quest.Lab
     /// <summary>Which grade's shelf each item stands on, and under which topic of that grade's ATP. See docs/physical-sciences-grade-11-plan.md.</summary>
     public static class Grades
     {
-        // The topics of the Grade 11 ATP (2023/24, kept for 2026), in the order of the year.
+        // The topics of the Grade 11 ATP (2023/24, kept for 2026), in the order of the year. Term 4 ends with revision.
         public static readonly string[] Grade11Topics =
         {
             "Vectors in two dimensions", "Newton's laws and friction", "Universal gravitation", "Electrostatics", "Electromagnetism",
             "Electric circuits", "Atomic combinations", "Intermolecular forces", "Quantitative aspects of chemical change",
-            "Energy and chemical change", "Acids and bases", "Ideal gases", "Redox reactions"
+            "Energy and chemical change", "Acids and bases", "Ideal gases", "Redox reactions", "Revision"
         };
 
         /// <summary>Items made for Grade 12 that also belong on the Grade 11 shelf, with their Grade 11 topic.</summary>

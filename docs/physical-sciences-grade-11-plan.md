@@ -155,4 +155,7 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    edge-on with its normal and the field at θ. The shelf's `electromagnetic-induction` shows what changes the emf. Questions:
    Faraday's law in words, ways to increase the emf, flux at an angle, a calculation, and Lenz's law.
 11. **Definitions drill** for both papers.
+   *Built on 30 December 2026* (`definitions-drill`): 30 definitions and laws, 13 from Paper 1 and 17 from Paper 2, in the wording of the
+   examination guidelines. Learners fill the key words of each blank; every wrong phrase says which mark it loses. It stands under a
+   new last topic, Revision, which the ATP gives Term 4.
 12. **Gravitation** and **energy profiles** (mostly in the lab already).

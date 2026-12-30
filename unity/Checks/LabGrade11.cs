@@ -440,6 +440,35 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("definitions-drill: every definition has its blanks with distinct choices and help, and every one can be completed", () =>
+        {
+            foreach (var d in DefinitionsDrill.All)
+            {
+                Is(Grades.Grade11Topics.Contains(d.Topic), d.Term + ": a Grade 11 topic");
+                Is(d.Text.Split('{').Length - 1 == d.Blanks.Length, d.Term + ": one blank for each gap");
+                foreach (var bl in d.Blanks) { Is(bl.Wrong.Length >= 2 && bl.Wrong.All(w => w.help != "" && w.text != bl.Right), d.Term + ": wrong words with help"); }
+            }
+            Is(DefinitionsDrill.All.Count(d => d.Paper == 1) >= 10 && DefinitionsDrill.All.Count(d => d.Paper == 2) >= 10, "both papers");
+            for (int seed = 1; seed <= 3; seed++)
+                foreach (var paper in DefinitionsDrill.Papers.Skip(1))
+                {
+                    var b = new Bench("definitions-drill", seed); var e = (DefinitionsDrill)b.E; b.Pick("paper", paper);
+                    var seen = new HashSet<string>();
+                    for (int n = 0; n < DefinitionsDrill.All.Length; n++)
+                    {
+                        var d = e.Now; Is(paper.StartsWith("Paper " + d.Paper), d.Term + ": the paper chosen"); seen.Add(d.Term);
+                        foreach (var m in e.Steps.ToList())
+                        {
+                            for (int j = 0; j < m.Options.Length; j++) Is((e.Help(j) == "") == (j == m.Right), $"{d.Term} {j}");
+                            b.Pick("pick", m.Options[(m.Right + 1) % m.Options.Length]).Press("check"); b.Pick("pick", m.Options[m.Right]).Press("check");
+                        }
+                        Is(e.Solved && !e.Shown().Contains("___"), d.Term + ": complete");
+                        b.Press("next");
+                    }
+                    Is(seen.Count == DefinitionsDrill.All.Count(x => paper.StartsWith("Paper " + x.Paper)), "every definition of the paper comes up");
+                }
+            for (int seed = 1; seed <= 5; seed++) { var b = new Bench("definitions-drill", seed); Is(b.AnswerAll() == b.E.Total, "full marks"); }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)
