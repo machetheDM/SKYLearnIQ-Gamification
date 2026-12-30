@@ -493,6 +493,33 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("vector-resultant: components and the resultant agree, every problem can be worked step by step, and every slip gets help", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("vector-resultant", seed); var e = (VectorResultant)b.E; var p = e.Now;
+                Is(Math.Abs(p.Forces.Sum(f => f.X) - p.Rx) < 1e-9 && Math.Abs(p.Forces.Sum(f => f.Y) - p.Ry) < 1e-9, "components add");
+                Is(Math.Abs(p.R * p.R - p.Rx * p.Rx - p.Ry * p.Ry) < 1e-6, "Pythagoras");
+                Is(p.Angled.Deg % 90 != 0, "one force at an angle");
+                double fromX = Math.Abs(Math.Atan(p.Angled.Y / p.Angled.X)) * 180 / Math.PI; Is(p.Steps[0].Ask.Contains($"at {Quest.Text.Num(fromX, 0)}° to the x-axis"), p.Steps[0].Ask + ": the angle given is the angle from the x-axis");
+                Is(p.Steps[0].Line.Contains(Quest.Text.Num(Math.Abs(p.Angled.X), 1)), p.Steps[0].Line + ": the x-component in the working");
+                Is(p.Steps.Count == 7, "seven steps");
+                foreach (var m in p.Steps)
+                {
+                    Is(m.Options.Length >= 2 && m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": " + string.Join(" | ", m.Options));
+                    for (int j = 0; j < m.Options.Length; j++) Is((e.Help(j) == "") == (j == m.Right), $"{m.Ask} {j}");
+                    b.Pick("pick", m.Options[(m.Right + 1) % m.Options.Length]).Press("check"); b.Pick("pick", m.Options[m.Right]).Press("check");
+                }
+                Is(e.Solved && e.Message.StartsWith("Solved"), e.Message);
+                b.Press("new"); Is(!e.Solved, "a new problem");
+            }
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("vector-resultant", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)

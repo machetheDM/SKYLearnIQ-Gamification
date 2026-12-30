@@ -162,3 +162,7 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    *Built on 30 December 2026* (`gravitation-ratios`): what happens to F when masses and the distance change, g and a weight on another
    planet, and a weight high above the surface (r = R + h), each in steps with the factor from the masses, the factor from the distance
    and the new value. The energy profiles are the shelf's `energy-profile` and `energy-recreate-graph`.
+13. **Vectors** (found empty on the shelf on 30 December 2026, though vectors are about a tenth of Paper 1).
+   *Built on 30 December 2026* (`vector-resultant`): three forces on one point, one at an angle. Seven steps: the x- and y-components
+   of the angled force, Rx and Ry with signs, R by Pythagoras, its direction from tan θ = Ry/Rx in compass words, and the
+   equilibrant. The arrows are to scale, with the components dashed.

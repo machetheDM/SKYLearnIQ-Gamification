@@ -118,6 +118,7 @@ Grade 12 papers also ask.
 | Magnetic flux, Φ = BA cos θ, Faraday's law and Lenz's law, step by step | `faraday-flux` |
 | Definitions and laws of both Grade 11 papers, with their key words | `definitions-drill` |
 | Universal gravitation as a ratio: masses and distance, g on another planet, weight high above the surface | `gravitation-ratios` |
+| Vectors in two dimensions: components, the resultant of forces on a point, its direction and the equilibrant | `vector-resultant` |
 
 ## In the lab, but not asked by the ATP
 
