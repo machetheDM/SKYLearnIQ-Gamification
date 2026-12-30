@@ -117,6 +117,7 @@ Grade 12 papers also ask.
 | Lowry–Brønsted acids and bases, conjugate pairs, ampholytes; neutralisation products and equations; indicators | `acid-base-pairs` |
 | Magnetic flux, Φ = BA cos θ, Faraday's law and Lenz's law, step by step | `faraday-flux` |
 | Definitions and laws of both Grade 11 papers, with their key words | `definitions-drill` |
+| Universal gravitation as a ratio: masses and distance, g on another planet, weight high above the surface | `gravitation-ratios` |
 
 ## In the lab, but not asked by the ATP
 

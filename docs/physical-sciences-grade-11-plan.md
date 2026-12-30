@@ -159,3 +159,6 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    examination guidelines. Learners fill the key words of each blank; every wrong phrase says which mark it loses. It stands under a
    new last topic, Revision, which the ATP gives Term 4.
 12. **Gravitation** and **energy profiles** (mostly in the lab already).
+   *Built on 30 December 2026* (`gravitation-ratios`): what happens to F when masses and the distance change, g and a weight on another
+   planet, and a weight high above the surface (r = R + h), each in steps with the factor from the masses, the factor from the distance
+   and the new value. The energy profiles are the shelf's `energy-profile` and `energy-recreate-graph`.

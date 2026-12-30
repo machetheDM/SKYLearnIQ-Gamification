@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new FreeBodyDiagrams(), () => new NewtonJoined(), () => new RecreateNewtonGraph(), () => new MoleRoadMap(), () => new CoulombFieldBoard(), () => new CircuitSolver(), () => new LewisShapes(), () => new RecreateBoyleGraph(), () => new RedoxBalancer(), () => new ForcesPointByPoint(), () => new AcidBasePairs(), () => new FaradayFlux(), () => new DefinitionsDrill()
+            () => new FreeBodyDiagrams(), () => new NewtonJoined(), () => new RecreateNewtonGraph(), () => new MoleRoadMap(), () => new CoulombFieldBoard(), () => new CircuitSolver(), () => new LewisShapes(), () => new RecreateBoyleGraph(), () => new RedoxBalancer(), () => new ForcesPointByPoint(), () => new AcidBasePairs(), () => new FaradayFlux(), () => new DefinitionsDrill(), () => new GravitationRatios()
         };
     }
 }
