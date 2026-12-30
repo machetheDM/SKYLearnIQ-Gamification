@@ -96,6 +96,13 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    formed, purity and Avogadro's number. Still to come: empirical and molecular formula, and percentage yield.
 3. **Coulomb and field board**: forces and fields of two or three charges in a line and at a right angle, as vectors, with field
    lines to draw.
+   *Built on 30 December 2026: the Coulomb and field board* (`coulomb-field-board`): four kinds of problem, the net force on a
+   charge or the net field at a point, in a line or at a right angle. Learners take the steps that the memos mark, one choice at a
+   time: the direction of each part (towards or away), its size (the wrong options are the slips the examiners report: r not
+   squared, cm not changed into m, the wrong distance, one charge left out or one too many, µC or nC not changed into C), how the two
+   add (add, subtract or Pythagoras), and the direction of the net. Each arrow is drawn to scale as its step is done. Questions:
+   Coulomb's law and the field in words, the force between two charges, the net force in a line and the net field between two
+   charges. The existing exam problems and field-line items on the shelf cover charge sharing, hanging spheres and field patterns.
 4. **Circuits**: Ohm's law investigation with V–I graphs (ohmic and not), series and parallel, power and cost, emf and internal
    resistance.
 5. **Lewis and shape builder**: dots and crosses, lone pairs, the shape, the polarity from electronegativity and shape, and the

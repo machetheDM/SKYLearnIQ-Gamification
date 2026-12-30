@@ -35,7 +35,7 @@ void Test(string name, Action body)
 {
     var clock = System.Diagnostics.Stopwatch.StartNew();
     try { body(); Console.WriteLine("ok    " + name + (clock.Elapsed.TotalSeconds > 8 ? $"   SLOW: {clock.Elapsed.TotalSeconds:0} s" : "")); }
-    catch (Exception e) { failed++; Console.WriteLine($"FAIL  {name}\n      {e.Message}"); }
+    catch (Exception e) { failed++; Console.WriteLine($"FAIL  {name}\n      {e.Message}" + (Environment.GetEnvironmentVariable("STACK") == "1" ? "\n" + e.StackTrace : "")); }
 }
 void Is(bool ok, string what) { if (!ok) throw new Exception(what); }
 void Close(double a, double b, double e, string what) => Is(Math.Abs(a - b) <= e, $"{what}: {a} is not {b}");

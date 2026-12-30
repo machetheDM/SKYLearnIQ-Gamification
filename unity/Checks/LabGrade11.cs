@@ -160,6 +160,40 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("coulomb-field-board: every kind can be worked step by step, every wrong choice gets help, and the numbers are sound", () =>
+        {
+            for (int seed = 1; seed <= 15; seed++)
+                foreach (var kind in CoulombFieldBoard.Kinds)
+                    for (int round = 0; round < 4; round++)
+                    {
+                        var b = new Bench("coulomb-field-board", seed * 10 + round); var e = (CoulombFieldBoard)b.E; b.Pick("kind", kind);
+                        var p = e.Now; Is(p != null && p.Net > 0 && !double.IsInfinity(p.Net), kind);
+                        // the net is the vector sum of the two parts
+                        var sum = p.Way[0] * p.Size[0] + p.Way[1] * p.Size[1]; Is(Math.Abs(sum.Length - p.Net) < 1e-9 * p.Net, p.Story);
+                        Is(p.Steps.Count == 6, p.Story + ": six steps");
+                        foreach (var st in p.Steps)
+                        {
+                            Is(st.Options.Distinct().Count() == st.Options.Length, p.Story + ": options differ: " + string.Join(" | ", st.Options));
+                            for (int j = 0; j < st.Options.Length; j++) Is((e.Help(j) == "") == (j == st.Right), $"{p.Story}: step {e.Done}, choice {j}");
+                            if (st.Size) Is(st.Options.Length >= 3, p.Story + ": at least two slips");
+                            b.Pick("pick", st.Options[(st.Right + 1) % st.Options.Length]).Press("check");
+                            b.Pick("pick", st.Options[st.Right]).Press("check");
+                        }
+                        Is(e.Solved && e.Message.StartsWith("Solved"), p.Story + ": " + e.Message);
+                        Is(e.Message.Contains("wrong choice"), "the slips were counted");
+                        if (kind.StartsWith("Force")) Is(p.Unit == "N", "force in N"); else Is(p.Unit == "N·C⁻¹", "field in N·C⁻¹");
+                        if (kind.Contains("right angle")) Is(p.Steps[4].Right == 2, "Pythagoras at a right angle"); else Is(p.Steps[4].Right != 2, "no Pythagoras in a line");
+                    }
+            // a known case: +2 µC and −3 µC, 0,3 m apart; the force is 0,6 N
+            Is(Math.Abs(CoulombFieldBoard.K * 2e-6 * 3e-6 / 0.09 - 0.6) < 1e-9, "Coulomb's law");
+            Is(CoulombFieldBoard.Size(0.6) == "0,6" && CoulombFieldBoard.Size(123456).Contains("10⁵"), "sizes are written as on a memo");
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("coulomb-field-board", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)
