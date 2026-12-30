@@ -194,6 +194,34 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("circuit-solver: every circuit can be solved step by step, every wrong choice gets help, and the physics holds", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+                foreach (var kind in CircuitSolver.Kinds)
+                {
+                    var b = new Bench("circuit-solver", seed); var e = (CircuitSolver)b.E; b.Pick("kind", kind); var p = e.Now;
+                    // the readings agree with each other
+                    Is(Math.Abs(p.Emf - p.I * (p.R1 + p.Rp + p.R)) < 1e-9, "ε = I(R + r)");
+                    Is(Math.Abs(p.I - p.Vp / p.R2 - p.I3) < 1e-9, "the branch currents add up to the current from the battery");
+                    Is(Math.Abs(p.Terminal - (p.I * p.R1 + p.Vp)) < 1e-9, "the potential differences round the outside add up to the terminal potential difference");
+                    Is(p.Steps.Count == 7, "seven steps");
+                    foreach (var st in p.Steps)
+                    {
+                        Is(st.Options.Length >= 3 && st.Options.Distinct().Count() == st.Options.Length, st.Ask + ": " + string.Join(" | ", st.Options));
+                        for (int j = 0; j < st.Options.Length; j++) Is((e.Help(j) == "") == (j == st.Right), $"{st.Ask}: choice {j}");
+                        b.Pick("pick", st.Options[(st.Right + 1) % st.Options.Length]).Press("check");
+                        b.Pick("pick", st.Options[st.Right]).Press("check");
+                    }
+                    Is(e.Solved && e.Message.StartsWith("Solved") && e.Message.Contains("7 wrong choices"), e.Message);
+                    if (kind == CircuitSolver.Kinds[1]) Is(p.R == 0 && p.Steps[5].Ask.Contains("power"), "an ideal battery has no lost volts");
+                }
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("circuit-solver", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)

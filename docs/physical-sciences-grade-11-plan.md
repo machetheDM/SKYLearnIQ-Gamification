@@ -105,6 +105,13 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    charges. The existing exam problems and field-line items on the shelf cover charge sharing, hanging spheres and field patterns.
 4. **Circuits**: Ohm's law investigation with V–I graphs (ohmic and not), series and parallel, power and cost, emf and internal
    resistance.
+   *Built on 30 December 2026: the circuit solver* (`circuit-solver`): the circuit that the papers keep asking, a battery with or
+   without internal resistance, a resistor in series and a parallel pair, with A₁, A₂, V₁ and V₂. Seven steps, each a choice: the
+   parallel part, the total resistance, A₁, V₂, A₂, then V₁ (or the power in R₁ for an ideal battery) and the power in R₂. The wrong
+   options are the slips the examiners report: Rp not inverted, r left out, the emf used for a part of the circuit, the current split
+   in half. Each meter shows its reading when its step is done. The shelf already had the Ohm's law investigation
+   (`ohms-law-lamp`), series and parallel by measurement, lost volts, internal resistance from a graph and four exam circuits.
+   Still to come: what happens to the readings when a switch is opened or closed, which is about 15 % of the circuit marks.
 5. **Lewis and shape builder**: dots and crosses, lone pairs, the shape, the polarity from electronegativity and shape, and the
    bond energy graph.
 6. **Boyle's law investigation**: the formal practical, p against V and against 1/V, variables and the investigative question,

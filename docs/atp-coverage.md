@@ -97,6 +97,20 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Empirical and molecular formula | `exam-organic-bottles` |
 | London forces, dipole–dipole forces and hydrogen bonds; forces between and inside molecules | `intermolecular-forces`, `exam-organic-forces` |
 
+## Grade 11 activities
+
+These were built for the Grade 11 lab (see `docs/physical-sciences-grade-11-plan.md`). They teach Grade 11 work that the
+Grade 12 papers also ask.
+
+| Concept | Where |
+| --- | --- |
+| Free-body diagrams: the forces on one object, their names and directions | `free-body-diagrams` |
+| Newton's second law for two joined objects, step by step | `newton-joined-trainer` |
+| Acceleration against net force, for a constant mass (the Grade 11 formal practical) | `newton-recreate-graph` |
+| Stoichiometry: mass, particles, gas volume and concentration through moles; limiting reagent; purity | `mole-road-map` |
+| Net electrostatic force and net electric field, in a line and at a right angle, step by step | `coulomb-field-board` |
+| Series and parallel networks, emf and internal resistance, power, step by step | `circuit-solver` |
+
 ## In the lab, but not asked by the ATP
 
 `slime` (polymers), `haber-process` as an industry, `aluminium-smelter`, `rusting-protection` and `mine-drainage` show real
