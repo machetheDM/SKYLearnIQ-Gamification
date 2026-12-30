@@ -143,6 +143,11 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    stronger forces, the energy to overcome them, and the boiling point, melting point or vapour pressure. Boiling points then show
    as bars. Questions: intermolecular forces, hydrogen bonds and boiling point in words; which has hydrogen bonds; ion–dipole forces.
 9. **Acids and bases for Grade 11**, mostly from the Grade 12 items.
+   *Built on 30 December 2026* (`acid-base-pairs`): the shelf already had neutralisation, the pH scale, a standard solution and a
+   titration. This adds the identify and equation questions. Proton transfer, nine reactions: the acid, its conjugate base, the
+   base, its conjugate acid and the ampholyte, coloured on the equation with an arrow for the H⁺. Neutralisation, seven reactions with
+   hydroxides, ammonia, carbonates and an oxide: the products, the balanced equation and the indicator. Questions: an acid in words,
+   ampholytes, a conjugate base, the products with a carbonate, and a titration calculation.
 10. **Faraday's law**: flux and induced emf.
 11. **Definitions drill** for both papers.
 12. **Gravitation** and **energy profiles** (mostly in the lab already).
