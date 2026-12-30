@@ -44,8 +44,8 @@ Ranked by marks × how often. Every scenario already has an exam problem (see `m
 
 | Rank | Work | Why | We have |
 | --- | --- | --- | --- |
-| 1 | **Before-and-after trainer**: choose the positive direction, fill the before and after columns, find the unknown velocity forwards or backwards, and give its direction | 28 marks, 7 of 8 sittings | `momentum-trolleys`, `newtons-cradle`; problems `exam-cocopans`, `exam-bullet-block`, `exam-spring-ramp` |
-| 2 | **Impulse trainer**: one unknown out of force, time, mass and the two velocities, with the sign of each, and the third law for the other body | 16 marks, 5 of 8 sittings, and third-law parts in 3 more | `momentum-change`, `momentum-recreate-graph`; problems `exam-stick-ball`, `exam-air-bag` |
+| 1 | **Before-and-after trainer**: choose the positive direction, fill the before and after columns, find the unknown velocity forwards or backwards, and give its direction | 28 marks, 7 of 8 sittings | `momentum-trolleys`, `newtons-cradle`; problems `exam-cocopans`, `exam-bullet-block`, `exam-spring-ramp`. Done on 30 December 2026: `momentum-before-after`, with rank 2 in it too: stick, bounce, spring, backwards, and the force on each trolley |
+| 2 | **Impulse trainer**: one unknown out of force, time, mass and the two velocities, with the sign of each, and the third law for the other body | 16 marks, 5 of 8 sittings, and third-law parts in 3 more | `momentum-change`, `momentum-recreate-graph`; problems `exam-stick-ball`, `exam-air-bag`. Done in `momentum-before-after` |
 | 3 | **Law statement** inside the Paper 1 laws and definitions drill (see `paper1-subquestions.md`) | 14 marks, 7 of 8 sittings | Slips inside the momentum problems |
 | 4 | **Momentum-time graph** reading: gradient as net force, intercept as initial momentum | 7 marks, 1 of 8 sittings, new in 2025 | `momentum-recreate-graph` draws force against time, not momentum |
 

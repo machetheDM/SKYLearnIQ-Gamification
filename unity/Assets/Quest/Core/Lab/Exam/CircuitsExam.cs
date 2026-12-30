@@ -7,7 +7,7 @@ namespace Quest.Lab
         public static readonly Func<Experiment>[] All =
         {
             () => new CircuitsLampSwitch(), () => new CircuitsFourResistors(), () => new CircuitsCarBattery(), () => new CircuitsRatedBulbs(),
-            () => new CircuitsShortCircuit(), () => new CircuitsVoltmeters(), () => new CircuitsSameBulbs(), () => new CircuitsBatteryGraph(),
+            () => new CircuitsShortCircuit(), () => new CircuitsVoltmeters(), () => new CircuitsSameBulbs(), () => new CircuitsBatteryGraph(), () => new CircuitsChain(),
         };
     }
 }

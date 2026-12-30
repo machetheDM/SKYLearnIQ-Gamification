@@ -17,7 +17,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Impulse, the impulse–momentum theorem, force–time graphs | `exam-stick-ball`, `exam-bumper-cars`, `exam-skate-throw`, `momentum-recreate-graph` |
 | Impulse and safety: air bags, seat belts, arrestor beds | `exam-air-bag`, `newton-seat-belt`, `escape-road` |
 | Systems, internal and external forces, isolated systems | `momentum-change`, `momentum-trolleys`, `exam-bullet-block`, `exam-skate-throw` |
-| Conservation of momentum for two objects in a line | `momentum-trolleys`, `exam-cocopans`, `exam-spring-ramp`, `exam-bullet-block` |
+| Conservation of momentum for two objects in a line | `momentum-trolleys`, `exam-cocopans`, `exam-spring-ramp`, `exam-bullet-block`, `momentum-before-after` |
 | Elastic and inelastic collisions by calculation | `newtons-cradle`, `exam-bumper-cars`, `exam-bullet-block`, `exam-cocopans` |
 | Projectiles and free fall; equations of motion | `free-fall-g`, `exam-drop-past-point`, `exam-thrown-past-door`, `exam-two-balls-meet`, `exam-two-balls-roof`, `exam-balloon-rising-stones`, `paper1-definitions` |
 | Graphs of position, velocity and acceleration: dropped, thrown up, thrown down, bouncing | `projectile-equations`, `ball-thrown-up`, `projectile-recreate-graph`, `exam-velocity-graph-bounce`, `exam-balcony-bounce`, `exam-balloon-drop-bounce` |
@@ -64,7 +64,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Concept | Where |
 | --- | --- |
 | Series and parallel circuits with up to four resistors | `series-parallel`, `exam-circuit-four-resistors`, `exam-circuit-same-bulbs` |
-| Emf, internal resistance, lost volts | `internal-resistance`, `emf-terminal-pd`, `exam-circuit-battery-graph`, `exam-circuit-car-battery`, `exam-circuit-voltmeters`, `exam-circuit-short-circuit`, `circuit-recreate-graph` |
+| Emf, internal resistance, lost volts | `internal-resistance`, `emf-terminal-pd`, `exam-circuit-battery-graph`, `exam-circuit-car-battery`, `exam-circuit-voltmeters`, `exam-circuit-short-circuit`, `circuit-recreate-graph`, `exam-circuit-chain` |
 | Generators: energy, induction, parts and what they do, uses of AC and DC | `electromagnetic-induction`, `ac-dc-generator`, `generator-recreate-graph`, `machines-at-work`, `exam-coil-positions`, `exam-unknown-pole`, `exam-dc-generator-graph` |
 | Motors: energy, motor effect, parts and what they do, uses | `dc-motor`, `machines-at-work`, `exam-dc-motor-direction` |
 | Why the mains is AC; voltage and current graphs; rms and average power | `power-to-the-home`, `ac-rms`, `machines-at-work`, `exam-same-heat-ac-dc`, `exam-kettle-and-heater` |
