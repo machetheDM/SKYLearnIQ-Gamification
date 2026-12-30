@@ -356,6 +356,32 @@ public static partial class LabTests
                 }
             for (int seed = 1; seed <= 5; seed++) { var b = new Bench("redox-balancer", seed); Is(b.AnswerAll() == b.E.Total, "full marks"); }
         });
+        yield return ("imf-point-by-point: the data agree with the forces, every comparison can be explained point by point, and every slip gets help", () =>
+        {
+            foreach (var st in ForcesPointByPoint.Sets)
+            {
+                var all = st.All; var best = st.Best;
+                Is(all.All(a => a == best || a.Boils < best.Boils && (a.Name == "CO₂" || a.Melts < best.Melts)), string.Join(",", st.Names) + ": the best boils and melts highest");
+                if (st.Size) Is(all.Select(a => a.Force).Distinct().Count() == 1 && all.OrderBy(a => a.M).Last() == best, string.Join(",", st.Names) + ": same force, the largest wins");
+                else Is(all.All(a => a == best || a.Force < best.Force), string.Join(",", st.Names) + ": the stronger kind of force wins");
+            }
+            for (int seed = 1; seed <= 6; seed++)
+                for (int k = 0; k < ForcesPointByPoint.Sets.Length; k++)
+                {
+                    var b = new Bench("imf-point-by-point", seed); var e = (ForcesPointByPoint)b.E; var st = ForcesPointByPoint.Sets[k];
+                    b.Pick("set", string.Join(", ", st.Names)); Is(e.Now == st, "set");
+                    Is(e.Steps.Count == st.Names.Length + 3, "a point for each force, then three");
+                    foreach (var m in e.Steps.ToList())
+                    {
+                        Is(m.Options.Length >= 3 && m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": " + string.Join(" | ", m.Options));
+                        for (int j = 0; j < m.Options.Length; j++) Is((e.Help(j) == "") == (j == m.Right), $"{m.Ask} {j}");
+                        b.Pick("pick", m.Options[(m.Right + 1) % m.Options.Length]).Press("check"); b.Pick("pick", m.Options[m.Right]).Press("check");
+                    }
+                    Is(e.Solved && e.Message.StartsWith("Solved"), e.Message);
+                    Is(e.Steps.Any(m => m.Help.Any(h => h.Contains("overcome"))), "the slip of breaking bonds is there");
+                }
+            for (int seed = 1; seed <= 5; seed++) { var b = new Bench("imf-point-by-point", seed); Is(b.AnswerAll() == b.E.Total, "full marks"); }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)

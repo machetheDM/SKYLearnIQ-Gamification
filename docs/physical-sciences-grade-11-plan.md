@@ -137,6 +137,11 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    the numbers that make the electrons equal, the net equation, and the oxidising and reducing agents. A test checks that every
    half-reaction and net equation balances atoms and charge. The shelf's `oxidation-numbers` covers assigning oxidation numbers.
 8. **Forces between molecules, point by point**, for small molecules such as H₂O, HF, H₂S and HBr.
+   *Built on 30 December 2026* (`imf-point-by-point`): ten comparisons from the papers, five where the kind of force decides (H₂O and
+   H₂S, HF and HCl, NH₃ and PH₃, CH₄ and H₂O, CO₂ and SO₂) and five where the size decides (HCl, HBr and HI; the halogens; Cl₂ and I₂;
+   CH₄ and CCl₄; He, Ne and Ar). The points the memos mark, one choice each: the strongest force of each substance, why one has the
+   stronger forces, the energy to overcome them, and the boiling point, melting point or vapour pressure. Boiling points then show
+   as bars. Questions: intermolecular forces, hydrogen bonds and boiling point in words; which has hydrogen bonds; ion–dipole forces.
 9. **Acids and bases for Grade 11**, mostly from the Grade 12 items.
 10. **Faraday's law**: flux and induced emf.
 11. **Definitions drill** for both papers.

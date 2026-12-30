@@ -113,6 +113,7 @@ Grade 12 papers also ask.
 | Lewis diagrams, dative bonds, VSEPR shapes, bond polarity and polar molecules | `lewis-shapes` |
 | Boyle's law investigation: p against V and 1/V, variables, the kinetic theory, real gases (the Grade 11 formal practical) | `boyle-recreate-graph` |
 | Redox: half-reactions in acid, equal electrons, the net equation, oxidising and reducing agents | `redox-balancer` |
+| Forces between small molecules and atoms; boiling point, melting point and vapour pressure explained point by point; ion–dipole forces | `imf-point-by-point` |
 
 ## In the lab, but not asked by the ATP
 
