@@ -273,6 +273,44 @@ public static partial class LabTests
                 }
             for (int seed = 1; seed <= 5; seed++) { var b = new Bench("lewis-shapes", seed); Is(b.AnswerAll() == b.E.Total, "full marks"); }
         });
+        yield return ("boyle-recreate-graph: pV stays the same with a tight seal, p against 1/V goes through the origin only then, and each setting alone has one answer", () =>
+        {
+            foreach (var s in RecreateBoyleGraph.All())
+            {
+                var p = new RecreateBoyleGraph.Setup(s); bool tight = s[RecreateBoyleGraph.Leak] == 0;
+                Is(tight == (Math.Abs(p.P(20) * 20 - p.P(50) * 50) < 1e-9), "pV is constant only with a tight seal");
+                var line = p.Curve(1).ToArray(); double k = (line[120].y - line[0].y) / (line[120].x - line[0].x), cut = line[0].y - k * line[0].x;
+                Is(tight == (Math.Abs(cut) < 1e-6), "the line of p against 1/V passes through the origin only with a tight seal");
+                Is(p.Curve(0).Max(x => x.y) < 560 && p.Curve(1).Max(x => x.y) < 560, "the graph fits the axes");
+                for (int c = 0; c < RecreateBoyleGraph.Count; c++)
+                    Is(Enumerable.Range(0, 2).Count(v => { var o = (int[])s.Clone(); o[c] = v; return new RecreateBoyleGraph.Setup(o).Same(p); }) == 1, $"setting {c} alone has one answer");
+            }
+            Is(RecreateBoyleGraph.All().Select(s => new RecreateBoyleGraph.Setup(s)).Distinct().Count() == 8, "eight settings");
+            string[] ids = { "air", "bath", "seal" };
+            for (int seed = 1; seed <= 3; seed++)
+            {
+                var b = new Bench("boyle-recreate-graph", seed); var e = (RecreateBoyleGraph)b.E;
+                for (int round = 0; round < 6; round++)
+                {
+                    var t = e.Target; var free = Enumerable.Range(0, RecreateBoyleGraph.Count).Where(i => e.Free[i]).ToArray();
+                    LabChoice C(int k) => e.Controls.OfType<LabChoice>().First(x => x.Id == ids[k]);
+                    b.Press("draw"); Is(e.Message.StartsWith("First choose"), e.Message);
+                    int w = free[0]; foreach (int k in free) b.Pick(ids[k], C(k).Options[t[k]]);
+                    b.Pick(ids[w], C(w).Options[(t[w] + 1) % 2]).Press("draw").Until(() => !e.Running); Is(!e.Matched && e.Message.Contains("?") || !e.Matched && e.Message.Contains("nRT"), e.Message);
+                    foreach (int k in free) b.Pick(ids[k], C(k).Options[t[k]]);
+                    b.Press("draw").Until(() => !e.Running); Is(e.Matched, e.Message);
+                    var shape = e.Controls.OfType<LabChoice>().First(x => x.Id == "shape"); var grad = e.Controls.OfType<LabChoice>().First(x => x.Id == "gradient");
+                    b.Pick("shape", shape.Options[1]); if (e.GraphKind == 1) b.Pick("gradient", grad.Options[0]); b.E.Record(); Is(e.Message.StartsWith("When V is halved"), e.Message);
+                    b.Pick("shape", shape.Options[0]).Record(); Is(e.Message.StartsWith("Recorded"), e.Message); b.Press("next");
+                }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("boyle-recreate-graph", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)

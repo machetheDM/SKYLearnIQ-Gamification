@@ -111,6 +111,7 @@ Grade 12 papers also ask.
 | Net electrostatic force and net electric field, in a line and at a right angle, step by step | `coulomb-field-board` |
 | Series and parallel networks, emf and internal resistance, power, step by step | `circuit-solver` |
 | Lewis diagrams, dative bonds, VSEPR shapes, bond polarity and polar molecules | `lewis-shapes` |
+| Boyle's law investigation: p against V and 1/V, variables, the kinetic theory, real gases (the Grade 11 formal practical) | `boyle-recreate-graph` |
 
 ## In the lab, but not asked by the ATP
 

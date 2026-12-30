@@ -125,6 +125,11 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    molecule, bond length and bond energy. Still to come: the potential energy graph for bond formation (4 to 8 marks a paper).
 6. **Boyle's law investigation**: the formal practical, p against V and against 1/V, variables and the investigative question,
    particle explanations, ideal against real gases.
+   *Built on 30 December 2026: Boyle's law as recreate the graph* (`boyle-recreate-graph`): air in a gas syringe with a pressure
+   sensor, in a water bath. Learners set the air trapped (30 or 45 cm³ at 100 kPa), the bath (20 or 60 °C) and the seal (tight or
+   leaking) to match a given graph of p against V or p against 1/V. More air or a warmer bath raises pV; a leak pulls the pressure
+   towards 100 kPa, so p against 1/V misses the origin. Then: what the graph shows, and what the gradient of p against 1/V is.
+   Questions: the investigative question, Boyle's law in words, p₁V₁ = p₂V₂, the kinetic theory explanation and real gases.
 7. **Redox builder**: oxidation numbers, half-reactions and balancing with electrons.
 8. **Forces between molecules, point by point**, for small molecules such as H₂O, HF, H₂S and HBr.
 9. **Acids and bases for Grade 11**, mostly from the Grade 12 items.
