@@ -117,6 +117,12 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    reading before and after.
 5. **Lewis and shape builder**: dots and crosses, lone pairs, the shape, the polarity from electronegativity and shape, and the
    bond energy graph.
+   *Built on 30 December 2026: Lewis diagrams and shapes* (`lewis-shapes`): 17 molecules and ions from the papers (H₂O, NH₃, CH₄,
+   HCl, HF, H₂S, CO₂, BF₃, CCl₄, N₂, O₂, Cl₂, HCN, NH₄⁺, H₃O⁺, PCl₅, SF₆). Learners set the bond to each atom, the lone pairs on the
+   central atom and, for an ion, the dative bond; the board draws the diagram with crosses for the central atom's electrons and dots
+   for the others', and each wrong count gets help from the valence electrons. Then: the shape (VSEPR), the kind of bond from ΔEN,
+   and whether the molecule is polar. Questions: covalent bond and electronegativity in words, lone pairs, polar bonds in a non-polar
+   molecule, bond length and bond energy. Still to come: the potential energy graph for bond formation (4 to 8 marks a paper).
 6. **Boyle's law investigation**: the formal practical, p against V and against 1/V, variables and the investigative question,
    particle explanations, ideal against real gases.
 7. **Redox builder**: oxidation numbers, half-reactions and balancing with electrons.

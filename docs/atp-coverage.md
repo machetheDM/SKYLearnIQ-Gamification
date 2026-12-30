@@ -110,6 +110,7 @@ Grade 12 papers also ask.
 | Stoichiometry: mass, particles, gas volume and concentration through moles; limiting reagent; purity | `mole-road-map` |
 | Net electrostatic force and net electric field, in a line and at a right angle, step by step | `coulomb-field-board` |
 | Series and parallel networks, emf and internal resistance, power, step by step | `circuit-solver` |
+| Lewis diagrams, dative bonds, VSEPR shapes, bond polarity and polar molecules | `lewis-shapes` |
 
 ## In the lab, but not asked by the ATP
 

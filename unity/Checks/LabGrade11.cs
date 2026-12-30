@@ -240,6 +240,39 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("lewis-shapes: every molecule's data obey the octet rule, every diagram can be built, and every wrong choice gets help", () =>
+        {
+            foreach (var m in LewisShapes.Molecules)
+            {
+                int v = LewisShapes.Elements[m.Center].valence, bonds = m.Outer.Sum(o => o.count * o.bond);
+                Is(v - bonds - m.Dative == 2 * m.Lone, m.Name + ": the central atom's electrons add up");
+                int around = 2 * bonds + 2 * m.Lone;
+                Is(around == (m.Center == "B" ? 6 : m.Center == "P" ? 10 : m.Name == "SF₆" ? 12 : 8), m.Name + ": electrons around the central atom");
+                foreach (var o in m.Outer) { int ve = LewisShapes.Elements[o.el].valence; Is(o.el == "H" ? o.bond == 1 : 2 * o.bond + 2 * ((ve - o.bond) / 2) == 8, m.Name + ": " + o.el + " has an octet"); }
+                Is(m.Shape == (m.Atoms == 1 || m.Atoms == 2 && m.Lone == 0 ? 0 : m.Atoms == 2 ? 1 : m.Atoms == 3 && m.Lone == 0 ? 2 : m.Atoms == 3 ? 3 : m.Atoms == 4 ? 4 : m.Atoms == 5 ? 5 : 6), m.Name + ": VSEPR shape");
+            }
+            for (int seed = 1; seed <= 3; seed++)
+                foreach (var m in LewisShapes.Molecules)
+                {
+                    var b = new Bench("lewis-shapes", seed); var e = (LewisShapes)b.E; b.Pick("molecule", m.Name); Is(e.Now == m, m.Name);
+                    // a wrong diagram first: every control set wrong in turn gets help
+                    b.Pick("bondA", LewisShapes.Bonds[m.Outer[0].bond % 3]); Is(e.DiagramHelp() != "", m.Name + ": wrong bond"); b.Press("draw"); Is(!e.Drawn, "refused");
+                    b.Pick("bondA", LewisShapes.Bonds[m.Outer[0].bond - 1]);
+                    if (m.Outer.Length > 1) b.Pick("bondB", LewisShapes.Bonds[m.Outer[1].bond - 1]);
+                    b.Pick("lone", ((m.Lone + 1) % 4).ToString()); Is(e.DiagramHelp() != "", m.Name + ": wrong lone pairs");
+                    b.Pick("lone", m.Lone.ToString());
+                    if (m.Ion) { Is(e.DiagramHelp() != "", m.Name + ": the dative bond is missing"); b.Pick("dative", "One"); }
+                    Is(e.DiagramHelp() == "", m.Name + ": " + e.DiagramHelp()); b.Press("draw"); Is(e.Drawn, m.Name + " drawn");
+                    Is(e.Steps.Count == (m.Ion ? 2 : 3), m.Name + ": steps");
+                    foreach (var st in e.Steps.ToList())
+                    {
+                        for (int j = 0; j < st.Options.Length; j++) Is((e.StepHelp(j) == "") == (j == st.Right), $"{m.Name}: {st.Ask} {j}");
+                        b.Pick("pick", st.Options[(st.Right + 1) % st.Options.Length]).Press("check"); b.Pick("pick", st.Options[st.Right]).Press("check");
+                    }
+                    Is(e.Solved && e.Message.StartsWith("Solved"), m.Name + ": " + e.Message);
+                }
+            for (int seed = 1; seed <= 5; seed++) { var b = new Bench("lewis-shapes", seed); Is(b.AnswerAll() == b.E.Total, "full marks"); }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)
