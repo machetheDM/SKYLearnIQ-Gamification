@@ -166,9 +166,24 @@ namespace Quest.Lab
                 Working = () => new[] { $"`g({from}) = {a} * {Power(from)} + {Q} = {Top}`, and this point belongs to the graph.", $"`g({to}) = {a} * {Power(to)} + {Q} = {Low}`, but this point does not belong to it.", $"`{sorted}`" },
                 Show = Ride("The dashed line shows the height of the child on the `y`-axis. Let the child slide from the full dot to the open one. Which heights does the slide have?", from + 1, () => level.Visible = true), Prove = Ride($"The green part of the `y`-axis is the range. The height at the full dot belongs to it, and the height at the open dot does not.", from, () => level.Visible = range.Visible = true)
             });
+            Fraction start = a + Q;
+            Questions.Add(new Question
+            {
+                Number = "1.9", Concept = "An exponential inequality read from the graph", Marks = 2, Level = 2, Uses = new[] { "x" },
+                Ask = $"For which values of `x` on the slide is `g(x) >= {start}`? Remember where the slide begins and ends.", Reply = Hinted(Reply.Interval($"{from} <= x <= 0"), "such as 1 < x <= 5"),
+                Slips =
+                {
+                    new Slip { Code = "forgot-the-start", Typed = () => "x <= 0", Help = $"The slide begins at `x = {from}`. There is no slide further to the left." },
+                    new Slip { Code = "wrong-side", Typed = () => $"0 <= x < {to}", Help = "The slide goes DOWN from left to right. Where is it higher than at `x = 0`?" },
+                    new Slip { Code = "end-left-out", Typed = () => $"{from} <= x < 0", Help = $"`g(0) = {start}`. Does `x = 0` belong to the answer?" }
+                },
+                Working = () => new[] { $"`g(0) = {a} * ({b})^0 + {Q} = {start}`", "The slide goes down from left to right, so it is higher to the left of `x = 0`.", $"The slide begins at `x = {from}`: `{from} <= x <= 0`" },
+                Show = Ride($"Move the child along the slide. Where is the slide exactly {Say(start.Value)} m high? Is it higher to the left or to the right of that place?", from),
+                Prove = Ride($"At `x = 0` the slide is {Say(start.Value)} m high. To the left of it, up to the tower, it is higher.", 0)
+            });
             Questions.Add(always = new Question
             {
-                Number = "1.9", Concept = "g(x) − k is always positive", Marks = 2, Level = 4, Uses = new[] { "k" }, Ask = "On paper, the engineer draws the graph of `g` for ALL real values of `x`. For which values of `k` is `g(x) - k > 0` for every value of `x`?", Reply = Hinted(Reply.Interval($"k <= {Q}"), "such as k > 7"), Follow = () => After(equation, s => { var e = Expr.Read(s.Substring(s.IndexOf('=') + 1)); double end = Math.Round(e.At(_ => 60), 6); return !Expr.Real(end) || Math.Abs(end) > 1e4 || e.At(_ => 0) <= end ? null : Reply.Interval($"k <= {Num(end, 6)}"); }),
+                Number = "1.10", Concept = "g(x) − k is always positive", Marks = 2, Level = 4, Uses = new[] { "k" }, Ask = "On paper, the engineer draws the graph of `g` for ALL real values of `x`. For which values of `k` is `g(x) - k > 0` for every value of `x`?", Reply = Hinted(Reply.Interval($"k <= {Q}"), "such as k > 7"), Follow = () => After(equation, s => { var e = Expr.Read(s.Substring(s.IndexOf('=') + 1)); double end = Math.Round(e.At(_ => 60), 6); return !Expr.Real(end) || Math.Abs(end) > 1e4 || e.At(_ => 0) <= end ? null : Reply.Interval($"k <= {Num(end, 6)}"); }),
                 Slips = { new Slip { Code = "asymptote-left-out", Typed = () => $"k < {Q}", Help = $"Try `k = {Q}`. Does the graph of `g` ever reach this height?" }, new Slip { Code = "used-the-end-of-the-slide", Typed = () => $"k <= {Low}", Help = "Now the graph does not stop there. It goes on, and it still goes down." }, new Slip { Code = "used-the-open-end", Typed = () => $"k < {Low}", Help = "Now the graph does not stop there. It goes on, and it still goes down." }, new Slip { Code = "wrong-side", Typed = () => $"k >= {Q}", Help = "The rope must be below the whole graph of `g`." } },
                 Working = () => new[] { $"The range of `g` is now `y > {Q}`: the graph comes as close to the asymptote as you like, but it never reaches it.", $"`g(x) > k` for every `x` if `k` is not above the asymptote, so `k <= {Q}`." },
                 Show = Hang("The dashed orange line shows how the graph goes on past the pool. The rope must stay below all of it. How high can the rope be?", Q.Value / 2, () => { rest.Visible = true; fall = false; }), Prove = Hang($"The rope is now at the asymptote, `k = {Q}`. The graph of `g` comes closer and closer to it, but it is always a little higher. So `k = {Q}` belongs to the answer.", Q.Value, () => { rest.Visible = floor.Visible = true; fall = false; })

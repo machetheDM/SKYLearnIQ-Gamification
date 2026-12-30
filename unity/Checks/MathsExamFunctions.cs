@@ -148,6 +148,19 @@ public static partial class LabTests
                 return line(1) > line(0) ? $"({-c} ; {x + c})" : $"({c} ; {c - x})";
             });
         });
+        yield return ("exam-functions-hyperbola: the third bed has the asymptotes of g and passes through its y-intercept, and each slip is wrong", () =>
+        {
+            for (int seed = 1; seed <= 120; seed++)
+            {
+                var b = new Bench("exam-functions-hyperbola", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Expr g = Expr.Read(Notation.Split(e.Problem[0])[1].Split('=')[1]);
+                var q = b.Q("Equation of a hyperbola from its asymptotes and a point"); var r = Expr.Read(q.Reply.Model.Split('=')[1]); var y0 = NumbersList(Notation.Split(q.Ask)[5]);
+                Close(r.At(_ => 0), y0[1], 1e-9, at + "the y-intercept"); foreach (double x in new[] { 1e6, -1e6 }) Close(r.At(_ => x), g.At(_ => x), 1e-4, at + "the same horizontal asymptote");
+                double pole = Expr.Read(e.Questions[0].Reply.Model.Trim('(', ')').Split(';')[0]).Value; Is(Math.Abs(r.At(_ => pole + 1e-7)) > 1e5, at + "the same vertical asymptote");
+                Is(Math.Abs(r.At(_ => 1.37) - g.At(_ => 1.37)) > 1e-6, at + "a different graph from g");
+                foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code + " is wrong");
+                Bench.Answer(q); Is(q.Got == q.Marks, at + "full marks");
+            }
+        });
         yield return ("exam-functions-exponential-parabola: the answers are right when the graphs are searched", () =>
         {
             var seen = new HashSet<string>();
@@ -181,6 +194,18 @@ public static partial class LabTests
                 var q = b.Q("The point on a parabola with a given gradient"); double m = Expr.Read(Notation.Split(q.Ask)[1]).Value; var p = NumbersList(q.Reply.Model);
                 Close((F(p[0] + 1e-5) - F(p[0] - 1e-5)) / 2e-5, m, 1e-6, at + "the gradient there"); Close(F(p[0]), p[1], 1e-9, at + "on the arch"); Is(p[1] > 0, at + "above the ground");
                 foreach (var slip in q.Slips) { q.Type(slip.Typed()); Is(!q.Closed || q.Got < q.Marks, at + slip.Code); b = new Bench("exam-functions-exponential-parabola", seed); q = b.Q("The point on a parabola with a given gradient"); }
+                Bench.Answer(q); Is(q.Got == q.Marks, at + "full marks");
+            }
+        });
+        yield return ("exam-functions-exponential-parabola: g(x) is at least g(0) exactly on the part of the slide that the answer gives", () =>
+        {
+            for (int seed = 1; seed <= 80; seed++)
+            {
+                var b = new Bench("exam-functions-exponential-parabola", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: ";
+                var g = Expr.Read(b.Q("Equation of an exponential graph from its asymptote").Reply.Model.Split('=')[1]); var q = b.Q("An exponential inequality read from the graph");
+                double level = Expr.Read(Notation.Split(q.Ask)[3].Split(new[] { ">=" }, StringSplitOptions.None)[1]).Value; var ends = NumbersList(Notation.Split(e.Problem[1])[3]); var line = NumberLine.Read(q.Reply.Model);
+                for (int i = (int)Math.Round(ends[0] * 100); i < ends[1] * 100; i++) { double x = i / 100.0; Is(line.Has(x) == (g.At(_ => x) >= level - 1e-9), $"{at}x = {x}"); }
+                foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code + " is wrong");
                 Bench.Answer(q); Is(q.Got == q.Marks, at + "full marks");
             }
         });

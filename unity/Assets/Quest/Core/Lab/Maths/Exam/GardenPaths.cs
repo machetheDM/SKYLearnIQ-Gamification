@@ -13,7 +13,7 @@ namespace Quest.Lab
     public class GardenPaths : MathsProblem
     {
         const string Bed = "1D4ED8", Paths = "B45309", Fold = "7C3AED", Reach = "DC2626", Other = "BE185D", InkG = "7DB4FF"; const int Most = 84; const double SideX = 9, SideY = 6.5;
-        int a, p, q, k, u, w; bool under;                     // a = k² or −k²; h(x) = g(x + u) + w; under: the question asks g(x) ≤ 0
+        int a, p, q, k, u, w, c; bool under;                     // a = k² or −k²; h(x) = g(x + u) + w; under: the question asks g(x) ≤ 0
         int S => Math.Sign(a); Fraction Zero => p - new Fraction(a, q);
         double G(double x) => a / (x - p) + q;
         static string Hyp(int a, int p, int q) => $"{(a < 0 ? "-" : "")}{Math.Abs(a)}/({Shift("x", p)}) {Term(q)}"; static string Term(int v) => $"{(v < 0 ? "-" : "+")} {Math.Abs(v)}";
@@ -44,6 +44,8 @@ namespace Quest.Lab
                 u = Random.Next(1, 4) * (Random.Next(2) * 2 - 1); w = Random.Next(1, 4) * (Random.Next(2) * 2 - 1);
             } while (p == 0 || q == 0 || p == q || p == -q || (Zero * 2).IsWhole == false || Zero.Top == 0 || Math.Abs(Zero.Value - p) > 8 || p + u == 0 || p - u == 0 || q + w == 0
                 || a == 4 && (p == 1 && q == 2 || p == 3 && q == 4) || p + k == 0 || q + S * k == 0);                      // two papers have these numbers, and A is not on an axis
+            // A third bed has the same asymptotes and cuts the y-axis at (0 ; q + c): its number on top is −pc.
+            do c = Random.Next(1, 4) * (Random.Next(2) * 2 - 1); while (-p * c == a || -p * c == -a || q + c == 0 || q + c == -p * c);
         }
 
         protected override void Build()
@@ -172,6 +174,21 @@ namespace Quest.Lab
                 Why = $"`k` has the same asymptotes as `g`, so the mirror must be one of the asymptotes. A reflection in the line `y = {q}` changes the sign of `{Math.Abs(a)}/({Shift("x", p)})` and nothing else. A reflection in the line `x = {p}` gives the same graph.",
                 Slips = { new Slip { Option = 2, Code = "reflected-in-x-axis", Help = $"This also moves the asymptote `y = {q}` to `y = {-q}`." }, new Slip { Option = 3, Code = "reflected-in-y-axis", Help = $"This also moves the asymptote `x = {p}` to `x = {-p}`." }, new Slip { Option = 4, Code = "reflected-in-own-axis", Help = "This is an axis of symmetry of `g`. The graph falls on itself." } },
                 Show = Look("The dashed pink graph is k. It has the same two asymptotes as g. Where can you put a mirror, so that g falls on k and the paths stay where they are?", true, () => show = 2), Prove = Look($"Each flower of g has a partner on k, straight across the path y = {Say(q)}. The other path is a mirror too.", true, () => { show = 2; Mirror((s, t) => (s, 2 * q - t), k * 0.8, k * 1.5, k * 2.4); })
+            });
+            int m = -p * c, y0 = q + c;
+            Questions.Add(new Question
+            {
+                Number = "1.9", Concept = "Equation of a hyperbola from its asymptotes and a point", Marks = 4, Level = 3,
+                Ask = $"A third flower bed lies between the same two paths, so its graph has the same asymptotes as `g`. It cuts the `y`-axis at `(0 ; {y0})`. Its graph is `r(x) = m/(x + s) + t`. Determine the values of `m`, `s` and `t`, and write down the equation of `r`.",
+                Reply = Reply.Expression($"r(x) = {Hyp(m, p, q)}"),
+                Slips =
+                {
+                    new Slip { Code = "sign-of-p", Typed = () => $"r(x) = {Hyp(m, -p, q)}", Help = $"The vertical asymptote is `x = {p}`. It comes from `x + s = 0`, so what is `s`?" },
+                    new Slip { Code = "intercept-on-top", Typed = () => $"r(x) = {Hyp(y0, p, q)}", Help = $"`{y0}` is the height where `x = 0`. Substitute the point `(0 ; {y0})` to find `m`." },
+                    new Slip { Code = "forgot-q", Typed = () => $"r(x) = {Hyp(-p * y0, p, q)}", Help = $"Take `{q}` into account before you solve for `m`: `{y0} = m/({-p}) {Term(q)}`." }
+                },
+                Working = () => new[] { $"Same asymptotes: `x = {p}` and `y = {q}`, so `s = {-p}` and `t = {q}`.", $"`(0 ; {y0})` is on the graph: `{y0} = m/(0 {Term(-p)}) {Term(q)}`", $"`m/({-p}) = {c}`, so `m = {m}`", $"`r(x) = {Hyp(m, p, q)}`" },
+                Show = Look("The third bed lies between the same two paths. So you already know the asymptotes. Which point of the new bed is given?", true)
             });
         }
         static string Units(int n) => Math.Abs(n) == 1 ? "unit" : "units";
