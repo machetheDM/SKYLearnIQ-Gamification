@@ -131,6 +131,11 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    towards 100 kPa, so p against 1/V misses the origin. Then: what the graph shows, and what the gradient of p against 1/V is.
    Questions: the investigative question, Boyle's law in words, p₁V₁ = p₂V₂, the kinetic theory explanation and real gases.
 7. **Redox builder**: oxidation numbers, half-reactions and balancing with electrons.
+   *Built on 30 December 2026: the redox balancer* (`redox-balancer`): nine reactions from the papers and the table (metals in salt
+   solutions, chlorine and bromide, acidified permanganate and dichromate with Fe²⁺ or Cl⁻, copper in nitric acid, H₂O₂ with Fe²⁺).
+   Seven choices: the atom reduced and its oxidation numbers, the oxidation and reduction half-reactions (in acid with H⁺ and H₂O),
+   the numbers that make the electrons equal, the net equation, and the oxidising and reducing agents. A test checks that every
+   half-reaction and net equation balances atoms and charge. The shelf's `oxidation-numbers` covers assigning oxidation numbers.
 8. **Forces between molecules, point by point**, for small molecules such as H₂O, HF, H₂S and HBr.
 9. **Acids and bases for Grade 11**, mostly from the Grade 12 items.
 10. **Faraday's law**: flux and induced emf.

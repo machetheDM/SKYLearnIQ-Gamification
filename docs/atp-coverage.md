@@ -112,6 +112,7 @@ Grade 12 papers also ask.
 | Series and parallel networks, emf and internal resistance, power, step by step | `circuit-solver` |
 | Lewis diagrams, dative bonds, VSEPR shapes, bond polarity and polar molecules | `lewis-shapes` |
 | Boyle's law investigation: p against V and 1/V, variables, the kinetic theory, real gases (the Grade 11 formal practical) | `boyle-recreate-graph` |
+| Redox: half-reactions in acid, equal electrons, the net equation, oxidising and reducing agents | `redox-balancer` |
 
 ## In the lab, but not asked by the ATP
 

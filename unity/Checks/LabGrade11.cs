@@ -311,6 +311,51 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("redox-balancer: every half-reaction and net equation balances atoms and charge, and every reaction can be worked with help for each slip", () =>
+        {
+            int Charge(string sp) { int sign = sp.EndsWith("⁻") ? -1 : sp.EndsWith("⁺") ? 1 : 0; if (sign == 0) return 0; var sup = "⁰¹²³⁴⁵⁶⁷⁸⁹"; var d = sp.Substring(0, sp.Length - 1); int k = d.Length > 0 ? sup.IndexOf(d[d.Length - 1]) : -1; return sign * (k > 0 ? k : 1); }
+            Dictionary<string, int> Atoms(string sp)
+            {
+                var sub = "₀₁₂₃₄₅₆₇₈₉"; var at = new Dictionary<string, int>(); int i = 0;
+                while (i < sp.Length)
+                {
+                    if (!char.IsUpper(sp[i])) { i++; continue; }
+                    string el = sp[i].ToString(); i++; if (i < sp.Length && char.IsLower(sp[i])) { el += sp[i]; i++; }
+                    int n = 0; while (i < sp.Length && sub.IndexOf(sp[i]) >= 0) { n = n * 10 + sub.IndexOf(sp[i]); i++; }
+                    at[el] = (at.TryGetValue(el, out var x) ? x : 0) + Math.Max(1, n);
+                }
+                return at;
+            }
+            void Balanced(string what, IEnumerable<(string sp, int n)> left, IEnumerable<(string sp, int n)> right, int eLeft, int eRight)
+            {
+                var a = new Dictionary<string, int>();
+                foreach (var (sp, n) in left) foreach (var kv in Atoms(sp)) a[kv.Key] = (a.TryGetValue(kv.Key, out var x) ? x : 0) + n * kv.Value;
+                foreach (var (sp, n) in right) foreach (var kv in Atoms(sp)) a[kv.Key] = (a.TryGetValue(kv.Key, out var x) ? x : 0) - n * kv.Value;
+                Is(a.Values.All(v => v == 0), what + ": atoms balance " + string.Join(",", a.Where(kv => kv.Value != 0).Select(kv => kv.Key + kv.Value)));
+                Is(left.Sum(x => x.n * Charge(x.sp)) - eLeft == right.Sum(x => x.n * Charge(x.sp)) - eRight, what + ": charge balances");
+            }
+            foreach (var r in RedoxBalancer.Reactions)
+            {
+                Balanced(r.Skeleton + " oxidation", r.Ox.Left, r.Ox.Right, 0, r.Ox.E);
+                Balanced(r.Skeleton + " reduction", r.Red.Left, r.Red.Right, r.Red.E, 0);
+                int a = r.TimesOx, b = r.TimesRed; Is(a * r.Ox.E == b * r.Red.E, "electrons equal");
+                Balanced(r.Skeleton + " net", r.Red.Left.Select(x => (x.sp, x.n * b)).Concat(r.Ox.Left.Select(x => (x.sp, x.n * a))), r.Red.Right.Select(x => (x.sp, x.n * b)).Concat(r.Ox.Right.Select(x => (x.sp, x.n * a))), 0, 0);
+            }
+            for (int seed = 1; seed <= 4; seed++)
+                foreach (var r in RedoxBalancer.Reactions)
+                {
+                    var b = new Bench("redox-balancer", seed); var e = (RedoxBalancer)b.E; b.Pick("reaction", r.Skeleton.Replace(" (in acid)", "")); Is(e.Now == r, r.Skeleton);
+                    Is(e.Steps.Count == 7, "seven steps");
+                    foreach (var st in e.Steps.ToList())
+                    {
+                        Is(st.Options.Length >= 3 && st.Options.Distinct().Count() == st.Options.Length, st.Ask + ": " + string.Join(" | ", st.Options));
+                        for (int j = 0; j < st.Options.Length; j++) Is((e.Help(j) == "") == (j == st.Right), $"{r.Skeleton}: {st.Ask} {j}");
+                        b.Pick("pick", st.Options[(st.Right + 1) % st.Options.Length]).Press("check"); b.Pick("pick", st.Options[st.Right]).Press("check");
+                    }
+                    Is(e.Solved && e.Message.StartsWith("Solved") && !e.Message.Contains("e⁻ →"), r.Skeleton + ": " + e.Message);
+                }
+            for (int seed = 1; seed <= 5; seed++) { var b = new Bench("redox-balancer", seed); Is(b.AnswerAll() == b.E.Total, "full marks"); }
+        });
         yield return ("free-body-diagrams: the numbers of the questions work for every seed, and each slip gives another answer", () =>
         {
             for (int seed = 1; seed <= 20; seed++)
