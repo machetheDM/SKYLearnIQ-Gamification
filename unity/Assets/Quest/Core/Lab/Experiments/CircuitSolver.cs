@@ -24,13 +24,30 @@ namespace Quest.Lab
         {
             public double Emf, R, R1, R2, R3, Rp, Total, I, Vp, I3, Terminal, P1, P2;
             public bool Ideal; public List<Move> Steps = new List<Move>();
+            /// <summary>For a prediction: what changes (0 the switch in R₃'s branch opens, 1 R₄ joins R₁ in parallel, 2 a wire
+            /// shorts R₁), R₄, and the readings before and after.</summary>
+            public bool Predict; public int Change; public double R4; public State Before, After;
+        }
+
+        /// <summary>Every reading of the circuit at one moment.</summary>
+        public class State
+        {
+            public double Total, I, Lost, V1, V2, A2;
+            public static State Of(double emf, double r, double r1, double rp, double r3, bool branch)
+            {
+                var x = new State { Total = r1 + rp + r }; x.I = emf / x.Total; x.Lost = x.I * r; x.V1 = emf - x.Lost; x.V2 = x.I * rp; x.A2 = branch ? x.V2 / r3 : 0;
+                return x;
+            }
         }
 
         Problem now; int done, wrong, solved;
         AtpForcesBoard board; Sign result; readonly Sign[] log = new Sign[7];
         readonly Dictionary<string, Sign> meters = new Dictionary<string, Sign>(); Sign battery, r1, r2, r3;
         LabChoice pick, kind;
-        public static readonly string[] Kinds = { "A battery with internal resistance", "An ideal battery (no internal resistance)" };
+        public static readonly string[] Kinds = { "Calculate: a battery with internal resistance", "Calculate: an ideal battery", "Predict: a battery with internal resistance", "Predict: an ideal battery" };
+        public static readonly string[] Changes = { "Switch S in the branch of R₃ is opened.", "Resistor R₄ is connected in parallel with R₁.", "A wire is connected across R₁." };
+        public static readonly string[] Trends = { "Increases", "Decreases", "Stays the same", "Becomes zero" };
+        Shape[] extra; Sign extraName, change, sign;
 
         public override string Id => "circuit-solver";
         public override string Title => "The circuit solver: the chain of calculations, step by step";
@@ -60,7 +77,7 @@ namespace Quest.Lab
             result = board.Words("", 0, -0.35, 0.3, "047857");
             for (int i = 0; i < log.Length; i++) log[i] = board.Words("", 0, -0.85 - 0.4 * i, 0.25, "0F172A");
 
-            kind = Choice("kind", "Battery", Kinds, New);
+            kind = Choice("kind", "Kind of problem", Kinds, New);
             pick = Choice("pick", "Your choice", new[] { "" }); pick.Visible = () => !Solved;
             Button("check", "Check this step", Check, true).Visible = () => !Solved;
             Button("new", "New circuit", New, true).Visible = () => Solved;
@@ -72,7 +89,7 @@ namespace Quest.Lab
         // ── The board ────────────────────────────────────────────────────────────────────
 
         V3 B(double x, double y) => board.At(x, y, 0) - board.At(0, 0, 0);
-        void Wire(double x0, double y0, double x1, double y1) => board.Line("334155", 0.07, B(x0, y0), B(x1, y1));
+        Shape Wire(double x0, double y0, double x1, double y1) => board.Line("334155", 0.07, B(x0, y0), B(x1, y1));
 
         /// <summary>
         /// The battery on the left, A₁ and R₁ on the top wire, then two branches: R₃ with A₂ at x = 2,6 and R₂ at x = 5,2.
@@ -90,9 +107,17 @@ namespace Quest.Lab
             board.Words("+", left + 0.65, 2.05, 0.3, "B91C1C");
             battery = board.Words("", left + 1.55, 1.68, 0.26, "0F172A");
             // R₁ on the top wire
-            Box(-1.6, top - 0.17, 0.2, top + 0.17); r1 = board.Words("", -0.7, top + 0.45, 0.26);
+            Box(-1.6, top - 0.17, 0.2, top + 0.17); r1 = board.Words("", -0.7, top - 0.45, 0.26);
             // the branch with A₂ and R₃
-            Wire(b1, top, b1, 2.45); Wire(b1, 1.85, b1, 1.55); Wire(b1, 0.75, b1, low);
+            Wire(b1, top, b1, 2.45); Wire(b1, 1.85, b1, 1.55); var closed = Wire(b1, 0.75, b1, low);
+            // what a prediction changes: switch S below R₃, and a path across R₁, with or without R₄ on it
+            var open = board.Line("334155", 0.07, B(b1, 0.75), B(b1 + 0.32, 0.42)); sign = board.Words("S", b1 + 0.55, 0.62, 0.26);
+            var hi = top + 0.55;
+            var path = new[] { Wire(-2.05, top, -2.05, hi), Wire(-2.05, hi, -1.6, hi), Wire(0.2, hi, 0.65, hi), Wire(0.65, hi, 0.65, top) };
+            var across = Wire(-1.6, hi, 0.2, hi);
+            var box = new[] { board.Line("FFFFFF", 0.34, B(-1.6, hi), B(0.2, hi)), Wire(-1.6, hi - 0.17, 0.2, hi - 0.17), Wire(-1.6, hi + 0.17, 0.2, hi + 0.17), Wire(-1.6, hi - 0.17, -1.6, hi + 0.17), Wire(0.2, hi - 0.17, 0.2, hi + 0.17) };
+            extraName = board.Words("", 1.6, hi, 0.26); change = board.Words("", 0, 0.0, 0.27, "B45309");
+            extra = new[] { closed, open }.Concat(path).Concat(new[] { across }).Concat(box).ToArray();
             Box(b1 - 0.17, 0.75, b1 + 0.17, 1.55); r3 = board.Words("", b1 - 0.95, 1.15, 0.26);
             // the branch with R₂, and V₂ across it
             Wire(b2, top, b2, 2.2); Wire(b2, 1.1, b2, low);
@@ -100,7 +125,7 @@ namespace Quest.Lab
             Wire(b2, 2.4, 6.1, 2.4); Wire(6.1, 2.4, 6.1, 1.95); Wire(6.1, 1.35, 6.1, 0.9); Wire(6.1, 0.9, b2, 0.9);
             // V₁ across the battery
             Wire(left, 2.6, -5.95, 2.6); Wire(-5.95, 2.6, -5.95, 2.0); Wire(-5.95, 1.4, -5.95, 0.75); Wire(-5.95, 0.75, left, 0.75);
-            Meter("A₁", -2.8, top, -2.8, top + 0.5); Meter("A₂", b1, 2.15, b1 + 0.95, 2.15); Meter("V₁", -5.95, 1.7, -5.75, 0.47); Meter("V₂", 6.1, 1.65, 5.9, 0.6);
+            Meter("A₁", -2.8, top, -2.8, top - 0.5); Meter("A₂", b1, 2.15, b1 + 1.3, 2.15); Meter("V₁", -5.95, 1.7, -5.6, 0.05); Meter("V₂", 6.1, 1.65, 5.5, 0.05);
         }
 
         void Box(double x0, double y0, double x1, double y1)
@@ -117,6 +142,7 @@ namespace Quest.Lab
 
         // ── Numbers and problems ─────────────────────────────────────────────────────────
 
+        static string Cap(string t) => t.Length == 0 ? t : char.ToUpper(t[0]) + t.Substring(1);
         static string Ohms(double v) => Num(v, 2) + " Ω";
         static string Amps(double v) => Num(v, 2) + " A";
         static string Volts(double v) => Num(v, 2) + " V";
@@ -125,7 +151,7 @@ namespace Quest.Lab
         public void New()
         {
             done = 0; wrong = 0; Problem p = null;
-            for (int tries = 0; p == null && tries < 200; tries++) p = Make(kind.Index == 1);
+            for (int tries = 0; p == null && tries < 200; tries++) p = kind.Index >= 2 ? Predict(kind.Index == 3) : Make(kind.Index == 1);
             now = p; pick.Options = p.Steps[0].Options; pick.Index = 0; Message = p.Steps[0].Ask;
         }
 
@@ -199,6 +225,38 @@ namespace Quest.Lab
             return p;
         }
 
+        /// <summary>
+        /// A prediction: one change to the circuit, and for each reading the choice of whether it goes up, goes down, stays or becomes
+        /// zero. The steps follow the chain that the memos mark: the resistance, the current, the lost volts, then each meter.
+        /// </summary>
+        Problem Predict(bool ideal)
+        {
+            var p = Make(ideal); if (p == null) return null;
+            p.Predict = true; p.Change = Random.Next(3); p.R4 = Random.Next(2, 13); p.Steps.Clear();
+            p.Before = State.Of(p.Emf, p.R, p.R1, p.Rp, p.R3, true);
+            p.After = p.Change == 0 ? State.Of(p.Emf, p.R, p.R1, p.R2, p.R3, false) : State.Of(p.Emf, p.R, p.Change == 1 ? p.R1 * p.R4 / (p.R1 + p.R4) : 0, p.Rp, p.R3, true);
+            var (b, a) = (p.Before, p.After); bool up = a.Total > b.Total;
+            string because = p.Change == 0 ? "Opening S takes away one path for the charge. The parallel part is only R₂ now, so its resistance goes up, and so does the total."
+                : p.Change == 1 ? "R₄ gives the charge a second path past R₁. Two resistors in parallel have less resistance than R₁ alone, so the total goes down."
+                : "The wire has no resistance, so the charge goes through it and not through R₁. R₁ no longer counts, so the total goes down.";
+            int T(double before, double after) => after < 1e-12 && before > 1e-12 ? 3 : Math.Abs(after - before) < 1e-9 * Math.Max(1, before) ? 2 : after > before ? 0 : 1;
+            void Add(string ask, string meter, double before, double after, Func<double, string> show, string help)
+            {
+                int right = T(before, after);
+                p.Steps.Add(new Move { Ask = ask, Meter = meter, Value = after, Options = Trends, Right = right, Help = Trends.Select((_, j) => j == right ? "" : help).ToArray(),
+                    Line = $"{Cap(ask.Replace("What happens to ", "").Replace("?", ""))}: {show(before)} → {show(after)}, {Trends[right].ToLower()}" });
+            }
+            Add("What happens to the total resistance of the circuit?", "", b.Total, a.Total, Ohms, because);
+            Add("What happens to the reading on A₁?", "A₁", b.I, a.I, Amps, $"I = ε/(R + r). The emf stays the same and the total resistance {(up ? "goes up" : "goes down")}, so the current {(up ? "goes down" : "goes up")}.");
+            if (!ideal) Add("What happens to the lost volts, Ir?", "", b.Lost, a.Lost, Volts, "The internal resistance r stays the same, so the lost volts Ir change in the same way as the current.");
+            Add("What happens to the reading on V₁?", "V₁", b.V1, a.V1, Volts, ideal ? "With no internal resistance there are no lost volts, so V₁ always reads the emf." : "V₁ = ε − Ir. The emf stays the same, so V₁ changes the opposite way to the lost volts.");
+            Add("What happens to the reading on V₂?", "V₂", b.V2, a.V2, Volts, p.Change == 0
+                ? "V₂ = ε − I(R₁ + r). The current is smaller, so R₁ and the battery use fewer volts, and more are left for the parallel part."
+                : "V₂ = I·Rp, and the parallel part has not changed. So V₂ changes in the same way as the current.");
+            Add("What happens to the reading on A₂?", "A₂", b.A2, a.A2, Amps, p.Change == 0 ? "A₂ is in the branch with S. With S open, no charge can flow there." : "I₃ = V₂/R₃, and R₃ stays the same. So A₂ changes in the same way as V₂.");
+            return p;
+        }
+
         /// <summary>The help for a choice at this step, or "" when it is right.</summary>
         public string Help(int choice) => Solved ? "" : choice == now.Steps[done].Right ? "" : now.Steps[done].Help[choice];
 
@@ -211,7 +269,7 @@ namespace Quest.Lab
             {
                 solved++;
                 Message = "Solved: every reading is on the board. " + (wrong == 0 ? "Every step was right the first time." : $"{wrong} wrong choice{(wrong == 1 ? "" : "s")} on the way.");
-                if (Table.Rows.Count < Table.MaxRows) Table.Rows.Add(new Cell[] { now.Ideal ? "Ideal" : "With r", Math.Round(now.I, 2), wrong });
+                if (Table.Rows.Count < Table.MaxRows) Table.Rows.Add(new Cell[] { Kinds[kind.Index], Math.Round(now.Predict ? now.After.I : now.I, 2), wrong });
                 return;
             }
             pick.Options = now.Steps[done].Options; pick.Index = 0; Message = "Right. " + now.Steps[done].Ask;
@@ -220,13 +278,29 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             bool phone = Scene.ScreenWide > 0 && Scene.ScreenWide < 560;
-            Scene.Look(0, phone ? 2.4 : 2.9, 0, phone ? 21.5 : 20, 0, 3);
+            Scene.Look(0, phone ? 3.1 : 2.9, 0, phone ? 23 : 20, 0, 3);
             battery.Text = now.Ideal ? $"ε = {Volts(now.Emf)}" : $"ε = {Volts(now.Emf)}, r = {Ohms(now.R)}";
             r1.Text = "R₁ = " + Ohms(now.R1); r2.Text = "R₂ = " + Ohms(now.R2); r3.Text = "R₃ = " + Ohms(now.R3);
-            foreach (var m in meters) { var s = now.Steps.Take(done).FirstOrDefault(x => x.Meter == m.Key); m.Value.Text = s == null ? "" : m.Key == "A₁" || m.Key == "A₂" ? Amps(s.Value) : Volts(s.Value); }
-            if (now.Ideal) meters["V₁"].Text = Volts(now.Emf);      // no lost volts: V₁ reads the emf all the time
+            // what a prediction changes: before the first step the board shows the circuit as it was; the change shows from the start
+            bool pr = now.Predict; int c = now.Change;
+            extra[0].Visible = !(pr && c == 0); extra[1].Visible = sign.Visible = pr && c == 0; sign.Text = "S";
+            for (int k = 2; k < 6; k++) extra[k].Visible = pr && c > 0;
+            extra[6].Visible = pr && c == 2; for (int k = 7; k < extra.Length; k++) extra[k].Visible = pr && c == 1;
+            extraName.Text = pr && c == 1 ? "R₄ = " + Ohms(now.R4) : pr && c == 2 ? "wire" : "";
+            change.Text = pr ? Changes[c] : "";
+            if (pr)
+            {
+                foreach (var m in meters)
+                {
+                    var b = now.Before; double before = m.Key == "A₁" ? b.I : m.Key == "A₂" ? b.A2 : m.Key == "V₁" ? b.V1 : b.V2;
+                    Func<double, string> show = m.Key[0] == 'A' ? (Func<double, string>)Amps : Volts;
+                    var s = now.Steps.Take(done).FirstOrDefault(x => x.Meter == m.Key); m.Value.Text = show(before) + (s == null ? "" : " → " + show(s.Value));
+                }
+            }
+            else foreach (var m in meters) { var s = now.Steps.Take(done).FirstOrDefault(x => x.Meter == m.Key); m.Value.Text = s == null ? "" : m.Key == "A₁" || m.Key == "A₂" ? Amps(s.Value) : Volts(s.Value); }
+            if (now.Ideal && !pr) meters["V₁"].Text = Volts(now.Emf);      // no lost volts: V₁ reads the emf all the time
             for (int i = 0; i < log.Length; i++) log[i].Text = i < done ? now.Steps[i].Line : "";
-            result.Text = Solved ? $"A₁ = {Amps(now.I)},  V₂ = {Volts(now.Vp)},  A₂ = {Amps(now.I3)}" + (now.Ideal ? "" : $",  V₁ = {Volts(now.Terminal)}") : "";
+            result.Text = Solved && pr ? "Every reading is explained by the chain: resistance, current, lost volts, then the meters." : Solved ? $"A₁ = {Amps(now.I)},  V₂ = {Volts(now.Vp)},  A₂ = {Amps(now.I3)}" + (now.Ideal ? "" : $",  V₁ = {Volts(now.Terminal)}") : "";
         }
 
         protected override Cell[] Measure() { Message = "Each circuit that you solve is recorded by itself."; return null; }

@@ -111,7 +111,10 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    options are the slips the examiners report: Rp not inverted, r left out, the emf used for a part of the circuit, the current split
    in half. Each meter shows its reading when its step is done. The shelf already had the Ohm's law investigation
    (`ohms-law-lamp`), series and parallel by measurement, lost volts, internal resistance from a graph and four exam circuits.
-   Still to come: what happens to the readings when a switch is opened or closed, which is about 15 % of the circuit marks.
+   *Also built on 30 December 2026, in the same activity:* two Predict kinds, with and without internal resistance. One change is made
+   to the circuit (switch S in R₃'s branch opens, R₄ joins R₁ in parallel, or a wire shorts R₁), and learners say what happens to the
+   total resistance, A₁, the lost volts, V₁, V₂ and A₂, in that order, as the memos mark the explanation. Each meter then shows its
+   reading before and after.
 5. **Lewis and shape builder**: dots and crosses, lone pairs, the shape, the polarity from electronegativity and shape, and the
    bond energy graph.
 6. **Boyle's law investigation**: the formal practical, p against V and against 1/V, variables and the investigative question,

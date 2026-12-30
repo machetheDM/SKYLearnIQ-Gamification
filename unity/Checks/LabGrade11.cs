@@ -197,7 +197,7 @@ public static partial class LabTests
         yield return ("circuit-solver: every circuit can be solved step by step, every wrong choice gets help, and the physics holds", () =>
         {
             for (int seed = 1; seed <= 25; seed++)
-                foreach (var kind in CircuitSolver.Kinds)
+                foreach (var kind in CircuitSolver.Kinds.Take(2))
                 {
                     var b = new Bench("circuit-solver", seed); var e = (CircuitSolver)b.E; b.Pick("kind", kind); var p = e.Now;
                     // the readings agree with each other
@@ -214,6 +214,24 @@ public static partial class LabTests
                     }
                     Is(e.Solved && e.Message.StartsWith("Solved") && e.Message.Contains("7 wrong choices"), e.Message);
                     if (kind == CircuitSolver.Kinds[1]) Is(p.R == 0 && p.Steps[5].Ask.Contains("power"), "an ideal battery has no lost volts");
+                }
+            // predictions: each change, with and without internal resistance, and the trends that physics demands
+            for (int seed = 1; seed <= 40; seed++)
+                foreach (var kind in CircuitSolver.Kinds.Skip(2))
+                {
+                    var b = new Bench("circuit-solver", seed); var e = (CircuitSolver)b.E; b.Pick("kind", kind); var p = e.Now;
+                    Is(p.Predict, "a prediction"); bool ideal = kind.Contains("ideal");
+                    Is(p.Steps.Count == (ideal ? 5 : 6), kind + ": steps");
+                    string Trend(string start) => CircuitSolver.Trends[p.Steps.First(s => s.Ask.Contains(start)).Right];
+                    if (p.Change == 0) { Is(Trend("total resistance") == "Increases" && Trend("A₁") == "Decreases" && Trend("V₂") == "Increases" && Trend("A₂") == "Becomes zero", "S opened"); }
+                    else { Is(Trend("total resistance") == "Decreases" && Trend("A₁") == "Increases" && Trend("V₂") == "Increases" && Trend("A₂") == "Increases", "R₁ bypassed"); }
+                    Is(Trend("V₁") == (ideal ? "Stays the same" : p.Change == 0 ? "Increases" : "Decreases"), "V₁ goes against the lost volts");
+                    foreach (var st in p.Steps)
+                    {
+                        for (int j = 0; j < st.Options.Length; j++) Is((e.Help(j) == "") == (j == st.Right), $"{st.Ask}: choice {j}");
+                        b.Pick("pick", st.Options[(st.Right + 1) % st.Options.Length]).Press("check"); b.Pick("pick", st.Options[st.Right]).Press("check");
+                    }
+                    Is(e.Solved && e.Message.StartsWith("Solved"), e.Message);
                 }
             for (int seed = 1; seed <= 20; seed++)
             {
