@@ -99,7 +99,9 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    with roads in from mass, particles, gas volume and concentration. Learners pick the road for each step and the board writes the
    working line. Three kinds of problem: one substance to another, a limiting reagent (compare moles divided by coefficients), and
    percentage purity. A wrong road gets a hint and is counted. Questions: the road for a gas at STP, the limiting reagent, the mass
-   formed, purity and Avogadro's number. Still to come: empirical and molecular formula, and percentage yield.
+   formed, purity and Avogadro's number. Added on 31 December 2026: percentage yield (the theoretical mass, then the yield) and the empirical and molecular formula
+   (each element into moles, divide by the smallest, whole numbers when the ratio needs it, then M ÷ M of the empirical formula),
+   from percentages or from the masses of a metal and its oxide; eleven compounds.
 3. **Coulomb and field board**: forces and fields of two or three charges in a line and at a right angle, as vectors, with field
    lines to draw.
    *Built on 30 December 2026: the Coulomb and field board* (`coulomb-field-board`): four kinds of problem, the net force on a

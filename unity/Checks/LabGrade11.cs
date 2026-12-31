@@ -152,7 +152,25 @@ public static partial class LabTests
                         Is(e.Solved && e.Message.StartsWith("Solved"), p.Story + ": " + e.Message);
                         if (kind == MoleRoadMap.Kinds[0]) Is(p.Steps.Count == 3, "three moves");
                         if (kind == MoleRoadMap.Kinds[1]) Is(p.Steps[2].line.Contains("limiting reagent"), "the limiting reagent is named");
+                        if (kind == MoleRoadMap.Kinds[3]) Is(p.Steps.Count == 4 && p.Steps[3].line.Contains("% yield") && p.Steps[2].line.Contains("theoretical"), p.Story + ": yield from the theoretical mass");
+                        if (kind == MoleRoadMap.Kinds[4]) Is(p.Formula && e.Message.Contains(p.Text) && p.Steps[0].road == MoleRoadMap.MtoN, p.Story + ": the formula is the answer");
                     }
+            // every compound gives back its own formula, and the whole-number step comes only when the ratio needs it
+            var found = new HashSet<string>(); bool times = false, straight = false;
+            for (int seed = 1; seed <= 300 && found.Count < MoleRoadMap.Compounds.Length; seed++)
+            {
+                var b = new Bench("mole-road-map", seed); var e = (MoleRoadMap)b.E; b.Pick("kind", MoleRoadMap.Kinds[4]); var p = e.Now;
+                var c = MoleRoadMap.Compounds.First(x => p.Story.Contains(x.masses ? (x.atoms[0].el == "Fe" ? "iron" : "magnesium") : "% " + x.atoms[0].el) && (x.masses || x.atoms.All(a => p.Story.Contains(a.el))) &&
+                    (x.masses || !x.molecules || p.Story.Contains(Quest.Text.Num(x.atoms.Sum(a => a.count * MoleRoadMap.Elements[a.el]), 0) + " g")));
+                int g = c.atoms.Select(a => a.count).Aggregate((u, v) => { while (v != 0) (u, v) = (v, u % v); return u; });
+                string ef = MoleRoadMap.Write(c.atoms.Select(a => (a.el, a.count / g)));
+                Is(p.Steps.Any(x => x.line.EndsWith("empirical formula is " + ef)), p.Story + ": empirical " + ef);
+                if (c.molecules) Is(p.Text == MoleRoadMap.Write(c.atoms) && p.Steps.Last().road == MoleRoadMap.Molecular, p.Story + ": molecular formula"); else Is(p.Text == ef, p.Story);
+                bool whole = c.atoms.Any(a => (a.count / g) % c.atoms.Min(m => m.count / g) != 0);
+                Is(p.Steps.Any(x => x.road == MoleRoadMap.Whole) == whole, p.Story + ": the whole-number step only when needed");
+                times |= whole; straight |= !whole; found.Add(MoleRoadMap.Write(c.atoms));
+            }
+            Is(found.Count == MoleRoadMap.Compounds.Length && times && straight, "every compound comes up: " + found.Count);
             for (int seed = 1; seed <= 20; seed++)
             {
                 var b = new Bench("mole-road-map", seed);

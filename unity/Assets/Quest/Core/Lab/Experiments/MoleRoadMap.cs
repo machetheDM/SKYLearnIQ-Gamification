@@ -10,8 +10,10 @@ namespace Quest.Lab
     /// Paper 2 in the November papers of 2022 to 2025, and 83 % of those marks are calculations (see docs/physical-sciences-grade-11-plan.md).
     /// Every one of them goes the same way: change what is given into moles, cross the equation with the mole ratio, and change the moles
     /// into what is asked. The board is a road map with two hubs, n of the given substance and n of the asked one, and a road for each
-    /// formula. The learner walks the roads one at a time and each road writes its line of working with the numbers. Three kinds of problem:
-    /// one substance to another, a limiting reagent, and percentage purity. Each wrong road gets a hint about why it doesn't go there.
+    /// formula. The learner walks the roads one at a time and each road writes its line of working with the numbers. Five kinds of problem:
+    /// one substance to another, a limiting reagent, percentage purity, percentage yield, and the empirical and molecular formula
+    /// (each element's mass into moles, divide by the smallest, whole numbers, then M ÷ M of the empirical formula). Each wrong road
+    /// gets a hint about why it doesn't go there.
     /// </summary>
     public class MoleRoadMap : Experiment, IGrade11
     {
@@ -19,10 +21,28 @@ namespace Quest.Lab
         public static readonly string[] Roads =
         {
             "m → n: n = m/M", "N → n: n = N ÷ 6,02 × 10²³", "V → n: n = V/Vm (a gas)", "c and V → n: n = cV", "Compare n ÷ coefficient: which runs out first?",
-            "Cross the equation: the mole ratio", "n → m: m = nM", "n → N: N = n × 6,02 × 10²³", "n → V: V = nVm", "n → c: c = n/V", "Purity: m(pure) ÷ m(sample) × 100"
+            "Cross the equation: the mole ratio", "n → m: m = nM", "n → N: N = n × 6,02 × 10²³", "n → V: V = nVm", "n → c: c = n/V", "Purity: m(pure) ÷ m(sample) × 100",
+            "Divide each n by the smallest n", "Whole numbers: multiply the ratio", "Molecular formula: M ÷ M(empirical)",
+            "Yield: m(actual) ÷ m(theoretical) × 100"
         };
-        public const int MtoN = 0, NtoN = 1, VtoN = 2, CtoN = 3, Compare = 4, Ratio = 5, NtoM = 6, NtoP = 7, NtoV = 8, NtoC = 9, Purity = 10;
-        public static readonly string[] Kinds = { "One substance to another", "A limiting reagent", "Percentage purity" };
+        public const int MtoN = 0, NtoN = 1, VtoN = 2, CtoN = 3, Compare = 4, Ratio = 5, NtoM = 6, NtoP = 7, NtoV = 8, NtoC = 9, Purity = 10, Divide = 11, Whole = 12, Molecular = 13, Yield = 14;
+        public static readonly string[] Kinds = { "One substance to another", "A limiting reagent", "Percentage purity", "Percentage yield", "Empirical and molecular formula" };
+
+        /// <summary>Molar masses of the elements, as on the data sheet.</summary>
+        public static readonly Dictionary<string, double> Elements = new Dictionary<string, double> { ["C"] = 12, ["H"] = 1, ["O"] = 16, ["N"] = 14, ["Fe"] = 56, ["Mg"] = 24, ["S"] = 32, ["Na"] = 23 };
+        /// <summary>Compounds for the formula problems: the elements in the true formula, whether it is made of molecules (so a molecular
+        /// formula is asked), and whether the data comes as masses from an experiment instead of percentages.</summary>
+        public static readonly ((string el, int count)[] atoms, bool molecules, bool masses)[] Compounds =
+        {
+            (new[] { ("C", 6), ("H", 12), ("O", 6) }, true, false), (new[] { ("C", 2), ("H", 6) }, true, false), (new[] { ("C", 4), ("H", 10) }, true, false),
+            (new[] { ("C", 3), ("H", 8) }, true, false), (new[] { ("C", 2), ("H", 4) }, true, false), (new[] { ("C", 6), ("H", 6) }, true, false),
+            (new[] { ("N", 2), ("O", 4) }, true, false), (new[] { ("C", 2), ("H", 4), ("O", 2) }, true, false),
+            (new[] { ("Fe", 2), ("O", 3) }, false, true), (new[] { ("Mg", 1), ("O", 1) }, false, true), (new[] { ("Na", 2), ("S", 1), ("O", 4) }, false, false)
+        };
+
+        /// <summary>A formula with subscript numbers, such as C₆H₁₂O₆.</summary>
+        public static string Write(IEnumerable<(string el, int count)> atoms) =>
+            string.Concat(atoms.Select(a => a.el + (a.count == 1 ? "" : string.Concat(a.count.ToString().Select(ch => "₀₁₂₃₄₅₆₇₈₉"[ch - '0'])))));
 
         /// <summary>A balanced equation: each species with its coefficient, molar mass and whether it is a gas.</summary>
         public class Reaction
@@ -46,6 +66,8 @@ namespace Quest.Lab
             public string Story, Asked; public Reaction R; public List<(int road, string line)> Steps = new List<(int, string)>(); public double Answer; public string Unit;
             /// <summary>Roads that may come in either order: the two reactants of a limiting reagent problem.</summary>
             public int Free;
+            /// <summary>A formula problem: no equation to cross, and the answer is a formula.</summary>
+            public bool Formula; public string Text;
         }
 
         Problem now; int done, wrong, solved; string hint = "";
@@ -57,7 +79,7 @@ namespace Quest.Lab
         public override string Topic => "Quantitative aspects of chemical change";
         public override string Subject => "Chemistry";
         public override Kind Kind => Kind.Informal;
-        public override string Aim => "Solve stoichiometry problems as a walk on a road map: change what is given into moles, cross the equation with the mole ratio, and change the moles into what is asked. Then do the same for a limiting reagent and for percentage purity.";
+        public override string Aim => "Solve stoichiometry problems as a walk on a road map: change what is given into moles, cross the equation with the mole ratio, and change the moles into what is asked. Then do the same for a limiting reagent, percentage purity and percentage yield, and find empirical and molecular formulae.";
         public override string[] Method => new[]
         {
             "Read the problem and the balanced equation. What is given, of which substance? What is asked, of which substance?",
@@ -68,7 +90,7 @@ namespace Quest.Lab
         public override (string, string)[] Variables => new[] { ("Independent", "What is given and what is asked"), ("Dependent", "The roads to take, and the answer"), ("Controlled", "The balanced equation; gases at STP") };
         public override string[] Safety => new[] { "Nothing to look out for: this activity is calculation only." };
         public override string Model => "Gases are at STP, where one mole of any gas has a volume of 22,4 dm³. Molar masses are rounded as on the data sheet.";
-        public override string[] DataSheet => new[] { "n = m/M", "n = N/N<sub>A</sub>, N<sub>A</sub> = 6,02 × 10²³ mol⁻¹", "n = V/V<sub>m</sub>, V<sub>m</sub> = 22,4 dm³·mol⁻¹ at STP", "c = n/V", "% purity = m(pure) ÷ m(sample) × 100" };
+        public override string[] DataSheet => new[] { "n = m/M", "n = N/N<sub>A</sub>, N<sub>A</sub> = 6,02 × 10²³ mol⁻¹", "n = V/V<sub>m</sub>, V<sub>m</sub> = 22,4 dm³·mol⁻¹ at STP", "c = n/V", "% purity = m(pure) ÷ m(sample) × 100", "% yield = m(actual) ÷ m(theoretical) × 100" };
 
         public Problem Now => now; public int Done => done; public bool Solved => now != null && done == now.Steps.Count;
 
@@ -81,8 +103,10 @@ namespace Quest.Lab
             Hub("nA", "n(given)", -3.2, 0.9, "1D4ED8"); Hub("nB", "n(asked)", 3.2, 0.9, "1D4ED8");
             Hub("m", "m", -5.6, 2.0); Hub("N", "N", -5.6, 0.9); Hub("V", "V", -5.6, -0.2); Hub("c", "c, V", -3.2, -0.45);
             Hub("m2", "m", 5.6, 2.0); Hub("N2", "N", 5.6, 0.9); Hub("V2", "V", 5.6, -0.2); Hub("c2", "c", 3.2, -0.45);
+            Hub("ratio", "simplest ratio", -1.3, 2.05, "6D28D9"); Hub("ef", "empirical", 1.4, 2.05, "6D28D9"); Hub("mf", "molecular", 3.9, 2.05, "6D28D9");
             Road(MtoN, -5.1, 1.85, -3.8, 1.05); Road(NtoN, -5.1, 0.9, -3.95, 0.9); Road(VtoN, -5.1, -0.05, -3.8, 0.75); Road(CtoN, -3.2, -0.15, -3.2, 0.6);
             Road(Ratio, -2.35, 0.9, 2.35, 0.9); Road(NtoM, 3.8, 1.05, 5.1, 1.85); Road(NtoP, 3.95, 0.9, 5.1, 0.9); Road(NtoV, 3.8, 0.75, 5.1, -0.05); Road(NtoC, 3.2, 0.6, 3.2, -0.15);
+            Road(Divide, -2.75, 1.15, -1.9, 1.8); Road(Whole, -0.25, 2.05, 0.55, 2.05); Road(Molecular, 2.25, 2.05, 3.05, 2.05);
             board.Words("mole ratio", 0, 1.25, 0.26, "7C2D12");
             walker = board.Mark("F59E0B", 0.16, -3.2, 0.9);
             result = board.Words("", 0, -0.95, 0.32, "047857");
@@ -116,6 +140,8 @@ namespace Quest.Lab
             var r = Reactions[Random.Next(Reactions.Length)];
             if (kind.Index == 1) { NewLimiting(r); return; }
             if (kind.Index == 2) { NewPurity(); return; }
+            if (kind.Index == 3) { NewYield(); return; }
+            if (kind.Index == 4) { NewFormula(); return; }
             var sp = r.Species; var a = sp[Random.Next(sp.Length)]; var b = sp.Where(s => s.f != a.f).ElementAt(Random.Next(sp.Length - 1));
             // what is given: a mass, or a gas volume, or particles; what is asked the same
             int give = a.gas && Random.Next(2) == 0 ? VtoN : Random.Next(4) == 0 ? NtoN : MtoN, ask = b.gas && Random.Next(2) == 0 ? NtoV : Random.Next(5) == 0 ? NtoP : NtoM;
@@ -166,6 +192,58 @@ namespace Quest.Lab
             Start(p);
         }
 
+        void NewYield()
+        {
+            var r = Reactions[Random.Next(Reactions.Length)]; var a = r.Species[Random.Next(r.Reactants)]; var other = r.Species.First(x => x.f != a.f && Array.IndexOf(r.Species, x) < r.Reactants);
+            var z = r.Species.Skip(r.Reactants).First(x => x.f != "H₂O");
+            double n = Math.Round(0.05 * Random.Next(2, 9) * a.k, 3), nz = n * z.k / a.k, theory = nz * z.M, pct = 60 + 5 * Random.Next(0, 7), actual = Math.Round(theory * pct / 100, 2);
+            var p = new Problem { R = r, Asked = $"the percentage yield of {z.f}" };
+            p.Story = $"{Num(n * a.M, 2)} g of {a.f} reacts with excess {other.f}, and {Num(actual, 2)} g of {z.f} is collected. Find the percentage yield.";
+            p.Steps.Add((MtoN, $"n({a.f}) = m/M = {Num(n * a.M, 2)}/{Num(a.M, 1)} = {Num(n, 3)} mol"));
+            p.Steps.Add((Ratio, $"{a.f} : {z.f} = {a.k} : {z.k}, so n({z.f}) = {Num(n, 3)} × {z.k}/{a.k} = {Num(nz, 3)} mol"));
+            p.Steps.Add((NtoM, $"m({z.f}) theoretical = nM = {Num(nz, 3)} × {Num(z.M, 1)} = {Num(theory, 2)} g"));
+            p.Answer = actual / theory * 100; p.Unit = "%";
+            p.Steps.Add((Yield, $"% yield = {Num(actual, 2)} ÷ {Num(theory, 2)} × 100 = {Num(p.Answer, 1)} %"));
+            Start(p);
+        }
+
+        /// <summary>The empirical formula from percentages or from masses, and the molecular formula from the molar mass.</summary>
+        public void NewFormula()
+        {
+            var (atoms, molecules, masses) = Compounds[Random.Next(Compounds.Length)];
+            double M = atoms.Sum(x => x.count * Elements[x.el]);
+            int g = atoms.Select(x => x.count).Aggregate(Gcd); var ef = atoms.Select(x => (x.el, count: x.count / g)).ToArray();
+            double Mef = ef.Sum(x => x.count * Elements[x.el]);
+            var p = new Problem { Formula = true, Unit = "" };
+            // the data: percentages to one decimal, or masses from burning a metal
+            double scale = masses ? Math.Round(0.1 * Random.Next(2, 9), 1) : 1;
+            var data = atoms.Select(x => (x.el, m: masses ? Math.Round(scale * x.count * Elements[x.el], 2) : Math.Round(x.count * Elements[x.el] / M * 100, 1))).ToArray();
+            var n = data.Select(d => (d.el, n: d.m / Elements[d.el])).ToArray(); double least = n.Min(x => x.n);
+            var ratio = n.Select(x => (x.el, r: x.n / least)).ToArray();
+            int k = Enumerable.Range(1, 4).First(i => ratio.All(x => Math.Abs(x.r * i - Math.Round(x.r * i)) < 0.08));
+            string metalName = atoms[0].el == "Fe" ? "iron" : "magnesium";
+            double total = Math.Round(data.Sum(d => d.m), 2);
+            if (masses)
+                p.Story = $"{Num(data[0].m, 2)} g of {metalName} burns in oxygen and gives {Num(total, 2)} g of its oxide. Find the empirical formula of the oxide.";
+            else
+                p.Story = $"A compound is {string.Join(", ", data.Select(d => $"{Num(d.m, 1)} % {d.el}").ToArray())} by mass." + (molecules ? $" Its molar mass is {Num(M, 0)} g·mol⁻¹. Find its empirical and molecular formulae." : " Find its empirical formula.");
+            p.Asked = molecules ? "the molecular formula" : "the empirical formula";
+            string first = masses ? $"m(O) = {Num(total, 2)} − {Num(data[0].m, 2)} = {Num(data[1].m, 2)} g; " : "In 100 g: ";
+            p.Steps.Add((MtoN, first + string.Join(", ", n.Select((x, i) => $"n({x.el}) = {Num(data[i].m, 2)}/{Num(Elements[x.el], 0)} = {Num(x.n, 3)} mol"))));
+            string efText = Write(ef);
+            p.Steps.Add((Divide, $"÷ {Num(least, 3)}: " + string.Join(" : ", ratio.Select(x => $"{x.el} {Num(x.r, 2)}")) + (k == 1 ? $", so the empirical formula is {efText}" : "")));
+            if (k > 1) p.Steps.Add((Whole, $"× {k}: " + string.Join(" : ", ratio.Select(x => $"{x.el} {Num(Math.Round(x.r * k), 0)}")) + $", so the empirical formula is {efText}"));
+            p.Text = efText; p.Answer = Mef;
+            if (molecules)
+            {
+                int times = (int)Math.Round(M / Mef); p.Text = Write(atoms); p.Answer = M;
+                p.Steps.Add((Molecular, $"M({efText}) = {Num(Mef, 0)} g·mol⁻¹; {Num(M, 0)} ÷ {Num(Mef, 0)} = {times}, so the molecular formula is {p.Text}"));
+            }
+            Start(p);
+        }
+
+        static int Gcd(int a, int b) => b == 0 ? a : Gcd(b, a % b);
+
         void Start(Problem p) { now = p; road.Index = 0; Message = p.Story; }
 
         /// <summary>The help for a road that is not the next one, or "" when it is right.</summary>
@@ -175,6 +253,17 @@ namespace Quest.Lab
             var want = p.Steps[done].road;
             bool ok = r == want || p.Free == 2 && done < 2 && (r == p.Steps[0].road || r == p.Steps[1].road);
             if (ok) return "";
+            if (p.Formula)
+            {
+                if (r == Ratio || r == Compare) return "There is no equation here. You find the ratio of the atoms in one compound.";
+                if (want == MtoN) return r == Divide || r == Whole || r == Molecular ? "First change the mass of each element into moles. Atoms combine in a ratio of moles, not of grams." : "Each element is given as a mass (or a percentage, which is the mass in 100 g). Use n = m/M.";
+                if (want == Divide) return r == Molecular ? "Find the simplest ratio first: the empirical formula." : "Now compare the moles: divide each one by the smallest.";
+                if (want == Whole) return r == Molecular ? "The ratio isn't whole numbers yet. Multiply it until every number is whole." : "One number in the ratio isn't whole. Multiply them all by the same small number.";
+                if (want == Molecular) return "You have the empirical formula. The molar mass tells how many of those units make one molecule.";
+            }
+            if (r == Divide || r == Whole || r == Molecular) return "Those roads are for finding a formula. This problem crosses an equation.";
+            if (want == Yield) return "You have the theoretical mass, the most that could form. Compare the mass collected with it.";
+            if (r == Yield) return p.Steps.Any(x => x.road == Yield) ? "First find the theoretical mass: the mass that would form if all of it reacted." : "Yield compares the mass collected with the theoretical mass. This problem doesn't ask about yield.";
             bool atStart = done == 0 || p.Free == 2 && done < 2;
             if (r == Ratio && atStart) return "The mole ratio links moles to moles. First change what is given into moles.";
             if (r == Ratio && p.Free == 2 && want == Compare) return "Two reactants are given. Which one runs out first? Only the limiting reagent decides how much product forms.";
@@ -186,6 +275,7 @@ namespace Quest.Lab
             if (want == Ratio && (r == NtoM || r == NtoV || r == NtoP)) return "These moles belong to the given substance. Cross the equation first: the question asks about another substance.";
             if (want == NtoM && r == NtoV || want == NtoV && r == NtoM) return $"Read the question again: it asks for {p.Asked}.";
             if (want == Purity) return "You have the mass of pure substance. Compare it with the mass of the sample.";
+            if (r == Purity && p.Steps.Any(x => x.road == Yield)) return "The sample isn't impure here: some product was lost. Find the percentage yield.";
             if (r == Purity) return "Purity compares the mass of the pure substance with the mass of the sample. Do you have the pure mass yet?";
             return $"That road doesn't help here. You need {p.Asked}.";
         }
@@ -205,18 +295,19 @@ namespace Quest.Lab
             else Message = "Right road. " + (now.Steps[done].road == Ratio ? "Next: cross the equation." : "Choose the next road.");
         }
 
-        string Answer() => now.Unit == "particles" ? Sci(now.Answer) + " particles" : $"{Num(now.Answer, now.Unit == "%" ? 1 : 2)} {now.Unit}";
+        string Answer() => now.Formula ? now.Text : now.Unit == "particles" ? Sci(now.Answer) + " particles" : $"{Num(now.Answer, now.Unit == "%" ? 1 : 2)} {now.Unit}";
 
         protected override void Tick(double dt)
         {
             bool phone = Scene.ScreenWide > 0 && Scene.ScreenWide < 560;
             Scene.Look(0, phone ? 2.4 : 2.9, 0, phone ? 21.5 : 20, 0, 3);
-            story.Text = phone ? "" : now.Story.Length > 90 ? now.Story.Substring(0, now.Story.LastIndexOf(' ', 90)) + " …" : now.Story; equation.Text = now.R.Text;
+            story.Text = phone ? "" : now.Story.Length > 90 ? now.Story.Substring(0, now.Story.LastIndexOf(' ', 90)) + " …" : now.Story; equation.Text = now.R?.Text ?? "No equation: the moles of each element give the formula";
             for (int i = 0; i < log.Length; i++) log[i].Text = i < done ? now.Steps[i].line : "";
             result.Text = Solved ? "Answer: " + Answer() : "";
             int last = done > 0 ? now.Steps[done - 1].road : -1;
             foreach (var (shape, id) in roads) shape.Colour = now.Steps.Take(done).Any(s => s.road == id) ? "F59E0B" : "CBD5E1";
-            var at = last == Ratio ? hubs["nB"] : last == NtoM || last == Purity ? hubs["m2"] : last == NtoV ? hubs["V2"] : last == NtoP ? hubs["N2"] : last == NtoC ? hubs["c2"] : hubs["nA"];
+            var at = last == Ratio ? hubs["nB"] : last == NtoM || last == Purity ? hubs["m2"] : last == NtoV ? hubs["V2"] : last == NtoP ? hubs["N2"] : last == NtoC ? hubs["c2"] : last == Yield ? hubs["m2"] :
+                last == Divide ? hubs["ratio"] : last == Whole ? hubs["ef"] : last == Molecular ? hubs["mf"] : hubs["nA"];
             walker.At = at.At + new V3(0, -0.32, -0.02);
         }
 
@@ -266,6 +357,24 @@ namespace Quest.Lab
                 Working = () => new[] { $"n(CO₂) = {Num(nc * Vm, 3)}/22,4 = {Num(nc, 3)} mol", "CO₂ : CaCO₃ = 1 : 1", $"m(CaCO₃) = {Num(nc, 3)} × 100 = {Num(nc * 100, 2)} g", $"% purity = {Num(nc * 100, 2)} ÷ {Num(sample, 2)} × 100 = {Num(nc * 100 / sample * 100, 1)} %" },
                 Why = "Only the pure CaCO₃ makes gas, so the gas gives the mass of pure CaCO₃.",
                 Slips = { new Slip { Value = () => sample / (nc * 100) * 100, Code = "purity-upside-down", Help = "The pure mass is part of the sample: divide it by the sample." }, new Slip { Value = () => nc * 44 / sample * 100, Code = "mass-of-gas", Help = "That is the mass of CO₂. You need the mass of CaCO₃." } }
+            });
+            double nMg2 = 0.05 * Random.Next(2, 7), pctY = 65 + 5 * Random.Next(0, 6), theoryY = nMg2 * 95, actualY = Math.Round(theoryY * pctY / 100, 2);
+            Questions.Add(new Question
+            {
+                Concept = "Percentage yield", Marks = 4, Unit = "%", Within = 0.03,
+                Ask = $"{Num(nMg2 * 24, 2)} g of Mg reacts with excess HCl: Mg + 2HCl → MgCl₂ + H₂. Only {Num(actualY, 2)} g of MgCl₂ is collected. Calculate the percentage yield.",
+                Answer = () => actualY / theoryY * 100,
+                Working = () => new[] { $"n(Mg) = {Num(nMg2 * 24, 2)}/24 = {Num(nMg2, 3)} mol", "Mg : MgCl₂ = 1 : 1", $"m(MgCl₂) theoretical = {Num(nMg2, 3)} × 95 = {Num(theoryY, 2)} g", $"% yield = {Num(actualY, 2)} ÷ {Num(theoryY, 2)} × 100 = {Num(actualY / theoryY * 100, 1)} %" },
+                Why = "The theoretical mass is what would form if all the Mg reacted. The yield compares what was collected with it.",
+                Slips = { new Slip { Value = () => theoryY / actualY * 100, Code = "yield-upside-down", Help = "The mass collected is part of the theoretical mass: divide it by the theoretical mass." }, new Slip { Value = () => actualY / (nMg2 * 24) * 100, Code = "reactant-for-theory", Help = "Compare with the mass of MgCl₂ that could form, not the mass of Mg." } }
+            });
+            Questions.Add(new Question
+            {
+                Concept = "Empirical formula", Marks = 4,
+                Ask = "A compound is 40,0 % C, 6,7 % H and 53,3 % O by mass. Its molar mass is 180 g·mol⁻¹. What is its empirical formula?",
+                Options = new[] { "CH₂O", "C₆H₁₂O₆", "C₃H₇O₃", "CHO" },
+                Why = "In 100 g: n(C) = 40,0/12 = 3,33 mol, n(H) = 6,7/1 = 6,7 mol, n(O) = 53,3/16 = 3,33 mol. Divide by 3,33: 1 : 2 : 1, so CH₂O. The molecular formula is C₆H₁₂O₆, because 180 ÷ 30 = 6.",
+                Slips = { new Slip { Option = 1, Code = "molecular-for-empirical", Help = "That is the molecular formula. The empirical formula is the simplest whole-number ratio." }, new Slip { Option = 2, Code = "mass-ratio", Help = "Change each percentage into moles before you compare." }, new Slip { Option = 3, Code = "forgot-divide", Help = "Divide each number of moles by the smallest one: H is twice the others." } }
             });
             Questions.Add(new Question
             {
