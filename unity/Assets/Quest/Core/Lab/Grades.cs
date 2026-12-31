@@ -9,7 +9,7 @@ namespace Quest.Lab
     /// <summary>Which grade's shelf each item stands on, and under which topic of that grade's ATP. See docs/physical-sciences-grade-11-plan.md.</summary>
     public static class Grades
     {
-        // The topics of the Grade 11 ATP (2023/24, kept for 2026), in the order of the year. Term 4 ends with revision.
+        // The topics of the Grade 11 ATP (2023/24, kept for 2026; the same topics in the 2027 ATP), in the order of the year. Term 4 ends with revision.
         public static readonly string[] Grade11Topics =
         {
             "Vectors in two dimensions", "Newton's laws and friction", "Universal gravitation", "Electrostatics", "Electromagnetism",
@@ -26,6 +26,7 @@ namespace Quest.Lab
             ["exam-newton-slip-graph"] = "Newton's laws and friction", ["exam-newton-table-pulley"] = "Newton's laws and friction",
             ["exam-newton-ramp-pair"] = "Newton's laws and friction", ["exam-newton-sloping-string"] = "Newton's laws and friction",
             ["exam-newton-ceiling-pulley"] = "Newton's laws and friction",
+            ["free-fall-g"] = "Newton's laws and friction",     // the ATP's other Term 1 formal practical: verify g
             ["exam-newton-gravitation"] = "Universal gravitation",
             ["field-lines"] = "Electrostatics", ["field-recreate-graph"] = "Electrostatics",
             ["exam-three-in-line"] = "Electrostatics", ["exam-corner-charges"] = "Electrostatics", ["exam-hanging-share"] = "Electrostatics",

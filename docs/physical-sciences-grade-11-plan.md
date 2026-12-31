@@ -16,8 +16,14 @@ and the plan. The owner agreed the order on 29 December 2026. Requests after tha
   Paper 2, 150 marks: chemical change 80, chemical systems 10, matter and materials 60. Cognitive levels about 15/35/40/10 % (P1) and
   15/40/35/10 % (P2).
 - **Not in the 2023/24 ATP:** geometrical optics, 2D and 3D wavefronts and the lithosphere. None of the papers below asks them.
-- **2027.** Circular S19 of 2026 gives Grade 11 Physical Sciences a new ATP for 2027 (the only change in Physical Sciences). We have
-  not read what changed yet. Check it before building the topics it touches.
+- **2027.** Circular S19 of 2026 gives Grade 11 Physical Sciences a new ATP for 2027 (the only change in Physical Sciences). Read on
+  31 December 2026 from the DBE's FET ATP page ("Physical Sciences (2027)") against its 2024 file. The topics, their order, the
+  formal practicals and the final exam content are the same, so nothing on the shelf has to go and nothing new has to be built.
+  What moves is the time: vectors get 6 hours (was 8) and electrostatics 8 (was 12) in Term 1, with a consolidation week before
+  the March test; ideal gases get one week (was two) and the Term 3 formal practical is the titration, with Boyle's law left as
+  the other choice in the SBA guidelines; redox gets one week in Term 4 (was three) and revision gets three. The June exam may
+  be one 150-mark paper or Paper 1 (100) and Paper 2 (50), as the province decides. The Term 1 formal practical is Newton's
+  second law or verifying g, so the Grade 12 ticker-timer `free-fall-g` now also stands on the Grade 11 shelf.
 
 ## The papers: November provincial exams, 2022 to 2025
 
