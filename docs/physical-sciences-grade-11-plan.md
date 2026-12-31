@@ -130,7 +130,11 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    central atom and, for an ion, the dative bond; the board draws the diagram with crosses for the central atom's electrons and dots
    for the others', and each wrong count gets help from the valence electrons. Then: the shape (VSEPR), the kind of bond from ΔEN,
    and whether the molecule is polar. Questions: covalent bond and electronegativity in words, lone pairs, polar bonds in a non-polar
-   molecule, bond length and bond energy. Still to come: the potential energy graph for bond formation (4 to 8 marks a paper).
+   molecule, bond length and bond energy. *Built on 31 December 2026: the potential energy graph* (`bond-energy-graph`): a slider brings two
+   atoms together, with a dot on the curve and the force that wins. Nine molecules with their real bond lengths and energies (H₂,
+   HF, HCl, HBr, HI, Cl₂, Br₂, O₂, N₂). Reading one graph: the most stable point, the bond length, the bond energy (positive), why
+   the energy falls and then rises, and why it is zero far apart. Comparing two curves: the longer bond, the greater bond energy,
+   which curve is which molecule, and why (atomic size, or the number of shared pairs).
 6. **Boyle's law investigation**: the formal practical, p against V and against 1/V, variables and the investigative question,
    particle explanations, ideal against real gases.
    *Built on 30 December 2026: Boyle's law as recreate the graph* (`boyle-recreate-graph`): air in a gas syringe with a pressure

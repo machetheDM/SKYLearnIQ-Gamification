@@ -107,7 +107,8 @@ Grade 12 papers also ask.
 | Free-body diagrams: the forces on one object, their names and directions | `free-body-diagrams` |
 | Newton's second law for two joined objects, step by step | `newton-joined-trainer` |
 | Acceleration against net force, for a constant mass (the Grade 11 formal practical) | `newton-recreate-graph` |
-| Stoichiometry: mass, particles, gas volume and concentration through moles; limiting reagent; purity | `mole-road-map` |
+| Stoichiometry: mass, particles, gas volume and concentration through moles; limiting reagent; purity; yield; empirical and molecular formula | `mole-road-map` |
+| The potential energy graph of a bond: bond length, bond energy, attraction and repulsion; comparing bonds by size and shared pairs | `bond-energy-graph` |
 | Net electrostatic force and net electric field, in a line and at a right angle, step by step | `coulomb-field-board` |
 | Series and parallel networks, emf and internal resistance, power, step by step | `circuit-solver` |
 | Lewis diagrams, dative bonds, VSEPR shapes, bond polarity and polar molecules | `lewis-shapes` |

@@ -511,6 +511,47 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("bond-energy-graph: every kind can be worked step by step, every slip gets help, and the curves are right", () =>
+        {
+            foreach (var m in BondEnergyGraph.Molecules)
+            {
+                Is(Math.Abs(BondEnergyGraph.Energy(m, m.Length) + m.Energy) < 1e-9, m.Name + ": lowest at the bond length, the bond energy deep");
+                Is(BondEnergyGraph.Energy(m, m.Length * 0.9) > -m.Energy && BondEnergyGraph.Energy(m, m.Length * 1.1) > -m.Energy, m.Name + ": a minimum");
+                Is(Math.Abs(BondEnergyGraph.Energy(m, BondEnergyGraph.Zero(m))) < 1e-6 * m.Energy && BondEnergyGraph.Energy(m, m.Length * 8) > -0.01 * m.Energy, m.Name + ": zero near and far");
+                Is(BondEnergyGraph.Wins(m, m.Length * 0.8).StartsWith("Repulsion") && BondEnergyGraph.Wins(m, m.Length * 1.5).StartsWith("Attraction") && BondEnergyGraph.Wins(m, m.Length).Contains("balance"), m.Name + ": forces");
+            }
+            foreach (var (a, c) in BondEnergyGraph.Pairs) { var x = BondEnergyGraph.Of(a); var y = BondEnergyGraph.Of(c); Is(x.Length < y.Length && x.Energy > y.Energy, a + " is shorter and stronger than " + c); }
+            var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 40; seed++)
+                foreach (var kind in BondEnergyGraph.Kinds)
+                {
+                    var b = new Bench("bond-energy-graph", seed); var e = (BondEnergyGraph)b.E; b.Pick("kind", kind); var p = e.Now;
+                    seen.Add(p.M.Name + (p.N?.Name ?? ""));
+                    Is(p.Rmax >= 1.9 * Math.Max(p.M.Length, p.N?.Length ?? 0) && -p.Elow > Math.Max(p.M.Energy, p.N?.Energy ?? 0), "the axes hold the curves");
+                    foreach (var m in p.Steps)
+                    {
+                        Is(m.Options.Length >= 3 && m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": " + string.Join(" | ", m.Options));
+                        for (int j = 0; j < m.Options.Length; j++) Is((e.Help(j) == "") == (j == m.Right), $"{p.Story} {m.Ask} {j}");
+                        b.Pick("pick", m.Options[(m.Right + 1) % m.Options.Length]).Press("check"); b.Pick("pick", m.Options[m.Right]).Press("check");
+                    }
+                    Is(e.Solved && e.Message.StartsWith("Solved") && e.Message.Contains("wrong choice"), e.Message);
+                    if (p.Kind == 0) Is(p.Steps[1].Line.Contains(Quest.Text.Num(p.M.Length, 0) + " pm") && p.Steps[2].Line.Contains(Quest.Text.Num(p.M.Energy, 0)), "length and energy read at X");
+                    else
+                    {
+                        var shortOne = p.M.Length < p.N.Length ? p.M : p.N; string shortCurve = shortOne == p.M ? "P" : "Q";
+                        Is(p.Steps[1].Line.Contains("curve " + shortCurve), p.Story + ": the shorter bond is the deeper curve");
+                    }
+                    for (double r = e.Now.M.Length * 0.7; r < 400; r += 7) { b.Set("gap", r); }
+                    Is(b.Read("Potential energy").EndsWith("kJ·mol⁻¹"), "the energy is read");
+                }
+            Is(seen.Count >= 12, "many molecules and pairs come up: " + seen.Count);
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("bond-energy-graph", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
         yield return ("vector-resultant: components and the resultant agree, every problem can be worked step by step, and every slip gets help", () =>
         {
             for (int seed = 1; seed <= 40; seed++)
