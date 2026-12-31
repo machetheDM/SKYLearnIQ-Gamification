@@ -68,7 +68,7 @@ Ranked by marks × how often. Every scenario already has an exam problem (see `e
 
 | Rank | Work | Why | We have |
 | --- | --- | --- | --- |
-| 1 | **Equations from Table 4**: pick the two half-reactions, turn the oxidation round, balance the electrons, add, and cancel | 34 marks, 7 of 8 sittings | Equations inside the exam problems; no trainer |
+| 1 | **Equations from Table 4**: pick the two half-reactions, turn the oxidation round, balance the electrons, add, and cancel | 34 marks, 7 of 8 sittings | Done on 31 December 2026: `table4-equations`, any pair of 14 half-reactions from Table 4, six steps, five questions |
 | 2 | **Charge, current and mass**: one trainer for the unknowns (current, time, mass, charge, number of electrons, gas volume), forwards and backwards | 25 marks, 5 of 8 sittings | `electrolysis-copper-chloride`, `copper-refining`, `plating-recreate-graph`; problems `exam-electroplating`, `exam-impure-copper` |
 | 3 | **Emf trainer**: E°cell, which electrode is the anode, spontaneous or not, and an unknown E° from a reading | 28 marks, 6 of 8 sittings | `galvanic-cell` (unknown metal X); problems `exam-hydrogen-cell`, `exam-metals-in-solutions` |
 | 4 | **Explain with relative strengths**: build the sentence that names both agents and compares them | 22 marks, 6 of 8 sittings | `metal-displacement` |

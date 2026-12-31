@@ -71,7 +71,7 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Photoelectric effect: threshold, work function, equation, intensity and frequency, particles of light | `photoelectric`, `photoelectric-recreate-graph`, `night-vision`, `exam-photocell-three-colours`, `exam-photon-energy-graph`, `exam-electroscope-ultraviolet`, `paper1-definitions` |
 | Emission and absorption spectra | `spectra`, `exam-energy-levels-spectra` |
 | Oxidation and reduction by electrons and by oxidation numbers; agents | `oxidation-numbers`, `metal-displacement`, `halogen-displacement`, `exam-metals-in-solutions` |
-| Galvanic cells: ions, electrons, salt bridge, half-reactions, cell notation, emf | `galvanic-cell`, `exam-chlorine-cell`, `exam-hydrogen-cell` |
+| Galvanic cells: ions, electrons, salt bridge, half-reactions, cell notation, emf | `galvanic-cell`, `exam-chlorine-cell`, `exam-hydrogen-cell`, `table4-equations` |
 | Emf falls to zero at equilibrium: a flat cell | `cell-goes-flat`, `exam-emf-concentration` |
 | Hydrogen half-cell and standard conditions | `exam-hydrogen-cell`, `exam-chlorine-cell` |
 | Electrolytic cells: copper(II) chloride, electroplating, refining copper, concentrated sodium chloride | `electrolysis-copper-chloride`, `copper-refining`, `plating-recreate-graph`, `electrolysis-brine`, `exam-copper-chloride`, `exam-electroplating`, `exam-impure-copper`, `exam-brine-electrolysis` |
