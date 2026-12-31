@@ -138,7 +138,7 @@ namespace Quest.Lab
                 if (Table.Rows.Count < Table.MaxRows) Table.Rows.Add(new Cell[] { Kinds[now.Kind], now.Steps[now.Steps.Count - 1].Line.Split('=').Last().Trim(), wrong });
                 return;
             }
-            pick.Options = now.Steps[done].Options; pick.Index = 0; Message = "Right. " + now.Steps[done].Ask;
+            pick.Options = now.Steps[done].Options; pick.Index = 0; Message = "Right: " + now.Steps[done - 1].Line.TrimEnd('.') + ". " + now.Steps[done].Ask;     // the line just written, readable on a phone
         }
 
         void Disc(Shape s, V3 at, double r) { var pts = new List<V3> { V3.Zero }; var tri = new List<int>(); for (int i = 0; i < 28; i++) { double a = -2 * Math.PI * i / 28; pts.Add(new V3(Math.Cos(a) * r, Math.Sin(a) * r, 0)); tri.AddRange(new[] { 0, 1 + i, 1 + (i + 1) % 28 }); } s.Set(pts, tri); s.At = at; }

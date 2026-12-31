@@ -191,7 +191,7 @@ namespace Quest.Lab
                 if (Table.Rows.Count < Table.MaxRows) Table.Rows.Add(new Cell[] { now.Name, Shapes[now.Shape], wrong });
                 return;
             }
-            pick.Options = steps[done].Options; pick.Index = 0; Message = "Right. " + steps[done].Ask;
+            pick.Options = steps[done].Options; pick.Index = 0; Message = "Right: " + steps[done - 1].Line.TrimEnd('.') + ". " + steps[done].Ask;     // the line just written, readable on a phone
         }
 
         // ── The board ────────────────────────────────────────────────────────────────────

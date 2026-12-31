@@ -178,3 +178,10 @@ the titrations, and the exam problems on Newton's laws, gravitation, Coulomb's l
    *Built on 30 December 2026* (`vector-resultant`): three forces on one point, one at an angle. Seven steps: the x- and y-components
    of the angled force, Rx and Ry with signs, R by Pythagoras, its direction from tan θ = Ry/Rx in compass words, and the
    equilibrant. The arrows are to scale, with the components dashed.
+
+## Phones (31 December 2026)
+
+On a phone the board is drawn small, because the whole board has to fit the width of the screen. So each step board now also
+puts the line of working it has just written into the message under the board, in the page's own text size, with the next
+question after it: "Right: F₃x = 25 cos 53° = −15 N. What is the size of its y-component?" The story was already in the message.
+

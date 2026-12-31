@@ -292,7 +292,7 @@ namespace Quest.Lab
                 Message = $"Solved: {Answer()}. " + (wrong == 0 ? "Every road was right the first time." : $"{wrong} wrong road{(wrong == 1 ? "" : "s")} on the way.");
                 if (Table.Rows.Count < Table.MaxRows) Table.Rows.Add(new Cell[] { Kinds[kind.Index], now.Story, Answer(), wrong });
             }
-            else Message = "Right road. " + (now.Steps[done].road == Ratio ? "Next: cross the equation." : "Choose the next road.");
+            else Message = "Right road: " + now.Steps[done - 1].line + ". " + (now.Steps[done].road == Ratio ? "Next: cross the equation." : "Choose the next road.");     // the line just written, readable on a phone
         }
 
         string Answer() => now.Formula ? now.Text : now.Unit == "particles" ? Sci(now.Answer) + " particles" : $"{Num(now.Answer, now.Unit == "%" ? 1 : 2)} {now.Unit}";

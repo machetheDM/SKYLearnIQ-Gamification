@@ -177,7 +177,7 @@ namespace Quest.Lab
                 if (Table.Rows.Count < Table.MaxRows) Table.Rows.Add(new Cell[] { string.Join(", ", now.Names), Properties[property], wrong });
                 return;
             }
-            pick.Options = steps[done].Options; pick.Index = 0; Message = "Right. " + steps[done].Ask;
+            pick.Options = steps[done].Options; pick.Index = 0; Message = "Right: " + steps[done - 1].Line.TrimEnd('.') + ". " + steps[done].Ask;     // the line just written, readable on a phone
         }
 
         protected override void Tick(double dt)

@@ -150,7 +150,7 @@ namespace Quest.Lab
                 if (Table.Rows.Count < Table.MaxRows) Table.Rows.Add(new Cell[] { Kinds[now.Kind], Math.Round(now.Emf, 3), wrong });
                 return;
             }
-            pick.Options = now.Steps[done].Options; pick.Index = 0; Message = "Right. " + now.Steps[done].Ask;
+            pick.Options = now.Steps[done].Options; pick.Index = 0; Message = "Right: " + now.Steps[done - 1].Line.TrimEnd('.') + ". " + now.Steps[done].Ask;     // the line just written, readable on a phone
         }
 
         protected override void Tick(double dt)
