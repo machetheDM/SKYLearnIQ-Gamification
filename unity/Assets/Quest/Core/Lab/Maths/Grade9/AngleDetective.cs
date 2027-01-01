@@ -15,6 +15,7 @@ namespace Quest.Lab
     {
         enum View { Streets, Names, Chain, Bent, Alternate, CoInterior, Path }
         const string Lines = "AB ∥ CD";
+        const string Plain = "334155";      // the numbers of the angles
         const double High = 2.3, Wide = 0.3;
         static readonly string[] Pairs = { "Vertically opposite", "On a straight line", "Corresponding", "Alternate", "Co-interior" };
         static readonly string[] Shape = { "Two straight lines make an X, and the angles lie opposite each other.", "Together they make one straight line.", "Look for the letter F: both angles lie in the same place at their crossing.", "Look for the letter Z: the angles lie between the streets, on different sides of the road.", "Look for the letter U: the angles lie between the streets, on the same side of the road." };
@@ -23,7 +24,7 @@ namespace Quest.Lab
         /// <summary>An angle is a crossing (0 is G, 1 is H) and a corner: 0 above left, 1 above right, 2 below right, 3 below left.</summary>
         readonly struct Corner { public readonly int At, Way; public Corner(int at, int way) { At = at; Way = (way + 4) % 4; } }
         readonly (Corner one, Corner two)[] pairs = new (Corner, Corner)[5]; int shift; View view; bool[] said = new bool[5]; readonly HashSet<int> kept = new HashSet<int>(); bool solved;
-        LabSlider turn, bend; LabChoice pair; EuclidBoard board; EuclidPin A, B, C, D, E, F, G, H, K; readonly EuclidAngle[,] angles = new EuclidAngle[2, 4]; readonly EuclidBand[] arms = new EuclidBand[2]; EuclidBand path; EuclidMark m1, m2; EuclidAngle square;
+        LabSlider turn, bend; LabChoice pair; EuclidBoard board; EuclidPin A, B, C, D, E, F, G, H, K; readonly EuclidAngle[,] angles = new EuclidAngle[2, 4]; readonly EuclidBand[] arms = new EuclidBand[2]; EuclidBand path; EuclidMark m1, m2; EuclidAngle square, rest;
         readonly EuclidPin[] tar = new EuclidPin[12]; readonly EuclidPin[] tips = new EuclidPin[4]; readonly List<Prop> homes = new List<Prop>();
         int start, chainAt, ax, aa, ab, cx, ca, cb, lean;
 
@@ -65,10 +66,11 @@ namespace Quest.Lab
             var ab1 = board.Band(EuclidBoard.Ink, A, B); var cd1 = board.Band(EuclidBoard.Ink, C, D); var ef1 = board.Band(EuclidBoard.Ink, E, F); foreach (var l in new[] { ab1, cd1, ef1 }) l.Line.Pixels = 2.5; ab1.Before = ab1.After = cd1.Before = cd1.After = 8;
             for (int i = 0; i < 4; i++) { tips[i] = board.Pin("", 0, 0); tips[i].Visible = false; }
             arms[0] = board.Band(EuclidBoard.Red, tips[0], G, tips[1]); arms[1] = board.Band(EuclidBoard.Blue, tips[2], H, tips[3]); foreach (var a in arms) a.Line.Pixels = 6;
-            path = board.Band(EuclidBoard.Green, H, K); m1 = board.Parallel(A, B, 1); m2 = board.Parallel(C, D, 1); m1.At = m2.At = 0.9; square = board.Angle(D, H, K, EuclidBoard.Green, () => "");
-            for (int at = 0; at < 2; at++) for (int way = 0; way < 4; way++) { var c = new Corner(at, way); var (a, v, b) = Ends(c); angles[at, way] = board.Angle(a, v, b, EuclidBoard.Grey, () => Words(c)); }
+            path = board.Band(EuclidBoard.Green, H, K); m1 = board.Parallel(A, B, 1); m2 = board.Parallel(C, D, 1); m1.At = m2.At = 0.9; square = board.Angle(D, H, K, EuclidBoard.Green, () => ""); rest = board.Angle(G, H, K, EuclidBoard.Blue, () => solved ? $"{90 - lean}°" : "?"); rest.Reach = 30;
+            for (int at = 0; at < 2; at++) for (int way = 0; way < 4; way++) { var c = new Corner(at, way); var (a, v, b) = Ends(c); angles[at, way] = board.Angle(a, v, b, Plain, () => Words(c)); }
 
-            Read("First angle", () => view == View.Streets || view == View.Bent ? $"{Num(Size(pairs[pair.Index].one), 0)}°" : "?"); Read("Second angle", () => Seen ? $"{Num(Size(pairs[pair.Index].two), 0)}°" : "?");
+            bool twoX() => view == View.Alternate || view == View.CoInterior;
+            Read("First angle", () => twoX() ? Words(new Corner(0, 0)) : view == View.Path ? $"{lean}°" : view == View.Chain ? $"{Num(chainAt % 2 == 1 ? start : 180 - start, 0)}°" : view == View.Names ? "?" : $"{Num(Size(pairs[pair.Index].one), 0)}°"); Read("Second angle", () => twoX() ? Words(new Corner(1, 0)) : view == View.Path && solved ? $"{90 - lean}°" : Seen ? $"{Num(Size(pairs[pair.Index].two), 0)}°" : "?");
             Formula = () =>
             {
                 if (view == View.Alternate) return $"`A hat(G) H = {Alt1}`, `G hat(H) D = {Alt2}`"; if (view == View.CoInterior) return $"`B hat(G) H = {Co1}`, `G hat(H) D = {Co2}`";
@@ -102,7 +104,7 @@ namespace Quest.Lab
         string Words(Corner c)
         {
             if (view == View.Alternate) return solved ? $"{ax + aa}°" : c.At == 0 ? $"`{Alt1}`" : $"`{Alt2}`"; if (view == View.CoInterior) return solved ? (c.At == 0 ? $"{2 * cx + ca}°" : $"{3 * cx - cb}°") : c.At == 0 ? $"`{Co1}`" : $"`{Co2}`";
-            return view == View.Path ? c.At == 0 ? $"{lean}°" : solved ? $"{90 - lean}°" : "" : $"{Number(c)}";
+            return view == View.Path ? $"{lean}°" : $"{Number(c)}";
         }
 
         // ---- the five pairs
@@ -134,12 +136,12 @@ namespace Quest.Lab
             Street(0, A.At, B.At); Street(1, C.At, D.At); Street(2, E.At, F.At);
             // the coloured pair, with arms that draw the letter
             var (one, two) = view == View.Alternate ? (new Corner(0, 3), new Corner(1, 1)) : view == View.CoInterior ? (new Corner(0, 2), new Corner(1, 1)) : walk ? (new Corner(0, 1), default) : view == View.Chain ? (new Corner(0, chainAt), default) : pairs[pair.Index];
-            foreach (var a in angles) { a.Visible = names || free; a.Colour = EuclidBoard.Grey; a.Alpha = 0; a.Square = false; a.Arcs = 1; a.Reach = 17; }
+            foreach (var a in angles) { a.Visible = names || free; a.Colour = Plain; a.Alpha = 0; a.Square = false; a.Arcs = 1; a.Reach = 17; }
             void Paint(Corner c, string colour) { var a = angles[c.At, c.Way]; a.Visible = true; a.Colour = colour; a.Alpha = 0.4; a.Reach = 24; }
             if (!names || view == View.Chain) Paint(one, EuclidBoard.Red); if (free || x) Paint(two, EuclidBoard.Blue);
             arms[0].Visible = arms[1].Visible = free || x; if (free || x) { Arm(0, one); Arm(1, two); }
             K.To(H.X, 0.9); K.Visible = path.Visible = square.Visible = walk; square.Reach = 14;
-            var knee = angles[1, 1]; if (walk) { knee.Visible = solved; knee.Alpha = 0; } m1.Visible = true; m2.Visible = tilt == 0;
+            rest.Visible = walk; m1.Visible = true; m2.Visible = tilt == 0;
             board.Update();
         }
         /// <summary>The place of the name G or H: in the widest corner that has no coloured angle.</summary>
