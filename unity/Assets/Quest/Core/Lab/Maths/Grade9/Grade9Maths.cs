@@ -29,6 +29,7 @@ namespace Quest.Lab
                 () => new GardenBeds(),
                 () => new CutTheSquare(),
                 () => new EquationBalance(),
+                () => new LineGraphs(),
                 () => new DataStory(),
                 () => new AngleDetective(),
                 () => new TriangleCorners(),

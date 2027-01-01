@@ -234,8 +234,31 @@ public static partial class LabTests
                 if (seed < 20) { for (int k = 0; k < 100; k++) b.Press("draw20"); var w = NumbersList(b.E.Readings[1].Value()); Close(w[1], 2000, 0, "draws"); Close(w[0] / 2000, Share(q => q.a && q.b), 0.05, "many draws"); }
             }
         });
+        yield return ("line-graphs: only the line that was asked is recorded, and putting the points into the equations gives the answers", () =>
+        {
+            for (int seed = 1; seed <= 150; seed++)
+            {
+                var b = new Bench("line-graphs", seed); var e = b.E; (double m, double c) Line(string t) { var r = Expr.Read(t.Substring(t.IndexOf('=') + 1)); double c0 = r.At(_ => 0); return (r.At(_ => 1) - c0, c0); }
+                for (int round = 0; round < 4; round++)
+                {
+                    b.Wait(0.05); var rings = e.Scene.Planes[0]; double m, c; if (e.Message.Contains("rings")) { var at = e.Scene.Signs.Where(s => s.Visible && (s.Text == "P" || s.Text == "Q")).ToArray(); Is(at.Length == 2, "two rings"); m = c = double.NaN; } else (m, c) = Line(Regex.Match(e.Message, "`(y = .+?)`").Groups[1].Value);
+                    // the learner tries the lines one after the other: exactly one of them is accepted
+                    int good = 0; for (int k = -5; k <= 5 && good == 0; k++) for (int w = 1; w <= 5 && good == 0; w++) for (int h = -6; h <= 6; h++)
+                    {
+                        b.Set("c", k).Set("run", w).Set("rise", h); int before = e.Table.Rows.Count; e.Record(); MathsText("hint", e.Message); if (e.Table.Rows.Count == before) { if (!double.IsNaN(m)) Is(Math.Abs((double)h / w - m) + Math.Abs(k - c) > 1e-9, "the right line was refused"); continue; }
+                        good++; if (!double.IsNaN(m)) { Close((double)h / w, m, 1e-9, "gradient"); Close(k, c, 1e-9, "intercept"); } var said = Line(e.Table.Rows[round][2].Text.Trim('`')); Close(said.m, (double)h / w, 1e-9, "table"); Close(said.c, k, 1e-9, "table"); break;
+                    }
+                    Is(good == 1, $"round {round + 1} can be done"); if (round < 3) b.Press("next");
+                }
+                Is(e.QuestionsOpen, "open"); double[] In(string concept) => NumbersSigned(b.Q(concept).Ask); string Eq(string concept) => Regex.Match(b.Q(concept).Ask, @"`([^`]*y = [^`]+|[^`]*y = \d+)`").Groups[1].Value; double Model(string concept) => Expr.Read(b.Q(concept).Reply.Model).Value; double[] P(string concept) => NumbersSigned(b.Q(concept).Reply.Model);
+                Close(Model("Gradient from an equation"), Line(Eq("Gradient from an equation")).m, 1e-9, "gradient"); var l = Line(Eq("x-intercept")); var at2 = P("x-intercept"); Close(l.m * at2[0] + l.c, at2[1], 1e-9, "on the line"); Close(at2[1], 0, 0, "on the axis");
+                var t = In("Gradient through two points"); Close(Model("Gradient through two points"), (t[3] - t[1]) / (t[2] - t[0]), 1e-9, "two points"); t = In("Equation of a line through two points"); l = Line(b.Q("Equation of a line through two points").Reply.Model); Close(l.m * t[0] + l.c, t[1], 1e-9, "through P"); Close(l.m * t[2] + l.c, t[3], 1e-9, "through Q");
+                var a = NumbersSigned(Eq("Intercept of a line in another form")); var y = P("Intercept of a line in another form"); Close(a[0] * y[0] + a[1] * y[1], a[2], 1e-9, "on the line"); Close(y[0], 0, 0, "on the axis"); l = Line(Regex.Matches(b.Q("A point on a line").Ask, "`([^`]+)`")[1].Groups[1].Value); Close(l.m * Model("A point on a line") + l.c, NumbersSigned(b.Q("A point on a line").Ask)[0], 1e-9, "k");
+            }
+        });
     }
 
+    static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
     static void Clear9(Experiment e, string when) { if (e.Scene.Pitch > 15 && e.Scene.Pitch < 80) Seen(e, $"{e.Id} seed {e.Seed} {when}: "); else Apart(e, when); }
     static double Exact9(string degrees) => double.Parse(degrees.TrimEnd('°'));
     static bool Inside(string at, bool up) => at == "G" ? !up : up;
