@@ -256,6 +256,15 @@ public static partial class LabTests
                 var a = NumbersSigned(Eq("Intercept of a line in another form")); var y = P("Intercept of a line in another form"); Close(a[0] * y[0] + a[1] * y[1], a[2], 1e-9, "on the line"); Close(y[0], 0, 0, "on the axis"); l = Line(Regex.Matches(b.Q("A point on a line").Ask, "`([^`]+)`")[1].Groups[1].Value); Close(l.m * Model("A point on a line") + l.c, NumbersSigned(b.Q("A point on a line").Ask)[0], 1e-9, "k");
             }
         });
+        yield return ("exam-graphs-two-tanks: the tanks, minute by minute, give the answers", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-graphs-two-tanks", seed); double Model(string c) => Expr.Read(b.Q(c).Reply.Model.Replace(",", ".")).Value; double start = Model("Read the y-intercept"), rate = Model("Gradient from a graph"); var n = NumbersList(((ExamProblem)b.E).Problem[2]);
+                double a = start, c = n[0]; int meet = -1, empty = -1; for (int m = 0; m <= 20; m++) { if (a == c) meet = m; if (a == 0 && empty < 0) { empty = m; break; } a = Math.Max(0, a + rate); c += n[1]; } Close(Model("Where two graphs meet"), meet, 0, "the same"); Close(Model("Read the x-intercept"), empty, 0, "empty"); Close(Model("Use the equation"), n[0] + n[1] * meet, 0, "litres");
+                var l = Expr.Read(b.Q("Equation of a line from a story").Reply.Model.Split('=')[1]); Close(l.At(_ => 0), n[0], 0, "start"); Close(l.At(_ => 1) - l.At(_ => 0), n[1], 0, "pump"); foreach (var q in b.E.Questions) Bench.Answer(q); b.Set("time", meet); b.Wait(0.1); var v = NumbersList(b.E.Readings[1].Value()); Close(v[0], v[1], 0, "the two readings");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();

@@ -36,6 +36,7 @@ namespace Quest.Lab
                 () => new BridgeBars(),
                 () => new SheepKraal(),
                 () => new HallChairs(),
+                () => new TankGraphs(),
                 () => new MealieRow(),
                 () => new TwoBoxes(),
             }

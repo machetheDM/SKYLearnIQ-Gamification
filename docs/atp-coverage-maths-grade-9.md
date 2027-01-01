@@ -22,7 +22,7 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Algebraic equations | Linear equations, with fractions and brackets; a product that is zero | `equation-balance` |
 | Algebraic equations | Words that become an equation; an answer that must make sense | `exam-equations-hall` |
 | Algebraic equations | Factorising a trinomial; a product that is zero; quadratic equations by factors | `algebra-tiles` |
-| Graphs | Gradient and intercepts; the equation of a line; horizontal and vertical lines; stories told by a graph | `line-graphs` |
+| Graphs | Gradient and intercepts; the equation of a line; horizontal and vertical lines; stories told by a graph | `line-graphs`, `exam-graphs-two-tanks` |
 
 ## Paper 2
 
