@@ -48,7 +48,8 @@ Lines that no item covers yet say "not built yet".
 | Concept | Where |
 | --- | --- |
 | Relative frequency against theoretical probability | `many-tries` |
-| Venn diagrams, the addition rule, mutually exclusive and complementary events | not built yet |
+| Venn diagrams of two events from a survey, also with an unknown | `tuck-shop-venn` |
+| The addition rule; mutually exclusive and complementary events | `tuck-shop-venn` |
 
 ## Paper 2
 
