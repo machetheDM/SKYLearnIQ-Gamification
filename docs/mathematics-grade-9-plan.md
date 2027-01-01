@@ -79,13 +79,14 @@ Ordered by marks, by what the next step needs, and by how badly learners do. Eac
 1. **Angle detective.** Parallel lines and triangles on one board: move the lines, mark the equal angles, pick the reason for each step, solve for x.
 2. **Algebra workbench.** Tiles for expanding, then the three kinds of factorising in a fixed order, then algebraic fractions, with steps that fade.
 3. **Equation balance.** Inverse operations, fractions, product equal to zero, powers; then words turned into an equation.
-4. **Straight-line graphs.** Intercepts, gradient as a staircase, draw from the equation and find the equation; stories as graphs.
-5. **Patterns and rules.** Grow the figure, fill in the table, find T_n, work back to n; the same rule as a flow diagram, table and graph.
-6. **Integers and exponents.** Brackets and signs; the laws of exponents built from boxes, with negative exponents.
-7. **Shapes you can measure.** Pythagoras, composite area and circles; then nets that fold into prisms and cylinders for surface area, and filling them for volume.
-8. **Transformations.** Slide, flip, turn and enlarge on the grid, with the rule written by the learner and area under enlargement.
-9. **Twin and scaled triangles.** Congruence cases tested by building, similar triangles by ratio; quadrilaterals sorted by their diagonals.
-10. **Data and chance.** Balance point for the mean, an outlier dragged along, scatter plots, trees and two-way tables.
+4. **Data and chance.** Balance point for the mean, an outlier dragged along, scatter plots, trees and two-way tables.
+   Early in the order because it was the largest cluster of 2026 and learners average lowest there.
+5. **Straight-line graphs.** Intercepts, gradient as a staircase, draw from the equation and find the equation; stories as graphs.
+6. **Patterns and rules.** Grow the figure, fill in the table, find T_n, work back to n; the same rule as a flow diagram, table and graph.
+7. **Integers and exponents.** Brackets and signs; the laws of exponents built from boxes, with negative exponents.
+8. **Shapes you can measure.** Pythagoras, composite area and circles; then nets that fold into prisms and cylinders for surface area, and filling them for volume.
+9. **Transformations.** Slide, flip, turn and enlarge on the grid, with the rule written by the learner and area under enlargement.
+10. **Twin and scaled triangles.** Congruence cases tested by building, similar triangles by ratio; quadrilaterals sorted by their diagonals.
 11. **Money, ratio and rate.** Sharing, speed, simple against compound interest.
 12. **Mock papers in the 2026 layout.** 30 multiple choice, 15 short answers and 30 marks written, with stars and weak topics as in Grade 12. Exam problems for each cluster are built with its activity.
 
