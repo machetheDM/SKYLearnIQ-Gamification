@@ -110,7 +110,19 @@ namespace Quest.Lab
             string gen = Poly("n", 2 * p, d1 - 2 * p); int least = d1;
             Questions.Add(new Question
             {
-                Number = "1.3", Concept = "Show that a pattern is increasing", Marks = 3, Level = 3, Ask = "Show that the pattern is increasing for all natural numbers `n`. Put the lines in the right order, and leave out the line that doesn't prove it.",
+                Number = "1.3", Concept = "General term of the first differences", Marks = 2, Level = 2, Ask = "The first differences of the pattern form a new pattern. Determine its general term, `T_(n+1) - T_n`, in the form `pn + q`.", Reply = InN(gen),
+                Slips =
+                {
+                    new Slip { Code = "second-difference-as-p", Typed = () => Poly("n", p, d1 - p), Help = $"The first differences grow by {2 * p} each time. That number is `p`." },
+                    new Slip { Code = "first-difference-as-q", Typed = () => Poly("n", 2 * p, d1), Help = $"Check your formula with `n = 1`. It must give the first difference, {d1}." },
+                    new Slip { Code = "derivative-of-rule", Typed = () => Poly("n", 2 * p, qb), Help = "That is the gradient of the parabola, not the difference between two terms. Work out `T_(n+1) - T_n`, or use the first differences." }
+                },
+                Working = () => new[] { $"The first differences are `{Row(D(1), D(2), D(3))}`: an arithmetic sequence with `a = {d1}` and `d = {2 * p}`.", $"`T_(n+1) - T_n = {d1} + (n - 1)({2 * p})`", $"`T_(n+1) - T_n = {gen}`" },
+                Show = Look("The orange numbers are the first differences. How much does each one grow?", 1)
+            });
+            Questions.Add(new Question
+            {
+                Number = "1.4", Concept = "Show that a pattern is increasing", Marks = 3, Level = 3, Ask = "Show that the pattern is increasing for all natural numbers `n`. Put the lines in the right order, and leave out the line that doesn't prove it.",
                 Steps = new Steps
                 {
                     Lines = new[] { $"The first differences `{Row(D(1), D(2), D(3))}` grow by {2 * p} each time.", $"`T_(n+1) - T_n = {d1} + (n - 1)({2 * p}) = {gen}`", $"`n >= 1`, so `{gen} >= {least} > 0`.", "`T_(n+1) > T_n` for every `n`, so the pattern is increasing." },
@@ -121,7 +133,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.4", Concept = "Two terms that follow each other", Marks = 3, Level = 3, Ask = $"Two panels that hang next to each other differ by {step} tiles. Calculate the number of tiles in the larger panel.", Reply = Whole(Tiles(big + 1)),
+                Number = "1.5", Concept = "Two terms that follow each other", Marks = 3, Level = 3, Ask = $"Two panels that hang next to each other differ by {step} tiles. Calculate the number of tiles in the larger panel.", Reply = Whole(Tiles(big + 1)),
                 Follow = Mine(t => { for (int i = 1; i < 300; i++) if (Math.Abs(t(i + 1) - t(i) - step) < 1e-9) return t(i + 1); return double.NaN; }),
                 Slips = { new Slip { Code = "smaller-term", Typed = () => Tiles(big).ToString(), Help = "That is the smaller of the two panels." }, new Slip { Code = "gave-n", Typed = () => big.ToString(), Help = "That is the number of a panel. How many tiles does the larger panel have?" }, new Slip { Code = "gave-n", Typed = () => (big + 1).ToString(), Help = "That is the number of the larger panel. How many tiles does it have?" } },
                 Working = () => new[] { $"`T_(n+1) - T_n = {gen} = {step}`", $"`n = {big}`", $"The larger panel is panel {big + 1}: `T_{big + 1} = {Tiles(big + 1)}`" },
@@ -130,7 +142,7 @@ namespace Quest.Lab
             int Sum(int i) => Tiles(i + 1) - Tiles(1);
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "The sum of the first differences", Marks = 4, Level = 3, Ask = $"Zanele makes one more panel in her garden. She starts with panel 1. She adds tiles to change it into panel 2, then into panel 3, and so on. So she adds `{Row(D(1), D(2), D(3))}` tiles: the first differences of the pattern. Calculate the smallest number of first differences that have a sum of more than {more}.",
+                Number = "1.6", Concept = "The sum of the first differences", Marks = 4, Level = 3, Ask = $"Zanele makes one more panel in her garden. She starts with panel 1. She adds tiles to change it into panel 2, then into panel 3, and so on. So she adds `{Row(D(1), D(2), D(3))}` tiles: the first differences of the pattern. Calculate the smallest number of first differences that have a sum of more than {more}.",
                 Reply = Whole(steps, "how many first differences"), Follow = Mine(t => { for (int i = 1; i < 300; i++) if (t(i + 1) - t(1) > more) return i; return double.NaN; }),
                 Slips = { new Slip { Code = "panel-not-step", Typed = () => (steps + 1).ToString(), Help = "Is that the number of the panel? One first difference takes her from panel 1 to panel 2." }, new Slip { Code = "one-too-few", Typed = () => (steps - 1).ToString(), Help = $"Test your answer. Is the sum of these first differences more than {more}?" } },
                 Working = () => { double r = (-(d1 - p) + Math.Sqrt((d1 - p) * (d1 - p) + 4.0 * p * more)) / (2 * p); return new[] { $"The first differences are arithmetic: `S_n = n/2 [2({d1}) + (n - 1)({2 * p})] > {more}`", $"`{Poly("n", p, d1 - p, -more)} > 0`", $"`n > {Fixed(r, 2)}`, because `n` is positive", $"So the smallest number is {steps}.", $"Test: `S_{steps - 1} = {Sum(steps - 1)}` and `S_{steps} = {Sum(steps)}`" }; },
@@ -139,7 +151,7 @@ namespace Quest.Lab
             int lb = 2 * w * (1 + p), lc = 2 * w * (k + 2 * w); var other = new Fraction(lb - k, p) - blue;
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "Compare the middle and the border", Marks = 4, Level = 4, Ask = $"One panel has {extra} more blue tiles than white tiles. Calculate the number of this panel.", Reply = Whole(blue, "the number of the panel"),
+                Number = "1.7", Concept = "Compare the middle and the border", Marks = 4, Level = 4, Ask = $"One panel has {extra} more blue tiles than white tiles. Calculate the number of this panel.", Reply = Whole(blue, "the number of the panel"),
                 Follow = Mine(t => { for (int i = 1; i < 300; i++) if (Math.Abs(2 * Middle(i) - t(i) - extra) < 1e-9) return i; return double.NaN; }),
                 Slips = { new Slip { Code = "negative-panel", Typed = () => other.ToString(), Help = "That is a root of the right equation. But can it be the number of a panel?" } },
                 Working = () => new[] { $"Blue: `n` rows of `{Poly("n", p, k)}` tiles, so `{Poly("n", p, k, 0)}`", $"White: `{Rule} - ({Poly("n", p, k, 0)}) = {Poly("n", lb, lc)}`", $"`{Poly("n", p, k, 0)} - ({Poly("n", lb, lc)}) = {extra}`", $"`{Poly("n", p, k - lb, -lc - extra)} = 0`", $"`n = {blue}` or `n = {other}`", $"`n` is a natural number, so it is panel {blue}." },

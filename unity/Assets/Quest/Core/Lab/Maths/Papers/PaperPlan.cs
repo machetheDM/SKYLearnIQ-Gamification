@@ -52,7 +52,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Algebra, "exam-algebra-digits-and-powers", "1:4:3 2:2:2<1 3:3:3 4:4:4<3 5:3:3 6:4:4"),
             // Patterns
             new Plan(MathsTopic.Patterns, "exam-patterns-stadium-block", "1:2:1 2:2:2<1 3:2:2 4:2:1<2 5:3:3 6:3:3<2 7:4:4<6"),
-            new Plan(MathsTopic.Patterns, "exam-patterns-tile-border", "1:1:1 2:4:2 3:3:3<2 4:3:3<2 5:4:3<2 6:4:4<2"),
+            new Plan(MathsTopic.Patterns, "exam-patterns-tile-border", "1:1:1 2:4:2 3:2:2 4:3:3<2 5:3:3<2 6:4:3<2 7:4:4<2"),
             new Plan(MathsTopic.Patterns, "exam-patterns-diver-depth", "1:1:1 2:4:2 3:3:2<2 4:3:2<3 5:3:3<3 6:3:4<4 7:3:3"),
             new Plan(MathsTopic.Patterns, "exam-patterns-sigma-shelves", "1:2:1 2:3:2 3:5:3 4:4:3<3 5:4:3"),
             new Plan(MathsTopic.Patterns, "exam-patterns-savings-chain", "1:2:2 2:1:1<1 3:2:2<2 4:4:3<1 5:5:3<2 6:3:4<2"),

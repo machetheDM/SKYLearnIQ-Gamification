@@ -28,7 +28,18 @@ public static partial class LabTests
                 int Drawn(string colour) => b.E.Scene.Shapes.Where(s => s.Visible && s.Colour == colour).Sum(s => s.Points.Length / 72);
                 b.Wait(0.05); Is(Drawn("2563EB") == blue.Skip(1).Take(4).Sum() && Drawn("F8FAFC") == all.Take(5).Sum() - blue.Take(5).Sum() && Drawn("F97316") == 0, at + "the tiles in the scene");
                 b.Pick("view", "Added to the panel before").Wait(0.05); Is(Drawn("F97316") == all[4] - all[1], at + "the orange tiles"); b.Pick("view", "Added since panel 1").Wait(0.05); Is(Drawn("F97316") == all[2] + all[3] + all[4] - 3 * all[1], at + "all the orange tiles");
-                foreach (var q in b.E.Questions) { Bench.Answer(q); q.Prove?.Invoke(); b.Wait(0.05); if (q.Number == "1.4") Is(Drawn("F97316") == gap + all[pairs[0]] - all[pairs[0] - 1], at + "the proof of 1.4"); if (q.Number == "1.5") Is(Drawn("F97316") == used, at + "the proof of 1.5"); if (q.Number == "1.6") Is(Drawn("2563EB") - Drawn("F8FAFC") == extra, at + "the proof of 1.6"); }
+                foreach (var q in b.E.Questions) { Bench.Answer(q); q.Prove?.Invoke(); b.Wait(0.05); if (q.Number == "1.5") Is(Drawn("F97316") == gap + all[pairs[0]] - all[pairs[0] - 1], at + "the proof of 1.4"); if (q.Number == "1.6") Is(Drawn("F97316") == used, at + "the proof of 1.5"); if (q.Number == "1.7") Is(Drawn("2563EB") - Drawn("F8FAFC") == extra, at + "the proof of 1.6"); }
+            }
+        });
+        yield return ("exam-patterns-tile-border: the general term of the first differences is T(n + 1) − T(n), and each slip is wrong", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("exam-patterns-tile-border", seed); string at = $"seed {seed}: "; var rule = Expr.Read(b.Q("General term of a quadratic pattern").Reply.Model.Split('=')[1]);
+                var q = b.Q("General term of the first differences"); var d = Expr.Read(q.Reply.Model);
+                for (int n = 1; n <= 30; n++) Close(d.At(_ => n), rule.At(_ => n + 1) - rule.At(_ => n), 1e-9, $"{at}n = {n}");
+                foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code + " is wrong");
+                Bench.Answer(q); Is(q.Got == q.Marks, at + "full marks");
             }
         });
         yield return ("exam-patterns-tile-border: a wrong general term still earns the marks after it", () =>
