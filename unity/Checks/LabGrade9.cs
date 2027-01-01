@@ -223,5 +223,22 @@ public static partial class LabTests
             var b = new Bench("ns9-neutralise", 3); var e = (Ns9Neutralise)b.E; Close(e.PhNow, 1, 1e-9, "acid"); Steps9(b, e.Steps); b.Wait(8); Close(e.PhNow, 7, 0.05, "neutral"); b.Press("next"); Steps9(b, e.Steps); Is(e.Solved == 2, "both jobs");
             b = new Bench("ns9-acid-rain", 3); var r = (Ns9AcidRain)b.E; while (r.Steps.Done < 4) b.Pick("pick", r.Steps.Now.Options[r.Steps.Now.Right]).Press("check"); b.Wait(5); Close(r.PhNow, 4.1, 0.05, "acid rain"); Steps9(b, r.Steps); b.Wait(5); Close(r.PhNow, 5.4, 0.05, "after the filter"); b.Press("again"); Steps9(b, r.Steps);
         });
+        yield return ("ns9-build-cell, ns9-body-systems, ns9-oxygen-journey, ns9-digestion, ns9-reproduction: every step has its help, and every job can be finished", () =>
+        {
+            for (int seed = 1; seed <= 3; seed++)
+            {
+                var b = new Bench("ns9-build-cell", seed); var c = (Ns9BuildCell)b.E; for (int i = 0; i < 3; i++) { Steps9(b, c.Steps); b.Wait(0.5).Press("next"); } Is(c.Solved == 3, "both cells and the differences");
+                b = new Bench("ns9-body-systems", seed); var s = (Ns9BodySystems)b.E; Is(s.Steps.All.Length == 12, "two steps for each system"); Steps9(b, s.Steps); b.Pick("look", "Respiratory system").Wait(0.1); Is(s.Scene.Signs.Any(x => x.Text == "Respiratory system"), "look again");
+                b = new Bench("ns9-oxygen-journey", seed); var o = (Ns9OxygenJourney)b.E; while (!o.Steps.Finished) { b.Pick("pick", o.Steps.Now.Options[o.Steps.Now.Right]).Press("check").Wait(3); } Is(o.Scene.Signs.Any(x => x.Text == "carbon dioxide"), "the way back"); b.Press("again"); Steps9(b, o.Steps);
+                b = new Bench("ns9-digestion", seed); var d = (Ns9Digestion)b.E; for (int i = 0; i < 2; i++) { Steps9(b, d.Steps); b.Wait(2).Press("next"); } Is(d.Solved == 2, "food and nutrients");
+                b = new Bench("ns9-reproduction", seed); var r = (Ns9Reproduction)b.E; for (int i = 0; i < 4; i++) { Steps9(b, r.Steps); b.Wait(1).Press("next"); } Is(r.Solved == 4, "all four parts");
+            }
+            for (int day = 2; day <= 28; day++) { double x = Ns9Reproduction.Lining(day) - Ns9Reproduction.Lining(day - 1); Is(day <= 5 || day > 26 ? x < 0 : x > 0, "the lining on day " + day); }
+        });
+        yield return ("ns9-heart-rate: the pulse rises with exercise and falls afterwards, and the fit learner recovers sooner", () =>
+        {
+            for (int w = 0; w < 2; w++) { Close(Ns9HeartRate.Pulse(w, 0), w == 0 ? 62 : 78, 1e-9, "at rest"); for (double m = 2; m < 7; m += 0.5) Is(Ns9HeartRate.Pulse(w, m + 0.5) > Ns9HeartRate.Pulse(w, m), "running"); for (double m = 7; m < 15; m += 0.5) Is(Ns9HeartRate.Pulse(w, m + 0.5) < Ns9HeartRate.Pulse(w, m), "recovering"); }
+            Is(Ns9HeartRate.Pulse(0, 10) - 62 < 0.5 * (Ns9HeartRate.Pulse(1, 10) - 78), "recovery"); var b = new Bench("ns9-heart-rate", 3); var e = (Ns9HeartRate)b.E; foreach (var m in new[] { 0, 2, 4, 6, 7, 9, 11, 15 }) b.Set("time", m).Wait(4).Record(); Is(e.Graph().Draw().Marks.Count == 2, "two sets of points"); Steps9(b, e.Steps);
+        });
     }
 }

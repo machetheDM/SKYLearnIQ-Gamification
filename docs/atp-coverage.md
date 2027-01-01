@@ -153,6 +153,13 @@ These were built for the Grade 9 lab (see `docs/natural-sciences-grade-9-plan.md
 | pH and universal indicator; the pH as a base is added to an acid | `ns9-ph-graph` |
 | Acid with a metal oxide, the salt and water, and uses of neutralisation | `ns9-neutralise` |
 | Acid rain, as a chain of causes | `ns9-acid-rain` |
+| Plant and animal cells: the parts, their jobs and the differences | `ns9-build-cell` |
+| The systems of the human body: jobs, organs and health problems | `ns9-body-systems` |
+| Breathing, gas exchange, both loops of the blood, and respiration | `ns9-oxygen-journey` |
+| Pulse and exercise, as an investigation with a graph | `ns9-heart-rate` |
+| Digestion, part by part, and the jobs of the nutrients | `ns9-digestion` |
+| The reproductive organs, the menstrual cycle and pregnancy | `ns9-reproduction` |
+| Terms, and explanations with a cause and an effect, for Terms 1 and 2 | `ns9-two-marks-life-matter` |
 
 ## In the lab, but not asked by the ATP
 

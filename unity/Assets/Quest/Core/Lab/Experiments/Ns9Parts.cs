@@ -13,7 +13,8 @@ namespace Quest.Lab
             () => new Ns9ForceSorter(), () => new Ns9MassWeight(), () => new Ns9MagnetField(), () => new Ns9Lightning(),
             () => new Ns9LemonCell(), () => new Ns9PowerStation(), () => new Ns9SafePlug(),
             () => new Ns9RockCycle(), () => new Ns9EarthLayers(), () => new Ns9OreToMetal(), () => new Ns9Atmosphere(), () => new Ns9Greenhouse(), () => new Ns9Spheres(), () => new Ns9StarLife(), () => new Ns9TwoMarksEnergyEarth(),
-            () => new Ns9Formulae(), () => new Ns9EquationBuilder(), () => new Ns9BurnInOxygen(), () => new Ns9Rust(), () => new Ns9PhGraph(), () => new Ns9Neutralise(), () => new Ns9AcidRain()
+            () => new Ns9Formulae(), () => new Ns9EquationBuilder(), () => new Ns9BurnInOxygen(), () => new Ns9Rust(), () => new Ns9PhGraph(), () => new Ns9Neutralise(), () => new Ns9AcidRain(),
+            () => new Ns9BuildCell(), () => new Ns9BodySystems(), () => new Ns9OxygenJourney(), () => new Ns9HeartRate(), () => new Ns9Digestion(), () => new Ns9Reproduction(), () => new Ns9TwoMarksLifeMatter()
         };
     }
 
