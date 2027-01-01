@@ -23,8 +23,8 @@ static class ContentText
     static void Main(string[] args)
     {
         if (args.Length == 2 && args[0] == "models")
-        {   // the models that one subject uses, for web/build.sh
-            Console.WriteLine(string.Join(" ", Catalogue.All.Where(make => make().Subject == args[1]).SelectMany(make => Enumerable.Range(1, 8).Select(seed => { var e = make(); e.Start(seed); return e; })).SelectMany(e => { return e.Scene.Props.Select(p => p.Model.Name).Append(e.Scene.Room); }).Where(n => n != "").Distinct()));
+        {   // the models that one lab uses, for web/build.sh: "Mathematics", "Mathematics Grade 9"
+            Console.WriteLine(string.Join(" ", Catalogue.All.Where(make => MathsShelves.Places(make()).Any(p => p.Field == args[1])).SelectMany(make => Enumerable.Range(1, 8).Select(seed => { var e = make(); e.Start(seed); return e; })).SelectMany(e => { return e.Scene.Props.Select(p => p.Model.Name).Append(e.Scene.Room); }).Where(n => n != "").Distinct()));
             return;
         }
         foreach (var make in Catalogue.All)

@@ -41,7 +41,7 @@ namespace Quest
             screen.ToProgress += () => { Home(); screen.ShowProgress(); };
             screen.CrashLab += () => SceneManager.LoadScene("Momentum");
             screen.Copied += text => GUIUtility.systemCopyBuffer = text;
-            all = Lab.Catalogue.All.Select(make => make()).ToArray();
+            all = Lab.Catalogue.All.Select(make => make()).Where(e => e.SchoolGrade == 12).ToArray();      // the labs of the other grades are on the web only, so far
             if (last != "") Open(last); else Home();
         }
 

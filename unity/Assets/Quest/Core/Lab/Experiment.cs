@@ -15,6 +15,8 @@ namespace Quest.Lab
         public abstract string Id { get; }
         public abstract string Title { get; }
         public abstract string Topic { get; }
+        /// <summary>The grade whose lab this item was made for. A lab of another grade may show it too: see MathsShelves.</summary>
+        public virtual int SchoolGrade => 12;
         public abstract string Subject { get; }          // "Physics", "Chemistry" or "Mathematics"
         public abstract Kind Kind { get; }
         public abstract string Aim { get; }
@@ -137,7 +139,7 @@ namespace Quest.Lab
             // Mathematics: activities and then exam problems, in the order of the papers
             AlgebraMaths.All, PatternsMaths.All, FunctionsMaths.All, FinanceMaths.All, CalculusMaths.All, ProbabilityMaths.All, StatisticsMaths.All, AnalyticalMaths.All, TrigonometryMaths.All, EuclidMaths.All,
             AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All
-        }.SelectMany(x => x).ToArray();
+        }.SelectMany(x => x).Concat(MathsShelves.All.SelectMany(s => s.Items)).ToArray();
 
         public static Experiment Open(string id, int seed)
         {

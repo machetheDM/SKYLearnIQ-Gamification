@@ -19,7 +19,7 @@ namespace Quest.Lab
     public abstract class MathsActivity : Experiment
     {
         public sealed override string Subject => "Mathematics";
-        public sealed override int PaperNumber => MathsTopic.PaperOf(Topic);
+        public sealed override int PaperNumber => MathsShelves.PaperOf(SchoolGrade, Topic);
         /// <summary>
         /// A row is often a round that is finished and can't be recorded again. So a row can be removed only to make room in a full table, and never so
         /// that the questions close.
@@ -31,7 +31,7 @@ namespace Quest.Lab
     public abstract class MathsProblem : ExamProblem
     {
         public sealed override string Subject => "Mathematics";
-        public sealed override int PaperNumber => MathsTopic.PaperOf(Topic);
+        public sealed override int PaperNumber => MathsShelves.PaperOf(SchoolGrade, Topic);
         public override string[] Method => new[] { "Read the problem.", "Move the scene and look at it from all sides.", "Work on paper, as in the exam. Then type or build your answers.", "Press Show me to see what a question is about." };
         /// <summary>For problems in which nothing plays: called about 60 times a second. dt is for easing.</summary>
         protected override void Pose(double dt) { }

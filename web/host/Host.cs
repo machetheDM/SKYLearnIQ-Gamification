@@ -15,7 +15,7 @@ public static partial class Host
     public static void Main() { }
 
     [JSExport]
-    public static string List() => Arr(Catalogue.All.Select(make => { var x = make(); return Obj(("id", S(x.Id)), ("title", S(x.Title)), ("topic", S(x.Topic)), ("subject", S(x.Subject)), ("kind", S(x.Kind.ToString())), ("aim", S(x.Aim)), ("paper", N(x.PaperNumber)), ("name", S(x.KindName))); }));
+    public static string List() => Arr(Catalogue.All.Select(make => { var x = make(); return Obj(("id", S(x.Id)), ("title", S(x.Title)), ("topic", S(x.Topic)), ("subject", S(x.Subject)), ("kind", S(x.Kind.ToString())), ("aim", S(x.Aim)), ("paper", N(x.PaperNumber)), ("name", S(x.KindName)), ("places", Arr(MathsShelves.Places(x).Select(p => Obj(("field", S(p.Field)), ("topic", S(p.Topic)), ("paper", N(p.Paper)), ("order", N(p.Order))))))); }));
 
     [JSExport]
     public static string Open(string id, int seed)
