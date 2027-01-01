@@ -143,3 +143,5 @@ These were built for the Grade 8 lab and stand on its shelf only (see `docs/natu
 | The colour of an object in white and coloured light; opaque, translucent and transparent materials; shadows | `light-colours` |
 | Solids, liquids and gases in the particle model; melting, boiling, condensing and freezing; particles do not grow when heated | `particle-states` |
 | Diffusion in gases, liquids and solids, and at two temperatures, as an investigation | `diffusion` |
+| Protons, neutrons and electrons; neutral atoms; atomic number; periods, groups and metals of the first 20 elements | `atom-builder` |
+| Elements, compounds and mixtures from particle pictures, and how each can be broken down or separated | `element-compound-mixture` |

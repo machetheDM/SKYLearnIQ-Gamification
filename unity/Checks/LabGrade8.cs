@@ -107,5 +107,20 @@ public static partial class LabTests
             }
             Is(times[1] < times[0] && times[3] < times[2] && times[0] < times[2], string.Join(" ", times)); b.Pick("medium", Diffusion.Media[2]).Press("go").Wait(20); Is(!e.Done && e.Crossed == 0, "a solid does not mix"); b.Press("stop").Record(); Is(b.E.Table.Rows.Count == 5, "five rows"); Is(b.AnswerAll() == b.E.Total, "full marks");
         });
+        yield return ("atom-builder: every atom can be built, and each mistake gets its help", () =>
+        {
+            Is(string.Join(" ", AtomBuilder.All.Select(x => x.Symbol)) == "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca" && AtomBuilder.All.Select(x => (x.Period, x.Group)).Distinct().Count() == 20, "20 elements, each in its own place"); var b = new Bench("atom-builder", 5); var e = (AtomBuilder)b.E;
+            for (int r = 0; r < 12; r++)
+            {
+                var g = e.Goal; b.Set("p", g.Z == 20 ? 19 : g.Z + 1).Press("test"); Is(!e.Right && e.Message.Contains("protons"), e.Message); b.Set("p", g.Z).Set("n", g.N + (g.N > 0 ? -1 : 1)).Press("test"); Is(!e.Right && e.Message.Contains("neutrons"), e.Message); b.Set("n", g.N).Press("test"); Is(!e.Right && e.Message.Contains("Not neutral"), e.Message);
+                b.Set("e", g.Z).Press("test").Wait(0.2); Is(e.Right && b.E.Scene.Dots.Count == 2 * g.Z + g.N && b.E.Scene.Dots.Count(d => d.Colour == "DC2626") == g.Z, e.Message); b.Press("another"); Is(e.Goal != g, "another");
+            }
+            Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", AtomBuilder.Kinds[1]); for (int z = 0; z < 20; z++) { e.Make(z); WalkTrail(b, e.Trail, AtomBuilder.All[z].Name); } for (int s = 1; s < 30; s++) { b = new Bench("atom-builder", s); Is(b.AnswerAll() == b.E.Total, "full marks"); }
+        });
+        yield return ("element-compound-mixture: every box can be classed, from its particles", () =>
+        {
+            var b = new Bench("element-compound-mixture", 5); var e = (ElementCompoundMixture)b.E; Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", ElementCompoundMixture.Kinds[1]); Is(string.Join("", ElementCompoundMixture.All.Select(s => s.Class)) == "00121200011222", "classes: " + string.Join("", ElementCompoundMixture.All.Select(s => s.Class)));
+            for (int i = 0; i < ElementCompoundMixture.All.Length; i++) { e.Make(i); WalkTrail(b, e.Trail, ElementCompoundMixture.All[i].Name); b.Wait(2); } for (int i = 0; i < 12; i++) { b.Press("new"); int c = e.Now.Class; WalkTrail(b, e.Trail, e.Now.Name); Is(c == (i + 1) % 3, "the classes take turns"); }
+        });
     }
 }

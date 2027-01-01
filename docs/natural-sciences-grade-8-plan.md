@@ -79,6 +79,7 @@ Term 1 test and not in an exam.
 3. **Draw or label it.** Circuit symbols, rays with arrows and the normal, charges on a balloon and a wall.
    *Built on 1 January 2027*: `particle-states` and `diffusion`.
 4. **The investigation.** One frame every time: question, independent variable, dependent variable, what stays the same,
+   *Built on 1 January 2027*: `atom-builder` and `element-compound-mixture`.
    conclusion. Most often bulbs in series against brightness.
 5. **Read it off.** A planet table, a food web, a particle diagram, a graph of absorbed light.
 
@@ -110,6 +111,7 @@ Part A, physics and chemistry (the June exam and two thirds of November):
 3. **Particle box**: solid, liquid, gas, heating and cooling, diffusion.
    *Built on 1 January 2027*: `particle-states` and `diffusion`.
 4. **Atom and element builder**: the first 20 elements, then element, compound or mixture from particle pictures.
+   *Built on 1 January 2027*: `atom-builder` and `element-compound-mixture`.
 5. **Density, expansion and gas pressure**: float or sink, ball and ring, the tin whose lid pops off.
 6. **Static electricity**: rub, see electrons move, balloon and neutral wall.
 7. **Effects of a current**: heating, electromagnet, copper chloride.
