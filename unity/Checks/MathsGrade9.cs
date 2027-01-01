@@ -265,6 +265,25 @@ public static partial class LabTests
                 var l = Expr.Read(b.Q("Equation of a line from a story").Reply.Model.Split('=')[1]); Close(l.At(_ => 0), n[0], 0, "start"); Close(l.At(_ => 1) - l.At(_ => 0), n[1], 0, "pump"); foreach (var q in b.E.Questions) Bench.Answer(q); b.Set("time", meet); b.Wait(0.1); var v = NumbersList(b.E.Readings[1].Value()); Close(v[0], v[1], 0, "the two readings");
             }
         });
+        yield return ("pattern-builder: only the rule that fits every figure is recorded, and the rules give the printed terms", () =>
+        {
+            for (int seed = 1; seed <= 120; seed++)
+            {
+                var b = new Bench("pattern-builder", seed); var e = b.E; int Blocks() => e.Scene.Shapes.Take(3).Sum(x => x.Visible ? x.Triangles.Length / 36 : 0);
+                for (int round = 0; round < 3; round++)
+                {
+                    var t = new int[9]; for (int n = 1; n <= 8; n++) { b.Set("number", n); b.Wait(0.05); t[n] = (int)NumbersList(e.Readings[0].Value())[0]; if (Blocks() > 0) Is(Blocks() == t[n], $"{Blocks()} tiles in the scene, {t[n]} said"); }
+                    int good = 0; for (int k = 0; k < 2; k++) for (int a = 1; a <= (k == 0 ? 8 : 1); a++) for (int c = -4; c <= 8; c++)
+                    {
+                        if (good > 0) continue; b.Pick("kind", k == 0 ? "a number times `n`" : "`n^2`"); if (k == 0) b.Set("times", a); b.Set("plus", c); int before = e.Table.Rows.Count; e.Record(); MathsText("hint", e.Message); bool fits = Enumerable.Range(1, 8).All(n => (k == 0 ? a * n : n * n) + c == t[n]); Is(fits == (e.Table.Rows.Count > before), $"round {round + 1}: {a}n + {c}"); if (fits) good++;
+                    }
+                    Is(good == 1, "one rule fits"); if (round < 2) b.Press("next");
+                }
+                Is(e.QuestionsOpen, "open"); int[] T(string c) => NumbersList(Regex.Match(b.Q(c).Ask, @"`(\d+(?: ; \d+)+) ; \.\.\.`").Groups[1].Value).Select(v => (int)v).ToArray(); double Model(string c) => Expr.Read(b.Q(c).Reply.Model).Value; var x = T("The next term"); Close(Model("The next term"), 2 * x[3] - x[2], 0, "next");
+                x = T("The rule of a pattern with a constant difference"); var rule = Expr.Read(b.Q("The rule of a pattern with a constant difference").Reply.Model); for (int n = 1; n <= 4; n++) Close(rule.At(_ => n), x[n - 1], 1e-9, "term"); int far = int.Parse(Regex.Match(b.Q("A term far away").Ask, @"term (\d+)").Groups[1].Value), v0 = x[0]; for (int n = 1; n < far; n++) v0 += x[1] - x[0]; Close(Model("A term far away"), v0, 0, "far"); int goal = int.Parse(Regex.Match(b.Q("Which term has this value?").Ask, @"equal to (\d+)").Groups[1].Value), at = 1; for (v0 = x[0]; v0 < goal; v0 += x[1] - x[0]) at++; Is(v0 == goal, "a term"); Close(Model("Which term has this value?"), at, 0, "number");
+                x = T("A pattern with square numbers"); rule = Expr.Read(b.Q("A pattern with square numbers").Reply.Model); for (int n = 1; n <= 4; n++) Close(rule.At(_ => n), x[n - 1], 1e-9, "square"); var q = b.Q("Input and output").Ask; var f = Expr.Read(Regex.Match(q, "y = ([^`]+)`").Groups[1].Value); Close(Model("Input and output"), f.At(_ => double.Parse(Regex.Match(q, @"`x = (-\d+)`").Groups[1].Value)), 1e-9, "output");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
