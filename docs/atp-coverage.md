@@ -135,6 +135,9 @@ These were built for the Grade 9 lab (see `docs/natural-sciences-grade-9-plan.md
 | Mass, weight and gravity on Earth, the Moon and Mars; w = m × g both ways | `ns9-mass-weight` |
 | Magnetic poles and the field lines of one and two magnets | `ns9-magnet-field` |
 | Charge by rubbing, attraction of neutral paper, lightning step by step and safety | `ns9-lightning` |
+| Electric cells: electrodes, electrolyte, cells in series, the lemon cell | `ns9-lemon-cell` |
+| Coal, nuclear, water and wind power stations in order; transformers and the grid | `ns9-power-station` |
+| The three-pin plug, the earth wire, fuse and circuit breaker, overloading | `ns9-safe-plug` |
 
 ## In the lab, but not asked by the ATP
 

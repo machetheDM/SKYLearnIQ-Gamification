@@ -137,5 +137,21 @@ public static partial class LabTests
         {
             var b = new Bench("ns9-lightning", 5); var e = (Ns9Lightning)b.E; Steps9(b, e.Steps); b.Wait(4); b.Press("other"); Steps9(b, e.Steps); b.Wait(4); Is(e.Solved == 2, "both are done"); b.Press("again"); Is(!e.Steps.Finished, "start again");
         });
+        yield return ("ns9-lemon-cell: only two different metals work, and two lemons are enough for the LED", () =>
+        {
+            var b = new Bench("ns9-lemon-cell", 3); var e = (Ns9LemonCell)b.E; Close(e.Volts, 0.9, 1e-9, "one lemon"); Is(!e.Lit, "one is not enough"); b.Wait(1).Record();
+            b.Set("count", 2).Wait(1); Is(e.Lit && b.Read("LED") == "on", "two lemons"); b.Record().Set("count", 4).Pick("pair", "Copper and copper").Wait(1); Is(!e.Lit && e.Volts == 0, "two strips of copper"); b.Record().Pick("pair", "Zinc and iron").Wait(1); Is(!e.Lit && e.Volts > 1, "zinc and iron");
+        });
+        yield return ("ns9-power-station: four chains, all with a turbine, a generator and two transformers, and the house lights up at the end", () =>
+        {
+            var b = new Bench("ns9-power-station", 3); var e = (Ns9PowerStation)b.E; var house = e.Scene.Props.First(p => p.Model.Name == "GridHouse");
+            foreach (var s in Ns9PowerStation.Stations) { b.Wait(0.2); Is(house["Windows"].Glow == 0, s + ": dark at first"); Is(e.Chain.Length == e.Steps.All.Length && e.Chain.Contains("Turbine") && e.Chain.Contains("Generator") && e.Chain.Count(c => c.Contains("transformer")) == 2, s); Steps9(b, e.Steps); b.Wait(2); Is(house["Windows"].Glow > 0.5, s + ": the light is on"); b.Press("next"); }
+            Is(e.Solved == 4, "all four");
+        });
+        yield return ("ns9-safe-plug: brown right, blue left, green and yellow on top, and the breaker trips in both faults", () =>
+        {
+            var b = new Bench("ns9-safe-plug", 3); var e = (Ns9SafePlug)b.E; for (int i = 0; i < 3; i++) Is(e.Steps.All[i].Right == i && e.Steps.All[i].Ask.Contains(new[] { "brown", "blue", "green and yellow" }[i]), "the wires");
+            for (int i = 0; i < 3; i++) { Steps9(b, e.Steps); b.Wait(1); if (i > 0) Is(e.Scene.Signs.Any(s => s.Visible && s.Text == "Tripped: off"), "the breaker trips"); b.Press("next"); } Is(e.Solved == 3, "all three");
+        });
     }
 }

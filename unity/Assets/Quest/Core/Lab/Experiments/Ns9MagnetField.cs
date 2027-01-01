@@ -48,9 +48,9 @@ namespace Quest.Lab
         {
             Scene.Room = ""; paper = Scene.Shape("FFFFFF", 1, true).Panel(11, 7.4); paper.At = new V3(0, 0, 0.25);
             lines = Scene.Shape("475569", 1, true); heads = Scene.Shape("475569", 1, true); red = Scene.Shape("DC2626", 1, true); blue = Scene.Shape("2563EB", 1, true);
-            for (int i = 0; i < 4; i++) { letters[i] = Scene.Label("", 0, 0, 0, 0.36, "FFFFFF"); letters[i].Floats = false; } move = Scene.Label("", 0, -2.65, -0.2, 0.3, "0F172A");
+            for (int i = 0; i < 4; i++) { letters[i] = Scene.Label("", 0, 0, 0, 0.36, "FFFFFF"); letters[i].Floats = false; } move = Scene.Label("", 0, -3.25, -0.2, 0.3, "0F172A");
             rim = Scene.Shape("334155", 1, true); Disc(rim, 0.36); dial = Scene.Shape("FFFFFF", 1, true); Disc(dial, 0.31); needleN = Scene.Shape("DC2626", 1, true).Set(new[] { new V3(0, -0.07, 0), new V3(0, 0.07, 0), new V3(0.27, 0, 0) }, new[] { 0, 1, 2 }); needleS = Scene.Shape("94A3B8", 1, true).Set(new[] { new V3(0, 0.07, 0), new V3(0, -0.07, 0), new V3(-0.27, 0, 0) }, new[] { 0, 1, 2 });
-            grip = Scene.Handle("compass", "Compass", compass, p => { compass = new V3(Math.Max(-5, Math.Min(5, p.X)), Math.Max(-3.3, Math.Min(3.3, p.Y)), 0); }, "0F172A"); grip.Pixels = 5;
+            grip = Scene.Handle("compass", "Compass", compass, p => { compass = new V3(Math.Max(-5, Math.Min(5, p.X)), Math.Max(-3.3, Math.Min(3.3, p.Y)), 0); }, "0F172A"); grip.Pixels = 3;
             way = Choice("way", "The magnets", Ways, Open);
             steps = new Ns9Steps(this, Random) { End = () => "Drag the compass along a line. " + steps.Went };
             Button("next", "Next arrangement", () => { way.Index = (way.Index + 1) % 4; Open(); }, true).Visible = () => steps.Finished;
@@ -79,7 +79,7 @@ namespace Quest.Lab
         {
             int w = way.Index; drawnWay = w; drawnGap = gap; var poles = Poles(w, gap); var paths = new List<IList<V3>>(); var tips = new List<(V3, V3)>();
             bool Inside(V3 p) => Math.Abs(p.Y) < 0.29 && (w == 0 ? Math.Abs(p.X) < Half + 0.02 : Math.Abs(Math.Abs(p.X) - gap / 2 - Half) < Half + 0.02);
-            foreach (var (x, pole) in poles.Where(q => q.pole > 0).Concat(w == 3 ? poles.Where(q => q.pole < 0) : new (double, int)[0]))
+            foreach (var (x, pole) in poles.OrderByDescending(q => q.pole))
             {
                 int step = pole; const int n = 14;
                 for (int k = 0; k < n; k++)
@@ -91,7 +91,7 @@ namespace Quest.Lab
                         var f = Field(w, gap, p).Unit; var mid = p + f * (0.02 * step); p += Field(w, gap, mid).Unit * (0.04 * step);
                         if (Math.Abs(p.X) > 5.2 || Math.Abs(p.Y) > 3.5) break; if (poles.Any(q => q.pole == -step && (p - new V3(q.x, 0, 0)).Length < 0.1)) break;
                     }
-                    if (path.Count < 6) continue; if (w == 3 && pole < 0 && Math.Abs(path[path.Count - 1].X) < 5.1 && Math.Abs(path[path.Count - 1].Y) < 3.4) continue;      // drawn from its north pole already
+                    if (path.Count < 6) continue; if (pole < 0 && Math.Abs(path[path.Count - 1].X) < 5.1 && Math.Abs(path[path.Count - 1].Y) < 3.4) continue;      // drawn from its north pole already
                     if (step < 0) path.Reverse(); int m = path.Count / 2; if (path.Count > 12) tips.Add((path[m], (path[m + 2] - path[m - 2]).Unit)); paths.Add(path.Where((_, i) => i % 3 == 0 || i == path.Count - 1).ToList());
                 }
             }

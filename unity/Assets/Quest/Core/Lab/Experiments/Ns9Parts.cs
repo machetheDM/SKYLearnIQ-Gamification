@@ -10,7 +10,8 @@ namespace Quest.Lab
         public static readonly Func<Experiment>[] All =
         {
             () => new Ns9CircuitPredictor(), () => new Ns9CircuitDrawer(), () => new Ns9ResistanceGraph(), () => new Ns9ElectricityBill(),
-            () => new Ns9ForceSorter(), () => new Ns9MassWeight(), () => new Ns9MagnetField(), () => new Ns9Lightning()
+            () => new Ns9ForceSorter(), () => new Ns9MassWeight(), () => new Ns9MagnetField(), () => new Ns9Lightning(),
+            () => new Ns9LemonCell(), () => new Ns9PowerStation(), () => new Ns9SafePlug()
         };
     }
 

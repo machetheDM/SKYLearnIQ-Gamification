@@ -32,9 +32,8 @@ namespace Quest.Lab
             Scene.Room = "GridLand";
             ruler = Scene.Shape("7DD3FC").Boxes(new[] { Ns9Draw.Box(0, 0, 0, 3.6, 0.5, 0.1) }); cloth = Scene.Shape("F59E0B").Boxes(new[] { Ns9Draw.Box(0, 0, 0, 1.1, 0.95, 0.25), Ns9Draw.Box(0.1, 0.05, -0.05, 0.9, 0.7, 0.25) });
             bits = Scene.Shape("FFFFFF", 1, true).Boxes(Enumerable.Range(0, 11).Select(i => Ns9Draw.Box(-1.5 + 0.3 * i, 0.04 * (i % 3), 0.02 * (i % 4), 0.14, 0.03, 0.1)));
-            var cloud = Scene.Shape("64748B").Spin(new[] { (0.0, -0.45), (1.9, -0.4), (2.4, -0.1), (2.2, 0.3), (1.2, 0.75), (0.0, 0.9) }.Select(q => (q.Item1, q.Item2)).ToList(), 30); cloud.At = new V3(0, 4.0, 0.6);
-            var puffs = new[] { (-1.6, 4.35, 0.85), (0.1, 4.75, 1.05), (1.6, 4.4, 0.8), (-0.7, 4.2, 0.9), (0.9, 4.2, 0.85) }.Select(q => { var s = Scene.Shape("7B8798").Ball(q.Item3, 20); s.At = new V3(q.Item1, q.Item2, 0.7); return s; }).ToList();
-            storm.Add(cloud); storm.AddRange(puffs); rubbing.AddRange(new[] { ruler, cloth, bits });
+            var puffs = new[] { (-1.75, 4.0, 0.62), (-1.0, 4.15, 0.85), (-0.1, 4.3, 1.05), (0.9, 4.2, 0.92), (1.75, 4.0, 0.66), (-0.55, 3.85, 0.62), (0.4, 3.85, 0.62), (1.25, 3.85, 0.58), (-1.35, 3.82, 0.5) }.Select(q => { var s = Scene.Shape(q.Item2 < 4 ? "5B6879" : "7B8798").Ball(q.Item3, 20); s.At = new V3(q.Item1, q.Item2, 0.7); return s; }).ToList();
+            storm.AddRange(puffs); rubbing.AddRange(new[] { ruler, cloth, bits });
             var house = Scene.Add("GridHouse", -2.1, 0, 0.6); house.Scale = 0.9; var pole = Scene.Add("GridPylon", 2.3, 0, 0.9); pole.Scale = 0.62; land.Add(house); land.Add(pole);
             pos = Scene.Shape("DC2626", 1, true); neg = Scene.Shape("1D4ED8", 1, true); bolt = Scene.Shape("FDE047", 1, true); glow = Scene.Shape("FFF7C2", 0.5, true); a = Scene.Label("", 0, 0, 0, 0.24); b = Scene.Label("", 0, 0, 0, 0.24);
             story = Choice("story", "What to explain", Stories, Open);
@@ -73,11 +72,11 @@ namespace Quest.Lab
             var plus = new List<V3>(); var minus = new List<V3>();
             if (rub)
             {
-                double near = d >= 4 ? Math.Min(1, lift += dt * 0.7) : lift = 0; ruler.At = new V3(0, 1.75 - 0.7 * near, 0); double shake = d == 1 ? 0.9 * Math.Sin(t * 5) : 0; cloth.At = d >= 4 ? new V3(-1.1, 2.75, -0.05) : d <= 1 ? new V3(d == 1 ? shake : -1.1, d == 1 ? 1.95 : 2.75, -0.2) : new V3(-1.1, 2.75, -0.05);
+                double near = d >= 4 ? Math.Min(1, lift += dt * 0.7) : lift = 0; ruler.At = new V3(0, 1.75 - 0.35 * near, 0); double shake = d == 1 ? 0.9 * Math.Sin(t * 5) : 0; cloth.At = d >= 4 ? new V3(-1.1, 2.75, -0.05) : d <= 1 ? new V3(d == 1 ? shake : -1.1, d == 1 ? 1.95 : 2.75, -0.2) : new V3(-1.1, 2.75, -0.05);
                 moved = d >= 2 ? Math.Min(1, moved + dt * 0.8) : 0;
                 for (int i = 0; i < 8; i++) { double x = -1.55 + 0.44 * i; plus.Add(ruler.At + new V3(x, 0.1, -0.08)); minus.Add(ruler.At + new V3(x + 0.1, -0.12, -0.08)); }
                 for (int i = 0; i < 6; i++) { var c = cloth.At + new V3(-0.3 + 0.32 * (i % 3), i < 3 ? 0.18 : -0.18, -0.22); plus.Add(c); var own = c + new V3(0.12, -0.12, 0); if (i < 2) { minus.Add(own); continue; } var to = ruler.At + new V3(-1.33 + 0.88 * (i - 2), 0.02, -0.09); minus.Add(V3.Lerp(own, to, moved)); }
-                double up = d >= 5 ? Math.Min(1, jump += dt * 1.6) : jump = 0; bits.At = new V3(0, 0.12 + 0.6 * up, -0.02);
+                double up = d >= 5 ? Math.Min(1, jump += dt * 1.6) : jump = 0; bits.At = new V3(0, 0.12 + 0.72 * up, -0.02);
                 if (d >= 4) for (int i = 0; i < 6; i++) { plus.Add(bits.At + new V3(-1.2 + 0.48 * i, 0.16, -0.1)); minus.Add(bits.At + new V3(-1.2 + 0.48 * i, -0.13, -0.1)); }
                 a.Text = d < 3 ? "Ruler" : "Ruler: negative"; a.At = ruler.At + new V3(2.1, 0.45, -0.1); b.Text = d < 4 ? "Cloth" : "Cloth: positive"; b.At = cloth.At + new V3(1.45, 0.25, -0.1); bolt.Visible = glow.Visible = false;
             }
@@ -86,10 +85,10 @@ namespace Quest.Lab
                 split = d >= 2 ? Math.Min(1, split + dt * 0.6) : 0; ground = d >= 3 ? Math.Min(1, ground + dt * 0.6) : 0; double stir = d == 1 ? 0.12 : 0.03;
                 for (int i = 0; i < 9; i++) { double x = -1.6 + 0.4 * i; var mix = new V3(x, 3.95 + 0.28 * (i % 3) + stir * Math.Sin(t * 6 + i), -1.9); plus.Add(V3.Lerp(mix, new V3(x, 4.75 + 0.1 * (i % 2), -1.9), split)); minus.Add(V3.Lerp(mix + new V3(0.2, 0.12, 0), new V3(x, 3.5 + 0.16 * (i % 2), -1.9), split)); }
                 for (int i = 0; i < 9; i++) { double x = -2.4 + 0.6 * i; plus.Add(new V3(x, 0.12, -1)); minus.Add(new V3(x + 0.25, 0.12 - 0.42 * ground, -1)); }
-                if (d >= 4) { flash += dt; if (flash > 2.6) flash = 0; } bolt.Visible = d >= 4 && flash < 0.45; glow.Visible = bolt.Visible && flash < 0.3;
+                if (d >= 4) { flash += dt; if (flash > 2.6) flash = 0; } bolt.Visible = d >= 4 && flash < 1.3; glow.Visible = bolt.Visible && flash < 1;
                 if (bolt.Visible && !struck) { struck = true; var path = new List<V3> { new V3(0.2, 3.5, -0.5) }; for (int i = 1; i <= 8; i++) path.Add(new V3(0.2 + 1.9 * i / 8 + (i == 8 ? 0 : 0.28 * (i % 2 == 0 ? -1 : 1)), 3.5 - 1.95 * i / 8, -0.2 + 0.1 * i)); bolt.Tube(path, 0.055, 6); glow.Tube(path, 0.16, 8); } else if (!bolt.Visible) struck = false;
                 if (d >= 4 && flash < 0.5) for (int i = 0; i < minus.Count; i++) if (i < 9 && i % 2 == 0) minus[i] = new V3(0.2 + 1.9 * flash * 2, 3.5 - 1.95 * flash * 2, -1);
-                a.Text = d < 2 ? "Thundercloud" : "Top: positive, bottom: negative"; a.At = new V3(0, 5.55, -0.6); b.Text = d < 3 ? "" : "Surface: positive"; b.At = new V3(0, 0.55, -1.2); b.Visible = d >= 3;
+                a.Text = d < 2 ? "Thundercloud" : "Top: positive, bottom: negative"; a.At = new V3(0, 5.6, -0.6); b.Text = d < 3 ? "" : "Surface: positive"; b.At = new V3(0, 0.55, -1.2); b.Visible = d >= 3;
             }
             if (rub) b.Visible = true; Ns9Draw.Pluses(pos, plus, rub ? 0.17 : 0.24); Ns9Draw.Minuses(neg, minus, rub ? 0.17 : 0.24);
         }

@@ -71,7 +71,7 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            bool phone = Scene.ScreenWide > 0 && Scene.ScreenWide < 560; Scene.Look(0, phone ? 1.75 : 1.6, 0, phone ? 8.6 : 8.2, 4, 6); clock = (clock + dt) % 4; double t = clock;
+            bool phone = Scene.ScreenWide > 0 && Scene.ScreenWide < 560; Scene.Look(0, phone ? 1.6 : 1.5, 0, phone ? 7.9 : 7.6, 4, 6); clock = (clock + dt) % (at == 4 ? 1.9 : 4); double t = clock;
             person.Visible = at == 0; ball.Visible = at == 0 || at == 4; crate.Visible = at == 1; block.Visible = at == 2 || at == 3; table.Visible = at == 3 || at == 5 || at == 6; rope.Visible = beam.Visible = at == 2; sponge.Visible = at == 3; magnet.Visible = magnetRed.Visible = nails.Visible = at == 5; ruler.Visible = bits.Visible = at == 6;
             V3 from = V3.Zero, along = V3.Zero;
             if (at == 0)
@@ -82,11 +82,11 @@ namespace Quest.Lab
             else if (at == 1) { double x = -1.3 + 1.8 * (1 - Math.Pow(1 - Math.Min(1, t / 2.4), 2)); crate.At = new V3(x, 0, 0); from = new V3(x - 0.35, 0.12, -0.62); along = new V3(-0.95, 0, 0); }
             else if (at == 2) { block.At = new V3(0, 0.5, 0); from = new V3(0.16, 1.5, -0.2); along = new V3(0, 0.95, 0); }
             else if (at == 3) { double s = 0.62 + 0.38 * Math.Exp(-3 * Math.Max(0, t - 0.5)) * (t < 0.5 ? 0 : 1) + (t < 0.5 ? 0.38 : 0); sponge.At = new V3(0, 0.72, 0); sponge.Scale = new V3(1 + (1 - s) * 0.5, s * 0.6, 1); block.At = new V3(0, 0.72 + s * 0.6, 0); from = new V3(0.62, 0.72 + s * 0.6 + 0.55, -0.35); along = new V3(0, -0.95, 0); }
-            else if (at == 4) { double y = Math.Max(0.13, 2.4 - 4.9 * Math.Max(0, t - 0.6) * Math.Max(0, t - 0.6) * 0.5); ball.At = new V3(0, y, 0); ball.Turn = V3.Zero; from = new V3(0.3, y + 0.1, -0.1); along = new V3(0, -Math.Min(0.8, y), 0); }
+            else if (at == 4) { double y = Math.Max(0.13, 2.4 - 4.9 * Math.Max(0, t - 0.6) * Math.Max(0, t - 0.6) * 0.5); ball.At = new V3(0, y, 0); ball.Turn = V3.Zero; from = new V3(0.3, y + 0.1, -0.1); along = t > 1.5 ? V3.Zero : new V3(0, -Math.Min(0.8, y), 0); }
             else if (at == 5) { double near = Math.Min(1, t / 1.5); magnet.At = magnetRed.At = new V3(0, 2.35 - 0.55 * near, 0); double lift = t < 1.5 ? 0 : Math.Min(1, (t - 1.5) * 3); nails.At = new V3(0, 0.9 + 0.58 * lift, 0); from = new V3(1, 0.95 + 0.2 * lift, -0.1); along = new V3(0, 0.7, 0); }
             else { double near = Math.Min(1, t / 1.5); ruler.At = new V3(0, 2.0 - 0.5 * near, 0); double lift = t < 1.5 ? 0 : Math.Min(1, (t - 1.5) * 2.5); bits.At = new V3(0, 0.76 + 0.55 * lift, 0); from = new V3(1.1, 0.85, -0.1); along = new V3(0, 0.65, 0); }
             arrow.Visible = along.Length > 0.05; if (arrow.Visible) { arrow.At = from; arrow.Arrow(V3.Zero, along, 0.045); }
-            label.Text = Now.Name; label.At = new V3(0, at == 2 ? 3.0 : 2.85, 0); kind.Visible = steps.Done > 0 && arrow.Visible; kind.Text = Now.Force + (steps.Done > 1 ? Now.Field ? ": a field force" : ": a contact force" : ""); kind.At = from + along * 0.5 + (Math.Abs(along.X) > 0.1 ? new V3(0, 0.35, 0) : new V3(1.15, 0.1, 0));
+            label.Text = Now.Name; label.At = new V3(0, at == 2 ? 3.0 : 2.85, 0); kind.Visible = steps.Done > 0; kind.Text = Now.Force + (steps.Done > 1 ? Now.Field ? ": a field force" : ": a contact force" : ""); kind.At = at <= 1 ? from + new V3(at == 0 ? 0.5 : -0.5, 0.38, 0) : at <= 3 ? from + new V3(1.0, 0.3, 0) : at == 4 ? new V3(0, 0.55, -1.2) : new V3(0, 0.35, -0.8);
         }
 
         void Ask()
