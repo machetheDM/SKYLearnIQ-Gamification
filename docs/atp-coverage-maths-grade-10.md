@@ -82,7 +82,8 @@ Lines that no item covers yet say "not built yet".
 | Concept | Where |
 | --- | --- |
 | Proving a parallelogram, rectangle, rhombus or kite with lengths, gradients or midpoints; a right angle; area | `shape-prover` |
-| Distance, midpoint and gradient on their own; collinear points | not built yet |
+| Distance, midpoint and gradient on their own; the other end from a midpoint | `farm-pipes` |
+| Collinear points, parallel and perpendicular gradients; a missing coordinate from a length | `farm-pipes` |
 
 ### Statistics, measurement
 
