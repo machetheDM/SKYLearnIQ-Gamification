@@ -81,27 +81,21 @@ namespace Quest.Lab
                 for (int i = 0; i < 3; i++)
                 {
                     bool on = i < d; V3 a = start(i); var p = !on ? new[] { a, a + new V3(i == 0 ? 0.35 : i == 1 ? -0.35 : 0, 0.55, -0.15), a + new V3(i == 0 ? 0.55 : i == 1 ? -0.55 : 0, 0.85, -0.35) } : i == 2 ? new[] { a, new V3(0, 1.7, -0.3), new V3(-0.25, 2.5, -0.3), new V3(0, 3.5, -0.2) } : new[] { a, new V3(i == 0 ? 0.45 : -0.45, 1.5, -0.3), new V3(i == 0 ? 1.05 : -1.05, 1.75, -0.3), new V3(i == 0 ? 1.1 : -1.1, 2.15, -0.2) };
-                    var curve = Smooth(p); wires[i].Tube(curve, 0.085, 10); if (i == 2) stripe.Tube(curve.Select(q => q + new V3(0, 0, -0.06)).ToList(), 0.035, 6);
+                    var curve = Ns9Draw.Smooth(p); wires[i].Tube(curve, 0.085, 10); if (i == 2) stripe.Tube(curve.Select(q => q + new V3(0, 0, -0.06)).ToList(), 0.035, 6);
                 }
             }
             bool fault = j == 1, tripped = j == 1 ? d >= 3 : d >= 3; lever.At = new V3(-3.3, tripped ? 2.68 : 3.12, 0.84); lever.Colour = tripped ? "DC2626" : "16A34A"; panel.Text = tripped ? "Tripped: off" : "Circuit breaker: on";
             if (!open && laid != j)
             {
-                laid = j; kettleWire.Tube(Smooth(new[] { new V3(-2.5, 2.4, 1.15), new V3(-1, 2.2, 1.15), new V3(2.2, 2.1, 1.1), new V3(3.0, 2.3, 1.0), new V3(2.6, 1.3, 0.6), new V3(1.3, 1.15, 0.3) }), 0.05, 8); earthWire.Tube(Smooth(new[] { new V3(1.2, 1.2, 0.25), new V3(3.6, 1.35, 0.3), new V3(4.0, 0.6, 0.3), new V3(4.0, -0.5, 0.3) }), 0.05, 8);
+                laid = j; kettleWire.Tube(Ns9Draw.Smooth(new[] { new V3(-2.5, 2.4, 1.15), new V3(-1, 2.2, 1.15), new V3(2.2, 2.1, 1.1), new V3(3.0, 2.3, 1.0), new V3(2.6, 1.3, 0.6), new V3(1.3, 1.15, 0.3) }), 0.05, 8); earthWire.Tube(Ns9Draw.Smooth(new[] { new V3(1.2, 1.2, 0.25), new V3(3.6, 1.35, 0.3), new V3(4.0, 0.6, 0.3), new V3(4.0, -0.5, 0.3) }), 0.05, 8);
                 load.Boxes(new[] { Ns9Draw.Box(1.75, 1.35, 0.2, 0.75, 0.6, 0.5), Ns9Draw.Box(2.75, 1.4, 0.2, 0.9, 0.7, 0.35), Ns9Draw.Box(-0.95, 1.3, 0.2, 0.9, 0.5, 0.5) });
             }
             load.Visible = j == 2; earthWire.Visible = j == 1 && d >= 1; bool flows = !open && !tripped; spark.Visible = fault && !tripped; spark.At = new V3(1.35, 1.5, -0.1); spark.Scale = V3.One * (0.8 + 0.4 * Math.Abs(Math.Sin(t * 9)));
             kettleWire.Colour = j == 2 && !tripped ? Mix("7C3F1D", "FF5A1F", Math.Min(1, d * 0.5)) : "7C3F1D"; status.Text = tripped ? "The current has stopped" : fault ? "The live wire touches the metal" : "Four appliances on one plug point"; status.Colour = tripped ? "15803D" : "B91C1C";
-            Scene.Dots.Clear(); if (flows) { Dots(Smooth(new[] { new V3(-2.5, 2.4, 1.05), new V3(-1, 2.2, 1.05), new V3(2.2, 2.1, 1.0), new V3(3.0, 2.3, 0.9), new V3(2.6, 1.3, 0.5), new V3(1.3, 1.15, 0.2) }), j == 2 ? 2.4 : 1.2); if (fault && d >= 2) Dots(Smooth(new[] { new V3(1.2, 1.2, 0.17), new V3(3.6, 1.35, 0.22), new V3(4.0, 0.6, 0.22), new V3(4.0, -0.5, 0.22) }), 3); }
+            Scene.Dots.Clear(); if (flows) { Dots(Ns9Draw.Smooth(new[] { new V3(-2.5, 2.4, 1.05), new V3(-1, 2.2, 1.05), new V3(2.2, 2.1, 1.0), new V3(3.0, 2.3, 0.9), new V3(2.6, 1.3, 0.5), new V3(1.3, 1.15, 0.2) }), j == 2 ? 2.4 : 1.2); if (fault && d >= 2) Dots(Ns9Draw.Smooth(new[] { new V3(1.2, 1.2, 0.17), new V3(3.6, 1.35, 0.22), new V3(4.0, 0.6, 0.22), new V3(4.0, -0.5, 0.22) }), 3); }
         }
         int drawn = -1, laid = -1;
         void Dots(List<V3> p, double speed) { const double gap = 0.4; double into = t * speed % gap, before = 0; for (int i = 1; i < p.Count; i++) { double l = (p[i] - p[i - 1]).Length; while (into <= before + l) { Scene.Dots.Add(new Dot { At = V3.Lerp(p[i - 1], p[i], (into - before) / l), Size = 0.07, Alpha = 1, Colour = "FACC15", Bright = true }); into += gap; } before += l; } }
-        /// <summary>A smooth line through the points.</summary>
-        static List<V3> Smooth(V3[] p)
-        {
-            var o = new List<V3>(); for (int i = 0; i + 1 < p.Length; i++) { V3 a = p[Math.Max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.Min(p.Length - 1, i + 2)]; for (int k = 0; k < 8; k++) { double t = k / 8.0; o.Add((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * (t * t) + (b * 3 - a - c * 3 + d) * (t * t * t)) * 0.5); } } o.Add(p[p.Length - 1]); return o;
-        }
-
         void Ask()
         {
             Questions.Add(Ns9Ask.Table("The three wires", 6, "Complete the table of the wires in a three-pin plug.", "Brown is live, blue is neutral, green and yellow is earth.", new[] { "Wire", "Colour", "Job" }, new[] { "Live | [0] | [1]", "Neutral | [2] | [3]", "Earth | [4] | [5]" },

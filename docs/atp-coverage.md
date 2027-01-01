@@ -138,6 +138,14 @@ These were built for the Grade 9 lab (see `docs/natural-sciences-grade-9-plan.md
 | Electric cells: electrodes, electrolyte, cells in series, the lemon cell | `ns9-lemon-cell` |
 | Coal, nuclear, water and wind power stations in order; transformers and the grid | `ns9-power-station` |
 | The three-pin plug, the earth wire, fuse and circuit breaker, overloading | `ns9-safe-plug` |
+| The rock cycle: weathering, erosion, deposition and the three kinds of rock | `ns9-rock-cycle` |
+| The layers of the Earth: crust, mantle, outer and inner core | `ns9-earth-layers` |
+| Mining: from ore to metal, ways to separate a mineral, costs and benefits | `ns9-ore-to-metal` |
+| The layers of the atmosphere and the temperature graph; the ozone layer | `ns9-atmosphere` |
+| The greenhouse effect and global warming: carbon dioxide against mean temperature | `ns9-greenhouse` |
+| The four spheres, and how they affect one another in an event | `ns9-spheres` |
+| The birth, life and death of a star like the Sun and of a much larger one | `ns9-star-life` |
+| Terms, and explanations with a cause and an effect, for Terms 3 and 4 | `ns9-two-marks-energy-earth` |
 
 ## In the lab, but not asked by the ATP
 

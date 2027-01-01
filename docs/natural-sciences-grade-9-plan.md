@@ -68,10 +68,15 @@ Writing equations and formulae is 22 % of all Term 2 marks.
 
 1. **The word for it.** Terms, labels and matching, in every paper.
 2. **What happens when.** One more bulb, a switch opened, a thicker wire: does the reading rise, fall or stay?
+   *Built: `ns9-resistance-graph`.*
 3. **The cost sum.** Power × hours × price, in all nine papers; in 2025 and 2026 turned round to ask how many hours a voucher lasts.
+   *Built: `ns9-electricity-bill`.*
 4. **The investigation.** Question, variables, graph, conclusion: resistance of a wire, pH as a base is added, heart rate with exercise.
+   *Built: `ns9-force-sorter`, `ns9-mass-weight`, `ns9-magnet-field`, `ns9-lightning`.*
 5. **The same six equations.** Oxygen with magnesium, iron, carbon, sulphur and hydrogen; hydrochloric acid with magnesium oxide.
+   *Built: `ns9-lemon-cell`, `ns9-power-station`, `ns9-safe-plug`.*
 6. **The two-mark explanation.** One mark for the cause and one for the effect, as the 2026 marking guideline sets out.
+   *Built: `ns9-rock-cycle`, `ns9-earth-layers`.*
 
 ## Common mistakes
 
@@ -100,17 +105,26 @@ Energy and change (64 % of exam 2)
 1. **Circuit predictor** (14.5 %): change a circuit, say what each meter and bulb does, then see it; draw the circuit from a picture.
    *Built: `ns9-circuit-predictor`, `ns9-circuit-drawer`.*
 2. **Resistance investigation** (7.9 %): recreate the graph for length and thickness, with the question, variables and conclusion.
+   *Built: `ns9-resistance-graph`.*
 3. **The electricity bill** (8.6 %): watts to kilowatts, the cost, and the hours that a voucher lasts.
+   *Built: `ns9-electricity-bill`.*
 4. **Forces you can't see** (17.4 %): contact or field, mass and weight on the Moon, field lines of magnets, charge and lightning in order.
+   *Built: `ns9-force-sorter`, `ns9-mass-weight`, `ns9-magnet-field`, `ns9-lightning`.*
 5. **From cell to plug** (15.4 %): the lemon cell, coal and nuclear stations, transformers, the three-pin plug and the fuse.
+   *Built: `ns9-lemon-cell`, `ns9-power-station`, `ns9-safe-plug`.*
 
 Planet Earth and beyond (36 % of exam 2)
 
 6. **A rock's journey** (10.9 %): through the rock cycle and Earth's layers.
+   *Built: `ns9-rock-cycle`, `ns9-earth-layers`.*
 7. **Ore to metal** (7.9 %): mining, separating, smelting, and its costs and benefits.
+   *Built: `ns9-ore-to-metal`.*
 8. **Ride up the atmosphere** (9.6 %): the layers against the temperature graph, then the greenhouse effect.
+   *Built: `ns9-atmosphere`, `ns9-greenhouse`.*
 9. **Spheres and stars** (7.7 %): link two spheres in an event; the life of a star in order.
+   *Built: `ns9-spheres`, `ns9-star-life`.*
 10. **Say it for two marks**: terms, and cause-and-effect sentences for Terms 3 and 4.
+   *Built: `ns9-two-marks-energy-earth`.*
 
 Matter and materials (Term 2)
 

@@ -13,7 +13,7 @@ namespace Quest.Lab
     public class Ns9PowerStation : Experiment, IGrade9
     {
         public static readonly string[] Stations = { "Coal", "Nuclear", "Water", "Wind" };
-        LabChoice kind; Ns9Steps steps; readonly Shape[] cards = new Shape[6], rims = new Shape[6]; readonly Sign[] words = new Sign[6]; readonly Shape[] arrows = new Shape[5]; string[] chain = new string[0]; int solved; readonly HashSet<int> seen = new HashSet<int>();
+        LabChoice kind; Ns9Steps steps; Ns9Cards cards; string[] chain = new string[0]; int solved; readonly HashSet<int> seen = new HashSet<int>();
         Prop station, wind, up, down, house; readonly Prop[] pylons = new Prop[3]; readonly Shape[] wires = new Shape[5]; Shape wall, lake, fall, dome; Emitter steam, smoke; Sign upName, downName, name; double turn, live; readonly List<List<V3>> path = new List<List<V3>>();
 
         public override string Id => "ns9-power-station";
@@ -38,7 +38,7 @@ namespace Quest.Lab
             var spans = new[] { Sag(new V3(-4.2, 0.9, -0.3), up.Anchor("Low"), 0.05), Sag(up.Anchor("High2"), pylons[0].Anchor("Line1"), 0.08), Sag(pylons[0].Anchor("Line1"), pylons[1].Anchor("Line1"), 0.2), Sag(pylons[1].Anchor("Line1"), pylons[2].Anchor("Line1"), 0.2), Sag(pylons[2].Anchor("Line1"), down.Anchor("High2"), 0.08) };
             for (int i = 0; i < 5; i++) { wires[i].Tube(spans[i], 0.022, 6); path.Add(spans[i]); } var home = Sag(down.Anchor("Low"), house.Anchor("Supply"), 0.05); Scene.Shape(cable).Tube(home, 0.022, 6); path.Add(home);
             upName = Scene.Label("", -2.35, 2.35, -0.3, 0.24); downName = Scene.Label("", 3.35, 2.35, -0.3, 0.24); name = Scene.Label("", -5.2, 0.05, -1.9, 0.26);
-            for (int i = 0; i < 6; i++) { rims[i] = Scene.Shape("94A3B8", 1, true); cards[i] = Scene.Shape("FFFFFF", 1, true); words[i] = Scene.Label("", 0, 0, 0, 0.4); words[i].Floats = false; if (i < 5) arrows[i] = Scene.Shape("F59E0B", 1, true); }
+            cards = new Ns9Cards(Scene, new V3(-0.4, 5.52, -0.5));
             kind = Choice("kind", "Power station", Stations.Select(s => s + " power").ToArray(), Open);
             steps = new Ns9Steps(this, Random, "What comes next?") { End = () => { solved++; seen.Add(kind.Index); return seen.Count == 4 ? "You built all four chains. Every one ends with a turbine, a generator and the grid." : "The light is on. Now build another power station."; } };
             Button("next", "Next power station", () => { kind.Index = (kind.Index + 1) % 4; Open(); }, true).Visible = () => steps.Finished;
@@ -68,15 +68,13 @@ namespace Quest.Lab
             else if (k == 2) all = new[] { Ns9Steps.Move("Where does the energy of this power station come from?", "water behind a dam wall falls down through pipes", "Water that falls from a dam", ("Water that is boiled", "Nothing is heated here. What does the water do?"), ("Fish that swim against the wall", "Think of what happens when a gate in the wall opens.")), Ns9Steps.Move("The water rushes through pipes. What does it turn?", "the water turns the turbine. No steam is needed", "A turbine", ("A boiler", "Nothing is heated here."), ("A transformer", "A transformer has no moving parts.")) }.Concat(tail).ToArray();
             else all = new[] { Ns9Steps.Move("Where does the energy of this power station come from?", "moving air. Wind is renewable: it doesn't run out", "Wind", ("An electric motor that turns the blades", "Then it would use electricity. What pushes the blades?"), ("Coal under the tower", "There is no smoke here.")), Ns9Steps.Move("What does the wind turn?", "the wind turns the blades. They are the turbine, so no steam is needed", "The blades, which are the turbine", ("A boiler", "Nothing is heated here."), ("The power lines", "The lines only carry the electricity.")) }.Concat(tail).ToArray();
             chain = k == 0 ? new[] { "Coal\nburns", "Water boils\nto steam", "Turbine", "Generator", "Step-up\ntransformer", "Step-down\ntransformer" } : k == 1 ? new[] { "Uranium\nsplits", "Water boils\nto steam", "Turbine", "Generator", "Step-up\ntransformer", "Step-down\ntransformer" } : new[] { k == 2 ? "Water\nfalls" : "Wind\nblows", "Turbine", "Generator", "Step-up\ntransformer", "Step-down\ntransformer" };
-            steps.Begin(all, Stations[k] + " power."); int n = chain.Length; const double wide = 3.7, high = 1.15, gap = 0.55;
-            for (int i = 0; i < 6; i++) { bool on = i < n; rims[i].Visible = cards[i].Visible = words[i].Visible = on; if (i < 5) arrows[i].Visible = i < n - 1; if (!on) continue; var at = new V3((i < 3 ? i - 1 : 4 - i) * (wide + gap) - 0.4, i < 3 ? 6.3 : 4.75, -0.5); rims[i].Panel(wide + 0.1, high + 0.1); rims[i].At = at + new V3(0, 0, 0.02); cards[i].Panel(wide, high); cards[i].At = at; words[i].At = at + new V3(0, 0, -0.03); if (i < n - 1) { arrows[i].Set(i == 2 ? new[] { at + new V3(-0.25, -high / 2 - 0.1, -0.04), at + new V3(0.25, -high / 2 - 0.1, -0.04), at + new V3(0, -high / 2 - 0.33, -0.04) } 
-                : i > 2 ? new[] { at + new V3(-wide / 2 - 0.1, 0.22, -0.04), at + new V3(-wide / 2 - 0.1, -0.22, -0.04), at + new V3(-wide / 2 - 0.47, 0, -0.04) } : new[] { at + new V3(wide / 2 + 0.1, -0.22, -0.04), at + new V3(wide / 2 + 0.1, 0.22, -0.04), at + new V3(wide / 2 + 0.47, 0, -0.04) }, new[] { 0, 1, 2 }); } }
+            steps.Begin(all, Stations[k] + " power."); cards.Set(chain);
         }
 
         protected override void Tick(double dt)
         {
             bool phone = Scene.ScreenWide > 0 && Scene.ScreenWide < 560; Scene.Look(-0.4, phone ? 3.1 : 3.0, 0, phone ? 22.5 : 21.5, 0, 7); int k = kind.Index, d = steps.Done, n = chain.Length;
-            for (int i = 0; i < n; i++) { bool on = i < d; words[i].Text = on ? chain[i] : i == d ? "?" : ""; cards[i].Colour = on ? "FEF3C7" : "FFFFFF"; rims[i].Colour = i == d ? "2563EB" : on ? "F59E0B" : "94A3B8"; }
+            cards.Show(d);
             station.Visible = k < 2; dome.Visible = k == 1; wall.Visible = lake.Visible = fall.Visible = k == 2; wind.Visible = k == 3; name.Text = k == 0 ? "Coal power station" : k == 1 ? "Nuclear power station" : k == 2 ? "Dam with a turbine inside" : "Wind turbine";
             bool runs = d > (k < 2 ? 1 : 0), turns = d >= (k < 2 ? 3 : 2); steam.At = station.Anchor("Steam2"); steam.Rate = k < 2 && runs ? 12 : 0; smoke.At = station.Anchor("Stack1"); smoke.Rate = k == 0 && d > 0 ? 14 : 0; if (k > 0) smoke.Clear(); if (k > 1) steam.Clear();
             turn += dt * (turns ? 90 : 0); wind["Rotor"].Turn = new V3(0, 0, turn); fall.Visible = k == 2 && d > 0; upName.Text = d > n - 2 ? "Step-up transformer" : ""; downName.Text = d > n - 1 ? "Step-down transformer" : ""; upName.Visible = d > n - 2; downName.Visible = d >= n;

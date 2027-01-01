@@ -153,5 +153,36 @@ public static partial class LabTests
             var b = new Bench("ns9-safe-plug", 3); var e = (Ns9SafePlug)b.E; for (int i = 0; i < 3; i++) Is(e.Steps.All[i].Right == i && e.Steps.All[i].Ask.Contains(new[] { "brown", "blue", "green and yellow" }[i]), "the wires");
             for (int i = 0; i < 3; i++) { Steps9(b, e.Steps); b.Wait(1); if (i > 0) Is(e.Scene.Signs.Any(s => s.Visible && s.Text == "Tripped: off"), "the breaker trips"); b.Press("next"); } Is(e.Solved == 3, "all three");
         });
+        yield return ("ns9-rock-cycle, ns9-earth-layers, ns9-ore-to-metal: every step has help, and the scenes follow", () =>
+        {
+            var b = new Bench("ns9-rock-cycle", 3); var r = (Ns9RockCycle)b.E; Steps9(b, r.Steps); b.Wait(3); Is(r.Scene.Signs.Count(s => s.Visible) >= 7, "every change has its name on the picture"); b.Press("other"); Steps9(b, r.Steps); Is(r.Solved == 2 && Ns9RockCycle.Kinds.Select((_, k) => Ns9RockCycle.Rocks.Count(x => x.Kind == k)).All(n => n == 2), "two rocks of each kind");
+            b = new Bench("ns9-earth-layers", 3); var l = (Ns9EarthLayers)b.E; Is(b.Read("State") == "solid", "the crust"); Steps9(b, l.Steps); b.Wait(3); Is(b.Read("State") == "solid metal", b.Read("State")); b.Set("depth", 4000).Wait(3); Is(b.Read("State") == "liquid metal", "the outer core");
+            for (double km = 10; km <= 6370; km += 10) Is(Ns9EarthLayers.Heat(km) > Ns9EarthLayers.Heat(km - 10), "hotter and hotter at " + km);
+            b = new Bench("ns9-ore-to-metal", 3); var o = (Ns9OreToMetal)b.E; for (int i = 0; i < 3; i++) { Steps9(b, o.Steps); b.Wait(4); b.Press("next"); } Is(o.Solved == 3, "all three jobs");
+        });
+        yield return ("ns9-atmosphere: the temperature falls, rises, falls and rises again, and the steps take the learner up", () =>
+        {
+            for (int k = 1; k <= 120; k++) { double d = Ns9Atmosphere.Heat(k) - Ns9Atmosphere.Heat(k - 1); int l = Ns9Atmosphere.LayerAt(k); Is(l == 0 || l == 2 ? d < 0 : d >= 0, $"at {k} km: {d}"); }
+            var b = new Bench("ns9-atmosphere", 3); var e = (Ns9Atmosphere)b.E; Steps9(b, e.Steps); b.Wait(4); Is(b.Read("Height") == "110 km", b.Read("Height")); foreach (var l in Ns9Atmosphere.Layers) Is(e.Scene.Signs.Any(s => s.Text == l), l);
+        });
+        yield return ("ns9-greenhouse: more carbon dioxide gives a higher temperature, which is recorded only when it is steady", () =>
+        {
+            var b = new Bench("ns9-greenhouse", 3); var e = (Ns9Greenhouse)b.E; b.Record(); double last = -99;
+            foreach (var l in Ns9Greenhouse.Levels) { b.Pick("level", l); if (e.Table.Rows.Count == 1) { int n = e.Table.Rows.Count; b.Wait(0.1); e.Record(); Is(e.Table.Rows.Count == n, "not steady yet"); } b.Wait(8).Record(); Is(e.Temperature > last, l + ": warmer than before"); last = e.Temperature; }
+            Is(e.Scene.Dots.Count <= 400, "dots: " + e.Scene.Dots.Count); b.Pick("mode", "Explain it"); Steps9(b, e.Steps);
+        });
+        yield return ("ns9-spheres, ns9-star-life: every event has two different spheres, and both stars live and die", () =>
+        {
+            var b = new Bench("ns9-spheres", 3); var s = (Ns9Spheres)b.E; for (int i = 0; i < Ns9Spheres.Events.Length; i++) { Is(s.Now.From != s.Now.To, s.Now.Name); Steps9(b, s.Steps); b.Wait(0.5).Press("next"); } Is(s.Solved == 7 && Enumerable.Range(0, 4).All(k => Ns9Spheres.Events.Any(e => e.From == k || e.To == k)), "every sphere is in an event");
+            b = new Bench("ns9-star-life", 3); var l = (Ns9StarLife)b.E; for (int i = 0; i < 2; i++) { Steps9(b, l.Steps); b.Wait(4); Is(l.Scene.Signs.Any(x => x.Text == (i == 0 ? "White dwarf" : "Black hole or neutron star")), "how it ends"); b.Set("age", 2).Wait(1); Is(l.Scene.Signs.Any(x => x.Text == "Main-sequence star"), "back in time"); b.Press("other"); } Is(l.Solved == 2, "both stars");
+        });
+        yield return ("ns9-two-marks: every explanation has a cause, an effect and help, and every term is right", () =>
+        {
+            foreach (var id in Grade9Lab.All.Select(m => m()).OfType<Ns9TwoMarks>().Select(e => e.Id))
+            {
+                var b = new Bench(id, 3); var e = (Ns9TwoMarks)b.E; Is(e.Terms.Select(t => t.Word).Distinct().Count() == e.Terms.Length && e.Terms.All(t => !t.Meaning.ToLower().Contains(t.Word.ToLower()) && !t.Near.Contains(t.Word)), id + ": the terms");
+                for (int i = 0; i < e.Whys.Length; i++) { Steps9(b, e.Steps); b.Press("next"); } Is(e.WhysDone == e.Whys.Length, "all explanations"); b.Pick("mode", "Name the term"); for (int i = 0; i < e.Terms.Length / 5; i++) { Steps9(b, e.Steps); b.Press("next"); } Is(e.TermsDone == e.Terms.Length / 5 * 5, "all terms");
+            }
+        });
     }
 }

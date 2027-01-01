@@ -11,7 +11,8 @@ namespace Quest.Lab
         {
             () => new Ns9CircuitPredictor(), () => new Ns9CircuitDrawer(), () => new Ns9ResistanceGraph(), () => new Ns9ElectricityBill(),
             () => new Ns9ForceSorter(), () => new Ns9MassWeight(), () => new Ns9MagnetField(), () => new Ns9Lightning(),
-            () => new Ns9LemonCell(), () => new Ns9PowerStation(), () => new Ns9SafePlug()
+            () => new Ns9LemonCell(), () => new Ns9PowerStation(), () => new Ns9SafePlug(),
+            () => new Ns9RockCycle(), () => new Ns9EarthLayers(), () => new Ns9OreToMetal(), () => new Ns9Atmosphere(), () => new Ns9Greenhouse(), () => new Ns9Spheres(), () => new Ns9StarLife(), () => new Ns9TwoMarksEnergyEarth()
         };
     }
 
@@ -140,7 +141,43 @@ namespace Quest.Lab
         public static Shape Minuses(Shape s, IEnumerable<V3> at, double size) => s.Strips(at.Select(p => (p - new V3(size / 2, 0, 0), p + new V3(size / 2, 0, 0))), size * 0.3, new V3(0, 0, -1));
         /// <summary>A box from its middle and its size.</summary>
         public static (V3, V3) Box(double x, double y, double z, double wide, double high, double deep) => (new V3(x - wide / 2, y - high / 2, z - deep / 2), new V3(x + wide / 2, y + high / 2, z + deep / 2));
+        /// <summary>A flat round disc that faces the viewer.</summary>
+        public static Shape Disc(Shape s, double r, int n = 48) { var p = new List<V3> { V3.Zero }; var t = new List<int>(); for (int k = 0; k < n; k++) { double a = -2 * Math.PI * k / n; p.Add(new V3(Math.Cos(a) * r, Math.Sin(a) * r, 0)); t.AddRange(new[] { 0, 1 + k, 1 + (k + 1) % n }); } return s.Set(p, t); }
+        /// <summary>A flat picture part that faces the viewer, from its corners (x, y).</summary>
+        public static Shape Flat(Scene scene, string colour, double z, params (double x, double y)[] corners) => scene.Shape(colour, 1, true).Fill(corners.Select(c => new V3(c.x, c.y, z)).ToArray(), new V3(0, 0, -1));
+        /// <summary>A smooth line through the points.</summary>
+        public static List<V3> Smooth(params V3[] p)
+        {
+            var o = new List<V3>(); for (int i = 0; i + 1 < p.Length; i++) { V3 a = p[Math.Max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.Min(p.Length - 1, i + 2)]; for (int k = 0; k < 8; k++) { double t = k / 8.0; o.Add((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * (t * t) + (b * 3 - a - c * 3 + d) * (t * t * t)) * 0.5); } } o.Add(p[p.Length - 1]); return o;
+        }
         /// <summary>The same words with a small first letter.</summary>
         public static string Low(string s) => s.Length == 0 ? s : char.ToLower(s[0]) + s.Substring(1);
+    }
+
+    /// <summary>A chain of cards above a scene: three in a row, and the second row runs back. A card fills when its step is right.</summary>
+    class Ns9Cards
+    {
+        const double Wide = 3.7, High = 1.15, Gap = 0.55;
+        readonly Shape[] cards = new Shape[6], rims = new Shape[6], arrows = new Shape[5]; readonly Sign[] words = new Sign[6]; readonly V3 middle; string[] chain = new string[0];
+        /// <summary>Middle is between the two rows.</summary>
+        public Ns9Cards(Scene scene, V3 middle)
+        {
+            this.middle = middle;
+            for (int i = 0; i < 6; i++) { rims[i] = scene.Shape("94A3B8", 1, true); cards[i] = scene.Shape("FFFFFF", 1, true); words[i] = scene.Label("", 0, 0, 0, 0.4); words[i].Floats = false; if (i < 5) arrows[i] = scene.Shape("F59E0B", 1, true); }
+        }
+        public void Set(string[] chain)
+        {
+            this.chain = chain; int n = chain.Length;
+            for (int i = 0; i < 6; i++)
+            {
+                bool on = i < n; rims[i].Visible = cards[i].Visible = words[i].Visible = on; if (i < 5) arrows[i].Visible = i < n - 1; if (!on) continue;
+                var at = middle + new V3((i < 3 ? i - 1 : 4 - i) * (Wide + Gap), i < 3 ? 0.78 : -0.78, 0); rims[i].Panel(Wide + 0.1, High + 0.1); rims[i].At = at + new V3(0, 0, 0.02); cards[i].Panel(Wide, High); cards[i].At = at; words[i].At = at + new V3(0, 0, -0.03);
+                if (i < n - 1) arrows[i].Set(i == 2 ? new[] { at + new V3(-0.25, -High / 2 - 0.1, -0.04), at + new V3(0.25, -High / 2 - 0.1, -0.04), at + new V3(0, -High / 2 - 0.33, -0.04) }
+                    : i > 2 ? new[] { at + new V3(-Wide / 2 - 0.1, 0.22, -0.04), at + new V3(-Wide / 2 - 0.1, -0.22, -0.04), at + new V3(-Wide / 2 - 0.47, 0, -0.04) } : new[] { at + new V3(Wide / 2 + 0.1, -0.22, -0.04), at + new V3(Wide / 2 + 0.1, 0.22, -0.04), at + new V3(Wide / 2 + 0.47, 0, -0.04) }, new[] { 0, 1, 2 });
+            }
+        }
+        /// <summary>The first cards show their words, and the next one has a question mark.</summary>
+        public void Show(int done)
+        { for (int i = 0; i < chain.Length; i++) { bool on = i < done; words[i].Text = on ? chain[i] : i == done ? "?" : ""; cards[i].Colour = on ? "FEF3C7" : "FFFFFF"; rims[i].Colour = i == done ? "2563EB" : on ? "F59E0B" : "94A3B8"; } }
     }
 }
