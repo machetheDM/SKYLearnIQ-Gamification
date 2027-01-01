@@ -86,9 +86,18 @@ finance `simple-or-compound`, `taxi-loses-value`, `effective-rate`, `money-timel
 `angle-at-centre`, `cyclic-quad-hinges`, `tangent-chord-swing`, `kite-sticks`. Grade 12 exam problems go on the shelf only when
 every part is Grade 11 work; the rest get Grade 11 versions in the portions below.
 
+## How the shelf works
+
+`Core/Lab/Maths/MathsGrades.cs` says which grades' shelves show each Mathematics item. `MathsGrades.Also[11]` lists the Grade 12 items that
+stand on the Grade 11 shelf too; a new item made for Grade 11 alone implements `IMathsGrade` with `Grade => 11`. Every item keeps its
+Grade 12 topic, so stars and mock papers work as before; the Grade 11 page shows each topic under its CAPS Grade 11 name
+(`MathsGrades.Names`). `web/build.sh publish-maths-11` makes `web/dist-maths-11`, the Grade 11 shelf alone. The Grade 11 page has no
+mock papers until step 14. `unity/Checks/MathsGrade11.cs` checks the list, and that no question on the shelf asks Grade 12 work.
+Other grades can add their own entries to `Also` and `Names`.
+
 ## Build order (one portion at a time, tested and pushed)
 
-0. Grade 11 shelf: a grade marker for Mathematics, the checked items above, a publish target and a private preview page.
+0. Grade 11 shelf: a grade marker for Mathematics, the checked items above, a publish target and a private preview page. Done: 41 activities and 39 exam problems. Finance has no Grade 11 exam problem yet (all of Grade 12 use annuities or logarithms), so its star waits for step 12.
 1. Hyperbola with p: asymptotes, the equation from a point, axes of symmetry, transformations, inequalities from the graph.
 2. Parabola and line in turning point form: the equation three ways, the longest vertical distance, Δ for a tangent, k for the number of roots, f/g inequalities.
 3. Exponential with p, and reading two graphs together.

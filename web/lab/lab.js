@@ -28,22 +28,29 @@ const list = items => items.map(i => `<li>${T(i)}</li>`).join("");
 // A page can be for one subject only: <html data-only="Mathematics">.
 const ONLY = document.documentElement.dataset.only || "", SCIENCE = "Physical Sciences";
 let all = [], exam = false, field = ONLY || SCIENCE;
-const fieldOf = e => e.subject === "Mathematics" ? "Mathematics" : SCIENCE;
+// Mathematics has a shelf for each grade. Some Grade 12 items stand on the Grade 11 shelf too, under the name that Grade 11 gives their topic.
+const MATHS = "Mathematics", MATHS11 = "Mathematics Grade 11", isM = f => f === MATHS || f === MATHS11;
+const fieldsOf = e => e.subject === MATHS ? (e.grades || [12]).map(g => g === 11 ? MATHS11 : MATHS) : [SCIENCE];
+const fieldOf = e => { const f = fieldsOf(all.find(a => a.id === e.id) || e); return f.includes(field) ? field : f.includes(ONLY) ? ONLY : f[f.length - 1]; };
+const topicName = t => { const e = field === MATHS11 && all.find(a => a.topic === t && a.topic11); return e ? e.topic11 : t; };
+const fieldName = (f, fields) => f === MATHS && fields.includes(MATHS11) ? "Mathematics Grade 12" : f;
+const labName = () => field === MATHS11 ? "SKYLearnIQ Mathematics Grade 11 lab" : isM(field) ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab";
+const shelfStars = () => JSON.parse(lab.Stars()).filter(s => all.some(e => e.topic === s.topic && fieldsOf(e).includes(field)));      // only the topics of this grade
 let backTo = "";                      // where the button in the header goes
 const turn = to => { for (const id of ["home", "progress", "paper", "lab"]) $(id).hidden = id !== to; $("back").hidden = to === "home"; backTo = ""; clockOn = false; if (to !== "lab") sit = null; $("sitting").hidden = !sit; document.body.classList.toggle("sat", !!sit); };      // the page that shows
 function home() {
-  info = null; turn("home"); const m = field === "Mathematics", stars = m ? JSON.parse(lab.Stars()) : [];
-  $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab";
+  info = null; turn("home"); const m = isM(field), stars = m ? shelfStars() : [];
+  $("name").textContent = labName();
   const names = m ? { All: "All", P1: "Paper 1", P2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
   if (!names[subject]) subject = "All";
-  const fields = ONLY ? [] : [...new Set(all.map(fieldOf))]; $("fields").className = fields.length > 1 ? "fields-on" : "";
-  $("fields").innerHTML = fields.length < 2 ? "" : fields.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === field}">${f}</button>`).join("");
+  const fields = ONLY ? [] : [...new Set(all.flatMap(fieldsOf))]; $("fields").className = fields.length > 1 ? "fields-on" : "";
+  $("fields").innerHTML = fields.length < 2 ? "" : fields.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === field}">${fieldName(f, fields)}</button>`).join("");
   $("sorts").innerHTML = [m ? "Activities" : "Experiments", "Exam problems"].map((n, i) => `<button type="button" id="sort-${i}" data-e="${i}" aria-pressed="${!!i === exam}">${n}</button>`).join("");
   $("papers").innerHTML = Object.entries(names).map(([s, n]) => `<button type="button" id="pick-${s}" data-s="${s}" aria-pressed="${s === subject}">${n}</button>`).join("");
-  const here = all.filter(e => fieldOf(e) === field && (e.kind === "Exam") === exam && (subject === "All" || (m ? "P" + e.paper : e.subject) === subject)), topics = [...new Set(here.map(e => e.topic))];
+  const here = all.filter(e => fieldsOf(e).includes(field) && (e.kind === "Exam") === exam && (subject === "All" || (m ? "P" + e.paper : e.subject) === subject)), topics = [...new Set(here.map(e => e.topic))];
   $("topics").innerHTML = topics.map(t => `<section class="topic">${m ? starred(t, stars) : `<h2>${T(t)}</h2>`}<div class="cards">${here.filter(e => e.topic === t).map(e => `<button type="button" class="card" data-open="${T(e.id)}"><i>${e.name}</i><b>${T(e.title)}</b><span>${T(e.aim)}</span></button>`).join("")}</div></section>`).join("");
   // Other pages of Mathematics have their buttons here, such as mock papers.
-  $("extras").hidden = !m; $("extras").innerHTML = m ? `<button type="button" id="to-progress" data-go="${MINE}">My progress</button><button type="button" id="to-papers" data-go="${MOCK}">Mock papers</button><span>${stars.filter(s => s.earned).length} of ${stars.length} stars earned</span>` : "";
+  $("extras").hidden = !m; $("extras").innerHTML = m ? `<button type="button" id="to-progress" data-go="${MINE}">My progress</button>${field === MATHS11 ? "" : `<button type="button" id="to-papers" data-go="${MOCK}">Mock papers</button>`}<span>${stars.filter(s => s.earned).length} of ${stars.length} stars earned</span>` : "";
 }
 $("extras").onclick = e => { const b = e.target.closest("[data-go]"); if (b) location.hash = b.dataset.go; };
 $("subjects").onclick = e => { const d = e.target.dataset; if (d.f) { field = d.f; subject = "All"; } else if (d.s) subject = d.s; else if (d.e) exam = d.e === "1"; else return; home(); };
@@ -52,10 +59,10 @@ $("back").onclick = () => { location.hash = backTo; };
 
 // ---- one experiment
 async function open(id, seed = 1 + Math.floor(Math.random() * 1e6)) {
-  sit = null; busy = true; info = JSON.parse(lab.Open(id, seed)); exam = info.kind === "Exam"; field = fieldOf(info); shownAt = -1; $("lab").classList.toggle("exam", exam); const m = field === "Mathematics"; $("lab").classList.toggle("mathematics", m);
-  $("back").textContent = exam ? "All exam problems" : m ? "All activities" : "All experiments"; $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab"; $("scene").setAttribute("aria-label", m ? "Scene" : "Laboratory bench");
+  sit = null; busy = true; info = JSON.parse(lab.Open(id, seed)); exam = info.kind === "Exam"; field = fieldOf(info); shownAt = -1; $("lab").classList.toggle("exam", exam); const m = isM(field); $("lab").classList.toggle("mathematics", m);
+  $("back").textContent = exam ? "All exam problems" : m ? "All activities" : "All experiments"; $("name").textContent = labName(); $("scene").setAttribute("aria-label", m ? "Scene" : "Laboratory bench");
   counted = false; const came = !$("progress").hidden || !$("paper").hidden; turn("lab");
-  $("title").innerHTML = T(info.title); $("topic").textContent = `${info.topic}, ${info.name.toLowerCase()}`;
+  $("title").innerHTML = T(info.title); $("topic").textContent = `${topicName(info.topic)}, ${info.name.toLowerCase()}`;
   $("prepare").innerHTML = (exam ? `<div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div>` : `<p>${T(info.aim)}</p>`) + `<h3>What to do</h3><ol>${list(info.method)}</ol>`
     + (info.variables.length ? `<h3>Variables</h3><dl class="facts">${info.variables.map(([k, v]) => `<dt>${T(k)}</dt><dd>${T(v)}</dd>`).join("")}</dl>` : "")
     + (info.safety.length ? `<h3>Safety in a real laboratory</h3><ul>${list(info.safety)}</ul>` : "")
@@ -70,7 +77,7 @@ async function open(id, seed = 1 + Math.floor(Math.random() * 1e6)) {
 }
 function show(t) {
   tab = t;
-  const names = sit ? { questions: "Questions", do: "Scene" } : { prepare: exam ? "Problem" : field === "Mathematics" ? "Start" : "Prepare", do: exam ? "Scene" : field === "Mathematics" ? "Explore" : info.kind === "Demonstration" ? "Watch" : "Experiment", questions: "Questions" };
+  const names = sit ? { questions: "Questions", do: "Scene" } : { prepare: exam ? "Problem" : isM(field) ? "Start" : "Prepare", do: exam ? "Scene" : isM(field) ? "Explore" : info.kind === "Demonstration" ? "Watch" : "Experiment", questions: "Questions" };
   $("tabs").innerHTML = Object.entries(names).map(([k, n]) => `<button type="button" role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k === t}">${n}</button>`).join("");
   for (const k of ["prepare", "do", "questions"]) $(k).hidden = k !== t;
   $("panel").scrollTop = 0;
@@ -82,13 +89,13 @@ const act = (kind, id, value = "") => { lab.Act(kind, String(id), String(value))
 function top(s) {
   const r = JSON.stringify(s.readings); if ($("readings").shown !== r) { $("readings").shown = r; $("readings").innerHTML = s.readings.map(([n, v]) => `<div><dt>${T(n)}</dt><dd>${T(v)}</dd></div>`).join(""); }
   put($("message"), s.message); put($("formula"), s.formula); $("formula").hidden = !s.formula;
-  const o = view.orbit; $("straight").hidden = field !== "Mathematics" || Math.abs(o.yaw) + Math.abs(o.pitch) < 2 && Math.abs(o.zoom - 1) < 0.05;
+  const o = view.orbit; $("straight").hidden = !isM(field) || Math.abs(o.yaw) + Math.abs(o.pitch) < 2 && Math.abs(o.zoom - 1) < 0.05;
 }
 $("straight").onclick = () => { Object.assign(view.orbit, { yaw: 0, pitch: 0, zoom: 1 }); panel(); };
 
 function panel() {
   if (!info) return;
-  const s = JSON.parse(lab.State()); if (s.finished && !counted) { counted = true; if (field === "Mathematics") keepItem(); }
+  const s = JSON.parse(lab.State()); if (s.finished && !counted) { counted = true; if (isM(field)) keepItem(); }
   top(s); if ($("say")) put($("say"), s.message);
   controls(s.controls);
   const key = JSON.stringify([s.rows, s.graph, writing() ? s.questions.map(q => ({ ...q, typed: "" })) : s.questions, s.open, s.full]); if (key === shown) { usesControls(s); return; } shown = key;
@@ -168,7 +175,7 @@ function answers(q, i) {
 }
 function questions(s) {
   if (!s.open) { $("questions").innerHTML = `<p>Record ${s.needed} ${s.needed === 1 ? "row" : "rows"} of results first. You have ${s.rows.length}.</p>`; return; }
-  const texts = {}; $("questions").querySelectorAll("input").forEach(i => { texts[i.id] = i.value; }); const focus = document.activeElement && document.activeElement.id, m = field === "Mathematics";
+  const texts = {}; $("questions").querySelectorAll("input").forEach(i => { texts[i.id] = i.value; }); const focus = document.activeElement && document.activeElement.id, m = isM(field);
   const reread = $("reread") && $("reread").open;
   $("questions").innerHTML = (sit ? `<div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div>${info.sheet.length ? `<details id="reread"${reread ? " open" : ""}><summary>Information sheet</summary><ul>${list(info.sheet)}</ul></details>` : ""}` : exam ? `<details id="reread"${reread ? " open" : ""}><summary>Read the problem again</summary><div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div></details>` : "")
     + s.questions.map((q, i) => `<div class="question"><p${sit ? ` id="ask-${i}" tabindex="-1"` : ""}>${T(q.at) || i + 1 + "."} ${T(q.ask)} <span class="marks">(${q.marks})</span></p>`
@@ -245,21 +252,21 @@ function write(text) {
 }
 function keepItem() {
   readKept(); const text = lab.AddProgress(today()); if (text) write(text);
-  $("live").textContent = `${info.topic}: ${starOf(info.topic).say}` + (keeps ? "" : " " + NOT_KEPT);
+  $("live").textContent = `${topicName(info.topic)}: ${starOf(info.topic).say}` + (keeps ? "" : " " + NOT_KEPT);
 }
 const starOf = topic => JSON.parse(lab.Stars()).find(s => s.topic === topic);
 // The star of a topic: empty, half with one good problem, or full. The words beside it say the same.
 const star = s => { const d = "M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z", half = "M12 2.6v14.8l-5.9 3.2 1.2-6.5L2.5 9.5l6.6-.9z";
   return `<svg class="star" viewBox="0 0 24 24" aria-hidden="true">${s.good ? `<path class="full" d="${s.earned ? d : half}"/>` : ""}<path class="edge${s.good ? " lit" : ""}" d="${d}"/></svg>`; };
-const starred = (t, stars) => { const s = stars.find(s => s.topic === t); return s ? `<div class="starred"><h2>${T(t)}</h2><p>${star(s)}<span>${s.say}</span></p></div>` : `<h2>${T(t)}</h2>`; };
-const starLine = () => { const s = starOf(info.topic); return `<p id="star-line">${star(s)}<span>${T(s.topic)}: ${s.say} <a href="#${MINE}">My progress</a>${keeps ? "" : `<br>${NOT_KEPT}`}</span></p>`; };
+const starred = (t, stars) => { const s = stars.find(s => s.topic === t); return s ? `<div class="starred"><h2>${T(topicName(t))}</h2><p>${star(s)}<span>${s.say}</span></p></div>` : `<h2>${T(topicName(t))}</h2>`; };
+const starLine = () => { const s = starOf(info.topic); return `<p id="star-line">${star(s)}<span>${T(topicName(s.topic))}: ${s.say} <a href="#${MINE}">My progress</a>${keeps ? "" : `<br>${NOT_KEPT}`}</span></p>`; };
 
 function progress(say = "") {
-  info = null; field = "Mathematics"; turn("progress"); $("name").textContent = "SKYLearnIQ Mathematics lab"; $("back").textContent = exam ? "All exam problems" : "All activities";
-  const stars = JSON.parse(lab.Stars()), { done, weak } = JSON.parse(lab.Weak()), item = (id, kind, title) => `<button type="button" class="card" data-open="${T(id)}"><i>${kind}</i><b>${T(title)}</b></button>`;
-  const row = s => `<li>${star(s)}<div><b>${T(s.topic)}</b><span>${s.say}${s.tried && !s.good ? ` Your best score so far is ${s.best}%.` : ""}</span></div></li>`;
+  info = null; field = isM(field) ? field : isM(ONLY) ? ONLY : MATHS; turn("progress"); $("name").textContent = labName(); $("back").textContent = exam ? "All exam problems" : "All activities";
+  const stars = shelfStars(), { done, weak } = JSON.parse(lab.Weak()), item = (id, kind, title) => `<button type="button" class="card" data-open="${T(id)}"><i>${kind}</i><b>${T(title)}</b></button>`;
+  const row = s => `<li>${star(s)}<div><b>${T(topicName(s.topic))}</b><span>${s.say}${s.tried && !s.good ? ` Your best score so far is ${s.best}%.` : ""}</span></div></li>`;
   const next = w => { const did = w.open === w.problem, a = [w.activity, did ? "Activity, to do again" : "First: the activity", w.activityTitle], p = [w.problem, did ? "Now: an exam problem" : "Then: an exam problem", w.problemTitle];
-    return `<li><h4>${T(w.concept)}</h4><p class="soft">${T(w.topic)}</p><p>In “${T(w.from)}”: ${T(w.mistake)}</p><div class="cards">${(did ? [p, a] : [a, p]).filter(x => x[0]).map(x => item(...x)).join("")}</div></li>`; };
+    return `<li><h4>${T(w.concept)}</h4><p class="soft">${T(topicName(w.topic))}</p><p>In “${T(w.from)}”: ${T(w.mistake)}</p><div class="cards">${(did ? [p, a] : [a, p]).filter(x => x[0] && all.some(e => e.id === x[0])).map(x => item(...x)).join("")}</div></li>`; };
   $("progress").innerHTML = `<h2 id="progress-name" tabindex="-1">My progress</h2>`
     + `<p>${keeps ? `Your results stay on this device.${done ? " You can copy a report for your teacher or parent." : ""}` : NOT_KEPT}</p>`
     + (whole ? "" : `<p class="note">Some of your older results could not be read. This page shows the rest.</p>`)
@@ -489,7 +496,7 @@ const route = () => {
   if (clockOn) savePaper();
   const id = location.hash.slice(1), came = !$("progress").hidden ? "to-progress" : !$("paper").hidden || sit ? "to-papers" : ""; $("live").textContent = "";
   if (all.some(e => e.id === id)) open(id);
-  else if (MOCKS.test(id) && all.some(e => e.subject === "Mathematics")) mock(id);
+  else if (MOCKS.test(id) && all.some(e => fieldsOf(e).includes(MATHS)) && ONLY !== MATHS11) mock(id);
   else if (id === MINE && all.some(e => e.subject === "Mathematics")) { clearing = false; readKept(); progress(); $("progress").scrollTop = 0; $("progress-name").focus(); }
   else { home(); if (came && $(came)) $(came).focus(); }
 };
@@ -499,7 +506,7 @@ try {
   const { dotnet } = await import("./framework/dotnet.js");
   const { getAssemblyExports, getConfig } = await dotnet.create();
   lab = (await getAssemblyExports(getConfig().mainAssemblyName)).Host;
-  all = JSON.parse(lab.List()).filter(e => !ONLY || fieldOf(e) === ONLY); view = createLabView($("scene")); readKept(); try { localStorage.setItem(KEY + "-try", "1"); localStorage.removeItem(KEY + "-try"); } catch { keeps = false; } view.onTap = id => { if (tab !== "do" && field !== "Mathematics") show("do"); act("tap", id, "0"); };
+  all = JSON.parse(lab.List()).filter(e => !ONLY || fieldsOf(e).includes(ONLY)); view = createLabView($("scene")); readKept(); try { localStorage.setItem(KEY + "-try", "1"); localStorage.removeItem(KEY + "-try"); } catch { keeps = false; } view.onTap = id => { if (tab !== "do" && field !== "Mathematics") show("do"); act("tap", id, "0"); };
   view.pick = (...a) => info ? lab.Pick(...a) : ""; view.drag = (id, ...a) => { lab.Drag(id, ...a); panel(); if (writing()) soon(400); }; view.written = t => JSON.parse(lab.Written(t)); view.sized = (w, h) => { if (info) lab.View(w, h); };
   await Promise.all(["500 16px Barlow", "700 16px Barlow", "700 16px \"Barlow Condensed\""].map(f => document.fonts.load(f))).catch(() => {});       // labels in the 3D view are painted once
   $("wait").hidden = true; addEventListener("hashchange", route); route(); requestAnimationFrame(frame);
