@@ -29,8 +29,8 @@ const list = items => items.map(i => `<li>${T(i)}</li>`).join("");
 const ONLY = document.documentElement.dataset.only || "", SCIENCE = "Physical Sciences";
 let all = [], exam = false, field = ONLY || SCIENCE;
 // Physical Sciences has a shelf for each grade. Some items stand on both, under the topic of that grade's ATP.
-const SCIENCE11 = "Physical Sciences Grade 11";
-const fieldsOf = e => e.subject === "Mathematics" ? ["Mathematics"] : (e.grades || [12]).map(g => g === 11 ? SCIENCE11 : SCIENCE);
+const SCIENCE11 = "Physical Sciences Grade 11", SCIENCE8 = "Natural Sciences Grade 8";
+const fieldsOf = e => e.subject === "Mathematics" ? ["Mathematics"] : (e.grades || [12]).map(g => g === 8 ? SCIENCE8 : g === 11 ? SCIENCE11 : SCIENCE);
 const fieldOf = e => { const f = fieldsOf(all.find(a => a.id === e.id) || e); return f.includes(field) ? field : f.includes(ONLY) ? ONLY : f[f.length - 1]; };
 const topicOf = e => field === SCIENCE11 && e.topic11 ? e.topic11 : e.topic;
 const fieldName = (f, fields) => f === SCIENCE && fields.includes(SCIENCE11) ? "Physical Sciences Grade 12" : f;
@@ -38,14 +38,15 @@ let backTo = "";                      // where the button in the header goes
 const turn = to => { for (const id of ["home", "progress", "paper", "lab"]) $(id).hidden = id !== to; $("back").hidden = to === "home"; backTo = ""; clockOn = false; if (to !== "lab") sit = null; $("sitting").hidden = !sit; document.body.classList.toggle("sat", !!sit); };      // the page that shows
 function home() {
   info = null; turn("home"); const m = field === "Mathematics", stars = m ? JSON.parse(lab.Stars()) : [];
-  $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : field === SCIENCE11 ? "SKYLearnIQ Physical Sciences Grade 11 lab" : "SKYLearnIQ virtual lab";
-  const names = m ? { All: "All", P1: "Paper 1", P2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
+  $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : field === SCIENCE8 ? "SKYLearnIQ Natural Sciences Grade 8 lab" : field === SCIENCE11 ? "SKYLearnIQ Physical Sciences Grade 11 lab" : "SKYLearnIQ virtual lab";
+  const exams = all.some(e => e.kind === "Exam" && fieldsOf(e).includes(field)); if (!exams) exam = false;      // a new shelf may have no exam problems yet
+  const names = m ? { All: "All", P1: "Paper 1", P2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : field === SCIENCE8 ? { All: "All", Chemistry: "Matter and materials", Physics: "Energy and change" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
   if (!names[subject]) subject = "All";
   const fields = ONLY ? [] : [...new Set(all.flatMap(fieldsOf))]; $("fields").className = fields.length > 1 ? "fields-on" : "";
   $("fields").innerHTML = fields.length < 2 ? "" : fields.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === field}">${fieldName(f, fields)}</button>`).join("");
-  $("sorts").innerHTML = [m ? "Activities" : "Experiments", "Exam problems"].map((n, i) => `<button type="button" id="sort-${i}" data-e="${i}" aria-pressed="${!!i === exam}">${n}</button>`).join("");
+  $("sorts").innerHTML = !exams ? "" : [m ? "Activities" : "Experiments", "Exam problems"].map((n, i) => `<button type="button" id="sort-${i}" data-e="${i}" aria-pressed="${!!i === exam}">${n}</button>`).join("");
   $("papers").innerHTML = Object.entries(names).map(([s, n]) => `<button type="button" id="pick-${s}" data-s="${s}" aria-pressed="${s === subject}">${n}</button>`).join("");
-  const here = all.filter(e => fieldsOf(e).includes(field) && (e.kind === "Exam") === exam && (subject === "All" || (m ? "P" + e.paper : e.subject) === subject)).sort((a, b) => field === SCIENCE11 ? a.order11 - b.order11 : 0), topics = [...new Set(here.map(topicOf))];
+  const here = all.filter(e => fieldsOf(e).includes(field) && (e.kind === "Exam") === exam && (subject === "All" || (m ? "P" + e.paper : e.subject) === subject)).sort((a, b) => field === SCIENCE8 ? a.order8 - b.order8 : field === SCIENCE11 ? a.order11 - b.order11 : 0), topics = [...new Set(here.map(topicOf))];
   $("topics").innerHTML = topics.map(t => `<section class="topic">${m ? starred(t, stars) : `<h2>${T(t)}</h2>`}<div class="cards">${here.filter(e => topicOf(e) === t).map(e => `<button type="button" class="card" data-open="${T(e.id)}"><i>${e.name}</i><b>${T(e.title)}</b><span>${T(e.aim)}</span></button>`).join("")}</div></section>`).join("");
   // Other pages of Mathematics have their buttons here, such as mock papers.
   $("extras").hidden = !m; $("extras").innerHTML = m ? `<button type="button" id="to-progress" data-go="${MINE}">My progress</button><button type="button" id="to-papers" data-go="${MOCK}">Mock papers</button><span>${stars.filter(s => s.earned).length} of ${stars.length} stars earned</span>` : "";
@@ -58,7 +59,7 @@ $("back").onclick = () => { location.hash = backTo; };
 // ---- one experiment
 async function open(id, seed = 1 + Math.floor(Math.random() * 1e6)) {
   sit = null; busy = true; info = JSON.parse(lab.Open(id, seed)); exam = info.kind === "Exam"; field = fieldOf(info); shownAt = -1; $("lab").classList.toggle("exam", exam); const m = field === "Mathematics"; $("lab").classList.toggle("mathematics", m);
-  $("back").textContent = exam ? "All exam problems" : m ? "All activities" : "All experiments"; $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : field === SCIENCE11 ? "SKYLearnIQ Physical Sciences Grade 11 lab" : "SKYLearnIQ virtual lab"; $("scene").setAttribute("aria-label", m ? "Scene" : "Laboratory bench");
+  $("back").textContent = exam ? "All exam problems" : m ? "All activities" : "All experiments"; $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : field === SCIENCE8 ? "SKYLearnIQ Natural Sciences Grade 8 lab" : field === SCIENCE11 ? "SKYLearnIQ Physical Sciences Grade 11 lab" : "SKYLearnIQ virtual lab"; $("scene").setAttribute("aria-label", m ? "Scene" : "Laboratory bench");
   counted = false; const came = !$("progress").hidden || !$("paper").hidden; turn("lab");
   $("title").innerHTML = T(info.title); $("topic").textContent = `${topicOf(info)}, ${info.name.toLowerCase()}`;
   $("prepare").innerHTML = (exam ? `<div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div>` : `<p>${T(info.aim)}</p>`) + `<h3>What to do</h3><ol>${list(info.method)}</ol>`

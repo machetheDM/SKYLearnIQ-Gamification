@@ -2,7 +2,7 @@
 
 The owner asked on 1 January 2027 for a Grade 8 Natural Sciences lab made the same way as the Grade 11 and 12 Physical Sciences
 labs: read the ATP, CAPS and past papers, count how the questions appear, cluster the similar ones, then build. This file holds
-the data and the proposed plan. **Nothing is built until the owner agrees the plan.**
+the data and the plan. The owner chose "Physics and chemistry first" on 1 January 2027.
 
 ## What the ATP and CAPS ask
 
@@ -94,12 +94,15 @@ learners, one year later) and a University of Pretoria article on simple circuit
 - From the memos: a reason without the second point loses a mark, and an angle measured from the mirror is taken for the angle of
   incidence (Free State 2024 sets that trap).
 
-## Proposed order (to agree with the owner)
+## Build order (agreed on 1 January 2027: part A first, then ask the owner before parts B and C)
 
 Part A, physics and chemistry (the June exam and two thirds of November):
 
-0. **Grade 8 shelf**, reusing items that suit it (`series-parallel`, `electrolysis-copper-chloride`, `conservation-of-mass`), with wording for Grade 8.
+0. **Grade 8 shelf**. *Built on 1 January 2027* (`Grades.cs`, `web/build.sh publish-natural-8`). It holds only items made for Grade 8: the
+   Grade 11 and 12 items on the same topics calculate 1/Rp, half-reactions or moles, which this grade doesn't do.
 1. **Circuit builder**: put parts in place, see the symbols draw themselves, add bulbs in series or in parallel, predict, then look.
+   *Built on 1 January 2027*: `circuit-symbols` (draw a described circuit, one mark for each part, then it works) and
+   `bulbs-series-parallel` (investigate bulbs, cells and connections; then predict resistance, current and brightness in that order).
 2. **Light bench**: mirror, glass block, prism, coloured light on coloured objects, with rays to draw and label.
 3. **Particle box**: solid, liquid, gas, heating and cooling, diffusion.
 4. **Atom and element builder**: the first 20 elements, then element, compound or mixture from particle pictures.

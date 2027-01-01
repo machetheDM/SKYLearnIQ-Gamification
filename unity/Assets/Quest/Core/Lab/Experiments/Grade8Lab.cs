@@ -1,0 +1,13 @@
+using System;
+
+namespace Quest.Lab
+{
+    /// <summary>Activities made for Grade 8 Natural Sciences, in the order of the plan in docs/natural-sciences-grade-8-plan.md.</summary>
+    public static class Grade8Lab
+    {
+        public static readonly Func<Experiment>[] All =
+        {
+            () => new CircuitSymbols(), () => new BulbsSeriesParallel()
+        };
+    }
+}

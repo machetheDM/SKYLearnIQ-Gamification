@@ -130,3 +130,12 @@ uses of the chemistry. They are extra.
 
 The exam guidelines say that learners must identify the titration apparatus from a diagram. The labs use the apparatus, but don't
 name it in the scene or ask for the names. This is planned: see `docs/physical-sciences-grade-12-next.md`, item 2.
+
+## Grade 8 Natural Sciences activities
+
+These were built for the Grade 8 lab and stand on its shelf only (see `docs/natural-sciences-grade-8-plan.md`).
+
+| Concept | Where |
+| --- | --- |
+| Circuit symbols, drawing a diagram from a description, what each part does, short circuit | `circuit-symbols` |
+| Bulbs in series and in parallel: resistance, current and brightness; the investigation of bulbs in series | `bulbs-series-parallel` |
