@@ -29,10 +29,12 @@ namespace Quest.Lab
                 () => new GardenBeds(),
                 () => new CutTheSquare(),
                 () => new EquationBalance(),
+                () => new DataStory(),
                 () => new AngleDetective(),
                 () => new TriangleCorners(),
                 () => new BridgeBars(),
                 () => new SheepKraal(),
+                () => new HallChairs(),
             }
         };
     }

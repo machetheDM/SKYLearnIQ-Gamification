@@ -9,13 +9,15 @@ public static partial class LabTests
     // ---- the tower: places come from the props, and the camera is worked out here again, as the screens do it.
     static (V3 T, V3 F, V3 P, V3 Q) Corners(Bench b) { var tower = b.E.Scene.Props.First(p => p.Model.Name == "TrigonometryTower"); var seen = b.E.Scene.Props.Where(p => p.Model.Name == "TrigonometryObserver").ToArray(); return (tower.At + tower["Head"].Move, tower.At, seen[0].At, seen[1].At); }
     static double At(V3 a, V3 v, V3 c) => Math.Atan2(V3.Cross(a - v, c - v).Length, V3.Dot(a - v, c - v)) * 180 / Math.PI;
-    static void Apart(Bench b, string at)
+    static void Apart(Bench b, string at) => Seen(b.E, at, b);
+    /// <summary>The same test as the learner sees it, from any side: every label is on the screen, and no two labels cover each other.</summary>
+    static void Seen(Experiment e, string at, Bench b = null)
     {
         foreach (var (w, h) in new[] { (680.0, 584.0), (390.0, 328.0) })
         {
-            var s = b.E.Scene; s.View(w, h); b.E.Step(0.02); double far = s.Distance * Math.Max(1, 1.25 * h / w), focus = h / 2 / Math.Tan(16 * Math.PI / 180); V3 back = new V3(0, 0, -1).Turned(new V3(s.Pitch, -s.Yaw, 0)), right = new V3(1, 0, 0).Turned(new V3(s.Pitch, -s.Yaw, 0)), up = V3.Up.Turned(new V3(s.Pitch, -s.Yaw, 0)), eye = s.Target + back * far;
+            var s = e.Scene; s.View(w, h); e.Step(0.02); double far = s.Distance * Math.Max(1, 1.25 * h / w), focus = h / 2 / Math.Tan(16 * Math.PI / 180); V3 back = new V3(0, 0, -1).Turned(new V3(s.Pitch, -s.Yaw, 0)), right = new V3(1, 0, 0).Turned(new V3(s.Pitch, -s.Yaw, 0)), up = V3.Up.Turned(new V3(s.Pitch, -s.Yaw, 0)), eye = s.Target + back * far;
             var boxes = s.Signs.Where(x => x.Visible && x.Text != "").Select(x => { var d = x.At - eye; double z = -V3.Dot(d, back), k = focus / z; return (x.Text, x: V3.Dot(d, right) * k, y: V3.Dot(d, up) * k, w: x.Wide / 2 * k, h: x.Size * 0.6 * k); }).ToList();
-            foreach (var c in boxes) Is(Math.Abs(c.x) + c.w < w / 2 + 1 && c.y + c.h < h / 2 + 1 && c.y - c.h > 42 - h / 2, $"{at}{c.Text} is off the screen of {w}"); foreach (var p in s.Props.Where(p => p.Visible && p.Model.Name == "TrigonometryObserver").Select(p => p.At).Concat(s.Props.Any(p => p.Model.Name == "TrigonometryTower") && s.Signs.Any(x => x.Visible && x.Text == "T") ? new[] { Corners(b).T } : new V3[0])) { var d = p - eye; double k = focus / -V3.Dot(d, back); Is(Math.Abs(V3.Dot(d, right) * k) < w / 2 && Math.Abs(V3.Dot(d, up) * k) < h / 2, at + "a corner is off the screen"); }
+            foreach (var c in boxes) Is(Math.Abs(c.x) + c.w < w / 2 + 1 && c.y + c.h < h / 2 + 1 && c.y - c.h > 42 - h / 2, $"{at}{c.Text} is off the screen of {w}"); foreach (var p in s.Props.Where(p => p.Visible && p.Model.Name == "TrigonometryObserver").Select(p => p.At).Concat(b != null && s.Props.Any(p => p.Model.Name == "TrigonometryTower") && s.Signs.Any(x => x.Visible && x.Text == "T") ? new[] { Corners(b).T } : new V3[0])) { var d = p - eye; double k = focus / -V3.Dot(d, back); Is(Math.Abs(V3.Dot(d, right) * k) < w / 2 && Math.Abs(V3.Dot(d, up) * k) < h / 2, at + "a corner is off the screen"); }
             for (int i = 0; i < boxes.Count; i++) for (int j = 0; j < i; j++) { var (c, d) = (boxes[i], boxes[j]); double u = Math.Min(c.x + c.w, d.x + d.w) - Math.Max(c.x - c.w, d.x - d.w), v = Math.Min(c.y + c.h, d.y + d.h) - Math.Max(c.y - c.h, d.y - d.h); Is(u <= 1 || v <= 1, $"{at}{c.Text} and {d.Text} cover each other on a screen of {w}"); }
         }
     }

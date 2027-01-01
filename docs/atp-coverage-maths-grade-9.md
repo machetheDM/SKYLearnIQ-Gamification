@@ -20,6 +20,7 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Algebraic expressions | Words of algebra; like terms; multiplying out; the square of a bracket; expressions that are equal for every x | `garden-beds`, `exam-algebra-kraal` |
 | Algebraic expressions | Common factor, difference of two squares, trinomials with a common factor; algebraic fractions | `cut-the-square`, `exam-algebra-kraal` |
 | Algebraic equations | Linear equations, with fractions and brackets; a product that is zero | `equation-balance` |
+| Algebraic equations | Words that become an equation; an answer that must make sense | `exam-equations-hall` |
 | Algebraic equations | Factorising a trinomial; a product that is zero; quadratic equations by factors | `algebra-tiles` |
 | Graphs | Gradient and intercepts; the equation of a line; horizontal and vertical lines; stories told by a graph | `line-graphs`\* |
 
@@ -31,7 +32,7 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Geometry of 2D shapes | Angles of a triangle, exterior angle, isosceles and equilateral triangles; x from the angles of a triangle; reasons | `triangle-corners`, `exam-angles-footbridge` |
 | Geometry of 2D shapes | Properties of quadrilaterals; congruent and similar triangles | `twin-triangles`\* |
 | Area, perimeter and Pythagoras | Perimeter and area of polygons and circles; Pythagoras; doubling a length | `measure-shapes`\* |
-| Data handling | Collecting, grouping and showing data; mean, median, mode, range; outliers; scatter plots | `data-story`\* |
+| Data handling | Collecting, grouping and showing data; mean, median, mode, range; outliers; scatter plots | `data-story` |
 | Probability | Relative frequency and probability; two dice; compound events with tables and trees | `many-tries` |
 | 3D objects, surface area and volume | Nets; prisms and cylinders; capacity | `nets-and-solids`\* |
 | Transformation geometry | Translation, reflection and rotation with coordinates; enlargement and reduction | `move-the-shape`\* |

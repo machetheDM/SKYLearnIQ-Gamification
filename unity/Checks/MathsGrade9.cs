@@ -14,7 +14,7 @@ public static partial class LabTests
             {
                 for (int seed = 1; seed <= 12; seed++)
                 {
-                    var e = make(); e.Start(seed); Fits(e, "at the start"); Apart(e, "at the start");
+                    var e = make(); e.Start(seed); Fits(e, "at the start"); Clear9(e, "at the start");
                     foreach (var q in e.Questions)
                     {
                         if (q.Gaps != null && q.Gaps.Heads.Last() == "Reason")
@@ -22,8 +22,8 @@ public static partial class LabTests
                             foreach (var g in q.Gaps.All.Where((g, i) => q.Gaps.Rows.Any(row => Gaps.Columns(row).Last() == $"[{i}]"))) foreach (var o in g.Options) Is(Grade9Reason.Accepted(o), $"{e.Id}: '{o}' isn't a reason of Grade 9");
                             foreach (var row in q.Gaps.Rows) { string r = Gaps.Columns(row).Last(); Is(r == "" || r.StartsWith("[") || Grade9Reason.Accepted(r), $"{e.Id}: '{r}' isn't a reason of Grade 9"); }
                         }
-                        q.Show?.Invoke(); for (int i = 0; i < 60; i++) e.Step(0.05); Whole(e, "after Show"); Apart(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept);
-                        Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 60; i++) e.Step(0.05); Whole(e, "after Prove"); Apart(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
+                        q.Show?.Invoke(); for (int i = 0; i < 60; i++) e.Step(0.05); Whole(e, "after Show"); Clear9(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept);
+                        Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 60; i++) e.Step(0.05); Whole(e, "after Prove"); Clear9(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
                     }
                     if (e is MathsActivity) Is(e.Total >= 8 && e.Total <= 16 && e.Questions.Count >= 4 && e.Questions.Count <= 8, $"{e.Id}: {e.Questions.Count} questions for {e.Total} marks");
                 }
@@ -185,8 +185,34 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("exam-equations-hall: a search through the sentences finds the same answers", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("exam-equations-hall", seed); var p = ((ExamProblem)b.E).Problem; double Model(string c) => Expr.Read(b.Q(c).Reply.Model).Value; var n1 = NumbersList(p[1]); var n2 = NumbersList(p[2]); var n3 = NumbersList(p[3]);
+                int x = Enumerable.Range(1, 200).Single(v => v + v + n1[1] + 2 * v == n1[0]); Close(Model("Solve a linear equation"), x, 0, "x"); Close(Model("Answer the question that is asked"), 2 * x, 0, "third row"); int w = Enumerable.Range(1, 60).Single(v => v * (v + n2[1]) == n2[0]); Close(Model("An area that leads to a quadratic equation"), w, 0, "width");
+                int adults = Enumerable.Range(0, (int)n3[0] + 1).Single(v => v * n3[2] + (n3[0] - v) * n3[3] == n3[1]); Close(Model("One letter for two unknown numbers"), adults, 0, "adults"); var q = b.Q("Turn words into an equation"); foreach (var ok in new[] { $"4x + {n1[1]} = {n1[0]}", $"{n1[0]} = x + x + {n1[1]} + 2x", $"4x = {n1[0] - n1[1]}" }) Is(q.Reply.Judge(ok).Is == Judged.Right, ok);
+                b.Set("first", x); b.Wait(0.05); Is(b.E.Scene.Props.Count(c => c.Visible && c.Model.Name == "ProbabilityChair") == n1[0], "the chairs in the scene are all the chairs");
+            }
+        });
+        yield return ("data-story: the last ball is the median, the level beam shows the mean, and a far ball moves only the mean", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("data-story", seed); var x = NumbersList(b.E.Readings[0].Value().Replace("\u00a0", " ")).OrderBy(v => v).ToArray(); Is(x.Length == 9, "nine values"); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "not before one ball is left");
+                for (int i = 0; i < 4; i++) b.Press("take"); Is(!b.E.Controls.First(c => c.Id == "take").Visible(), "the last ball stays"); b.E.Record(); Close(b.E.Table.Rows[0][2].Number, x[4], 0, "median");
+                b.Press("next"); b.E.Record(); Is(b.E.Table.Rows.Count == 1, "not before the beam is level"); double at = x.Average(); b.Set("pivot", at); b.Wait(3); b.E.Record(); Close(b.E.Table.Rows[1][1].Number, at, 1e-9, "mean");
+                b.Press("next"); b.E.Record(); Is(b.E.Table.Rows.Count == 2, "not before the ball is far"); b.Set("value", 20); b.Wait(1); b.E.Record(); Close(b.E.Table.Rows[2][1].Number, at + (20 - x[8]) / 9, 1e-9, "the mean moves"); Close(b.E.Table.Rows[2][2].Number, x[4], 0, "the median stays"); Is(b.E.QuestionsOpen, "open");
+                double Model(string c) => Expr.Read(b.Q(c).Reply.Model.Replace(",", ".")).Value; double[] After(string c, string from) { var q = b.Q(c).Ask.Replace("\u00a0", " "); return NumbersList(q.Substring(q.IndexOf(from) + from.Length)).ToArray(); }
+                var w = After("Mean", "school"); Is(w.Length == 8, "eight values"); Array.Sort(w); Close(Model("Mean"), w.Sum() / 8, 1e-9, "mean"); Close(Model("Median"), (w[3] + w[4]) / 2, 1e-9, "median"); Close(Model("Range"), w[7] - w[0], 1e-9, "range");
+                var t = Regex.Matches(b.Q("Mean with negative numbers").Ask.Split("were")[1].Replace('\u2212', '-'), @"-?\d+").Cast<Match>().Select(m => double.Parse(m.Value)).ToArray(); Close(Model("Mean with negative numbers"), t.Average(), 1e-9, "temperatures");
+                var m5 = After("Find a value from the mean", "tests is"); Close((m5.Skip(1).Take(4).Sum() + Model("Find a value from the mean")) / 5, m5[0], 1e-9, "fifth mark");
+                var f = After("Mean from a frequency table", "have."); Is(f[0] + f[2] + f[4] + f[6] == 20, "20 learners"); Close(Model("Mean from a frequency table"), (f[2] * f[3] + f[4] * f[5] + f[6] * f[7]) / 20, 1e-9, "frequency table");
+            }
+        });
     }
 
+    static void Clear9(Experiment e, string when) { if (e.Scene.Pitch > 15 && e.Scene.Pitch < 80) Seen(e, $"{e.Id} seed {e.Seed} {when}: "); else Apart(e, when); }
     static double Exact9(string degrees) => double.Parse(degrees.TrimEnd('°'));
     static bool Inside(string at, bool up) => at == "G" ? !up : up;
     /// <summary>Where the number of an angle stands on the map, from its sign in the scene: left or right of the road, and above or below the street.</summary>
