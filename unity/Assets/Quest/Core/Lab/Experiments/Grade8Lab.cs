@@ -10,7 +10,9 @@ namespace Quest.Lab
             () => new CircuitSymbols(), () => new BulbsSeriesParallel(), () => new LightRays(), () => new LightColours(),
             () => new ParticleStates(), () => new Diffusion(),
             () => new AtomBuilder(), () => new ElementCompoundMixture(),
-            () => new DensityFloat(), () => new ExpansionPressure()
+            () => new DensityFloat(), () => new ExpansionPressure(),
+            () => new StaticBalloon(), () => new CurrentEffects(),
+            () => new AtomsRearranged(), () => new InvestigationTrainer(), () => new WordsMatter(), () => new WordsEnergy()
         };
     }
 }

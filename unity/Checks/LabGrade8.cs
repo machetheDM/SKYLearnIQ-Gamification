@@ -138,5 +138,37 @@ public static partial class LabTests
             b.Pick("kind", ExpansionPressure.Kinds[1]).Set("heat", 80).Wait(5); Is(!e.Popped, "the lid stays on"); b.Record().Set("heat", 110).Wait(5); Is(e.Popped, "the lid flies off"); b.Record().Press("lid").Set("gas", 20).Wait(0.2); Is(e.Popped, "more gas opens it too"); Is(b.AnswerAll() == b.E.Total, "full marks");
             b.Pick("kind", ExpansionPressure.Kinds[2]); for (int k = 0; k < 4; k++) { e.Make(k); WalkTrail(b, e.Trail, "expansion " + k); b.Wait(4); Is(k > 1 ? e.Popped : e.Through, "the scene shows it " + k); }
         });
+        yield return ("static-balloon: only electrons move, a charged balloon sticks, and every scene can be explained", () =>
+        {
+            var b = new Bench("static-balloon", 2); var e = (StaticBalloon)b.E; b.Press("near").Wait(4); Is(!e.Sticks, "a neutral balloon does not stick"); b.Press("back").Set("rubs", 2).Wait(3).Press("near").Wait(4); Is(!e.Sticks, "too little charge"); b.Press("back").Set("rubs", 6).Wait(3).Press("near").Wait(4); Is(e.Sticks && b.Read("Charge") == "6 more −", b.Read("Charge"));
+            b.Press("back").Pick("pair", StaticBalloon.Pairs[1]).Set("rubs", 5).Wait(3).Press("near").Wait(4); Is(e.Sticks && b.Read("Charge") == "5 more +", b.Read("Charge"));
+            b.Pick("kind", StaticBalloon.Kinds[1]); foreach (var (l, r, push) in new[] { (0, 0, 1), (2, 2, 1), (0, 2, -1), (2, 0, -1), (1, 1, 0), (1, 2, -1), (0, 1, -1) }) { b.Pick("one", StaticBalloon.Charges[l]).Pick("two", StaticBalloon.Charges[r]).Wait(3); Is(e.Push == push && Math.Sign(Math.Round(e.Swing, 2)) == push, $"{l} {r}: {e.Swing}"); }
+            b.Pick("kind", StaticBalloon.Kinds[2]).Press("storm").Wait(5); Is(e.Struck, "lightning"); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", StaticBalloon.Kinds[3]); for (int s = 0; s < 12; s++) { e.Make(s % 4); WalkTrail(b, e.Trail, "static " + s); b.Wait(4); if (s % 4 < 2) Is(e.Sticks, "it sticks"); if (s % 4 == 3) Is(e.Struck, "struck"); }
+        });
+        yield return ("current-effects: turns, current and iron make the magnet stronger, and every effect can be explained", () =>
+        {
+            for (int s = 1; s < 5; s++)
+            {
+                var b = new Bench("current-effects", s); var e = (CurrentEffects)b.E; b.Set("amps", 3).Wait(5); Is(e.Warm > 750, "red hot " + e.Warm); b.Pick("kind", CurrentEffects.Kinds[1]).Set("amps", 2); foreach (int t in new[] { 10, 20, 40 }) b.Set("turns", t).Wait(1).Record(); b.Set("amps", 3).Record(); Is(string.Join(" ", b.E.Table.Numbers("Paper clips")) == "2 4 8 12", string.Join(" ", b.E.Table.Numbers("Paper clips")));
+                b.Pick("core", CurrentEffects.Cores[1]).Record(); Is(b.E.Table.Rows[4][3].Number == 0, "wood"); b.Pick("kind", CurrentEffects.Kinds[2]).Set("amps", 2).Wait(5); Is(e.Plated > 0.3, "copper"); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", CurrentEffects.Kinds[3]); for (int k = 0; k < 4; k++) { e.Make(k); WalkTrail(b, e.Trail, "effect " + k); b.Wait(1); }
+            }
+        });
+        yield return ("atoms-rearranged: no atom is made or lost, and every reaction and change can be explained", () =>
+        {
+            var b = new Bench("atoms-rearranged", 2); var e = (AtomsRearranged)b.E; foreach (var r in AtomsRearranged.All) { Is(AtomsRearranged.Count(r.Left).SequenceEqual(AtomsRearranged.Count(r.Right)), r.Name); b.Pick("which", r.Name).Press("react").Wait(3); Is(e.Done == 1, "it finished"); b.Press("before"); } Is(b.AnswerAll() == b.E.Total, "full marks");
+            b.Pick("kind", AtomsRearranged.Kinds[1]); for (int r = 0; r < 4; r++) { e.Make(r); WalkTrail(b, e.Trail, AtomsRearranged.All[r].Name); b.Wait(2); } b.Pick("kind", AtomsRearranged.Kinds[2]); for (int c = 0; c < AtomsRearranged.Changes.Length; c++) { e.Judge(c); WalkTrail(b, e.Trail, AtomsRearranged.Changes[c].what); b.Wait(0.1); }
+        });
+        yield return ("investigation-trainer: every investigation goes from its question to its conclusion", () =>
+        {
+            for (int s = 1; s < 4; s++) { var b = new Bench("investigation-trainer", s); var e = (InvestigationTrainer)b.E; Is(b.AnswerAll() == b.E.Total, "full marks"); for (int i = 0; i < InvestigationTrainer.All.Length; i++) { e.Make(i); b.Wait(0.1); WalkTrail(b, e.Trail, InvestigationTrainer.All[i].Ask); b.Press("new"); Is(!e.Trail.Finished, "another"); } }
+        });
+        yield return ("grade 8 words: every word has one meaning, and every round can be finished", () =>
+        {
+            foreach (var id in new[] { "words-matter", "words-energy" })
+            {
+                var b = new Bench(id, 3); var e = (Grade8Words)b.E; var all = Enumerable.Range(0, e.GroupCount).SelectMany(g => e.Words(g)).ToArray(); Is(all.Select(w => w.word).Distinct().Count() == all.Length && all.Select(w => w.meaning).Distinct().Count() == all.Length, "no word twice"); Is(b.AnswerAll() == b.E.Total, "full marks");
+                for (int g = 0; g < e.GroupCount; g++) for (int r = 0; r < 4; r++) { e.Make(g); WalkTrail(b, e.Trail, $"{id} {g}"); }
+            }
+        });
     }
 }

@@ -116,6 +116,7 @@ Part A, physics and chemistry (the June exam and two thirds of November):
 5. **Density, expansion and gas pressure**: float or sink, ball and ring, the tin whose lid pops off.
    *Built on 1 January 2027*: `density-float` and `expansion-pressure` (ball and ring, tin of gas).
 6. **Static electricity**: rub, see electrons move, balloon and neutral wall.
+   *Built on 1 January 2027*: `static-balloon` (rub and hold near a wall, two balls, lightning).
 7. **Effects of a current**: heating, electromagnet, copper chloride.
 8. **Chemical reactions**: the same atoms, joined in new ways.
 9. **Investigation trainer** and **words drill** for Terms 2 and 3.

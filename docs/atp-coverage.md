@@ -147,3 +147,8 @@ These were built for the Grade 8 lab and stand on its shelf only (see `docs/natu
 | Elements, compounds and mixtures from particle pictures, and how each can be broken down or separated | `element-compound-mixture` |
 | Mass, volume and density; floating and sinking; why ice floats | `density-float` |
 | Expansion and contraction of a solid; the pressure of a gas and temperature, amount and volume | `expansion-pressure` |
+| Charging by rubbing, a charged balloon and a neutral wall, forces between charges, lightning and safety | `static-balloon` |
+| The heating, magnetic and chemical effects of a current; fuses; the investigation of an electromagnet | `current-effects` |
+| Reactants and products, atoms rearranged, word equations, chemical and physical change | `atoms-rearranged` |
+| Variables, fair test, table, line or bar graph and conclusion, in eight investigations | `investigation-trainer` |
+| The words of Term 2 and of Term 3, in both directions | `words-matter`, `words-energy` |
