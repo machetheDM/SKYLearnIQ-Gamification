@@ -124,7 +124,7 @@ namespace Quest.Lab
                 while (true)
                 {
                     if (Take("·") || Take("×")) e = Times(e, Signed());
-                    else if (Take("/") || Take(":")) e = new Expr("/", e, Signed());
+                    else if (Take("/") || Take(":") || Take("÷")) e = new Expr("/", e, Signed());
                     else if (Starts) e = Times(e, Power());
                     else return e;
                 }

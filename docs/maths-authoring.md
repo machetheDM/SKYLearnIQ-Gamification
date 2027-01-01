@@ -47,7 +47,7 @@ labels in the scene, table headings and slider names. Learners type the same lan
 | `1/2 x` | ½ and then x | `sqrt(x+1)`, `root(3 ; x)` | roots |
 | `sum_(k=1)^(n) (2k+1)` | sigma | `lim_(h->0) (f(x+h) - f(x))/h` | a limit |
 | `f'(x)`, `f^-1(x)`, `(dy)/(dx)` | derivatives, inverse | `hat(A)_1`, `A hat(B) C`, `bar(x)` | angles, a mean |
-| `AB \|\| CD`, `AB perp CD`, `tri ABC \|\|\| tri DEF`, `==` | ∥ ⊥ ⫴ ≡ | `<= >= != +- ->` | ≤ ≥ ≠ ± → |
+| `AB \|\| CD`, `AB perp CD`, `tri ABC \|\|\| tri DEF`, `==` | ∥ ⊥ ⫴ ≡ | `<= >= != +- -: ->` | ≤ ≥ ≠ ± ÷ → |
 | `theta alpha beta pi Delta`, `30°`, `oo`, `RR`, `ZZ`, `elem` | letters and signs | `2 * 3^x`, `(2 ; -3)`, `"or"` | a product dot, a point, words |
 | `col(DC2626 ; a)` | one part in a colour | | |
 

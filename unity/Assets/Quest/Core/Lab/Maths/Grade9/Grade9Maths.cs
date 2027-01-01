@@ -26,6 +26,7 @@ namespace Quest.Lab
             PastPaper = @"(GEC|Gauteng November|Eastern Cape November) 20\d\d( P[12])?",
             Items = new Func<Experiment>[]
             {
+                () => new IntegerSteps(),
                 () => new PatternBuilder(),
                 () => new GardenBeds(),
                 () => new CutTheSquare(),

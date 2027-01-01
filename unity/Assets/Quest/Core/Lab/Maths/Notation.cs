@@ -253,7 +253,7 @@ namespace Quest.Lab
                 switch (s)
                 {
                     case "−": case "+": case "±": return new Sym { Text = s, Gap = first ? Gap.Plain : Gap.Binary };
-                    case "·": case "×": case "∪": case "∩": return new Sym { Text = s, Gap = s == "·" ? Gap.Plain : Gap.Binary };
+                    case "·": case "×": case "÷": case "∪": case "∩": return new Sym { Text = s, Gap = s == "·" ? Gap.Plain : Gap.Binary };
                     case "=": case "<": case ">": case "≤": case "≥": case "≠": case "≈": case "≡": case "→": case "⇒": case "⇔": case "∈": case "∉": case "∥": case "⊥": case "≅": case "∴": return new Sym { Text = s, Gap = Gap.Relation };
                     case "⫴": return new Sym { Text = "|||", Gap = Gap.Relation };
                     case ";": case ",": case ":": return new Sym { Text = s, Gap = Gap.Punctuation };

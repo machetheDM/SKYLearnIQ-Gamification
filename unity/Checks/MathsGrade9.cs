@@ -293,6 +293,26 @@ public static partial class LabTests
                 Close(Model("The next figure"), t[3], 0, "4 tables"); Close(Model("A term far away"), rt.At(_ => NumbersList(b.Q("A term far away").Ask)[0]), 0, "far"); double people = NumbersList(b.Q("Use the rule backwards").Ask)[0]; int need = Enumerable.Range(1, 200).First(n => rt.At(_ => n) >= people); Close(Model("Use the rule backwards"), need, 0, "enough"); double k = NumbersList(b.Q("The difference between two rules").Ask)[0]; Close(Model("The difference between two rules"), ra.At(_ => k) - rt.At(_ => k), 0, "more");
             }
         });
+        yield return ("integer-steps: the counters left over are the number on the line, and only the step that was asked is recorded", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("integer-steps", seed); var e = b.E;
+                for (int round = 0; round < 4; round++)
+                {
+                    int from = (int)NumbersSigned(e.Readings[0].Value())[0], to = (int)NumbersSigned(e.Readings[1].Value())[0]; bool take = e.Message.Contains("TAKE AWAY"), many = e.Message.Contains("two or more"), add = e.Message.Contains("only ADD"); int good = 0; (string, string, int, int) right = default;
+                    foreach (var act in new[] { "Add", "Take away" }) foreach (var what in new[] { "yellow (+1)", "red (−1)" }) for (int g = 1; g <= 4; g++) for (int k = 1; k <= 12; k++)
+                    {
+                        b.Pick("act", act); b.Pick("what", what); b.Set("groups", g).Set("each", k); b.Press("do"); if (!e.Controls.First(c => c.Id == "undo").Visible()) { Is(g * k > 12, $"{g} times {k}"); continue; } b.Wait(0.02);
+                        int after = from + (act == "Add" ? 1 : -1) * (what[0] == 'y' ? 1 : -1) * g * k; var left = e.Scene.Signs.Where(x => x.Visible && (x.Text.EndsWith(" yellow") || x.Text.EndsWith(" red"))).ToDictionary(x => x.Text.Split(' ')[1], x => int.Parse(x.Text.Split(' ')[0])); Is(left["yellow"] - left["red"] == after, $"{act} {g} x {k} {what} from {from}: {left["yellow"]} and {left["red"]}");
+                        var f = e.Formula().Trim('`').Split('='); Close(Expr.Read(f[0]).Value, after, 1e-9, e.Formula()); Close(Expr.Read(f[1]).Value, after, 1e-9, e.Formula()); bool fits = after == to && (!take || act == "Take away") && (!add || act == "Add") && (!many || g > 1); if (fits) { good++; right = (act, what, g, k); } else { e.Record(); Is(e.Table.Rows.Count == round, "not this step"); MathsText("hint", e.Message); } b.Press("undo");
+                    }
+                    Is(good > 0, "the round can be done"); b.Pick("act", right.Item1); b.Pick("what", right.Item2); b.Set("groups", right.Item3).Set("each", right.Item4); b.Press("do"); e.Record(); Is(e.Table.Rows.Count == round + 1, e.Message); if (round < 3) b.Press("next");
+                }
+                Is(e.QuestionsOpen, "open"); foreach (var q in e.Questions.Where(q => q.Ask.Contains("Calculate"))) { string text = Regex.Match(q.Ask, "`([^`]+)`").Groups[1].Value; Close(Expr.Read(q.Reply.Model).Value, Expr.Read(text).Value, 1e-9, q.Ask); }
+                var w = NumbersSigned(b.Q("Negative numbers in a story").Ask); double temperature = w[0]; for (int i = 0; i < w[3 - 1 + (w.Length > 4 ? 1 : 0)]; i++) temperature -= w[w.Length - 1]; Close(Expr.Read(b.Q("Negative numbers in a story").Reply.Model).Value, temperature, 1e-9, b.Q("Negative numbers in a story").Ask + string.Join(",", w));
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
