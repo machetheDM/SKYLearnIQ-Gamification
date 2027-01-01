@@ -1,6 +1,6 @@
 # What covers each topic of the Grade 8 Mathematics ATP (2027)
 
-An item's id stands in ` signs. A test checks that every item has a place here and that every id exists. Topics without an id are not built yet.
+An item's id stands in ` signs. A test checks that every item has a place here and that every id exists.
 
 | Term | Topic of the ATP | Activities | Exam problems |
 | --- | --- | --- | --- |
@@ -16,3 +16,7 @@ An item's id stands in ` signs. A test checks that every item has a place here a
 | 3 | Data handling: collect, organise (tally, stem-and-leaf, grouped), mean, median, mode, range, bar graphs and histograms, report; probability and relative frequency | `g8-fair-share`, `g8-marble-bag` | `exam-g8-goal-scores`, `exam-g8-travel-survey` |
 | 3 | Geometry of straight lines: angles on a line, vertically opposite, corresponding, alternate and co-interior angles, with reasons | `g8-crossing-lines`, `g8-parallel-streets`, `g8-angle-hunt` | `exam-g8-bridge-angles`, `exam-g8-park-paths` |
 | 3 | Geometry of 2D shapes: triangles, quadrilaterals, sums of angles, congruent and similar figures | `g8-torn-corners`, `g8-two-sticks`, `g8-size-copies` | `exam-g8-kite-frame`, `exam-g8-loading-ramps` |
+| 4 | Theorem of Pythagoras: squares on the sides, finding a side, surd form, testing for a right angle | `g8-squares-on-sides` | `exam-g8-mast-cables` |
+| 4 | Area and perimeter of 2D shapes: rectangles, triangles, polygons in parts, circles, units | `g8-cut-and-slide`, `g8-circle-slices` | `exam-g8-round-pond`, `exam-g8-wall-to-paint` |
+| 4 | Surface area and volume of 3D objects: cubes, rectangular and triangular prisms, nets, capacity | `g8-unfold-box`, `g8-fill-the-box` | `exam-g8-school-tent` |
+| 4 | Transformation geometry: translate, reflect in an axis, rotate around the origin, enlarge and reduce | `g8-move-the-shape` | `exam-g8-flag-moves` |
