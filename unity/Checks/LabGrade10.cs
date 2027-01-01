@@ -396,5 +396,83 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("vectors-in-line: the resultant is the sum with signs, the distance adds sizes, and every step has one right answer", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("vectors-in-line", seed); var e = (VectorsInLine)b.E;
+                foreach (var kind in VectorsInLine.Kinds)
+                    for (int round = 0; round < 3; round++)
+                    {
+                        if (round == 0) b.Pick("kind", kind); else b.Press("new");
+                        Is(e.Resultant != 0 && e.Parts.Any(p => p > 0) && e.Parts.Any(p => p < 0) && (e.KindNow == 0 || e.Parts.Count == 2), kind + ": vectors both ways");
+                        Is(Math.Abs(e.Distance - e.Parts.Sum(Math.Abs)) < 1e-9 && e.Distance > Math.Abs(e.Resultant), "distance is more than the displacement");
+                        while (!e.Solved)
+                        {
+                            var m = e.Steps[e.Done]; Is(m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": the choices differ: " + string.Join(" | ", m.Options));
+                            var c = e.Controls.OfType<LabChoice>().First(x => x.Id == "pick");
+                            for (int i = 0; i < m.Options.Length; i++) if (i != m.Right) { c.Index = i; b.Press("check"); Is(e.Done == e.Steps.IndexOf(m) && m.Help[i] != "", m.Ask + ": a wrong choice gets help"); }
+                            c.Index = m.Right; b.Press("check");
+                        }
+                        var last = e.Steps.Last(); string dir = last.Options[last.Right];
+                        Is(dir.Contains(Quest.Text.Num(Math.Abs(e.Resultant))) && dir.EndsWith(e.KindNow == 0 ? (e.Resultant > 0 ? "right" : "left") : (e.Resultant > 0 ? "east" : "west")), "the direction follows the sign: " + dir);
+                        b.Record();
+                    }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept + " is positive"); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
+        yield return ("definitions-drill-10: every definition is a Grade 10 topic with a blank for each gap, and both papers can be finished", () =>
+        {
+            foreach (var d in DefinitionsDrill10.All)
+            {
+                Is(Grades.Grade10Topics.Contains(d.Topic), d.Term + ": a Grade 10 topic");
+                Is(d.Text.Split('{').Length - 1 == d.Blanks.Length, d.Term + ": one blank for each gap");
+                foreach (var bl in d.Blanks) Is(bl.Wrong.Length >= 2 && bl.Wrong.All(w => w.help != "" && w.text != bl.Right), d.Term + ": wrong words with help");
+            }
+            Is(DefinitionsDrill10.All.Select(d => d.Term).Distinct().Count() == DefinitionsDrill10.All.Length, "each term once");
+            Is(DefinitionsDrill10.All.Count(d => d.Paper == 1) >= 10 && DefinitionsDrill10.All.Count(d => d.Paper == 2) >= 10, "both papers");
+            for (int seed = 1; seed <= 3; seed++)
+                foreach (var paper in DefinitionsDrill10.Papers.Skip(1))
+                {
+                    var b = new Bench("definitions-drill-10", seed); var e = (DefinitionsDrill10)b.E; b.Pick("paper", paper);
+                    var seen = new HashSet<string>();
+                    for (int n = 0; n < DefinitionsDrill10.All.Length; n++)
+                    {
+                        var d = e.Now; Is(paper.StartsWith("Paper " + d.Paper), d.Term + ": the paper chosen"); seen.Add(d.Term);
+                        foreach (var m in e.Steps.ToList())
+                        {
+                            for (int j = 0; j < m.Options.Length; j++) Is((e.Help(j) == "") == (j == m.Right), $"{d.Term} {j}");
+                            b.Pick("pick", m.Options[(m.Right + 1) % m.Options.Length]).Press("check"); b.Pick("pick", m.Options[m.Right]).Press("check");
+                        }
+                        Is(e.Solved && !e.Shown().Contains("___"), d.Term + ": complete");
+                        b.Press("next");
+                    }
+                    Is(seen.Count == DefinitionsDrill10.All.Count(x => paper.StartsWith("Paper " + x.Paper)), "every definition of the paper comes up");
+                }
+            for (int seed = 1; seed <= 5; seed++) { var b = new Bench("definitions-drill-10", seed); Is(b.AnswerAll() == b.E.Total, "full marks"); }
+        });
+        yield return ("classify-matter: two of each kind come up, a wrong kind gets help, and every substance can be sorted and recorded", () =>
+        {
+            Is(Enumerable.Range(0, 4).All(k => ClassifyMatter.Items.Count(i => i.kind == k) >= 4), "at least four of each kind");
+            Is(ClassifyMatter.Items.Select(i => i.name).Distinct().Count() == ClassifyMatter.Items.Length, "each substance once");
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("classify-matter", seed); var e = (ClassifyMatter)b.E;
+                for (int round = 0; round < 3; round++)
+                {
+                    if (round > 0) b.Press("new");
+                    Is(e.Steps.Count == 8 && Enumerable.Range(0, 4).All(k => e.Steps.Count(m => m.Right == k) == 2), "two of each kind");
+                    while (!e.Solved)
+                    {
+                        var m = e.Steps[e.Done]; var c = e.Controls.OfType<LabChoice>().First(x => x.Id == "pick");
+                        for (int i = 0; i < 4; i++) if (i != m.Right) { c.Index = i; b.Press("check"); Is(e.Done == e.Steps.IndexOf(m) && m.Help[i] != "", m.Ask + ": a wrong kind gets help"); }
+                        c.Index = m.Right; b.Press("check"); b.Wait(0.05);
+                    }
+                }
+                Is(e.Table.Rows.Count >= 16 && e.Table.Rows.All(r => ClassifyMatter.Classes[ClassifyMatter.Items.First(i => i.name == r[0].Text).kind] == r[1].Text), "the sorted substances are recorded with their kinds");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
     }
 }
