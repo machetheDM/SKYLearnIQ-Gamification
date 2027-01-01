@@ -278,5 +278,34 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("touching-spheres: charge is conserved, the electrons counted and their direction agree, and every step has one right answer", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("touching-spheres", seed); var e = (TouchingSpheres)b.E;
+                foreach (var kind in TouchingSpheres.Kinds)
+                {
+                    b.Pick("kind", kind);
+                    Is(Math.Abs(2 * e.Q1 - e.QA - e.QB) < 1e-9 && e.Q1 == Math.Round(e.Q1), "A and B share the total equally, in whole nC");
+                    if (e.KindNow == 2) Is(Math.Abs(2 * e.Q2 - e.Q1 - e.QC) < 1e-9 && e.Q2 == Math.Round(e.Q2), "B and C share");
+                    Is(!e.Touched, "not touched yet"); b.Press("touch"); for (int k = 0; k < 200 && !e.Touched; k++) b.Wait(0.05); Is(e.Touched, "touched and separated");
+                    while (!e.Solved)
+                    {
+                        var m = e.Steps[e.Done]; Is(m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": the choices differ: " + string.Join(" | ", m.Options));
+                        var c = e.Controls.OfType<LabChoice>().First(x => x.Id == "pick");
+                        for (int i = 0; i < m.Options.Length; i++) if (i != m.Right) { c.Index = i; b.Press("check"); Is(e.Done == e.Steps.IndexOf(m) && m.Help[i] != "", m.Ask + ": a wrong choice gets help"); }
+                        c.Index = m.Right; b.Press("check");
+                    }
+                    var dir = e.Steps[3].Options[e.Steps[3].Right]; double before = e.KindNow == 0 ? e.QA : e.KindNow == 1 ? e.QB : e.QC, after = e.KindNow == 2 ? e.Q2 : e.Q1;
+                    string who = e.KindNow == 0 ? "A" : e.KindNow == 1 ? "B" : "C";
+                    Is(dir.StartsWith("From " + who) == (after > before), $"{kind}: {who} goes from {before} to {after}, and electrons move {dir}");
+                    Is(Math.Abs(TouchingSpheres.Electrons(1) - 6.25e9) < 1, "1 nC is 6,25 × 10⁹ electrons");
+                    b.Record(); b.Press("new");
+                }
+                Is(e.Table.Rows.Count == 3, "one of each kind");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
     }
 }
