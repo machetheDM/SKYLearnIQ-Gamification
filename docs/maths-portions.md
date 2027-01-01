@@ -5,7 +5,7 @@ one portion for one thread (see section 8 of `docs/mathematics-master-prompt.md`
 
 ## Notes for the exam problems, from threads that read the papers
 
-**Algebra** (question 1 of all papers from 2019 to 2026 was read). All exam problems are built.
+**Algebra** (question 1 of all papers from 2019 to 2026 was read, and 13 sittings from May/June 2018 to November 2025 were counted kind by kind: see `docs/exam-scenarios/maths-algebra.md`). All exam problems are built.
 
 **Patterns** (13 sittings from May/June 2018 to November 2025 were counted kind by kind: see `docs/exam-scenarios/maths-patterns.md`). All exam problems are built.
 
@@ -77,13 +77,13 @@ The paper asks 20 / 35 / 30 / 15 % at levels 1 to 4. The mock papers choose sing
 
 | Topic | Problems | Marks | In the paper | Level 1 % | Level 2 % | Level 3 % | Level 4 % |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Algebra | 9 | 175 | 25 | 12 | 25 | 43 | 19 |
+| Algebra | 9 | 179 | 25 | 12 | 25 | 45 | 19 |
 | Patterns | 9 | 173 | 25 | 14 | 21 | 48 | 16 |
 | Functions | 12 | 233 | 35 | 15 | 41 | 28 | 16 |
 | Finance | 8 | 159 | 15 | 12 | 35 | 33 | 19 |
 | Calculus | 14 | 284 | 35 | 9 | 37 | 42 | 12 |
 | Probability | 9 | 177 | 15 | 12 | 29 | 42 | 16 |
-| **Paper 1** | 61 | 1201 | 150 | 12 | 32 | 39 | 16 |
+| **Paper 1** | 61 | 1205 | 150 | 12 | 32 | 39 | 16 |
 | Statistics | 7 | 129 | 20 | 22 | 29 | 40 | 9 |
 | Analytical | 11 | 230 | 40 | 15 | 32 | 36 | 17 |
 | Trigonometry | 14 | 267 | 50 | 13 | 24 | 48 | 15 |

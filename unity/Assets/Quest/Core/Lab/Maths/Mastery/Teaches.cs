@@ -32,7 +32,7 @@ namespace Quest.Lab
             Add("exam-algebra-two-paths", "paths-that-meet", "power-blocks: A linear equation that hides in the exponents");
             Add("exam-algebra-surd-tiles", "surd-squares", "power-blocks: Powers that are too large for a calculator");
             Add("exam-algebra-drone-net", "roots-and-water-level");
-            Add("exam-algebra-digits-and-powers", "power-blocks", "paths-that-meet: Simultaneous equations with 1/x and 1/y | Which solution fits the picture");
+            Add("exam-algebra-digits-and-powers", "power-blocks", "paths-that-meet: Simultaneous equations with 1/x and 1/y | Which solution fits the picture | Two numbers from two sentences");
             // ---- Patterns
             Add("exam-patterns-stadium-block", "stadium-rows");
             Add("exam-patterns-tile-border", "tile-pattern", "stadium-rows: The sum of the first differences");

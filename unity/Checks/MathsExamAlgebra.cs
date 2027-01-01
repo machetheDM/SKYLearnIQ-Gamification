@@ -221,6 +221,17 @@ public static partial class LabTests
             }
             Is(seen.Count > 190, $"{seen.Count} different problems"); Is(kinds.Count > 60, $"{kinds.Count} kinds of equations");
         });
+        yield return ("exam-algebra-digits-and-powers: the code is the only pair of whole numbers that fits the card, and each slip is wrong", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("exam-algebra-digits-and-powers", seed); string at = $"seed {seed}: "; var q = b.Q("Two numbers from two sentences"); var nums = NumbersList(q.Ask); int k = (int)nums[0], squares = (int)nums[1];
+                var fits = new List<(int, int)>(); for (int x = -100; x <= 100; x++) for (int y = -100; y <= 100; y++) if (x == 2 * y + k && x * x + y * y == squares) fits.Add((x, y));
+                Is(fits.Count == 1, $"{at}one pair of whole numbers: {fits.Count}"); var code = NumbersList(q.Reply.Model); Is(fits.Count == 1 && code[0] == fits[0].Item1 && code[1] == fits[0].Item2, at + "the code");
+                foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code + " is wrong");
+                Bench.Answer(q); Is(q.Got == q.Marks, at + "full marks");
+            }
+        });
         yield return ("exam-algebra-digits-and-powers: the two exhibits show what the equations say", () =>
         {
             for (int seed = 1; seed <= 25; seed++)
