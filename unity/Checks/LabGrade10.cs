@@ -369,5 +369,32 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("em-spectrum: the regions run in order, E = hc/λ, a photon's energy takes four steps, and every use has its radiation", () =>
+        {
+            Is(EmSpectrum.Region(500e-9) == 3 && EmSpectrum.Region(250e-9) == 4 && EmSpectrum.Region(1e-5) == 2 && EmSpectrum.Region(0.1) == 1 && EmSpectrum.Region(100) == 0 && EmSpectrum.Region(1e-10) == 5 && EmSpectrum.Region(1e-13) == 6, "the regions");
+            Is(Math.Abs(EmSpectrum.Energy(500e-9) - 3.978e-19) < 1e-21, "E for 500 nm");
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("em-spectrum", seed); var e = (EmSpectrum)b.E; var s = e.Controls.OfType<LabSlider>().First(c => c.Id == "log");
+                foreach (var v in new[] { 2.0, -1.5, -4.5, -6.3, -7.5, -10, -12 }) { s.Value = v; b.Wait(0.05); b.Record(); }
+                Is(e.Table.Rows.Select(r => r[0].Text).Distinct().Count() == 7, "one of each region, explored");
+                foreach (var kind in EmSpectrum.Kinds.Skip(1))
+                    for (int round = 0; round < 3; round++)
+                    {
+                        if (round == 0) b.Pick("kind", kind); else b.Press("new");
+                        Is(e.Steps.Count == (e.KindNow == 1 ? 4 : 5) && e.Done == 0, kind + ": fresh steps");
+                        while (!e.Solved)
+                        {
+                            var m = e.Steps[e.Done]; Is(m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": the choices differ: " + string.Join(" | ", m.Options));
+                            var c = e.Controls.OfType<LabChoice>().First(x => x.Id == "pick");
+                            for (int i = 0; i < m.Options.Length; i++) if (i != m.Right) { c.Index = i; b.Press("check"); Is(e.Done == e.Steps.IndexOf(m) && m.Help[i] != "", m.Ask + ": a wrong choice gets help"); }
+                            c.Index = m.Right; b.Press("check");
+                        }
+                        if (e.KindNow == 1) { Is(e.Steps[3].Options[e.Steps[3].Right] == EmSpectrum.Regions[EmSpectrum.Region(e.Nm * 1e-9)], "the region of the problem"); b.Record(); }
+                    }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
     }
 }
