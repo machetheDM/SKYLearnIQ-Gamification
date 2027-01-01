@@ -160,6 +160,31 @@ public static partial class LabTests
             }
             var f = new Bench("exam-algebra-kraal", 3); var q = f.Q("Multiply two brackets"); var good = f.Q("Subtract an area"); string wrong = q.Slips[0].Typed(); q.Type(wrong); q.Type(wrong); var e = Expr.Read(wrong); good.Type($"x^2 + {e.At(_ => 0)}"); Is(good.Got == good.Marks, "the next step follows from a wrong area: " + good.Feedback);
         });
+        yield return ("equation-balance: each step keeps the solution, a step on one side tips the balance, and only x alone is recorded", () =>
+        {
+            // the solution of a linear equation, by looking where both sides are equal
+            double Root(string text) { var t = text.Split('='); var l = Expr.Read(t[0]); var r = Expr.Read(t[1]); double F(double x) => l.At(_ => x) - r.At(_ => x); double at0 = F(0), at1 = F(1); return at0 / (at0 - at1); }
+            for (int seed = 1; seed <= 120; seed++)
+            {
+                var b = new Bench("equation-balance", seed); var random = new Random(seed); string Now() => Regex.Replace(b.E.Formula(), @"col\(\w+ ; ([^`]*?)\)(?= [=!]|`)", "$1").Trim('`').Replace("!=", "=");
+                void Step(string op, string what, int n, bool both = true) { b.Pick("op", op); if (op == "Add" || op == "Subtract") b.Pick("what", what); b.Set("size", n).Press(both ? "both" : "one"); b.Wait(0.05); }
+                for (int round = 0; round < 3; round++)
+                {
+                    string first = b.E.Readings[0].Value().Trim('`'); double x = Math.Round(Root(first)); Close(Root(first), x, 1e-9, first); Is(x > 0, first); b.E.Record(); Is(b.E.Table.Rows.Count == round, "not before x is alone");
+                    Step("Add", "a number", 2, false); Is(b.E.Formula().Contains("!="), "one side only"); Is(!b.E.Controls.First(c => c.Id == "both").Visible(), "nothing more before Undo"); b.Press("undo"); Is(Now() == first, $"{Now()} and {first}");
+                    for (int k = 0; k < 15; k++) { Step(new[] { "Add", "Subtract", "Multiply by", "Divide by" }[random.Next(4)], random.Next(2) == 0 ? "`x`" : "a number", 1 + random.Next(4)); Is(!b.E.Formula().Contains("!="), "the same on both sides keeps the balance"); if (!b.E.Controls.First(c => c.Id == "both").Visible()) break; if (Math.Abs(Expr.Read(Now().Split('=')[0]).At(_ => 3) - Expr.Read(Now().Split('=')[0]).At(_ => 4)) + Math.Abs(Expr.Read(Now().Split('=')[1]).At(_ => 3) - Expr.Read(Now().Split('=')[1]).At(_ => 4)) > 1e-9) Close(Root(Now()), x, 1e-7, $"{first} became {Now()}"); MathsText("hint", b.E.Message); }
+                    if (b.E.Controls.First(c => c.Id == "again").Visible()) b.Press("again");
+                    // the way of the memo: x to one side, numbers to the other, and then the coefficient
+                    double L(double v) => Expr.Read(Now().Split('=')[0]).At(_ => v); double R(double v) => Expr.Read(Now().Split('=')[1]).At(_ => v); int c = (int)Math.Round(R(1) - R(0)); if (c > 0) Step("Subtract", "`x`", c); int d = (int)Math.Round(L(0)); if (d != 0) Step(d > 0 ? "Subtract" : "Add", "a number", Math.Abs(d)); double a = L(1) - L(0); if (a > 1.001) Step("Divide by", "", (int)Math.Round(a)); if (a < 0.999) Step("Multiply by", "", (int)Math.Round(1 / a));
+                    Is(b.E.Message.Contains($"`x = {x}`"), b.E.Message); b.E.Record(); Is(b.E.Table.Rows.Count == round + 1 && b.E.Table.Rows[round][2].Number == x, b.E.Message); if (round < 2) b.Press("next");
+                }
+                Is(b.E.QuestionsOpen, "three equations open the questions");
+                foreach (var q in b.E.Questions.Where(q => q.Reply != null))
+                {   // a search finds the same solutions, and no other whole number fits
+                    var t = Regex.Match(q.Ask, "Solve for `x`: `(.+?)`").Groups[1].Value.Split('='); var l = Expr.Read(t[0]); var r = Expr.Read(t[1]); var all = Enumerable.Range(-400, 801).Where(x => Math.Abs(l.At(_ => x) - r.At(_ => x)) < 1e-9).ToArray(); var said = Regex.Matches(q.Reply.Model, @"-?\d+").Cast<Match>().Select(m => int.Parse(m.Value)).OrderBy(v => v).ToArray(); Is(all.SequenceEqual(said), $"{q.Ask}: {string.Join(",", all)} and {q.Reply.Model}");
+                }
+            }
+        });
     }
 
     static double Exact9(string degrees) => double.Parse(degrees.TrimEnd('°'));
