@@ -97,6 +97,30 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Empirical and molecular formula | `exam-organic-bottles` |
 | London forces, dipole–dipole forces and hydrogen bonds; forces between and inside molecules | `intermolecular-forces`, `exam-organic-forces` |
 
+## Grade 11 activities
+
+These were built for the Grade 11 lab (see `docs/physical-sciences-grade-11-plan.md`). They teach Grade 11 work that the
+Grade 12 papers also ask.
+
+| Concept | Where |
+| --- | --- |
+| Free-body diagrams: the forces on one object, their names and directions | `free-body-diagrams` |
+| Newton's second law for two joined objects, step by step | `newton-joined-trainer` |
+| Acceleration against net force, for a constant mass (the Grade 11 formal practical) | `newton-recreate-graph` |
+| Stoichiometry: mass, particles, gas volume and concentration through moles; limiting reagent; purity; yield; empirical and molecular formula | `mole-road-map` |
+| The potential energy graph of a bond: bond length, bond energy, attraction and repulsion; comparing bonds by size and shared pairs | `bond-energy-graph` |
+| Net electrostatic force and net electric field, in a line and at a right angle, step by step | `coulomb-field-board` |
+| Series and parallel networks, emf and internal resistance, power, step by step | `circuit-solver` |
+| Lewis diagrams, dative bonds, VSEPR shapes, bond polarity and polar molecules | `lewis-shapes` |
+| Boyle's law investigation: p against V and 1/V, variables, the kinetic theory, real gases (the Grade 11 formal practical) | `boyle-recreate-graph` |
+| Redox: half-reactions in acid, equal electrons, the net equation, oxidising and reducing agents | `redox-balancer` |
+| Forces between small molecules and atoms; boiling point, melting point and vapour pressure explained point by point; ion–dipole forces | `imf-point-by-point` |
+| Lowry–Brønsted acids and bases, conjugate pairs, ampholytes; neutralisation products and equations; indicators | `acid-base-pairs` |
+| Magnetic flux, Φ = BA cos θ, Faraday's law and Lenz's law, step by step | `faraday-flux` |
+| Definitions and laws of both Grade 11 papers, with their key words | `definitions-drill` |
+| Universal gravitation as a ratio: masses and distance, g on another planet, weight high above the surface | `gravitation-ratios` |
+| Vectors in two dimensions: components, the resultant of forces on a point, its direction and the equilibrant | `vector-resultant` |
+
 ## In the lab, but not asked by the ATP
 
 `slime` (polymers), `haber-process` as an industry, `aluminium-smelter`, `rusting-protection` and `mine-drainage` show real
