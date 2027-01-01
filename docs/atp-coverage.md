@@ -146,3 +146,4 @@ These were built for the Grade 10 lab (see `docs/physical-sciences-grade-10-plan
 | Gravitational potential energy, kinetic energy, mechanical energy and its conservation: a track with a dip and a hump, thrown objects | `energy-track` |
 | Heating and cooling curves (the Grade 10 formal practical): melting and boiling points, phases, the kinetic molecular theory on the flat parts, particles | `heating-curve-reader`, `heating-curve` |
 | The atom: Aufbau diagrams of atoms and ions, Hund and Pauli, sp notation, protons, neutrons and electrons, isotopes and relative atomic mass | `atom-builder` |
+| The periodic table: atomic radius, first ionisation energy and electronegativity across period 3 and down groups 1 and 17, each explained point by point; the second ionisation energy and group 1 reactivity | `periodic-trends` |

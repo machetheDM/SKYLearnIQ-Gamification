@@ -253,7 +253,30 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept + " is positive"); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
-
-
+        yield return ("periodic-trends: every trend goes the right way, each point has one right answer and help, and all nine trends record", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("periodic-trends", seed); var e = (PeriodicTrends)b.E;
+                foreach (var prop in PeriodicTrends.Properties)
+                    foreach (var row in PeriodicTrends.Rows)
+                    {
+                        b.Pick("prop", prop); b.Pick("row", row);
+                        bool across = row == PeriodicTrends.Rows[0], radius = prop == PeriodicTrends.Properties[0];
+                        Is(e.Grows == (across != radius), $"{prop} {row}: the right direction");
+                        Is(e.Done == 0 && e.Steps.Count == 4, "a fresh explanation");
+                        while (!e.Solved)
+                        {
+                            var m = e.Steps[e.Done]; Is(m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": the choices differ");
+                            var c = e.Controls.OfType<LabChoice>().First(x => x.Id == "pick");
+                            for (int i = 0; i < m.Options.Length; i++) if (i != m.Right) { c.Index = i; b.Press("check"); Is(e.Done == e.Steps.IndexOf(m) && m.Help[i] != "", m.Ask + ": a wrong choice gets help"); }
+                            c.Index = m.Right; b.Press("check");
+                        }
+                        b.Record();
+                    }
+                Is(e.Table.Rows.Count == 9, "nine trends");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
     }
 }
