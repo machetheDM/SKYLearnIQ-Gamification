@@ -16,7 +16,7 @@ namespace Quest.Lab
         public static readonly (string name, double density, string colour)[] Objects = { ("Wood", 0.6, "B45309"), ("Ice", 0.9, "7DD3FC"), ("Plastic", 1.4, "A855F7"), ("Glass", 2.5, "2DD4BF"), ("Aluminium", 2.7, "94A3B8"), ("Iron", 7.9, "475569") };
         public static readonly (string name, double density, string colour)[] Liquids = { ("Water", 1.0, "60A5FA"), ("Salt water", 1.2, "38BDF8"), ("Paraffin", 0.8, "FCD34D") };
         public static readonly string[] Kinds = { "Measure", "Calculate and explain" };
-        const double Start = 50, Floor = -2.9, PerMl = 0.045;
+        const double Before = 50, Floor = -2.9, PerMl = 0.045;
 
         AtpForcesBoard board; LabChoice kind, thing, liquid; LabSlider size; Grade8Trail trail; readonly Shape[] block = new Shape[3]; Shape water, tank; Sign title, scale, level, tankName, fact; double deep; bool dropped;
         int It => thing.Index; int In => kind.Index == 0 ? liquid.Index : 0; bool Measuring => kind.Index == 0; public double Volume => size.Value; public double Mass => Math.Round(Objects[It].density * Volume, 1); public bool Floats => Objects[It].density < Liquids[In].density;
@@ -52,10 +52,10 @@ namespace Quest.Lab
             kind = Choice("kind", "What to do", Kinds, () => { if (Measuring) Lift(); else New(); });
             thing = Choice("thing", "Object", Objects.Select(o => o.name).ToArray(), Lift); size = Slider("size", "Volume of the block", 20, 50, 10, 20, "cm³", Lift); liquid = Choice("liquid", "Liquid in the tank", Liquids.Select(x => $"{x.name}, {Num(x.density, 1)} g/cm³").ToArray(), Lift);
             foreach (LabControl c in new LabControl[] { thing, size, liquid }) c.Visible = () => Measuring;
-            Button("drop", "Drop it in", () => { dropped = true; Message = $"The water rose from 50 mL to {Num(Start + Volume, 0)} mL. {Objects[It].name} {(Floats ? "floats in" : "sinks in")} {Liquids[In].name.ToLowerInvariant()}."; }, true).Visible = () => Measuring && !dropped;
+            Button("drop", "Drop it in", () => { dropped = true; Message = $"The water rose from 50 mL to {Num(Before + Volume, 0)} mL. {Objects[It].name} {(Floats ? "floats in" : "sinks in")} {Liquids[In].name.ToLowerInvariant()}."; }, true).Visible = () => Measuring && !dropped;
             Button("lift", "Take it out", Lift).Visible = () => Measuring && dropped;
             trail = new Grade8Trail(this, Random, () => !Measuring, "Next object", New) { Ending = () => "Look at the tank." };
-            Read("Mass", () => Num(Mass, 0) + " g"); Read("Water level", () => Num(dropped ? Start + Volume : Start, 0) + " mL");
+            Read("Mass", () => Num(Mass, 0) + " g"); Read("Water level", () => Num(dropped ? Before + Volume : Before, 0) + " mL");
             Table.Columns = new[] { new Column("Object"), new Column("Mass", "g", 0), new Column("Volume", "cm³", 0), new Column("Density", "g/cm³", 1), new Column("Liquid"), new Column("In the tank") }; Table.Needed = 3; Table.MaxRows = 10; Lift(); Ask();
         }
 
@@ -79,13 +79,13 @@ namespace Quest.Lab
         protected override void Tick(double dt)
         {
             bool phone = Scene.ScreenWide > 0 && Scene.ScreenWide < 560; Scene.Look(0, 2.9, 0, phone ? 22 : 18.5, 0, 3); deep = Ease(deep, dropped ? 1 : 0, 3, dt); if (dropped && deep > 0.99) deep = 1; var o = Objects[It]; var q = Liquids[In];
-            double side = 0.2 * Math.Sqrt(Volume), y0 = -2.03 + side / 2, top = Floor + PerMl * (Start + Volume * deep), surface = 0.2; title.Text = $"{o.name}, {Num(Volume, 0)} cm³"; if (!Measuring) title.Text = o.name;
+            double side = 0.2 * Math.Sqrt(Volume), y0 = -2.03 + side / 2, top = Floor + PerMl * (Before + Volume * deep), surface = 0.2; title.Text = $"{o.name}, {Num(Volume, 0)} cm³"; if (!Measuring) title.Text = o.name;
             void Square(Shape s, double x, double y, double w, double h) { s.Colour = o.colour; s.Fill(new[] { new V3(x - w / 2, y - h / 2, 0), new V3(x - w / 2, y + h / 2, 0), new V3(x + w / 2, y + h / 2, 0), new V3(x + w / 2, y - h / 2, 0) }, new V3(0, 0, -1)); }
             void Pool(Shape s, string colour, double x0, double x1, double y1) { s.Colour = colour; s.Fill(new[] { new V3(x0, Floor + 0.03, 0), new V3(x0, y1, 0), new V3(x1, y1, 0), new V3(x1, Floor + 0.03, 0) }, new V3(0, 0, -1)); }
             scale.Text = Num(Mass, 0) + " g"; Square(block[0], -5, y0, side, side); Pool(water, "93C5FD", -2.47, -1.33, top);
-            double w = Math.Min(0.9, side), h = Volume * PerMl * 1.14 / w; h = Math.Min(h, side * side / w); double rest = Floor + 0.05 + h / 2; if (o.density < 1) rest = Floor + PerMl * (Start + Volume) - h / 2 - 0.12; Square(block[1], -1.9, 1.6 + (rest - 1.6) * deep, w, h); block[1].Visible = deep > 0.02;
+            double w = Math.Min(0.9, side), h = Volume * PerMl * 1.14 / w; h = Math.Min(h, side * side / w); double rest = Floor + 0.05 + h / 2; if (o.density < 1) rest = Floor + PerMl * (Before + Volume) - h / 2 - 0.12; Square(block[1], -1.9, 1.6 + (rest - 1.6) * deep, w, h); block[1].Visible = deep > 0.02;
             Pool(tank, q.colour, 0.63, 6.17, surface); double stand = Floats ? surface + side * (0.5 - o.density / q.density) : Floor + 0.05 + side / 2; Square(block[2], 3.4, 1.0 + (stand - 1.0) * deep, side, side); block[2].Visible = deep > 0.02;
-            level.Text = Num(Start + Volume * (dropped ? 1 : 0), 0) + " mL"; tankName.Text = $"{q.name}: {Num(q.density, 1)} g/cm³"; bool tell = deep > 0.9; fact.Text = tell ? (Floats ? "It floats" : "It sinks") : ""; fact.Visible = tell; fact.Colour = Floats ? "15803D" : "B45309"; tankName.Visible = !tell || true;
+            level.Text = Num(Before + Volume * (dropped ? 1 : 0), 0) + " mL"; tankName.Text = $"{q.name}: {Num(q.density, 1)} g/cm³"; bool tell = deep > 0.9; fact.Text = tell ? (Floats ? "It floats" : "It sinks") : ""; fact.Visible = tell; fact.Colour = Floats ? "15803D" : "B45309"; tankName.Visible = !tell || true;
         }
 
         protected override Cell[] Measure()
@@ -99,7 +99,7 @@ namespace Quest.Lab
         void Ask()
         {
             int v = 10 * Random.Next(3, 7), rho = Random.Next(2, 6), m = v * rho;
-            Questions.Add(new Question { Concept = "Calculate density", Marks = 3, Unit = "g/cm³", Ask = $"A stone has a mass of {m} g. It raises the water level from 50 mL to {50 + v} mL. Calculate its density.", Answer = () => rho, Tolerance = 0.01, Why = $"Volume = {50 + v} − 50 = {v} cm³. Density = {m} ÷ {v} = {rho} g/cm³.",
+            Questions.Add(new Question { Concept = "Calculate density", Marks = 3, Unit = "g/cm³", Ask = $"A stone has a mass of {m} g. It raises the water level from 50 mL to {50 + v} mL. Calculate its density.", Answer = () => rho, Why = "Take the two levels away from each other first. Then divide the mass by the volume.", Working = () => new[] { $"Volume = {50 + v} − 50 = {v} cm³", "density = mass ÷ volume", $"density = {m} ÷ {v} = {rho} g/cm³" },
                 Slips = { new Slip { Code = "level-for-volume", Help = "The volume is the difference between the two levels.", Value = () => (double)m / (50 + v) }, new Slip { Code = "inverted", Help = "Divide the mass by the volume.", Value = () => (double)v / m } } });
             Questions.Add(new Question
             {

@@ -82,6 +82,7 @@ Term 1 test and not in an exam.
    *Built on 1 January 2027*: `atom-builder` and `element-compound-mixture`.
    conclusion. Most often bulbs in series against brightness.
 5. **Read it off.** A planet table, a food web, a particle diagram, a graph of absorbed light.
+   *Built on 1 January 2027*: `density-float` and `expansion-pressure` (ball and ring, tin of gas).
 
 ## Common mistakes
 
@@ -113,6 +114,7 @@ Part A, physics and chemistry (the June exam and two thirds of November):
 4. **Atom and element builder**: the first 20 elements, then element, compound or mixture from particle pictures.
    *Built on 1 January 2027*: `atom-builder` and `element-compound-mixture`.
 5. **Density, expansion and gas pressure**: float or sink, ball and ring, the tin whose lid pops off.
+   *Built on 1 January 2027*: `density-float` and `expansion-pressure` (ball and ring, tin of gas).
 6. **Static electricity**: rub, see electrons move, balloon and neutral wall.
 7. **Effects of a current**: heating, electromagnet, copper chloride.
 8. **Chemical reactions**: the same atoms, joined in new ways.

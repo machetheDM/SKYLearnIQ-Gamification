@@ -102,7 +102,7 @@ namespace Quest.Lab
             {
                 if (dt > 0)
                 {
-                    v[i] = v[i].Unit * pace * (0.8 + 0.4 * (i % 5) / 4.0); var q = at[i] + v[i] * dt; double roof = popped ? 3.4 : Y1 - R; if (q.X < X0 + R || q.X > X1 - R) { if (q.Y < Y1) { v[i] = new V3(-v[i].X, v[i].Y, 0); hits++; } else if (q.X < X0 - 0.6 || q.X > X1 + 0.6) v[i] = new V3(-v[i].X, v[i].Y, 0); } if (q.Y < Y0 + R || q.Y > roof) { v[i] = new V3(v[i].X, -v[i].Y, 0); hits++; }
+                    v[i] = v[i].Unit * pace * (0.8 + 0.4 * (i % 5) / 4.0); var q = at[i] + v[i] * dt; double roof = popped ? 2.7 : Y1 - R; if (q.X < X0 + R || q.X > X1 - R) { if (q.Y < Y1) { v[i] = new V3(-v[i].X, v[i].Y, 0); hits++; } else if (q.X < X0 - 0.6 || q.X > X1 + 0.6) v[i] = new V3(-v[i].X, v[i].Y, 0); } if (q.Y < Y0 + R || q.Y > roof) { v[i] = new V3(v[i].X, -v[i].Y, 0); hits++; }
                     bool inside = q.Y < Y1; at[i] = new V3(Math.Max((inside ? X0 : X0 - 0.6) + R, Math.Min((inside ? X1 : X1 + 0.6) - R, q.X)), Math.Max(Y0 + R, Math.Min(roof, q.Y)), 0);
                 }
                 Scene.Dots.Add(new Dot { At = board.At(at[i].X, at[i].Y, 0.15), Size = R, Alpha = 1, Colour = Mix("2563EB", "DC2626", Math.Min(1, warm * 3)) });

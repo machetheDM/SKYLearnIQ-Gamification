@@ -145,3 +145,5 @@ These were built for the Grade 8 lab and stand on its shelf only (see `docs/natu
 | Diffusion in gases, liquids and solids, and at two temperatures, as an investigation | `diffusion` |
 | Protons, neutrons and electrons; neutral atoms; atomic number; periods, groups and metals of the first 20 elements | `atom-builder` |
 | Elements, compounds and mixtures from particle pictures, and how each can be broken down or separated | `element-compound-mixture` |
+| Mass, volume and density; floating and sinking; why ice floats | `density-float` |
+| Expansion and contraction of a solid; the pressure of a gas and temperature, amount and volume | `expansion-pressure` |

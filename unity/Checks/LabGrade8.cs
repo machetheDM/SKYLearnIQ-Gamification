@@ -122,5 +122,21 @@ public static partial class LabTests
             var b = new Bench("element-compound-mixture", 5); var e = (ElementCompoundMixture)b.E; Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", ElementCompoundMixture.Kinds[1]); Is(string.Join("", ElementCompoundMixture.All.Select(s => s.Class)) == "00121200011222", "classes: " + string.Join("", ElementCompoundMixture.All.Select(s => s.Class)));
             for (int i = 0; i < ElementCompoundMixture.All.Length; i++) { e.Make(i); WalkTrail(b, e.Trail, ElementCompoundMixture.All[i].Name); b.Wait(2); } for (int i = 0; i < 12; i++) { b.Press("new"); int c = e.Now.Class; WalkTrail(b, e.Trail, e.Now.Name); Is(c == (i + 1) % 3, "the classes take turns"); }
         });
+        yield return ("density-float: the density does not depend on the size, and it decides what floats", () =>
+        {
+            var b = new Bench("density-float", 6); var e = (DensityFloat)b.E; b.E.Record(); Is(b.E.Table.Rows.Count == 0, "drop it first");
+            for (int o = 0; o < 6; o++) foreach (int v in new[] { 20, 50 })
+            {
+                b.Pick("thing", DensityFloat.Objects[o].name).Set("size", v); for (int l = 0; l < 3; l++) { b.E.Controls.OfType<LabChoice>().First(c => c.Id == "liquid").Index = l; Is(e.Floats == DensityFloat.Objects[o].density < DensityFloat.Liquids[l].density, "floats"); } b.E.Controls.OfType<LabChoice>().First(c => c.Id == "liquid").Index = 0;
+                Is(Math.Abs(e.Mass - Math.Round(e.Mass)) < 1e-9, $"{DensityFloat.Objects[o].name} {v}: {e.Mass}"); b.Press("drop").Wait(2); if (b.E.Table.Rows.Count < 10) { b.Record(); Close(b.E.Table.Rows.Last()[3].Number, DensityFloat.Objects[o].density, 0.001, "density"); }
+            }
+            Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", DensityFloat.Kinds[1]); for (int o = 0; o < 6; o++) for (int v = 20; v <= 50; v += 10) { e.Make(o, v); WalkTrail(b, e.Trail, $"{DensityFloat.Objects[o].name} {v}"); b.Wait(1); }
+        });
+        yield return ("expansion-pressure: the hot ball does not fit, the heated tin opens, and both can be explained", () =>
+        {
+            var b = new Bench("expansion-pressure", 6); var e = (ExpansionPressure)b.E; b.Press("lower").Wait(3); Is(e.Through, "a cold ball passes"); b.Record().Press("raise").Set("heat", 300).Wait(4).Press("lower").Wait(3).Record(); Is(b.E.Table.Rows[0][2].Text == "Passes" && b.E.Table.Rows[1][2].Text == "Too large", "ball");
+            b.Pick("kind", ExpansionPressure.Kinds[1]).Set("heat", 80).Wait(5); Is(!e.Popped, "the lid stays on"); b.Record().Set("heat", 110).Wait(5); Is(e.Popped, "the lid flies off"); b.Record().Press("lid").Set("gas", 20).Wait(0.2); Is(e.Popped, "more gas opens it too"); Is(b.AnswerAll() == b.E.Total, "full marks");
+            b.Pick("kind", ExpansionPressure.Kinds[2]); for (int k = 0; k < 4; k++) { e.Make(k); WalkTrail(b, e.Trail, "expansion " + k); b.Wait(4); Is(k > 1 ? e.Popped : e.Through, "the scene shows it " + k); }
+        });
     }
 }
