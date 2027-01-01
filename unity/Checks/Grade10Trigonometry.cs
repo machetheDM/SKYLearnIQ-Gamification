@@ -68,3 +68,43 @@ public static partial class LabTests
         });
     }
 }
+
+public static partial class LabTests
+{
+    public static IEnumerable<(string, Action)> Grade10TwoDimensions()
+    {
+        const double D = Math.PI / 180;
+        // the length x where the angle of a right triangle with the other side `side` reaches `angle`, found by walking along the ground
+        static double Walk(double side, double angle) { double x = 0.001; while (Math.Atan2(side, x) / D > angle) x += 0.0005; return x; }
+        yield return ("cliff-lookout: each round records only at the right place, and the boat is where the angle says", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("cliff-lookout", seed); string at = $"seed {seed}: ";
+                for (int r = 0; r < 3; r++)
+                {
+                    var m = NumbersList(b.E.Message.Substring(b.E.Message.IndexOf("Round"))); double high = m[2], angle = m[3];
+                    b.Set("h", high); int ok = 0;
+                    for (int x = 5; x <= 60; x++) { b.Set("d", x); b.Wait(0.02); int n = b.E.Table.Rows.Count; b.E.Record(); if (b.E.Table.Rows.Count > n) { ok++; Close(Math.Atan2(high, x) / D, angle, 0.6, at + "the recorded angle"); Close(Walk(high, angle), b.E.Table.Rows[n][4].Number, 0.01, at + "FB from the table"); break; } }
+                    Is(ok == 1, at + "round " + (r + 1) + " can be done: " + b.E.Message);
+                }
+                Is(b.E.Table.Rows.Count == 3, at + "three rounds");
+            }
+        });
+        yield return ("cliff-lookout: the answers agree with triangles measured by walking along the ground", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("cliff-lookout", seed); string at = $"seed {seed}: "; double V(Question q) => Expr.Read(q.Reply.Model).Value;
+                var q1 = b.Q("Depression equals elevation"); Is(q1.Options[q1.Right].StartsWith("They are alternate"), at + "alternate angles");
+                var q2 = b.Q("Height from an angle of elevation"); var n = NumbersList(q2.Ask); double up = 0.001; while (Math.Atan2(up, n[0]) / D < n[1]) up += 0.0005; Close(V(q2), up, 0.006, at + "tower");
+                var q3 = b.Q("Distance from an angle of depression"); n = NumbersList(q3.Ask); Close(V(q3), Walk(n[0], n[1]), 0.006, at + "boat");
+                var q4 = b.Q("Two boats on the same side"); n = NumbersList(q4.Ask); Close(V(q4), Walk(n[0], n[2]) - Walk(n[0], n[1]), 0.01, at + "two boats");
+                var q5 = b.Q("An angle from two sides"); n = NumbersList(q5.Ask); double t = 0; while (Math.Tan(t * D) < n[1] / n[0]) t += 0.0005; Close(V(q5), t, 0.006, at + "angle");
+                var q6 = b.Q("Elevation and depression from one window"); n = NumbersList(q6.Ask); double road = Walk(n[0], n[1]), top = n[0]; while (Math.Atan2(top - n[0], road) / D < n[2]) top += 0.0005; Close(V(q6), top, 0.01, at + "building");
+                var q7 = b.Q("A ladder against a wall"); n = NumbersList(q7.Ask); double len = n[0]; while (Math.Acos(n[0] / len) / D < n[1]) len += 0.0005; Close(V(q7), len, 0.006, at + "ladder");
+                foreach (var q in new[] { q2, q3, q4, q5, q6, q7 }) foreach (var s in q.Slips) Is(Math.Abs(Expr.Read(s.Typed()).Value - V(q)) > 0.01, at + q.Concept + ": a slip is right");
+            }
+        });
+    }
+}

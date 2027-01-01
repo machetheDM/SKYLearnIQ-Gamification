@@ -45,7 +45,9 @@ Not built yet.
 | One ratio from another with a sketch in the right quadrant (x, y and r) | `roof-truss-ratios` |
 | Evaluating with a calculator in degrees; equations for 0° to 90°, also with 2θ, θ + k and a reciprocal ratio | `roof-truss-ratios` |
 | sin 2θ is not 2 sin θ | `roof-truss-ratios` |
-| Problems in two dimensions; graphs of sin, cos and tan with a and q | not built yet |
+| Angles of elevation and depression; why they are equal (alt ∠s) | `cliff-lookout` |
+| Problems in two dimensions: a height, a distance, an angle, two triangles with a common side, elevation and depression from one point | `cliff-lookout` |
+| Graphs of sin, cos and tan with a and q | not built yet |
 
 ### Euclidean geometry
 
