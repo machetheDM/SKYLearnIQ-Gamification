@@ -34,5 +34,5 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Area, perimeter and Pythagoras | Perimeter and area of polygons and circles; Pythagoras; doubling a length | `measure-shapes`, `circle-slices` |
 | Data handling | Collecting, grouping and showing data; mean, median, mode, range; outliers; scatter plots | `data-story`, `exam-data-mealies` |
 | Probability | Relative frequency and probability; two dice; compound events with tables and trees | `many-tries`, `exam-chance-two-boxes` |
-| 3D objects, surface area and volume | Nets; prisms and cylinders; capacity | `nets-and-solids`\* |
+| 3D objects, surface area and volume | Nets; prisms and cylinders; capacity | `nets-and-solids` |
 | Transformation geometry | Translation, reflection and rotation with coordinates; enlargement and reduction | `move-the-shape`\* |

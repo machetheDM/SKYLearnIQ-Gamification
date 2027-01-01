@@ -364,6 +364,23 @@ public static partial class LabTests
                 double Model(string c) => double.Parse(b.Q(c).Reply.Model.Replace(" ", "").Replace("\u00a0", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); double[] In(string c) => NumbersList(b.Q(c).Ask.Replace("\u00a0", "")).ToArray(); double d = In("Circumference")[0]; Close(Model("Circumference") / d, 3.14, 1e-9, "wheel"); double r = In("Area of a circle")[0]; Close(Model("Area of a circle"), 3.14 * r * r, 1e-9, "area"); Close(2 * 3.14 * Model("Radius from the circumference"), In("Radius from the circumference")[0], 1e-9, "table"); d = In("Perimeter of a half circle")[0]; Close(Model("Perimeter of a half circle"), d * 2.57, 1e-9, "window"); d = In("Area of a shape with a hole")[0]; Close(Model("Area of a shape with a hole"), d * d * 0.215, 1e-9, "left over");
             }
         });
+        yield return ("nets-and-solids: folding keeps the area of the cardboard, the closed net has the right size, and the records agree with it", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("nets-and-solids", seed); var e = b.E; var ink = new HashSet<string> { "D6B98C", "60A5FA", "FB923C", "4ADE80", "F472B6", "FACC15", "A78BFA" };
+                V3[] Corners() => e.Scene.Shapes.Where(s => s.Visible && ink.Contains(s.Colour)).SelectMany(s => Enumerable.Range(0, s.Points.Length / 3).Select(i => new V3(s.Points[3 * i], s.Points[3 * i + 1], s.Points[3 * i + 2]))).ToArray();
+                double Area() { double sum = 0; foreach (var s in e.Scene.Shapes.Where(s => s.Visible && ink.Contains(s.Colour))) { V3 P(int i) => new V3(s.Points[3 * i], s.Points[3 * i + 1], s.Points[3 * i + 2]); for (int k = 0; k < s.Triangles.Length; k += 3) sum += V3.Cross(P(s.Triangles[k + 1]) - P(s.Triangles[k]), P(s.Triangles[k + 2]) - P(s.Triangles[k])).Length / 4; } return sum; }
+                for (int round = 0; round < 3; round++)
+                {
+                    e.Record(); Is(e.Table.Rows.Count == round, "not before painting"); var areas = new List<double>(); foreach (int t in new[] { 0, 30, 70, 100 }) { b.Set("fold", t); b.Wait(0.05); areas.Add(Area()); } Close(areas.Max() / areas.Min(), 1, 0.005, $"the cardboard doesn't stretch: {string.Join(", ", areas)}");
+                    var c = Corners(); double w = c.Max(p => p.X) - c.Min(p => p.X), d = c.Max(p => p.Z) - c.Min(p => p.Z), h = c.Max(p => p.Y) - c.Min(p => p.Y); while (e.Controls.First(k => k.Id == "paint").Visible()) b.Press("paint"); e.Record(); Is(e.Table.Rows.Count == round, "not before filling"); b.Set("layers", 8); b.Wait(0.05); e.Record(); Is(e.Table.Rows.Count == round + 1, e.Message);
+                    var row = e.Table.Rows[round]; Close(row[1].Number / areas[0], 1, 0.005, "surface area"); double v = round == 0 ? w * d * h : round == 1 ? w * d * h / 2 : Math.PI * w * w / 4 * h; Close(row[2].Number / v, 1, 0.01, $"volume of {row[0].Text}: {w} by {d} by {h}"); if (round < 2) b.Press("next");
+                }
+                Is(e.QuestionsOpen, "open"); double Model(string q) => double.Parse(b.Q(q).Reply.Model.Replace(" ", "").Replace("\u00a0", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); double[] In(string q) => NumbersList(b.Q(q).Ask).ToArray();
+                var n = In("Surface area of a rectangular prism"); Close(Model("Surface area of a rectangular prism"), 2 * (n[0] * n[1] + n[1] * n[2] + n[0] * n[2]), 0, "box"); n = In("Volume of a cylinder"); Close(Model("Volume of a cylinder"), 3.14 * n[0] * n[0] * n[1], 1e-6, "tin"); n = In("Surface area of a triangular prism"); double half = (n[0] + n[1] + n[2]) / 2; Close(Model("Surface area of a triangular prism"), 2 * Math.Sqrt(half * (half - n[0]) * (half - n[1]) * (half - n[2])) + 2 * half * n[3], 1e-6, "prism"); n = In("Capacity in litres"); Close(Model("Capacity in litres"), n[0] / 10 * n[1] / 10 * n[2] / 10, 1e-9, "litres are cubic decimetres");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
