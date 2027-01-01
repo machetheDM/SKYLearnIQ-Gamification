@@ -161,3 +161,42 @@ public static partial class LabTests
         });
     }
 }
+
+public static partial class LabTests
+{
+    public static IEnumerable<(string, Action)> Grade10Algebra()
+    {
+        yield return ("concrete-cube-factors: the slabs fill the cube, and only new cubes that are taken apart are recorded", () =>
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var b = new Bench("concrete-cube-factors", seed);
+                b.Set("a", 5).Set("b", 2); b.E.Record(); Is(b.E.Table.Rows.Count == 0, "not before it is taken apart");
+                b.Press("apart").Wait(2); foreach (var (x, y) in new[] { (5, 2), (7, 3), (8, 1) }) { b.Set("a", x).Set("b", y); b.Wait(0.1); b.Record(); var r = b.E.Table.Rows.Last(); Is(r[2].Number == x * x * x - y * y * y && r[3].Number + r[4].Number + r[5].Number == r[2].Number, "the slabs make a³ − b³"); }
+                b.E.Record(); Is(b.E.Table.Rows.Count == 3, "three cubes");
+                // the boxes in the scene: their volumes add up to a³ − b³ in units of 0,5
+                var boxes = b.E.Scene.Shapes.Where(s => s.Visible && s.Alpha == 1 && (s.Colour == "2563EB" || s.Colour == "16A34A" || s.Colour == "F59E0B")).ToList(); Is(boxes.Count == 3, "three slabs");
+                double volume = boxes.Sum(s => { var p = s.Points; double Span(int k) => Enumerable.Range(0, p.Length / 3).Max(i => p[3 * i + k]) - Enumerable.Range(0, p.Length / 3).Min(i => p[3 * i + k]); return Span(0) * Span(1) * Span(2); }) / 0.125;
+                Close(volume, 8 * 8 * 8 - 1, 1e-6, "the slabs of the last cube in the scene");
+            }
+        });
+        yield return ("concrete-cube-factors: the answers equal the questions at many points, and are fully factorised", () =>
+        {
+            var rnd = new Random(7);
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("concrete-cube-factors", seed); string at = $"seed {seed}: ";
+                foreach (var c in new[] { "Common factor, then the difference of two squares", "A trinomial with a first coefficient", "Grouping in pairs", "A sum or a difference of two cubes", "Multiply and divide fractions", "Add and subtract fractions" })
+                {
+                    var q = b.Q(c); var bits = Notation.Split(q.Ask); string text = bits[1]; if (bits.Length > 3 && bits[2].Contains("÷")) text = "(" + bits[1] + ")/(" + bits[3] + ")"; var ask = Expr.Read(text); var answer = Expr.Read(q.Reply.Model);
+                    for (int i = 0; i < 20; i++) { double x = rnd.NextDouble() * 6 - 3 + 0.123, y = rnd.NextDouble() * 4 - 2 + 0.31; double Val(string n) => n == "y" ? y : x; double u = ask.At(Val), v = answer.At(Val); if (Math.Abs(u) < 1e6 && !double.IsNaN(u)) Close(v, u, 1e-6 * Math.Max(1, Math.Abs(u)), at + c + " at " + x); }
+                    Is(q.Reply.Judge(q.Reply.Model).Is == Judged.Right, at + c + ": the model answer is right");
+                    foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is == Judged.Wrong, at + c + ": slip " + s.Code + " is marked wrong");
+                }
+                // a factorisation that is not finished is sent back
+                var one = b.Q("Common factor, then the difference of two squares"); var m = System.Text.RegularExpressions.Regex.Match(one.Reply.Model, @"^(\d+)([a-z])\(\2 - (\d+)y\)"); string part = $"{m.Groups[1].Value}{m.Groups[2].Value}({m.Groups[2].Value}^2 - {int.Parse(m.Groups[3].Value) * int.Parse(m.Groups[3].Value)}y^2)";
+                Is(one.Reply.Judge(part).Rewrite, at + "not fully factorised: " + part);
+            }
+        });
+    }
+}

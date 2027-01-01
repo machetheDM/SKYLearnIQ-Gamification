@@ -13,7 +13,10 @@ Lines that no item covers yet say "not built yet".
 | Concept | Where |
 | --- | --- |
 | Factorising trinomials; a product that is zero | `algebra-tiles` |
-| Rational and irrational numbers; a surd between two integers; factorising by grouping and with cubes; algebraic fractions | not built yet |
+| Factorising fully: common factor, difference of two squares, trinomials with a first coefficient, grouping in pairs with a change of sign | `concrete-cube-factors` |
+| The sum and the difference of two cubes, and where a³ − b³ = (a − b)(a² + ab + b²) comes from | `concrete-cube-factors` |
+| Algebraic fractions: multiply and divide; add and subtract with a difference of two squares in a denominator | `concrete-cube-factors` |
+| Rational and irrational numbers; a surd between two integers; rounding | not built yet |
 
 ### Exponents, equations and inequalities, number patterns, functions
 
