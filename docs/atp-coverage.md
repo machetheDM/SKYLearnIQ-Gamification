@@ -143,3 +143,4 @@ These were built for the Grade 10 lab (see `docs/physical-sciences-grade-10-plan
 | Transverse waves: amplitude, wavelength, period, f = 1/T and v = fλ read off a grid; pulses, superposition, constructive and destructive interference | `wave-reader` |
 | Sound: the speed of sound by an echo (a Grade 10 formal practical option); echoes, two listeners, ultrasound, pitch and loudness | `speed-of-sound` |
 | Series and parallel circuits with an ideal battery: effective resistance, meter readings, current in a branch, Q = IΔt, W = QV; what happens when a switch opens | `circuit-chain-10`, `series-parallel`, `emf-terminal-pd` |
+| Gravitational potential energy, kinetic energy, mechanical energy and its conservation: a track with a dip and a hump, thrown objects | `energy-track` |

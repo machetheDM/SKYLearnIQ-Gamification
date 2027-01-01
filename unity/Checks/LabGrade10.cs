@@ -185,6 +185,30 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("energy-track: Ep + Ek stays the same, the speed doesn't depend on the mass, and the cart passes C only with enough energy", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("energy-track", seed); var e = (EnergyTrack)b.E;
+                var hs = e.Controls.OfType<LabSlider>().First(c => c.Id == "height"); var ps = e.Controls.OfType<LabSlider>().First(c => c.Id == "push");
+                foreach (var h in new[] { 6.0, 10, 14, 20 })
+                    foreach (var v0 in new[] { 0.0, 4, 8 })
+                    {
+                        hs.Value = h; ps.Value = v0; double vB2 = e.Speed(EnergyTrack.At[1]);
+                        b.Pick("mass", EnergyTrack.Masses[1]); Is(Math.Abs(e.Speed(EnergyTrack.At[1]) - vB2) < 1e-9, "the speed at B doesn't depend on the mass");
+                        b.Pick("mass", EnergyTrack.Masses[0]);
+                        Is(Math.Abs(vB2 - Math.Sqrt(v0 * v0 + 2 * 9.8 * h)) < 1e-9, "v at B from energy conservation");
+                        b.Press("go"); double far = 0; for (int k = 0; k < 900 && e.Running; k++) { b.Wait(0.05); far = Math.Max(far, e.X); }
+                        Is((far >= EnergyTrack.At[3] - 0.01) == e.PassesC, $"h {h}, v {v0}: reached {far}, passes C {e.PassesC}");
+                        if (e.Running) b.Press("stop");
+                    }
+                hs.Value = 20; ps.Value = 0;
+                for (int i = 0; i < 4; i++) { e.Park(i); b.Record(); }
+                var sums = e.Table.Rows.Select(r => r[6].Number).ToList(); Is(sums.Max() - sums.Min() <= 1, "Ep + Ek is the same at every point");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
 
 
     }
