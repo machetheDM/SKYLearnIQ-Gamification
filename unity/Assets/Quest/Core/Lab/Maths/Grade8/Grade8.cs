@@ -62,7 +62,8 @@ namespace Quest.Lab
             () => new TornCorners(), () => new TwoSticks(), () => new SizeCopies(), () => new KiteFrame(), () => new LoadingRamps(),
             // Term 4
             () => new SquaresOnSides(), () => new MastCables(),
-            () => new CutAndSlide(), () => new CircleSlices(), () => new RoundPond(), () => new WallToPaint()
+            () => new CutAndSlide(), () => new CircleSlices(), () => new RoundPond(), () => new WallToPaint(),
+            () => new UnfoldBox(), () => new FillTheBox(), () => new SchoolTent(), () => new MoveTheShape(), () => new FlagMoves()
         };
     }
 }

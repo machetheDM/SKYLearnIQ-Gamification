@@ -22,7 +22,7 @@ namespace Quest.Lab
         }
         protected override void Pose(double dt)
         {
-            double a = 3.1 * size.Value / 100; lawn.Boxes(new[] { (new V3(-a, 0, -a), new V3(a, 0.05, a)) }); G8Mesh disc(double q, double h) => new G8Mesh().Round(new V3(0, 0.05, 0), 64, (q, 0), (q, h), (0, h)); disc(a, 0.03).Into(edge); disc(a * 0.975, 0.045).Into(water); bool on = show.Index == 1; line.Strips(on ? new[] { (new V3(0, 0.12, 0), new V3(a, 0.12, 0)) } : new (V3, V3)[0], 3 * Scene.Pixel, V3.Up); double u = Scene.Pixel; names[0].Text = $"{2 * r} m"; names[0].At = new V3(0, 0, -a - 18 * u); names[1].Visible = on; names[1].Text = "`r`"; names[1].At = new V3(a / 2, 0.12, 14 * u); PatternsParts.Frame(Scene, V3.Zero, 7.2, 6.9, 0, 64); Scene.LowPitch = 15; Scene.HighPitch = 90;
+            double a = 3.1 * size.Value / 100; lawn.Boxes(new[] { (new V3(-a, 0, -a), new V3(a, 0.05, a)) }); G8Mesh disc(double q, double h) => new G8Mesh().Round(new V3(0, 0.05, 0), 64, (q, 0), (q, h), (0, h)); disc(a, 0.03).Into(edge); disc(a * 0.975, 0.045).Into(water); bool on = show.Index == 1; line.Strips(on ? new[] { (new V3(0, 0.12, 0), new V3(a, 0.12, 0)) } : new (V3, V3)[0], 3 * Scene.Pixel, V3.Up); double u = Scene.Pixel; names[0].Text = $"{2 * r} m"; names[0].At = new V3(0, 0, -a - 18 * u); names[1].Visible = on; names[1].Text = "`r`"; names[1].At = new V3(a / 2, 0.12, 14 * u); PatternsParts.Frame(Scene, V3.Zero, 7.2, 6.9, 0, 74); Scene.LowPitch = 15; Scene.HighPitch = 90;
         }
         Action See(int i, string h) => () => { show.Set(i); Message = h; };
         void Ask()
