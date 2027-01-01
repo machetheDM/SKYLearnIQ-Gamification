@@ -6,8 +6,10 @@ the data and a **proposed** order. Nothing is built until the owner agrees.
 
 ## What the curriculum and the guidelines ask
 
-- **ATP.** The 2026 Grade 9 ATP. The ATP lists read on 1 January 2027 say the DBE keeps it for 2027 (Circular S19 of 2026 changes
-  Grades 6, 7 and 8 Mathematics). The Western Cape ePortal also lists a "2027" Grade 9 file, which could not be opened: compare it before Term 1.
+- **ATP.** The DBE's 2027 Grade 9 ATP (on the Western Cape ePortal, 21 December 2026), read against the 2026 one. The topics, their order, the
+  formal tasks and the hours per topic are the same; only the Term 1 revision block is 7 hours instead of 9. So nothing in this plan changes.
+  Limits to keep: trinomials `ax^2 + bx + c` only where a is a common factor; volume and surface area of cubes, rectangular and triangular prisms and cylinders.
+  Pythagoras is not a Grade 9 topic of its own (it comes from Grade 8), but the papers use it.
   Term 1: whole numbers, integers, exponents, patterns, functions, algebraic expressions, ratio and rate, money. Term 2: expanding, factorising,
   algebraic fractions, equations, graphs, geometry of straight lines. Term 3: 2D shapes, congruent and similar triangles, area and perimeter, data, probability.
   Term 4: 3D objects, surface area and volume, transformations.
