@@ -1,0 +1,13 @@
+using System;
+
+namespace Quest.Lab
+{
+    /// <summary>The activities made for Grade 10 alone (IGrade10), in the order of the plan in docs/mathematics-grade-10-plan.md.</summary>
+    static class Grade10Maths
+    {
+        public static readonly Func<Experiment>[] All = new Func<Experiment>[]
+        {
+            () => new RoofTrussRatios(),
+        };
+    }
+}

@@ -1,0 +1,66 @@
+# What the Grade 10 Mathematics ATP asks, and where the lab covers it
+
+Grade 10 Mathematics, checked in January 2027 against the 2023/24 Annual Teaching Plan for Grade 10 (the Department lists no newer one
+for this subject), the CAPS for Mathematics (Grades 10 to 12) and the Grade 10 November papers counted in
+`docs/mathematics-grade-10-plan.md`. The words are ours. Items made for Grade 10 alone have the marker `IGrade10`; the others are Grade 12
+items on the Grade 10 shelf (`Grades.AlsoGrade10`). A test checks that every id here exists and that every Grade 10 item is here.
+Lines that no item covers yet say "not built yet".
+
+## Paper 1
+
+### Algebraic expressions
+
+| Concept | Where |
+| --- | --- |
+| Factorising trinomials; a product that is zero | `algebra-tiles` |
+| Rational and irrational numbers; a surd between two integers; factorising by grouping and with cubes; algebraic fractions | not built yet |
+
+### Exponents, equations and inequalities, number patterns, functions
+
+Not built yet.
+
+### Finance and growth
+
+| Concept | Where |
+| --- | --- |
+| Simple and compound growth; inflation; finding the rate | `simple-or-compound` |
+| Hire purchase, population growth, exchange rates | not built yet |
+
+### Probability
+
+| Concept | Where |
+| --- | --- |
+| Relative frequency against theoretical probability | `many-tries` |
+| Venn diagrams, the addition rule, mutually exclusive and complementary events | not built yet |
+
+## Paper 2
+
+### Trigonometry
+
+| Concept | Where |
+| --- | --- |
+| sin, cos and tan in a right-angled triangle; the ratio doesn't depend on the size of the triangle | `roof-truss-ratios` |
+| The reciprocals cosec, sec and cot | `roof-truss-ratios` |
+| Special angles 30°, 45° and 60° without a calculator | `roof-truss-ratios` |
+| One ratio from another with a sketch in the right quadrant (x, y and r) | `roof-truss-ratios` |
+| Evaluating with a calculator in degrees; equations for 0° to 90°, also with 2θ, θ + k and a reciprocal ratio | `roof-truss-ratios` |
+| sin 2θ is not 2 sin θ | `roof-truss-ratios` |
+| Problems in two dimensions; graphs of sin, cos and tan with a and q | not built yet |
+
+### Euclidean geometry
+
+| Concept | Where |
+| --- | --- |
+| Properties and tests of the special quadrilaterals; diagonals that bisect each other | `kite-sticks` |
+| The midpoint theorem; proofs of the properties of a parallelogram | not built yet |
+
+### Analytical geometry
+
+| Concept | Where |
+| --- | --- |
+| Proving a parallelogram, rectangle, rhombus or kite with lengths, gradients or midpoints; a right angle; area | `shape-prover` |
+| Distance, midpoint and gradient on their own; collinear points | not built yet |
+
+### Statistics, measurement
+
+Not built yet.

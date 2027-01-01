@@ -235,7 +235,7 @@ namespace Quest.Lab
             {
                 if (name == "sum" || name == "lim") return new Limits { Op = name, Gap = name == "lim" ? Gap.Function : Gap.Plain };
                 if (name == "or" || name == "and") return new Sym { Text = name, Gap = Gap.Word };
-                if (name == "sin" || name == "cos" || name == "tan" || name == "log") return new Sym { Text = name, Gap = Gap.Function };
+                if (name == "sin" || name == "cos" || name == "tan" || name == "cosec" || name == "sec" || name == "cot" || name == "log") return new Sym { Text = name, Gap = Gap.Function };
                 if (name == "sqrt") return new Root { Body = Bare(Atom(null) ?? new Row()) };
                 if (name == "hat" || name == "bar") return new Cap { Hat = name == "hat", Body = Bare(Atom(null) ?? new Row()) };
                 // root(3 ; x) and col(DC2626 ; x)

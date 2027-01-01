@@ -135,7 +135,7 @@ namespace Quest.Lab
             NewtonExam.All, ProjectileExam.All, MomentumExam.All, EnergyExam.All, WavesExam.All, ElectrostaticsExam.All, CircuitsExam.All, ElectrodynamicsExam.All,
             OrganicExam.All, RatesEquilibriumExam.All, AcidsExam.All, ElectrochemExam.All,
             // Mathematics: activities and then exam problems, in the order of the papers
-            AlgebraMaths.All, PatternsMaths.All, FunctionsMaths.All, FinanceMaths.All, CalculusMaths.All, ProbabilityMaths.All, StatisticsMaths.All, AnalyticalMaths.All, TrigonometryMaths.All, EuclidMaths.All,
+            AlgebraMaths.All, PatternsMaths.All, FunctionsMaths.All, FinanceMaths.All, CalculusMaths.All, ProbabilityMaths.All, StatisticsMaths.All, AnalyticalMaths.All, TrigonometryMaths.All, EuclidMaths.All, Grade10Maths.All,
             AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All
         }.SelectMany(x => x).ToArray();
 

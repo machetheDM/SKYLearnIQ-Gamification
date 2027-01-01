@@ -43,6 +43,9 @@ namespace Quest.Lab
                 case "sin": return Clean(Math.Sin(A(0) * rad));
                 case "cos": return Clean(Math.Cos(A(0) * rad));
                 case "tan": { double c = Clean(Math.Cos(A(0) * rad)); return c == 0 ? double.NaN : Clean(Math.Sin(A(0) * rad)) / c; }
+                case "cosec": { double v = Clean(Math.Sin(A(0) * rad)); return v == 0 ? double.NaN : 1 / v; }
+                case "sec": { double v = Clean(Math.Cos(A(0) * rad)); return v == 0 ? double.NaN : 1 / v; }
+                case "cot": { double v = Clean(Math.Sin(A(0) * rad)); return v == 0 ? double.NaN : Clean(Math.Cos(A(0) * rad)) / v; }
                 case "log": return Math.Log(A(1)) / Math.Log(A(0));
                 case "!": { double n = A(0), f = 1; if (n < 0 || n > 170 || Math.Abs(n - Math.Round(n)) > 1e-9) return double.NaN; for (int i = 2; i <= n + 0.5; i++) f *= i; return f; }
                 default: throw new InvalidOperationException(Op);
@@ -185,7 +188,7 @@ namespace Quest.Lab
                     var n = Sum(); if (!Take(";")) throw new MathError("Write a root as root(3 ; x)."); var x = Sum(); if (!Take(")")) throw new MathError("A bracket is not closed.");
                     return new Expr("root", n, x);
                 }
-                if (f != "sin" && f != "cos" && f != "tan" && f != "log") throw new MathError($"I can't read your answer at {f}");
+                if (f != "sin" && f != "cos" && f != "tan" && f != "cosec" && f != "sec" && f != "cot" && f != "log") throw new MathError($"I can't read your answer at {f}");
                 Expr power = null, low = null;
                 while (At("^") || At("_")) { bool up = T[i++].Is("^"); var e = Raised(); if (up) power = e; else low = e; }
                 var arg = Argument();

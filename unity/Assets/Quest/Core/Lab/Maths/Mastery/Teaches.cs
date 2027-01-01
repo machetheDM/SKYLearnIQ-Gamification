@@ -150,7 +150,7 @@ namespace Quest.Lab
             {
                 if (items != null) return items;
                 var all = new Dictionary<string, Item>(); ids = new List<string>();
-                foreach (var make in Catalogue.All) { var e = make(); if (e.Subject != "Mathematics") continue; all[e.Id] = new Item { Title = e.Title, Topic = e.Topic, Exam = e.Kind == Kind.Exam }; ids.Add(e.Id); }
+                foreach (var make in Catalogue.All) { var e = make(); if (e.Subject != "Mathematics" || e is IGrade10) continue; all[e.Id] = new Item { Title = e.Title, Topic = e.Topic, Exam = e.Kind == Kind.Exam }; ids.Add(e.Id); }
                 return items = all;
             }
         }

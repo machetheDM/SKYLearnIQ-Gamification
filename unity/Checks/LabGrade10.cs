@@ -30,3 +30,26 @@ public static partial class LabTests
         });
     }
 }
+
+public static partial class LabTests
+{
+    public static IEnumerable<(string, Action)> Grade10Coverage()
+    {
+        yield return ("grade 10: the coverage table and the Grade 10 items agree, and the reciprocal ratios are read", () =>
+        {
+            var folder = new System.IO.DirectoryInfo(Environment.GetEnvironmentVariable("SKYLEARN_ROOT") ?? AppContext.BaseDirectory);
+            while (folder != null && !System.IO.File.Exists(System.IO.Path.Combine(folder.FullName, "docs", "atp-coverage-maths-grade-10.md"))) folder = folder.Parent;
+            if (folder == null) throw new Exception("docs/atp-coverage-maths-grade-10.md was not found");
+            var named = System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(System.IO.Path.Combine(folder.FullName, "docs", "atp-coverage-maths-grade-10.md")), @"`([a-z0-9]+(-[a-z0-9]+)+)`")
+                .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).Distinct().ToArray();
+            var real = Catalogue.All.Select(make => make()).Where(e => e is IGrade10 || Grades.AlsoGrade10.ContainsKey(e.Id)).Select(e => e.Id).ToArray();
+            var wrong = named.Except(real).Select(x => x + " isn't a Grade 10 item").Concat(real.Except(named).Select(x => x + " isn't in the table")).ToArray();
+            if (wrong.Length > 0) throw new Exception("docs/atp-coverage-maths-grade-10.md: " + string.Join(", ", wrong));
+            // cosec, sec and cot, as learners type them, and the word "second" stays letters
+            foreach (var (text, v) in new[] { ("sec 60°", 2.0), ("cosec 30°", 2.0), ("cot 45°", 1.0), ("cosec^2 45°", 2.0), ("2sec(30° + 30°) - cot 45°", 3.0), ("sec^2 30° - tan^2 30°", 1.0) })
+                Is(Math.Abs(Expr.Read(text).Value - v) < 1e-9, text + " is " + v);
+            Is(double.IsNaN(Expr.Read("cot 0°").Value) && double.IsNaN(Expr.Read("sec 90°").Value), "cot 0° and sec 90° are undefined");
+            Is(Lexer.Read("cosec x").Count(t => t.Kind == TokenKind.Name) == 1 && Lexer.Read("sec").Count(t => t.Kind == TokenKind.Name) == 1 && Lexer.Read("second").All(t => t.Kind == TokenKind.Letter), "cosec and sec are names, second is letters");
+        });
+    }
+}
