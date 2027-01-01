@@ -72,7 +72,10 @@ Lines that no item covers yet say "not built yet".
 | Concept | Where |
 | --- | --- |
 | Properties and tests of the special quadrilaterals; diagonals that bisect each other | `kite-sticks` |
-| The midpoint theorem; proofs of the properties of a parallelogram | not built yet |
+| The midpoint theorem and its converse, also with an unknown; the triangle of midpoints | `midpoint-ladder` |
+| Proof: the midpoints of the sides of a quadrilateral make a parallelogram | `midpoint-ladder` |
+| Angles of a parallelogram and of a rhombus from their properties | `midpoint-ladder` |
+| Proofs of the properties of a parallelogram (opposite sides and angles) on their own | not built yet |
 
 ### Analytical geometry
 
