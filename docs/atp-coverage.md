@@ -130,3 +130,11 @@ uses of the chemistry. They are extra.
 
 The exam guidelines say that learners must identify the titration apparatus from a diagram. The labs use the apparatus, but don't
 name it in the scene or ask for the names. This is planned: see `docs/physical-sciences-grade-12-next.md`, item 2.
+
+## Grade 10 activities
+
+These were built for the Grade 10 lab (see `docs/physical-sciences-grade-10-plan.md`).
+
+| Concept | Where |
+| --- | --- |
+| Position–time, velocity–time and acceleration–time graphs of a trolley; gradient and area (the Grade 10 formal practical) | `trolley-recreate-graph` |

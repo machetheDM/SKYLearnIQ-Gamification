@@ -28,5 +28,50 @@ public static partial class LabTests
             Is(Grades.On(all.First(e => e.Id == "mole-road-map"), 10) && Grades.On(all.First(e => e.Id == "mole-road-map"), 11), "an item can stand on the Grade 10 and the Grade 11 shelf");
             Is(all.Count(e => Grades.On(e, 10)) >= 7, "the shelf has the items already in the lab");
         });
+        yield return ("trolley-recreate-graph: x, v and a of one motion agree, each free setting has one answer, and a careful learner gets full marks", () =>
+        {
+            foreach (var s in RecreateTrolleyGraph.All())
+            {
+                var p = new RecreateTrolleyGraph.Setup(s);
+                for (int i = 1; i <= 10; i++) { double t = i * 0.5, h = 1e-4; Is(Math.Abs((p.X(t + h) - p.X(t - h)) / (2 * h) - p.V(t)) < 1e-6 && Math.Abs((p.V(t + h) - p.V(t - h)) / (2 * h) - p.A) < 1e-6, "v is the gradient of x, and a of v"); }
+                foreach (var kind in new[] { RecreateTrolleyGraph.XT, RecreateTrolleyGraph.VT, RecreateTrolleyGraph.AT })
+                {
+                    Is(p.Curve(kind).All(c => kind == 0 ? c.y > -1.5 && c.y < 4.6 : kind == 1 ? c.y > -0.6 && c.y < 1.5 : c.y > -0.15 && c.y < 0.25), "the graph fits the axes");
+                    for (int k = 0; k < RecreateTrolleyGraph.Count; k++)
+                    {
+                        if (kind == RecreateTrolleyGraph.AT && k == RecreateTrolleyGraph.Begin) continue;
+                        Is(Enumerable.Range(0, 3).Count(v => { var o = (int[])s.Clone(); o[k] = v; return new RecreateTrolleyGraph.Setup(o).Same(p, kind); }) == 1, $"setting {k} alone has one answer on graph {kind}");
+                    }
+                }
+            }
+            Is(Enumerable.Range(0, 5).All(m => RecreateTrolleyGraph.All().Any(s => new RecreateTrolleyGraph.Setup(s).Motion == m)), "every description of motion is the right one for some setting");
+            string[] ids = { "start", "runway" };
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var b = new Bench("trolley-recreate-graph", seed); var e = (RecreateTrolleyGraph)b.E;
+                for (int round = 0; round < 8; round++)
+                {
+                    var t = e.Target; var free = Enumerable.Range(0, RecreateTrolleyGraph.Count).Where(i => e.Free[i]).ToArray();
+                    Is(free.Length > 0, "every graph has something to set");
+                    LabChoice C(int k) => e.Controls.OfType<LabChoice>().First(x => x.Id == ids[k]);
+                    b.Press("draw"); Is(e.Message.StartsWith("First choose"), e.Message);
+                    int w = free[0]; foreach (int k in free) b.Pick(ids[k], C(k).Options[t[k]]);
+                    b.Pick(ids[w], C(w).Options[(t[w] + 1) % 3]).Press("draw").Until(() => !e.Running); Is(!e.Matched && e.Message.Length > 20 && !e.Message.Contains("Tilted") && !e.Message.Contains("Pushed"), e.Message);
+                    foreach (int k in free) b.Pick(ids[k], C(k).Options[t[k]]);
+                    b.Press("draw").Until(() => !e.Running); Is(e.Matched, e.Message);
+                    var p = new RecreateTrolleyGraph.Setup(t);
+                    b.Pick("reading", RecreateTrolleyGraph.GraphReadings[(RecreateTrolleyGraph.ReadingOf(e.KindNow) + 1) % 5]).Pick("motion", RecreateTrolleyGraph.Motions[p.Motion]); b.E.Record(); Is(!e.Message.StartsWith("Recorded"), e.Message);
+                    b.Pick("reading", RecreateTrolleyGraph.GraphReadings[RecreateTrolleyGraph.ReadingOf(e.KindNow)]).Pick("motion", RecreateTrolleyGraph.Motions[(p.Motion + 1) % 5]); b.E.Record(); Is(!e.Message.StartsWith("Recorded"), e.Message);
+                    b.Pick("motion", RecreateTrolleyGraph.Motions[p.Motion]).Record(); b.Press("next");
+                }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("trolley-recreate-graph", seed);
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
+
     }
 }

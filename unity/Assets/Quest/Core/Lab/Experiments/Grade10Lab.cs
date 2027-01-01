@@ -1,0 +1,13 @@
+using System;
+
+namespace Quest.Lab
+{
+    /// <summary>Activities made for Grade 10, in the order of the plan in docs/physical-sciences-grade-10-plan.md.</summary>
+    public static class Grade10Lab
+    {
+        public static readonly Func<Experiment>[] All =
+        {
+            () => new RecreateTrolleyGraph()
+        };
+    }
+}
