@@ -149,6 +149,17 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.Reply != null)) { var e = Expr.Read(Regex.Match(q.Ask, "`(.+?)`").Groups[1].Value); var r = Expr.Read(q.Reply.Model); foreach (double x in new[] { 0.5, 1.5, -2.5, 12.5, -20.5 }) Close(e.At(_ => x), r.At(_ => x), 1e-7, q.Ask); }
             }
         });
+        yield return ("exam-algebra-kraal: every answer agrees with the kraal, measured for several values of x", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-algebra-kraal", seed); var text = ((ExamProblem)b.E).Problem[1]; var n = Regex.Matches(text, @"x \+ (\d+)").Cast<Match>().Select(m => int.Parse(m.Groups[1].Value)).ToArray(); double At(string c, double x) => Expr.Read(b.Q(c).Reply.Model).At(_ => x);
+                foreach (double x in new[] { 2, 3.5, 7 }) { double l = 2 * x + n[0], w = x + n[1]; Close(At("Perimeter with x", x), l + w + l + w, 1e-9, "perimeter"); Close(At("Multiply two brackets", x), l * w, 1e-9, "area"); Close(At("Subtract an area", x), l * w - x * x, 1e-9, "left"); }
+                double v = double.Parse(Regex.Match(b.Q("Substitute a value for x").Ask, @"x = (\d+)").Groups[1].Value); Close(At("Substitute a value for x", 0), At("Subtract an area", v), 1e-9, "value");
+                foreach (var c in new[] { "Factorise to find a side", "Factorise, and then divide" }) { var m = Regex.Match(b.Q(c).Ask, @"area of `(.+?)`.*?side is `(.+?)`"); Is(m.Success, c); foreach (double x in new[] { 1.5, 4, 9 }) Close(Expr.Read(m.Groups[2].Value).At(_ => x) * At(c, x), Expr.Read(m.Groups[1].Value).At(_ => x), 1e-7, c); }
+            }
+            var f = new Bench("exam-algebra-kraal", 3); var q = f.Q("Multiply two brackets"); var good = f.Q("Subtract an area"); string wrong = q.Slips[0].Typed(); q.Type(wrong); q.Type(wrong); var e = Expr.Read(wrong); good.Type($"x^2 + {e.At(_ => 0)}"); Is(good.Got == good.Marks, "the next step follows from a wrong area: " + good.Feedback);
+        });
     }
 
     static double Exact9(string degrees) => double.Parse(degrees.TrimEnd('°'));

@@ -31,6 +31,7 @@ namespace Quest.Lab
                 () => new AngleDetective(),
                 () => new TriangleCorners(),
                 () => new BridgeBars(),
+                () => new SheepKraal(),
             }
         };
     }
