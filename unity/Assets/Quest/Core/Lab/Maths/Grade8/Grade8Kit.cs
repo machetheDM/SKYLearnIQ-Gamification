@@ -30,6 +30,13 @@ namespace Quest.Lab
         };
         /// <summary>A whole number, an integer or an exact decimal or fraction.</summary>
         public static Reply Num(double v, string hint = "a number") { var r = Reply.Exact(Exact.Num(v)); r.Hint = hint; r.Keys = new[] { ",", "/", "−" }; return r; }
+        /// <summary>Some numbers in any order, such as the next two terms.</summary>
+        public static Reply Nums(params double[] v) { var r = Reply.Values(string.Join(" ; ", v.Select(x => Exact.Num(x)))); r.Hint = "… ; …"; r.Keys = new[] { ";", ",", "−" }; return r; }
+        /// <summary>An expression in one letter, such as 3n + 1.</summary>
+        public static Reply In(string letter, string right, Form form = Form.Any) { var r = Reply.Expression(right, form); r.Hint = $"in terms of {letter}"; r.Keys = new[] { letter, "+", "−", "^", "/", "(", ")" }; return r; }
+        /// <summary>A list as printed in the papers: 5 ; 8 ; 11.</summary>
+        public static string Row(IEnumerable<double> v) => string.Join(" ; ", v.Select(x => Exact.Num(x)));
+        public static string Row(params int[] v) => Row(v.Select(x => (double)x));
         public static Reply Frac(Fraction v, bool simplest = true) => Reply.Exact(v, simplest);
         /// <summary>A ratio such as 2 : 3, in its simplest form.</summary>
         public static Reply Ratio(params long[] parts) => new RatioReply(parts);

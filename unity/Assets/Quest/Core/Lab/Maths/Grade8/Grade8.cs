@@ -46,7 +46,9 @@ namespace Quest.Lab
         {
             // Term 1
             () => new JuiceRatio(), () => new PriceTag(), () => new HirePurchase(), () => new TaxiTrip(),
-            () => new TuckShop(), () => new SchoolTrip()
+            () => new TuckShop(), () => new SchoolTrip(),
+            () => new ZeroPairs(), () => new RootTiles(), () => new MineLift(),
+            () => new MatchPattern(), () => new GardenPaving()
         };
     }
 }
