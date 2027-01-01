@@ -59,7 +59,10 @@ namespace Quest.Lab
             // Term 3
             () => new FairShare(), () => new MarbleBag(), () => new GoalScores(), () => new TravelSurvey(),
             () => new CrossingLines(), () => new ParallelStreets(), () => new AngleHunt(), () => new BridgeAngles(), () => new ParkPaths(),
-            () => new TornCorners(), () => new TwoSticks(), () => new SizeCopies(), () => new KiteFrame(), () => new LoadingRamps()
+            () => new TornCorners(), () => new TwoSticks(), () => new SizeCopies(), () => new KiteFrame(), () => new LoadingRamps(),
+            // Term 4
+            () => new SquaresOnSides(), () => new MastCables(),
+            () => new CutAndSlide(), () => new CircleSlices(), () => new RoundPond(), () => new WallToPaint()
         };
     }
 }

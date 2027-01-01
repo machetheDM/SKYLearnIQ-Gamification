@@ -74,6 +74,17 @@ namespace Quest.Lab
         }
     }
 
+    /// <summary>A number times π, worked out with 3,14, with 22/7 or with the π of a calculator, and rounded to two decimals.</summary>
+    class PiReply : Reply
+    {
+        readonly double times, plus; public PiReply(double times, string hint, double plus = 0) { this.times = times; this.plus = plus; right = () => Quest.Lab.Exact.Num(Math.Round(times * 3.14 + plus, 2)); Hint = hint; Keys = new[] { ",", "/", "−" }; }
+        protected override Verdict Compare(string typed, string right)
+        {
+            double v = Value(typed); if (right != Model) return Math.Abs(v - Value(right)) < 0.006 ? Verdict.Right() : Verdict.Wrong(); foreach (double pi in new[] { 3.14, Math.PI, 22 / 7.0 }) if (Math.Abs(v - times * pi - plus) <= 0.0051) return Verdict.Right();
+            return Math.Abs(v - times * 3.14 - plus) <= 0.06 ? Verdict.Wrong("rounded-early", "You are very close. Round off only the last answer, to two decimals.", 0.5) : Verdict.Wrong();
+        }
+    }
+
     /// <summary>The equation of a story in any equal form. The solution alone, such as x = 9, is not the equation.</summary>
     class StoryReply : Reply
     {
@@ -120,6 +131,8 @@ namespace Quest.Lab
             Face(P(0, 0, 0), P(0, 1, 0), P(1, 1, 0), P(1, 0, 0)); Face(P(1, 0, 1), P(1, 1, 1), P(0, 1, 1), P(0, 0, 1)); Face(P(0, 1, 0), P(0, 1, 1), P(1, 1, 1), P(1, 1, 0));
             Face(P(0, 0, 1), P(0, 0, 0), P(1, 0, 0), P(1, 0, 1)); Face(P(0, 0, 1), P(0, 1, 1), P(0, 1, 0), P(0, 0, 0)); Face(P(1, 0, 0), P(1, 1, 0), P(1, 1, 1), P(1, 0, 1)); return this;
         }
+        /// <summary>A flat piece with its corners in order, which is seen from both sides.</summary>
+        public G8Mesh Flat(params V3[] c) { foreach (bool back in new[] { false, true }) { int n = points.Count; points.AddRange(c); for (int i = 2; i < c.Length; i++) tri.AddRange(back ? new[] { n, n + i, n + i - 1 } : new[] { n, n + i - 1, n + i }); } return this; }
         public Shape Into(Shape s) => s.Set(points, tri);
     }
 
