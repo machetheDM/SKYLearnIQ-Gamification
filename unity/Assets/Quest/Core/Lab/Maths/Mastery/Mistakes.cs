@@ -26,6 +26,7 @@ namespace Quest.Lab
             ["extra-solution"] = "Some of your angles did not belong. Check the period.",
             ["solution-missing"] = "Some angles were missing. Look for the second family of angles, and check the period.",
             ["one-family-wrong"] = "Some of your angles were right, and some were wrong. Check each family of angles.",
+            ["not-fully"] = "You factorised, but you stopped too early. Look at every factor again: can it be factorised once more?",
             ["extra-line"] = "You used a line that does not belong in the solution.",
             ["line-missing"] = "You left out a line of the solution.",
             ["order"] = "The lines of the solution were not in the right order. Each line must follow from the lines before it.",

@@ -92,8 +92,11 @@ namespace Quest.Lab
         protected static bool Close(double typed, double right, int rounded) => Math.Abs(typed - right) <= Math.Max(Math.Abs(right) * 0.006, rounded >= 0 ? 2.5 * Math.Pow(10, -rounded) : 0);
     }
 
-    /// <summary>How an expression must be written.</summary>
-    public enum Form { Any, Factors, NoBrackets }
+    /// <summary>
+    /// How an expression must be written. Simplest: no brackets, and like terms are added. Full: factorised until no factor can be factorised again;
+    /// an answer that stops too early is wrong, with half of the marks.
+    /// </summary>
+    public enum Form { Any, Factors, NoBrackets, Simplest, Full }
 
     class ExactReply : Reply
     {
@@ -136,10 +139,26 @@ namespace Quest.Lab
             if (odd != null && known.Count > 0) return Verdict.Unread($"There is a letter {odd} in your answer. Use {string.Join(" and ", known.OrderBy(n => n))}.");
             if (!Expr.Same(e, r)) return Verdict.Wrong();
             bool sum = false; e.Walk(x => { if ((x.Op == "*" || x.Op == "^") && x.Of.Any(y => y.IsSum) && x.Of[x.Of.Length - 1].Vars().Count == 0 | x.Op == "*") sum = true; });
-            if (Form == Form.Factors && e.IsSum) return Verdict.Again("That is equal to the right answer. Now write it as a product of factors.");
-            if (Form == Form.NoBrackets && sum) return Verdict.Again("That is equal to the right answer. Now multiply out the brackets.");
+            if ((Form == Form.Factors || Form == Form.Full) && e.IsSum) return Verdict.Again("That is equal to the right answer. Now write it as a product of factors.");
+            if ((Form == Form.NoBrackets || Form == Form.Simplest) && sum) return Verdict.Again("That is equal to the right answer. Now multiply out the brackets.");
+            if (Form == Form.Simplest && Terms(e) > Terms(r)) return Verdict.Again("That is equal to the right answer. Now add the like terms.");
+            if (Form == Form.Full && (Factors(e).Count < Factors(r).Count || Factors(e).Any(HasCommon))) return Verdict.Wrong("not-fully", "That is right so far, but one of your factors can be factorised again.", 0.5);
             if (e.Size > r.Size * 2 + 4) return Verdict.Again("That is equal to the right answer. Now simplify it.");
             return Verdict.Right();
+        }
+
+        static int Terms(Expr e) => e.Op == "+" || e.Op == "neg" ? e.Of.Sum(Terms) : 1;
+        /// <summary>The factors with a letter in them. A factor that is squared counts twice.</summary>
+        static List<Expr> Factors(Expr e)
+        {
+            if (e.Op == "neg") return Factors(e.Of[0]); if (e.Op == "*") return e.Of.SelectMany(Factors).ToList(); if (e.Vars().Count == 0) return new List<Expr>();
+            if (e.Op == "^" && e.Of[1].Op == "num") return Enumerable.Range(0, (int)Math.Max(1, Math.Min(9, Math.Round(e.Of[1].Number)))).SelectMany(_ => Factors(e.Of[0])).ToList(); return new List<Expr> { e };
+        }
+        /// <summary>A factor such as 2x − 6 still has the common factor 2. Only for one letter and powers up to 2.</summary>
+        static bool HasCommon(Expr f)
+        {
+            if (!f.IsSum || f.Vars().Count != 1) return false; double c = f.At(_ => 0), p = f.At(_ => 1), m = f.At(_ => -1), a = (p + m) / 2 - c, b = (p - m) / 2; if (Math.Abs(f.At(_ => 2) - 4 * a - 2 * b - c) > 1e-9 || new[] { a, b, c }.Any(v => Math.Abs(v - Math.Round(v)) > 1e-9)) return false;
+            int g = 0; foreach (double v in new[] { a, b, c }) { int x = (int)Math.Abs(Math.Round(v)), y = g; while (x != 0) (y, x) = (x, y % x); g = y; } return g > 1 || Math.Abs(c) < 1e-9;
         }
     }
 

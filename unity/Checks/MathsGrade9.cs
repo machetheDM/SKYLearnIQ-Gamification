@@ -112,6 +112,26 @@ public static partial class LabTests
         {
             var b = new Bench("exam-angles-footbridge", 5); var q = b.Q("Find x from alternate angles"); double right = Expr.Read(q.Reply.Model).Value, angle = Expr.Read(b.Q("Angle between two bars").Reply.Model).Value; q.Type($"{right + 1}"); q.Type($"{right + 1}"); Is(q.Closed && q.Got == 0, "x is wrong"); var next = b.Q("Angle between two bars"); next.Type($"{angle - 2}"); Is(next.Closed && next.Got == next.Marks, "but the next step is right: " + next.Feedback);
         });
+        yield return ("garden-beds: only the right two numbers are recorded, and the areas on the ground agree with the expression", () =>
+        {
+            for (int seed = 1; seed <= 120; seed++)
+            {
+                var b = new Bench("garden-beds", seed); var random = new Random(seed);
+                for (int round = 0; round < 3; round++)
+                {
+                    var n = Regex.Match(b.E.Message, @"sides `(2?)x \+ (\d+)` and `x \+ (\d+)`"); Is(n.Success, b.E.Message); int p = n.Groups[1].Value == "" ? 1 : 2, u = int.Parse(n.Groups[2].Value), v = int.Parse(n.Groups[3].Value), mid = p * v + u, end = u * v;
+                    foreach (var (m, c) in new[] { (0, end), (u + v, end + 1), (mid, u + v), (mid + 1, end), (mid, 0), (Math.Max(0, mid - 3), Math.Min(36, end + 3)) }.Where(t => t != (mid, end)))
+                    {   // a wrong expression may fit for one value of x, and is never recorded
+                        b.Set("mid", m).Set("end", c); foreach (double x in new[] { 1, 3, 1, 5.5 }) { b.Set("x", x); b.Wait(0.02); int rows = b.E.Table.Rows.Count; b.E.Record(); Is(b.E.Table.Rows.Count == rows, $"{m} and {c} are wrong"); MathsText("hint", b.E.Message); bool equal = Math.Abs((p * x + u) * (x + v) - p * x * x - m * x - c) < 1e-9; Is(b.E.Formula().Contains("!=") != equal, b.E.Formula()); }
+                    }
+                    b.Set("x", 2).Set("mid", mid).Set("end", end); b.E.Record(); Is(b.E.Table.Rows.Count == round, "one value of x is not enough"); foreach (double x in new[] { 1, 4.5, 8 }) { b.Set("x", x); b.Wait(0.02); var r = b.E.Readings.Select(q => q.Value()).ToArray(); Is(r[0] == r[1] && !b.E.Formula().Contains("!="), $"equal for {x}: {r[0]} and {r[1]}"); }
+                    b.E.Record(); Is(b.E.Table.Rows.Count == round + 1, b.E.Message); if (round < 2) b.Press("next");
+                }
+                Is(b.E.QuestionsOpen, "three gardens open the questions");
+                // every typed answer has the value of the expression in the question, for ten values of x
+                foreach (var q in b.E.Questions.Where(q => q.Reply != null && q.Concept != "Coefficient of a term")) { var e = Expr.Read(Regex.Match(q.Ask, "`(.+)`").Groups[1].Value); var r = Expr.Read(q.Reply.Model); for (int i = 0; i < 10; i++) { double x = random.Next(-9, 10) + 0.5; Close(e.At(_ => x), r.At(_ => x), 1e-7, q.Ask); } }
+            }
+        });
     }
 
     static double Exact9(string degrees) => double.Parse(degrees.TrimEnd('°'));

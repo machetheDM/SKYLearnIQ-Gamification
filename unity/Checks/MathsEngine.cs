@@ -46,6 +46,9 @@ public static partial class LabTests
             foreach (var ok in new[] { "6x^2 - 4x^-3", "6x² − 4/x³", "f'(x) = 6x^2 - 4/x^3", "2(3x^2 - 2x^(-3))" }) Judge(e, ok, Judged.Right);
             Judge(e, "6x^2 - 4x^3", Judged.Wrong); Judge(e, "6t^2", Judged.Unread);
             var f = Reply.Expression("(x-2)(x+3)", Form.Factors); Judge(f, "(x+3)(x-2)", Judged.Right); Judge(f, "x^2+x-6", Judged.Unread); Judge(f, "(x+2)(x-3)", Judged.Wrong);
+            var full = Reply.Expression("3(x-5)(x+5)", Form.Full); foreach (var ok in new[] { "3(x+5)(x-5)", "(x-5)(3)(x+5)", "-3(5-x)(x+5)" }) Judge(full, ok, Judged.Right); foreach (var early in new[] { "3(x^2-25)", "(3x-15)(x+5)" }) { Judge(full, early, Judged.Wrong); Is(full.Judge(early).Code == "not-fully" && full.Judge(early).Part == 0.5, early); } Judge(full, "3x^2-75", Judged.Unread); Judge(full, "3(x-5)^2", Judged.Wrong);
+            var power = Reply.Expression("2x(x+3)^2", Form.Full); Judge(power, "2x(x+3)(x+3)", Judged.Right); Judge(power, "2(x+3)(x^2+3x)", Judged.Wrong); Judge(power, "2x(x^2+6x+9)", Judged.Wrong);
+            var tidy = Reply.Expression("3x^2+7x", Form.Simplest); Judge(tidy, "7x+3x^2", Judged.Right); Judge(tidy, "5x^2+3x-2x^2+4x", Judged.Unread); Judge(tidy, "x(3x+7)", Judged.Unread); Judge(tidy, "10x^2", Judged.Wrong);
             var n = Reply.Expression("x^2 + x - 6", Form.NoBrackets); Judge(n, "x^2+x-6", Judged.Right); Judge(n, "(x-2)(x+3)", Judged.Unread);
             var l = Reply.Equation("y = -3/4 x + 5");
             foreach (var ok in new[] { "y = -3/4x + 5", "4y = -3x + 20", "3x + 4y - 20 = 0", "y - 5 = -0,75x", "f(x) = -3x/4 + 5" }) Judge(l, ok, Judged.Right);
