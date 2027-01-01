@@ -72,6 +72,20 @@ namespace Quest.Lab
         }
     }
 
+    /// <summary>A number in scientific notation: 3,84 * 10^5. An equal number in another form must be written again.</summary>
+    class ScienceReply : Reply
+    {
+        public ScienceReply(double a, int n) { right = () => $"{Quest.Lab.Exact.Num(a)} * 10^{n}"; Hint = "… · 10^…"; Keys = new[] { ",", "·", "10", "^" }; }
+        protected override Verdict Compare(string typed, string right)
+        {
+            var (a, n, ok) = Parts8(typed); var (b, m, _) = Parts8(right); double want = b * Math.Pow(10, m);
+            if (!ok) { double v = Value(typed); return Expr.Near(v, want) ? Verdict.Again("The value is right. Now write it as a number times a power of 10.") : Verdict.Wrong(); }
+            if (Expr.Near(a * Math.Pow(10, n), want)) return a >= 1 && a < 10 ? Verdict.Right() : Verdict.Again("The value is right, but the first number must be 1 or more, and less than 10.");
+            return Math.Abs(a - b) < 1e-9 ? Verdict.Wrong("power-of-ten", "The first number is right. Count again how many places the comma moves.", 0.5) : Verdict.Wrong();
+        }
+        static (double a, int n, bool ok) Parts8(string s) { var m = Regex.Match(s, @"^\s*([\d\s.,]+?)\s*[*·×xX]\s*10\s*\^?\s*\(?\s*(\d+)\s*\)?\s*[a-z/]*\s*$"); return m.Success ? (Value(m.Groups[1].Value), int.Parse(m.Groups[2].Value), true) : (0, 0, false); }
+    }
+
     /// <summary>Many round or square pieces in one surface.</summary>
     class G8Mesh
     {

@@ -50,7 +50,10 @@ namespace Quest.Lab
             () => new EqualPieces(), () => new FoodParcels(),
             () => new ZeroPairs(), () => new RootTiles(), () => new MineLift(),
             () => new SlabOfSlab(), () => new DecimalZoom(), () => new WaterTank(),
-            () => new MatchPattern(), () => new GardenPaving()
+            () => new MatchPattern(), () => new GardenPaving(),
+            // Term 2
+            () => new PowerChain(), () => new BigNumbers(), () => new SpaceNumbers(),
+            () => new ExpressionTiles(), () => new FieldExpression(), () => new TermTowers()
         };
     }
 }
