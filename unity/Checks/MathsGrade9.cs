@@ -391,6 +391,29 @@ public static partial class LabTests
                 Close(Model("Area of a composite shape") / area, 1, 0.001, "area"); Close(Model("Area of a half circle") / pit, 1, 0.002, "pit"); Close(Model("Perimeter of a composite shape") / edge, 1, 0.005, "fence"); Close(Model("Find the hypotenuse"), Math.Sqrt(w * w + k * k), 1e-9, "sloping side"); double deep = double.Parse(Regex.Match(b.Q("Volume from an area").Ask, @"0,\d").Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); Close(Model("Volume from an area"), Model("Area of a half circle") * deep, 1e-3, "sand"); double cover = NumbersList(b.Q("Round up in a story").Ask)[0], bags = Model("Round up in a story"); Is(bags * cover >= k * w / 2 && (bags - 1) * cover < k * w / 2, "bags");
             }
         });
+        yield return ("move-the-shape: exactly one kind of move takes the flag to the dashed flag, and its rule is true for every corner", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("move-the-shape", seed); var e = b.E; string[] kinds = { "Translation", "Reflection in the `x`-axis", "Reflection in the `y`-axis", "Reflection in `y = x`", "Enlargement from the origin", "Half turn about the origin" };
+                for (int round = 0; round < 5; round++)
+                {
+                    b.Wait(0.05); var a = NumbersSigned(e.Readings[0].Value()); int good = 0;
+                    IEnumerable<(string, string, double)[]> Tries() { for (int x = -10; x <= 10; x++) for (int y = -10; y <= 10; y++) yield return new[] { ("right", "", (double)x), ("up", "", y) }; foreach (int k in new[] { 1, 2, 3, 5 }) yield return new[] { ("kind", kinds[k], 0.0) }; for (int k = 1; k <= 4; k++) yield return new[] { ("kind", kinds[4], 0.0), ("factor", "", k) }; }
+                    foreach (var go in Tries()) { if (good > 0) break; if (go[0].Item1 != "kind") b.Pick("kind", kinds[0]); foreach (var (id, text, v) in go) if (id == "kind") b.Pick("kind", text); else b.Set(id, v); b.Press("move"); if (!e.Message.Contains("exactly")) continue; var after = NumbersSigned(e.Readings[1].Value()); var rule = Regex.Match(e.Formula(), @"-> \((.+) ; (.+)\)`").Groups; Close(Expr.Read(rule[1].Value).At(n => n == "x" ? a[0] : a[1]), after[0], 1e-9, e.Formula()); Close(Expr.Read(rule[2].Value).At(n => n == "x" ? a[0] : a[1]), after[1], 1e-9, e.Formula()); e.Record(); Is(e.Table.Rows.Count == round + 1, e.Message); good++; }
+                    Is(good == 1, $"round {round + 1} can be done"); if (round < 4) b.Press("next");
+                }
+                Is(e.QuestionsOpen, "open"); double[] In(string c) => NumbersSigned(b.Q(c).Ask); double[] P(string c) => NumbersSigned(b.Q(c).Reply.Model); var q = In("Reflection in the x-axis"); var r = P("Reflection in the x-axis"); Is(q[0] == r[0] && q[1] == -r[1], "x-axis"); q = In("Half turn about the origin"); r = P("Half turn about the origin"); Is(q[0] == -r[0] && q[1] == -r[1], "half turn"); q = In("Reflection in y = x"); r = P("Reflection in y = x"); Is(q[0] == r[1] && q[1] == r[0], "y = x"); q = In("The same translation"); r = P("The same translation"); Is(r[0] - q[4] == q[2] - q[0] && r[1] - q[5] == q[3] - q[1], "equal steps"); q = In("Two moves, one after the other"); r = P("Two moves, one after the other"); Is(r[0] == q[0] && r[1] == -q[1] - q[2], "two moves"); q = In("Area of an enlargement"); Close(P("Area of an enlargement")[0], q[0] * q[1] * q[1], 0, "area"); q = In("Find the scale factor"); double f = P("Find the scale factor")[0]; Is(q[0] * f == q[2] && q[1] * f == q[3], "factor");
+            }
+        });
+        yield return ("exam-transformations-wall: the picture, the reply and the size of the triangle agree", () =>
+        {
+            for (int seed = 1; seed <= 150; seed++)
+            {
+                var b = new Bench("exam-transformations-wall", seed); var p = ((ExamProblem)b.E).Problem; b.Wait(0.05); double[] At(string n) => NumbersSigned(b.Q(n).Reply.Model); var c = At("Read a point"); var mirror = At("Reflection in the x-axis"); var moved = At("Translate a point"); var way = NumbersList(p[3]); double left = way[1], up = way[2], k = NumbersList(p[4])[0];
+                double ax = mirror[0], ay = -mirror[1], bx = moved[0] + left, by = moved[1] - up; Is(bx == ax && by == c[1] && c[0] > bx && ay > by, "right angle at B"); double area = Math.Abs(ax * (by - c[1]) + bx * (c[1] - ay) + c[0] * (ay - by)) / 2; Close(At("Area on a grid")[0], area, 0, "area"); Close(At("Area of an enlargement")[0], Math.Abs(k * ax * (k * by - k * c[1]) + k * bx * (k * c[1] - k * ay) + k * c[0] * (k * ay - k * by)) / 2, 1e-9, "enlarged"); Is(b.Q("Write a rule for a translation").Options[b.Q("Write a rule for a translation").Right].Contains($"x - {left} ; y + {up}"), "rule");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
