@@ -11,7 +11,7 @@ namespace Quest.Lab
     public static class Teaches
     {
         static readonly Dictionary<string, (string main, Dictionary<string, string> other)> All = new Dictionary<string, (string, Dictionary<string, string>)>();
-        static readonly List<string> Order = new List<string>();
+        static readonly List<string> Order = new List<string>(); static int listed12;
 
         static void Add(string problem, string main, params string[] others)
         {
@@ -139,10 +139,11 @@ namespace Quest.Lab
             Add("exam-euclid-equal-sides", "chord-and-centre", "cyclic-quad-hinges: Proof: two sides are equal | The third angle of an isosceles triangle in terms of x | An angle between parallel lines in terms of x", "tangent-chord-swing: Proof: a diameter, a tangent and a midpoint", "similar-shadows: A length from all the proofs");
             Add("exam-euclid-prove-tangent", "similar-shadows", "tangent-chord-swing: Angle in a triangle with a parallel tangent | Proof: a tangent to another circle");
             Add("exam-euclid-last-rider", "similar-shadows", "angle-at-centre: Three other angles equal to x", "tangent-chord-swing: A tangent parallel to a side");
+            listed12 = Order.Count; Grade8Teaches.All(Add);
         }
 
-        // ---- the Mathematics items of the catalogue, made once
-        class Item { public string Title, Topic; public bool Exam; }
+        // ---- the Mathematics items of the grades that have mock papers, made once
+        class Item { public string Title, Topic; public bool Exam; public int Grade; }
         static Dictionary<string, Item> items; static List<string> ids;
         static Dictionary<string, Item> Items
         {
@@ -150,7 +151,7 @@ namespace Quest.Lab
             {
                 if (items != null) return items;
                 var all = new Dictionary<string, Item>(); ids = new List<string>();
-                foreach (var make in Catalogue.All) { var e = make(); if (e.Subject != "Mathematics" || e.SchoolGrade != 12) continue; all[e.Id] = new Item { Title = e.Title, Topic = e.Topic, Exam = e.Kind == Kind.Exam }; ids.Add(e.Id); }
+                foreach (var make in Catalogue.All) { var e = make(); if (e.Subject != "Mathematics" || PaperRules.Of(e.SchoolGrade) == null) continue; all[e.Id] = new Item { Title = e.Title, Topic = e.Topic, Exam = e.Kind == Kind.Exam, Grade = e.SchoolGrade }; ids.Add(e.Id); }
                 return items = all;
             }
         }
@@ -163,7 +164,8 @@ namespace Quest.Lab
         public static bool Lists(string problem) => All.ContainsKey(problem);
         /// <summary>The Concepts that the line of a problem names, for the test.</summary>
         public static IEnumerable<string> Named(string problem) => All[problem].other.Keys;
-        public static IEnumerable<string> Listed => Order;
+        public static IEnumerable<string> Listed => Order.Take(listed12);
+        public static IEnumerable<string> Listed8 => Order.Skip(listed12);
 
         /// <summary>The activity that teaches a question. An activity teaches its own questions. "" if the lab doesn't have the item.</summary>
         public static string Activity(string id, string concept)
@@ -171,7 +173,7 @@ namespace Quest.Lab
             if (!Has(id)) return "";
             if (!IsProblem(id)) return id;
             if (All.TryGetValue(id, out var line)) return line.other.TryGetValue(concept ?? "", out var other) ? other : line.main;
-            string topic = Items[id].Topic; return ids.FirstOrDefault(x => !Items[x].Exam && Items[x].Topic == topic) ?? "";
+            var item = Items[id]; return ids.FirstOrDefault(x => !Items[x].Exam && Items[x].Topic == item.Topic && Items[x].Grade == item.Grade) ?? "";
         }
 
         /// <summary>The exam problems that ask what an activity teaches, with those that ask most of it first. Some activities have none, such as pyramid schemes.</summary>

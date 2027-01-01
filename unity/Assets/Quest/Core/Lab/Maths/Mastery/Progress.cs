@@ -63,8 +63,11 @@ namespace Quest.Lab
         public const int Most = 200;
         const int Recent = 40, Version = 1, LongestText = 400;
         const double Fade = 0.85;
-        const string Head = "SKYLearnIQ progress ";
+        string Head => Grade == 12 ? "SKYLearnIQ progress " : $"SKYLearnIQ Grade {Grade} progress ";
 
+        /// <summary>The school grade: each grade has its own progress.</summary>
+        public int Grade { get; }
+        public Progress(int grade = 12) { Grade = grade; }
         readonly List<LabAttempt> all = new List<LabAttempt>();
         /// <summary>The attempts, with the oldest first.</summary>
         public IReadOnlyList<LabAttempt> Attempts => all;
@@ -77,7 +80,7 @@ namespace Quest.Lab
         /// </summary>
         public LabAttempt Add(Experiment e, DateTime day, int paper = 0)
         {
-            if (e == null || e.Subject != "Mathematics" || e.SchoolGrade != 12 || e.Questions.Count == 0 || !e.Finished && paper <= 0) return null;
+            if (e == null || e.Subject != "Mathematics" || e.SchoolGrade != Grade || e.Questions.Count == 0 || !e.Finished && paper <= 0) return null;
             var a = LabAttempt.Of(e, day, Math.Max(0, paper));
             var same = all.LastOrDefault(x => x.Id == a.Id && x.Seed == a.Seed && x.Paper == a.Paper);
             if (same != null) { a.Again = same.Again; if (Write(same) == Write(a)) return same; }
@@ -101,8 +104,8 @@ namespace Quest.Lab
         }
 
         // ---- stars
-        /// <summary>All ten topics, in the order of the papers.</summary>
-        public TopicStar[] Stars() => MathsTopic.Paper1.Concat(MathsTopic.Paper2).Select(Star).ToArray();
+        /// <summary>All the topics of the grade: in the order of the papers, or in Grade 8 in the order of the school year.</summary>
+        public TopicStar[] Stars() => PaperRules.Of(Grade).Stars.Select(Star).ToArray();
 
         public TopicStar Star(string topic)
         {
@@ -164,7 +167,7 @@ namespace Quest.Lab
         /// <summary>A plain text to copy, without a name or other personal details.</summary>
         public string Report(DateTime day)
         {
-            var lines = new List<string> { "SKYLearnIQ: my Mathematics practice", day.ToString("d MMMM yyyy", CultureInfo.InvariantCulture), "" };
+            var lines = new List<string> { $"SKYLearnIQ: my {(Grade == 12 ? "" : $"Grade {Grade} ")}Mathematics practice", day.ToString("d MMMM yyyy", CultureInfo.InvariantCulture), "" };
             var stars = Stars(); int earned = stars.Count(s => s.Earned);
             lines.Add($"Topics with a star: {earned} of {stars.Length}");
             lines.AddRange(stars.Where(s => s.Earned).Select(s => "- " + s.Topic));
@@ -209,12 +212,12 @@ namespace Quest.Lab
         }
 
         /// <summary>Reads what ToText wrote. It never throws: it keeps every attempt that it can read, and ReadInFull says if that was all.</summary>
-        public static Progress FromText(string text)
+        public static Progress FromText(string text, int grade = 12)
         {
-            var p = new Progress(); if (string.IsNullOrWhiteSpace(text)) return p;
+            var p = new Progress(grade); if (string.IsNullOrWhiteSpace(text)) return p;
             bool full = true, ended = false; LabAttempt a = null; AnsweredQuestion q = null; int found = 0;
             var lines = text.Split('\n'); int from = 0;
-            if (lines[0].TrimEnd('\r') == Head + Version) from = 1; else { full = false; if (lines[0].StartsWith("SKYLearnIQ", StringComparison.Ordinal)) from = 1; }
+            if (lines[0].TrimEnd('\r') == p.Head + Version) from = 1; else { full = false; if (lines[0].StartsWith("SKYLearnIQ", StringComparison.Ordinal)) from = 1; }
             for (int i = from; i < lines.Length; i++)
             {
                 if (lines[i].TrimEnd('\r') == "") continue;
