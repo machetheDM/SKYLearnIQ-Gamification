@@ -57,6 +57,7 @@ namespace Quest.Lab
             () => new BalanceSteps(), () => new StoryBars(), () => new FenceEquation(),
             () => new NumberMachine(), () => new JourneyGraph(), () => new ShopJourney(), () => new PlotRule(),
             // Term 3
+            () => new FairShare(), () => new MarbleBag(), () => new GoalScores(), () => new TravelSurvey(),
             () => new CrossingLines(), () => new ParallelStreets(), () => new AngleHunt(), () => new BridgeAngles(), () => new ParkPaths(),
             () => new TornCorners(), () => new TwoSticks(), () => new SizeCopies(), () => new KiteFrame(), () => new LoadingRamps()
         };

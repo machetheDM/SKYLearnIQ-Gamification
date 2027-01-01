@@ -9,7 +9,7 @@ namespace Quest.Lab
     /// <summary>A triangle and its copy. The copy can be made larger, turned, and stretched in one direction: congruent, similar or neither.</summary>
     public class SizeCopies : Grade8Activity
     {
-        int a, b, c, at; double goal; LabSlider factor, turn, stretch; G8Figure f; readonly HashSet<int> kept = new HashSet<int>(); double xr, yr;
+        int a, b, c, at; double goal; const double U = 0.64; LabSlider factor, turn, stretch; G8Figure f; readonly HashSet<int> kept = new HashSet<int>(); double xr, yr;
         public G8Figure Figure => f;
         public override string Id => "g8-size-copies";
         public override string Title => "Same shape, same size?";
@@ -25,7 +25,7 @@ namespace Quest.Lab
             factor = Slider("factor", "Size of the copy", 0.5, 2, 0.25, 1.25, "times"); turn = Slider("turn", "Turn the copy", 0, 345, 15, 0, "°"); stretch = Slider("stretch", "Stretch it upwards", 1, 2, 0.25, 1, "times"); Button("next", "Next task", () => { at++; Say(); }, true).Visible = () => kept.Contains(at) && at < 2;
             Read("`DE/AB`", () => Ratio2("DE", "AB")); Read("`EF/BC`", () => Ratio2("EF", "BC")); Read("`FD/CA`", () => Ratio2("FD", "CA")); Table.Columns = new[] { new Column("Triangles"), new Column("`DE/AB`", "", 2), new Column("`EF/BC`", "", 2), new Column("`hat(B)`", "°", 0), new Column("`hat(E)`", "°", 0) }; Table.Needed = 3; Say(); Ask();
         }
-        double Len(string s) => EuclidBoard.Length(f[s[0]].At, f[s[1]].At); string Ratio2(string u, string v) => Exact.Num(Math.Round(Len(u) / Len(v), 2)); void Say() => Message = new[] { "Task 1: make a copy that is congruent to ABC, but turned.", $"Task 2: make a similar copy with `EF = {Exact.Num(a * goal)}` cm.", "Task 3: stretch the copy upwards. Is it still similar?" }[at];
+        double Len(string s) => EuclidBoard.Length(True(s[0]), True(s[1])); (double x, double y) True(char q) { int i = (q - 'A') % 3; var p = i == 0 ? (x: xr, y: yr) : i == 1 ? (x: 0.0, y: 0.0) : (x: a, y: 0.0); return q < 'D' ? p : (p.x * factor.Value, p.y * factor.Value * stretch.Value); } string Ratio2(string u, string v) => Exact.Num(Math.Round(Len(u) / Len(v), 2)); void Say() => Message = new[] { "Task 1: make a copy that is congruent to ABC, but turned.", $"Task 2: make a similar copy with `EF = {Exact.Num(a * goal)}` cm.", "Task 3: stretch the copy upwards. Is it still similar?" }[at];
         protected override Cell[] Measure()
         {
             if (kept.Contains(at)) { Message = "You recorded this already."; return null; } bool flat = stretch.Value == 1;
@@ -34,8 +34,8 @@ namespace Quest.Lab
         }
         protected override void Tick(double dt)
         {
-            (double x, double y)[] tri = { (xr, yr), (0, 0), (a, 0) }; double mx = (xr + a) / 3, my = yr / 3; for (int i = 0; i < 3; i++) f.Pin("ABC"[i].ToString(), (tri[i].x - mx) * 0.9 - 3.9, (tri[i].y - my) * 0.9 - 0.3); double t = turn.Value * Math.PI / 180, k = factor.Value * 0.9, far = tri.Max(q => Math.Sqrt(Math.Pow((q.x - mx) * k, 2) + Math.Pow((q.y - my) * k * stretch.Value, 2))), z = 1; // the copy keeps its size on the board; the board is large enough
-            for (int i = 0; i < 3; i++) { double u = (tri[i].x - mx) * k * z, v = (tri[i].y - my) * k * stretch.Value * z; f.Pin("DEF"[i].ToString(), u * Math.Cos(t) - v * Math.Sin(t) + 2.6, u * Math.Sin(t) + v * Math.Cos(t) - 0.1); } _ = far; f.Update();
+            (double x, double y)[] tri = { (xr, yr), (0, 0), (a, 0) }; double mx = (xr + a) / 3, my = yr / 3; for (int i = 0; i < 3; i++) f.Pin("ABC"[i].ToString(), (tri[i].x - mx) * U - 4.7, (tri[i].y - my) * U); double t = turn.Value * Math.PI / 180, k = factor.Value * U, far = tri.Max(q => Math.Sqrt(Math.Pow((q.x - mx) * k, 2) + Math.Pow((q.y - my) * k * stretch.Value, 2))), z = Math.Min(1, 4.1 / far); // a copy that is too large for the board is drawn smaller, and its numbers stay true
+            for (int i = 0; i < 3; i++) { double u = (tri[i].x - mx) * k * z, v = (tri[i].y - my) * k * stretch.Value * z; f.Pin("DEF"[i].ToString(), u * Math.Cos(t) - v * Math.Sin(t) + 2.2, u * Math.Sin(t) + v * Math.Cos(t)); } f.Update();
         }
         void Ask()
         {

@@ -40,14 +40,14 @@ namespace Quest.Lab
         }
         protected override void Tick(double dt)
         {
-            if (torn) t = Math.Min(1, t + dt / 1.6); double s = PatternsParts.Smooth(t); var v = Corners(); int n = v.Length; var z = Sizes; paper.Points = v; paper.Alpha = torn ? 0.35 : 0.95; double gather = Four ? 0 : 0, r0 = 0.85, turnTo = Four ? 90 : 0; var goal = (x: 0.0, y: Four ? 0.9 : -2.7); double sum = 0;
+            if (torn) t = Math.Min(1, t + dt / 1.6); double s = PatternsParts.Smooth(t); var v = Corners(); int n = v.Length; var z = Sizes; paper.Points = v; paper.Alpha = torn ? 0.35 : 0.95; double r0 = 0.85, turnTo = Four ? 90 : 0; var goal = (x: Four ? 4.4 : 0.0, y: Four ? 0.3 : -2.7); double sum = 0;
             for (int i = 0; i < 4; i++)
             {
                 bool on = i < n; corner[i].Visible = names[i].Visible = sizes[i].Visible = on; if (!on) continue; var q = v[i]; var next = v[(i + 1) % n]; double from = Math.Atan2(next.y - q.y, next.x - q.x) * 180 / Math.PI, to = turnTo + sum; sum += z[i]; while (to - from > 180) to -= 360; while (to - from < -180) to += 360; double r = r0 * (1 + 0.45 * s), face = from + (to - from) * s; var at = (x: q.x + (goal.x - q.x) * s, y: q.y + (goal.y - q.y) * s + (Four ? 0 : Math.Sin(s * Math.PI) * 0.5));
                 var pts = new List<(double, double)> { at }; int m = Math.Max(3, z[i] / 8); for (int j = 0; j <= m; j++) { double g = (face + z[i] * (double)j / m) * Math.PI / 180; pts.Add((at.x + r * Math.Cos(g), at.y + r * Math.Sin(g))); } corner[i].Points = pts.ToArray(); double h = (face + z[i] / 2.0) * Math.PI / 180, reach = r * (z[i] < 45 ? 1.35 : 0.66); sizes[i].Text = z[i] + "°"; sizes[i].To(at.x + reach * Math.Cos(h), at.y + reach * Math.Sin(h));
                 double cx = v.Average(w => w.x), cy = v.Average(w => w.y); names[i].To(q.x, q.y); names[i].Side = Math.Atan2(q.y - cy, q.x - cx) * 180 / Math.PI;
             }
-            floor.Visible = torn && !Four; floor.Points = new[] { (-2.2, -2.7), (2.2, -2.7) }; _ = gather; p.Fill(64, 40, 14);
+            floor.Visible = torn && !Four; floor.Points = new[] { (-2.2, -2.7), (2.2, -2.7) }; p.Fill(64, 40, 14);
         }
         void Ask()
         {
