@@ -139,3 +139,7 @@ These were built for the Grade 8 lab and stand on its shelf only (see `docs/natu
 | --- | --- |
 | Circuit symbols, drawing a diagram from a description, what each part does, short circuit | `circuit-symbols` |
 | Bulbs in series and in parallel: resistance, current and brightness; the investigation of bulbs in series | `bulbs-series-parallel` |
+| The law of reflection, refraction through a glass block, dispersion in a prism; labels on a ray diagram | `light-rays` |
+| The colour of an object in white and coloured light; opaque, translucent and transparent materials; shadows | `light-colours` |
+| Solids, liquids and gases in the particle model; melting, boiling, condensing and freezing; particles do not grow when heated | `particle-states` |
+| Diffusion in gases, liquids and solids, and at two temperatures, as an investigation | `diffusion` |

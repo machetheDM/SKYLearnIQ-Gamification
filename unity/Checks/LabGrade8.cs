@@ -70,5 +70,42 @@ public static partial class LabTests
                 b.Press("new"); Is(!t.Finished, "a new round");
             }
         });
+        yield return ("light-rays: the angles are right, and every diagram can be labelled", () =>
+        {
+            Close(LightRays.Bent(30), 19.47, 0.01, "refraction"); var seen = new HashSet<string>();
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("light-rays", seed); var e = (LightRays)b.E; foreach (int a in new[] { 20, 40, 60 }) b.Set("angle", a == 40 ? 45 : a).Wait(0.1).Record(); Is(b.E.Table.Rows.All(r => r[1].Number == r[2].Number), "the two angles at a mirror are equal");
+                b.Pick("kind", "Glass block").Record(); Is(b.E.Table.Rows[3][2].Number < b.E.Table.Rows[3][1].Number, "towards the normal in glass"); Is(b.AnswerAll() == b.E.Total, "full marks");
+                b = new Bench("light-rays", seed); e = (LightRays)b.E; b.Pick("mode", "Label and explain"); for (int r = 0; r < 9; r++) { seen.Add(e.Trail.Moves[0].Ask); WalkTrail(b, e.Trail, "light-rays " + r); b.Press("new"); }
+            }
+            Is(seen.Count == 3, "mirror, block and prism take turns");
+        });
+        yield return ("light-colours: the shirt looks like the light that it reflects, and every one can be explained", () =>
+        {
+            Is(LightColours.Look(0, 1) == 1 && LightColours.Look(1, 3) == 4 && LightColours.Look(2, 0) == 2 && LightColours.Look(0, 4) == 4 && LightColours.Look(0, 0) == 0 && LightColours.Look(3, 3) == 3, "the colours");
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("light-colours", seed); var e = (LightColours)b.E; foreach (var l in LightColours.Lamps) { b.Pick("lamp", l).Record(); } Is(b.E.Table.Rows[0][2].Text == "Red" && b.E.Table.Rows[2][2].Text == "Black", "a red shirt"); Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (int k in new[] { 1, 3 }) { b.Pick("kind", LightColours.Kinds[k]); for (int r = 0; r < 8; r++) { WalkTrail(b, e.Trail, "light-colours " + b.E.Message); b.Press("new"); } }
+            }
+        });
+        yield return ("particle-states: the particles spread out as the state changes, and every change can be explained", () =>
+        {
+            var b = new Bench("particle-states", 3); var e = (ParticleStates)b.E; var gap = new double[3]; var tall = new double[3];
+            foreach (var (t, k) in new[] { (-30, 0), (40, 1), (160, 2) }) { b.Set("heat", t).Wait(8); gap[k] = e.Spacing; tall[k] = e.Height; Is(b.Read("State") == ParticleStates.States[k], b.Read("State")); b.Record(); }
+            Is(tall[0] < 2.6 && tall[1] < 3.4 && tall[2] > 4.5, "only the gas fills the container: " + string.Join(" ", tall)); Is(gap[1] > gap[0] * 0.9 && gap[2] > gap[1] * 1.25, "the gas is spread out: " + string.Join(" ", gap)); Is(b.E.Scene.Dots.Select(d => d.Size).Distinct().Count() == 1, "no particle grows");
+            b.Set("heat", -30).Wait(8); Is(e.Height < 2.6, "it freezes again: " + e.Height); Is(b.E.Table.Rows.Count == 3, "three states"); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", ParticleStates.Kinds[1]);
+            for (int c = 0; c < 4; c++) for (int s = 0; s < ParticleStates.All.Length; s++) { e.Make(c, s); var t = e.Trail; WalkTrail(b, t, $"change {c} of {ParticleStates.All[s].Name}"); b.Wait(4); Is(b.Read("State") == ParticleStates.States[new[] { 1, 2, 1, 0 }[c]], "it ends as a " + b.Read("State")); }
+        });
+        yield return ("diffusion: a gas mixes faster than a liquid, heat makes both faster, and a solid does not mix", () =>
+        {
+            var b = new Bench("diffusion", 4); var e = (Diffusion)b.E; var times = new List<double>();
+            for (int m = 0; m < 2; m++) for (int h = 0; h < 2; h++)
+            {
+                b.Pick("medium", Diffusion.Media[m]).Pick("heat", Diffusion.Heats[h]).Wait(1); Is(e.Crossed == 0, "the wall keeps them apart"); b.Press("go").Wait(Diffusion.Even(m, h) + 0.5); Is(e.Done, "the clock stops"); Is(e.Crossed > 0.25 && e.Crossed < 0.75, $"{Diffusion.Media[m]}: {e.Crossed} crossed"); times.Add(e.Clock); b.Record();
+            }
+            Is(times[1] < times[0] && times[3] < times[2] && times[0] < times[2], string.Join(" ", times)); b.Pick("medium", Diffusion.Media[2]).Press("go").Wait(20); Is(!e.Done && e.Crossed == 0, "a solid does not mix"); b.Press("stop").Record(); Is(b.E.Table.Rows.Count == 5, "five rows"); Is(b.AnswerAll() == b.E.Total, "full marks");
+        });
     }
 }

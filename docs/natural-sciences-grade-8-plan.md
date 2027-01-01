@@ -74,6 +74,7 @@ Term 1 test and not in an exam.
 
 1. **Know the word.** Choosing, matching or giving the term earns 39 % of November marks and 50 % of June marks.
 2. **Explain in two marks.** 22 to 28 % of the marks. The memos give one mark for what happens and one for why: more bulbs in
+   *Built on 1 January 2027*: `light-rays` and `light-colours` (colours and shadows).
    series, more resistance, so less current.
 3. **Draw or label it.** Circuit symbols, rays with arrows and the normal, charges on a balloon and a wall.
 4. **The investigation.** One frame every time: question, independent variable, dependent variable, what stays the same,
@@ -104,6 +105,7 @@ Part A, physics and chemistry (the June exam and two thirds of November):
    *Built on 1 January 2027*: `circuit-symbols` (draw a described circuit, one mark for each part, then it works) and
    `bulbs-series-parallel` (investigate bulbs, cells and connections; then predict resistance, current and brightness in that order).
 2. **Light bench**: mirror, glass block, prism, coloured light on coloured objects, with rays to draw and label.
+   *Built on 1 January 2027*: `light-rays` and `light-colours` (colours and shadows).
 3. **Particle box**: solid, liquid, gas, heating and cooling, diffusion.
 4. **Atom and element builder**: the first 20 elements, then element, compound or mixture from particle pictures.
 5. **Density, expansion and gas pressure**: float or sink, ball and ring, the tin whose lid pops off.

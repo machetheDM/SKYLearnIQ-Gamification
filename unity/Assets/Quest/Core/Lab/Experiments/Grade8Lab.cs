@@ -7,7 +7,8 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new CircuitSymbols(), () => new BulbsSeriesParallel()
+            () => new CircuitSymbols(), () => new BulbsSeriesParallel(), () => new LightRays(), () => new LightColours(),
+            () => new ParticleStates(), () => new Diffusion()
         };
     }
 }
