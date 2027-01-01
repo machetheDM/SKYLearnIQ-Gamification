@@ -34,7 +34,8 @@ Lines that no item covers yet say "not built yet".
 | Intercepts, asymptotes, turning points, domain and range from the equation | `laser-show-graphs` |
 | Where one graph is above another; reflecting in the `x`-axis | `laser-show-graphs` |
 | Straight lines `y = ax + q` on their own; reading a sketch with two graphs | not built yet |
-| Number patterns | not built yet |
+| Linear number patterns from numbers and pictures: the next term, the general term, a far term | `match-patterns` |
+| Which term has a value; the first term that passes a value | `match-patterns` |
 
 ### Finance and growth
 
