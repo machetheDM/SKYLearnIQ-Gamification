@@ -72,6 +72,17 @@ namespace Quest.Lab
         }
     }
 
+    /// <summary>The equation of a story in any equal form. The solution alone, such as x = 9, is not the equation.</summary>
+    class StoryReply : Reply
+    {
+        readonly Reply any; public StoryReply(string equation) { right = () => equation; any = Equation(equation); Hint = "an equation with ="; Keys = new[] { "x", "+", "−", "=", "(", ")" }; }
+        protected override Verdict Compare(string typed, string right)
+        {
+            var v = any.Judge(typed); if (v.Is != Judged.Right) return v; var side = typed.Split('='); var (a, b) = (Expr.Read(side[0]), Expr.Read(side[1]));
+            return a.Op == "var" && b.Vars().Count == 0 || b.Op == "var" && a.Vars().Count == 0 ? Verdict.Again("That is the solution. First write the equation that tells the story.") : v;
+        }
+    }
+
     /// <summary>A number in scientific notation: 3,84 * 10^5. An equal number in another form must be written again.</summary>
     class ScienceReply : Reply
     {

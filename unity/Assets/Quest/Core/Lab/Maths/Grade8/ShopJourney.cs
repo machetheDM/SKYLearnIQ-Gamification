@@ -8,7 +8,7 @@ namespace Quest.Lab
     /// <summary>A bakkie's day as a graph of distance and time, which the learner reads.</summary>
     public class ShopJourney : Grade8Problem
     {
-        int d1, d2, t1, t2, t3, t4, t5; LabSlider hour; Plane plane; Spot car; Outline path; readonly Name[] parts = new Name[5];
+        int d1, d2, t1, t2, t3, t4, t5; LabSlider hour; Plane plane; Spot car; Outline path; readonly Name[] parts = new Name[5]; public (double x, double y)[] Line => path.Points;
         public override string Id => "exam-g8-bakkie-journey"; public override string Title => "A day on the road"; public override string Topic => Grade8Topic.Graphs;
         public override string Aim => "Read a graph of distance and time.";
         public override string Model => "Each part of the trip has one speed, so the graph has straight parts.";

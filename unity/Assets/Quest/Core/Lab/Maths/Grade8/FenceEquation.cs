@@ -27,7 +27,7 @@ namespace Quest.Lab
         Action See(double v, string h) => () => { x.Set(v); Message = h; };
         void Ask()
         {
-            var eq = Reply.Equation($"2x + 2(x + {more}) = {fence}"); eq.Keys = new[] { "x", "+", "−", "=", "(", ")" };
+            var eq = new StoryReply($"2x + 2(x + {more}) = {fence}");
             Add("1.1", Typed("Words to an equation", 2, 2, "Write an equation in `x` for the length of the fence.", eq, new[] { $"Length: `x + {more}`", $"`2x + 2(x + {more}) = {fence}`" }, See(3, "Walk along the fence. Which four sides do you pass?"), S("two-sides", $"x + x + {more} = {fence}", "You have only one length and one width. A rectangle has four sides."), S("more-once", $"4x + {more} = {fence}", $"Both long sides are {more} metres longer.")));
             Add("1.2", Typed("Solve the equation of a story", 3, 3, "How wide is the run?", Num(width, "m"), new[] { $"`2x + 2x + {2 * more} = {fence}`", $"`4x = {fence - 2 * more}`", $"`x = {width}`, so it is {width} m wide" }, See(4, "Multiply out the bracket first."), S("the-length", (width + more).ToString(), "That is the length. The question asks for the width."), S("forgot-the-more", Exact.Num(fence / 4.0), "That would be right for a square.")), See(width, "With this width the fence has the right length."));
             int x1 = -From(Random, 2, 8), p = From(Random, 5, 9), q = From(Random, 2, p - 2), b = From(Random, 2, 11), d = (p - q) * x1 + b; Reply X(Fraction v) => BalanceSteps.X(v);
