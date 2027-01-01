@@ -49,7 +49,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Algebra, "exam-algebra-two-paths", "1:1:1 2:1:1 3:3:2<1,2 4:1:2<3 5:2:2<3 6:4:4 7:5:3 8:1:1<7"),
             new Plan(MathsTopic.Algebra, "exam-algebra-surd-tiles", "1:1:1 2:3:2 3:2:2 4:2:4<3 5:5:3 6:4:3<5 7:4:3"),
             new Plan(MathsTopic.Algebra, "exam-algebra-drone-net", "1:3:2 2:2:1<1 3:3:3 4:3:3<3 5:5:3 6:4:4"),
-            new Plan(MathsTopic.Algebra, "exam-algebra-digits-and-powers", "1:4:3 2:2:2<1 3:3:3 4:4:4<3 5:3:3 6:4:4"),
+            new Plan(MathsTopic.Algebra, "exam-algebra-digits-and-powers", "1:4:3 2:2:2<1 3:3:3 4:4:4<3 5:3:3 6:4:4 7:4:3"),
             // Patterns
             new Plan(MathsTopic.Patterns, "exam-patterns-stadium-block", "1:2:1 2:2:2<1 3:2:2 4:2:1<2 5:3:3 6:3:3<2 7:4:4<6"),
             new Plan(MathsTopic.Patterns, "exam-patterns-tile-border", "1:1:1 2:4:2 3:2:2 4:3:3<2 5:3:3<2 6:4:3<2 7:4:4<2"),

@@ -190,6 +190,24 @@ namespace Quest.Lab
                 Working = () => new[] { $"`{lp}{Inside(pair.p, pair.i, pair.a)} = {rq}{Inside(pair.q, pair.j, pair.b)}`", $"`{lp} * {A} = {rq} * {B}`, so `{lp} * {As(pair.q, pair.s)} = {rq} * {As(pair.p, pair.t)}`", $"The same bases must have the same exponents: {solve("m", mu, pair.t)}, and {solve("n", nv, pair.s)}.", $"`m + n = {M} + {N} = {M + N}`" },
                 Show = See(Job.Sides, $"Take out a common factor on each side. Then write both sides with only {pair.p}s and {pair.q}s."), Prove = See(Job.Sides, $"With `m = {M}` and `n = {N}`, both sides have the same blocks, and both are {Pow(pair.p, pair.t) * Pow(pair.q, pair.s)}.")
             }.Known("exponents-of-the-factors", $"{pair.t + pair.s}", $"You have the exponents of the powers. But the exponents were `{(mu == 0 ? "m" : Regex.Match(lp, @"\((.*)\)").Groups[1].Value)}` and `{(nv == 0 ? "n" : Regex.Match(rq, @"\((.*)\)").Groups[1].Value)}`.").Known("only-m", $"{M}", "That is `m`. The question asks for `m + n`.").Known("only-n", $"{N}", "That is `n`. The question asks for `m + n`.").Known("wrong-way", $"{pair.t + mu + pair.s + nv}", "Check the signs when you solve for `m` and `n`.").Known("product", $"{M * N}", "That is `m * n`. Add the two values."));
+
+            // A code from two sentences: the first number is k more than twice the second, and the squares add up to S. The other root of 5y² + 4ky + k² − S = 0 is negative.
+            int second = 2 + Random.Next(8), k = 1 + Random.Next(4), firstNo = 2 * second + k, squares = firstNo * firstNo + second * second; var otherY = new Fraction(-4 * k, 5) - second; var otherX = 2 * otherY + k;
+            Questions.Add(new Question
+            {
+                Number = "1.7", Concept = "Two numbers from two sentences", Marks = 4, Level = 3,
+                Ask = $"The door out of the number room opens with a code of two whole numbers. A card says: \"The first number is {k} more than twice the second number. The squares of the two numbers add up to {squares}.\" Determine the code. Write it as (first number ; second number).",
+                Reply = Reply.Point(firstNo, second),
+                Slips =
+                {
+                    new Slip { Code = "order-swapped", Typed = () => $"({second} ; {firstNo})", Help = "Those are the right numbers, but the first number comes first." },
+                    new Slip { Code = "kept-the-other-root", Typed = () => $"({otherX} ; {otherY})", Help = "These numbers make both sentences true, but the code has two WHOLE numbers." },
+                    new Slip { Code = "twice-the-sum", Typed = () => $"({2 * second + 2 * k} ; {second})", Help = $"\"{k} more than twice the second\" is `2y + {k}`, not `2(y + {k})`." }
+                },
+                Working = () => new[] { $"Let the numbers be `x` and `y`: `x = 2y + {k}` and `x^2 + y^2 = {squares}`", $"`(2y + {k})^2 + y^2 = {squares}`, so `5y^2 + {4 * k}y {(k * k - squares < 0 ? "-" : "+")} {Math.Abs(k * k - squares)} = 0`", $"`y = {second}` or `y = {otherY}`, which is not a whole number", $"`x = 2({second}) + {k} = {firstNo}`: the code is `({firstNo} ; {second})`" },
+                Show = () => Message = "Write one equation for each sentence, with x for the first number and y for the second. Then substitute the linear equation into the other one, as in 1.1.",
+                Prove = () => Message = $"Check both sentences: `{firstNo} = 2({second}) + {k}`, and `{firstNo}^2 + {second}^2 = {squares}`."
+            });
         }
 
         /// <summary>The solution with y larger than x, from the learner's own two values of x.</summary>
