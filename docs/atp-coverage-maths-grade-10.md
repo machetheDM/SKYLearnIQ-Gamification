@@ -42,7 +42,8 @@ Lines that no item covers yet say "not built yet".
 | Concept | Where |
 | --- | --- |
 | Simple and compound growth; inflation; finding the rate | `simple-or-compound` |
-| Hire purchase, population growth, exchange rates | not built yet |
+| Hire purchase: the instalment, the extra cost against cash, the rate of a deal | `hire-purchase-shop` |
+| Inflation into the future, population growth, exchange rates | `hire-purchase-shop` |
 
 ### Probability
 
