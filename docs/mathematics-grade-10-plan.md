@@ -60,9 +60,14 @@ without checking; the radius taken as the diameter; an open cylinder given two e
 
 ## What the Grade 12 lab already has that fits Grade 10
 
-Shelved for Grade 10 as they are, or with Grade 10 settings: `algebra-tiles`, `power-blocks`, `surd-squares`, `simple-or-compound`,
-`venn-field`, `many-tries`, `box-and-whisker`, `move-the-mean` (mean and median), `histogram-to-ogive` (histogram part), `town-map`,
-`shape-prover`, `kite-sticks`, `big-wheel-ratios`, `graph-shifter` and `compare-graphs` (checked for p before use).
+On the Grade 10 shelf as they are, because every question in them is Grade 10 work: `algebra-tiles`, `simple-or-compound`,
+`many-tries`, `kite-sticks` and `shape-prover` (`Grades.AlsoGrade10`). Others are close but ask some Grade 11 or 12 questions, so the
+Grade 10 portions make their own versions: `power-blocks` (the k-method), `venn-field` (independent events), `box-and-whisker`
+(outliers), `move-the-mean` (standard deviation), `histogram-to-ogive` (ogives), `town-map` (equations of lines), `unit-circle-wheel`
+(angles past 90° from a ratio), `graph-shifter`, `compare-graphs`, `water-jet-parabola`, `hyperbola-share` and `exponential-pond` (the shift p).
+
+The Grade 10 page is made with `web/build.sh publish-maths-10`. An item made for Grade 10 alone has the marker `IGrade10` and a topic
+from `Grades.Grade10Topics`; it is kept out of the Grade 12 shelf, its stars and its mock papers.
 
 ## Build order (one portion at a time, tested and pushed)
 
