@@ -53,7 +53,9 @@ namespace Quest.Lab
             () => new MatchPattern(), () => new GardenPaving(),
             // Term 2
             () => new PowerChain(), () => new BigNumbers(), () => new SpaceNumbers(),
-            () => new ExpressionTiles(), () => new FieldExpression(), () => new TermTowers()
+            () => new ExpressionTiles(), () => new FieldExpression(), () => new TermTowers(),
+            () => new BalanceSteps(), () => new StoryBars(), () => new FenceEquation(),
+            () => new NumberMachine(), () => new JourneyGraph(), () => new ShopJourney(), () => new PlotRule()
         };
     }
 }

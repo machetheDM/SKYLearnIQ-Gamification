@@ -13,7 +13,7 @@ namespace Quest.Lab
         public override string Aim => "Write the perimeter and the area of a field as expressions, simplify them, and find their value.";
         public override string Model => "The slider shows one value of `x` at a time. The expressions are right for every value.";
         public override string[] PastPapers => new[] { "KwaZulu-Natal, Grade 8 November 2025 P1, question 8", "Gauteng, Grade 8 November 2018, question 6", "Gauteng, Grade 8 November 2017, question 2", "KwaZulu-Natal, Grade 8 November 2023 P1, question 5" };
-        public override string[] Problem => new[] { $"A vegetable field is a rectangle. It is `{L}` metres long and `{a}x` metres wide.", $"A shed stands in one corner. The floor of the shed is a rectangle of `{c}x` metres by {d} metres." };
+        public override string[] Problem => new[] { $"A vegetable field is a rectangle. It is `{L}` metres long and `{a}x` metres wide.", $"A shed stands in one corner. The floor of the shed is a rectangle of `{Exact.Poly("x", c, 0)}` metres by {d} metres." };
         string L => Exact.Poly("x", b, d + 2);
         protected override void Build()
         {
