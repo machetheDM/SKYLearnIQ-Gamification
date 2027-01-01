@@ -121,6 +121,15 @@ Grade 12 papers also ask.
 | Universal gravitation as a ratio: masses and distance, g on another planet, weight high above the surface | `gravitation-ratios` |
 | Vectors in two dimensions: components, the resultant of forces on a point, its direction and the equilibrant | `vector-resultant` |
 
+## Grade 9 Natural Sciences activities
+
+These were built for the Grade 9 lab (see `docs/natural-sciences-grade-9-plan.md`) and stand only on its shelf.
+
+| Concept | Where |
+| --- | --- |
+| Series and parallel circuits: predict the meters and the brightness when one thing changes, and give the cause | `ns9-circuit-predictor` |
+| Draw the circuit diagram of a real circuit, with the symbols and the places of the meters | `ns9-circuit-drawer` |
+
 ## In the lab, but not asked by the ATP
 
 `slime` (polymers), `haber-process` as an industry, `aluminium-smelter`, `rusting-protection` and `mine-drainage` show real

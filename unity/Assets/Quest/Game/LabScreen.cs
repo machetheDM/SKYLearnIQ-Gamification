@@ -43,7 +43,8 @@ namespace Quest
         readonly List<Action> used = new List<Action>();                                        // controls that stand under a question
         string branch = "Physical Sciences";
         bool Maths => branch == "Mathematics";
-        static string BranchOf(Lab.Experiment x) => x.Subject == "Mathematics" ? "Mathematics" : "Physical Sciences";
+        static string BranchOf(Lab.Experiment x) => x.Subject == "Mathematics" ? "Mathematics" : x is Lab.IGrade9 ? "Natural Sciences Grade 9" : "Physical Sciences";
+        bool Natural => branch == "Natural Sciences Grade 9";
         Lab.Experiment e;
         Lab.Experiment[] all;
         string subject = "All", tab = "", controlsKey, tableKey, questionsKey, readingsKey;
@@ -161,13 +162,15 @@ namespace Quest
         {
             all = experiments; e = null; LeavePaper();
             Show(home, true); Show(body, false); Show(back, false); Show(sorts, true); Show(subjects, true);
+            if (Natural) exam = false;
+            Show(sorts, !Natural);
             sorts.Clear(); subjects.Clear(); branches.Clear(); extras.Clear(); Show(extras, Maths);
             name.text = Maths ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab";
             var parts = all.Select(BranchOf).Distinct().ToArray(); Show(branches, parts.Length > 1);
             foreach (var x in parts) Press(branches, "choice", () => { branch = x; subject = "All"; ShowHome(all); }, x).EnableInClassList("chosen", x == branch);
             Press(sorts, "choice", () => { exam = false; ShowHome(all); }, Maths ? "Activities" : "Experiments").EnableInClassList("chosen", !exam);
             Press(sorts, "choice", () => { exam = true; ShowHome(all); }, "Exam problems").EnableInClassList("chosen", exam);
-            foreach (var (s, name) in Maths ? new[] { ("All", "All"), ("1", "Paper 1"), ("2", "Paper 2") } : new[] { ("All", "All"), ("Physics", exam ? "Paper 1" : "Physics"), ("Chemistry", exam ? "Paper 2" : "Chemistry") })
+            foreach (var (s, name) in Maths ? new[] { ("All", "All"), ("1", "Paper 1"), ("2", "Paper 2") } : Natural ? new[] { ("All", "All"), ("Life", "Life"), ("Matter", "Matter"), ("Energy", "Energy"), ("Earth", "Earth") } : new[] { ("All", "All"), ("Physics", exam ? "Paper 1" : "Physics"), ("Chemistry", exam ? "Paper 2" : "Chemistry") })
                 Press(subjects, "choice", () => { subject = s; ShowHome(all); }, name).EnableInClassList("chosen", s == subject);
             list.Clear(); homeScroll.scrollOffset = Vector2.zero;
             var stars = Maths ? Progress.Now.Stars() : new Lab.TopicStar[0];
@@ -299,7 +302,7 @@ namespace Quest
             if (tab == to && tabs.childCount > 0 && to == "do") return;
             tab = to;
             tabs.Clear();
-            foreach (var (id, name) in sitting ? new[] { ("questions", "Questions"), ("do", "Scene") } : new[] { ("prepare", exam ? "Problem" : Maths ? "Start" : "Prepare"), ("do", exam ? "Scene" : Maths ? "Explore" : e.Kind == Lab.Kind.Demonstration ? "Watch" : "Experiment"), ("questions", "Questions") })
+            foreach (var (id, name) in sitting ? new[] { ("questions", "Questions"), ("do", "Scene") } : new[] { ("prepare", exam ? "Problem" : Maths ? "Start" : "Prepare"), ("do", exam ? "Scene" : Maths ? "Explore" : e.KindName == "Activity" ? "Try it" : e.Kind == Lab.Kind.Demonstration ? "Watch" : "Experiment"), ("questions", "Questions") })
                 Press(tabs, "choice", () => Tab(id), name).EnableInClassList("chosen", id == tab);
             Show(prepare, tab == "prepare"); Show(work, tab == "do"); Show(questions, tab == "questions");
             scroll.scrollOffset = Vector2.zero;

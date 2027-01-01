@@ -129,7 +129,7 @@ public static partial class LabTests
     {
         var e = make(); string id = e.Id;
         foreach (var s in new[] { e.Id, e.Title, e.Topic, e.Aim, e.Model }) Is(!string.IsNullOrWhiteSpace(s), id + ": a description is missing");
-        Is(e.Subject == "Physics" || e.Subject == "Chemistry" || e is MathsActivity || e is MathsProblem, id + ": subject");
+        Is(e.Subject == "Physics" || e.Subject == "Chemistry" || e is MathsActivity || e is MathsProblem || e is IGrade9 && Grades.Grade9Topics.Contains((e.Topic, e.Subject)), id + ": subject");
         Is(e.Method.Length >= 2 && e.Method.Length <= 7, id + ": give 2 to 7 steps");
         Is(e.Kind == Kind.Demonstration || e.Kind == Kind.Exam || e.Subject == "Mathematics" || e.Variables.Length >= 3, id + ": an experiment needs its variables");
         for (int seed = 1; seed <= 4; seed++) { var x = make(); x.Start(seed); Whole(x, "at the start"); NamesApart(x, "at the start"); Is(x.Questions.Count >= 3, id + ": ask at least 3 questions"); }

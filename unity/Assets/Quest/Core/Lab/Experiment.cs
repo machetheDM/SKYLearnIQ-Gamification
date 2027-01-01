@@ -15,7 +15,7 @@ namespace Quest.Lab
         public abstract string Id { get; }
         public abstract string Title { get; }
         public abstract string Topic { get; }
-        public abstract string Subject { get; }          // "Physics", "Chemistry" or "Mathematics"
+        public abstract string Subject { get; }          // "Physics", "Chemistry", "Mathematics", or the strand of a Grade 9 item
         public abstract Kind Kind { get; }
         public abstract string Aim { get; }
         /// <summary>Short steps, in order.</summary>
@@ -45,7 +45,7 @@ namespace Quest.Lab
         /// <summary>The Mathematics paper that asks this topic, or 0.</summary>
         public virtual int PaperNumber => 0;
         /// <summary>What a learner calls this kind of activity.</summary>
-        public string KindName => Kind == Kind.Exam ? "Exam problem" : Subject == "Mathematics" ? (Kind == Kind.Formal ? "Investigation" : Kind == Kind.Informal ? "Concept activity" : "Demonstration") : Kind == Kind.Formal ? "Formal experiment" : Kind == Kind.Informal ? "Informal experiment" : "Demonstration";
+        public string KindName => Kind == Kind.Exam ? "Exam problem" : Subject == "Mathematics" ? (Kind == Kind.Formal ? "Investigation" : Kind == Kind.Informal ? "Concept activity" : "Demonstration") : this is IGrade9 && Kind == Kind.Demonstration ? "Activity" : Kind == Kind.Formal ? "Formal experiment" : Kind == Kind.Informal ? "Informal experiment" : "Demonstration";
         /// <summary>Different for each learner's attempt: use it to choose unknown values.</summary>
         public int Seed { get; private set; }
         protected Random Random { get; private set; }
@@ -131,7 +131,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new[]
         {
-            Grade11Lab.All, AtpForcesLab.All, MechanicsLab.All, WavesLab.All, AtpMotionLab.All, ElectricityLab.All, AtpMatterLab.All, OrganicLab.All, AtpOrganicLab.All, AtpChangeLab.All, RatesEquilibriumLab.All, AcidsLab.All, ElectrochemLab.All, AtpIonsLab.All,
+            Grade9Lab.All, Grade11Lab.All, AtpForcesLab.All, MechanicsLab.All, WavesLab.All, AtpMotionLab.All, ElectricityLab.All, AtpMatterLab.All, OrganicLab.All, AtpOrganicLab.All, AtpChangeLab.All, RatesEquilibriumLab.All, AcidsLab.All, ElectrochemLab.All, AtpIonsLab.All,
             NewtonExam.All, ProjectileExam.All, MomentumExam.All, EnergyExam.All, WavesExam.All, ElectrostaticsExam.All, CircuitsExam.All, ElectrodynamicsExam.All,
             OrganicExam.All, RatesEquilibriumExam.All, AcidsExam.All, ElectrochemExam.All,
             // Mathematics: activities and then exam problems, in the order of the papers

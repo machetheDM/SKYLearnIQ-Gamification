@@ -1,7 +1,7 @@
 # Grade 9 Natural Sciences virtual lab: the data and the plan
 
 The owner asked on 1 January 2027 for a Grade 9 Natural Sciences lab on the same principles as the Grade 11 and 12 Physical Sciences
-labs. This file holds the data and the plan. Nothing is built until the owner agrees the strands and the order.
+labs. This file holds the data and the plan. On the same day the owner chose every strand, in this order.
 
 ## What the ATP, CAPS and the national exam ask
 
@@ -91,12 +91,14 @@ No national report on the mistakes in the Grade 9 exam itself was found.
 **The choice: every strand, or physics and chemistry first.** Physics and chemistry first means parts 0 to 5 and 11 to 13, leaving 36 % of
 exam 2 and all of Term 1 for later. We suggest every strand, in this order, because the national exam is Terms 3 and 4.
 
-0. **Grade 9 shelf** with its own private page, and the items that already fit: series and parallel, from the power station to your home,
-   rust protection, the pH scale and where the mass goes, each checked for Grade 9 wording.
+0. **Grade 9 shelf** with its own private page. *Built on 1 January 2027: `IGrade9`, filters by strand, `web/build.sh publish-science-9`.*
+   The five older items we hoped to share (series and parallel, the power grid, rust protection, the pH scale, where the mass goes) were
+   checked, and none fits: they ask 1/Rp, I²R, half-reactions, Kw and moles. Their apparatus is used again in the new items.
 
 Energy and change (64 % of exam 2)
 
 1. **Circuit predictor** (14.5 %): change a circuit, say what each meter and bulb does, then see it; draw the circuit from a picture.
+   *Built: `ns9-circuit-predictor`, `ns9-circuit-drawer`.*
 2. **Resistance investigation** (7.9 %): recreate the graph for length and thickness, with the question, variables and conclusion.
 3. **The electricity bill** (8.6 %): watts to kilowatts, the cost, and the hours that a voucher lasts.
 4. **Forces you can't see** (17.4 %): contact or field, mass and weight on the Moon, field lines of magnets, charge and lightning in order.
