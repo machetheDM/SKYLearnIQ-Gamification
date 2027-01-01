@@ -167,12 +167,17 @@ public static partial class Host
 #endif
 
     // ---- the learner's progress in Mathematics. The page keeps the text on the device.
-    static Progress progress = new Progress();
+    // Each school grade has its own progress. Grade says which one the page shows now.
+    static int grade = 12; static readonly Dictionary<int, Progress> grades = new Dictionary<int, Progress>();
+    static Progress progress { get { if (!grades.TryGetValue(grade, out var p)) grades[grade] = p = new Progress(grade); return p; } set => grades[grade] = value; }
     static DateTime Day(string day) => DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : DateTime.Today;
 
+    /// <summary>The calls for progress and for a new mock paper are about this school grade from now on: 12 or 8.</summary>
+    [JSExport]
+    public static void Grade(int of) => grade = of;
     /// <summary>Takes over the text that the page kept. False when some of it can't be read.</summary>
     [JSExport]
-    public static bool LoadProgress(string text) { progress = Progress.FromText(text); return progress.ReadInFull; }
+    public static bool LoadProgress(string text) { progress = Progress.FromText(text, grade); return progress.ReadInFull; }
     /// <summary>Adds the open item when it is finished, and returns the text to keep, or "" when there is nothing to add. Day is the learner's own date, as 2027-03-31.</summary>
     [JSExport]
     public static string AddProgress(string day) => progress.Add(e, Day(day)) == null ? "" : progress.ToText();
@@ -192,8 +197,11 @@ public static partial class Host
 
     [JSExport]
     public static string PaperNotice() => MockPaper.Notice;
+    /// <summary>The marks of a paper of this grade, and its time in minutes.</summary>
     [JSExport]
-    public static void PaperMake(int number, int seed) => paper = MockPaper.Make(number, seed);
+    public static string PaperFacts() { var (marks, minutes) = MockPaper.Facts(grade); return Obj(("marks", N(marks)), ("minutes", N(minutes))); }
+    [JSExport]
+    public static void PaperMake(int number, int seed) => paper = MockPaper.Make(number, seed, grade);
     /// <summary>Opens a paper that the page kept. False when it can't be read, and then nothing changes.</summary>
     [JSExport]
     public static bool PaperRead(string text) { var p = MockPaper.FromText(text); if (p != null) paper = p; return p != null; }

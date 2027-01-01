@@ -49,6 +49,9 @@ namespace Quest.Lab
         /// <summary>The time was over before the learner handed it in.</summary>
         public bool TimeUp => Done && Left <= 0;
 
+        /// <summary>The marks and the minutes of a paper of a grade.</summary>
+        public static (int marks, int minutes) Facts(int grade) { var r = PaperRules.Of(grade); return (r.Marks, r.Seconds / 60); }
+
         public string Title => $"{rules.Name}: practice paper {Number}";
         /// <summary>The time that is left, as 2:59:59.</summary>
         public string Clock { get { int s = (int)Math.Ceiling(Left); return $"{s / 3600}:{s / 60 % 60:00}:{s % 60:00}"; } }
