@@ -27,6 +27,7 @@ namespace Quest.Lab
             Items = new Func<Experiment>[]
             {
                 () => new IntegerSteps(),
+                () => new ExponentStacks(),
                 () => new PatternBuilder(),
                 () => new GardenBeds(),
                 () => new CutTheSquare(),
@@ -36,6 +37,7 @@ namespace Quest.Lab
                 () => new AngleDetective(),
                 () => new TriangleCorners(),
                 () => new BridgeBars(),
+                () => new PaperFold(),
                 () => new WeddingTables(),
                 () => new SheepKraal(),
                 () => new HallChairs(),

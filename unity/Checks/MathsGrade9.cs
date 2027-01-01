@@ -313,6 +313,29 @@ public static partial class LabTests
                 var w = NumbersSigned(b.Q("Negative numbers in a story").Ask); double temperature = w[0]; for (int i = 0; i < w[3 - 1 + (w.Length > 4 ? 1 : 0)]; i++) temperature -= w[w.Length - 1]; Close(Expr.Read(b.Q("Negative numbers in a story").Reply.Model).Value, temperature, 1e-9, b.Q("Negative numbers in a story").Ask + string.Join(",", w));
             }
         });
+        yield return ("exponent-stacks: the one power is equal to the powers of the round, for more than one number", () =>
+        {
+            for (int seed = 1; seed <= 120; seed++)
+            {
+                var b = new Bench("exponent-stacks", seed); var e = b.E; double V(string t, double a) => Expr.Read(t).At(_ => a);
+                for (int round = 0; round < 4; round++)
+                {
+                    string start = Regex.Match(e.Message, "`([^`]+)`").Groups[1].Value; if (e.Message.Contains("Cancel")) { e.Record(); Is(e.Table.Rows.Count == round, "not before the pairs are cancelled"); while (e.Controls.First(c => c.Id == "cancel").Visible()) b.Press("cancel"); var n = NumbersList(e.Readings[0].Value() + " " + e.Readings[1].Value()); Is(n.Count(v => v == 0) == 1, "pairs are left"); Close(Math.Pow(1.7, n[0] - n[1]), V(start, 1.7), 1e-9, "the blocks that are left"); }
+                    int good = 0; for (int k = -8; k <= 16 && good == 0; k++) { b.Set("answer", k); bool same = Math.Abs(Math.Pow(1.7, k) / V(start, 1.7) - 1) < 1e-9 && Math.Abs(Math.Pow(0.6, k) / V(start, 0.6) - 1) < 1e-9; e.Record(); MathsText("hint", e.Message); Is(same == (e.Table.Rows.Count == round + 1), $"{start} and {k}"); if (same) good++; } Is(good == 1, "one exponent"); if (round < 3) b.Press("next");
+                }
+                Is(e.QuestionsOpen, "open"); foreach (var c in new[] { "Multiply and divide powers", "Negative and zero exponents" }) { var q = b.Q(c); Close(V(q.Reply.Model, 0), V(Regex.Match(q.Ask, "`([^`]+)`").Groups[1].Value, 0), 1e-9, q.Ask); } foreach (var c in new[] { "A power of a product", "Simplify a fraction with powers" }) { var q = b.Q(c); double At(string t) => Expr.Read(t).At(n => n == "a" ? 1.3 : n == "b" ? 0.7 : 1.9); Close(At(q.Reply.Model) / At(Regex.Match(q.Ask, "`([^`]+)`").Groups[1].Value), 1, 1e-9, q.Ask); }
+                var eq = Regex.Match(b.Q("An equation with an unknown exponent").Ask, "`([^`]+=[^`]+)`").Groups[1].Value.Split('='); double x = V(b.Q("An equation with an unknown exponent").Reply.Model, 0); Close(V(eq[0], x), V(eq[1], x), 1e-9, "exponent"); var sc = b.Q("Scientific notation"); double number = double.Parse(Regex.Match(sc.Ask, @"0,\d+").Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); Close(V(sc.Options[sc.Right].Trim('`'), 0) / number, 1, 1e-9, "scientific");
+            }
+        });
+        yield return ("exam-exponents-paper: folding step by step gives the same numbers", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-exponents-paper", seed); double Model(string c) => Expr.Read(b.Q(c).Reply.Model.Replace(" ", "")).Value; long Fold(int n) { long v = 1; for (int i = 0; i < n; i++) v += v; return v; } double paper = double.Parse(Regex.Match(((ExamProblem)b.E).Problem[0], @"0,0\d").Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+                Close(Model("Powers of 2"), Fold(5), 0, "5 folds"); var rule = Expr.Read(b.Q("A rule with an exponent").Reply.Model); for (int n = 0; n < 9; n++) Close(rule.At(_ => n), Fold(n), 1e-9, "rule"); Close(Fold((int)Model("Write a number as a power")), NumbersList(b.Q("Write a number as a power").Ask)[0], 0, "how many folds"); Close(Model("Powers in a calculation"), Fold((int)NumbersList(b.Q("Powers in a calculation").Ask)[0]) * paper, 1e-9, "thick"); var w = NumbersList(b.Q("Divide powers").Ask); Close(Model("Divide powers"), (double)Fold((int)w[1]) / Fold((int)w[0]), 1e-9, "times as thick");
+                var s = b.Q("Scientific notation"); Close(Expr.Read(Regex.Match(s.Options[s.Right], "`([^`]+)`").Groups[1].Value).Value / (paper / 1000), 1, 1e-9, "metres"); var a = b.Q("Negative exponents"); Close(Expr.Read(a.Options[a.Right].Trim('`')).Value, 0.125, 1e-12, "area");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();

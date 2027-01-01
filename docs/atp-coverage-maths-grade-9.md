@@ -14,7 +14,7 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | --- | --- | --- |
 | Whole numbers, ratio, rate and money | LCM and HCF; ratio and rate; simple and compound interest; buying on terms; exchange rates | `money-and-ratio`\* |
 | Integers and fractions | The four operations with signs; kinds of numbers; squares, cubes and roots | `integer-steps` |
-| Exponents | The laws, zero and negative exponents, scientific notation | `exponent-stacks`\* |
+| Exponents | The laws, zero and negative exponents, scientific notation | `exponent-stacks`, `exam-exponents-paper` |
 | Numeric and geometric patterns | The rule of a linear, quadratic or cubic pattern; T<sub>n</sub> | `pattern-builder`, `exam-patterns-tables` |
 | Functions and relationships | Flow diagrams, tables and formulas | `pattern-builder` |
 | Algebraic expressions | Words of algebra; like terms; multiplying out; the square of a bracket; expressions that are equal for every x | `garden-beds`, `exam-algebra-kraal` |
