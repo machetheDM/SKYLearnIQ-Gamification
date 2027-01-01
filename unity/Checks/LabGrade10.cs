@@ -233,6 +233,26 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("atom-builder: the boxes fill by Aufbau, Hund and Pauli, ions and isotopes count right, and the numbers are sound", () =>
+        {
+            Is(AtomBuilder.Notation(11) == "1s² 2s² 2p⁶ 3s¹" && AtomBuilder.Notation(20) == "1s² 2s² 2p⁶ 3s² 3p⁶ 4s²", "sp notation");
+            var n = AtomBuilder.Boxes(7); Is(n[2][0] == 1 && n[3][0] == 1 && n[4][0] == 1 && n[2][1] == 0, "nitrogen: three single 2p electrons (Hund)");
+            var o = AtomBuilder.Boxes(8); Is(o[2][0] == 1 && o[2][1] == 1 && o[3][1] == 0, "oxygen: one pair in 2p");
+            for (int e = 0; e <= 20; e++) Is(AtomBuilder.Boxes(e).Sum(x => x[0] + x[1]) == e && AtomBuilder.Boxes(e).All(x => x[1] <= x[0]), "every electron is in a box, two at most");
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var b = new Bench("atom-builder", seed); var e = (AtomBuilder)b.E; var z = e.Controls.OfType<LabSlider>().First(c => c.Id == "z");
+                foreach (var zz in new[] { 1, 6, 8, 11, 12, 13, 17, 20 })
+                {
+                    z.Value = zz; if (AtomBuilder.UsualCharge(zz) != 0) b.Pick("charge", "The atom"); if (e.Placed < e.Electrons) b.Press("all"); Is(e.Electrons == zz && e.Placed == zz, "an atom is neutral"); b.Record();
+                    if (AtomBuilder.UsualCharge(zz) != 0) { b.Pick("charge", "Its usual ion"); if (e.Placed < e.Electrons) b.Press("all"); Is(e.Electrons == zz - AtomBuilder.UsualCharge(zz), "an ion"); b.Record(); }
+                }
+                z.Value = 17; b.Pick("charge", "Its usual ion"); if (e.Placed < e.Electrons) b.Press("all"); Is(AtomBuilder.Notation(e.Electrons) == AtomBuilder.Notation(18), "Cl⁻ has the electrons of argon");
+                z.Value = 11; b.Pick("charge", "Its usual ion"); if (e.Placed < e.Electrons) b.Press("all"); Is(AtomBuilder.Notation(e.Electrons) == AtomBuilder.Notation(10), "Na⁺ has the electrons of neon");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); Is(a > 0, q.Concept + " is positive"); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
 
 
     }

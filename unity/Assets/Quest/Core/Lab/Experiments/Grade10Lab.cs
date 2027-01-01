@@ -7,7 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new RecreateTrolleyGraph(), () => new MotionTwoVehicles(), () => new WaterOfCrystallisation(), () => new WaveReader(), () => new SpeedOfSound(), () => new CircuitChain10(), () => new EnergyTrack(), () => new CurveReader()
+            () => new RecreateTrolleyGraph(), () => new MotionTwoVehicles(), () => new WaterOfCrystallisation(), () => new WaveReader(), () => new SpeedOfSound(), () => new CircuitChain10(), () => new EnergyTrack(), () => new CurveReader(), () => new AtomBuilder()
         };
     }
 }

@@ -145,3 +145,4 @@ These were built for the Grade 10 lab (see `docs/physical-sciences-grade-10-plan
 | Series and parallel circuits with an ideal battery: effective resistance, meter readings, current in a branch, Q = IΔt, W = QV; what happens when a switch opens | `circuit-chain-10`, `series-parallel`, `emf-terminal-pd` |
 | Gravitational potential energy, kinetic energy, mechanical energy and its conservation: a track with a dip and a hump, thrown objects | `energy-track` |
 | Heating and cooling curves (the Grade 10 formal practical): melting and boiling points, phases, the kinetic molecular theory on the flat parts, particles | `heating-curve-reader`, `heating-curve` |
+| The atom: Aufbau diagrams of atoms and ions, Hund and Pauli, sp notation, protons, neutrons and electrons, isotopes and relative atomic mass | `atom-builder` |
