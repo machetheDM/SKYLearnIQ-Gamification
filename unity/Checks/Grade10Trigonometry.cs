@@ -108,3 +108,56 @@ public static partial class LabTests
         });
     }
 }
+
+public static partial class LabTests
+{
+    public static IEnumerable<(string, Action)> Grade10TrigGraphs()
+    {
+        const double D = Math.PI / 180;
+        static double F(string f, double x) => f == "sin" ? Math.Sin(x * D) : f == "cos" ? Math.Cos(x * D) : Math.Tan(x * D);
+        yield return ("light-ribbon-graphs: only the right controller records each pattern, and the range in the table is the ribbon's", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var b = new Bench("light-ribbon-graphs", seed); string at = $"seed {seed}: "; var fs = new[] { "sin", "cos", "tan" };
+                for (int round = 0; round < 3; round++)
+                {
+                    int found = 0;
+                    for (int i = 0; i < 3 && found == 0; i++) for (double a = -3; a <= 3 && found == 0; a += 0.5) for (double q = -3; q <= 3 && found == 0; q += 0.5)
+                    {
+                        if (a == 0) continue; b.Pick("f", b.E.Controls.OfType<LabChoice>().First().Options[i]); b.Set("a", a); b.Set("q", q); int n = b.E.Table.Rows.Count; b.E.Record();
+                        if (b.E.Table.Rows.Count > n)
+                        {
+                            found++; var row = b.E.Table.Rows[n]; Is(row[1].Text == fs[i], at + "function");
+                            if (i < 2) { double lo = Enumerable.Range(0, 721).Min(k => a * F(fs[i], k * 0.5) + q), hi = Enumerable.Range(0, 721).Max(k => a * F(fs[i], k * 0.5) + q); var r = NumbersList(row[4].Text); Close(r[0], lo, 1e-6, at + "lowest"); Close(r[1], hi, 1e-6, at + "highest"); }
+                        }
+                    }
+                    Is(found == 1, at + "pattern " + (round + 1));
+                }
+                Is(b.E.Table.Rows.Count == 3, at + "three patterns");
+            }
+        });
+        yield return ("light-ribbon-graphs: the answers agree with the graph, sampled point by point", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("light-ribbon-graphs", seed); string at = $"seed {seed}: "; double V(Question q) => Expr.Read(q.Reply.Model).Value;
+                var qq = b.Q("q from the graph"); var aa = b.Q("a from the graph"); string fn = qq.Ask.Contains("sin x") ? "sin" : "cos"; var p = NumbersList(qq.Ask);
+                double a = V(aa), q = V(qq); var xs = Enumerable.Range(0, 3601).Select(k => k * 0.1).ToArray();
+                Close(xs.Max(x => a * F(fn, x) + q), p[1], 1e-6, at + "highest value"); Close(xs.Min(x => a * F(fn, x) + q), p[3], 1e-6, at + "lowest value");
+                Close(a * F(fn, p[0]) + q, p[1], 1e-9, at + "the highest point is on the graph"); Close(a * F(fn, p[2]) + q, p[3], 1e-9, at + "the lowest point is on the graph");
+                var range = b.Q("The range of a graph"); string g = Notation.Split(range.Ask)[1].Split('=')[1].Replace("x", "t"); var ge = Expr.Read(g.Replace("t", "x")); var r = NumbersList(range.Reply.Model);
+                Close(xs.Min(x => ge.At(_ => x)), r[0], 1e-6, at + "range low"); Close(xs.Max(x => ge.At(_ => x)), r[1], 1e-6, at + "range high");
+                var asy = b.Q("The asymptotes of a tan graph"); var he = Expr.Read(Notation.Split(asy.Ask)[1].Split('=')[1]); Is(Math.Abs(he.At(_ => 89.999)) > 1000 && Math.Abs(he.At(_ => 269.999)) > 1000 && Math.Abs(he.At(_ => 180)) < 10, at + "asymptotes");
+                var below = b.Q("Where the graph is below the axis"); var be = Expr.Read(Notation.Split(below.Ask)[3].Split('<')[0]); var line = NumberLine.Read(below.Reply.Model);
+                foreach (var x in xs.Where((_, i) => i % 7 == 3)) if (Math.Abs(be.At(_ => x)) > 1e-6) Is(line.Has(x) == be.At(_ => x) < 0, $"{at}below at {x}");
+                var many = b.Q("How many solutions"); var parts = Notation.Split(many.Ask)[1].Split('='); var me = Expr.Read(parts[0]); double k6 = Expr.Read(parts[1]).Value; int count = 0; double last = double.NaN; bool inZero = false;
+                foreach (var x in Enumerable.Range(0, 1441).Select(i => i * 0.25)) { double v = me.At(_ => x) - k6; if (Math.Abs(v) < 1e-9) { if (!inZero) count++; inZero = true; continue; } if (!inZero && !double.IsNaN(last) && Math.Sign(v) != Math.Sign(last)) count++; inZero = false; last = v; }
+                Close(V(many), count, 1e-9, at + "solutions of " + many.Ask);
+                var refl = b.Q("Reflect and move"); var fe = Expr.Read(Notation.Split(refl.Ask)[1].Split('=')[1]); double down = NumbersList(refl.Ask.Substring(refl.Ask.IndexOf("moved"))).First(); var he7 = Expr.Read(refl.Reply.Model.Split('=')[1]);
+                foreach (var x in new[] { 0.0, 37, 90, 150, 222, 300 }) Close(he7.At(_ => x), -fe.At(_ => x) - down, 1e-9, at + "h at " + x);
+                var draw = b.Q("Draw the graph"); draw.Solve(); Is(draw.Check().Is == Judged.Right, at + "the drawing is right"); b.Set("a", -b.E.Controls.OfType<LabSlider>().First(s => s.Id == "a").Value); Is(draw.Check().Is != Judged.Right, at + "upside down is wrong");
+            }
+        });
+    }
+}

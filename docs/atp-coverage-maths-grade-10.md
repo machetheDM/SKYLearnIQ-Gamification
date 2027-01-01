@@ -47,7 +47,8 @@ Not built yet.
 | sin 2θ is not 2 sin θ | `roof-truss-ratios` |
 | Angles of elevation and depression; why they are equal (alt ∠s) | `cliff-lookout` |
 | Problems in two dimensions: a height, a distance, an angle, two triangles with a common side, elevation and depression from one point | `cliff-lookout` |
-| Graphs of sin, cos and tan with a and q | not built yet |
+| Graphs of y = a sin x + q, y = a cos x + q and y = a tan x + q for 0° to 360°: amplitude, period, range, asymptotes | `light-ribbon-graphs` |
+| a and q from a graph; where a graph is under the axis; the number of solutions of f(x) = k; reflecting in the x-axis and moving | `light-ribbon-graphs` |
 
 ### Euclidean geometry
 

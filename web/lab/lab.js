@@ -186,7 +186,7 @@ function questions(s) {
       + (q.prove ? `<button type="button" class="show" id="qp-${i}" data-prove="${i}">See why in the scene</button>` : "")
       + (shownAt === i ? `<p id="say" role="status">${T(s.message)}</p>` : "") + `</div>`).join("")
     + (sit ? `<div class="pair big">${sit.i ? `<button type="button" data-turn="-1">Previous question</button>` : ""}${sit.i < P.parts.length - 1 ? `<button type="button" class="main" data-turn="1">Next question</button>` : `<button type="button" class="main" data-end="1">${sit.done ? "Back to my marks" : "Hand in"}</button>`}</div>`
-      : s.finished ? `<p id="total">${s.got} of ${s.total} marks (${s.percent}%)</p><button type="button" class="main wide" id="copy">Copy my results</button><button type="button" class="wide" id="again">Do it again with new values</button><p id="copied" role="status"></p>${m ? starLine() : ""}` : "");
+      : s.finished ? `<p id="total">${s.got} of ${s.total} marks (${s.percent}%)</p><button type="button" class="main wide" id="copy">Copy my results</button><button type="button" class="wide" id="again">Do it again with new values</button><p id="copied" role="status"></p>${field === MATHS ? starLine() : ""}` : "");
   for (const id in texts) if ($(id) && !$(id).disabled) { $(id).value = texts[id]; if ($(id).dataset.see) see($(id)); }
   if (focus && $(focus)) $(focus).focus({ preventScroll: true });
   if (writing()) keptLines();
