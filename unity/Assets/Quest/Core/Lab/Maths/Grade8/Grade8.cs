@@ -42,6 +42,8 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
+            // Term 1
+            () => new JuiceRatio(), () => new PriceTag(), () => new HirePurchase(), () => new TaxiTrip()
         };
     }
 }
