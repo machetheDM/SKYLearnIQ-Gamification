@@ -136,7 +136,8 @@ namespace Quest.Lab
             OrganicExam.All, RatesEquilibriumExam.All, AcidsExam.All, ElectrochemExam.All,
             // Mathematics: activities and then exam problems, in the order of the papers
             AlgebraMaths.All, PatternsMaths.All, FunctionsMaths.All, FinanceMaths.All, CalculusMaths.All, ProbabilityMaths.All, StatisticsMaths.All, AnalyticalMaths.All, TrigonometryMaths.All, EuclidMaths.All,
-            AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All
+            AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All,
+            Grade11Maths.All                  // Mathematics for Grade 11 alone: see MathsGrades
         }.SelectMany(x => x).ToArray();
 
         public static Experiment Open(string id, int seed)

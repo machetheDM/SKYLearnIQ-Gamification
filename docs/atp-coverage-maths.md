@@ -214,6 +214,14 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Quadrilaterals inside riders: parallelogram, rhombus, kite | `kite-sticks`, `exam-euclid-centre-proof`, `exam-euclid-proportion`, `exam-euclid-similar-proof`, `exam-euclid-tangent-chord`, `exam-euclid-equal-sides` |
 | The accepted reasons: all 62 are chosen by the learner at least once (a test checks it) | `kite-sticks`, `pythagoras-similar`, `similar-shadows`, `parallel-line-ratio`, `chord-and-centre`, `angle-at-centre`, `cyclic-quad-hinges`, `tangent-chord-swing`, `exam-euclid-tangent-chord`, `exam-euclid-circle-angles`, `exam-euclid-prove-cyclic`, `exam-euclid-proportion-proof`, `exam-euclid-similar-proof`, `exam-euclid-equal-sides` |
 
+## Grade 11
+
+Items made for Grade 11 alone. The Grade 12 items that also stand on the Grade 11 shelf are listed in `MathsGrades.cs`; see `docs/mathematics-grade-11-plan.md`.
+
+| Concept | Where |
+| --- | --- |
+| A hyperbola given as one fraction, written as a/(x − p) + q; the translation from y = a/x; domain and range after f(−x) and −f(x) + t; x · f(x) ≥ 0 or ≤ 0; the image of a point in an axis of symmetry | `exam-functions-g11-neon-sign` |
+
 ## Not examined, so not built as exam problems
 
 Completing the square to solve equations, pyramid schemes, recursive patterns, conditional probability, combinations,

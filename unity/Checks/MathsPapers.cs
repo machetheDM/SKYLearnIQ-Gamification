@@ -37,7 +37,7 @@ public static partial class LabTests
             int part = k;
             yield return ($"maths: papers: a question that may stand alone needs no other one ({k + 1} of 3)", () =>
             {
-                Is(Plan.All.Select(p => p.Id).OrderBy(x => x).SequenceEqual(Catalogue.All.Select(m => m()).Where(e => e is MathsProblem).Select(e => e.Id).OrderBy(x => x)), "one plan for each problem"); var follows = new HashSet<string>();
+                Is(Plan.All.Select(p => p.Id).OrderBy(x => x).SequenceEqual(Catalogue.All.Select(m => m()).Where(e => e is MathsProblem && !(e is IMathsGrade)).Select(e => e.Id).OrderBy(x => x)), "one plan for each problem"); var follows = new HashSet<string>();
                 foreach (var p in Plan.All.Where((_, i) => i % 3 == part)) for (int seed = 1; seed <= 7; seed++)
                 {
                     var e = Plan.Open(p.Id, seed); string at = p.Id + " " + seed; var numbers = p.Questions.Select(q => q.Number).ToList();

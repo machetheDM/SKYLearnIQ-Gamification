@@ -89,7 +89,7 @@ every part is Grade 11 work; the rest get Grade 11 versions in the portions belo
 ## How the shelf works
 
 `Core/Lab/Maths/MathsGrades.cs` says which grades' shelves show each Mathematics item. `MathsGrades.Also[11]` lists the Grade 12 items that
-stand on the Grade 11 shelf too; a new item made for Grade 11 alone implements `IMathsGrade` with `Grade => 11`. Every item keeps its
+stand on the Grade 11 shelf too; a new item made for Grade 11 alone implements `IMathsGrade` with `Grade => 11`, lives in `Core/Lab/Maths/Grade11`, and is listed in `Grade11Maths.cs`. The Grade 12 mock papers leave those out. Past papers of a province are written as `Eastern Cape Grade 11 November 2025 P1, question 5`. Every item keeps its
 Grade 12 topic, so stars and mock papers work as before; the Grade 11 page shows each topic under its CAPS Grade 11 name
 (`MathsGrades.Names`). `web/build.sh publish-maths-11` makes `web/dist-maths-11`, the Grade 11 shelf alone. The Grade 11 page has no
 mock papers until step 14. `unity/Checks/MathsGrade11.cs` checks the list, and that no question on the shelf asks Grade 12 work.
@@ -98,7 +98,7 @@ Other grades can add their own entries to `Also` and `Names`.
 ## Build order (one portion at a time, tested and pushed)
 
 0. Grade 11 shelf: a grade marker for Mathematics, the checked items above, a publish target and a private preview page. Done: 41 activities and 39 exam problems. Finance has no Grade 11 exam problem yet (all of Grade 12 use annuities or logarithms), so its star waits for step 12.
-1. Hyperbola with p: asymptotes, the equation from a point, axes of symmetry, transformations, inequalities from the graph.
+1. Hyperbola with p: asymptotes, the equation from a point, axes of symmetry, transformations, inequalities from the graph. Done: `exam-functions-g11-neon-sign` (the one-fraction form, the translation from y = a/x, domain and range after f(−x) and −f(x) + t, x · f(x) ≥ 0, the image of A in an axis of symmetry). The Grade 12 items on the shelf already cover asymptotes from the equation, the equation from asymptotes and a point, intercepts and inequalities.
 2. Parabola and line in turning point form: the equation three ways, the longest vertical distance, Δ for a tangent, k for the number of roots, f/g inequalities.
 3. Exponential with p, and reading two graphs together.
 4. Algebra exam problems the Grade 11 way: surd and fractional equations, the k-substitution, nature of roots with p, simultaneous equations.
