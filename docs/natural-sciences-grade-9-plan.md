@@ -15,7 +15,8 @@ labs. This file holds the data and the plan. Nothing is built until the owner ag
 
 ## The papers
 
-Twenty papers, 1 490 marks, each sub-question counted once by topic and kind.
+Nineteen papers, 1 490 marks, each sub-question counted once by topic and kind. Gauteng June 2022 tests both terms, so its halves are
+counted under Term 1 and Term 2.
 
 - **Terms 3 and 4, 9 papers, 740 marks:** the national exam of 2023, 2024, 2025 and 2026 and its 2022 exemplar; Free State November 2023 and 2024;
   Gauteng November 2022 and 2023.
@@ -56,7 +57,7 @@ Shares are the mean of each paper's own share. Strands are our reading, since th
 | Non-metals with oxygen | 12 % | | Reproduction | 23 % |
 | pH and indicators | 11 % | | Digestion and diet | 22 % |
 | Rust | 11 % | | Overview of systems | 6 % |
-| Names and formulae of compounds | 10 % | | | |
+| Names and formulae of compounds | 11 % | | | |
 | Metals with oxygen | 9 % | | | |
 | Equations in words and pictures | 9 % | | | |
 | Acid rain | 3 % | | | |
