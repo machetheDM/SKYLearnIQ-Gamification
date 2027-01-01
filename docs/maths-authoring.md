@@ -129,6 +129,8 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
 
 `Core/Lab/Maths/Papers` puts a Paper 1 or 2 of 150 marks together from the exam problems. The screens call `MockPaper` and nothing else.
 
+**Grade 8 has its own papers**: 60 marks and 1,5 hours each, with the levels 25 %, 45 %, 20 % and 10 %. `PaperRules.cs` has the rules of each grade. `Grade8/Grade8Paper.cs` has the parts of both papers, and a line for each Grade 8 problem that says which questions may stand alone. `Grade8/Grade8Teaches.cs` has the map from questions to activities. The texts that a device keeps, the keys and the addresses of Grade 12 have no grade in them. Those of Grade 8 do. To give another grade papers and stars, add its rules to `PaperRules.Of`, its plans to `Plan`, its map to `Teaches`, and its number to `STARS` in `web/lab/lab.js` and `Starred` in `LabScreen.cs`. The rest of this part is about Grade 12, and the tests run for both grades.
+
 - **What a paper asks.** `PaperPlan.cs` has a line for each problem, such as `4:2:3!<1,2`: question 1.4 has 2 marks at level 3, it is always asked (`!`), and never
   without 1.1 and 1.2. `x` is a question that can't be answered in a paper, and `b` is a proof to know by heart. A paper leaves out only questions that no other one in it
   needs. The tests find a need in the words, the memo and `Follow`. They can't find a value that stands only in an earlier `Ask`: read for that yourself.

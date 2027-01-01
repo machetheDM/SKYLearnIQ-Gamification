@@ -12,16 +12,17 @@ namespace Quest
     /// </summary>
     public class LabProgress
     {
-        public Lab.Progress Now { get; private set; } = new Lab.Progress();
+        public Lab.Progress Now { get; private set; }
         public bool Keeps { get; private set; } = true;
         /// <summary>False when some older results could not be read. The file is copied before the first change.</summary>
         public bool Whole { get; private set; } = true;
         readonly string file, old;
 
-        public LabProgress()
+        /// <summary>Each school grade has its own file. That of Grade 12 has no number, as it always had.</summary>
+        public LabProgress(int grade)
         {
-            file = Path.Combine(Application.persistentDataPath, "maths-progress.txt"); old = file + ".old";
-            try { if (File.Exists(file)) Now = Lab.Progress.FromText(File.ReadAllText(file)); Whole = Now.ReadInFull; }
+            Now = new Lab.Progress(grade); file = Path.Combine(Application.persistentDataPath, grade == 12 ? "maths-progress.txt" : $"maths-{grade}-progress.txt"); old = file + ".old";
+            try { if (File.Exists(file)) Now = Lab.Progress.FromText(File.ReadAllText(file), grade); Whole = Now.ReadInFull; }
             catch (Exception x) { Failed(x); }
         }
 

@@ -24,10 +24,12 @@ namespace Quest
         readonly Results done = new Results();
         public Kept Open(int number) => open[number - 1];
         public IReadOnlyList<Kept> Done => done.all;
-        static string Place(string name) => Path.Combine(Application.persistentDataPath, "maths-paper-" + name + ".json");
+        public readonly int Grade;
+        string Place(string name) => Path.Combine(Application.persistentDataPath, (Grade == 12 ? "maths-paper-" : $"maths-{Grade}-paper-") + name + ".json");
 
-        public LabPapers()
+        public LabPapers(int grade)
         {
+            Grade = grade;
             for (int n = 1; n <= 2; n++) { var k = Read<Kept>(n.ToString()); if (k != null && k.number == n && !string.IsNullOrEmpty(k.text)) open[n - 1] = k; }
             done = Read<Results>("results") ?? done; if (done.all == null) done.all = new List<Kept>();
         }
@@ -68,7 +70,8 @@ namespace Quest
     /// <summary>The pages of the mock papers, the same as in the browser (web/lab/lab.js).</summary>
     public partial class LabScreen
     {
-        public LabPapers Papers;
+        readonly Dictionary<int, LabPapers> papers = new Dictionary<int, LabPapers>();
+        LabPapers Papers { get { if (!papers.TryGetValue(MathsGrade, out var p)) papers[MathsGrade] = p = new LabPapers(MathsGrade); return p; } }
         public event Action<Lab.Experiment> Showed;     // a problem of a paper, or null for a page of text
 
         Lab.MockPaper paper;                            // the open one, or the one whose memo shows
@@ -107,7 +110,7 @@ namespace Quest
         void PaperPage(string title, string backTo, Action goBack)
         {
             LeavePaper(); e = null; Showed?.Invoke(null); ListPage(); leave = goBack;
-            branch = "Mathematics"; name.text = "SKYLearnIQ Mathematics lab"; back.text = backTo; Show(back, backTo != ""); list.Clear(); homeScroll.scrollOffset = Vector2.zero; Words(list, "title", Display, title);
+            name.text = $"SKYLearnIQ {branch} lab"; back.text = backTo; Show(back, backTo != ""); list.Clear(); homeScroll.scrollOffset = Vector2.zero; Words(list, "title", Display, title);
         }
 
         /// <summary>Shows a message first, because the work can take a few seconds.</summary>
@@ -117,14 +120,15 @@ namespace Quest
         public void ShowPapers(string said = "")
         {
             PaperPage("Mock papers", exam ? "All exam problems" : "All activities", null);
-            Words(list, "brief", null, "A mock paper is practice for the exam. It has the marks and the time of a real Mathematics paper.");
-            foreach (var l in new[] { "A paper has 150 marks and takes 3 hours. Keep a pen, paper and your calculator next to you.", "You write each paper once. You can change your answers until you hand it in.", "There are no hints. After you hand in, you see your marks and the memo with all the working.", "You can stop and go on later. The clock runs only while you write.", "Every new paper has other problems and new numbers." }) Words(list, "sheet", null, "•  " + l);
+            Words(list, "brief", null, "A mock paper is practice for the exam. It has the marks and the time of " + (MathsGrade == 12 ? "a real Mathematics paper." : $"many Grade {MathsGrade} November papers."));
+            var (marks, minutes) = Lab.MockPaper.Facts(MathsGrade); string hours = minutes % 60 == 0 ? $"{minutes / 60} hours" : $"{minutes / 60} hour{(minutes < 120 ? "" : "s")} and {minutes % 60} minutes";
+            foreach (var l in new[] { $"A paper has {marks} marks and takes {hours}. Keep a pen, paper and your calculator next to you.", "You write each paper once. You can change your answers until you hand it in.", "There are no hints. After you hand in, you see your marks and the memo with all the working.", "You can stop and go on later. The clock runs only while you write.", "Every new paper has other problems and new numbers." }) Words(list, "sheet", null, "•  " + l);
             if (said != "") Words(list, "message", null, said);
             if (!Papers.Keeps) Words(list, "message", null, NoRoom);
             for (int n = 1; n <= 2; n++)
             {
                 int number = n; var open = Papers.Open(n); var box = Box(list, "question"); Words(box, "small-title", Display, "Paper " + n);
-                Words(box, "sheet", null, string.Join("; ", all.Where(x => x.Subject == "Mathematics" && x.SchoolGrade == 12 && x.PaperNumber == number).Select(x => x.Topic).Distinct()) + ".");
+                Words(box, "sheet", null, string.Join("; ", all.Where(x => x.Subject == "Mathematics" && x.SchoolGrade == MathsGrade && x.PaperNumber == number).Select(x => x.Topic).Distinct()) + ".");
                 if (open == null) { Press(box, "main", () => StartPaper(number), "Start Paper " + n); continue; }
                 Press(box, "main", () => GoOn(number), $"Go on with Paper {n} ({Time(open.left)} left)"); Words(box, "note", null, $"{open.answered} of {open.count} questions have an answer.");
             }
@@ -136,7 +140,7 @@ namespace Quest
 
         void StartPaper(int number) => Wait($"Making Paper {number}…", "This can take a few seconds. The clock starts when your paper is on the screen.", () =>
         {
-            paper = Lab.MockPaper.Make(number, UnityEngine.Random.Range(1, 1000000000)); Papers.Save(paper); ShowPart(0);
+            paper = Lab.MockPaper.Make(number, UnityEngine.Random.Range(1, 1000000000), MathsGrade); Papers.Save(paper); ShowPart(0);
         });
 
         void GoOn(int number)

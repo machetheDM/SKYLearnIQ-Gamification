@@ -26,7 +26,7 @@ namespace Quest
             view = new GameObject("Bench").AddComponent<LabView>();
             var document = gameObject.AddComponent<UIDocument>();
             document.panelSettings = panel;
-            screen = new LabScreen(document.rootVisualElement, Application.CanStreamedLevelBeLoaded("Momentum")) { Progress = new LabProgress(), Papers = new LabPapers() };
+            screen = new LabScreen(document.rootVisualElement, Application.CanStreamedLevelBeLoaded("Momentum"));
             screen.ViewChanged += view.SetView;
             screen.Turned += view.Turn;
             screen.Zoomed += view.Zoom;

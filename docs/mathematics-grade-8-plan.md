@@ -36,3 +36,8 @@ T4 area; Pythagoras; volume+surface; transformations
 Last: mock Paper 1 and Paper 2, 60 marks each, 1,5 h. Levels 25/45/20/10 (from the draft CAPS; confirm in the final CAPS section 4).
 Each item: concept activity + exam-style questions, reuse Grade 12 tools (Gaps, Steps, Plane, reasons list), new wording at Grade 8.
 ATP limits: reflect in axes only, rotate about origin, scientific notation with positive exponents, prisms not cylinders.
+
+## Mock papers as built (1 January 2027)
+Paper 1 (Terms 1 and 2): numbers 27 marks in three problems, patterns and algebra 33 in four. Paper 2 (Terms 3 and 4): data 13 in one, geometry 27 in three, measurement 20 in two. Each part may have 3 marks more or less.
+Over 100 papers of each kind, the levels come out near 13/29/12/7 marks in Paper 1 and 12/29/13/6 in Paper 2, against an aim of 15/27/12/6.
+Eight problems of Terms 1 and 2 got a harder last question, and three problems of Terms 3 and 4 an easy one, so that the mix is possible.

@@ -16,8 +16,9 @@ namespace Quest
         public event Action<float> Zoomed;
         public event Action<Vector2> Tapped;            // a place on the stage, 0 to 1 from the bottom left
 
-        /// <summary>The learner's progress in Mathematics.</summary>
-        public LabProgress Progress;
+        /// <summary>The learner's progress in Mathematics, one for each grade.</summary>
+        readonly Dictionary<int, LabProgress> progress = new Dictionary<int, LabProgress>();
+        LabProgress Progress { get { if (!progress.TryGetValue(MathsGrade, out var p)) progress[MathsGrade] = p = new LabProgress(MathsGrade); return p; } }
         const string NotKept = "This device can't keep your results. They stay only until you close the app.";
 
         public Func<Vector2, string> Held = _ => null;  // the grip under a finger, or null
@@ -43,7 +44,9 @@ namespace Quest
         readonly List<Action> used = new List<Action>();                                        // controls that stand under a question
         string branch = "Physical Sciences";
         bool Maths => branch.StartsWith("Mathematics");
-        bool Maths12 => branch == "Mathematics";         // only Grade 12 has stars and mock papers
+        bool Maths12 => branch == "Mathematics";
+        bool Starred => Maths12 || branch == "Mathematics Grade 8";        // these grades have stars, progress and mock papers
+        int MathsGrade => branch == "Mathematics Grade 8" ? 8 : 12;
         static string BranchOf(Lab.Experiment x) => x.Subject != "Mathematics" ? "Physical Sciences" : x.SchoolGrade == 12 ? "Mathematics" : "Mathematics Grade " + x.SchoolGrade;
         Lab.Experiment e;
         Lab.Experiment[] all;
@@ -162,7 +165,7 @@ namespace Quest
         {
             all = experiments; e = null; LeavePaper();
             Show(home, true); Show(body, false); Show(back, false); Show(sorts, true); Show(subjects, true);
-            sorts.Clear(); subjects.Clear(); branches.Clear(); extras.Clear(); Show(extras, Maths12);
+            sorts.Clear(); subjects.Clear(); branches.Clear(); extras.Clear(); Show(extras, Starred);
             name.text = Maths ? $"SKYLearnIQ {branch} lab" : "SKYLearnIQ virtual lab";
             var parts = all.Select(BranchOf).Distinct().ToArray(); Show(branches, parts.Length > 1);
             foreach (var x in parts) Press(branches, "choice", () => { branch = x; subject = "All"; ShowHome(all); }, x).EnableInClassList("chosen", x == branch);
@@ -171,8 +174,8 @@ namespace Quest
             foreach (var (s, name) in Maths && !Maths12 ? new[] { ("All", "All"), ("T1", "Term 1"), ("T2", "Term 2"), ("T3", "Term 3"), ("T4", "Term 4") } : Maths ? new[] { ("All", "All"), ("1", "Paper 1"), ("2", "Paper 2") } : new[] { ("All", "All"), ("Physics", exam ? "Paper 1" : "Physics"), ("Chemistry", exam ? "Paper 2" : "Chemistry") })
                 Press(subjects, "choice", () => { subject = s; ShowHome(all); }, name).EnableInClassList("chosen", s == subject);
             list.Clear(); homeScroll.scrollOffset = Vector2.zero;
-            var stars = Maths12 ? Progress.Now.Stars() : new Lab.TopicStar[0];
-            if (Maths12)
+            var stars = Starred ? Progress.Now.Stars() : new Lab.TopicStar[0];
+            if (Starred)
             {
                 // Other pages of Mathematics have their buttons here, such as mock papers.
                 Press(extras, "extra-page", ShowProgress, "My progress");
@@ -241,7 +244,7 @@ namespace Quest
             Words(list, "brief", null, "Score 80% or more on two exam problems to earn a topic's star. The same problem with new numbers counts too. A star shows good practice. It is not a promise about your exam.");
             foreach (var paper in now.Stars().GroupBy(s => s.Paper))
             {
-                Words(list, "star-paper", Bold, "Paper " + paper.Key);
+                Words(list, "star-paper", Bold, "Paper " + paper.Key + (MathsGrade == 12 ? "" : paper.Key == 1 ? ", Terms 1 and 2" : ", Terms 3 and 4"));
                 foreach (var s in paper) StarLine(list, s, $"<b>{s.Topic}</b>\n{s.Say}" + (s.Tried > 0 && s.Good == 0 ? $" Your best score so far is {s.Best}%." : "")).AddToClassList("ruled");
             }
             if (done)
@@ -310,7 +313,7 @@ namespace Quest
         public void Refresh(bool idle = false)
         {
             if (e == null) return;
-            if (e.Finished && !counted) { counted = true; if (Maths && !sitting) Progress.Add(e); }
+            if (e.Finished && !counted) { counted = true; if (Starred && !sitting) Progress.Add(e); }
             Set(message, e.Message); Set(formula, e.Formula?.Invoke() ?? "");
             if (say != null) Set(say, e.Message);
             ShowReadings();
@@ -465,7 +468,7 @@ namespace Quest
             Press(questions, "main", () => { Copied?.Invoke(e.Report()); copied.text = "Copied. Paste it into a message to your teacher."; }, "Copy my results");
             Press(questions, "plain", () => Again?.Invoke(), "Do it again with new values");
             questions.Add(copied);
-            if (!Maths) return;
+            if (!Starred) return;
             var star = Progress.Now.Star(e.Topic); StarLine(questions, star, $"{star.Topic}: {star.Say}{(Progress.Keeps ? "" : " " + NotKept)}");
             Press(questions, "extra-page", () => ToProgress?.Invoke(), "My progress");
         }
