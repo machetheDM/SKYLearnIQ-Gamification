@@ -46,10 +46,10 @@ experiments and demonstrations. A test checks that every id in this table exists
 | Red shift and the expanding universe | `red-shift`, `exam-star-spectra-shift` |
 | Heat of reaction, exothermic and endothermic, activation energy, energy graphs with a catalyst | `energy-profile`, `energy-recreate-graph`, `exam-rates-energy-pass` |
 | Reaction rate from data; ways to measure it | `rate-thiosulphate`, `rate-gas-syringe`, `rate-recreate-graph`, `exam-rates-mass-loss`, `exam-rates-sealed-gas`, `rate-chain` |
-| Factors: kind of substance, surface area, concentration, pressure, temperature, catalyst; collision theory | `rate-metals`, `rate-gas-syringe`, `rate-recreate-graph`, `rate-catalyst`, `collision-theory`, `exam-rates-gas-syringe` |
+| Factors: kind of substance, surface area, concentration, pressure, temperature, catalyst; collision theory | `rate-metals`, `rate-gas-syringe`, `rate-recreate-graph`, `rate-catalyst`, `collision-theory`, `exam-rates-gas-syringe`, `explain-rates-equilibrium` |
 | Maxwell–Boltzmann curves | `collision-theory`, `exam-rates-energy-pass`, `maxwell-recreate-graph` |
 | Open and closed systems, reversible reactions, dynamic equilibrium | `kc-size`, `equilibrium-chromate`, `equilibrium-kc`, `exam-equilibrium-carbon-furnace` |
-| Le Chatelier's principle; graphs of equilibrium | `equilibrium-cobalt`, `equilibrium-no2`, `exam-equilibrium-three-changes`, `exam-equilibrium-two-rates`, `equilibrium-recreate-graph`, `haber-process` |
+| Le Chatelier's principle; graphs of equilibrium | `equilibrium-cobalt`, `equilibrium-no2`, `exam-equilibrium-three-changes`, `exam-equilibrium-two-rates`, `equilibrium-recreate-graph`, `haber-process`, `explain-rates-equilibrium` |
 | K<sub>c</sub>: expression, calculations, what changes it, what a high or low value means | `kc-size`, `equilibrium-kc`, `exam-equilibrium-carbon-furnace`, `exam-equilibrium-ammonia-yield`, `kc-trainer` |
 | Arrhenius and Lowry–Brønsted; conjugate pairs; ampholytes | `neutralisation`, `exam-acids-water`, `exam-acids-antacid`, `exam-acids-limestone`, `exam-acids-cleaner`, `acids-definitions`, `acids-pairs` |
 | Strong and weak, concentrated and dilute; pH, conductivity and rate compared; K<sub>a</sub> and K<sub>b</sub> | `strong-weak-acids`, `ph-scale`, `exam-acids-lamps`, `acids-strength` |
