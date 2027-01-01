@@ -35,6 +35,8 @@ namespace Quest.Lab
     {
         public sealed override int SchoolGrade => 8;
         public override string[] Method => new[] { "Read the problem.", "Move the scene and look at it from all sides.", "Work on paper, as in the exam. Then type or build your answers.", "Press Show me to see what a question is about." };
+        /// <summary>Adds a question with its number, such as 1.2.</summary>
+        protected Question Add(string number, Question q, System.Action prove = null) { q.Number = number; q.Prove = prove; Questions.Add(q); return q; }
     }
 
     /// <summary>Everything for Grade 8 Mathematics, in the order of the ATP: the activities of a topic, and then its problems.</summary>
@@ -43,7 +45,8 @@ namespace Quest.Lab
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
             // Term 1
-            () => new JuiceRatio(), () => new PriceTag(), () => new HirePurchase(), () => new TaxiTrip()
+            () => new JuiceRatio(), () => new PriceTag(), () => new HirePurchase(), () => new TaxiTrip(),
+            () => new TuckShop(), () => new SchoolTrip()
         };
     }
 }

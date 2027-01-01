@@ -8,7 +8,7 @@ namespace Quest.Lab
     /// <summary>A minibus must reach a town in a given time. The learner chooses the speed. Times are in hours and minutes, and 2 h 30 min is 2,5 h and not 2,3 h.</summary>
     public class TaxiTrip : Grade8Activity
     {
-        (int km, int minutes, string town)[] trips; int at; double gone; bool driving, done; readonly HashSet<int> kept = new HashSet<int>(); LabSlider speed; Prop taxi; Shape road, marks; G8Shape posts; readonly Sign[] signs = new Sign[7]; Sign town; Shape flag; const double Long = 11;
+        (int km, int minutes, string town)[] trips; int at; double gone; bool driving, done; readonly HashSet<int> kept = new HashSet<int>(); LabSlider speed; G8Road road; (Shape, Sign) flag;
 
         public override string Id => "g8-taxi-trip";
         public override string Title => "On time in the next town";
@@ -23,8 +23,7 @@ namespace Quest.Lab
         {
             Scene.Room = "AnalyticalKaroo"; string[] towns = { "Colesberg", "Cradock", "Beaufort West", "Graaff-Reinet", "Aliwal North", "Three Sisters" }; towns = towns.OrderBy(_ => Random.Next()).ToArray(); var seen = new HashSet<int>();
             trips = new[] { Of(Random, 120, 180), Of(Random, 150, 90), Of(Random, 75, 105, 165, 135) }.Select((m, i) => { int v; do v = Of(Random, 60, 64, 72, 80, 84, 88, 96, 100); while (!seen.Add(v) || v * m % 60 != 0); return (v * m / 60, m, towns[i]); }).ToArray();
-            road = Scene.Shape("475569"); marks = Scene.Shape("F8FAFC", 1, true); road.Boxes(new[] { (new V3(-Long / 2 - 1.5, 0, -0.7), new V3(Long / 2 + 1.5, 0.03, 0.7)) }); marks.Boxes(Enumerable.Range(0, 24).Select(i => (new V3(-Long / 2 - 1.3 + i * 0.58, 0.03, -0.03), new V3(-Long / 2 - 1.0 + i * 0.58, 0.04, 0.03))));
-            taxi = Scene.Add("AnalyticalTaxi"); taxi.Scale = 1; posts = new G8Shape(Scene, "F8FAFC"); for (int i = 0; i < signs.Length; i++) { signs[i] = Scene.Label("", 0, 0, 0); signs[i].Pixels = 12; } town = Scene.Label("", 0, 0, 0); town.Pixels = 15; town.Colour = Green; flag = Scene.Shape(Green, 1, true);
+            road = new G8Road(Scene); flag = road.Flag(Green);
             speed = Slider("speed", "Speed", 40, 120, 4, 60, "km/h", () => { if (!driving) { gone = 0; done = false; } }); speed.Enabled = () => !driving;
             Button("go", "Drive", () => { gone = 0; driving = true; done = false; Message = $"The minibus drives for {Time(Now.minutes)} at {speed.Value} km/h."; }, true).Visible = () => !driving && !done;
             Button("next", "Next trip", () => { at++; gone = 0; done = false; Say(); }, true).Visible = () => kept.Contains(at) && at < 2;
@@ -43,11 +42,7 @@ namespace Quest.Lab
         {
             double hours = Now.minutes / 60.0; if (driving) { gone = Math.Min(hours, gone + dt * hours / 2.6); if (gone >= hours) { driving = false; done = true; double off = Driven - Now.km; double trap = Now.minutes / 60 + Now.minutes % 60 / 100.0;
                 Message = Math.Abs(off) < 1e-6 ? $"On time in {Now.town}. Record this trip." : (off < 0 ? $"Too slow: {Quest.Text.Num(-off, 0)} km are left." : $"Too fast: the minibus is {Quest.Text.Num(off, 0)} km past the town.") + (Now.minutes % 60 != 0 && Math.Abs(speed.Value - Now.km / trap) <= 4 ? $" Is {Time(Now.minutes)} really {Exact.Num(trap)} h? How many minutes are in an hour?" : " Divide the distance by the time in hours."); } }
-            double X(double km) => -Long / 2 + km / Top * Long; taxi.At = new V3(X(Driven), 0.03, 0); taxi.Turn = new V3(0, 0, 0);
-            int step = (int)Math.Max(25, Math.Ceiling(Top / 6 / 50) * 50); posts.Draw($"{Top}{step}", m => { for (int i = 0; i * step <= Top && i < signs.Length; i++) m.Box(new V3(X(i * step) - 0.04, 0, -1.0), new V3(X(i * step) + 0.04, 0.45, -0.92)); return m; });
-            for (int i = 0; i < signs.Length; i++) { signs[i].Visible = i * step <= Top; signs[i].Text = i == 0 ? "start" : $"{i * step}"; signs[i].At = new V3(X(i * step), 0.45 + 9 * Scene.Pixel, -0.96); }
-            flag.Boxes(new[] { (new V3(X(Now.km) - 0.04, 0, 0.9), new V3(X(Now.km) + 0.04, 2.3, 0.98)), (new V3(X(Now.km), 1.7, 0.92), new V3(X(Now.km) + 0.8, 2.3, 0.96)) }); town.Text = Now.town; town.At = new V3(X(Now.km), 2.3 + 12 * Scene.Pixel, 0.94);
-            PatternsParts.Frame(Scene, new V3(0, 0.9, 0), Long + 1.8, 3.4, 0, 16); Scene.LowPitch = 4;
+            road.Draw(Top, Driven); road.Put(flag, Now.km, Now.town);
         }
         void Ask()
         {

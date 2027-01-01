@@ -29,11 +29,14 @@ namespace Quest.Lab
             Slips = wrong.Select((w, i) => new Slip { Option = i + 1, Code = "choice-" + (i + 1), Help = w.help }).ToList()
         };
         /// <summary>A whole number, an integer or an exact decimal or fraction.</summary>
-        public static Reply Num(double v, string hint = "a number") { var r = Reply.Exact(Exact.Num(v)); r.Hint = hint; return r; }
+        public static Reply Num(double v, string hint = "a number") { var r = Reply.Exact(Exact.Num(v)); r.Hint = hint; r.Keys = new[] { ",", "/", "−" }; return r; }
         public static Reply Frac(Fraction v, bool simplest = true) => Reply.Exact(v, simplest);
         /// <summary>A ratio such as 2 : 3, in its simplest form.</summary>
         public static Reply Ratio(params long[] parts) => new RatioReply(parts);
         public static string Simplest(params long[] parts) { long g = parts.Aggregate(0L, (a, b) => b == 0 ? a : Exact.Gcd(a, b)); return string.Join(" : ", parts.Select(p => p / g)); }
+
+        /// <summary>A ratio inside a sentence, which stays on one line.</summary>
+        public static string Rat(params object[] parts) => string.Join("\u00a0:\u00a0", parts);
 
         /// <summary>A value from a list.</summary>
         public static T Of<T>(Random r, params T[] all) => all[r.Next(all.Length)];
@@ -116,6 +119,29 @@ namespace Quest.Lab
                 if (!shapes.TryGetValue(kv.Key, out var s)) shapes[kv.Key] = s = new G8Shape(scene, kv.Key); s.Shape.Visible = kv.Value.Count > 0;
                 s.Draw(string.Join("|", kv.Value.Select(b => $"{b.Item1.X:0.###},{b.Item1.Y:0.###},{b.Item2.Y:0.###}")), m => { foreach (var (l, h) in kv.Value) m.Box(l, h); return m; });
             }
+        }
+    }
+
+    /// <summary>A straight road with a post for every so many kilometres, and a vehicle on it.</summary>
+    class G8Road
+    {
+        const double Long = 11; readonly Scene scene; readonly G8Shape posts; readonly Sign[] signs = new Sign[7]; public readonly Prop Car; double top = 100;
+        public G8Road(Scene scene, string car = "AnalyticalTaxi", double scale = 0.42)
+        {
+            this.scene = scene; scene.Shape("475569").Boxes(new[] { (new V3(-Long / 2 - 1.5, 0, -0.7), new V3(Long / 2 + 1.5, 0.03, 0.7)) }); scene.Shape("F8FAFC", 1, true).Boxes(Enumerable.Range(0, 24).Select(i => (new V3(-Long / 2 - 1.3 + i * 0.58, 0.03, -0.03), new V3(-Long / 2 - 1.0 + i * 0.58, 0.04, 0.03))));
+            Car = scene.Add(car); Car.Scale = scale; posts = new G8Shape(scene, "F8FAFC"); for (int i = 0; i < signs.Length; i++) { signs[i] = scene.Label("", 0, 0, 0); signs[i].Pixels = 12; }
+        }
+        public double X(double km) => -Long / 2 + km / top * Long;
+        /// <summary>A flag with the name of a place beside the road.</summary>
+        public (Shape flag, Sign name) Flag(string colour) { var n = scene.Label("", 0, 0, 0); n.Pixels = 15; n.Colour = colour; return (scene.Shape(colour, 1, true), n); }
+        public void Put((Shape flag, Sign name) f, double km, string name, double high = 2.0)
+        { f.flag.Boxes(new[] { (new V3(X(km) - 0.04, 0, 0.9), new V3(X(km) + 0.04, high, 0.98)), (new V3(X(km), high - 0.5, 0.92), new V3(X(km) + 0.7, high, 0.96)) }); f.name.Text = name; f.name.At = new V3(X(km), high + 12 * scene.Pixel, 0.94); }
+        public void Draw(double top, double car)
+        {
+            this.top = top; Car.At = new V3(X(car), 0.03, 0); int step = (int)Math.Max(25, Math.Ceiling(top / 6 / 50) * 50);
+            posts.Draw($"{top}{step}", m => { for (int i = 0; i * step <= top && i < signs.Length; i++) m.Box(new V3(X(i * step) - 0.04, 0, -1.0), new V3(X(i * step) + 0.04, 0.45, -0.92)); return m; });
+            for (int i = 0; i < signs.Length; i++) { signs[i].Visible = i * step <= top; signs[i].Text = i == 0 ? "start" : $"{i * step}"; signs[i].At = new V3(X(i * step), 0.45 + 9 * scene.Pixel, -0.96); }
+            PatternsParts.Frame(scene, new V3(0, 0.9, 0), Long + 1.8, 3.4, 0, 16); scene.LowPitch = 4;
         }
     }
 }

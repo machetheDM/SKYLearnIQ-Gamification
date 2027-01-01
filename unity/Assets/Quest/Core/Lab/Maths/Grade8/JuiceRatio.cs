@@ -18,19 +18,18 @@ namespace Quest.Lab
         public override string Aim => "Make a larger mix with the same taste as a recipe, and find out what keeps a ratio the same.";
         public override string[] Method => new[] { "The jug on the left is the recipe: cups of syrup and cups of water.", "Read the task. Set the cups of syrup and water for your own jug.", "Press Taste it. The colour shows the taste too.", "When the taste is the same, record it. Do three mixes, and then answer the questions." };
         public override string Model => "Real syrup also changes with the brand and with ice. Here the taste depends only on the cups of syrup for each cup of water.";
-        public override string[] DataSheet => new[] { "A ratio compares amounts of the same kind, in the same unit.", "Equivalent ratios: `a : b = ka : kb`", "To share in the ratio `a : b`, first find the total of the parts, `a + b`." };
+        public override string[] DataSheet => new[] { "A ratio compares amounts of the same kind, in the same unit.", "Equivalent ratios: 2 : 3 = 4 : 6 = 20 : 30", "To share in the ratio 2 : 3, first find the total of the parts: `2 + 3 = 5`." };
 
         protected override void Build()
         {
-            Scene.Room = "PatternsCourtyard"; (a, b) = Of(Random, Recipes); int k1 = From(Random, 2, 3), k2 = k1 + From(Random, 1, 2), k3 = 24 / b >= 6 && 15 / a >= 6 ? 6 : Math.Min(24 / b, 15 / a); if (k3 == k2 || k3 == k1) k3 = k2 == 4 ? 2 : 4; if (k3 * b > 24 || k3 * a > 15) k3 = 1 + (k1 == 2 ? 2 : 1); if (k3 == k2) k2 = 1;
-            if (k2 == 1) k2 = Enumerable.Range(2, 4).First(k => k != k1 && k != k3);
+            Scene.Room = "PatternsCourtyard"; (a, b) = Of(Random, Recipes); var k = Enumerable.Range(2, Math.Min(24 / b, 15 / a) - 1).OrderBy(_ => Random.Next()).Take(3).OrderBy(x => x).ToArray(); int k1 = k[0], k2 = k[1], k3 = k[2];
             rounds = new[] { (a * k1, b * k1, $"Use {a * k1} cups of syrup. How much water do you need?"), (a * k2, b * k2, $"You have {b * k2} cups of water. How much syrup do you need?"), (a * k3, b * k3, $"Make {(a + b) * k3} cups of juice altogether.") };
             cupsS = new G8Shape(Scene, Syrup); cupsW = new G8Shape(Scene, Water); for (int i = 0; i < 2; i++) { juice[i] = Scene.Shape("FFFFFF"); names[i] = Scene.Label("", 0, 0, 0); names[i].Pixels = 15; }
-            glass = new G8Shape(Scene, "E0F2FE", 0.28);
+            glass = new G8Shape(Scene, "E0F2FE", 0.16);
             s = Slider("s", "Cups of syrup", 1, 15, 1, 1, "", () => tasted = false); w = Slider("w", "Cups of water", 1, 24, 1, 1, "", () => tasted = false);
             Button("taste", "Taste it", Taste, true).Visible = () => !tasted; Button("next", "Next mix", () => { round++; tasted = false; Say(); }, true).Visible = () => kept.Contains(round) && round < 2;
-            Read("Recipe", () => $"{a} : {b}"); Read("Your mix", () => $"{s.Value} : {w.Value}"); Read("Cups altogether", () => $"{s.Value + w.Value}");
-            Formula = () => $"syrup : water `= {Ink(InkAmber, s.Value)} : {Ink(InkBlue, w.Value)}`";
+            Read("Recipe", () => Rat(a, b)); Read("Your mix", () => Rat(s.Value, w.Value)); Read("Cups altogether", () => $"{s.Value + w.Value}");
+            Formula = () => $"syrup : water = `{Ink(InkAmber, s.Value)}` : `{Ink(InkBlue, w.Value)}`";
             Table.Columns = new[] { new Column("Syrup", "cups", 0), new Column("Water", "cups", 0), new Column("Altogether", "cups", 0), new Column("Times the recipe", "", 0) }; Table.Needed = 3; Say(); Ask();
         }
         void Say() => Message = $"Mix {round + 1}. The recipe is {a} {(a == 1 ? "cup" : "cups")} of syrup to {b} cups of water. {rounds[round].task}";
@@ -52,7 +51,7 @@ namespace Quest.Lab
             return new Cell[] { s.Value, w.Value, s.Value + w.Value, s.Value / a };
         }
 
-        static string Colour(double part) => Mix("DDF3FF", "F2640C", Math.Pow(part, 0.7));
+        static string Colour(double part) => Mix("F3F7E8", "DC4A05", Math.Min(1, Math.Pow(part * 1.9, 1.1)));
         protected override void Tick(double dt)
         {
             double[] x = { -2.35, 2.35 }; (int s, int w)[] now = { (a, b), ((int)s.Value, (int)w.Value) };
@@ -72,19 +71,19 @@ namespace Quest.Lab
         void Ask()
         {
             var (ml, litres) = Of(Random, (250, 2), (200, 1), (400, 1), (750, 2), (500, 3), (300, 2), (150, 1)); long g = Exact.Gcd(ml, litres * 1000);
-            Questions.Add(Typed("Simplify a ratio with units", 2, 2, $"Write the ratio {ml} ml of syrup to {litres} {(litres == 1 ? "litre" : "litres")} of water in its simplest form.", Ratio(ml, litres * 1000), new[] { $"{litres} {(litres == 1 ? "litre" : "litres")} `= {litres * 1000}` ml", $"`{ml} : {litres * 1000} = {ml / g} : {litres * 1000 / g}`" }, () => Message = "Both amounts must have the same unit before you compare them. How many millilitres are in a litre?",
+            Questions.Add(Typed("Simplify a ratio with units", 2, 2, $"Write the ratio {ml} ml of syrup to {litres} {(litres == 1 ? "litre" : "litres")} of water in its simplest form.", Ratio(ml, litres * 1000), new[] { $"{litres} {(litres == 1 ? "litre" : "litres")} `= {litres * 1000}` ml", $"{Rat(ml, litres * 1000)} = {Rat(ml / g, litres * 1000 / g)}" }, () => Message = "Both amounts must have the same unit before you compare them. How many millilitres are in a litre?",
                 S("units", Simplest(ml, litres), "The units are different. Change litres to millilitres first.")));
             int c = Of(Random, 8, 9, 7, 10, 11); while (c * a > 40 || c * b > 60) c--; int water = c * b;
-            Questions.Add(Typed("Find the missing amount", 2, 2, $"For a party you use {water} cups of water with the recipe {a} : {b}. How many cups of syrup do you need?", Num(c * a, "cups"), new[] { $"`{water} / {b} = {c}`, so the mix is {c} times the recipe".Replace($"{water} / {b}", $"{water}/{b}"), $"`{a} * {c} = {c * a}` cups" }, See("The recipe is multiplied by the same number for syrup and for water.", a * 2, b * 2),
+            Questions.Add(Typed("Find the missing amount", 2, 2, $"For a party you use {water} cups of water with the recipe {Rat(a, b)}. How many cups of syrup do you need?", Num(c * a, "cups"), new[] { $"`{water} / {b} = {c}`, so the mix is {c} times the recipe".Replace($"{water} / {b}", $"{water}/{b}"), $"`{a} * {c} = {c * a}` cups" }, See("The recipe is multiplied by the same number for syrup and for water.", a * 2, b * 2),
                 S("added", (water - b + a).ToString(), "You added the same number to both. A ratio stays the same only when you multiply both."), S("other-way", (water * 2).ToString(), "Which amount is larger in the recipe, the syrup or the water?")));
             var (p, q, t) = Of(Random, (2, 3, 4), (1, 3, 5), (2, 3, 7), (1, 2, 5), (3, 4, 5)); int part = 10 * From(Random, 4, 15), all = part * (p + q + t);
-            Questions.Add(Typed("Share in a ratio", 3, 2, $"Anele, Ben and Chris sell juice. They share {R(all)} in the ratio {p} : {q} : {t}. How much does Chris get?", Reply.Money(part * t), new[] { $"Parts: `{p} + {q} + {t} = {p + q + t}`", $"One part: `{all}/{p + q + t} = {part}`", $"Chris: `{t} * {part} = {part * t}`, so {R(part * t)}" }, () => Message = "How many equal parts are there altogether? What is one part worth?",
+            Questions.Add(Typed("Share in a ratio", 3, 2, $"Anele, Ben and Chris sell juice. They share {R(all)} in the ratio {Rat(p, q, t)}. How much does Chris get?", Reply.Money(part * t), new[] { $"Parts: `{p} + {q} + {t} = {p + q + t}`", $"One part: `{all}/{p + q + t} = {part}`", $"Chris: `{t} * {part} = {part * t}`, so {R(part * t)}" }, () => Message = "How many equal parts are there altogether? What is one part worth?",
                 S("one-part", (part).ToString(), "That is one part. How many parts does Chris get?"), S("divided-by-own-part", Exact.Num(Math.Round((double)all / t, 2)), $"You divided by {t}. Divide by the total of the parts first."), S("equal", Exact.Num(Math.Round(all / 3.0, 2)), "You shared equally. The ratio says that the shares are different.")));
             var (up, down) = Of(Random, (5, 3), (7, 4), (4, 3), (5, 2), (8, 5), (7, 5)); int old = down * From(Random, 4, 12);
-            Questions.Add(Typed("Increase in a ratio", 2, 2, $"The stall sold {old} cups yesterday. Today it sold more, in the ratio today : yesterday = {up} : {down}. How many cups did it sell today?", Num(old / down * up, "cups"), new[] { $"`{old} * {up}/{down}`", $"`= {old / down * up}` cups" }, () => Message = $"Yesterday is {down} parts. What is one part?",
+            Questions.Add(Typed("Increase in a ratio", 2, 2, $"The stall sold {old} cups yesterday. Today it sold more, in the ratio today : yesterday = {Rat(up, down)}. How many cups did it sell today?", Num(old / down * up, "cups"), new[] { $"`{old} * {up}/{down}`", $"`= {old / down * up}` cups" }, () => Message = $"Yesterday is {down} parts. What is one part?",
                 S("upside-down", Exact.Num(Math.Round((double)old * down / up, 2)), "Today must be more than yesterday. Which number of the ratio belongs to today?"), S("added", (old + up - down).ToString(), "You added the difference. Find one part, and multiply.")));
             int n = From(Random, 2, 5);
-            Questions.Add(Pick("Adding changes a ratio", 1, 3, $"Zanele adds {n} cups of syrup and {n} cups of water to the recipe {a} : {b}. How does it taste now?", $"The new ratio is `{a + n} : {b + n}`, and not `{a} : {b}`. The same number of cups is a bigger change for the smaller number, so there is more syrup for each cup of water.", See("Look at the colour of this mix, and then at the recipe.", a + n, b + n),
+            Questions.Add(Pick("Adding changes a ratio", 1, 3, $"Zanele adds {n} cups of syrup and {n} cups of water to the recipe {Rat(a, b)}. How does it taste now?", $"The new ratio is {Rat(a + n, b + n)}, and not {Rat(a, b)}. The same number of cups is a bigger change for the smaller number, so there is more syrup for each cup of water.", See("Look at the colour of this mix, and then at the recipe.", a + n, b + n),
                 "It is stronger", ("It is the same", "Work out the new ratio. Is it equivalent to the recipe?"), ("It is weaker", "Compare how much syrup there is for one cup of water.")));
         }
     }
