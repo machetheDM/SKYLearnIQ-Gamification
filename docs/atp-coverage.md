@@ -142,3 +142,4 @@ These were built for the Grade 10 lab (see `docs/physical-sciences-grade-10-plan
 | Water of crystallisation of CuSO₄·xH₂O (the Grade 10 formal practical); percentage composition, atoms in a mass, mass of a hydrate for a solution | `water-of-crystallisation` |
 | Transverse waves: amplitude, wavelength, period, f = 1/T and v = fλ read off a grid; pulses, superposition, constructive and destructive interference | `wave-reader` |
 | Sound: the speed of sound by an echo (a Grade 10 formal practical option); echoes, two listeners, ultrasound, pitch and loudness | `speed-of-sound` |
+| Series and parallel circuits with an ideal battery: effective resistance, meter readings, current in a branch, Q = IΔt, W = QV; what happens when a switch opens | `circuit-chain-10`, `series-parallel`, `emf-terminal-pd` |

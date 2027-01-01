@@ -162,6 +162,30 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("circuit-chain-10: every step has one right answer and help for the others, the chain agrees with the circuit, and predictions follow", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var b = new Bench("circuit-chain-10", seed); var e = (CircuitChain10)b.E;
+                foreach (var kind in CircuitChain10.Kinds)
+                {
+                    b.Pick("kind", kind);
+                    Is(Math.Abs(e.I * e.RTotal - e.Emf) < 1e-9 && Math.Abs(e.V1 + e.Vp - e.Emf) < 1e-9 && Math.Abs(e.Vp / e.R2 + e.I3 - e.I) < 1e-9, "the readings agree: Kirchhoff's rules");
+                    while (!e.Solved)
+                    {
+                        var m = e.Steps[e.Done]; Is(m.Options.Distinct().Count() == m.Options.Length, m.Ask + ": the choices differ: " + string.Join(" | ", m.Options));
+                        var c = e.Controls.OfType<LabChoice>().First(x => x.Id == "pick");
+                        for (int i = 0; i < m.Options.Length; i++) if (i != m.Right) { c.Index = i; b.Press("check"); Is(e.Done == e.Steps.IndexOf(m) && m.Help[i] != "", m.Ask + ": a wrong choice gets help"); }
+                        c.Index = m.Right; b.Press("check");
+                    }
+                    if (e.KindNow == 0) b.Record();
+                    b.Press("new");
+                }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
+
 
     }
 }
