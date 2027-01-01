@@ -63,10 +63,10 @@ namespace Quest.Lab
 
         protected override void Tick(double dt)
         {
-            bool phone = Scene.ScreenWide > 0 && Scene.ScreenWide < 560, both = job.Index == 2; int d = steps.Done; t += dt; Scene.Look(0, phone ? 3.2 : 3.1, 0, phone ? both ? 20 : 18.5 : both ? 19 : 17.5, 0, 0);
+            bool phone = Scene.ScreenWide > 0 && Scene.ScreenWide < 560, both = job.Index == 2; int d = steps.Done; t += dt; Scene.Look(0, phone ? 3.2 : 3.1, 0, phone ? both ? 22 : 18.5 : both ? 19 : 17.5, 0, 0);
             for (int c = 0; c < 2; c++)
             {
-                bool here = both || job.Index == c; var at = new V3(both ? c == 0 ? -3.6 : 3.6 : 0, both ? 0.3 : 0, 0); title[c].Visible = here; title[c].At = new V3(at.X, both ? 6.0 : 6.25, -0.5); var need = Needs[c];
+                bool here = both || job.Index == c; var at = new V3(both ? c == 0 ? -3.6 : 3.6 : 0, both ? 0.3 : 0, 0); title[c].Visible = here; title[c].At = new V3(at.X, both ? 6.75 : 6.25, -0.5); var need = Needs[c];
                 for (int k = 0; k < 7; k++) if (bits[c][k] != null) { bits[c][k].Visible = here && (both || Array.IndexOf(need, k) < d); bits[c][k].At = at; }
                 bool inside = bits[c][0].Visible; extra[c][0].Visible = inside; extra[c][1].Visible = bits[c][2].Visible; foreach (var x in extra[c]) x.At = at;
             }

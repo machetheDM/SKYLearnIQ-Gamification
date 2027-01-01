@@ -162,6 +162,8 @@ namespace Quest.Lab
             p.Add(c[0]); p.Add(c[n - 1]); for (int k = 0; k < round; k++) { t3.AddRange(new[] { p.Count - 2, k, (k + 1) % round }); t3.AddRange(new[] { p.Count - 1, (n - 1) * round + (k + 1) % round, (n - 1) * round + k }); }
             return s.Set(p, t3);
         }
+        /// <summary>A flat heart that faces the viewer.</summary>
+        public static Shape Heart(Shape s, double size) { var p = new List<V3> { V3.Zero }; var t = new List<int>(); const int n = 40; for (int k = 0; k < n; k++) { double a = 2 * Math.PI * k / n; p.Add(new V3(16 * Math.Pow(Math.Sin(a), 3), 13 * Math.Cos(a) - 5 * Math.Cos(2 * a) - 2 * Math.Cos(3 * a) - Math.Cos(4 * a), 0) * (size / 16)); t.AddRange(new[] { 0, 1 + k, 1 + (k + 1) % n }); } return s.Set(p, t); }
         /// <summary>The same words with a small first letter.</summary>
         public static string Low(string s) => s.Length == 0 ? s : char.ToLower(s[0]) + s.Substring(1);
     }
