@@ -122,6 +122,7 @@ Part A, physics and chemistry (the June exam and two thirds of November):
 8. **Chemical reactions**: the same atoms, joined in new ways.
    *Built on 1 January 2027*: `atoms-rearranged` (four reactions, and chemical or physical change).
 9. **Investigation trainer** and **words drill** for Terms 2 and 3.
+   *Built on 1 January 2027*: `investigation-trainer` (eight investigations), `words-matter` and `words-energy`.
 
 Part B, space: 10. **Solar System explorer** with the planet table and conditions for life. 11. **Galaxies, light years, telescopes and stars**.
 
