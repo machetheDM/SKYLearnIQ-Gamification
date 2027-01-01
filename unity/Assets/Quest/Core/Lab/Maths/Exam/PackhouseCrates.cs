@@ -172,6 +172,16 @@ namespace Quest.Lab
                 Show = Look(1, "The yellow cell is the event `E \"and\" O`. Compare its probability with your answer to 1.5.2.", i => i == 0), Prove = Look(1, $"{both2} of the {export2} crates for export have oranges, and {oranges2} of all the {n2} crates. These shares are {(free ? "" : "not ")}equal.", i => i == 0, $"`{both2}/{export2} {(free ? "=" : "!=")} {oranges2}/{n2}`")
             });
             int s = more + lemons3 + shops3, less = x + more; string All = $"({Sum((2, "x"), (s, ""))})", E3 = $"x + {lemons3}", O3 = $"x + {shops3}";
+            var inside = new Question
+            {
+                Number = "1.5.4", Concept = "A probability inside one group", Marks = 2, Level = 2,
+                Ask = "On Tuesday the manager chooses a crate at random, but only from the crates of LEMONS. Calculate the probability that this crate is for the shops.", Reply = Reply.Exact(new Fraction(shops2, lemons2), rounded: 3),
+                Slips = { new Slip { Code = "whole-table", Typed = () => new Fraction(shops2, n2).ToString(), Help = "The crate is chosen only from the lemons. How many crates of lemons are there?" }, new Slip { Code = "other-cell", Typed = () => new Fraction(lemons2 - shops2, lemons2).ToString(), Help = "That is the chance that it is for EXPORT." } },
+                Working = () => new[] { $"Crates of lemons: `{n2} - {oranges2} = {lemons2}`", $"{shops2} of them are for the shops.", $"`P = {Part(shops2, lemons2)}`" },
+                Show = Look(1, "Only the lemons column counts now. Tap its cells: how many crates are there, and how many of them are for the shops?"), Prove = Look(1, $"{shops2} of the {lemons2} crates of lemons are for the shops.", i => i % 2 == 1, $"`P = {Part(shops2, lemons2)}`", true)
+            };
+            if (n2 - export2 != lemons2) inside.Slips.Add(new Slip { Code = "all-shop-crates", Typed = () => new Fraction(shops2, n2 - export2).ToString(), Help = "That is a crate chosen from all the crates for the shops. Here it is chosen from the lemons." });
+            Questions.Add(inside);
             Questions.Add(solve = new Question
             {
                 Number = "1.6", Concept = "An equation from independence", Marks = 5, Level = 4, Uses = new[] { "x" }, Ask = "Calculate the value of `x` for Wednesday.", Reply = Reply.Exact($"{x}"),

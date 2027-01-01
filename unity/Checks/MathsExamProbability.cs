@@ -101,7 +101,7 @@ public static partial class LabTests
                 // Wednesday: try every x. The shares of oranges in the two rows are equal for only one.
                 var wed = In(3); double more = Expr.Read(e.Problem[3].Split('`').First(t => t.StartsWith("x + "))).At(_ => 0); int x = Enumerable.Range(1, 300).Single(k => Math.Abs(k / (k + wed[0]) - wed[1] / (wed[1] + k + more)) < 1e-9); Close(A("An equation from independence"), x, 0, at + "x");
                 foreach (var q in b.E.Questions.Where(q => q.Reply != null)) foreach (var s in q.Slips) Is(q.Reply.Judge(s.Typed()).Is != Judged.Right, $"{at}the slip {s.Code} of {q.Number} is marked right");
-                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 19, $"{at}{b.E.Got} of {b.E.Total}");
+                b.AnswerAll(); Is(b.E.Percent == 100 && b.E.Total == 21, $"{at}{b.E.Got} of {b.E.Total}");
                 // Count the crates that stand in the scene, as the learner can.
                 int Boxes(double u, double w) => b.E.Scene.Shapes.Where(s => s.Tap.StartsWith("cell") && s.Points.Length > 24 && s.Alpha == 1 && Math.Abs(s.Points[0] - u) < 2 && Math.Abs(s.Points[2] - w) < 2).Sum(s => s.Points.Length / 72) / 2; int[] All() => new[] { Boxes(-2.75, 1.9), Boxes(1.05, 1.9), Boxes(-2.75, -2.3), Boxes(1.05, -2.3) };
                 b.Pick("day", "Tuesday"); b.Pick("day", "Monday").Set("c", c).Wait(0.1); var k1 = All(); Is(k1.Sum() == n && k1[0] + k1[2] == o && k1[0] + k1[1] == c && k1[0] == a, at + "Monday's crates " + string.Join(" ", k1)); Close(A("Probability of one cell"), k1[3] / n, 1e-9, at + "lemons for shops"); Close(A("One event or the other"), (k1[0] + k1[1] + k1[2]) / n, 1e-9, at + "or");
@@ -109,6 +109,16 @@ public static partial class LabTests
                 b.Pick("day", "Wednesday").Set("x", x).Wait(0.1); var k3 = All(); Is(k3[0] == x && k3[1] == wed[0] && k3[2] == wed[1] && k3[3] == x + more, at + "Wednesday's crates " + string.Join(" ", k3)); var share = NumbersList(b.Read("Share of oranges")); Is(share[0] == share[1], at + "the shares");
             }
             Is(independent > seeds / 4 && independent < seeds * 3 / 4, $"{independent} of {seeds} are independent");
+        });
+        yield return ("exam-probability-table: a crate chosen only from the lemons is counted in the lemons column, and each slip is wrong", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("exam-probability-table", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var tue = NumbersList(e.Problem[2]); double n = tue[0], oranges = tue[1], shops = tue[3];
+                var q = b.Q("A probability inside one group"); Close(Expr.Read(q.Reply.Model).Value, shops / (n - oranges), 1e-9, at + "shops out of lemons");
+                foreach (var slip in q.Slips) Is(q.Reply.Judge(slip.Typed()).Is != Judged.Right, at + slip.Code + " is wrong");
+                Bench.Answer(q); Is(q.Got == q.Marks, at + "full marks"); q.Prove(); b.Wait(0.1);
+            }
         });
         yield return ("exam-probability-table: the table hides the answers, and wrong numbers are followed through", () =>
         {
