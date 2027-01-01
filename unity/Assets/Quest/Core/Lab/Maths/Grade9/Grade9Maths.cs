@@ -36,6 +36,7 @@ namespace Quest.Lab
                 () => new SquaresOnSides(),
                 () => new NetsAndSolids(),
                 () => new MoveTheShape(),
+                () => new TwinTriangles(),
                 () => new CircleSlices(),
                 () => new DataStory(),
                 () => new AngleDetective(),

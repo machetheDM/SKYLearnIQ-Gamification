@@ -414,6 +414,25 @@ public static partial class LabTests
                 double ax = mirror[0], ay = -mirror[1], bx = moved[0] + left, by = moved[1] - up; Is(bx == ax && by == c[1] && c[0] > bx && ay > by, "right angle at B"); double area = Math.Abs(ax * (by - c[1]) + bx * (c[1] - ay) + c[0] * (ay - by)) / 2; Close(At("Area on a grid")[0], area, 0, "area"); Close(At("Area of an enlargement")[0], Math.Abs(k * ax * (k * by - k * c[1]) + k * bx * (k * c[1] - k * ay) + k * c[0] * (k * ay - k * by)) / 2, 1e-9, "enlarged"); Is(b.Q("Write a rule for a translation").Options[b.Q("Write a rule for a translation").Right].Contains($"x - {left} ; y + {up}"), "rule");
             }
         });
+        yield return ("twin-triangles: the slider finds every triangle with the three facts, and the sides and angles that are drawn obey them", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("twin-triangles", seed); var e = b.E; var seen = new HashSet<string>();
+                for (int round = 0; round < 6; round++)
+                {
+                    var slider = e.Controls.OfType<LabSlider>().Single(s => s.Visible == null || s.Visible()); string facts = e.Formula(); double Fact(string n) { var m = Regex.Match(facts.Replace(',', '.'), n + @"\)? = (\d+(\.\d+)?)"); return m.Success ? double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : double.NaN; }
+                    var good = new List<double>(); for (double v = slider.Min; v <= slider.Max + 1e-9; v += slider.Step)
+                    {
+                        b.Set(slider.Id, v); b.Wait(0.02); if (e.Readings[0].Value() != "3 of 3") continue; if (good.Count > 0 && v - good[good.Count - 1] < 1.5 * slider.Step && slider.Id != "ab") continue; good.Add(v);
+                        var pins = Pins(b); double Side(string p, string q) => EuclidBoard.Length((pins[p].x, pins[p].y), (pins[q].x, pins[q].y)); double Turn(string p, string q, string s) => EuclidBoard.Angle((pins[p].x, pins[p].y), (pins[q].x, pins[q].y), (pins[s].x, pins[s].y));
+                        foreach (var (n, p, q, s) in new[] { ("A", "B", "A", "C"), ("B", "A", "B", "C"), ("C", "A", "C", "B") }) if (!double.IsNaN(Fact(@"hat\(" + n))) Close(Turn(p, q, s), Fact(@"hat\(" + n), 1e-6, facts); var known = new[] { "AB", "AC", "BC" }.Where(n => !double.IsNaN(Fact(n))).ToArray(); for (int i = 1; i < known.Length; i++) Close(Side(known[i].Substring(0, 1), known[i].Substring(1)) / Side(known[0].Substring(0, 1), known[0].Substring(1)), Fact(known[i]) / Fact(known[0]), 1e-6, facts);
+                    }
+                    Is(good.Count >= 1, facts); foreach (double v in good.Take(2)) { b.Set(slider.Id, v); b.Press("keep"); } b.Pick("count", good.Count == 1 ? "more than one triangle" : "one triangle only"); e.Record(); Is(e.Table.Rows.Count == round, "a wrong answer isn't recorded"); b.Pick("count", good.Count == 1 ? "one triangle only" : "more than one triangle"); e.Record(); Is(e.Table.Rows.Count == round + 1, e.Message); seen.Add($"{good.Count > 1}"); if (round < 5) b.Press("next");
+                }
+                Is(seen.Count == 2 && e.QuestionsOpen, "both kinds"); var n1 = NumbersList(b.Q("An angle of a congruent triangle").Ask); Is(double.Parse(b.Q("An angle of a congruent triangle").Reply.Model.TrimEnd('°')) == 180 - n1[0] - n1[1], "angle F");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
