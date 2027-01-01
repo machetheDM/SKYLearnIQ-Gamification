@@ -24,7 +24,7 @@ namespace Quest.Lab
         protected override void Pose(double dt)
         {
             plane.Fill(); shown = dt <= 0 ? lift.Value : Ease(shown, lift.Value, 7, dt); V3 P(double x, double y, double z) => plane.At(x, y) + new V3(0, 0, z);
-            rock.Draw($"{plane.Y0}", m => { m.Box(P(-60, plane.Y0, -0.05), P(-9, 0, -0.02)); return m; }); cage.Draw($"{shown:0.0}", m => m.Box(P(-6, shown, -0.16), P(6, shown + 9, -0.1)));
+            rock.Draw($"{plane.Y0}", m => { m.Box(P(-60, plane.Y0, -0.05), P(-30, 0, -0.02)); return m; }); cage.Draw($"{shown:0.0}", m => m.Box(P(-7, shown, -0.16), P(7, shown + 9, -0.1)));
         }
         Action See(Func<double> y, string say) => () => { lift.Set(y()); Message = say; };
         void Ask()
