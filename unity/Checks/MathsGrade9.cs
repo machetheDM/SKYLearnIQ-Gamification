@@ -336,6 +336,24 @@ public static partial class LabTests
                 var s = b.Q("Scientific notation"); Close(Expr.Read(Regex.Match(s.Options[s.Right], "`([^`]+)`").Groups[1].Value).Value / (paper / 1000), 1, 1e-9, "metres"); var a = b.Q("Negative exponents"); Close(Expr.Read(a.Options[a.Right].Trim('`')).Value, 0.125, 1e-12, "area");
             }
         });
+        yield return ("measure-shapes: the triangle on the wall, measured, agrees with every record and answer", () =>
+        {
+            for (int seed = 1; seed <= 120; seed++)
+            {
+                var b = new Bench("measure-shapes", seed); var e = b.E; double Model(string c) => double.Parse(b.Q(c).Reply.Model.Replace(" ", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); double[] In(string c) => NumbersList(b.Q(c).Ask).ToArray();
+                for (int round = 0; round < 4; round++)
+                {
+                    var n = NumbersList(e.Message.Substring(8)); if (round < 2)
+                    {   // the learner tries every whole side
+                        int good = 0; for (int s = 1; s <= 16 && good == 0; s++) { b.Set("side", s); b.Wait(0.02); double[] t = round == 0 ? new[] { n[0], n[1], s } : new[] { n[1], (double)s, n[0] }; bool right = Math.Abs(t[0] * t[0] + t[1] * t[1] - t[2] * t[2]) < 1e-9; e.Record(); Is(right == (e.Table.Rows.Count == round + 1), e.Message); if (right) good++; } Is(good == 1, "one side fits");
+                    }
+                    else { double angle = Math.Acos((n[0] * n[0] + n[1] * n[1] - n[2] * n[2]) / (2 * n[0] * n[1])) * 180 / Math.PI; bool yes = Math.Abs(angle - 90) < 1e-6; b.Pick("kind", yes ? "no right angle" : "a right angle"); e.Record(); Is(e.Table.Rows.Count == round, "the wrong choice"); MathsText("hint", e.Message); b.Pick("kind", yes ? "a right angle" : "no right angle"); e.Record(); Is(e.Table.Rows.Count == round + 1, e.Message); }
+                    if (round < 3) b.Press("next");
+                }
+                Is(e.QuestionsOpen, "open"); var q = In("Find the hypotenuse"); Close(Model("Find the hypotenuse"), Math.Sqrt(q[0] * q[0] + q[1] * q[1]), 1e-9, "hypotenuse"); q = In("Find a short side"); double x = Model("Find a short side"); Close(q[1] * q[1] + x * x, q[0] * q[0], 1e-9, "short side"); q = In("Round a length"); Close(Model("Round a length"), Math.Sqrt(q[0] * q[0] + q[1] * q[1]), 0.00501, "diagonal");
+                q = In("Pythagoras in a story"); Close(Model("Pythagoras in a story"), Math.Sqrt(q[2] * q[2] - q[0] * q[0]) - q[1], 0.00501, "ladder"); q = In("Height and area of an isosceles triangle"); double p = (2 * q[0] + q[1]) / 2; Close(Model("Height and area of an isosceles triangle"), Math.Sqrt(p * (p - q[0]) * (p - q[0]) * (p - q[1])), 1e-9, "Heron"); q = In("Test for a right angle"); var o = b.Q("Test for a right angle"); Is(q[0] * q[0] + q[1] * q[1] != q[2] * q[2] && o.Options[o.Right].StartsWith("No, because") && o.Options[o.Right].Contains($"{q[2] * q[2]}"), "no right angle");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();

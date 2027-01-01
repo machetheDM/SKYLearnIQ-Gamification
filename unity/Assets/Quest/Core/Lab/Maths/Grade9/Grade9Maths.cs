@@ -33,6 +33,7 @@ namespace Quest.Lab
                 () => new CutTheSquare(),
                 () => new EquationBalance(),
                 () => new LineGraphs(),
+                () => new SquaresOnSides(),
                 () => new DataStory(),
                 () => new AngleDetective(),
                 () => new TriangleCorners(),
