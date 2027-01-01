@@ -381,6 +381,16 @@ public static partial class LabTests
                 var n = In("Surface area of a rectangular prism"); Close(Model("Surface area of a rectangular prism"), 2 * (n[0] * n[1] + n[1] * n[2] + n[0] * n[2]), 0, "box"); n = In("Volume of a cylinder"); Close(Model("Volume of a cylinder"), 3.14 * n[0] * n[0] * n[1], 1e-6, "tin"); n = In("Surface area of a triangular prism"); double half = (n[0] + n[1] + n[2]) / 2; Close(Model("Surface area of a triangular prism"), 2 * Math.Sqrt(half * (half - n[0]) * (half - n[1]) * (half - n[2])) + 2 * half * n[3], 1e-6, "prism"); n = In("Capacity in litres"); Close(Model("Capacity in litres"), n[0] / 10 * n[1] / 10 * n[2] / 10, 1e-9, "litres are cubic decimetres");
             }
         });
+        yield return ("exam-measurement-playground: the plan on the ground, measured with small steps, gives the answers", () =>
+        {
+            for (int seed = 1; seed <= 120; seed++)
+            {
+                var b = new Bench("exam-measurement-playground", seed); var p = ((ExamProblem)b.E).Problem; double Model(string q) => double.Parse(b.Q(q).Reply.Model.Replace(" ", "").Replace("\u00a0", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); double l = NumbersList(p[1])[0], w = NumbersList(p[1])[1], k = NumbersList(p[2])[0];
+                // the height of the playground above every small piece of the ground line, and the length of its edge
+                double area = 0, pit = 0, edge = 0; int n = 20000; double Top(double x) => x < 0 ? w * (x + k) / k : x <= l ? w : w / 2 + Math.Sqrt(Math.Max(0, w * w / 4 - (x - l) * (x - l))); double Low(double x) => x <= l ? 0 : w - Top(x); double x0 = -k, x1 = l + w / 2, step = (x1 - x0) / n; for (int i = 0; i < n; i++) { double a = x0 + i * step, m = a + step / 2, piece = (Top(m) - Low(m)) * step; if (m <= l) area += piece; else pit += piece; edge += Math.Sqrt(step * step + Math.Pow(Top(a + step) - Top(a), 2)) + Math.Sqrt(step * step + Math.Pow(Low(a + step) - Low(a), 2)); }
+                Close(Model("Area of a composite shape") / area, 1, 0.001, "area"); Close(Model("Area of a half circle") / pit, 1, 0.002, "pit"); Close(Model("Perimeter of a composite shape") / edge, 1, 0.005, "fence"); Close(Model("Find the hypotenuse"), Math.Sqrt(w * w + k * k), 1e-9, "sloping side"); double deep = double.Parse(Regex.Match(b.Q("Volume from an area").Ask, @"0,\d").Value.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); Close(Model("Volume from an area"), Model("Area of a half circle") * deep, 1e-3, "sand"); double cover = NumbersList(b.Q("Round up in a story").Ask)[0], bags = Model("Round up in a story"); Is(bags * cover >= k * w / 2 && (bags - 1) * cover < k * w / 2, "bags");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();

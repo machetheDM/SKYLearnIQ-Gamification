@@ -31,7 +31,7 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Geometry of straight lines | Angles on a straight line, around a point and vertically opposite; corresponding, alternate and co-interior angles; x from two angles; reasons | `angle-detective`, `exam-angles-footbridge` |
 | Geometry of 2D shapes | Angles of a triangle, exterior angle, isosceles and equilateral triangles; x from the angles of a triangle; reasons | `triangle-corners`, `exam-angles-footbridge` |
 | Geometry of 2D shapes | Properties of quadrilaterals; congruent and similar triangles | `twin-triangles`\* |
-| Area, perimeter and Pythagoras | Perimeter and area of polygons and circles; Pythagoras; doubling a length | `measure-shapes`, `circle-slices` |
+| Area, perimeter and Pythagoras | Perimeter and area of polygons and circles; Pythagoras; doubling a length | `measure-shapes`, `circle-slices`, `exam-measurement-playground` |
 | Data handling | Collecting, grouping and showing data; mean, median, mode, range; outliers; scatter plots | `data-story`, `exam-data-mealies` |
 | Probability | Relative frequency and probability; two dice; compound events with tables and trees | `many-tries`, `exam-chance-two-boxes` |
 | 3D objects, surface area and volume | Nets; prisms and cylinders; capacity | `nets-and-solids` |
