@@ -28,7 +28,7 @@ const list = items => items.map(i => `<li>${T(i)}</li>`).join("");
 // A page can be for one lab only: <html data-only="Mathematics">, or "Mathematics Grade 9". An item stands on the list of every lab in its places.
 const ONLY = document.documentElement.dataset.only || "", SCIENCE = "Physical Sciences";
 let all = [], exam = false, field = ONLY || SCIENCE;
-const isMaths = f => f.startsWith("Mathematics"), nameOf = f => !isMaths(f) ? "SKYLearnIQ virtual lab" : f === "Mathematics" ? "SKYLearnIQ Mathematics lab" : `SKYLearnIQ ${f.replace("Mathematics Grade ", "Grade\u00a0")} Mathematics lab`;
+const isMaths = f => f.startsWith("Mathematics"), nameOf = f => !isMaths(f) ? "SKYLearnIQ virtual lab" : f === "Mathematics" ? "SKYLearnIQ Mathematics lab" : `SKYLearnIQ ${f.replace("Grade ", "Grade\u00a0")} lab`;
 const placeIn = (e, f) => e.places.find(p => p.field === f), entry = () => all.find(e => e.id === info.id);
 let backTo = "";                      // where the button in the header goes
 const turn = to => { for (const id of ["home", "progress", "paper", "lab"]) $(id).hidden = id !== to; $("back").hidden = to === "home"; backTo = ""; clockOn = false; if (to !== "lab") sit = null; $("sitting").hidden = !sit; document.body.classList.toggle("sat", !!sit); };      // the page that shows

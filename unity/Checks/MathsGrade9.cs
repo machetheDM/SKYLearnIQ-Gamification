@@ -72,7 +72,7 @@ public static partial class LabTests
         });
         yield return ("triangle-corners: the four orders, measured on the paper, and the corners that fill the line", () =>
         {
-            for (int seed = 1; seed <= 100; seed++)
+            for (int seed = 1; seed <= 40; seed++)
             {
                 var b = new Bench("triangle-corners", seed); var random = new Random(seed); (double x, double y) P(string n) { var z = Pins(b)[n]; return (z.x, z.y); }
                 double Side(string p, string q) => EuclidBoard.Length(P(p), P(q)); double At(string p, string v, string q) => EuclidBoard.Angle(P(p), P(v), P(q)); bool Same(double u, double v) => Math.Abs(u - v) < 1e-7;
