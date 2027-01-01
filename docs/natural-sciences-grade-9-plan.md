@@ -68,15 +68,10 @@ Writing equations and formulae is 22 % of all Term 2 marks.
 
 1. **The word for it.** Terms, labels and matching, in every paper.
 2. **What happens when.** One more bulb, a switch opened, a thicker wire: does the reading rise, fall or stay?
-   *Built: `ns9-resistance-graph`.*
 3. **The cost sum.** Power × hours × price, in all nine papers; in 2025 and 2026 turned round to ask how many hours a voucher lasts.
-   *Built: `ns9-electricity-bill`.*
 4. **The investigation.** Question, variables, graph, conclusion: resistance of a wire, pH as a base is added, heart rate with exercise.
-   *Built: `ns9-force-sorter`, `ns9-mass-weight`, `ns9-magnet-field`, `ns9-lightning`.*
 5. **The same six equations.** Oxygen with magnesium, iron, carbon, sulphur and hydrogen; hydrochloric acid with magnesium oxide.
-   *Built: `ns9-lemon-cell`, `ns9-power-station`, `ns9-safe-plug`.*
 6. **The two-mark explanation.** One mark for the cause and one for the effect, as the 2026 marking guideline sets out.
-   *Built: `ns9-rock-cycle`, `ns9-earth-layers`.*
 
 ## Common mistakes
 
@@ -129,8 +124,11 @@ Planet Earth and beyond (36 % of exam 2)
 Matter and materials (Term 2)
 
 11. **Atoms to formulae**: the Periodic Table, names and formulae, with models.
+   *Built: `ns9-formulae`.*
 12. **Equation builder**: pictures, words, then symbols, for the reactions with oxygen; rust.
+   *Built: `ns9-equation-builder`, `ns9-burn-in-oxygen`, `ns9-rust`.*
 13. **Neutralise it**: pH and indicators as a base is added, acid with a metal oxide, acid rain.
+   *Built: `ns9-ph-graph`, `ns9-neutralise`, `ns9-acid-rain`.*
 
 Life and living (Term 1)
 

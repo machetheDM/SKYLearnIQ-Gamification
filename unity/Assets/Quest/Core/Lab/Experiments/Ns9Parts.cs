@@ -12,7 +12,8 @@ namespace Quest.Lab
             () => new Ns9CircuitPredictor(), () => new Ns9CircuitDrawer(), () => new Ns9ResistanceGraph(), () => new Ns9ElectricityBill(),
             () => new Ns9ForceSorter(), () => new Ns9MassWeight(), () => new Ns9MagnetField(), () => new Ns9Lightning(),
             () => new Ns9LemonCell(), () => new Ns9PowerStation(), () => new Ns9SafePlug(),
-            () => new Ns9RockCycle(), () => new Ns9EarthLayers(), () => new Ns9OreToMetal(), () => new Ns9Atmosphere(), () => new Ns9Greenhouse(), () => new Ns9Spheres(), () => new Ns9StarLife(), () => new Ns9TwoMarksEnergyEarth()
+            () => new Ns9RockCycle(), () => new Ns9EarthLayers(), () => new Ns9OreToMetal(), () => new Ns9Atmosphere(), () => new Ns9Greenhouse(), () => new Ns9Spheres(), () => new Ns9StarLife(), () => new Ns9TwoMarksEnergyEarth(),
+            () => new Ns9Formulae(), () => new Ns9EquationBuilder(), () => new Ns9BurnInOxygen(), () => new Ns9Rust(), () => new Ns9PhGraph(), () => new Ns9Neutralise(), () => new Ns9AcidRain()
         };
     }
 
@@ -149,6 +150,16 @@ namespace Quest.Lab
         public static List<V3> Smooth(params V3[] p)
         {
             var o = new List<V3>(); for (int i = 0; i + 1 < p.Length; i++) { V3 a = p[Math.Max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.Min(p.Length - 1, i + 2)]; for (int k = 0; k < 8; k++) { double t = k / 8.0; o.Add((b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * (t * t) + (b * 3 - a - c * 3 + d) * (t * t * t)) * 0.5); } } o.Add(p[p.Length - 1]); return o;
+        }
+        /// <summary>A soft closed tube through the points, with its own thickness at each: an arm, a stomach, a lung.</summary>
+        public static Shape Bag(Shape s, V3[] at, double[] r, int round = 18)
+        {
+            var c = Smooth(at); int n = c.Count; double R(int i) { double t = (double)i / (n - 1) * (r.Length - 1); int k = Math.Min((int)t, r.Length - 2); double f = t - k; f = f * f * (3 - 2 * f); return r[k] + (r[k + 1] - r[k]) * f; }
+            var p = new List<V3>(); var t3 = new List<int>();
+            for (int i = 0; i < n; i++) { V3 way = (c[Math.Min(n - 1, i + 1)] - c[Math.Max(0, i - 1)]).Unit, side = V3.Cross(way, new V3(0, 0, 1)); side = side.Length < 0.05 ? new V3(1, 0, 0) : side.Unit; V3 up = V3.Cross(side, way).Unit; for (int k = 0; k < round; k++) { double a = 2 * Math.PI * k / round; p.Add(c[i] + side * (Math.Cos(a) * R(i)) + up * (Math.Sin(a) * R(i))); } }
+            for (int i = 0; i + 1 < n; i++) for (int k = 0; k < round; k++) { int a = i * round + k, b = i * round + (k + 1) % round, d = a + round, e = b + round; t3.AddRange(new[] { a, d, b, b, d, e }); }
+            p.Add(c[0]); p.Add(c[n - 1]); for (int k = 0; k < round; k++) { t3.AddRange(new[] { p.Count - 2, k, (k + 1) % round }); t3.AddRange(new[] { p.Count - 1, (n - 1) * round + (k + 1) % round, (n - 1) * round + k }); }
+            return s.Set(p, t3);
         }
         /// <summary>The same words with a small first letter.</summary>
         public static string Low(string s) => s.Length == 0 ? s : char.ToLower(s[0]) + s.Substring(1);

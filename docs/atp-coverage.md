@@ -146,6 +146,13 @@ These were built for the Grade 9 lab (see `docs/natural-sciences-grade-9-plan.md
 | The four spheres, and how they affect one another in an event | `ns9-spheres` |
 | The birth, life and death of a star like the Sun and of a much larger one | `ns9-star-life` |
 | Terms, and explanations with a cause and an effect, for Terms 3 and 4 | `ns9-two-marks-energy-earth` |
+| The Periodic Table, symbols and names, and formulae of compounds | `ns9-formulae` |
+| Word equations, formulae and balanced equations for the six reactions of Grade 9 | `ns9-equation-builder` |
+| Elements with oxygen; acidic and basic oxides | `ns9-burn-in-oxygen` |
+| Rust: what iron needs, and how to stop it, as an investigation with five nails | `ns9-rust` |
+| pH and universal indicator; the pH as a base is added to an acid | `ns9-ph-graph` |
+| Acid with a metal oxide, the salt and water, and uses of neutralisation | `ns9-neutralise` |
+| Acid rain, as a chain of causes | `ns9-acid-rain` |
 
 ## In the lab, but not asked by the ATP
 

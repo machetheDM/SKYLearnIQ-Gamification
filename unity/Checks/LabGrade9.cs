@@ -184,5 +184,44 @@ public static partial class LabTests
                 for (int i = 0; i < e.Whys.Length; i++) { Steps9(b, e.Steps); b.Press("next"); } Is(e.WhysDone == e.Whys.Length, "all explanations"); b.Pick("mode", "Name the term"); for (int i = 0; i < e.Terms.Length / 5; i++) { Steps9(b, e.Steps); b.Press("next"); } Is(e.TermsDone == e.Terms.Length / 5 * 5, "all terms");
             }
         });
+        yield return ("ns9-formulae: the units match their formulae, wrong numbers get help, and right ones build the compound", () =>
+        {
+            foreach (var c in Ns9Formulae.Compounds) Is(Ns9Atoms.Count(c.Formula, c.A) == c.Na && Ns9Atoms.Count(c.Formula, c.B) == c.Nb && Ns9Atoms.Unit(c.Formula).Length == c.Na + c.Nb, c.Formula);
+            for (int seed = 1; seed <= 4; seed++) { var q = new Bench("ns9-formulae", seed); Steps9(q, ((Ns9Formulae)q.E).Steps); }
+            var b = new Bench("ns9-formulae", 3); var e = (Ns9Formulae)b.E; b.Pick("job", "Build a compound");
+            for (int i = 0; i < Ns9Formulae.Compounds.Length; i++) { b.Press("build"); Is(e.Built == i, "the first numbers are wrong"); b.Set("a", 0).Press("build"); Is(e.Message.Contains("both"), e.Message); if (e.Now.Na <= 2 && e.Now.Nb <= 2) { b.Set("a", 2 * e.Now.Na).Set("b", 2 * e.Now.Nb).Press("build"); Is(e.Message.Contains("smallest"), e.Message); } b.Set("a", e.Now.Na).Set("b", e.Now.Nb).Press("build").Wait(1); Is(e.Built == i + 1 && e.Scene.Signs.Any(s => s.Text == e.Now.Formula), e.Now.Name); b.Press("next"); }
+            b.Pick("job", "Read a formula"); Steps9(b, e.Steps); b.Wait(0.1);
+        });
+        yield return ("ns9-equation-builder: each balance has the same atoms on both sides, and only the smallest numbers pass", () =>
+        {
+            var b = new Bench("ns9-equation-builder", 3); var e = (Ns9EquationBuilder)b.E;
+            for (int i = 0; i < Ns9EquationBuilder.Reactions.Length; i++)
+            {
+                var r = e.Now; var all = r.Left.Concat(r.Right).ToArray(); foreach (var x in Ns9Atoms.Elements(all)) Is(r.Left.Select((f, k) => r.Balance[k] * Ns9Atoms.Count(f, x)).Sum() == r.Right.Select((f, k) => r.Balance[k + r.Left.Length] * Ns9Atoms.Count(f, x)).Sum(), r.Words + ": " + x);
+                Steps9(b, e.Steps); if (r.Balance.All(n => n == 1)) { Is(e.Balanced, "balanced from the start"); b.Press("next"); continue; }
+                b.Press("balance"); Is(!e.Balanced && e.Message.StartsWith("Count the"), e.Message); if (r.Balance.Max() <= 2) { for (int k = 0; k < all.Length; k++) b.Set("n" + k, 2 * r.Balance[k]); b.Press("balance"); Is(!e.Balanced && e.Message.Contains("smallest"), e.Message); }
+                for (int k = 0; k < all.Length; k++) b.Set("n" + k, r.Balance[k]); b.Press("balance").Wait(0.2); Is(e.Balanced, e.Message); b.Press("next");
+            }
+            Is(e.Solved == 6, "all six");
+        });
+        yield return ("ns9-burn-in-oxygen: the oxides of non-metals are acidic, and a row needs the whole test", () =>
+        {
+            var b = new Bench("ns9-burn-in-oxygen", 3); var e = (Ns9BurnInOxygen)b.E; Is(Ns9BurnInOxygen.Fuels.Where(f => f.Kind == "non-metal").All(f => f.Ph < 7) && Ns9BurnInOxygen.Fuels.Where(f => f.Kind == "metal").All(f => f.Ph >= 7), "the pH");
+            foreach (var f in Ns9BurnInOxygen.Fuels) { b.Pick("fuel", f.Name); e.Record(); Is(e.Message.StartsWith("First burn"), e.Message); b.Press("lower").Wait(3); Steps9(b, e.Steps); b.Wait(3); Is(b.Read("pH") == Quest.Text.Num(f.Ph), b.Read("pH")); b.Record(); } Is(e.Table.Rows.Count == 4 && b.AnswerAll() == e.Questions.Sum(q => q.Marks), "all rows and questions");
+        });
+        yield return ("ns9-rust: only the nails with water and oxygen rust, and salt makes it faster", () =>
+        {
+            var b = new Bench("ns9-rust", 3); var e = (Ns9Rust)b.E; e.Record(); Is(e.Table.Rows.Count == 0 && e.Message.Contains("14"), e.Message); b.Set("days", 14).Wait(5); foreach (var t in Ns9Rust.Tubes) b.Pick("tube", t).Record(); var m = e.Table.Numbers("Increase in mass"); Is(m[0] == 0 && m[1] == 0 && m[2] == 42 && m[3] == 98 && m[4] == 0, string.Join(" ", m)); Steps9(b, e.Steps);
+        });
+        yield return ("ns9-ph-graph: the pH rises, is 7 at 20 ml, and the scale gives the right word", () =>
+        {
+            for (int v = 1; v <= 40; v++) Is(Ns9PhGraph.Ph(v) > Ns9PhGraph.Ph(v - 1), $"at {v} ml"); Close(Ns9PhGraph.Ph(0), 1, 1e-9, "the acid"); Close(Ns9PhGraph.Ph(20), 7, 1e-9, "neutral"); Is(Ns9PhGraph.Ph(40) < 13, "the base");
+            var b = new Bench("ns9-ph-graph", 3); var e = (Ns9PhGraph)b.E; foreach (var v in new[] { 0, 10, 18, 20, 22, 30 }) b.Set("volume", v).Wait(7).Record(); Is(e.Table.Rows[3][2].Text == "neutral" && e.Table.Rows[2][2].Text == "acidic" && e.Table.Rows[4][2].Text == "basic", "the words"); Is(e.Graph().Draw().Marks.Count == 1, "a graph"); b.Pick("mode", "The pH scale"); Steps9(b, e.Steps);
+        });
+        yield return ("ns9-neutralise, ns9-acid-rain: the acid ends at pH 7, and the rain turns sour and cleaner again", () =>
+        {
+            var b = new Bench("ns9-neutralise", 3); var e = (Ns9Neutralise)b.E; Close(e.PhNow, 1, 1e-9, "acid"); Steps9(b, e.Steps); b.Wait(8); Close(e.PhNow, 7, 0.05, "neutral"); b.Press("next"); Steps9(b, e.Steps); Is(e.Solved == 2, "both jobs");
+            b = new Bench("ns9-acid-rain", 3); var r = (Ns9AcidRain)b.E; while (r.Steps.Done < 4) b.Pick("pick", r.Steps.Now.Options[r.Steps.Now.Right]).Press("check"); b.Wait(5); Close(r.PhNow, 4.1, 0.05, "acid rain"); Steps9(b, r.Steps); b.Wait(5); Close(r.PhNow, 5.4, 0.05, "after the filter"); b.Press("again"); Steps9(b, r.Steps);
+        });
     }
 }
