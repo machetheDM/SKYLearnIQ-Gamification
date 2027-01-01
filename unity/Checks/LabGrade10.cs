@@ -117,6 +117,37 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("wave-reader: v = fλ on each rope, the wavelength on the grid is v/f, pulses add while they overlap and pass unchanged", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("wave-reader", seed); var e = (WaveReader)b.E;
+                foreach (var rope in WaveReader.Ropes)
+                    foreach (var f in new[] { "0,5", "1", "2" })
+                    {
+                        b.Pick("rope", rope); var fs = e.Controls.OfType<LabSlider>().First(c => c.Id == "freq"); fs.Value = double.Parse(f.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
+                        b.Press("restart").Wait(6.5); b.Press("pause");
+                        double t = e.Time, lam = e.Wavelength; Is(Math.Abs(lam * e.Frequency - e.Speed) < 1e-9, "v = fλ");
+                        Is(Math.Abs(e.Y(1.0, t) - e.Y(1.0 + lam, t)) < 1e-9 || 1.0 + lam > e.Speed * t, "the wave repeats after one wavelength");
+                        Is(Math.Abs(e.Y(0.5, t) - e.Y(0.5, t + e.Period)) < 1e-9, "each point repeats after one period");
+                        b.Record(); b.Press("pause");
+                    }
+                Is(e.Table.Rows.Count == 6, "six waves recorded");
+                foreach (var row in e.Table.Rows) Is(Math.Abs(row[5].Number - (row[0].Text.Contains("1 m") ? 1 : 2)) < 0.06, "v stays the same for one rope");
+                b.Pick("mode", WaveReader.Modes[1]);
+                foreach (var side in WaveReader.Sides)
+                {
+                    b.Pick("side", side); b.Press("send");
+                    double meet = (WaveReader.Length / 2 + 0.5) / e.Speed; b.Wait(meet - 0.01);
+                    double peak = e.Y(WaveReader.Length / 2, meet); double a1 = e.Controls.OfType<LabSlider>().First(c => c.Id == "amp").Value, a2 = e.Controls.OfType<LabSlider>().First(c => c.Id == "amp2").Value;
+                    Is(Math.Abs(peak - (side == WaveReader.Sides[0] ? a1 + a2 : a1 - a2)) < 1e-9, $"superposition at the middle: {peak}");
+                    Is(e.Overlap, "they overlap at the middle");
+                    double later = meet + 1.5 / e.Speed; double c1 = -0.5 + e.Speed * later; Is(Math.Abs(e.Y(c1, later) - a1) < 1e-9, "the left pulse moves on unchanged");
+                }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
 
     }
 }
