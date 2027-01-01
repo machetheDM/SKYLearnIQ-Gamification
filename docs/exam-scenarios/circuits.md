@@ -21,7 +21,7 @@
 | One more bulb is added in parallel, or a bulb is taken out | June 2026 Q8, Nov 2025 Q1.8 | `exam-circuit-same-bulbs` |
 | Graph of potential difference against current for a battery and for a resistor | June 2025 Q1.8, June 2017 Q9, Nov 2014 Q8 | `exam-circuit-battery-graph` |
 | Graph of external resistance against 1/current | Nov 2018 Q9 | `exam-circuit-battery-graph` |
-| The resistance of a rheostat is changed | Nov 2020 Q1.9 | `exam-circuit-battery-graph` |
+| The resistance of a rheostat is changed | Nov 2020 Q1.9 | `exam-circuit-battery-graph`, `exam-circuit-chain` |
 | Graphs for resistors in series and in parallel compared | Nov 2017 Q9, Feb 2018 Q9 | None. Not asked in the last five years |
 | A battery drives a motor that lifts a mass, or a wiper motor | Nov 2016 Q8, June 2018 Q9 | None. Not asked in the last five years, and the starter motor uses the same ideas |
 | Choose a wire for a heater from its graph | Feb 2015 Q8 | None. Not asked in the last five years |
