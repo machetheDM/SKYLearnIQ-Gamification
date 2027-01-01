@@ -29,7 +29,7 @@ public static partial class LabTests
         yield return ("maths grades: the progress of Grade 12 does not take in an item of another grade", () =>
         {
             foreach (var shelf in MathsShelves.All)
-                foreach (var make in shelf.Items) { var id = make().Id; var b = new Bench(id, 4); b.AnswerAll(); Is(new Progress().Add(b.E, new DateTime(2027, 2, 1)) == null, id + " stays out of the stars of Grade 12"); }
+                foreach (var make in shelf.Items) { var e = make(); e.Start(4); foreach (var q in e.Questions) Bench.Answer(q); Is(e.Questions.All(q => q.Closed) && new Progress().Add(e, new DateTime(2027, 2, 1)) == null, e.Id + " stays out of the stars of Grade 12"); }
         });
     }
 }

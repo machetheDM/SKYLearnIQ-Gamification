@@ -1,0 +1,88 @@
+// Tests of the Grade 9 Mathematics items. Test names start with the id. The shelf itself is tested in MathsGrades.cs.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Quest.Lab;
+
+public static partial class LabTests
+{
+    public static IEnumerable<(string, Action)> MathsGrade9()
+    {
+        foreach (var make in Grade9Maths.Shelf.Items)
+            yield return (make().Id + ": grade 9: every picture fits, and the reasons are those of Grade 9", () =>
+            {
+                for (int seed = 1; seed <= 12; seed++)
+                {
+                    var e = make(); e.Start(seed); Fits(e, "at the start"); Apart(e, "at the start");
+                    foreach (var q in e.Questions)
+                    {
+                        if (q.Gaps != null && q.Gaps.Heads.Last() == "Reason")
+                        {
+                            foreach (var g in q.Gaps.All.Where((g, i) => q.Gaps.Rows.Any(row => Gaps.Columns(row).Last() == $"[{i}]"))) foreach (var o in g.Options) Is(Grade9Reason.Accepted(o), $"{e.Id}: '{o}' isn't a reason of Grade 9");
+                            foreach (var row in q.Gaps.Rows) { string r = Gaps.Columns(row).Last(); Is(r.StartsWith("[") || Grade9Reason.Accepted(r), $"{e.Id}: '{r}' isn't a reason of Grade 9"); }
+                        }
+                        q.Show?.Invoke(); for (int i = 0; i < 60; i++) e.Step(0.05); Whole(e, "after Show"); Apart(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept);
+                        Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 60; i++) e.Step(0.05); Whole(e, "after Prove"); Apart(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
+                    }
+                    if (e is MathsActivity) Is(e.Total >= 8 && e.Total <= 16 && e.Questions.Count >= 4 && e.Questions.Count <= 8, $"{e.Id}: {e.Questions.Count} questions for {e.Total} marks");
+                }
+            });
+        yield return ("angle-detective: the five pairs, measured on the map, are equal or 180° as the learner must say", () =>
+        {
+            string[] pairs = { "Vertically opposite", "On a straight line", "Corresponding", "Alternate", "Co-interior" };
+            for (int seed = 1; seed <= 150; seed++)
+            {
+                var b = new Bench("angle-detective", seed); var random = new Random(seed); (double x, double y) P(string n) { var z = Pins(b)[n]; return (z.x, z.y); }
+                double Read(string n) => Exact9(b.E.Readings.First(r => r.Name == n).Value());
+                foreach (int i in Enumerable.Range(0, 5).OrderBy(_ => random.Next()))
+                {
+                    b.Pick("pair", pairs[i]); b.Wait(0.04); Is(b.E.Readings[1].Value() == "?", "the second angle is hidden until the learner says what it is"); b.E.Record(); int rows = b.E.Table.Rows.Count;
+                    bool same = i != 1 && i != 4; b.Press(same ? "sum" : "equal"); Is(b.E.Readings[1].Value() == "?" && b.E.Message.StartsWith("Look again"), "a wrong guess gives help"); MathsText("hint", b.E.Message); b.Press(same ? "equal" : "sum");
+                    for (int k = 0; k < 4; k++)
+                    {
+                        b.Set("turn", 45 + random.Next(91)); b.Wait(0.04); double one = Read("First angle"), two = Read("Second angle"); Close(same ? one : 180 - one, two, 1e-9, pairs[i]);
+                        // the formula names the two angles, and the map has their sizes at those places
+                        var names = Regex.Matches(b.E.Formula(), @"hat\(([GH])\)_(\d)").Cast<Match>().Select(m => (m.Groups[1].Value, int.Parse(m.Groups[2].Value))).ToArray(); var seen = names.Select(n => Measured(b, n.Item1, n.Item2)).ToArray(); Close(seen[0], one, 1e-7, "first angle on the map"); Close(seen[1], two, 1e-7, "second angle on the map");
+                        // and they lie as their name says
+                        var (s1, s2) = (Side9(b, names[0]), Side9(b, names[1])); bool at = names[0].Item1 == names[1].Item1, inside = Inside(names[0].Item1, s1.up) && Inside(names[1].Item1, s2.up);
+                        string what = at ? s1.left != s2.left && s1.up != s2.up ? pairs[0] : pairs[1] : s1 == s2 ? pairs[2] : inside && s1.left != s2.left ? pairs[3] : inside ? pairs[4] : "?"; Is(what == pairs[i], $"seed {seed}: {pairs[i]} lies as {what}");
+                    }
+                    b.E.Record(); Is(b.E.Table.Rows.Count == rows + 1, b.E.Message); var row = b.E.Table.Rows[rows]; Is(row[3].Text == (same ? "equal" : "together 180°") && (same ? row[1].Number == row[2].Number : row[1].Number + row[2].Number == 180), "the row"); b.E.Record(); Is(b.E.Table.Rows.Count == rows + 1, "a pair counts once");
+                }
+                Is(b.E.QuestionsOpen, "five pairs open the questions");
+                // a street that is not parallel breaks exactly the three pairs of question 5
+                b.Set("bend", 8).Set("turn", 70); var q5 = b.Q("Pairs that need parallel lines"); var right = q5.Rights.Select(r => q5.Options[r]).ToArray();
+                for (int i = 0; i < 5; i++) { b.Pick("pair", pairs[i]); b.Wait(0.04); double one = Read("First angle"), two = Read("Second angle"); bool holds = i == 1 || i == 4 ? one + two == 180 : one == two; Is(holds == right.Any(o => o.StartsWith(pairs[i]) || i == 1 && o.EndsWith("straight line")), pairs[i] + " with a street that turns"); }
+                // the two equations: x from every whole number, and the angles on the map have the sizes that x gives
+                foreach (var (concept, up, equal) in new[] { ("Find x from alternate angles", ("A", "G", "H"), true), ("Find x from co-interior angles", ("B", "G", "H"), false) })
+                {
+                    var q = b.Q(concept); var e = Regex.Matches(q.Ask, @"= (\d?)x ([+-]) (\d+)°").Cast<Match>().Select(m => (k: m.Groups[1].Value == "" ? 1 : int.Parse(m.Groups[1].Value), c: (m.Groups[2].Value == "-" ? -1 : 1) * int.Parse(m.Groups[3].Value))).ToArray(); Is(e.Length == 2, q.Ask);
+                    var fits = Enumerable.Range(1, 179).Where(x => { int u = e[0].k * x + e[0].c, v = e[1].k * x + e[1].c; return u > 0 && v > 0 && u < 180 && v < 180 && (equal ? u == v : u + v == 180); }).ToArray(); Is(fits.Length == 1 && Expr.Read(q.Reply.Model).Value == fits[0], $"{q.Ask}: {string.Join(",", fits)} and {q.Reply.Model}");
+                    q.Show(); b.Wait(0.04); Close(EuclidBoard.Angle(P(up.Item1), P(up.Item2), P(up.Item3)), e[0].k * fits[0] + e[0].c, 1e-7, concept + ": the first angle on the map"); Close(EuclidBoard.Angle(P("G"), P("H"), P("D")), e[1].k * fits[0] + e[1].c, 1e-7, concept + ": the second angle on the map");
+                }
+                var last = b.Q("Parallel and perpendicular lines together"); last.Show(); b.Wait(0.04); Close(EuclidBoard.Angle(P("K"), P("H"), P("D")), 90, 1e-7, "HK is perpendicular to CD"); Close(EuclidBoard.Angle(P("G"), P("H"), P("K")), Expr.Read(last.Reply.Model).Value, 1e-7, "GHK"); Close(EuclidBoard.Angle(P("E"), P("G"), P("B")), NumbersList(last.Ask)[0], 1e-7, "EGB");
+                // the steps with reasons: both sizes, from the map
+                var chain = b.Q("Steps with reasons on parallel lines"); chain.Show(); b.Wait(0.04); for (int r = 0; r < 4; r++)
+                {
+                    string text = Gaps.Columns(chain.Gaps.Rows[r])[0]; var n = Regex.Match(text, @"hat\(([GH])\)_(\d)"); var gap = Regex.Match(text, @"\[(\d)\]"); string size = gap.Success ? chain.Gaps.All[int.Parse(gap.Groups[1].Value)].Options[chain.Gaps.All[int.Parse(gap.Groups[1].Value)].Right] : Regex.Match(text, @"(\d+)°").Value;
+                    Close(Measured(b, n.Groups[1].Value, int.Parse(n.Groups[2].Value)), Exact9(size), 1e-7, text);
+                }
+            }
+        });
+    }
+
+    static double Exact9(string degrees) => double.Parse(degrees.TrimEnd('°'));
+    static bool Inside(string at, bool up) => at == "G" ? !up : up;
+    /// <summary>Where the number of an angle stands on the map, from its sign in the scene: left or right of the road, and above or below the street.</summary>
+    static (bool left, bool up) Side9(Bench b, (string at, int number) angle)
+    {
+        var all = Pins(b); var v = all[angle.at]; var signs = b.E.Scene.Signs.Where(s => s.Visible && s.Text == $"{angle.number}").ToArray(); Is(signs.Length == 2, $"the number {angle.number} stands once at G and once at H");
+        var plane = b.E.Scene.Planes[0]; (double x, double y) At(Sign s) => (s.At.X / plane.UnitX, s.At.Z / plane.UnitY); var p = signs.Select(At).OrderBy(q => Math.Abs(q.y - v.y)).First();
+        var (e, f) = (all["E"], all["F"]); double side = (e.x - f.x) * (p.y - f.y) - (e.y - f.y) * (p.x - f.x); var (c, d) = angle.at == "G" ? (all["A"], all["B"]) : (all["C"], all["D"]); double over = (d.x - c.x) * (p.y - c.y) - (d.y - c.y) * (p.x - c.x); return (side > 0, over > 0);
+    }
+    static double Measured(Bench b, string at, int number)
+    {
+        var (left, up) = Side9(b, (at, number)); var all = Pins(b); (double, double) P(string n) => (all[n].x, all[n].y); return EuclidBoard.Angle(P(at == "G" ? left ? "A" : "B" : left ? "C" : "D"), P(at), P(up ? "E" : "F"));
+    }
+}

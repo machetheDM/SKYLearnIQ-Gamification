@@ -24,7 +24,10 @@ namespace Quest.Lab
             },
             Also = new Dictionary<string, string> { ["algebra-tiles"] = Equations, ["many-tries"] = Chance },
             PastPaper = @"(GEC|Gauteng November|Eastern Cape November) 20\d\d( P[12])?",
-            Items = new Func<Experiment>[] { }
+            Items = new Func<Experiment>[]
+            {
+                () => new AngleDetective(),
+            }
         };
     }
 }

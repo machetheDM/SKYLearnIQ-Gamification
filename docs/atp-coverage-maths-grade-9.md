@@ -26,8 +26,8 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 
 | Topic | Concept | Where |
 | --- | --- | --- |
-| Geometry of straight lines | Angles on a straight line, around a point and vertically opposite; corresponding, alternate and co-interior angles; x from two angles; reasons | `angle-detective`\* |
-| Geometry of 2D shapes | Angles of a triangle, exterior angle, isosceles and equilateral triangles; x from the angles of a triangle; reasons | `angle-detective`\* |
+| Geometry of straight lines | Angles on a straight line, around a point and vertically opposite; corresponding, alternate and co-interior angles; x from two angles; reasons | `angle-detective` |
+| Geometry of 2D shapes | Angles of a triangle, exterior angle, isosceles and equilateral triangles; x from the angles of a triangle; reasons | `triangle-corners`\* |
 | Geometry of 2D shapes | Properties of quadrilaterals; congruent and similar triangles | `twin-triangles`\* |
 | Area, perimeter and Pythagoras | Perimeter and area of polygons and circles; Pythagoras; doubling a length | `measure-shapes`\* |
 | Data handling | Collecting, grouping and showing data; mean, median, mode, range; outliers; scatter plots | `data-story`\* |
