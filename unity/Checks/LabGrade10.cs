@@ -307,5 +307,38 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("lewis-bonding: formulae cancel the charges, the pairs account for every valence electron, and every step has one right answer", () =>
+        {
+            foreach (var c in LewisBonding.Ionics) Is(c.M * LewisBonding.Valence[c.Metal] == c.X * (8 - LewisBonding.Valence[c.NonMetal]) && LewisBonding.Gcd(c.M, c.X) == 1, c.Formula + ": the charges cancel in the smallest ratio");
+            Is(LewisBonding.Ionics.Any(c => c.Formula == "Al₂O₃") && LewisBonding.Ionics.Any(c => c.Formula == "MgCl₂") && LewisBonding.Ionics.Any(c => c.Formula == "K₂O") && LewisBonding.Ionics.Any(c => c.Formula == "AlN"), "the formulae read as a data book's");
+            foreach (var c in LewisBonding.Covalents)
+            {
+                Is(c.Count * c.Order == LewisBonding.Needs(c.Centre) && c.Order == LewisBonding.Needs(c.Outer), c.Formula + ": every atom fills its outer level");
+                Is(2 * LewisBonding.Lone(c) + c.Count * c.Order == LewisBonding.Valence[c.Centre] && 2 * LewisBonding.OuterLone(c) + c.Order == LewisBonding.Valence[c.Outer], c.Formula + ": every valence electron is in a pair");
+            }
+            for (int seed = 1; seed <= 4; seed++)
+            {
+                var b = new Bench("lewis-bonding", seed); var e = (LewisBonding)b.E;
+                foreach (var kind in LewisBonding.Kinds)
+                {
+                    b.Pick("kind", kind);
+                    var names = e.KindNow == 0 ? LewisBonding.Ionics.Select(c => c.Formula).ToArray() : LewisBonding.Covalents.Select(c => c.Formula).ToArray();
+                    foreach (var n in names)
+                    {
+                        b.Pick(e.KindNow == 0 ? "ionic" : "covalent", n); Is(e.Done == 0 && e.Steps.Count == 5, n + ": a fresh diagram");
+                        while (!e.Solved)
+                        {
+                            var m = e.Steps[e.Done]; Is(m.Options.Length >= 2 && m.Options.Distinct().Count() == m.Options.Length, n + " " + m.Ask + ": the choices differ: " + string.Join(" | ", m.Options));
+                            var c = e.Controls.OfType<LabChoice>().First(x => x.Id == "pick");
+                            for (int i = 0; i < m.Options.Length; i++) if (i != m.Right) { c.Index = i; b.Press("check"); Is(e.Done == e.Steps.IndexOf(m) && m.Help[i] != "", m.Ask + ": a wrong choice gets help"); }
+                            c.Index = m.Right; b.Press("check");
+                        }
+                        b.Wait(0.1); b.Record();
+                    }
+                }
+                Is(e.Table.Rows.Count == LewisBonding.Ionics.Length + LewisBonding.Covalents.Length, "every compound records once");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
     }
 }
