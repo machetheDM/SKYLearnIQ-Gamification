@@ -28,6 +28,8 @@ namespace Quest.Lab
             Concept = concept, Marks = marks, Level = level, Ask = ask, Why = why, Show = show, Options = new[] { right }.Concat(wrong.Select(w => w.option)).ToArray(), Right = 0,
             Slips = wrong.Select((w, i) => new Slip { Option = i + 1, Code = "choice-" + (i + 1), Help = w.help }).ToList()
         };
+        /// <summary>A gap in a solution. The right option comes first, and an option that is there already is left out.</summary>
+        public static Gap Fill(string help, params string[] options) => new Gap(options.Distinct().ToArray()) { Help = help };
         /// <summary>A whole number, an integer or an exact decimal or fraction.</summary>
         public static Reply Num(double v, string hint = "a number") { var r = Reply.Exact(Exact.Num(v)); r.Hint = hint; r.Keys = new[] { ",", "/", "−" }; return r; }
         /// <summary>Some numbers in any order, such as the next two terms.</summary>

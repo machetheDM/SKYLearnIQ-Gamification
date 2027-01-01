@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using static Quest.Lab.G8;
+using Why = Quest.Lab.EuclidReason;
+
+namespace Quest.Lab
+{
+    /// <summary>One angle at a time. The learner chooses an unknown angle, its size and the reason. Each angle that is found helps to find the next one.</summary>
+    public class AngleHunt : Grade8Activity
+    {
+        G8Figure f, g, sample; bool demo; int ta = 60, tb = 60; string[] inT = { "", "", "", "" }; readonly List<G8Clue>[] clues = { new List<G8Clue>(), new List<G8Clue>() }; readonly HashSet<string>[] known = { new HashSet<string>(), new HashSet<string>() }; readonly Dictionary<string, int>[] given = { new Dictionary<string, int>(), new Dictionary<string, int>() }; int at; LabChoice angle, reason; LabSlider size; static readonly string[] Ink = { EuclidBoard.Blue, EuclidBoard.Green, EuclidBoard.Purple, EuclidBoard.Pink };
+        public G8Figure Figure => at == 0 ? f : g; public IEnumerable<G8Clue> Clues => clues[at];
+        static readonly string[] Reasons = { "on a straight line", "vertically opposite", "alternate, parallel lines", "co-interior, parallel lines", "angles of a triangle" };
+        static string Full(string r, string lines) => r == Reasons[0] ? Why.StraightLine : r == Reasons[1] ? Why.VertOpp : r == Reasons[2] ? Why.Alt(lines) : r == Reasons[3] ? Why.CoInt(lines) : Why.AngleSum;
+        public override string Id => "g8-angle-hunt";
+        public override string Title => "One angle at a time";
+        public override string Topic => Grade8Topic.Lines;
+        public override string Aim => "Find the angles of a figure step by step, with a reason for each step.";
+        public override string[] Method => new[] { "The amber angles are given. Choose an angle that you can find from them.", "Set its size, and choose the reason.", "Record it. If it is right, you can use it for the next angle.", "Find all four angles in both figures, and then answer the questions." };
+        public override string Model => "The figure is drawn to scale here. In a question paper it usually isn't, so calculate, and never measure.";
+        public override string[] DataSheet => new[] { "Each step has a statement and a reason.", $"Short ways to write reasons: {Why.StraightLine}; {Why.VertOpp}; alt ∠s; co-int ∠s; {Why.AngleSum}." };
+        protected override void Build()
+        {
+            Scene.Room = "EuclidClassroom"; int a, b; do { a = From(Random, 42, 74); b = From(Random, 42, 74); } while (a + b > 138 || a == b); const double H = 2.1; double xq = -2 * H * G8Figure.Cot(a), xr = 2 * H * G8Figure.Cot(b), mid = (xq + xr) / 2;
+            f = new G8Figure(Scene, -6.2, 6.2, -3.6, 3.6); f.Pin("P", -mid, H, 90).Pin("Q", xq - mid, -H, 260).Pin("R", xr - mid, -H, 280).Pin("A", -5.2, H).Pin("B", 5.2, H).Pin("C", -5.2, -H).Pin("D", 5.2, -H); f.Line("AB", 0.4); f.Line("CD", 0.4); f.Line("PQ"); f.Line("PR"); f.Arrows("AB", 1, 0.08); f.Arrows("CD", 1, 0.08); given[0]["APQ"] = a; given[0]["PRD"] = 180 - b; int p = 180 - a - b;
+            clues[0].AddRange(new[] { new G8Clue("PQR", a, Reasons[2], "APQ"), new G8Clue("PRQ", b, Reasons[0], "PRD"), new G8Clue("PRQ", b, Reasons[2], "BPR"), new G8Clue("PRQ", b, Reasons[4], "PQR", "QPR"), new G8Clue("BPR", b, Reasons[3], "PRD"), new G8Clue("BPR", b, Reasons[2], "PRQ"), new G8Clue("BPR", b, Reasons[0], "APQ", "QPR"), new G8Clue("QPR", p, Reasons[4], "PQR", "PRQ"), new G8Clue("QPR", p, Reasons[0], "APQ", "BPR"), new G8Clue("PQR", a, Reasons[4], "QPR", "PRQ") });
+            int c, d; do { c = From(Random, 38, 72); d = From(Random, 38, 72); } while (c + d > 130 || c + d < 85 || c == d || c == a); int e = 180 - c - d; const double K = 2.1; double la = K / Math.Sin(c * Math.PI / 180), lb = K / Math.Sin(d * Math.PI / 180), ax = -K * G8Figure.Cot(c), bx = K * G8Figure.Cot(d), t = 1.25, shift = (ax + bx) / 8;
+            g = new G8Figure(Scene, -6.2, 6.2, -3.6, 3.6); g.Pin("A", ax - shift, K, 120).Pin("B", bx - shift, K, 60).Pin("C", -shift, 0, 0).Pin("E", -ax * t - shift, -K * t, 300).Pin("D", -bx * t - shift, -K * t, 240); g.Line("AB"); g.Line("DE"); g.Line("AE"); g.Line("BD"); g.Arrows("AB"); g.Arrows("DE"); given[1]["BAC"] = c; given[1]["CDE"] = d;
+            clues[1].AddRange(new[] { new G8Clue("CED", c, Reasons[2], "BAC"), new G8Clue("ABC", d, Reasons[2], "CDE"), new G8Clue("ACB", e, Reasons[4], "BAC", "ABC"), new G8Clue("ACB", e, Reasons[1], "DCE"), new G8Clue("DCE", e, Reasons[4], "CDE", "CED"), new G8Clue("DCE", e, Reasons[1], "ACB"), new G8Clue("ABC", d, Reasons[4], "BAC", "ACB"), new G8Clue("CED", c, Reasons[4], "CDE", "DCE") });
+            for (int i = 0; i < 2; i++) { int k = i; var fig = i == 0 ? f : g; foreach (var q in given[i]) { known[i].Add(q.Key); fig.Angle(q.Key, EuclidBoard.Amber, () => $"{q.Value}°"); } int n = 0; foreach (string s in clues[i].Select(q => q.Angle).Distinct()) { string name = s; fig.Angle(s, Ink[n++], () => known[k].Contains(name) ? $"{clues[k].First(q => q.Angle == name).Size}°" : name == Chosen(k) ? "?" : ""); } }
+            sample = new G8Figure(Scene, -6.2, 6.2, -3.6, 3.6); sample.Pin("P", 0, 2).Pin("Q", -3, -2).Pin("R", 2, -2).Pin("D", 5, -2); sample.Line("PQ"); sample.Line("PR"); sample.Line("QD", 0.3); string[] at3 = { "QPR", "PQR", "PRQ", "PRD" }; for (int i = 0; i < 4; i++) { int k = i; sample.Angle(at3[i], i == 3 ? EuclidBoard.Amber : Ink[i], () => inT[k]); } Button("back", "Back to my figure", () => { demo = false; Say(); }, true).Visible = () => demo;
+            angle = Choice("angle", "Angle", Unknown(0)); size = Slider("size", "Its size", 0, 180, 1, 90, "°"); reason = Choice("reason", "Reason", Reasons); foreach (var v in new LabControl[] { angle, size, reason }) v.Visible = () => Left > 0 && !demo;
+            Button("next", "Next figure", () => { at = 1; angle.Options = Unknown(1); angle.Index = 0; size.Set(90); Say(); }, true).Visible = () => at == 0 && Left == 0 && !demo; Table.Columns = new[] { new Column("Statement"), new Column("Reason") }; Table.Needed = 8; Table.MaxRows = 8; Say(); Ask();
+        }
+        string[] Unknown(int k) => clues[k].Select(q => q.Angle).Distinct().Where(s => !known[k].Contains(s)).Select(s => $"`{G8Figure.Hat(s)}`").DefaultIfEmpty("-").ToArray(); int Left => clues[at].Select(q => q.Angle).Distinct().Count(s => !known[at].Contains(s)); string Chosen(int k) => k != at ? "" : clues[k].Select(q => q.Angle).Distinct().FirstOrDefault(s => $"`{G8Figure.Hat(s)}`" == angle.Picked) ?? "";
+        string Lines => at == 0 ? "`AB || CD`" : "`AB || DE`"; void Say() => Message = $"Figure {at + 1}: {Lines}. Two angles are given. Find the other four.";
+        protected override Cell[] Measure()
+        {
+            if (demo) { Message = "First go back to your own figure."; return null; } string name = Chosen(at); if (name == "") { Message = at == 0 ? "This figure is complete. Go to the next one." : "Both figures are complete. Answer the questions."; return null; } var all = clues[at].Where(q => q.Angle == name).ToArray(); var ready = all.Where(q => q.Needs.All(known[at].Contains)).ToArray(); string hat = $"`{G8Figure.Hat(name)}`";
+            if (ready.Length == 0) { Message = $"You can't find {hat} yet. First find another angle of its triangle."; return null; } var hit = ready.FirstOrDefault(q => q.Reason == reason.Picked); if (hit == null) { Message = all.Any(q => q.Reason == reason.Picked) ? "This reason needs an angle that you have not found yet." : $"Look again how {hat} lies. Which angle that you know belongs with it?"; return null; }
+            if (size.Value != hit.Size) { var n = hit.Needs.Select(s => $"`{G8Figure.Hat(s)}`"); Message = hit.Reason == Reasons[1] || hit.Reason == Reasons[2] ? $"The reason is right. These angles are equal: {hat} and {n.First()}." : $"The reason is right. Together with {string.Join(" and ", n)}, {hat} must make 180°."; return null; }
+            known[at].Add(name); if (Left > 0) { angle.Options = Unknown(at); angle.Index = 0; } Message = Left > 0 ? $"Right. {Left} to go in this figure." : at == 0 ? "Figure 1 is complete. Go to figure 2." : "Both figures are complete. Answer the questions."; return new Cell[] { $"`{G8Figure.Hat(name)} = {hit.Size}°`", Full(hit.Reason, Lines) };
+        }
+        protected override void Tick(double dt)
+        {
+            foreach (var (fig, on) in new[] { (f, at == 0 && !demo), (g, at == 1 && !demo), (sample, demo) }) { if (fig == sample) { double h = 3.8, q = h * G8Figure.Cot(ta), r = h * G8Figure.Cot(tb), m = (r - q) / 2 + 0.5; sample.Pin("P", -m, 1.9, 90).Pin("Q", -m - q, -1.9).Pin("R", -m + r, -1.9).Pin("D", -m + r + 2.3, -1.9); } fig.Show(on); fig.Update(); }
+        }
+        void Ask()
+        {
+            Action hint(string h, int q = 60, int r = 50, params string[] words) => () => { demo = true; ta = q; tb = r; inT = words.Length == 4 ? words : new[] { "P", "Q", "R", "" }; Message = h; }; int a = From(Random, 40, 75), b = From(Random, 40, 75); Questions.Add(Typed("Third angle of a triangle", 2, 1, $"Two angles of a triangle are {a}° and {b}°. Calculate the third angle.", Num(180 - a - b, "degrees"), new[] { $"`180° - {a}° - {b}°` ({Why.AngleSum})", $"`= {180 - a - b}°`" }, hint("What do the three angles of a triangle make together?", a, b, "?", $"{a}°", $"{b}°", ""), S("stopped-too-early", (a + b).ToString(), "That is the sum of the two angles. Take it away from 180°."), S("used-90", Math.Abs(90 - a - b).ToString(), "The sum is 180°, and not 90°.")));
+            int c = From(Random, 105, 140), d = From(Random, 35, 65); while (c - d < 30) d--; Questions.Add(Typed("Two steps with reasons", 3, 3, $"In triangle PQR, side QR is made longer to D. `P hat(R) D = {c}°` and `hat(Q) = {d}°`. Calculate `hat(P)`.", Num(c - d, "degrees"), new[] { $"`P hat(R) Q = 180° - {c}° = {180 - c}°` ({Why.StraightLine})", $"`hat(P) = 180° - {d}° - {180 - c}°` ({Why.AngleSum})", $"`= {c - d}°`" }, hint("First find the angle inside the triangle at R.", d, 180 - c, "?", $"{d}°", "", $"{c}°"), S("outside-angle-used", Math.Abs(180 - c - d).ToString(), $"The {c}° is outside the triangle. First find the angle inside at R."), S("one-step", (180 - c).ToString(), "That is the angle inside at R. Now use the triangle.")));
+            int e = From(Random, 42, 70), g1 = From(Random, 42, 70); Questions.Add(new Question
+            {
+                Concept = "Statement and reason", Marks = 4, Level = 2, Ask = $"`AB || DE`. AE and BD cross at C. `hat(A) = {e}°` and `hat(D) = {g1}°`. Complete the solution for `A hat(C) B`.",
+                Gaps = new Gaps { Rows = new[] { $"`hat(B) =` [0] | [1]", $"`A hat(C) B = 180° - {e}° - {g1}°` | [2]", "`A hat(C) B =` [3] | " }, All = new[] { Fill("Which angle is the alternate angle of `hat(B)`?", $"{g1}°", $"{e}°", $"{180 - g1}°"), new Gap(Why.Alt("`AB || DE`"), Why.Corresp("`AB || DE`"), Why.VertOpp) { Help = "`hat(B)` and `hat(D)` lie between the parallel lines, on different sides of BD." }, new Gap(Why.AngleSum, Why.StraightLine, Why.RoundPoint) { Help = "Which figure do A, B and C make?" }, Fill("Take both angles away from 180°.", $"{180 - e - g1}°", $"{e + g1}°", $"{180 - e}°") } },
+                Why = $"`hat(B) = hat(D) = {g1}°`, and `180° - {e}° - {g1}° = {180 - e - g1}°`.", Show = () => { demo = false; Message = "First use the parallel lines. Then use the triangle."; }
+            });
+            int x, k; do { x = From(Random, 15, 32); k = From(Random, 2, 4); } while (180 - (k + 1) * x < 25 || (k + 1) * x % 5 != 0); int r = 180 - (k + 1) * x; Questions.Add(Typed("Equation from a triangle", 3, 3, $"The angles of a triangle are `x`, `{k}x` and `{r}°`. Calculate `x`.", Num(x, "degrees"), new[] { $"`x + {k}x + {r}° = 180°` ({Why.AngleSum})", $"`{k + 1}x = {180 - r}°`", $"`x = {x}°`" }, hint("Write an equation with the sum of the angles.", r, x * k > 120 ? 60 : x * k, "`x`", $"{r}°", $"`{k}x`", ""), S("forgot-the-number", new Fraction(180, k + 1).ToString(), $"The {r}° is one of the three angles."), S("divided-by-k", new Fraction(180 - r, k).ToString(), $"`x + {k}x` is `{k + 1}x`.")));
+            Questions.Add(Pick("Why reasons matter", 1, 2, "In a drawing, two angles look equal, but nothing is written next to them. May you say that they are equal?", "A drawing in a paper is usually not to scale. You need a rule, or something that is given.", hint("Is a drawing in a question paper always to scale?"), "No, I need a reason", ("Yes, if I measure them with a protractor", "A drawing in a paper is usually not to scale."), ("Yes, if they look equal", "A drawing can look different from what is given.")));
+        }
+    }
+}
