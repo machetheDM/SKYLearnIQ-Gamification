@@ -148,6 +148,20 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("speed-of-sound: the gradient of 2d against t is the speed of sound, and the numbers are sound", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("speed-of-sound", seed); var e = (SpeedOfSound)b.E; var d = e.Controls.OfType<LabSlider>().First(c => c.Id == "distance");
+                b.E.Record(); Is(e.Table.Rows.Count == 0, "nothing to record before a clap");
+                foreach (var m in new[] { 50.0, 75, 100, 125, 150, 175, 200 }) { d.Value = m; b.Press("clap").Until(() => !double.IsNaN(e.Timed)); b.Record(); }
+                var pts = e.Table.Rows.Select(r => (r[2].Number, r[1].Number)).ToList(); var (grad, _) = Graph.BestFit(pts);
+                Is(Math.Abs(grad - e.Speed) < 0.12 * e.Speed, $"gradient {grad} near {e.Speed}");
+                Is(e.Speed > 335 && e.Speed < 352, "a speed of sound for a South African day");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
 
     }
 }
