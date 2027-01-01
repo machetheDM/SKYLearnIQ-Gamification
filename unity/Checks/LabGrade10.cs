@@ -209,6 +209,30 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("heating-curve-reader: the flat parts sit at the melting and boiling points, Ek changes only on the sloping parts, and the numbers are sound", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("heating-curve-reader", seed); var e = (CurveReader)b.E;
+                foreach (var s in CurveReader.Samples)
+                {
+                    b.Pick("sample", s.Name);
+                    Is(Math.Abs(e.T(0) - s.From) < 1e-9 && Math.Abs(e.T(CurveReader.End) - s.To) < 1e-9, s.Name + ": starts and ends where it should");
+                    double start = 0;
+                    for (int i = 0; i < 5; i++)
+                    {
+                        double mid = start + CurveReader.Parts[i] / 2, a = e.T(start + 0.5), z = e.T(start + CurveReader.Parts[i] - 0.5);
+                        if (i % 2 == 1) { double flat = i == 1 ? (s.Cooling ? s.Bp : s.Mp) : (s.Cooling ? s.Mp : s.Bp); Is(Math.Abs(a - flat) < 1e-9 && Math.Abs(z - flat) < 1e-9, s.Name + ": flat at the change"); Is(e.KineticAt(mid) == "stays the same", "Ek stays the same on a flat part"); }
+                        else Is(s.Cooling ? z < a : z > a, s.Name + ": the temperature changes in one phase");
+                        start += CurveReader.Parts[i];
+                    }
+                    var t = e.Controls.OfType<LabSlider>().First(c => c.Id == "time");
+                    foreach (var m in new[] { 2.0, 9, 18, 30, 40 }) { t.Value = m; b.Wait(0.1); b.Record(); }
+                }
+                Is(e.Table.Rows.Count == 20, "five times for each substance");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+            }
+        });
 
 
     }
