@@ -34,6 +34,7 @@ namespace Quest.Lab
                 () => new EquationBalance(),
                 () => new LineGraphs(),
                 () => new SquaresOnSides(),
+                () => new CircleSlices(),
                 () => new DataStory(),
                 () => new AngleDetective(),
                 () => new TriangleCorners(),

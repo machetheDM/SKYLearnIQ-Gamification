@@ -354,6 +354,16 @@ public static partial class LabTests
                 q = In("Pythagoras in a story"); Close(Model("Pythagoras in a story"), Math.Sqrt(q[2] * q[2] - q[0] * q[0]) - q[1], 0.00501, "ladder"); q = In("Height and area of an isosceles triangle"); double p = (2 * q[0] + q[1]) / 2; Close(Model("Height and area of an isosceles triangle"), Math.Sqrt(p * (p - q[0]) * (p - q[0]) * (p - q[1])), 1e-9, "Heron"); q = In("Test for a right angle"); var o = b.Q("Test for a right angle"); Is(q[0] * q[0] + q[1] * q[1] != q[2] * q[2] && o.Options[o.Right].StartsWith("No, because") && o.Options[o.Right].Contains($"{q[2] * q[2]}"), "no right angle");
             }
         });
+        yield return ("circle-slices: the slices keep their area, and the answers agree with the formulas", () =>
+        {
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var b = new Bench("circle-slices", seed); var e = b.E; for (int i = 0; i < 3; i++) { e.Record(); Is(e.Table.Rows.Count == i, "not before one full turn"); b.Set("turn", 100); b.Wait(0.05); e.Record(); var row = e.Table.Rows[i]; Close(row[2].Number / row[1].Number, Math.PI, 1e-9, "the same number each time"); b.Press("next"); }
+                double R() => NumbersList(e.Readings[0].Value())[0]; double Area() { double sum = 0; foreach (var s in e.Scene.Shapes.Where(x => x.Colour == "FB923C" || x.Colour == "60A5FA")) for (int k = 0; k < s.Triangles.Length; k += 3) { (double X, double Y) P(int i) => (s.Points[3 * s.Triangles[i]], s.Points[3 * s.Triangles[i] + 1]); var (p, q, t) = (P(k), P(k + 1), P(k + 2)); sum += Math.Abs((q.X - p.X) * (t.Y - p.Y) - (t.X - p.X) * (q.Y - p.Y)) / 2; } return sum; }
+                foreach (int o in new[] { 0, 50, 100 }) { b.Set("slices", 24).Set("open", o); b.Wait(0.05); double a = Area(); Close(a / (Math.PI * R() * R()), 1, 0.01, "the area of the slices"); } e.Record(); Is(e.Table.Rows.Count == 4 && e.QuestionsOpen, e.Message);
+                double Model(string c) => double.Parse(b.Q(c).Reply.Model.Replace(" ", "").Replace("\u00a0", "").Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture); double[] In(string c) => NumbersList(b.Q(c).Ask.Replace("\u00a0", "")).ToArray(); double d = In("Circumference")[0]; Close(Model("Circumference") / d, 3.14, 1e-9, "wheel"); double r = In("Area of a circle")[0]; Close(Model("Area of a circle"), 3.14 * r * r, 1e-9, "area"); Close(2 * 3.14 * Model("Radius from the circumference"), In("Radius from the circumference")[0], 1e-9, "table"); d = In("Perimeter of a half circle")[0]; Close(Model("Perimeter of a half circle"), d * 2.57, 1e-9, "window"); d = In("Area of a shape with a hole")[0]; Close(Model("Area of a shape with a hole"), d * d * 0.215, 1e-9, "left over");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
