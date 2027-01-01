@@ -56,6 +56,9 @@ namespace Quest.Lab
                 () => new PaintedWall(),
                 () => new RiverWidth(),
                 () => new SewingMoney(),
+                () => new MineLevels(),
+                () => new TripCost(),
+                () => new FarmTank(),
                 () => new MealieRow(),
                 () => new TwoBoxes(),
             }

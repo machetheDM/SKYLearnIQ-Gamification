@@ -13,10 +13,10 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Topic | Concept | Where |
 | --- | --- | --- |
 | Whole numbers, ratio, rate and money | LCM and HCF; ratio and rate; simple and compound interest; buying on terms; exchange rates | `tile-rows`, `share-and-rate`, `money-grows`, `exam-money-sewing` |
-| Integers and fractions | The four operations with signs; kinds of numbers; squares, cubes and roots | `integer-steps` |
+| Integers and fractions | The four operations with signs; kinds of numbers; squares, cubes and roots | `integer-steps`, `exam-integers-mine` |
 | Exponents | The laws, zero and negative exponents, scientific notation | `exponent-stacks`, `exam-exponents-paper` |
 | Numeric and geometric patterns | The rule of a linear, quadratic or cubic pattern; T<sub>n</sub> | `pattern-builder`, `exam-patterns-tables` |
-| Functions and relationships | Flow diagrams, tables and formulas | `pattern-builder` |
+| Functions and relationships | Flow diagrams, tables and formulas | `pattern-builder`, `exam-functions-trip` |
 | Algebraic expressions | Words of algebra; like terms; multiplying out; the square of a bracket; expressions that are equal for every x | `garden-beds`, `exam-algebra-kraal` |
 | Algebraic expressions | Common factor, difference of two squares, trinomials with a common factor; algebraic fractions | `cut-the-square`, `exam-algebra-kraal` |
 | Algebraic equations | Linear equations, with fractions and brackets; a product that is zero | `equation-balance` |
@@ -34,5 +34,5 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Area, perimeter and Pythagoras | Perimeter and area of polygons and circles; Pythagoras; doubling a length | `measure-shapes`, `circle-slices`, `exam-measurement-playground` |
 | Data handling | Collecting, grouping and showing data; mean, median, mode, range; outliers; scatter plots | `data-story`, `exam-data-mealies` |
 | Probability | Relative frequency and probability; two dice; compound events with tables and trees | `many-tries`, `exam-chance-two-boxes` |
-| 3D objects, surface area and volume | Nets; prisms and cylinders; capacity | `nets-and-solids` |
+| 3D objects, surface area and volume | Nets; prisms and cylinders; capacity | `nets-and-solids`, `exam-objects-tank` |
 | Transformation geometry | Translation, reflection and rotation with coordinates; enlargement and reduction | `move-the-shape`, `exam-transformations-wall` |
