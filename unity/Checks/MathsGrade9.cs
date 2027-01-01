@@ -433,6 +433,46 @@ public static partial class LabTests
                 Is(seen.Count == 2 && e.QuestionsOpen, "both kinds"); var n1 = NumbersList(b.Q("An angle of a congruent triangle").Ask); Is(double.Parse(b.Q("An angle of a congruent triangle").Reply.Model.TrimEnd('°')) == 180 - n1[0] - n1[1], "angle F");
             }
         });
+        yield return ("scaled-triangles: only one pair of sides gives the same angles, and the ratios in the questions are true", () =>
+        {
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var b = new Bench("scaled-triangles", seed); var e = b.E;
+                for (int round = 0; round < 3; round++)
+                {
+                    b.Wait(0.02); string small = e.Readings[0].Value(); int good = 0; for (int x = 1; x <= 20 && good == 0; x++) for (int y = 1; y <= 20; y++) { b.Set("pr", x); b.Set("qr", y); b.Wait(0.02); if (e.Readings[1].Value() != small) continue; good++; break; }
+                    Is(good == 1, "a badge fits"); var pins = Pins(b); double Side(string p, string q) => EuclidBoard.Length((pins[p].x, pins[p].y), (pins[q].x, pins[q].y)); e.Record(); Is(e.Table.Rows.Count == round + 1, e.Message); double k = Side("P", "Q") / Side("A", "B"); Close(Side("P", "R") / Side("A", "C"), k, 1e-9, "PR"); Close(Side("Q", "R") / Side("B", "C"), k, 1e-9, "QR"); Close(double.Parse(e.Table.Rows[round][2].Text.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture), k, 1e-9, "the ratio in the table"); if (round < 2) b.Press("next");
+                }
+                var q1 = NumbersList(b.Q("Calculate a side with a ratio").Ask); Close(double.Parse(b.Q("Calculate a side with a ratio").Reply.Model), q1[2] * q1[1] / q1[0], 1e-9, "QR"); var q2 = NumbersList(b.Q("Use the whole side").Ask); Close(double.Parse(b.Q("Use the whole side").Reply.Model), q2[2] * (q2[0] + q2[1]) / q2[0], 1e-9, "AB");
+                var q3 = b.Q("Are the sides in proportion?"); var first = NumbersList(q3.Ask); for (int i = 0; i < 4; i++) { var t = NumbersList(q3.Options[i]); bool same = t[0] / first[0] == t[1] / first[1] && t[1] / first[1] == t[2] / first[2]; Is(same == (i == q3.Right), q3.Options[i]); Is(t[0] + t[1] > t[2], "a triangle"); } Is(q3.Options.Distinct().Count() == 4, "four options");
+            }
+        });
+        yield return ("crossed-sticks: the sides and corners that are drawn are those of the shape that is recorded", () =>
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var b = new Bench("crossed-sticks", seed); var e = b.E; var c = e.Controls.OfType<LabChoice>().ToDictionary(q => q.Id);
+                for (int round = 0; round < 5; round++)
+                {
+                    int good = 0; var tries = from x in Enumerable.Range(0, 3) from y in Enumerable.Range(0, 2) from z in Enumerable.Range(0, 2) select (x, y, z);
+                    foreach (var (x, y, z) in tries)
+                    {
+                        b.Pick("cut", c["cut"].Options[x]); b.Pick("size", c["size"].Options[y]); b.Pick("turn", c["turn"].Options[z]); b.Wait(2); var p = Pins(b); (double, double) P(string n) => (p[n].x, p[n].y); double S(string u, string v) => EuclidBoard.Length(P(u), P(v)); bool Same(double u, double v) => Math.Abs(u - v) < 1e-6; double ab = S("A", "B"), bc = S("B", "C"), cd = S("C", "D"), da = S("D", "A"); bool right = new[] { ("D", "A", "B"), ("A", "B", "C"), ("B", "C", "D"), ("C", "D", "A") }.All(t => Same(EuclidBoard.Angle(P(t.Item1), P(t.Item2), P(t.Item3)), 90));
+                        string name = Same(ab, cd) && Same(bc, da) ? Same(ab, bc) ? right ? "Square" : "Rhombus" : right ? "Rectangle" : "Parallelogram" : Same(ab, da) && Same(cd, bc) ? "Kite" : ""; e.Record(); if (e.Table.Rows.Count == round) { Is(!e.Message.Contains("what the customer wants"), name); continue; } good++; Is(e.Table.Rows[round][0].Text == name, $"{e.Table.Rows[round][0].Text} is a {name}"); break;
+                    }
+                    Is(good == 1, $"order {round + 1} can be made"); if (round < 4) b.Press("next");
+                }
+                Is(e.QuestionsOpen && e.Table.Rows.Select(t => t[0].Text).Distinct().Count() == 5, "five shapes"); var q3 = b.Q("Angles of a parallelogram"); var n = Regex.Matches(q3.Ask, @"\((\d*)x \+ (\d+)\)").Cast<Match>().Select(m => (m.Groups[1].Value == "" ? 1 : int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value))).ToArray(); int v = int.Parse(q3.Reply.Model); Is(n.Length == 2 && n.Sum(t => t.Item1 * v + t.Item2) == 180, q3.Ask);
+            }
+        });
+        yield return ("exam-triangles-river: the answers follow from the story, and the scene is drawn to scale", () =>
+        {
+            for (int seed = 1; seed <= 80; seed++)
+            {
+                var b = new Bench("exam-triangles-river", seed); var p = ((ExamProblem)b.E).Problem; var one = NumbersList(p[2]); var two = NumbersList(p[3]); double M(string n) => double.Parse(b.Q(n).Reply.Model); double w1 = M("Use congruent triangles"), w2 = M("Calculate a side with a ratio"); Is(one.Count == 3 && two.Count == 4, p[2] + p[3]); Is(w1 == one[2], "place 1"); Close(w2 / two[3], two[1] / two[2], 1e-12, "place 2"); Close(M("Pythagoras in a story"), Math.Sqrt(w2 * w2 + two[1] * two[1]), 1e-9, "rope"); Close(M("An angle in a right-angled triangle"), Math.Atan2(one[1], w1) * 180 / Math.PI, 0.5, "angle D");
+                foreach (var (place, ab, bc, wide) in new[] { ("Place 1", one[1], one[1], w1), ("Place 2", two[1], two[2], w2) }) { b.Pick("place", place); b.Wait(0.05); var at = Pins(b); double S(string u, string v) => EuclidBoard.Length((at[u].x, at[u].y), (at[v].x, at[v].y)); double k = S("A", "B") / ab; Close(S("T", "A"), wide * k, 1e-6, "TA"); Close(S("B", "C"), bc * k, 1e-6, "BC"); Close(EuclidBoard.Angle((at["T"].x, at["T"].y), (at["B"].x, at["B"].y), (at["D"].x, at["D"].y)), 180, 1e-5, "one line"); }
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();

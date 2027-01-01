@@ -36,7 +36,9 @@ namespace Quest.Lab
                 () => new SquaresOnSides(),
                 () => new NetsAndSolids(),
                 () => new MoveTheShape(),
+                () => new CrossedSticks(),
                 () => new TwinTriangles(),
+                () => new ScaledTriangles(),
                 () => new CircleSlices(),
                 () => new DataStory(),
                 () => new AngleDetective(),
@@ -49,6 +51,7 @@ namespace Quest.Lab
                 () => new TankGraphs(),
                 () => new Playground(),
                 () => new PaintedWall(),
+                () => new RiverWidth(),
                 () => new MealieRow(),
                 () => new TwoBoxes(),
             }
