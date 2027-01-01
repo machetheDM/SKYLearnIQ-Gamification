@@ -32,7 +32,7 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Geometry of 2D shapes | Angles of a triangle, exterior angle, isosceles and equilateral triangles; x from the angles of a triangle; reasons | `triangle-corners`, `exam-angles-footbridge` |
 | Geometry of 2D shapes | Properties of quadrilaterals; congruent and similar triangles | `twin-triangles`\* |
 | Area, perimeter and Pythagoras | Perimeter and area of polygons and circles; Pythagoras; doubling a length | `measure-shapes`\* |
-| Data handling | Collecting, grouping and showing data; mean, median, mode, range; outliers; scatter plots | `data-story` |
-| Probability | Relative frequency and probability; two dice; compound events with tables and trees | `many-tries` |
+| Data handling | Collecting, grouping and showing data; mean, median, mode, range; outliers; scatter plots | `data-story`, `exam-data-mealies` |
+| Probability | Relative frequency and probability; two dice; compound events with tables and trees | `many-tries`, `exam-chance-two-boxes` |
 | 3D objects, surface area and volume | Nets; prisms and cylinders; capacity | `nets-and-solids`\* |
 | Transformation geometry | Translation, reflection and rotation with coordinates; enlargement and reduction | `move-the-shape`\* |

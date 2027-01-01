@@ -210,6 +210,30 @@ public static partial class LabTests
                 var f = After("Mean from a frequency table", "have."); Is(f[0] + f[2] + f[4] + f[6] == 20, "20 learners"); Close(Model("Mean from a frequency table"), (f[2] * f[3] + f[4] * f[5] + f[6] * f[7]) / 20, 1e-9, "frequency table");
             }
         });
+        yield return ("exam-data-mealies: the plants stand where the words say, and a count of the data gives the answers", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-data-mealies", seed); var p = ((ExamProblem)b.E).Problem; double Model(string c) => Expr.Read(b.Q(c).Reply.Model.Replace(",", ".")).Value; var y = NumbersList(p[1].Replace("\u00a0", " ").Split("are:")[1]).ToArray(); var lone = NumbersList(p[3].Split("This plant")[1]); Is(y.Length == 10, "ten plants");
+                var x = new double[10]; for (int i = 0; i < 10; i++) { b.Set("look", i + 1); var r = b.E.Readings[0].Value(); if (r.StartsWith("no")) { x[i] = lone[0]; Close(y[i], lone[1], 0, "the last plant"); } else { var v = NumbersList(r); x[i] = v[0]; Close(v[1], y[i], 0, "height"); } }
+                Is(x.Zip(x.Skip(1), (u, v) => v > u).All(t => t), "from the least to the most water"); var q = b.Q("Draw a point of a scatter plot"); b.Set("px", lone[1] / 10).Set("py", lone[0] * 10); Is(q.Check().Is != Judged.Right, "the numbers the other way round"); b.Set("px", lone[0]).Set("py", lone[1]); Is(q.Check().Is == Judged.Right, "the point");
+                // the outlier is the plant whose removal makes the correlation strongest
+                double R(int without) => StatisticsTool.Line(Enumerable.Range(0, 10).Where(i => i != without).Select(i => (x[i], y[i])).ToArray()).r; int odd = Enumerable.Range(0, 10).OrderByDescending(R).First(); Close(Model("Find the outlier"), x[odd], 0, "outlier"); var s = y.OrderBy(v => v).ToArray(); Close(Model("Median"), (s[4] + s[5]) / 2, 0, "median");
+                Close(NumbersList(b.Q("Mean without the outlier").Ask.Split("is ")[1])[0], y.Average(), 1e-9, "the mean in the question"); Close(Model("Mean without the outlier"), Enumerable.Range(0, 10).Where(i => i != odd).Average(i => y[i]), 1e-9, "mean without"); double at = NumbersList(b.Q("Estimate from a scatter plot").Ask)[0]; Is(!x.Contains(at) && at > x[0] && at < x[9], "inside the data");
+                double near = y[Array.FindLastIndex(x, v => v < at)], next = y[Array.FindIndex(x, v => v > at)]; if (near > 60 && next > 60) Is(b.Q("Estimate from a scatter plot").Reply.Judge($"{Math.Round((near + next) / 2)}").Is == Judged.Right, $"halfway between the neighbours {near} and {next}");
+            }
+        });
+        yield return ("exam-chance-two-boxes: counting the cells of the table gives every answer, and many draws come close to it", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-chance-two-boxes", seed); var p = ((ExamProblem)b.E).Problem; double Model(string c) => Expr.Read(b.Q(c).Reply.Model.Replace(",", ".")).Value; var n = NumbersList(p[1]).Select(v => (int)v).ToArray(); var pairs = (from i in Enumerable.Range(0, n[0] + n[1]) from j in Enumerable.Range(0, n[2] + n[3]) select (a: i < n[0], b: j < n[2])).ToArray(); double Share(Func<(bool a, bool b), bool> f) => pairs.Count(f) / (double)pairs.Length;
+                Close(Model("Probability of one event"), Share(q => q.a), 1e-9, "one"); Close(Model("Count all the outcomes"), pairs.Length, 0, "pairs"); Close(Model("Two events together"), Share(q => q.a && q.b), 1e-9, "both"); Close(Model("Add the ends of the tree"), Share(q => q.a != q.b), 1e-9, "different"); double day = NumbersList(b.Q("How often to expect it").Ask.Split(',')[1])[0]; Close(Model("How often to expect it"), day * Share(q => q.a && q.b), 1e-9, "prizes");
+                var t = b.Q("Probabilities on a tree diagram").Gaps; double Right(int k) { var x = Regex.Matches(t.All[k].Options[t.All[k].Right], @"\d+"); return double.Parse(x[0].Value) / double.Parse(x[1].Value); } Close(Right(0), Share(q => !q.a), 1e-9, "blue A"); Close(Right(1), Share(q => q.b), 1e-9, "red B"); Close(Right(2), Right(1), 1e-9, "box B stays the same"); Close(Right(3), 1 - Right(2), 1e-9, "blue B");
+                foreach (var c in new[] { "Two events together", "Add the ends of the tree" }) { var q = b.Q(c); Bench.Answer(q); q.Prove(); b.Wait(0.05); Close(NumbersList(b.E.Readings[0].Value())[0] / pairs.Length, Model(c), 1e-9, "the marked cells"); }
+                if (seed < 20) { for (int k = 0; k < 100; k++) b.Press("draw20"); var w = NumbersList(b.E.Readings[1].Value()); Close(w[1], 2000, 0, "draws"); Close(w[0] / 2000, Share(q => q.a && q.b), 0.05, "many draws"); }
+            }
+        });
     }
 
     static void Clear9(Experiment e, string when) { if (e.Scene.Pitch > 15 && e.Scene.Pitch < 80) Seen(e, $"{e.Id} seed {e.Seed} {when}: "); else Apart(e, when); }

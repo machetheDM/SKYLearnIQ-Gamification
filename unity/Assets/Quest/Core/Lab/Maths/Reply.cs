@@ -139,7 +139,7 @@ namespace Quest.Lab
             if (odd != null && known.Count > 0) return Verdict.Unread($"There is a letter {odd} in your answer. Use {string.Join(" and ", known.OrderBy(n => n))}.");
             if (!Expr.Same(e, r)) return Verdict.Wrong();
             bool Below(Expr z) { bool found = false; z.Walk(y => found |= y.Op == "/" && y.Of[1].Vars().Count > 0); return found; }        // a letter in a denominator
-            if (Below(e) && !Below(r) && e.Size > r.Size) return Verdict.Again("That is equal to the right answer. Now simplify the fraction.");
+            if ((e.Op == "/" || Form == Form.Simplest) && Below(e) && !Below(r) && e.Size > r.Size) return Verdict.Again("That is equal to the right answer. Now simplify the fraction.");
             bool sum = false; e.Walk(x => { if ((x.Op == "*" || x.Op == "^") && x.Of.Any(y => y.IsSum) && x.Of[x.Of.Length - 1].Vars().Count == 0 | x.Op == "*") sum = true; });
             if ((Form == Form.Factors || Form == Form.Full) && e.IsSum) return Verdict.Again("That is equal to the right answer. Now write it as a product of factors.");
             if ((Form == Form.NoBrackets || Form == Form.Simplest) && sum) return Verdict.Again("That is equal to the right answer. Now multiply out the brackets.");
