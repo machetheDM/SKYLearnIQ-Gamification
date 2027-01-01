@@ -29,7 +29,12 @@ Lines that no item covers yet say "not built yet".
 | Two linear equations solved simultaneously, as two lines that cross | `taxi-fare-equations` |
 | Linear inequalities: turning the sign, interval notation, counting integers | `taxi-fare-equations` |
 | The laws of exponents on their own | not built yet |
-| Number patterns, functions and graphs | not built yet |
+| The effect of `a` and `q` on `y = ax^2 + q`, `y = a/x + q` and `y = a * b^x + q` | `laser-show-graphs` |
+| A parabola from its turning point and a point; a hyperbola through a point | `laser-show-graphs` |
+| Intercepts, asymptotes, turning points, domain and range from the equation | `laser-show-graphs` |
+| Where one graph is above another; reflecting in the `x`-axis | `laser-show-graphs` |
+| Straight lines `y = ax + q` on their own; reading a sketch with two graphs | not built yet |
+| Number patterns | not built yet |
 
 ### Finance and growth
 
