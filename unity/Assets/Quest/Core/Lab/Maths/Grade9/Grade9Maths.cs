@@ -27,6 +27,8 @@ namespace Quest.Lab
             Items = new Func<Experiment>[]
             {
                 () => new AngleDetective(),
+                () => new TriangleCorners(),
+                () => new BridgeBars(),
             }
         };
     }

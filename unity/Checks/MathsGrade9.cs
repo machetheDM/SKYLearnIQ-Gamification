@@ -20,7 +20,7 @@ public static partial class LabTests
                         if (q.Gaps != null && q.Gaps.Heads.Last() == "Reason")
                         {
                             foreach (var g in q.Gaps.All.Where((g, i) => q.Gaps.Rows.Any(row => Gaps.Columns(row).Last() == $"[{i}]"))) foreach (var o in g.Options) Is(Grade9Reason.Accepted(o), $"{e.Id}: '{o}' isn't a reason of Grade 9");
-                            foreach (var row in q.Gaps.Rows) { string r = Gaps.Columns(row).Last(); Is(r.StartsWith("[") || Grade9Reason.Accepted(r), $"{e.Id}: '{r}' isn't a reason of Grade 9"); }
+                            foreach (var row in q.Gaps.Rows) { string r = Gaps.Columns(row).Last(); Is(r == "" || r.StartsWith("[") || Grade9Reason.Accepted(r), $"{e.Id}: '{r}' isn't a reason of Grade 9"); }
                         }
                         q.Show?.Invoke(); for (int i = 0; i < 60; i++) e.Step(0.05); Whole(e, "after Show"); Apart(e, "after Show for " + q.Concept); Fits(e, "after Show for " + q.Concept);
                         Bench.Answer(q); q.Prove?.Invoke(); for (int i = 0; i < 60; i++) e.Step(0.05); Whole(e, "after Prove"); Apart(e, "after Prove for " + q.Concept); Fits(e, "after Prove for " + q.Concept);
@@ -69,6 +69,48 @@ public static partial class LabTests
                     Close(Measured(b, n.Groups[1].Value, int.Parse(n.Groups[2].Value)), Exact9(size), 1e-7, text);
                 }
             }
+        });
+        yield return ("triangle-corners: the four orders, measured on the paper, and the corners that fill the line", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("triangle-corners", seed); var random = new Random(seed); (double x, double y) P(string n) { var z = Pins(b)[n]; return (z.x, z.y); }
+                double Side(string p, string q) => EuclidBoard.Length(P(p), P(q)); double At(string p, string v, string q) => EuclidBoard.Angle(P(p), P(v), P(q)); bool Same(double u, double v) => Math.Abs(u - v) < 1e-7;
+                for (int order = 0; order < 4; order++)
+                {
+                    int tries = 0; foreach (var (x, y) in new[] { (55, 65), (100, 40), (70, 70), (45, 45), (60, 60), (35, 110), (60, 55) }.OrderBy(_ => random.Next()))
+                    {
+                        b.Set("b", 30).Set("c", 30).Set("b", x).Set("c", y); b.Wait(0.04); Close(At("A", "B", "C"), x, 1e-7, "B"); Close(At("A", "C", "B"), y, 1e-7, "C"); Close(At("B", "C", "D"), 180, 1e-4, "BCD is straight");
+                        bool want = order == 0 || order == 1 && At("A", "B", "C") > 90 + 1e-6 || order == 2 && Same(Side("A", "B"), Side("A", "C")) && !Same(Side("A", "B"), Side("B", "C")) || order == 3 && Same(Side("A", "B"), Side("A", "C")) && Same(Side("A", "B"), Side("B", "C"));
+                        b.E.Record(); Is(b.E.Table.Rows.Count == order, "not before the corners are at C: " + b.E.Message); b.Press("slide"); b.Wait(3); b.E.Record(); Is(b.E.Table.Rows.Count == order + (want ? 1 : 0), $"order {order + 1} with {x} and {y}: {b.E.Message}"); MathsText("hint", b.E.Message);
+                        if (!want) continue; var r = b.E.Table.Rows[order]; Close(r[1].Number, At("B", "A", "C"), 1e-7, "A"); Close(r[1].Number + r[2].Number, r[5].Number, 1e-9, "the exterior angle"); Close(r[5].Number, At("A", "C", "D"), 1e-7, "ACD"); Is(r[4].Number == 180, "the sum"); tries++; break;
+                    }
+                    Is(tries == 1, "one of them fits order " + (order + 1));
+                }
+                Is(b.E.QuestionsOpen, "four orders open the questions");
+                var q = b.Q("Sum of the angles of a triangle"); var n = NumbersList(q.Ask); Close(n[0] + n[1] + Expr.Read(q.Reply.Model).Value, 180, 1e-9, q.Ask); q.Show(); b.Wait(0.04); Close(At("B", "A", "C"), n[0], 1e-7, "A"); Close(At("A", "C", "B"), Expr.Read(q.Reply.Model).Value, 1e-7, "C");
+                q = b.Q("Use the exterior angle"); q.Show(); b.Wait(0.04); n = NumbersList(q.Ask); Close(At("A", "C", "D"), n[0], 1e-7, "ACD"); Close(At("B", "A", "C"), n[1], 1e-7, "A"); Close(At("A", "B", "C"), Expr.Read(q.Reply.Model).Value, 1e-7, "B");
+                q = b.Q("Isosceles triangle, with reasons"); q.Show(); b.Wait(0.04); Close(Side("A", "B"), Side("A", "C"), 1e-9, "AB = AC"); string Got(int i) => q.Gaps.All[i].Options[q.Gaps.All[i].Right]; Close(At("A", "C", "B"), Exact9(Got(2)), 1e-7, "ACB"); Close(At("A", "C", "D"), Exact9(Got(3)), 1e-7, "ACD"); Close(At("B", "A", "C"), NumbersList(q.Ask)[0], 1e-7, "A");
+                q = b.Q("Find x from the angles of a triangle"); var parts = Regex.Matches(q.Ask, @"= (\d?)x(?: ([+-]) (\d+))?°").Cast<Match>().Select(m => (k: m.Groups[1].Value == "" ? 1 : int.Parse(m.Groups[1].Value), c: m.Groups[3].Value == "" ? 0 : (m.Groups[2].Value == "-" ? -1 : 1) * int.Parse(m.Groups[3].Value))).ToArray(); Is(parts.Length == 3, q.Ask);
+                int found = Enumerable.Range(1, 179).Single(x => parts.Sum(p => p.k * x + p.c) == 180 && parts.All(p => p.k * x + p.c > 0)); Close(Expr.Read(q.Reply.Model).Value, found, 0, q.Ask); q.Show(); b.Wait(0.04); Close(At("B", "A", "C"), parts[0].k * found + parts[0].c, 1e-7, "A with x"); Close(At("A", "B", "C"), parts[1].k * found + parts[1].c, 1e-7, "B with x");
+                q = b.Q("Why the angles of a triangle add up to 180°"); q.Show(); b.Wait(0.04); Close(At("A", "C", "E"), At("B", "A", "C"), 1e-7, "alternate"); Close(At("E", "C", "D"), At("A", "B", "C"), 1e-7, "corresponding");
+            }
+        });
+        yield return ("exam-angles-footbridge: the answers agree with the bars, measured in the scene", () =>
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("exam-angles-footbridge", seed); b.Wait(0.04); double At(string p, string v, string q) { var z = Pins(b); return EuclidBoard.Angle((z[p].x, z[p].y), (z[v].x, z[v].y), (z[q].x, z[q].y)); } double Long(string p, string q) { var z = Pins(b); return EuclidBoard.Length((z[p].x, z[p].y), (z[q].x, z[q].y)); }
+                double Model(string c) => Expr.Read(b.Q(c).Reply.Model).Value; var text = ((ExamProblem)b.E).Problem[2]; var n = Regex.Matches(text, @"= (\d?)x? ?([+-]?) ?(\d+)°").Cast<Match>().ToArray(); Is(n.Length == 3, text); int slope = int.Parse(n[0].Groups[1].Value + n[0].Groups[3].Value), a = int.Parse(n[1].Groups[3].Value), c = int.Parse(n[2].Groups[3].Value);
+                Close(At("B", "Q", "R"), slope, 1e-7, "BQR"); Close(Long("Q", "P"), Long("Q", "R"), 1e-9, "QP = QR"); int x = Enumerable.Range(1, 179).Single(v => v + a == 2 * v - c); Close(Model("Find x from alternate angles"), x, 0, "x"); Close(At("Q", "S", "R"), x + a, 1e-7, "QSR"); Close(At("S", "R", "D"), 2 * x - c, 1e-7, "SRD");
+                var g = b.Q("Angles of an isosceles triangle between parallel lines").Gaps.All; double Got(int i) => Exact9(g[i].Options[g[i].Right]); Close(At("Q", "R", "P"), Got(0), 1e-7, "QRP"); Close(At("Q", "P", "R"), Got(2), 1e-7, "QPR"); Close(At("P", "Q", "R"), Got(4), 1e-7, "PQR");
+                Close(At("Q", "R", "D"), Model("Angles on a straight line"), 1e-7, "QRD"); Close(At("Q", "R", "S"), Model("Angle between two bars"), 1e-7, "QRS");
+                var equal = Enumerable.Range(45, 31).Where(v => { b.Set("lean", v); b.Wait(0.04); return Math.Abs(Long("P", "R") - Long("Q", "R")) < 1e-9; }).ToArray(); Is(equal.Length == 1 && equal[0] == Model("Make a triangle equilateral"), "only one slope makes the sides equal");
+            }
+        });
+        yield return ("exam-angles-footbridge: a wrong x carries on to the next answer", () =>
+        {
+            var b = new Bench("exam-angles-footbridge", 5); var q = b.Q("Find x from alternate angles"); double right = Expr.Read(q.Reply.Model).Value, angle = Expr.Read(b.Q("Angle between two bars").Reply.Model).Value; q.Type($"{right + 1}"); q.Type($"{right + 1}"); Is(q.Closed && q.Got == 0, "x is wrong"); var next = b.Q("Angle between two bars"); next.Type($"{angle - 2}"); Is(next.Closed && next.Got == next.Marks, "but the next step is right: " + next.Feedback);
         });
     }
 
