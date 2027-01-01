@@ -35,6 +35,7 @@ namespace Quest.Lab
                 () => new AngleDetective(),
                 () => new TriangleCorners(),
                 () => new BridgeBars(),
+                () => new WeddingTables(),
                 () => new SheepKraal(),
                 () => new HallChairs(),
                 () => new TankGraphs(),

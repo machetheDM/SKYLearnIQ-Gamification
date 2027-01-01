@@ -284,6 +284,15 @@ public static partial class LabTests
                 x = T("A pattern with square numbers"); rule = Expr.Read(b.Q("A pattern with square numbers").Reply.Model); for (int n = 1; n <= 4; n++) Close(rule.At(_ => n), x[n - 1], 1e-9, "square"); var q = b.Q("Input and output").Ask; var f = Expr.Read(Regex.Match(q, "y = ([^`]+)`").Groups[1].Value); Close(Model("Input and output"), f.At(_ => double.Parse(Regex.Match(q, @"`x = (-\d+)`").Groups[1].Value)), 1e-9, "output");
             }
         });
+        yield return ("exam-patterns-tables: the chairs in the hall, counted, give the rules and the answers", () =>
+        {
+            for (int seed = 1; seed <= 120; seed++)
+            {
+                var b = new Bench("exam-patterns-tables", seed); double Model(string c) => Expr.Read(b.Q(c).Reply.Model).Value; int Count(int n, string way) { b.Pick("way", way); b.Set("number", n); b.Wait(0.05); return b.E.Scene.Props.Count(p => p.Visible && p.Model.Name == "ProbabilityChair"); }
+                var t = Enumerable.Range(1, 6).Select(n => Count(n, "together")).ToArray(); var a = Enumerable.Range(1, 6).Select(n => Count(n, "apart")).ToArray(); var rt = Expr.Read(b.Q("The rule of a pattern with a constant difference").Reply.Model); var ra = Expr.Read(b.Q("Compare two patterns").Reply.Model); for (int n = 1; n <= 6; n++) { Close(rt.At(_ => n), t[n - 1], 0, "together"); Close(ra.At(_ => n), a[n - 1], 0, "apart"); }
+                Close(Model("The next figure"), t[3], 0, "4 tables"); Close(Model("A term far away"), rt.At(_ => NumbersList(b.Q("A term far away").Ask)[0]), 0, "far"); double people = NumbersList(b.Q("Use the rule backwards").Ask)[0]; int need = Enumerable.Range(1, 200).First(n => rt.At(_ => n) >= people); Close(Model("Use the rule backwards"), need, 0, "enough"); double k = NumbersList(b.Q("The difference between two rules").Ask)[0]; Close(Model("The difference between two rules"), ra.At(_ => k) - rt.At(_ => k), 0, "more");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
