@@ -72,6 +72,30 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code}"); }
             }
         });
+        yield return ("motion-two-vehicles: the equations of motion agree with the moving cars, every problem has five steps, and the numbers are sound", () =>
+        {
+            for (int seed = 1; seed <= 30; seed++)
+            {
+                var b = new Bench("motion-two-vehicles", seed); var e = (MotionTwoVehicles)b.E;
+                foreach (var name in MotionTwoVehicles.Problems)
+                {
+                    b.Pick("problem", name); var st = e.Steps(); Is(st.Length == 5 && st.All(x => x.rule != "" && x.work != ""), name + ": five steps");
+                    b.Press("go").Wait(7); b.Record();
+                    if (e.Problem == MotionTwoVehicles.CatchUp) Is(Math.Abs(e.XA(e.CatchTime) - e.XB(e.CatchTime)) < 1e-6 && e.CatchTime > 0, "B catches A at the time of step 4");
+                    if (e.Problem == MotionTwoVehicles.Stop)
+                    {
+                        double tStop = 0.0; while (e.XA(tStop + 0.001) > e.XA(tStop)) tStop += 0.001;
+                        Is(Math.Abs(e.XA(tStop) - e.StopDistance) < 0.05, $"the car stops after {e.StopDistance} m: {e.XA(tStop)}");
+                        Is(Math.Abs(e.StopDistance - e.Questions.First(q => q.Concept == "Stopping distance").Answer()) < 1e-9, "the question and the scene agree");
+                    }
+                    if (e.Problem == MotionTwoVehicles.Ahead) Is(e.Gap >= 2, "the two cars are clearly apart");
+                    for (int i = 0; i < 5; i++) b.Press("step"); Is(e.Steps().Length == 5, "all steps shown");
+                    b.Press("again");
+                }
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code} {sl.Value()} vs {a}"); }
+            }
+        });
 
     }
 }
