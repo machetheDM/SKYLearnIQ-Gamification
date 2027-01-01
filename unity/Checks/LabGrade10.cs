@@ -340,5 +340,34 @@ public static partial class LabTests
                 Is(b.AnswerAll() == b.E.Total, "full marks");
             }
         });
+        yield return ("equation-balancer: the right numbers balance every element and the mass, in the smallest ratio, and wrong numbers are named", () =>
+        {
+            foreach (var q in EquationBalancer.Equations)
+            {
+                var l = EquationBalancer.Count(q, q.Right, true); var r = EquationBalancer.Count(q, q.Right, false);
+                Is(EquationBalancer.Elements(q).All(el => l[el] == r[el]), q.Name + ": every element balances");
+                Is(Math.Abs(EquationBalancer.Mass(q, q.Right, true) - EquationBalancer.Mass(q, q.Right, false)) < 1e-9, q.Name + ": the mass is the same on both sides");
+                Is(q.Right.Aggregate((a, b) => { while (b != 0) { var t = a % b; a = b; b = t; } return a; }) == 1, q.Name + ": the smallest whole numbers");
+            }
+            Is(EquationBalancer.Written(EquationBalancer.Equations[6], EquationBalancer.Equations[6].Right) == "C₃H₈ + 5O₂ → 3CO₂ + 4H₂O", "propane reads as on a paper");
+            for (int seed = 1; seed <= 3; seed++)
+            {
+                var b = new Bench("equation-balancer", seed); var e = (EquationBalancer)b.E;
+                for (int i = 0; i < EquationBalancer.Equations.Length; i++)
+                {
+                    var q = EquationBalancer.Equations[i]; b.Pick("equation", q.Name);
+                    var sliders = Enumerable.Range(0, q.S.Length).Select(j => e.Controls.OfType<LabSlider>().First(c => c.Id == "k" + j)).ToArray();
+                    if (q.Right.Any(x => x != 1)) { b.Press("check"); Is(!e.Balanced && e.Message.Contains("doesn't balance"), q.Name + ": all ones don't balance, and the element is named"); }
+                    for (int j = 0; j < q.S.Length; j++) sliders[j].Value = 2 * q.Right[j];
+                    b.Press("check"); Is(!e.Balanced && e.Message.Contains("smallest"), q.Name + ": doubled numbers are not the smallest");
+                    for (int j = 0; j < q.S.Length; j++) sliders[j].Value = q.Right[j];
+                    b.Press("check"); Is(e.Balanced, q.Name + ": balanced"); b.Record();
+                    Is(Math.Abs(e.Table.Rows.Last()[1].Number - e.Table.Rows.Last()[2].Number) < 1e-9, q.Name + ": the same mass recorded on both sides");
+                }
+                Is(e.Table.Rows.Count == EquationBalancer.Equations.Length, "every equation records once");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
     }
 }
