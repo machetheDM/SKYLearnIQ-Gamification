@@ -120,6 +120,7 @@ Part A, physics and chemistry (the June exam and two thirds of November):
 7. **Effects of a current**: heating, electromagnet, copper chloride.
    *Built on 1 January 2027*: `current-effects` (heating, electromagnet, copper chloride).
 8. **Chemical reactions**: the same atoms, joined in new ways.
+   *Built on 1 January 2027*: `atoms-rearranged` (four reactions, and chemical or physical change).
 9. **Investigation trainer** and **words drill** for Terms 2 and 3.
 
 Part B, space: 10. **Solar System explorer** with the planet table and conditions for life. 11. **Galaxies, light years, telescopes and stars**.
