@@ -86,4 +86,10 @@ Lines that no item covers yet say "not built yet".
 
 ### Statistics, measurement
 
-Not built yet.
+| Concept | Where |
+| --- | --- |
+| Grouped data: a histogram from a list, estimated mean with midpoints, the modal class and the class of the median | `school-trip-times` |
+| Stem-and-leaf diagrams: median and range | `school-trip-times` |
+| Quartiles and the interquartile range; a missing value from a mean | `school-trip-times` |
+| Five-number summary and box and whisker diagrams (no outliers) | not built yet (the Grade 12 box-and-whisker item adds outliers) |
+| Measurement | not built yet |
