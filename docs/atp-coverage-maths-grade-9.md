@@ -12,7 +12,7 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 
 | Topic | Concept | Where |
 | --- | --- | --- |
-| Whole numbers, ratio, rate and money | LCM and HCF; ratio and rate; simple and compound interest; buying on terms; exchange rates | `money-and-ratio`\* |
+| Whole numbers, ratio, rate and money | LCM and HCF; ratio and rate; simple and compound interest; buying on terms; exchange rates | `tile-rows`, `share-and-rate`, `money-grows`, `exam-money-sewing` |
 | Integers and fractions | The four operations with signs; kinds of numbers; squares, cubes and roots | `integer-steps` |
 | Exponents | The laws, zero and negative exponents, scientific notation | `exponent-stacks`, `exam-exponents-paper` |
 | Numeric and geometric patterns | The rule of a linear, quadratic or cubic pattern; T<sub>n</sub> | `pattern-builder`, `exam-patterns-tables` |

@@ -473,6 +473,52 @@ public static partial class LabTests
                 foreach (var (place, ab, bc, wide) in new[] { ("Place 1", one[1], one[1], w1), ("Place 2", two[1], two[2], w2) }) { b.Pick("place", place); b.Wait(0.05); var at = Pins(b); double S(string u, string v) => EuclidBoard.Length((at[u].x, at[u].y), (at[v].x, at[v].y)); double k = S("A", "B") / ab; Close(S("T", "A"), wide * k, 1e-6, "TA"); Close(S("B", "C"), bc * k, 1e-6, "BC"); Close(EuclidBoard.Angle((at["T"].x, at["T"].y), (at["B"].x, at["B"].y), (at["D"].x, at["D"].y)), 180, 1e-5, "one line"); }
             }
         });
+        yield return ("tile-rows: the shortest row, the longest tile and the numbers in the questions, found by trying", () =>
+        {
+            int Hcf(double a, double b) => Enumerable.Range(1, (int)Math.Min(a, b)).Last(k => a % k == 0 && b % k == 0); int Lcm(double a, double b) => Enumerable.Range(1, (int)b).Select(k => (int)a * k).First(v => v % b == 0);
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("tile-rows", seed); var e = b.E;
+                for (int round = 0; round < 4; round++)
+                {
+                    var n = NumbersList(e.Formula()); int want = round < 2 ? Lcm(n[0], n[1]) : Hcf(n[0], n[1]); if (round < 2) { if (2 * want / n[1] <= 15 && 2 * want / n[0] <= 15) { b.Set("up", 2 * want / n[0]); b.Set("low", 2 * want / n[1]); e.Record(); Is(e.Table.Rows.Count == round, "not the lowest"); } b.Set("up", want / n[0]); b.Set("low", want / n[1]); } else { b.Set("tile", 1); e.Record(); Is(e.Table.Rows.Count == round, "not the highest"); b.Set("tile", want); }
+                    b.Wait(0.05); e.Record(); Is(e.Table.Rows.Count == round + 1 && e.Table.Rows[round][2].Number == want, e.Message); if (round < 3) b.Press("next");
+                }
+                double M(string q) => double.Parse(b.Q(q).Reply.Model.Replace(" ", "")); var f = Regex.Matches(b.Q("HCF from prime factors").Ask.Split('.')[0], @"(\d+) = ([^`]+)").Cast<Match>().Select(m => (int.Parse(m.Groups[1].Value), Expr.Read(m.Groups[2].Value).Value)).ToArray(); Is(f.Length == 2 && f.All(t => t.Item1 == t.Item2), "prime factors"); Is(M("HCF from prime factors") == Hcf(f[0].Item1, f[1].Item1) && M("LCM from prime factors") == Lcm(f[0].Item1, f[1].Item1), "HCF and LCM");
+                var s1 = NumbersList(b.Q("A story that needs the LCM").Ask); Is(M("A story that needs the LCM") == Lcm(s1[0], s1[1]), "taxis"); var s2 = NumbersList(b.Q("A story that needs the HCF").Ask); Is(M("A story that needs the HCF") == Hcf(s2[0], s2[1]), "packs"); var s3 = NumbersList(b.Q("HCF and LCM together").Ask); double o = M("HCF and LCM together"); Is(Hcf(s3[2], o) == s3[0] && Lcm(s3[2], o) == s3[1], "both");
+            }
+        });
+        yield return ("share-and-rate: the shares and rates, calculated again from the words", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("share-and-rate", seed); var e = b.E; string Flat(string s) => s.Replace("\u00a0", "").Replace("\u2009", "").Replace("\u202f", ""); double[] In(string s) => Regex.Matches(Regex.Replace(Flat(s), @"(?<=\d) (?=\d{3})", ""), @"\d+").Cast<Match>().Select(m => double.Parse(m.Value)).ToArray();
+                for (int round = 0; round < 4; round++)
+                {
+                    var n = In(e.Message); if (round < 2) { b.Set("parts", n[2]); e.Record(); Is(n[2] == n[2] + n[3] || e.Table.Rows.Count == round, "the sum of the parts"); b.Set("parts", n[2] + n[3]); } else b.Set("much", n[1] / n[2] * n[3]); if (round == 3) b.Set("much", n[2] / n[1] * n[3]); b.Wait(0.05); e.Record(); Is(e.Table.Rows.Count == round + 1, e.Message);
+                    var answer = In(e.Table.Rows[round][2].Text); if (round < 2) Is(answer[0] + answer[1] == n[1] && answer[0] * n[3] == answer[1] * n[2], "shares"); if (round < 3) b.Press("next");
+                }
+                double M(string q) => double.Parse(b.Q(q).Reply.Model.Replace(" ", "")); double[] A(string q) => In(b.Q(q).Ask); var s = A("Share in a ratio"); Close(M("Share in a ratio"), s[0] * s[2] / (s[1] + s[2]), 1e-9, "Aisha"); s = A("The whole amount from one share"); Close(M("The whole amount from one share"), s[2] * (s[0] + s[1]) / s[1], 1e-9, "altogether"); s = A("Time from distance and speed"); Close(M("Time from distance and speed"), s[0] / s[1] * 60, 1e-9, "minutes"); s = A("More workers, less time"); Close(M("More workers, less time"), s[0] * s[1] / s[2], 1e-9, "days"); s = A("Exchange rate"); Close(M("Exchange rate") * s[0], s[1], 1e-9, "dollars");
+            }
+        });
+        yield return ("money-grows: the interest of each year, paid in year by year, and the questions worked out again", () =>
+        {
+            string Flat(string s) => Regex.Replace(s.Replace("\u00a0", "").Replace("\u2009", "").Replace("\u202f", ""), @"(?<=\d) (?=\d{3})", "").Replace(',', '.'); double[] In(string s) => Regex.Matches(Flat(s), @"\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            for (int seed = 1; seed <= 80; seed++)
+            {
+                var b = new Bench("money-grows", seed); var e = b.E; var f = In(e.Formula()); double p = f[0], i = f[1] / 100, a = p, c = p;
+                for (int k = 1; k <= 3; k++) { b.Set("payA", p * i); b.Set("payB", k == 1 ? 0 : p * i); e.Record(); Is(e.Table.Rows.Count == k - 1, "a wrong interest is not paid in"); b.Set("payB", c * i); e.Record(); Is(e.Table.Rows.Count == k, e.Message); a += p * i; c += c * i; b.Wait(3); Close(In(e.Readings[0].Value())[0], a, 0.5, "A"); Close(In(e.Readings[1].Value())[0], c, 0.5, "B"); }
+                double M(string q) => In(b.Q(q).Reply.Model)[0]; double[] A(string q) => In(b.Q(q).Ask); var n = A("Amount with simple interest"); double sum = n[0]; for (int k = 0; k < n[1]; k++) sum += n[0] * n[2] / 100; Close(M("Amount with simple interest"), sum, 0.005, "simple"); n = A("Months are not years"); Close(M("Months are not years"), n[0] * n[1] / 1200 * n[2], 0.005, "months"); n = A("Amount with compound interest"); sum = n[0]; for (int k = 0; k < n[2]; k++) sum += sum * n[1] / 100; Close(M("Amount with compound interest"), sum, 0.0051, "compound"); n = A("Find the rate"); Close(M("Find the rate"), 100 * n[1] / n[0] / n[2], 1e-9, "rate"); n = A("Buying on terms"); double all = n[0] * n[1] / 100 + n[2] * n[3]; Close(M("Buying on terms"), all, 1e-9, "terms"); Close(M("The price of waiting"), all - n[0], 1e-9, "more"); Is(all > n[0], "terms cost more");
+            }
+        });
+        yield return ("exam-money-sewing: every answer, worked out again from the words of the problem", () =>
+        {
+            string Flat(string s) => Regex.Replace(s.Replace("\u00a0", "").Replace("\u2009", "").Replace("\u202f", ""), @"(?<=\d) (?=\d{3})", "").Replace(',', '.'); double[] In(string s) => Regex.Matches(Flat(s), @"\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            for (int seed = 1; seed <= 150; seed++)
+            {
+                var b = new Bench("exam-money-sewing", seed); var p = ((ExamProblem)b.E).Problem; double M(string q) => In(b.Q(q).Reply.Model)[0]; var a = In(p[0]); var h = In(p[2]); var d = In(p[3]); var s = In(p[4]); Close(M("Share in a ratio"), a[2] * a[1] / (a[0] + a[1]), 1e-9, "Anna"); var r = b.Q("Simplify a ratio"); var two = In(r.Options[r.Right]); Is(two[0] * a[1] == two[1] * a[0] && Enumerable.Range(2, 9).All(k => two[0] % k != 0 || two[1] % k != 0), "the simplest ratio"); double terms = h[0] * h[1] / 100 + h[2] * h[3]; Close(M("Buying on terms"), terms, 1e-9, "terms"); Is(terms > h[0], "terms cost more"); Close(M("Exchange rate"), d[0] * d[1], 1e-9, "abroad"); double saved = s[0] * (1 + s[2] / 100) * (1 + s[2] / 100); Close(M("Amount with compound interest"), saved, 0.0051, "saved"); var yes = b.Q("Use your answer to decide"); Is(yes.Options[yes.Right].StartsWith("Yes") == saved >= h[0] && Math.Abs(saved - h[0]) > 1, "enough?"); var w = In(b.Q("Work with a rate").Ask); Close(M("Work with a rate"), w[2] / w[0] * w[1] / 60, 1e-9, "hours");
+            }
+        });
     }
 
     static double[] NumbersSigned(string text) => Regex.Matches(text.Replace('\u2212', '-'), @"(?<![\w)])-?\d+(\.\d+)?").Cast<Match>().Select(m => double.Parse(m.Value, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
