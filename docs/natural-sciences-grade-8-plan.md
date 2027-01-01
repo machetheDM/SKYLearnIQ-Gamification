@@ -125,8 +125,10 @@ Part A, physics and chemistry (the June exam and two thirds of November):
    *Built on 1 January 2027*: `investigation-trainer` (eight investigations), `words-matter` and `words-energy`.
 
 Part B, space: 10. **Solar System explorer** with the planet table and conditions for life. 11. **Galaxies, light years, telescopes and stars**.
+*Built on 1 January 2027* after the owner chose space next: `solar-system`, `life-on-earth`, `light-years`, `looking-into-space` and `words-space`.
+The planet values are those of the NASA planetary fact sheet, rounded.
 
 Part C, life: 12. **Food web builder**, with what happens when one organism goes. 13. **Photosynthesis and respiration** with the starch and
 lime water tests. 14. **Micro-organisms**. 15. The words drill and investigation trainer extended to Terms 1 and 4.
 
-Parts B and C need new models and a new kind of scene, which the Physical Sciences labs never had.
+Part C needs new models and a new kind of scene, which the Physical Sciences labs never had.

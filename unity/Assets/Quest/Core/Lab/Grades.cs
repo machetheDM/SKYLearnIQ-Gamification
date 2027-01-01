@@ -25,7 +25,8 @@ namespace Quest.Lab
         public static readonly string[] Grade8Topics =
         {
             "Atoms and the periodic table", "Particle model of matter", "Chemical reactions", "Static electricity",
-            "Energy transfer in electrical systems", "Series and parallel circuits", "Visible light", "Investigations and revision"
+            "Energy transfer in electrical systems", "Series and parallel circuits", "Visible light", "The Solar System", "Beyond the Solar System",
+            "Looking into space", "Investigations and revision"
         };
 
         /// <summary>The topics of a grade that has its own shelf, in the order of its year.</summary>

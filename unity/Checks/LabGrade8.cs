@@ -164,11 +164,31 @@ public static partial class LabTests
         });
         yield return ("grade 8 words: every word has one meaning, and every round can be finished", () =>
         {
-            foreach (var id in new[] { "words-matter", "words-energy" })
+            foreach (var id in new[] { "words-matter", "words-energy", "words-space" })
             {
                 var b = new Bench(id, 3); var e = (Grade8Words)b.E; var all = Enumerable.Range(0, e.GroupCount).SelectMany(g => e.Words(g)).ToArray(); Is(all.Select(w => w.word).Distinct().Count() == all.Length && all.Select(w => w.meaning).Distinct().Count() == all.Length, "no word twice"); Is(b.AnswerAll() == b.E.Total, "full marks");
                 for (int g = 0; g < e.GroupCount; g++) for (int r = 0; r < 4; r++) { e.Make(g); WalkTrail(b, e.Trail, $"{id} {g}"); }
             }
+        });
+        yield return ("solar-system: the table is in order, the year grows with the distance, and every round can be finished", () =>
+        {
+            var all = SolarSystem.All; for (int i = 1; i < 8; i++) Is(all[i].Away > all[i - 1].Away && all[i].Days > all[i - 1].Days, all[i].Name); foreach (var p in all) Close(Math.Pow(p.Years, 2), Math.Pow(p.Away / 149.6, 3), 0.03 * Math.Pow(p.Years, 2), "Kepler's third law: " + p.Name);
+            var b = new Bench("solar-system", 3); var e = (SolarSystem)b.E; foreach (var p in all.Take(5)) b.Pick("look", p.Name).Wait(0.2).Record(); Is(b.E.Table.Rows.Count == 5, "five planets"); foreach (var o in new[] { "Asteroid belt", "Pluto", "Comet" }) { b.Pick("look", o).Wait(0.2); b.E.Record(); } Is(b.E.Table.Rows.Count == 5, "only planets"); Is(b.AnswerAll() == b.E.Total, "full marks");
+            b.Pick("kind", SolarSystem.Kinds[1]); for (int k = 0; k < 8; k++) { e.Scan(k); WalkTrail(b, e.Trail, "table " + k); } b.Pick("kind", SolarSystem.Kinds[2]); for (int k = 0; k < 4; k++) { e.Make(k); WalkTrail(b, e.Trail, "solar " + k); }
+        });
+        yield return ("life-on-earth: the temperatures fit the real planets, and only a planet like the Earth has life", () =>
+        {
+            Close(LifeZone.Warmth(1, 1), 15, 1, "Earth"); Close(LifeZone.Warmth(0.723, 2), 464, 2, "Venus"); Close(LifeZone.Warmth(1.524, 0), -65, 3, "Mars"); Is(LifeZone.Life(1, 1) && !LifeZone.Life(1, 0) && !LifeZone.Life(1, 2) && !LifeZone.Life(1.3, 1) && !LifeZone.Life(0.5, 1), "life");
+            var b = new Bench("life-on-earth", 3); var e = (LifeZone)b.E; b.Wait(0.2).Record().Set("away", 1.5).Record().Set("away", 0.5).Record().Set("away", 1).Pick("air", LifeZone.Airs[0]).Record(); Is(string.Join(" ", b.E.Table.Rows.Select(r => r[4].Text)) == "Possible No No No", "table"); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", LifeZone.Kinds[1]); for (int k = 0; k < 3; k++) { e.Make(k); WalkTrail(b, e.Trail, "life " + k); }
+        });
+        yield return ("light-years: every beam arrives, and the light year is a distance", () =>
+        {
+            var b = new Bench("light-years", 3); var e = (LightYears)b.E; foreach (var g in LightYears.All) { b.Pick("goal", g.Name).Press("send").Wait(4.2); Is(e.There && e.Message.Contains(g.Time), e.Message); } b.Pick("kind", LightYears.Kinds[1]).Wait(1).Pick("side", "From the side").Wait(1); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", LightYears.Kinds[2]); for (int k = 0; k < 3; k++) { e.Make(k); WalkTrail(b, e.Trail, "light years " + k); b.Wait(1); }
+        });
+        yield return ("looking-into-space: only the radio telescope works under clouds, and the flag finds south", () =>
+        {
+            var b = new Bench("looking-into-space", 3); var e = (LookingIntoSpace)b.E; foreach (var t in LookingIntoSpace.Types) foreach (var s in LookingIntoSpace.Skies) { b.Pick("type", t).Pick("sky", s).Wait(0.1); Is(e.Works == (s == LookingIntoSpace.Skies[0] || t == LookingIntoSpace.Types[2]), t + " " + s); }
+            b.Pick("kind", LookingIntoSpace.Kinds[1]); for (int n = 0; n < 20; n++) { b.Press("south"); Is(!e.Found, "the flag starts at the wrong place"); b.Set("mark", e.South).Press("south").Wait(0.1); Is(e.Found, e.Message); b.Press("night"); } Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", LookingIntoSpace.Kinds[2]); for (int k = 0; k < 3; k++) { e.Make(k); WalkTrail(b, e.Trail, "looking " + k); b.Wait(0.5); }
         });
     }
 }

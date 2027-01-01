@@ -152,3 +152,8 @@ These were built for the Grade 8 lab and stand on its shelf only (see `docs/natu
 | Reactants and products, atoms rearranged, word equations, chemical and physical change | `atoms-rearranged` |
 | Variables, fair test, table, line or bar graph and conclusion, in eight investigations | `investigation-trainer` |
 | The words of Term 2 and of Term 3, in both directions | `words-matter`, `words-energy` |
+| The planets in order, inner and outer planets, asteroids, comets and dwarf planets, the planet table, the Sun | `solar-system` |
+| Conditions for life on Earth: distance from the Sun, liquid water, the atmosphere and the ozone layer | `life-on-earth` |
+| The light year, the nearest stars, the Milky Way and the place of the Sun in it | `light-years` |
+| Refracting, reflecting and radio telescopes, SALT, MeerKAT and the SKA, constellations, finding south | `looking-into-space` |
+| The words of Term 4, in both directions | `words-space` |

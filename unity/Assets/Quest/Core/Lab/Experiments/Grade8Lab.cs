@@ -12,7 +12,8 @@ namespace Quest.Lab
             () => new AtomBuilder(), () => new ElementCompoundMixture(),
             () => new DensityFloat(), () => new ExpansionPressure(),
             () => new StaticBalloon(), () => new CurrentEffects(),
-            () => new AtomsRearranged(), () => new InvestigationTrainer(), () => new WordsMatter(), () => new WordsEnergy()
+            () => new AtomsRearranged(), () => new InvestigationTrainer(), () => new WordsMatter(), () => new WordsEnergy(),
+            () => new SolarSystem(), () => new LifeZone(), () => new LightYears(), () => new LookingIntoSpace(), () => new WordsSpace()
         };
     }
 }
