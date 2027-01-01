@@ -96,6 +96,27 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > a * 0.05, $"{q.Concept}: {sl.Code} {sl.Value()} vs {a}"); }
             }
         });
+        yield return ("water-of-crystallisation: heating to constant mass gives x = 5, stopping early gives less, and the numbers are sound", () =>
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var b = new Bench("water-of-crystallisation", seed); var e = (WaterOfCrystallisation)b.E;
+                b.Press("weigh").Record(); b.Press("add").Press("weigh").Record();
+                var rows = e.Table.Rows; double mDish = rows[0][2].Number, mFull = rows[1][2].Number;
+                double last = mFull, early = double.NaN;
+                for (int i = 0; i < 12; i++)
+                {
+                    b.Press("heat").Until(() => e.Readings.Count() > 0 && e.Heated >= i + 1 && e.Message.StartsWith("The dish has cooled")); b.Press("weigh").Record();
+                    double m = e.Table.Rows.Last()[2].Number; Is(m <= last + 0.011, "the mass never goes up"); if (i == 1) early = m;
+                    if (Math.Abs(m - last) <= 0.01 && i > 2) { last = m; break; } last = m;
+                }
+                double nWater = (mFull - last) / 18, nSalt = (last - mDish) / 160;
+                Is(Math.Abs(nWater / nSalt - 5) < 0.35, $"x from constant mass is near 5: {nWater / nSalt}");
+                double xEarly = ((mFull - early) / 18) / ((early - mDish) / 160); Is(xEarly < nWater / nSalt - 0.3, $"stopping after 2 min gives a smaller x: {xEarly}");
+                Is(b.AnswerAll() == b.E.Total, "full marks");
+                foreach (var q in b.E.Questions.Where(q => q.IsNumber)) { double a = q.Answer(); foreach (var sl in q.Slips) Is(Math.Abs(sl.Value() - a) > Math.Abs(a) * 0.05, $"{q.Concept}: {sl.Code}"); }
+            }
+        });
 
     }
 }

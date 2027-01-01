@@ -139,3 +139,4 @@ These were built for the Grade 10 lab (see `docs/physical-sciences-grade-10-plan
 | --- | --- |
 | Position–time, velocity–time and acceleration–time graphs of a trolley; gradient and area (the Grade 10 formal practical) | `trolley-recreate-graph` |
 | Equations of motion on a flat road: one car catches another, stopping distance with a reaction time, who is ahead | `motion-two-vehicles` |
+| Water of crystallisation of CuSO₄·xH₂O (the Grade 10 formal practical); percentage composition, atoms in a mass, mass of a hydrate for a solution | `water-of-crystallisation` |
