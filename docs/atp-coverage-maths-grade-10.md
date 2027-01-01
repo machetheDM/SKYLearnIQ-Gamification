@@ -20,7 +20,16 @@ Lines that no item covers yet say "not built yet".
 
 ### Exponents, equations and inequalities, number patterns, functions
 
-Not built yet.
+| Concept | Where |
+| --- | --- |
+| Linear equations, also with fractions | `taxi-fare-equations` |
+| Quadratic equations by factorising | `taxi-fare-equations` |
+| Literal equations: changing the subject of a formula | `taxi-fare-equations` |
+| Exponential equations with the same base; a rational exponent | `taxi-fare-equations` |
+| Two linear equations solved simultaneously, as two lines that cross | `taxi-fare-equations` |
+| Linear inequalities: turning the sign, interval notation, counting integers | `taxi-fare-equations` |
+| The laws of exponents on their own | not built yet |
+| Number patterns, functions and graphs | not built yet |
 
 ### Finance and growth
 
