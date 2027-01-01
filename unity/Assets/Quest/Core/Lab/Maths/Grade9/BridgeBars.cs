@@ -6,7 +6,7 @@ using R = Quest.Lab.Grade9Reason;
 namespace Quest.Lab
 {
     /// <summary>
-    /// The side of a steel footbridge: two level beams AB || CD, and sloping bars. P and R are on CD, Q and S are on AB, and QP = QR. Parallel lines, an isosceles
+    /// The side of a wooden footbridge: two level beams AB || CD, and sloping bars. P and R are on CD, Q and S are on AB, and QP = QR. Parallel lines, an isosceles
     /// triangle, the exterior angle, an equation in x and the slope that makes the triangle equilateral. The learner can change the slope of QP and QR.
     /// </summary>
     public class BridgeBars : MathsProblem
@@ -22,7 +22,7 @@ namespace Quest.Lab
         public override string Aim => "Find angles on parallel lines and in triangles, with a reason for each step, and solve an equation from two angles.";
         public override string[] Problem => new[]
         {
-            "The side of a steel footbridge has two level beams, AB and CD, and sloping bars between them. The scene shows it from the front.",
+            "The side of a wooden footbridge has two level beams, AB and CD, and sloping bars between them. The scene shows it from the front.",
             "`AB || CD`. Q and S are on AB, and P and R are on CD. The bars QP and QR have the same length.",
             $"`B hat(Q) R = {slope}°`, `Q hat(S) R = {One}` and `S hat(R) D = {Two}`."
         };
@@ -47,7 +47,7 @@ namespace Quest.Lab
             Ask(); Read("`B hat(Q) R`", () => $"{Num(lean.Value, 0)}°"); ReadAfter(sizes, "`P hat(Q) R`", () => $"{Num(180 - 2 * lean.Value, 0)}°"); ReadAfter(equation, "`x`", () => $"{x}°");
             Formula = () => about == 4 ? $"`Q hat(S) R = {One}`, `S hat(R) D = {Two}`" : "`AB || CD`, `QP = QR`"; Message = Free;
         }
-        string Free => "Look for the letters Z and F between the two beams. The small strokes show the bars that are equally long.";
+        string Free => "Look for the letter Z between the two beams. The small strokes show the bars that are equally long.";
         Action Look(int question, string say) => () => { about = question; lean.Value = slope; Message = say; };
 
         protected override void Pose(double dt)
@@ -79,7 +79,7 @@ namespace Quest.Lab
                         new Gap($"{peak}°", $"{slope}°", $"{180 - slope}°") { Help = "Take both equal angles away from 180°." }, new Gap(R.Sum, R.Line, R.Exterior) { Help = "You used all three angles of the triangle." }
                     }
                 },
-                Why = "One mark is for each size and one for each reason. In an exam, a size without its reason often loses a mark.", Show = Look(2, $"Start at the blue angle of {slope}°. Go along the bar QR to the beam CD.")
+                Why = "Each size earns a mark, and so does each reason. In an exam, a size without its reason often loses a mark.", Show = Look(2, $"Start at the blue angle of {slope}°. Go along the bar QR to the beam CD.")
             });
             Questions.Add(outside = new Question
             {

@@ -199,7 +199,7 @@ namespace Quest.Lab
                         new Gap(R.Line, R.VertOpp, R.Sum) { Help = "These two angles lie next to each other at H." }
                     }
                 },
-                Why = "Each step needs its own reason. In an exam, a right size without a reason loses a mark.", Show = Look(View.Chain, $"The red angle is {size}°. Go on from it, one step at a time.")
+                Why = "Each step needs its own reason. In an exam, a right size without a reason often loses a mark.", Show = Look(View.Chain, $"The red angle is {size}°. Go on from it, one step at a time.")
             });
             string alt = R.Alt(Lines), co = R.CoInt(Lines);
             Questions.Add(new Question
