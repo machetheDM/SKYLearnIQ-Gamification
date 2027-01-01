@@ -129,6 +129,12 @@ These were built for the Grade 9 lab (see `docs/natural-sciences-grade-9-plan.md
 | --- | --- |
 | Series and parallel circuits: predict the meters and the brightness when one thing changes, and give the cause | `ns9-circuit-predictor` |
 | Draw the circuit diagram of a real circuit, with the symbols and the places of the meters | `ns9-circuit-drawer` |
+| What affects the resistance of a wire: length and thickness, the variables, the graph and the conclusion | `ns9-resistance-graph` |
+| Cost of electrical power: watts to kilowatts, the cost, how long a voucher lasts, what a better bulb saves | `ns9-electricity-bill` |
+| Contact and field forces, their names, and force pairs | `ns9-force-sorter` |
+| Mass, weight and gravity on Earth, the Moon and Mars; w = m × g both ways | `ns9-mass-weight` |
+| Magnetic poles and the field lines of one and two magnets | `ns9-magnet-field` |
+| Charge by rubbing, attraction of neutral paper, lightning step by step and safety | `ns9-lightning` |
 
 ## In the lab, but not asked by the ATP
 

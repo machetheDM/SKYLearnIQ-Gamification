@@ -9,7 +9,8 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new Ns9CircuitPredictor(), () => new Ns9CircuitDrawer()
+            () => new Ns9CircuitPredictor(), () => new Ns9CircuitDrawer(), () => new Ns9ResistanceGraph(), () => new Ns9ElectricityBill(),
+            () => new Ns9ForceSorter(), () => new Ns9MassWeight(), () => new Ns9MagnetField(), () => new Ns9Lightning()
         };
     }
 
@@ -128,5 +129,17 @@ namespace Quest.Lab
 
         public static Question Order(string concept, int marks, string ask, string why, string[] lines, params string[] extra) =>
             new Question { Concept = concept, Marks = marks, Ask = ask, Why = why, Steps = new Steps { Lines = lines, Extra = extra } };
+    }
+
+    /// <summary>Small things that several Grade 9 scenes draw.</summary>
+    static class Ns9Draw
+    {
+        /// <summary>Plus signs, in one surface that faces the viewer.</summary>
+        public static Shape Pluses(Shape s, IEnumerable<V3> at, double size) => s.Strips(at.SelectMany(p => new[] { (p - new V3(size / 2, 0, 0), p + new V3(size / 2, 0, 0)), (p - new V3(0, size / 2, 0), p + new V3(0, size / 2, 0)) }), size * 0.3, new V3(0, 0, -1));
+        public static Shape Minuses(Shape s, IEnumerable<V3> at, double size) => s.Strips(at.Select(p => (p - new V3(size / 2, 0, 0), p + new V3(size / 2, 0, 0))), size * 0.3, new V3(0, 0, -1));
+        /// <summary>A box from its middle and its size.</summary>
+        public static (V3, V3) Box(double x, double y, double z, double wide, double high, double deep) => (new V3(x - wide / 2, y - high / 2, z - deep / 2), new V3(x + wide / 2, y + high / 2, z + deep / 2));
+        /// <summary>The same words with a small first letter.</summary>
+        public static string Low(string s) => s.Length == 0 ? s : char.ToLower(s[0]) + s.Substring(1);
     }
 }

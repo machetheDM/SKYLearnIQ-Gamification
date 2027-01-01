@@ -73,5 +73,69 @@ public static partial class LabTests
                 }
             }
         });
+        yield return ("ns9-resistance-graph: the given wire matches, every other one gives a hint, and the variable and conclusion are marked", () =>
+        {
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var b = new Bench("ns9-resistance-graph", seed); var e = (Ns9ResistanceGraph)b.E; string[] id = { "stuff", "thick", "length" };
+                for (int round = 0; round < 6; round++)
+                {
+                    var t = e.Target; var free = Enumerable.Range(0, 3).Where(i => e.Free[i]).ToArray();
+                    void Put(int k, int o) => b.Pick(id[k], e.Controls.OfType<LabChoice>().First(c => c.Id == id[k]).Options[o]);
+                    foreach (int f in free)
+                    {
+                        foreach (int g in free) Put(g, g == f ? 1 - t[g] : t[g]);
+                        b.Press("draw").Until(() => !e.Running, 8); Is(!e.Matched && e.Message.Contains("You need a wire with"), e.Message);
+                    }
+                    foreach (int g in free) Put(g, t[g]); b.Press("draw").Until(() => !e.Running, 8); Is(e.Matched, e.Message);
+                    b.Pick("independent", Ns9ResistanceGraph.Independents[2]).Pick("conclusion", Ns9ResistanceGraph.Conclusions[0]); e.Record(); Is(e.Message.Contains("dependent variable"), e.Message);
+                    b.Pick("independent", Ns9ResistanceGraph.Independents[e.GraphKind]).Pick("conclusion", Ns9ResistanceGraph.Conclusions[e.GraphKind * 2 + 1]); int n = e.Table.Rows.Count; e.Record(); Is(e.Table.Rows.Count == n, "a wrong conclusion is not recorded");
+                    b.Pick("conclusion", Ns9ResistanceGraph.Conclusions[e.GraphKind * 2]).Record().Press("next");
+                }
+            }
+            var w = new Ns9ResistanceGraph.Setup(0, new[] { 0, 0, 1 }); Close(w.R(100), 15.56, 0.02, "1 m of thin nichrome"); Close(w.R(50) * 2, w.R(100), 1e-9, "R is proportional to length");
+            var d = new Ns9ResistanceGraph.Setup(1, new[] { 1, 0, 1 }); Close(d.R(0.4) * 4, d.R(0.2), 1e-9, "twice as thick has a quarter of the resistance");
+        });
+        yield return ("ns9-electricity-bill: every kind of sum gives power × time × price, and every slip has its help", () =>
+        {
+            for (int seed = 1; seed <= 15; seed++)
+            {
+                var b = new Bench("ns9-electricity-bill", seed); var e = (Ns9ElectricityBill)b.E;
+                foreach (var k in Ns9ElectricityBill.Kinds)
+                {
+                    b.Pick("kind", k); var p = e.Now; double kw = p.What.Watts / 1000.0;
+                    if (p.Kind == 0) Close(p.Answer, kw * p.Hours * p.Days * p.Price, 0.006, "the cost"); else if (p.Kind == 1) Close(p.Answer * kw * p.Price, p.Voucher, 0.006, "the voucher"); else Close(p.Answer, 0.05 * p.Hours * 30 * p.Price, 0.006, "the saving");
+                    Steps9(b, e.Steps); Is(e.Message.Contains(p.Kind == 1 ? "lasts" : Ns9ElectricityBill.Rand(p.Answer)), e.Message); b.Wait(5); b.Press("new"); Solve9(b, e.Steps);
+                }
+                Is(e.Solved == 6, "six problems solved");
+            }
+        });
+        yield return ("ns9-force-sorter: seven pictures, each with its force, its kind and its pair", () =>
+        {
+            var b = new Bench("ns9-force-sorter", 3); var e = (Ns9ForceSorter)b.E;
+            for (int i = 0; i < Ns9ForceSorter.Cases.Length; i++) { Is(e.Steps.All[1].Right == (e.Now.Field ? 1 : 0), e.Now.Name); Steps9(b, e.Steps); b.Wait(2); b.Press("next"); }
+            Is(e.Solved == 7 && Ns9ForceSorter.Cases.Count(c => c.Field) == 3, "three field forces");
+        });
+        yield return ("ns9-mass-weight: the mass stays, the weight is m × g, and the jump is the highest on the Moon", () =>
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var b = new Bench("ns9-mass-weight", seed); var e = (Ns9MassWeight)b.E; var high = new double[3];
+                for (int i = 0; i < 3; i++) { if (i > 0) b.Pick("place", Ns9MassWeight.Places[i]); Close(e.Weight, 50 * Ns9MassWeight.G[i], 1e-9, "the weight"); Is(b.Read("Mass") == "50 kg", b.Read("Mass")); b.Press("jump"); for (double t = 0; t < 4; t += 0.02) { e.Step(0.02); high[i] = Math.Max(high[i], e.Scene.Props.First(p => p.Model.Name == "Learner").At.Y); } b.Record(); }
+                Is(high[1] > high[2] && high[2] > high[0] && high[0] > 0.3, "the jumps: " + string.Join(", ", high));
+                b.Pick("mode", "Calculate"); for (int k = 0; k < 4; k++) { Is(b.Read("Weight") == "?", "the weight is hidden"); double sum = e.Sum; Steps9(b, e.Steps); Close(sum, k % 2 == 0 ? e.Weight : e.Weight / Ns9MassWeight.G[Array.IndexOf(Ns9MassWeight.Places, e.Controls.OfType<LabChoice>().First(c => c.Id == "place").Picked)], 1e-9, "the sum"); b.Press("new"); }
+            }
+        });
+        yield return ("ns9-magnet-field: lines leave the north pole, unlike poles pull and like poles push, and the field is zero between like poles", () =>
+        {
+            Is(Ns9MagnetField.Field(0, 1, new V3(0, 1, 0)).X > 0, "above one magnet with N on the left, the field points right, to S"); Is(Ns9MagnetField.Field(0, 1, new V3(-1.5, 0, 0)).X < 0, "the field leaves N");
+            Is(Ns9MagnetField.Field(1, 1.5, V3.Zero).X > 0.5, "from N across to S"); foreach (int w in new[] { 2, 3 }) Close(Ns9MagnetField.Field(w, 1.5, V3.Zero).Length, 0, 1e-9, "no field in the middle");
+            var b = new Bench("ns9-magnet-field", 2); var e = (Ns9MagnetField)b.E;
+            for (int w = 0; w < 4; w++) { Is(e.Way == w, "the arrangement"); double g = e.GapNow; Steps9(b, e.Steps); b.Wait(8); if (w > 0) Is(e.GapNow < g == (w == 1), $"way {w}: the gap goes from {g} to {e.GapNow}"); Is(e.Scene.Shapes[1].Visible && e.Scene.Shapes[1].Triangles.Length > 300, "the lines are drawn"); b.Press("next"); }
+        });
+        yield return ("ns9-lightning: both stories can be told link by link", () =>
+        {
+            var b = new Bench("ns9-lightning", 5); var e = (Ns9Lightning)b.E; Steps9(b, e.Steps); b.Wait(4); b.Press("other"); Steps9(b, e.Steps); b.Wait(4); Is(e.Solved == 2, "both are done"); b.Press("again"); Is(!e.Steps.Finished, "start again");
+        });
     }
 }
