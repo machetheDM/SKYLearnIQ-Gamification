@@ -63,6 +63,7 @@ public static partial class LabTests
             var n = Nums(string.Join(" ", ((ExamProblem)b.E).Problem).Replace("\u00a0", " ").Replace("Grade 8, Grade 9 and Grade 10", "")); double pies = n[0], juices = n[1], profit = n[2]; var a = b.Q("Simplify a ratio").Reply.Model.Split(':').Select(double.Parse).ToArray(); Close(a[0] * juices, a[1] * pies, 1e-9, "ratio");
             double x = Ans(b, "Share in a ratio"); Close(x / n[5] * (n[3] + n[4] + n[5]), profit, 1e-9, "profit"); double cash = n[6]; Close(Ans(b, "Price after a discount"), cash / 100 * (100 - n[7]), 1e-6, "cash"); double hp = cash / 100 * n[8]; for (int i = 0; i < n[10]; i++) hp += n[11]; Close(Ans(b, "Hire purchase price"), hp, 1e-6, "hp"); Close(Ans(b, "Percentage increase"), hp / cash * 100 - 100, 0.0501, "increase");
             var wrong = new Bench("exam-g8-tuck-shop", b.E.Seed); double mine = hp + 120; wrong.E.Questions[3].Type(mine.ToString()); wrong.E.Questions[3].Type(mine.ToString()); wrong.E.Questions[4].Type(Exact.Fixed(mine / cash * 100 - 100, 1)); Is(wrong.E.Questions[4].Got == 3, "marks for the learner's own amount");
+            { var w = Given(b, "Price before the discount"); double old = Ans(b, "Price before the discount"); Close(old - old * w[0] / 100, w[1], 1e-6, "the sale price"); }
         }));
         yield return ("exam-g8-school-trip: the answers", () => Seeds("exam-g8-school-trip", 200, b =>
         {
@@ -85,6 +86,7 @@ public static partial class LabTests
             var given = Nums(((ExamProblem)b.E).Problem[1]); var count = new double[5]; for (int n = 1; n <= 4; n++) { b.Set("n", n).Wait(0.05); count[n] = b.E.Scene.Shapes.Where(s => s.Visible && (s.Colour == "CBD5E1" || s.Colour == "F2B35B")).Sum(s => s.Triangles.Length / 3) / 18.0; } for (int i = 0; i < 3; i++) Close(count[i + 1], given[i * 2 + 1], 1e-9, "slabs for " + (i + 1));
             var g = b.Q("Complete a table").Gaps; Close(double.Parse(g.All[0].Options[g.All[0].Right]), count[4], 1e-9, "table"); var rule = Expr.Read(b.Q("The general term").Reply.Model); for (int n = 1; n <= 4; n++) Close(rule.At(_ => n), count[n], 1e-9, "rule"); Close(double.Parse(g.All[1].Options[g.All[1].Right]), rule.At(_ => 5), 1e-9, "table 5");
             Close(rule.At(_ => Given(b, "Use the rule for a far term")[0]), Ans(b, "Use the rule for a far term"), 1e-9, "far"); double slabs = Given(b, "Which term")[0]; Close(rule.At(_ => Ans(b, "Which term")), slabs, 1e-9, "which"); var q = Given(b, "Cost of the slabs"); Close(Ans(b, "Cost of the slabs") / q[0], slabs, 1e-6, "cost");
+            { double have = Given(b, "Slabs that are left over")[0]; int beds = 0; while (rule.At(_ => beds + 1) <= have) beds++; Close(Ans(b, "Slabs that are left over"), have - rule.At(_ => beds), 1e-9, "left over"); Is(Ans(b, "Slabs that are left over") > 0, "some are left"); }
         }));
         yield return ("g8-zero-pairs: the counters give the answers", () => Seeds("g8-zero-pairs", 150, b =>
         {
@@ -104,6 +106,7 @@ public static partial class LabTests
         {
             var p = ((ExamProblem)b.E).Problem; double top = Nums(p[0])[0], speed = Nums(p[1])[0]; var q = Given(b, "Subtract a negative number"); double y = top; int m = 0; while (y > q[0]) { y--; m++; } Close(Ans(b, "Subtract a negative number"), m, 1e-9, "metres"); q = Given(b, "Integers and a rate"); y = top; for (int s = 0; s < q[0]; s++) y -= speed; Close(Ans(b, "Integers and a rate"), y, 1e-9, "height"); Is(p[0].Contains($"`{y}`"), "it stops at a level");
             foreach (var c in new[] { "Order of operations with integers", "Roots and powers together" }) Close(Expr.Read(b.Q(c).Ask.Split('`')[1]).Value, Ans(b, c), 1e-9, c); var o = b.Q("Order integers"); var list = Nums(o.Options[o.Right]); Is(list.Zip(list.Skip(1), (u, v) => u < v).All(x => x) && list.Count == 4, "order");
+            { var n = Given(b, "Two integers from a product and a sum"); var fits = Enumerable.Range(-200, 401).Where(k => k * (n[1] - k) == n[0]).ToArray(); Is(fits.Length == 2, "one pair fits"); Close(Ans(b, "Two integers from a product and a sum"), fits[0], 0, "the smaller one"); }
         }));
         yield return ("g8-equal-pieces: the tasks by search, and the answers", () => Seeds("g8-equal-pieces", 150, b =>
         {
@@ -119,6 +122,7 @@ public static partial class LabTests
         {
             var p = ((ExamProblem)b.E).Problem; var n = Nums(p[0]); var d = Nums(p[1]); int best = Enumerable.Range(1, 60).Last(k => n[0] % k == 0 && n[1] % k == 0); Close(Ans(b, "Highest common factor"), best, 0, "parcels"); Close(Ans(b, "Share equally") * best, n[1], 1e-9, "oranges"); Close(Ans(b, "Lowest common multiple"), Enumerable.Range(1, 999).First(k => k % d[0] == 0 && k % d[1] == 0), 0, "days");
             b.Set("p", best).Wait(0.05); Is(b.Read("Apples left") == "0" && b.Read("Oranges left") == "0", "nothing left"); var q = b.Q("Prime numbers"); for (int i = 0; i < 4; i++) { int v = int.Parse(q.Options[i]); Is(Enumerable.Range(2, v - 2).All(k => v % k != 0) == (i != q.Right), v + ""); } Close(Expr.Read(b.Q("Order of operations").Ask.Split('`')[1]).Value, Ans(b, "Order of operations"), 1e-9, "order");
+            { var w = Given(b, "A number from its HCF and LCM"); var fits = Enumerable.Range(1, 999).Where(k => Enumerable.Range(1, 999).Last(m => k % m == 0 && w[2] % m == 0) == w[0] && Enumerable.Range(1, 999).FirstOrDefault(m => m % k == 0 && m % w[2] == 0) == w[1]).ToArray(); Is(fits.Length == 1, "one number fits"); Close(Ans(b, "A number from its HCF and LCM"), fits[0], 0, "the other number"); }
         }));
         yield return ("g8-slab-of-slab: the dark part, and the answers", () => Seeds("g8-slab-of-slab", 150, b =>
         {

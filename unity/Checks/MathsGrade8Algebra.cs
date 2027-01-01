@@ -32,6 +32,7 @@ public static partial class LabTests
         yield return ("exam-g8-space-numbers: the answers", () => Seeds("exam-g8-space-numbers", 200, b =>
         {
             var p = Nums(((ExamProblem)b.E).Problem[0]); Close(Science(b.Q("Write in scientific notation").Reply.Model), p[0], 1e-3, "Ada"); Close(Science(b.Q("Scientific notation in a story").Reply.Model), p[0] * p[1], 1e-3, "Bheki"); Is(Science(b.Q("Scientific notation in a story").Reply.Model.Split('*')[0]) < 10, "form"); Equal(b, "Multiply and divide powers", "Power of a product"); Close(Expr.Read(Inside(b, "The exponent 0")).Value, Ans(b, "The exponent 0"), 1e-9, "zero"); Done8(b);
+            { var side = Inside(b, "Powers with different bases").Split('='); double n = Ans(b, "Powers with different bases"); Close(Expr.Read(side[0]).Value, Math.Pow(Expr.Read(side[1].Split('^')[0]).Value, n), 1e-6, "powers"); }
         }));
         yield return ("g8-expression-tiles: three floors, and the answers", () => Seeds("g8-expression-tiles", 200, b =>
         {
@@ -43,6 +44,7 @@ public static partial class LabTests
             var t = string.Join(" ", ((ExamProblem)b.E).Problem).Split('`'); Func<string, double, double> v = (s, x) => Expr.Read(s).At(_ => x); double shed = Nums(t[6])[0];
             foreach (double x in new[] { 2.0, 3.5 }) { double l = v(t[1], x), w = v(t[3], x), s = v(t[5], x) * shed; Is(v(t[5], x) < w && shed < l, "the shed fits"); Close(v(b.Q("Perimeter as an expression").Reply.Model, x), l + w + l + w, 1e-9, "perimeter"); Close(v(b.Q("Area as an expression").Reply.Model, x), l * w, 1e-9, "area"); Close(v(b.Q("Subtract expressions").Reply.Model, x), l * w - s, 1e-9, "without the shed"); }
             Close(ValueAt(Inside(b, "Divide by a monomial", 1), 1.7), ValueAt(b.Q("Divide by a monomial").Reply.Model, 1.7), 1e-9, "length"); double x0 = Given(b, "Value of an expression").Last(); Close(Ans(b, "Value of an expression"), v(t[1], x0) * v(t[3], x0) - v(t[5], x0) * shed, 1e-9, "value"); Done8(b);
+            { double round = Given(b, "A length from the perimeter").Last(), x1 = 0; while (2 * (v(t[1], x1) + v(t[3], x1)) < round) x1++; Close(2 * (v(t[1], x1) + v(t[3], x1)), round, 1e-9, "a whole x"); Close(Ans(b, "A length from the perimeter"), v(t[1], x1), 1e-9, "the length"); }
         }));
         yield return ("exam-g8-term-towers: the answers", () => Seeds("exam-g8-term-towers", 200, b =>
         {
@@ -70,6 +72,7 @@ public static partial class LabTests
         yield return ("exam-g8-fence-equation: the answers", () => Seeds("exam-g8-fence-equation", 200, b =>
         {
             var p = Nums(((ExamProblem)b.E).Problem[0]); double w = Ans(b, "Solve the equation of a story"); Close(w + w + (w + p[0]) + (w + p[0]), p[1], 1e-9, "fence"); var r = b.Q("Words to an equation").Reply; Is(r.Judge($"{p[1]} = 4x + {2 * p[0]}").Is == Judged.Right, "another form"); Is(r.Judge($"x = {w}").Is != Judged.Right, "only the solution isn't the equation"); Solves(b, "Letters on both sides", "Equation with a fraction", "The letter as an exponent"); Done8(b);
+            { var n = Given(b, "An equation from ages"); double son = Ans(b, "An equation from ages"); Close(n[0] * son + n[1], n[2] * (son + n[1]), 1e-9, "ages"); Is(son * n[0] >= son + 15 && son * n[0] <= 60, $"a mother of {n[0] * son} and a son of {son}"); }
         }));
         yield return ("g8-number-machine: three rules, and the answers", () => Seeds("g8-number-machine", 200, b =>
         {
@@ -94,6 +97,7 @@ public static partial class LabTests
         {
             string rule = ((ExamProblem)b.E).Problem[0].Split('`')[1].Split('=')[1]; double f(double x) => Expr.Read(rule).At(_ => x); var q = b.Q("Plot points"); Is(q.Check().Is != Judged.Right, "not yet"); for (int i = 0; i < 5; i++) b.Set("y" + i, f(i - 2)); Is(q.Check().Is == Judged.Right, "plotted"); b.Set("y4", f(2) + 1); Is(q.Check().Help.Contains("4 of 5"), q.Check().Help);
             var gaps = b.Q("Complete a table").Gaps.All; for (int i = 0; i < 3; i++) Close(Expr.Read(gaps[i].Options[gaps[i].Right].Trim('`')).Value, f(2 * i - 2), 1e-9, "table"); Close(f(Ans(b, "Input from an output")), Expr.Read(Inside(b, "Input from an output", 1).Split('=')[1]).Value, 1e-9, "input"); var on = b.Q("Is the point on the graph"); var pt = Inside(b, "Is the point on the graph").Trim('(', ')').Split(';').Select(s => Expr.Read(s).Value).ToArray(); Is(on.Options[on.Right] == (f(pt[0]) == pt[1] ? "Yes" : "No"), "on the graph"); Done8(b);
+            { var r2 = Expr.Read(b.Q("A rule from two points").Reply.Model); for (int i = 0; i < 2; i++) { var xy = Nums(Inside(b, "A rule from two points", i)); Close(r2.At(_ => xy[0]), xy[1], 1e-9, "on the line"); } }
         }));
     }
 }
