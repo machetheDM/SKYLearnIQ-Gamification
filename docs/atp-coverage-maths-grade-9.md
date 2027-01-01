@@ -18,7 +18,7 @@ this shelf too, because every question in them suits Grade 9. A test checks that
 | Numeric and geometric patterns | The rule of a linear, quadratic or cubic pattern; T<sub>n</sub> | `pattern-builder`\* |
 | Functions and relationships | Flow diagrams, tables and formulas | `pattern-builder`\* |
 | Algebraic expressions | Words of algebra; like terms; multiplying out; the square of a bracket; expressions that are equal for every x | `garden-beds` |
-| Algebraic expressions | Common factor, difference of two squares, trinomials with a common factor; algebraic fractions | `cut-the-square`\* |
+| Algebraic expressions | Common factor, difference of two squares, trinomials with a common factor; algebraic fractions | `cut-the-square` |
 | Algebraic equations | Linear equations, with fractions and brackets; equations from words | `equation-balance`\* |
 | Algebraic equations | Factorising a trinomial; a product that is zero; quadratic equations by factors | `algebra-tiles` |
 | Graphs | Gradient and intercepts; the equation of a line; horizontal and vertical lines; stories told by a graph | `line-graphs`\* |

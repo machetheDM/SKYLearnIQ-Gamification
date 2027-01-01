@@ -132,6 +132,23 @@ public static partial class LabTests
                 foreach (var q in b.E.Questions.Where(q => q.Reply != null && q.Concept != "Coefficient of a term")) { var e = Expr.Read(Regex.Match(q.Ask, "`(.+)`").Groups[1].Value); var r = Expr.Read(q.Reply.Model); for (int i = 0; i < 10; i++) { double x = random.Next(-9, 10) + 0.5; Close(e.At(_ => x), r.At(_ => x), 1e-7, q.Ask); } }
             }
         });
+        yield return ("cut-the-square: no cloth is lost, the pieces make a rectangle, and only its real sides are recorded", () =>
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                var b = new Bench("cut-the-square", seed); var things = (List<Drawn>)typeof(Plane).GetField("things", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(b.E.Scene.Planes[0]);
+                double Size((double x, double y)[] p) => Math.Abs(Enumerable.Range(0, p.Length).Sum(i => p[i].x * p[(i + 1) % p.Length].y - p[(i + 1) % p.Length].x * p[i].y)) / 2; Outline[] Cloth(string strip) => things.OfType<Outline>().Where(o => o.Visible && (o.Inside == "2F55B8" || o.Inside == strip)).ToArray();
+                for (int round = 0; round < 3; round++)
+                {
+                    var n = Regex.Match(b.E.Message, @"corner of (\d) by"); int c = int.Parse(n.Groups[1].Value), k = b.E.Message.Contains("Two equal") ? 2 : 1; double x = 7 + seed % 7 * 0.5; b.Set("x", x); b.E.Record(); Is(b.E.Table.Rows.Count == round, "not before the cuts"); b.Press("corner").Wait(2).Press("strip").Wait(2);
+                    var all = Cloth("C2410C"); Is(all.Length == 2, "two pieces"); Close(all.Sum(o => Size(o.Points)), x * x - c * c, 1e-7, "the area"); var at = all.SelectMany(o => o.Points).ToArray(); double wide = at.Max(q => q.x) - at.Min(q => q.x), high = at.Max(q => q.y) - at.Min(q => q.y); Close(wide, x + c, 1e-7, "the long side"); Close(high, x - c, 1e-7, "the short side"); Close(wide * high, x * x - c * c, 1e-7, "the pieces fill the rectangle");
+                    foreach (var (u, v) in new[] { (c, 0), (c + 1, c), (c, c - 1), (c * 2 > 9 ? 9 : c * 2, c) }) { b.Set("plus", u).Set("minus", v); b.E.Record(); Is(b.E.Table.Rows.Count == round, b.E.Message); MathsText("hint", b.E.Message); }
+                    b.Set("plus", c).Set("minus", c); if (k == 2) { b.E.Record(); Is(b.E.Table.Rows.Count == round && b.E.Message.Contains("How many"), "the number in front is missing"); b.Set("front", 2); } b.E.Record(); Is(b.E.Table.Rows.Count == round + 1, b.E.Message); if (round < 2) b.Press("next");
+                }
+                Is(b.E.QuestionsOpen, "three cloths open the questions");
+                foreach (var q in b.E.Questions.Where(q => q.Reply != null)) { var e = Expr.Read(Regex.Match(q.Ask, "`(.+?)`").Groups[1].Value); var r = Expr.Read(q.Reply.Model); foreach (double x in new[] { 0.5, 1.5, -2.5, 12.5, -20.5 }) Close(e.At(_ => x), r.At(_ => x), 1e-7, q.Ask); }
+            }
+        });
     }
 
     static double Exact9(string degrees) => double.Parse(degrees.TrimEnd('°'));

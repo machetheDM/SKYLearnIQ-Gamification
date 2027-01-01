@@ -141,6 +141,7 @@ namespace Quest.Lab
             bool sum = false; e.Walk(x => { if ((x.Op == "*" || x.Op == "^") && x.Of.Any(y => y.IsSum) && x.Of[x.Of.Length - 1].Vars().Count == 0 | x.Op == "*") sum = true; });
             if ((Form == Form.Factors || Form == Form.Full) && e.IsSum) return Verdict.Again("That is equal to the right answer. Now write it as a product of factors.");
             if ((Form == Form.NoBrackets || Form == Form.Simplest) && sum) return Verdict.Again("That is equal to the right answer. Now multiply out the brackets.");
+            if (Form == Form.Simplest && r.Op == "/") return e.Size > r.Size + 4 ? Verdict.Again("That is equal to the right answer. Now simplify it: factorise, and divide by what is in both parts.") : Verdict.Right();
             if (Form == Form.Simplest && Terms(e) > Terms(r)) return Verdict.Again("That is equal to the right answer. Now add the like terms.");
             if (Form == Form.Full && (Factors(e).Count < Factors(r).Count || Factors(e).Any(HasCommon))) return Verdict.Wrong("not-fully", "That is right so far, but one of your factors can be factorised again.", 0.5);
             if (e.Size > r.Size * 2 + 4) return Verdict.Again("That is equal to the right answer. Now simplify it.");
