@@ -28,22 +28,24 @@ const list = items => items.map(i => `<li>${T(i)}</li>`).join("");
 // A page can be for one subject only: <html data-only="Mathematics">.
 const ONLY = document.documentElement.dataset.only || "", SCIENCE = "Physical Sciences";
 let all = [], exam = false, field = ONLY || SCIENCE;
-const fieldOf = e => e.subject === "Mathematics" ? "Mathematics" : SCIENCE;
+// Mathematics has a shelf for each grade. Grade 12 is plain "Mathematics", and only it has stars and mock papers.
+const shelf = g => g === 12 ? "Mathematics" : "Mathematics Grade " + g, maths = (f = field) => f.startsWith("Mathematics"), labName = () => maths() ? `SKYLearnIQ ${field} lab` : "SKYLearnIQ virtual lab";
+const fieldOf = e => e.subject === "Mathematics" ? shelf(e.grade || 12) : SCIENCE;
 let backTo = "";                      // where the button in the header goes
 const turn = to => { for (const id of ["home", "progress", "paper", "lab"]) $(id).hidden = id !== to; $("back").hidden = to === "home"; backTo = ""; clockOn = false; if (to !== "lab") sit = null; $("sitting").hidden = !sit; document.body.classList.toggle("sat", !!sit); };      // the page that shows
 function home() {
-  info = null; turn("home"); const m = field === "Mathematics", stars = m ? JSON.parse(lab.Stars()) : [];
-  $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab";
-  const names = m ? { All: "All", P1: "Paper 1", P2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
+  info = null; turn("home"); const m = maths(), m12 = field === "Mathematics", stars = m12 ? JSON.parse(lab.Stars()) : [];
+  $("name").textContent = labName();
+  const names = m && !m12 ? { All: "All", T1: "Term 1", T2: "Term 2", T3: "Term 3", T4: "Term 4" } : m ? { All: "All", P1: "Paper 1", P2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
   if (!names[subject]) subject = "All";
   const fields = ONLY ? [] : [...new Set(all.map(fieldOf))]; $("fields").className = fields.length > 1 ? "fields-on" : "";
   $("fields").innerHTML = fields.length < 2 ? "" : fields.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === field}">${f}</button>`).join("");
   $("sorts").innerHTML = [m ? "Activities" : "Experiments", "Exam problems"].map((n, i) => `<button type="button" id="sort-${i}" data-e="${i}" aria-pressed="${!!i === exam}">${n}</button>`).join("");
   $("papers").innerHTML = Object.entries(names).map(([s, n]) => `<button type="button" id="pick-${s}" data-s="${s}" aria-pressed="${s === subject}">${n}</button>`).join("");
-  const here = all.filter(e => fieldOf(e) === field && (e.kind === "Exam") === exam && (subject === "All" || (m ? "P" + e.paper : e.subject) === subject)), topics = [...new Set(here.map(e => e.topic))];
-  $("topics").innerHTML = topics.map(t => `<section class="topic">${m ? starred(t, stars) : `<h2>${T(t)}</h2>`}<div class="cards">${here.filter(e => e.topic === t).map(e => `<button type="button" class="card" data-open="${T(e.id)}"><i>${e.name}</i><b>${T(e.title)}</b><span>${T(e.aim)}</span></button>`).join("")}</div></section>`).join("");
+  const here = all.filter(e => fieldOf(e) === field && (e.kind === "Exam") === exam && (subject === "All" || (m12 ? "P" + e.paper : m ? "T" + e.term : e.subject) === subject)), topics = [...new Set(here.map(e => e.topic))];
+  $("topics").innerHTML = topics.map(t => `<section class="topic">${m12 ? starred(t, stars) : `<h2>${T(t)}</h2>`}<div class="cards">${here.filter(e => e.topic === t).map(e => `<button type="button" class="card" data-open="${T(e.id)}"><i>${e.name}</i><b>${T(e.title)}</b><span>${T(e.aim)}</span></button>`).join("")}</div></section>`).join("");
   // Other pages of Mathematics have their buttons here, such as mock papers.
-  $("extras").hidden = !m; $("extras").innerHTML = m ? `<button type="button" id="to-progress" data-go="${MINE}">My progress</button><button type="button" id="to-papers" data-go="${MOCK}">Mock papers</button><span>${stars.filter(s => s.earned).length} of ${stars.length} stars earned</span>` : "";
+  $("extras").hidden = !m12; $("extras").innerHTML = m12 ? `<button type="button" id="to-progress" data-go="${MINE}">My progress</button><button type="button" id="to-papers" data-go="${MOCK}">Mock papers</button><span>${stars.filter(s => s.earned).length} of ${stars.length} stars earned</span>` : "";
 }
 $("extras").onclick = e => { const b = e.target.closest("[data-go]"); if (b) location.hash = b.dataset.go; };
 $("subjects").onclick = e => { const d = e.target.dataset; if (d.f) { field = d.f; subject = "All"; } else if (d.s) subject = d.s; else if (d.e) exam = d.e === "1"; else return; home(); };
@@ -52,8 +54,8 @@ $("back").onclick = () => { location.hash = backTo; };
 
 // ---- one experiment
 async function open(id, seed = 1 + Math.floor(Math.random() * 1e6)) {
-  sit = null; busy = true; info = JSON.parse(lab.Open(id, seed)); exam = info.kind === "Exam"; field = fieldOf(info); shownAt = -1; $("lab").classList.toggle("exam", exam); const m = field === "Mathematics"; $("lab").classList.toggle("mathematics", m);
-  $("back").textContent = exam ? "All exam problems" : m ? "All activities" : "All experiments"; $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab"; $("scene").setAttribute("aria-label", m ? "Scene" : "Laboratory bench");
+  sit = null; busy = true; info = JSON.parse(lab.Open(id, seed)); exam = info.kind === "Exam"; field = fieldOf(info); shownAt = -1; $("lab").classList.toggle("exam", exam); const m = maths(); $("lab").classList.toggle("mathematics", m);
+  $("back").textContent = exam ? "All exam problems" : m ? "All activities" : "All experiments"; $("name").textContent = labName(); $("scene").setAttribute("aria-label", m ? "Scene" : "Laboratory bench");
   counted = false; const came = !$("progress").hidden || !$("paper").hidden; turn("lab");
   $("title").innerHTML = T(info.title); $("topic").textContent = `${info.topic}, ${info.name.toLowerCase()}`;
   $("prepare").innerHTML = (exam ? `<div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div>` : `<p>${T(info.aim)}</p>`) + `<h3>What to do</h3><ol>${list(info.method)}</ol>`
@@ -70,7 +72,7 @@ async function open(id, seed = 1 + Math.floor(Math.random() * 1e6)) {
 }
 function show(t) {
   tab = t;
-  const names = sit ? { questions: "Questions", do: "Scene" } : { prepare: exam ? "Problem" : field === "Mathematics" ? "Start" : "Prepare", do: exam ? "Scene" : field === "Mathematics" ? "Explore" : info.kind === "Demonstration" ? "Watch" : "Experiment", questions: "Questions" };
+  const names = sit ? { questions: "Questions", do: "Scene" } : { prepare: exam ? "Problem" : maths() ? "Start" : "Prepare", do: exam ? "Scene" : maths() ? "Explore" : info.kind === "Demonstration" ? "Watch" : "Experiment", questions: "Questions" };
   $("tabs").innerHTML = Object.entries(names).map(([k, n]) => `<button type="button" role="tab" id="tab-${k}" data-t="${k}" aria-selected="${k === t}">${n}</button>`).join("");
   for (const k of ["prepare", "do", "questions"]) $(k).hidden = k !== t;
   $("panel").scrollTop = 0;
@@ -82,7 +84,7 @@ const act = (kind, id, value = "") => { lab.Act(kind, String(id), String(value))
 function top(s) {
   const r = JSON.stringify(s.readings); if ($("readings").shown !== r) { $("readings").shown = r; $("readings").innerHTML = s.readings.map(([n, v]) => `<div><dt>${T(n)}</dt><dd>${T(v)}</dd></div>`).join(""); }
   put($("message"), s.message); put($("formula"), s.formula); $("formula").hidden = !s.formula;
-  const o = view.orbit; $("straight").hidden = field !== "Mathematics" || Math.abs(o.yaw) + Math.abs(o.pitch) < 2 && Math.abs(o.zoom - 1) < 0.05;
+  const o = view.orbit; $("straight").hidden = !maths() || Math.abs(o.yaw) + Math.abs(o.pitch) < 2 && Math.abs(o.zoom - 1) < 0.05;
 }
 $("straight").onclick = () => { Object.assign(view.orbit, { yaw: 0, pitch: 0, zoom: 1 }); panel(); };
 
@@ -168,7 +170,7 @@ function answers(q, i) {
 }
 function questions(s) {
   if (!s.open) { $("questions").innerHTML = `<p>Record ${s.needed} ${s.needed === 1 ? "row" : "rows"} of results first. You have ${s.rows.length}.</p>`; return; }
-  const texts = {}; $("questions").querySelectorAll("input").forEach(i => { texts[i.id] = i.value; }); const focus = document.activeElement && document.activeElement.id, m = field === "Mathematics";
+  const texts = {}; $("questions").querySelectorAll("input").forEach(i => { texts[i.id] = i.value; }); const focus = document.activeElement && document.activeElement.id, m = maths();
   const reread = $("reread") && $("reread").open;
   $("questions").innerHTML = (sit ? `<div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div>${info.sheet.length ? `<details id="reread"${reread ? " open" : ""}><summary>Information sheet</summary><ul>${list(info.sheet)}</ul></details>` : ""}` : exam ? `<details id="reread"${reread ? " open" : ""}><summary>Read the problem again</summary><div class="problem">${info.problem.map(p => `<p>${T(p)}</p>`).join("")}</div></details>` : "")
     + s.questions.map((q, i) => `<div class="question"><p${sit ? ` id="ask-${i}" tabindex="-1"` : ""}>${T(q.at) || i + 1 + "."} ${T(q.ask)} <span class="marks">(${q.marks})</span></p>`
@@ -326,7 +328,7 @@ function sheet(html, back, to, name = "Mock papers") {
 const wait = (title, say) => { sheet(`<h2 id="paper-name" tabindex="-1">${title}</h2><p>${say}</p>`, "", ""); $("live").textContent = `${title} ${say}`; return painted(); };
 
 function papers(say = "") {
-  const open = [1, 2].map(openPaper), done = results(), about = n => [...new Set(all.filter(e => e.subject === "Mathematics" && e.paper === n).map(e => e.topic))].join("; ");
+  const open = [1, 2].map(openPaper), done = results(), about = n => [...new Set(all.filter(e => fieldOf(e) === "Mathematics" && e.paper === n).map(e => e.topic))].join("; ");
   const card = n => { const o = open[n - 1]; return `<section class="note" aria-labelledby="mock-${n}"><h3 id="mock-${n}">Paper ${n}</h3><p>${T(about(n))}.</p>`
     + (o ? `<button type="button" class="main" data-on="${n}">Go on with Paper ${n} (${time(o.left)} left)</button><p class="soft">${o.answered} of ${o.count} questions have an answer.</p>` : `<button type="button" class="main" data-start="${n}">Start Paper ${n}</button>`) + `</section>`; };
   sheet(`<h2 id="paper-name" tabindex="-1">Mock papers</h2><p>A mock paper is practice for the exam. It has the marks and the time of a real Mathematics paper.</p>`
@@ -489,8 +491,8 @@ const route = () => {
   if (clockOn) savePaper();
   const id = location.hash.slice(1), came = !$("progress").hidden ? "to-progress" : !$("paper").hidden || sit ? "to-papers" : ""; $("live").textContent = "";
   if (all.some(e => e.id === id)) open(id);
-  else if (MOCKS.test(id) && all.some(e => e.subject === "Mathematics")) mock(id);
-  else if (id === MINE && all.some(e => e.subject === "Mathematics")) { clearing = false; readKept(); progress(); $("progress").scrollTop = 0; $("progress-name").focus(); }
+  else if (MOCKS.test(id) && all.some(e => fieldOf(e) === "Mathematics")) mock(id);
+  else if (id === MINE && all.some(e => fieldOf(e) === "Mathematics")) { clearing = false; readKept(); progress(); $("progress").scrollTop = 0; $("progress-name").focus(); }
   else { home(); if (came && $(came)) $(came).focus(); }
 };
 
@@ -499,7 +501,7 @@ try {
   const { dotnet } = await import("./framework/dotnet.js");
   const { getAssemblyExports, getConfig } = await dotnet.create();
   lab = (await getAssemblyExports(getConfig().mainAssemblyName)).Host;
-  all = JSON.parse(lab.List()).filter(e => !ONLY || fieldOf(e) === ONLY); view = createLabView($("scene")); readKept(); try { localStorage.setItem(KEY + "-try", "1"); localStorage.removeItem(KEY + "-try"); } catch { keeps = false; } view.onTap = id => { if (tab !== "do" && field !== "Mathematics") show("do"); act("tap", id, "0"); };
+  all = JSON.parse(lab.List()).filter(e => !ONLY || fieldOf(e) === ONLY); view = createLabView($("scene")); readKept(); try { localStorage.setItem(KEY + "-try", "1"); localStorage.removeItem(KEY + "-try"); } catch { keeps = false; } view.onTap = id => { if (tab !== "do" && !maths()) show("do"); act("tap", id, "0"); };
   view.pick = (...a) => info ? lab.Pick(...a) : ""; view.drag = (id, ...a) => { lab.Drag(id, ...a); panel(); if (writing()) soon(400); }; view.written = t => JSON.parse(lab.Written(t)); view.sized = (w, h) => { if (info) lab.View(w, h); };
   await Promise.all(["500 16px Barlow", "700 16px Barlow", "700 16px \"Barlow Condensed\""].map(f => document.fonts.load(f))).catch(() => {});       // labels in the 3D view are painted once
   $("wait").hidden = true; addEventListener("hashchange", route); route(); requestAnimationFrame(frame);

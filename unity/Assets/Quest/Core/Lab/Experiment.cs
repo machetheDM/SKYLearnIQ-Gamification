@@ -42,6 +42,8 @@ namespace Quest.Lab
         Func<string, string> words = t => t;
         /// <summary>The equation that the scene shows now, in mathematics between ` signs. It stands large at the foot of the scene.</summary>
         public Func<string> Formula;
+        /// <summary>The school grade that this item is for.</summary>
+        public virtual int SchoolGrade => 12;
         /// <summary>The Mathematics paper that asks this topic, or 0.</summary>
         public virtual int PaperNumber => 0;
         /// <summary>What a learner calls this kind of activity.</summary>
@@ -136,7 +138,9 @@ namespace Quest.Lab
             OrganicExam.All, RatesEquilibriumExam.All, AcidsExam.All, ElectrochemExam.All,
             // Mathematics: activities and then exam problems, in the order of the papers
             AlgebraMaths.All, PatternsMaths.All, FunctionsMaths.All, FinanceMaths.All, CalculusMaths.All, ProbabilityMaths.All, StatisticsMaths.All, AnalyticalMaths.All, TrigonometryMaths.All, EuclidMaths.All,
-            AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All
+            AlgebraMathsExam.All, PatternsMathsExam.All, FunctionsMathsExam.All, FinanceMathsExam.All, CalculusMathsExam.All, ProbabilityMathsExam.All, StatisticsMathsExam.All, AnalyticalMathsExam.All, TrigonometryMathsExam.All, EuclidMathsExam.All,
+            // Grade 8 Mathematics, in the order of its ATP
+            Grade8Lab.All
         }.SelectMany(x => x).ToArray();
 
         public static Experiment Open(string id, int seed)

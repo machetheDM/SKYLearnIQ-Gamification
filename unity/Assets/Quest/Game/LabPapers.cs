@@ -124,7 +124,7 @@ namespace Quest
             for (int n = 1; n <= 2; n++)
             {
                 int number = n; var open = Papers.Open(n); var box = Box(list, "question"); Words(box, "small-title", Display, "Paper " + n);
-                Words(box, "sheet", null, string.Join("; ", all.Where(x => x.Subject == "Mathematics" && x.PaperNumber == number).Select(x => x.Topic).Distinct()) + ".");
+                Words(box, "sheet", null, string.Join("; ", all.Where(x => x.Subject == "Mathematics" && x.SchoolGrade == 12 && x.PaperNumber == number).Select(x => x.Topic).Distinct()) + ".");
                 if (open == null) { Press(box, "main", () => StartPaper(number), "Start Paper " + n); continue; }
                 Press(box, "main", () => GoOn(number), $"Go on with Paper {n} ({Time(open.left)} left)"); Words(box, "note", null, $"{open.answered} of {open.count} questions have an answer.");
             }

@@ -14,8 +14,10 @@ public static partial class Host
 
     public static void Main() { }
 
+    static int Term(Experiment x) => Grade8Topic.Has(x.Topic) ? Grade8Topic.TermOf(x.Topic) : 0;
+
     [JSExport]
-    public static string List() => Arr(Catalogue.All.Select(make => { var x = make(); return Obj(("id", S(x.Id)), ("title", S(x.Title)), ("topic", S(x.Topic)), ("subject", S(x.Subject)), ("kind", S(x.Kind.ToString())), ("aim", S(x.Aim)), ("paper", N(x.PaperNumber)), ("name", S(x.KindName))); }));
+    public static string List() => Arr(Catalogue.All.Select(make => { var x = make(); return Obj(("id", S(x.Id)), ("title", S(x.Title)), ("topic", S(x.Topic)), ("subject", S(x.Subject)), ("kind", S(x.Kind.ToString())), ("aim", S(x.Aim)), ("paper", N(x.PaperNumber)), ("grade", N(x.SchoolGrade)), ("term", N(Term(x))), ("name", S(x.KindName))); }));
 
     [JSExport]
     public static string Open(string id, int seed)
@@ -26,7 +28,7 @@ public static partial class Host
     static string Info()
     {
         sent.Clear();
-        return Obj(("id", S(e.Id)), ("title", S(e.Title)), ("topic", S(e.Topic)), ("subject", S(e.Subject)), ("kind", S(e.Kind.ToString())), ("aim", S(e.Aim)), ("paper", N(e.PaperNumber)), ("name", S(e.KindName)),
+        return Obj(("id", S(e.Id)), ("title", S(e.Title)), ("topic", S(e.Topic)), ("subject", S(e.Subject)), ("kind", S(e.Kind.ToString())), ("aim", S(e.Aim)), ("paper", N(e.PaperNumber)), ("grade", N(e.SchoolGrade)), ("name", S(e.KindName)),
             ("method", Arr(e.Method.Select(S))), ("safety", Arr(e.Safety.Select(S))), ("model", S(e.Model)), ("sheet", Arr(e.DataSheet.Select(S))), ("problem", Arr(((e as ExamProblem)?.Paragraphs ?? new string[0]).Select(S))), ("past", Arr(((e as ExamProblem)?.PastPapers ?? new string[0]).Select(S))),
             ("variables", Arr(e.Variables.Select(v => Arr(new[] { S(v.name), S(v.value) })))), ("room", S(e.Scene.Room)),
             ("models", Arr(e.Scene.Props.Select(p => p.Model.Name).Distinct().Select(S))), ("columns", Arr(e.Table.Columns.Select(c => S(c.Heading)))));

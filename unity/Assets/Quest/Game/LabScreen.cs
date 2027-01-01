@@ -42,8 +42,9 @@ namespace Quest
         readonly Dictionary<int, int> gapAt = new Dictionary<int, int>();                       // the gap that is open
         readonly List<Action> used = new List<Action>();                                        // controls that stand under a question
         string branch = "Physical Sciences";
-        bool Maths => branch == "Mathematics";
-        static string BranchOf(Lab.Experiment x) => x.Subject == "Mathematics" ? "Mathematics" : "Physical Sciences";
+        bool Maths => branch.StartsWith("Mathematics");
+        bool Maths12 => branch == "Mathematics";         // only Grade 12 has stars and mock papers
+        static string BranchOf(Lab.Experiment x) => x.Subject != "Mathematics" ? "Physical Sciences" : x.SchoolGrade == 12 ? "Mathematics" : "Mathematics Grade " + x.SchoolGrade;
         Lab.Experiment e;
         Lab.Experiment[] all;
         string subject = "All", tab = "", controlsKey, tableKey, questionsKey, readingsKey;
@@ -161,24 +162,24 @@ namespace Quest
         {
             all = experiments; e = null; LeavePaper();
             Show(home, true); Show(body, false); Show(back, false); Show(sorts, true); Show(subjects, true);
-            sorts.Clear(); subjects.Clear(); branches.Clear(); extras.Clear(); Show(extras, Maths);
-            name.text = Maths ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab";
+            sorts.Clear(); subjects.Clear(); branches.Clear(); extras.Clear(); Show(extras, Maths12);
+            name.text = Maths ? $"SKYLearnIQ {branch} lab" : "SKYLearnIQ virtual lab";
             var parts = all.Select(BranchOf).Distinct().ToArray(); Show(branches, parts.Length > 1);
             foreach (var x in parts) Press(branches, "choice", () => { branch = x; subject = "All"; ShowHome(all); }, x).EnableInClassList("chosen", x == branch);
             Press(sorts, "choice", () => { exam = false; ShowHome(all); }, Maths ? "Activities" : "Experiments").EnableInClassList("chosen", !exam);
             Press(sorts, "choice", () => { exam = true; ShowHome(all); }, "Exam problems").EnableInClassList("chosen", exam);
-            foreach (var (s, name) in Maths ? new[] { ("All", "All"), ("1", "Paper 1"), ("2", "Paper 2") } : new[] { ("All", "All"), ("Physics", exam ? "Paper 1" : "Physics"), ("Chemistry", exam ? "Paper 2" : "Chemistry") })
+            foreach (var (s, name) in Maths && !Maths12 ? new[] { ("All", "All"), ("T1", "Term 1"), ("T2", "Term 2"), ("T3", "Term 3"), ("T4", "Term 4") } : Maths ? new[] { ("All", "All"), ("1", "Paper 1"), ("2", "Paper 2") } : new[] { ("All", "All"), ("Physics", exam ? "Paper 1" : "Physics"), ("Chemistry", exam ? "Paper 2" : "Chemistry") })
                 Press(subjects, "choice", () => { subject = s; ShowHome(all); }, name).EnableInClassList("chosen", s == subject);
             list.Clear(); homeScroll.scrollOffset = Vector2.zero;
-            var stars = Maths ? Progress.Now.Stars() : new Lab.TopicStar[0];
-            if (Maths)
+            var stars = Maths12 ? Progress.Now.Stars() : new Lab.TopicStar[0];
+            if (Maths12)
             {
                 // Other pages of Mathematics have their buttons here, such as mock papers.
                 Press(extras, "extra-page", ShowProgress, "My progress");
                 Press(extras, "extra-page", () => ShowPapers(), "Mock papers");
                 Words(extras, "note", null, $"{stars.Count(s => s.Earned)} of {stars.Length} stars earned");
             }
-            foreach (var group in all.Where(x => BranchOf(x) == branch && x.Kind == Lab.Kind.Exam == exam && (subject == "All" || (Maths ? x.PaperNumber.ToString() : x.Subject) == subject)).GroupBy(x => x.Topic))
+            foreach (var group in all.Where(x => BranchOf(x) == branch && x.Kind == Lab.Kind.Exam == exam && (subject == "All" || (Maths12 ? x.PaperNumber.ToString() : Maths ? "T" + Lab.Grade8Topic.TermOf(x.Topic) : x.Subject) == subject)).GroupBy(x => x.Topic))
             {
                 Words(list, "topic", Display, group.Key);
                 foreach (var s in stars.Where(s => s.Topic == group.Key)) StarLine(list, s, s.Say);
@@ -280,7 +281,7 @@ namespace Quest
         void Begin(Lab.Experiment experiment)
         {
             e = experiment; exam = e.Kind == Lab.Kind.Exam; reread = counted = false; shownAt = -1; say = null; ticks.Clear(); orders.Clear(); fills.Clear(); gapAt.Clear(); branch = BranchOf(e);
-            name.text = Maths ? "SKYLearnIQ Mathematics lab" : "SKYLearnIQ virtual lab"; back.text = exam ? "All exam problems" : Maths ? "All activities" : "All experiments";
+            name.text = Maths ? $"SKYLearnIQ {branch} lab" : "SKYLearnIQ virtual lab"; back.text = exam ? "All exam problems" : Maths ? "All activities" : "All experiments";
             Show(home, false); Show(body, true); Show(back, true);
             controlsKey = tableKey = questionsKey = readingsKey = null;
             fields.Clear(); prepare.Clear(); questions.Clear();

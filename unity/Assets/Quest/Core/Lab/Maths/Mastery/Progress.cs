@@ -77,7 +77,7 @@ namespace Quest.Lab
         /// </summary>
         public LabAttempt Add(Experiment e, DateTime day, int paper = 0)
         {
-            if (e == null || e.Subject != "Mathematics" || e.Questions.Count == 0 || !e.Finished && paper <= 0) return null;
+            if (e == null || e.Subject != "Mathematics" || e.SchoolGrade != 12 || e.Questions.Count == 0 || !e.Finished && paper <= 0) return null;
             var a = LabAttempt.Of(e, day, Math.Max(0, paper));
             var same = all.LastOrDefault(x => x.Id == a.Id && x.Seed == a.Seed && x.Paper == a.Paper);
             if (same != null) { a.Again = same.Again; if (Write(same) == Write(a)) return same; }

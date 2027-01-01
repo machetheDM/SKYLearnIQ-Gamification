@@ -187,6 +187,7 @@ public static partial class LabTests
             Is(id.StartsWith("exam-"), id + ": start the id with exam-");
             Is(!e.HasTable || e.Subject == "Mathematics", id + ": an exam problem has no table"); foreach (var p in e.Problem) if (e.Subject == "Mathematics") MathsText(id + " problem", p);
             Is(e.Problem.Length >= 1 && e.Problem.All(p => p != "" && p.Length < 600) && !string.Concat(e.Problem).Contains("NaN"), id + ": the problem's words");
+            if (e.SchoolGrade == 8) Is(e.PastPapers.Length >= 1 && e.PastPapers.All(p => System.Text.RegularExpressions.Regex.IsMatch(p, @"^[A-Z][A-Za-z -]+, Grade 8 November 20\d\d( P[12])?, question \d+(\.\d+)*( and \d+(\.\d+)*)?$")), id + ": write past papers as Gauteng, Grade 8 November 2018, question 3"); else
             Is(e.PastPapers.Length >= 1 && e.PastPapers.All(p => System.Text.RegularExpressions.Regex.IsMatch(p, @"^NSC (November|May/June|February/March) 20\d\d P[12], question \d+(\.\d+)*( and \d+(\.\d+)*)?$")), id + ": write past papers as NSC November 2024 P1, question 3");
             Is(e.Questions.Count >= 4 && e.Total >= 8 && e.Total <= 24, $"{id}: {e.Questions.Count} questions for {e.Total} marks");
             Is(e.Questions.All(q => System.Text.RegularExpressions.Regex.IsMatch(q.Number, @"^1(\.\d+)+$")) && e.Questions.Select(q => q.Number).Distinct().Count() == e.Questions.Count, id + ": number the questions 1.1, 1.2, 1.2.1");

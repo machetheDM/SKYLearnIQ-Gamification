@@ -19,7 +19,7 @@ public static partial class LabTests
             if (folder == null) throw new Exception("docs/atp-coverage-maths.md was not found");
             var all = Regex.Matches(File.ReadAllText(Path.Combine(folder.FullName, "docs", "atp-coverage-maths.md")), @"`([a-z0-9-]+)`(\\\*)?").Cast<Match>().Where(m => m.Groups[1].Value != "exam-" && m.Groups[1].Value != "example").ToArray();
             var built = all.Where(m => !m.Groups[2].Success).Select(m => m.Groups[1].Value).Distinct().ToArray(); var planned = all.Where(m => m.Groups[2].Success).Select(m => m.Groups[1].Value).Distinct().ToArray();
-            var real = Catalogue.All.Select(make => make()).Where(e => e.Subject == "Mathematics").Select(e => e.Id).ToArray();
+            var real = Catalogue.All.Select(make => make()).Where(e => e.Subject == "Mathematics" && e.SchoolGrade == 12).Select(e => e.Id).ToArray();
             var wrong = built.Except(real).Select(x => x + " doesn't exist").Concat(real.Except(built).Select(x => x + (planned.Contains(x) ? " still has a star" : " isn't in the table"))).Concat(planned.Intersect(built).Select(x => x + " has a star in one place only")).ToArray();
             if (wrong.Length > 0) throw new Exception("docs/atp-coverage-maths.md: " + string.Join(", ", wrong));
         });
