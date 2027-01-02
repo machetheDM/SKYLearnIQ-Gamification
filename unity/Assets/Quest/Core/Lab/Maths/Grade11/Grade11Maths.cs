@@ -12,6 +12,7 @@ namespace Quest.Lab
         {
             () => new NeonSign(),
             () => new DolphinLine(),
+            () => new SchoolMural(),
         };
     }
 }

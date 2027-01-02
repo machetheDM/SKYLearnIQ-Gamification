@@ -145,6 +145,54 @@ public static partial class LabTests
         });
     }
 
+    /// <summary>The Grade 11 exponential graph and a line: the mural on the hall wall.</summary>
+    public static IEnumerable<(string, Action)> MathsGrade11Exponential()
+    {
+        const string id = "exam-functions-g11-school-mural";
+        yield return (id + ": the answers are right when the curve and the line are searched", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var bench = new Bench(id, seed); var e = (ExamProblem)bench.E; string at = $"seed {seed}: "; Question Q(string c) => bench.Q(c); FunctionsSlips(e, at);
+                var words = Notation.Split(e.Problem[0]); string given = words.First(w => w.StartsWith("f(x) =")); var C = NumbersIn(words.First(w => w.StartsWith("C(")));
+                // 1.2: b is positive, and with it the curve goes through C.
+                double b = Expr.Read(Q("Base of an exponential graph from a point").Reply.Model).Value; Is(b > 0 && Math.Abs(b - 1) > 1e-9, at + "b"); var f = FunctionsRead(given.Replace("b", $"({Q("Base of an exponential graph from a point").Reply.Model})"));
+                Close(f(C.x), C.y, 1e-9, at + "C is on f"); seen.Add(e.Problem[0] + Q("Where an exponential graph is below or above a line").Ask + Q("Equation after a reflection in the y-axis and a shift").Ask);
+                // 1.1: the asymptote, far away on the flat side.
+                double far = b > 1 ? -60 : 60, q = f(far); Is(Regex.IsMatch(Q("Asymptote of an exponential graph").Reply.Model, @"^y = "), at + "a horizontal asymptote"); Close(Expr.Read(Q("Asymptote of an exponential graph").Reply.Model.Substring(4)).Value, q, 1e-6, at + "the asymptote");
+                // 1.3 and 1.4: the intercepts.
+                var B = NumbersIn(Q("y-intercept of an exponential graph").Reply.Model); Close(B.x, 0, 1e-12, at + "B"); Close(B.y, f(0), 1e-9, at + "B");
+                var zeros = FunctionsZeros(f, step: 0.01); Is(zeros.Count == 1, at + "one x-intercept"); var A = NumbersIn(Q("x-intercept of an exponential graph").Reply.Model); Close(A.x, zeros[0], 1e-6, at + "A"); Close(A.y, 0, 1e-12, at + "A");
+                // 1.5: y is in the range exactly when f(x) = y has a root.
+                var range = NumberLine.Read(Q("Range of an exponential graph").Reply.Model); foreach (double y in new[] { q - 5, q - 0.5, q + 0.5, q + 5 }) Is(range.Has(y) == (FunctionsZeros(v => f(v) - y, -40.0137, 40, 0.05).Count == 1), $"{at}the range at {y}"); Is(!range.Has(q), at + "the asymptote is not in the range");
+                // 1.6: g goes through A and B.
+                var g = FunctionsRead(Q("Equation of a line through two intercepts").Reply.Model); Close(g(A.x), 0, 1e-9, at + "g through A"); Close(g(0), B.y, 1e-9, at + "g through B");
+                // 1.7: at every eighth.
+                var ask = Q("Where an exponential graph is below or above a line"); bool under = ask.Ask.Contains("<="); AlgebraTruth(at, ask, v => under ? f(v) <= g(v) + 1e-9 : f(v) >= g(v) - 1e-9, -20, 20, 0.125);
+                // 1.8: h(x) = f(−x) − t.
+                var last = Q("Equation after a reflection in the y-axis and a shift"); double t = double.Parse(Regex.Match(last.Ask, @"moved (\d+) unit").Groups[1].Value); var h = FunctionsRead(last.Reply.Model);
+                foreach (double v in new[] { -3.5, -1, 0.5, 2.25, 4 }) Close(h(v), f(-v) - t, 1e-6 * Math.Max(1, Math.Abs(f(-v))), at + "h");
+                kinds.Add($"{b > 1}{f(1) > f(0)}{under}");
+                if (seed > 40) continue;
+                // The scene: P is on f and Q is on g at x, and the points are inside the picture.
+                var plane = e.Scene.Planes[0]; foreach (var o in e.Questions) Bench.Answer(o); var slider = bench.E.Controls.OfType<LabSlider>().First();
+                foreach (var (x, y) in new[] { (A.x, 0.0), (0, B.y), (C.x, C.y), (0, q) }) Is(plane.Inside(x, y), $"{at}({x} ; {y}) is outside the picture");
+                Is(slider.Min <= Math.Min(A.x, 0) && slider.Max >= Math.Max(A.x, 0), at + "the painter reaches A and B");
+            }
+            Is(seen.Count > 100 && kinds.Count == 8, $"only {seen.Count} different problems and {kinds.Count} kinds");
+        });
+        yield return (id + ": a wrong b or a wrong B still earns the marks for what follows from it", () =>
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                Func<double, double> With(Bench bench, double b) => FunctionsRead(Notation.Split(((ExamProblem)bench.E).Problem[0]).First(w => w.StartsWith("f(x) =")).Replace("b", $"({b})"));
+                FunctionsFollows(id, seed, "Base of an exponential graph from a point", "5", "y-intercept of an exponential graph", bench => $"(0 ; {Exact.Num(With(bench, 5)(0), 6)})");
+                FunctionsFollows(id, seed, "y-intercept of an exponential graph", "(0 ; 11)", "Equation of a line through two intercepts", bench => { double xa = NumbersIn(bench.Q("x-intercept of an exponential graph").Reply.Model).x; return $"y = {Exact.Num(-11 / xa, 6)}x + 11"; });
+            }
+        });
+    }
+
     /// <summary>The set where q·x(x − w)/(x − p) has the given sign to the right of everything, written as the problem writes it.</summary>
     static string FunctionsExamPartsWhere(int right, double w, double p)
     {
