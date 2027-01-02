@@ -112,3 +112,4 @@ together from these.
 | `exam-g10-functions-skate-bowl` | 1 | A parabola `y = ax^2 + q` and a straight line: `q` and `a` from points, range, the equation of the line, where one graph is above the other, a vertical distance, a reflection, when `f(x) = k` has no roots |
 | `exam-g10-functions-club-logo` | 1 | An exponential graph and a hyperbola with the same asymptote: intercepts, the asymptote and range, `k` from a point, where one graph is above the other, an axis of symmetry |
 | `exam-g10-finance-savings-plan` | 1 | Simple and compound interest compared, a hire purchase instalment, inflation, an exchange rate, the rate of simple interest |
+| `exam-g10-probability-clubs-venn` | 1 | A Venn diagram with an unknown, probabilities from it, the addition rule, mutually exclusive and complementary events, relative frequency |

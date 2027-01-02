@@ -18,6 +18,19 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-probability-clubs-venn: the Venn diagram adds up, and every probability agrees with the numbers in the problem", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-probability-clubs-venn", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                double A(string n) { var m = b.E.Questions.First(q => q.Number == n).Reply.Model.Replace(",", "."); return Expr.Read(m).Value; }
+                var p0 = NumbersList(e.Problem[0]); double N = p0[1], S = p0[2], C = p0[3], none = p0[4], x = A("1.1"); Is(p0[0] == 10, at + "Grade 10");
+                Close(S - x + x + C - x + none, N, 1e-9, at + "1.1 adds up"); Is(x > 0 && x < Math.Min(S, C), at + "1.1 inside both");
+                Close(A("1.2"), (S - x) / N, 1e-9, at + "1.2"); Close(A("1.3"), (S + C - x) / N, 1e-9, at + "1.3"); Close(A("1.4"), none / N, 1e-9, at + "1.4"); Close(A("1.3") + A("1.4"), 1, 1e-9, at + "complement");
+                var p1 = NumbersList(e.Problem[1]); Close(p1[0] + p1[1] - p1[2], A("1.5"), 1e-9, at + "1.5"); Close(A("1.6"), 1 - p1[1], 1e-9, at + "1.6");
+                var p2 = NumbersList(e.Problem[2]); Close(A("1.7"), p2[1] / p2[0], 1e-9, at + "1.7"); Close(A("1.8"), p2[1] / p2[0] * 300, 1e-9, at + "1.8");
+            }
+        });
         yield return ("exam-g10-finance-savings-plan: every amount follows from the numbers in the problem, worked out again here", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
