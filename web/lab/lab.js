@@ -32,8 +32,8 @@ let all = [], exam = false, field = ONLY || SCIENCE;
 const SCIENCE11 = "Physical Sciences Grade 11", SCIENCE8 = "Natural Sciences Grade 8";
 const fieldsOf = e => e.subject === "Mathematics" ? ["Mathematics"] : (e.grades || [12]).map(g => g === 8 ? SCIENCE8 : g === 11 ? SCIENCE11 : SCIENCE);
 const fieldOf = e => { const f = fieldsOf(all.find(a => a.id === e.id) || e); return f.includes(field) ? field : f.includes(ONLY) ? ONLY : f[f.length - 1]; };
-// Grade 8 has a third strand: space stands beside matter and energy
-const strandOf = e => field === SCIENCE8 && /Solar System|into space/.test(e.topic + e.id) || field === SCIENCE8 && e.id === "words-space" ? "Space" : e.subject;
+// Grade 8 has two more strands: life and space stand beside matter and energy
+const strandOf = e => field !== SCIENCE8 ? e.subject : /Photosynthesis|Interactions|Micro-organisms/.test(e.topic) || e.id === "words-life" ? "Life" : /Solar System|into space/.test(e.topic) || e.id === "words-space" ? "Space" : e.subject;
 const topicOf = e => field === SCIENCE11 && e.topic11 ? e.topic11 : e.topic;
 const fieldName = (f, fields) => f === SCIENCE && fields.includes(SCIENCE11) ? "Physical Sciences Grade 12" : f;
 let backTo = "";                      // where the button in the header goes
@@ -42,7 +42,7 @@ function home() {
   info = null; turn("home"); const m = field === "Mathematics", stars = m ? JSON.parse(lab.Stars()) : [];
   $("name").textContent = m ? "SKYLearnIQ Mathematics lab" : field === SCIENCE8 ? "SKYLearnIQ Natural Sciences Grade 8 lab" : field === SCIENCE11 ? "SKYLearnIQ Physical Sciences Grade 11 lab" : "SKYLearnIQ virtual lab";
   const exams = all.some(e => e.kind === "Exam" && fieldsOf(e).includes(field)); if (!exams) exam = false;      // a new shelf may have no exam problems yet
-  const names = m ? { All: "All", P1: "Paper 1", P2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : field === SCIENCE8 ? { All: "All", Chemistry: "Matter and materials", Physics: "Energy and change", Space: "Planet Earth and beyond" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
+  const names = m ? { All: "All", P1: "Paper 1", P2: "Paper 2" } : exam ? { All: "All", Physics: "Paper 1: physics", Chemistry: "Paper 2: chemistry" } : field === SCIENCE8 ? { All: "All", Life: "Life and living", Chemistry: "Matter and materials", Physics: "Energy and change", Space: "Planet Earth and beyond" } : { All: "All", Physics: "Physics", Chemistry: "Chemistry" };
   if (!names[subject]) subject = "All";
   const fields = ONLY ? [] : [...new Set(all.flatMap(fieldsOf))]; $("fields").className = fields.length > 1 ? "fields-on" : "";
   $("fields").innerHTML = fields.length < 2 ? "" : fields.map(f => `<button type="button" data-f="${f}" aria-pressed="${f === field}">${fieldName(f, fields)}</button>`).join("");

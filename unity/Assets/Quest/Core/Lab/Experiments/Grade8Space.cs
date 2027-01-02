@@ -6,13 +6,16 @@ using static Quest.Lab.Grade8Ink;
 
 namespace Quest.Lab
 {
-    /// <summary>What the Grade 8 space activities share: a board with a night sky, and light words on it.</summary>
-    public abstract class Grade8Space : Experiment, IGrade8
+    /// <summary>What the Grade 8 space and life activities share: a board with a night sky and light words, or a white board.</summary>
+    public abstract class Grade8Scene : Experiment, IGrade8
     {
         protected const string Pale = "E2E8F0", Soft = "94A3B8", Gold = "FCD34D";
         AtpForcesBoard board; Grade8Ink pen; protected Shape Stars { get; private set; }
         public override string Subject => "Physics";
 
+        string ink = Pale;
+        /// <summary>A white board with dark words.</summary>
+        protected void Paper() { ink = "0F172A"; Scene.Room = ""; board = new AtpForcesBoard(Scene, new V3(0, 2.9, 0), 13.4, 7.6, 0.07); pen = new Grade8Ink(Scene, board); }
         protected void Sky(int stars = 90)
         {
             Scene.Room = ""; board = new AtpForcesBoard(Scene, new V3(0, 2.9, 0), 13.4, 7.6, 0.07); pen = new Grade8Ink(Scene, board); var night = Pen("0B1026", 0.01); night.Panel(13.4, 7.6); night.At = board.At(0, 0, 0.01);
@@ -20,7 +23,7 @@ namespace Quest.Lab
         }
         protected Shape Pen(string colour, double front = 0.03) => pen.New(colour, front);
         protected Shape Disc(string colour, double r, double x, double y, double front = 0.03) => pen.Disc(colour, r, x, y, front);
-        protected Sign Words(string text, double x, double y, double size, string colour = Pale) => board.Words(text, x, y, size, colour);
+        protected Sign Words(string text, double x, double y, double size, string colour = "") => board.Words(text, x, y, size, colour == "" ? ink : colour);
         protected V3 At(double x, double y, double front = 0.05) => board.At(x, y, front);
         protected void Ball(double x, double y, double size, string colour, bool bright = false, double front = 0.2) => Scene.Dots.Add(new Dot { At = board.At(x, y, front), Size = size, Alpha = 1, Colour = colour, Bright = bright });
         /// <summary>Many small squares in one surface: stars, or a belt of rocks.</summary>
@@ -38,7 +41,7 @@ namespace Quest.Lab
     /// November papers of 2022 to 2025, and a quarter of that is listing (see docs/natural-sciences-grade-8-plan.md). The values are those of the NASA
     /// planetary fact sheet, rounded.
     /// </summary>
-    public class SolarSystem : Grade8Space
+    public class SolarSystem : Grade8Scene
     {
         public class Planet { public string Name, Colour, Moons, Note; public double Away, Wide, Days, Warm, Size; public bool Rocky; public double Years => Days / 365.2; }
         /// <summary>Away is in million kilometres, Wide in kilometres, and Warm is the mean temperature in degrees Celsius.</summary>
@@ -179,7 +182,7 @@ namespace Quest.Lab
     /// Grade 8, why there is life on the Earth: the distance from the Sun, liquid water and the atmosphere. Papers of five provinces ask it, nearly always as a
     /// list with reasons. The temperatures come from the heat that a planet gets from the Sun and from how much its atmosphere holds back.
     /// </summary>
-    public class LifeZone : Grade8Space
+    public class LifeZone : Grade8Scene
     {
         public static readonly string[] Airs = { "No atmosphere", "Like the Earth's", "Very thick, like on Venus" }, Kinds = { "Move the planet", "Explain" }; static readonly double[] Holds = { 1, 1.13, 2.456 };
         /// <summary>The mean temperature in degrees Celsius, at a distance compared with that of the Earth.</summary>
@@ -282,7 +285,7 @@ namespace Quest.Lab
     /// Grade 8, beyond the Solar System: how far light travels, the Milky Way and our place in it. The light year is taken for a time in many answers, so every
     /// round returns to it. Galaxies and light years are about 6 % of the November papers of 2022 to 2025.
     /// </summary>
-    public class LightYears : Grade8Space
+    public class LightYears : Grade8Scene
     {
         public class Goal { public string Name, Say, Time, Unit, Colour, More; public double Long, Size; }
         /// <summary>Long is the time that light takes, in the unit given.</summary>
@@ -391,7 +394,7 @@ namespace Quest.Lab
     /// Grade 8, looking into space: telescopes with a lens, a mirror or a dish, the large telescopes of South Africa, and finding south with the Southern Cross.
     /// About 5 % of the November papers of 2022 to 2025, and more than half of it is giving the term.
     /// </summary>
-    public class LookingIntoSpace : Grade8Space
+    public class LookingIntoSpace : Grade8Scene
     {
         public static readonly string[] Kinds = { "Telescopes", "Find south", "Explain" }, Types = { "With a lens (refracting)", "With a mirror (reflecting)", "With a dish (radio)" }, Skies = { "Clear night", "Cloudy night", "Daytime" }, Widths = { "5 cm", "1 m", "11 m, like SALT" };
         static readonly int[] Seen = { 14, 60, 200 };

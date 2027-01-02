@@ -74,15 +74,11 @@ Term 1 test and not in an exam.
 
 1. **Know the word.** Choosing, matching or giving the term earns 39 % of November marks and 50 % of June marks.
 2. **Explain in two marks.** 22 to 28 % of the marks. The memos give one mark for what happens and one for why: more bulbs in
-   *Built on 1 January 2027*: `light-rays` and `light-colours` (colours and shadows).
    series, more resistance, so less current.
 3. **Draw or label it.** Circuit symbols, rays with arrows and the normal, charges on a balloon and a wall.
-   *Built on 1 January 2027*: `particle-states` and `diffusion`.
 4. **The investigation.** One frame every time: question, independent variable, dependent variable, what stays the same,
-   *Built on 1 January 2027*: `atom-builder` and `element-compound-mixture`.
    conclusion. Most often bulbs in series against brightness.
 5. **Read it off.** A planet table, a food web, a particle diagram, a graph of absorbed light.
-   *Built on 1 January 2027*: `density-float` and `expansion-pressure` (ball and ring, tin of gas).
 
 ## Common mistakes
 

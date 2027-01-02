@@ -157,3 +157,8 @@ These were built for the Grade 8 lab and stand on its shelf only (see `docs/natu
 | The light year, the nearest stars, the Milky Way and the place of the Sun in it | `light-years` |
 | Refracting, reflecting and radio telescopes, SALT, MeerKAT and the SKA, constellations, finding south | `looking-into-space` |
 | The words of Term 4, in both directions | `words-space` |
+| What photosynthesis needs and makes, light and the rate, the starch test | `photosynthesis-lab` |
+| Respiration, the lime water test with its control, respiration beside photosynthesis | `respiration-lime-water` |
+| Producers, consumers and decomposers, food chains and webs, interdependence when one organism is gone | `food-web` |
+| The flow of energy, the ten per cent rule and the energy pyramid | `energy-pyramid` |
+| Biotic and abiotic parts, levels of an ecosystem, adaptations, natural and human changes, conservation | `ecosystem-trainer` |

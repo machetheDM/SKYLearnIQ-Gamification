@@ -24,6 +24,7 @@ namespace Quest.Lab
         // The Life and living topics of Term 1 and the Planet Earth and beyond topics of Term 4 join when the owner asks for them.
         public static readonly string[] Grade8Topics =
         {
+            "Photosynthesis and respiration", "Interactions and interdependence", "Micro-organisms",
             "Atoms and the periodic table", "Particle model of matter", "Chemical reactions", "Static electricity",
             "Energy transfer in electrical systems", "Series and parallel circuits", "Visible light", "The Solar System", "Beyond the Solar System",
             "Looking into space", "Investigations and revision"

@@ -190,5 +190,27 @@ public static partial class LabTests
             var b = new Bench("looking-into-space", 3); var e = (LookingIntoSpace)b.E; foreach (var t in LookingIntoSpace.Types) foreach (var s in LookingIntoSpace.Skies) { b.Pick("type", t).Pick("sky", s).Wait(0.1); Is(e.Works == (s == LookingIntoSpace.Skies[0] || t == LookingIntoSpace.Types[2]), t + " " + s); }
             b.Pick("kind", LookingIntoSpace.Kinds[1]); for (int n = 0; n < 20; n++) { b.Press("south"); Is(!e.Found, "the flag starts at the wrong place"); b.Set("mark", e.South).Press("south").Wait(0.1); Is(e.Found, e.Message); b.Press("night"); } Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", LookingIntoSpace.Kinds[2]); for (int k = 0; k < 3; k++) { e.Make(k); WalkTrail(b, e.Trail, "looking " + k); b.Wait(0.5); }
         });
+        yield return ("photosynthesis-lab: more light gives more bubbles, and every leaf can be tested", () =>
+        {
+            int last = 0; foreach (int d in new[] { 60, 50, 40, 30, 20, 10 }) { int n = PhotosynthesisLab.Bubbles(d, 0, true); Is(n > last && PhotosynthesisLab.Bubbles(d, 1, true) > n && PhotosynthesisLab.Bubbles(d, 0, false) == 0, $"{d}: {n}"); last = n; }
+            var b = new Bench("photosynthesis-lab", 2); var e = (PhotosynthesisLab)b.E; b.Record().Set("away", 30).Wait(0.5).Record().Set("away", 10).Record().Pick("lamp", "Off").Record(); Is(string.Join(" ", b.E.Table.Numbers("Bubbles")) == "8 20 36 0", string.Join(" ", b.E.Table.Numbers("Bubbles"))); Is(b.AnswerAll() == b.E.Total, "full marks");
+            b.Pick("kind", PhotosynthesisLab.Kinds[1]); for (int k = 0; k < 4; k++) { e.Test(k); WalkTrail(b, e.Trail, PhotosynthesisLab.Leaves[k].name); } b.Pick("kind", PhotosynthesisLab.Kinds[2]); for (int k = 0; k < 3; k++) { e.Make(k); WalkTrail(b, e.Trail, "photosynthesis " + k); }
+        });
+        yield return ("respiration-lime-water: living things turn it milky, and the plant only in the dark", () =>
+        {
+            var b = new Bench("respiration-lime-water", 2); var e = (RespirationTest)b.E; b.E.Record(); Is(b.E.Table.Rows.Count == 0, "wait first"); foreach (var a in RespirationTest.All) { b.Pick("what", a.name).Press("wait").Wait(4.2); Is(e.Milky == a.gives, a.name); b.Record(); } Is(string.Join(" ", b.E.Table.Rows.Select(r => r[1].Text)) == "Milky Clear Milky Clear Milky Clear", "table"); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", RespirationTest.Kinds[1]); for (int k = 0; k < 3; k++) { e.Make(k); WalkTrail(b, e.Trail, "respiration " + k); }
+        });
+        yield return ("food-web: without one, its food grows and its eaters shrink, and every case can be explained", () =>
+        {
+            Is(FoodWeb.Links.All(l => FoodWeb.All[l.food].y < FoodWeb.All[l.eater].y), "every arrow points up"); for (int i = 0; i < 10; i++) { bool plants = FoodWeb.Food(i).Any(f => FoodWeb.All[f].role == 0), animals = FoodWeb.Food(i).Any(f => FoodWeb.All[f].role > 0); Is(FoodWeb.All[i].role == (plants ? animals ? 2 : 1 : animals ? 3 : 0), FoodWeb.All[i].name); }
+            for (int i = 0; i < 10; i++) { var (more, fewer) = FoodWeb.Changed(i); Is(!FoodWeb.Food(i).Any() || FoodWeb.Food(i).Any(more.Contains), FoodWeb.All[i].name + ": food grows"); Is(!FoodWeb.Eaters(i).Any() || FoodWeb.Eaters(i).Any(fewer.Contains), FoodWeb.All[i].name + ": eaters shrink"); }
+            var b = new Bench("food-web", 2); var e = (FoodWeb)b.E; foreach (var o in FoodWeb.All) b.Pick("look", o.name).Wait(0.1); b.Pick("kind", FoodWeb.Kinds[1]); foreach (var o in new[] { "Snake", "Impala", "Grass" }) { b.Pick("gone", o).Press("take").Wait(5).Record(); Is(e.Amounts[FoodWeb.All.ToList().FindIndex(a => a.name == o)] < 0.01, o); b.Press("put"); } Is(b.AnswerAll() == b.E.Total, "full marks");
+            b.Pick("kind", FoodWeb.Kinds[2]); foreach (int i in new[] { 6, 3, 4, 7 }) { e.Without(i); WalkTrail(b, e.Trail, "without " + FoodWeb.All[i].name); } for (int k = 0; k < 20; k++) { e.Reading(); WalkTrail(b, e.Trail, "reading"); }
+        });
+        yield return ("energy-pyramid and ecosystem-trainer: every round can be finished", () =>
+        {
+            Is(EnergyPyramid.At(20000, 2) == 200, "a tenth of a tenth"); var b = new Bench("energy-pyramid", 2); var e = (EnergyPyramid)b.E; for (int l = 2; l <= 5; l++) b.Set("levels", l).Wait(0.1); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", EnergyPyramid.Kinds[1]); for (int k = 0; k < 3; k++) for (int g = 1; g <= 5; g++) { e.Make(k, 10000 * g); WalkTrail(b, e.Trail, $"pyramid {k} {g}"); }
+            b = new Bench("ecosystem-trainer", 2); var t = (EcosystemTrainer)b.E; Is(b.AnswerAll() == b.E.Total, "full marks"); for (int k = 0; k < 3; k++) { t.Parts(k); WalkTrail(b, t.Trail, "parts " + k); } for (int k = 0; k < EcosystemTrainer.Adapted.Length; k++) { t.Adapt(k); WalkTrail(b, t.Trail, EcosystemTrainer.Adapted[k].who); } for (int k = 0; k < EcosystemTrainer.Upsets.Length; k++) { t.Upset(k); WalkTrail(b, t.Trail, EcosystemTrainer.Upsets[k].what); }
+        });
     }
 }

@@ -7,6 +7,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
+            () => new PhotosynthesisLab(), () => new RespirationTest(), () => new FoodWeb(), () => new EnergyPyramid(), () => new EcosystemTrainer(),
             () => new CircuitSymbols(), () => new BulbsSeriesParallel(), () => new LightRays(), () => new LightColours(),
             () => new ParticleStates(), () => new Diffusion(),
             () => new AtomBuilder(), () => new ElementCompoundMixture(),
