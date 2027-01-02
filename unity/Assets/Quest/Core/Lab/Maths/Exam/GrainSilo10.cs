@@ -82,7 +82,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.4", Concept = "The volume of a cone", Marks = 2, Level = 2, Unit = "m³", Ask = "Calculate the volume of the space under the roof. Round your answer to TWO decimal places.", Reply = Reply.Rounded(Cone, 2),
+                Number = "1.4", Concept = "The volume of a cone", Marks = 2, Level = 3, Unit = "m³", Ask = "Calculate the volume of the space under the roof. Round your answer to TWO decimal places.", Reply = Reply.Rounded(Cone, 2),
                 Slips = { new Slip { Code = "no-third", Typed = () => Fixed(3 * Cone, 2), Help = "A cone holds a third of the cylinder with the same base and height." } },
                 Working = () => new[] { $"`V = 1/3 pi({r})^2({hr}) = {Fixed(Cone, 2)}` m³" }, Show = Look("The red part is a cone with the same radius as the walls.")
             });
@@ -94,7 +94,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "The outside area of a combined object", Marks = 3, Level = 3, Unit = "m²", Ask = "Calculate the area that the farmer paints. Round your answer to TWO decimal places.", Reply = Reply.Rounded(Walls + Roof, 2),
+                Number = "1.6", Concept = "The outside area of a combined object", Marks = 3, Level = 4, Unit = "m²", Ask = "Calculate the area that the farmer paints. Round your answer to TWO decimal places.", Reply = Reply.Rounded(Walls + Roof, 2),
                 Slips = { new Slip { Code = "floor-painted", Typed = () => Fixed(Walls + Roof + Math.PI * r * r, 2), Help = "The floor is not painted." }, new Slip { Code = "both-circles", Typed = () => Fixed(Walls + 2 * Math.PI * r * r, 2), Help = "The top of the cylinder is covered by the roof. Use the curved area of the cone." } },
                 Working = () => new[] { $"Walls `= 2 pi({r})({h}) = {Fixed(Walls, 2)}`", $"Roof `= {Fixed(Roof, 2)}`", $"Total `= {Fixed(Walls + Roof, 2)}` m²" },
                 Show = Look("Paint covers the grey walls and the red roof, but not the floor.", () => showSlant = true)
@@ -107,7 +107,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.8", Concept = "The radius of a sphere from its volume", Marks = 3, Level = 3, Unit = "m", Ask = "A round water tank is a sphere that holds as much as the space under the roof. Calculate its radius. Round your answer to TWO decimal places.", Reply = Reply.Rounded(Ball, 2),
+                Number = "1.8", Concept = "The radius of a sphere from its volume", Marks = 3, Level = 4, Unit = "m", Ask = "A round water tank is a sphere that holds as much as the space under the roof. Calculate its radius. Round your answer to TWO decimal places.", Reply = Reply.Rounded(Ball, 2),
                 Slips = { new Slip { Code = "no-cube-root", Typed = () => Fixed(3 * Cone / (4 * Math.PI), 2), Help = "That is `r^3`. Take the cube root." } },
                 Working = () => new[] { $"`4/3 pi r^3 = {Fixed(Cone, 2)}`", $"`r^3 = {Fixed(3 * Cone / (4 * Math.PI), 2)}`", $"`r = {Fixed(Ball, 2)}` m" },
                 Prove = Look("The blue sphere holds as much as the red roof.", () => showBall = true)

@@ -111,7 +111,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "An equation with a calculator", Marks = 3, Level = 2, Unit = "°", Ask = $"Solve for `theta` if `2 sin(theta + {shift}°) = {Fixed(m10 / 10.0, 1)}` and `0° < theta < 90°`. Round your answer to TWO decimal places.", Reply = Reply.Rounded(T5, 2),
+                Number = "1.5", Concept = "An equation with a calculator", Marks = 3, Level = 3, Unit = "°", Ask = $"Solve for `theta` if `2 sin(theta + {shift}°) = {Fixed(m10 / 10.0, 1)}` and `0° < theta < 90°`. Round your answer to TWO decimal places.", Reply = Reply.Rounded(T5, 2),
                 Slips = { new Slip { Code = "shift-left-in", Typed = () => Fixed(T5 + shift, 2), Help = $"That is `theta + {shift}°`. Take away {shift}°." }, new Slip { Code = "not-halved", Typed = () => Fixed(T5 * 2 + shift, 2), Help = "Divide both sides by 2 first." } },
                 Working = () => new[] { $"`sin(theta + {shift}°) = {Fixed(m10 / 20.0, 2)}`", $"`theta + {shift}° = {Fixed(T5 + shift, 2)}°`", $"`theta = {Fixed(T5, 2)}°`" }
             });
@@ -124,7 +124,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.7", Concept = "Ratios of an angle past 90°", Marks = 3, Level = 3, Ask = "Without a calculator, determine `cos theta + tan theta`.", Reply = Reply.Exact(sum.ToString(), simplest: true).With("/", "−"),
+                Number = "1.7", Concept = "Ratios of an angle past 90°", Marks = 3, Level = 4, Ask = "Without a calculator, determine `cos theta + tan theta`.", Reply = Reply.Exact(sum.ToString(), simplest: true).With("/", "−"),
                 Slips = { new Slip { Code = "signs-dropped", Typed = () => (new Fraction(Math.Abs(px), pr) + new Fraction(Math.Abs(py), Math.Abs(px))).ToString(), Help = "In this quadrant `x` or `y` is negative. Keep the signs." } },
                 Working = () => new[] { $"`cos theta = {px}/{pr}` and `tan theta = {py}/{px}`", $"`cos theta + tan theta = {sum}`" },
                 Show = Look(View.Drone, "Use `x`, `y` and `r` of P. Which of them are negative here?"), Prove = Look(View.Drone, $"P is at ({px} ; {py}) and `r = {pr}`.")

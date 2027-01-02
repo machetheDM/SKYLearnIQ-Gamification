@@ -69,7 +69,7 @@ namespace Quest.Lab
         {
             Questions.Add(bothQ = new Question
             {
-                Number = "1.1", Concept = "The number in both sets", Marks = 3, Level = 2, Ask = "Let `x` be the number of learners who play soccer and sing in the choir. Calculate `x`.", Reply = Reply.Exact(both.ToString()),
+                Number = "1.1", Concept = "The number in both sets", Marks = 3, Level = 3, Ask = "Let `x` be the number of learners who play soccer and sing in the choir. Calculate `x`.", Reply = Reply.Exact(both.ToString()),
                 Slips = { new Slip { Code = "neither-left-out", Typed = () => (S + C - all).ToString(), Help = $"The {neither} learners who do neither are also in the class." } },
                 Working = () => new[] { $"`({S} - x) + x + ({C} - x) + {neither} = {all}`", $"`{S + C + neither} - x = {all}`", $"`x = {both}`" },
                 Show = Look(View.Venn, "The learners in the middle are in both circles. Add up the four parts of the rectangle.", 1), Prove = Look(View.Venn, $"The four parts add up to {all}.", 9)
@@ -97,7 +97,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Mutually exclusive events", Marks = 2, Level = 3, Ask = "Calculate P(G and H). What does your answer tell you about G and H?", Reply = Reply.Exact("0"),
+                Number = "1.5", Concept = "Mutually exclusive events", Marks = 2, Level = 4, Ask = "Calculate P(G and H). What does your answer tell you about G and H?", Reply = Reply.Exact("0"),
                 Slips = { new Slip { Code = "multiplied", Typed = () => Fixed(G * H, 3), Help = "Use the addition rule: P(G and H) = P(G) + P(H) − P(G or H)." } },
                 Working = () => new[] { $"P(G and H) = `{Fixed(G, 1)} + {Fixed(H, 2)} - {Fixed(G + H, 2)} = 0`", "G and H are mutually exclusive: they cannot happen together." }
             });

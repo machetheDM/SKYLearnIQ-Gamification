@@ -76,20 +76,20 @@ namespace Quest.Lab
         {
             Questions.Add(ab = new Question
             {
-                Number = "1.1", Concept = "A distance from an angle of elevation", Marks = 3, Level = 2, Unit = "m", Ask = "Calculate AB, the distance from A to the foot of the lighthouse. Round your answer to TWO decimal places.", Reply = Reply.Rounded(AB, 2),
+                Number = "1.1", Concept = "A distance from an angle of elevation", Marks = 3, Level = 3, Unit = "m", Ask = "Calculate AB, the distance from A to the foot of the lighthouse. Round your answer to TWO decimal places.", Reply = Reply.Rounded(AB, 2),
                 Slips = { new Slip { Code = "tan-upside-down", Typed = () => Fixed(tall * Math.Tan(Rad(alpha)), 2), Help = $"`tan {alpha}° = (TB)/(AB)`, so `AB = (TB)/(tan {alpha}°)`." } },
                 Working = () => new[] { $"`tan {alpha}° = {tall}/(AB)`", $"`AB = {tall}/(tan {alpha}°) = {Fixed(AB, 2)}` m" },
                 Show = Look(View.Boat, "In the big triangle TBA you know an angle and the side opposite it.")
             });
             Questions.Add(cb = new Question
             {
-                Number = "1.2", Concept = "A second angle of elevation", Marks = 2, Level = 2, Unit = "m", Ask = "Calculate CB. Round your answer to TWO decimal places.", Reply = Reply.Rounded(CB, 2),
+                Number = "1.2", Concept = "A second angle of elevation", Marks = 2, Level = 3, Unit = "m", Ask = "Calculate CB. Round your answer to TWO decimal places.", Reply = Reply.Rounded(CB, 2),
                 Slips = { new Slip { Code = "sin-instead", Typed = () => Fixed(tall / Math.Sin(Rad(beta)), 2), Help = "That is TC, the hypotenuse. CB is next to the angle: use tan." } },
                 Working = () => new[] { $"`CB = {tall}/(tan {beta}°) = {Fixed(CB, 2)}` m" }, Show = Look(View.Boat, "The small triangle TBC has the bigger angle.")
             });
             Questions.Add(new Question
             {
-                Number = "1.3", Concept = "The distance sailed", Marks = 1, Level = 2, Unit = "m", Ask = "How far did the boat sail from A to C? Round your answer to TWO decimal places.", Reply = Reply.Rounded(AB - CB, 2),
+                Number = "1.3", Concept = "The distance sailed", Marks = 1, Level = 4, Unit = "m", Ask = "How far did the boat sail from A to C? Round your answer to TWO decimal places.", Reply = Reply.Rounded(AB - CB, 2),
                 Slips = { new Slip { Code = "added", Typed = () => Fixed(AB + CB, 2), Help = "C is between A and B. Take CB away from AB." } },
                 Working = () => new[] { $"`AC = {Fixed(AB, 2)} - {Fixed(CB, 2)} = {Fixed(AB - CB, 2)}` m" }, Show = Look(View.Boat, "A, C and B are on one straight line on the sea.")
             });

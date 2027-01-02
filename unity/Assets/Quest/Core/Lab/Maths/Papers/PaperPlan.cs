@@ -163,6 +163,28 @@ namespace Quest.Lab
         }.SelectMany(x => x).ToDictionary(make => make().Id);
         /// <summary>One plan for each exam problem, in the order of the papers and from the easiest to the hardest.</summary>
         public static readonly Plan[] All = makers.Keys.Select(id => written.FirstOrDefault(p => p.Id == id) ?? Whole(id)).ToArray();
+        /// <summary>The Grade 10 exam problems. They are kept apart, so that a Grade 12 paper never takes one, and each question needs the one before it.</summary>
+        static readonly Dictionary<string, Func<Experiment>> makers10 = Grade10Exam.All.ToDictionary(make => make().Id);
+        static Plan G10(string id, string questions) => new Plan(makers10.TryGetValue(id, out var make) ? make().Topic : "", id, questions);
+        /// <summary>The Grade 10 problems, written as above. Most Grade 10 questions stand alone, so a paper has room to choose.</summary>
+        static readonly Plan[] written10 =
+        {
+            G10("exam-g10-algebra-garden-plots", "1:2:1 2:2:1 3:3:2 4:3:2 5:2:2 6:4:3 7:3:4 8:2:1"),
+            G10("exam-g10-equations-concert-tickets", "1:4:3 2:4:4 3:3:2 4:3:3 5:2:2 6:2:2"),
+            G10("exam-g10-patterns-tile-path", "1:1:1 2:3:2 3:2:2<2 4:2:2<2 5:3:4<2 6:2:3"),
+            G10("exam-g10-functions-skate-bowl", "1:1:1 2:2:2<1 3:2:1<1 4:3:3<1 5:2:2 6:2:3<2,4 7:2:2<2 8:2:4<1"),
+            G10("exam-g10-functions-club-logo", "1:1:1 2:1:1 3:2:2 4:2:2 5:2:3 6:2:2<5 7:3:4<4 8:2:3"),
+            G10("exam-g10-finance-savings-plan", "1:2:1 2:2:2 3:2:2<1,2 4:4:3 5:2:2 6:2:1 7:3:4"),
+            G10("exam-g10-probability-clubs-venn", "1:3:3 2:2:1<1 3:2:2<1 4:2:2 5:2:4 6:1:1 7:1:1 8:2:2"),
+            G10("exam-g10-trig-school-ramp", "1:2:1 2:2:1<1 3:2:2 4:3:2 5:3:3 6:2:2 7:3:4<6 8:2:2"),
+            G10("exam-g10-trig-lighthouse-tide", "1:3:3 2:2:3 3:1:4<1,2 4:1:1 5:2:2 6:1:1 7:2:2 8:1:2"),
+            G10("exam-g10-trig-wave-board", "1:2:3 2:1:1<1 3:1:1 4:2:1 5:2:2<1,2 6:2:3 7:2:4<1,2 8:1:2<1,2"),
+            G10("exam-g10-euclid-shade-frame", "1:1:1 2:3:3 3:1:2 4:1:2 5:2:3 6:2:2 7:2:2 8:2:4<2"),
+            G10("exam-g10-statistics-running-times", "1:2:1 2:1:1 3:3:3 4:1:1 5:3:4 6:3:3 7:1:1 8:2:2"),
+            G10("exam-g10-analytical-town-map", "1:2:1 2:2:1 3:2:1 4:3:3 5:3:3 6:2:3 7:3:4"),
+            G10("exam-g10-measurement-grain-silo", "1:2:1 2:2:2 3:2:2<2 4:2:3 5:1:1<1,4 6:3:4<2 7:2:2 8:3:4<4")
+        };
+        public static readonly Plan[] All10 = makers10.Keys.Select(id => written10.FirstOrDefault(p => p.Id == id) ?? Whole(id)).ToArray();
 
         /// <summary>
         /// The careful plan of a problem that has no line yet: each question needs the one before it, so a paper can only leave out the last ones. A question that the
@@ -175,7 +197,7 @@ namespace Quest.Lab
             return new Plan(e.Topic, id, string.Join(" ", all.Select((q, i) => $"{q.Number.Substring(2)}:{q.Marks}:{q.Level}{(Shut(q) ? "x" : named.Contains(q.Number) ? "!" : "")}{(q.Ask.Contains("Prove the theorem") ? "b" : "")}{(i > 0 ? "<" + all[i - 1].Number.Substring(2) : "")}")));
         }
         /// <summary>Opens a problem, or gives null when there is no such problem any more.</summary>
-        public static ExamProblem Open(string id, int seed) { if (!makers.TryGetValue(id, out var make)) return null; var e = (ExamProblem)make(); e.Start(seed); return e; }
+        public static ExamProblem Open(string id, int seed) { if (!makers.TryGetValue(id, out var make) && !makers10.TryGetValue(id, out make)) return null; var e = (ExamProblem)make(); e.Start(seed); return e; }
     }
 
     /// <summary>Chooses the problems of a paper, and which of their questions it leaves out.</summary>
@@ -200,6 +222,29 @@ namespace Quest.Lab
                 (MathsTopic.Trigonometry, 50, new[] { "graph-shift graphs-cross", "rule-proof two-dimensions tower-letters net-stage", "" }), (MathsTopic.Euclid, 40, new[] { "proportion-proof proportion similar-proof similar-circle prove-tangent last-rider", "" })
             }
         };
+        /// <summary>
+        /// The Grade 10 papers: 100 marks each, with the weights of the CAPS, section 4. Each kind names one problem by its id, because Grade 10 has one exam problem
+        /// for each kind. Euclidean geometry and measurement share their 30 marks, as the CAPS counts them.
+        /// </summary>
+        public static readonly (string topic, int marks, string[] kinds)[][] Topics10 =
+        {
+            new[]
+            {
+                ("Algebra, equations and inequalities", 30, new[] { "exam-g10-algebra-garden-plots", "exam-g10-equations-concert-tickets" }), ("Functions", 30, new[] { "exam-g10-functions-skate-bowl", "exam-g10-functions-club-logo" }),
+                ("Number patterns", 15, new[] { "exam-g10-patterns-tile-path" }), ("Probability", 15, new[] { "exam-g10-probability-clubs-venn" }), ("Finance and growth", 10, new[] { "exam-g10-finance-savings-plan" })
+            },
+            new[]
+            {
+                ("Trigonometry", 40, new[] { "exam-g10-trig-school-ramp", "exam-g10-trig-lighthouse-tide", "exam-g10-trig-wave-board" }), ("Euclidean geometry and measurement", 30, new[] { "exam-g10-euclid-shade-frame", "exam-g10-measurement-grain-silo" }),
+                ("Statistics", 15, new[] { "exam-g10-statistics-running-times" }), ("Analytical geometry", 15, new[] { "exam-g10-analytical-town-map" })
+            }
+        };
+        public const int Marks10 = 100;
+        /// <summary>The same 20 %, 35 %, 30 % and 15 % of 100 marks, times ten, and the room around them: 2 %, 5 %, 5 % and 4 %.</summary>
+        public static readonly int[] Levels10 = { 200, 350, 300, 150 }, LevelTolerance10 = { 20, 50, 50, 40 };
+        /// <summary>The marks that a paper of this grade has.</summary>
+        public static int MarksOf(int grade) => grade == 10 ? Marks10 : Marks;
+
         static bool Is(Plan p, string name) => p.Id.EndsWith("-" + name, StringComparison.Ordinal) && p.Id.Split('-').Length == 2 + name.Split('-').Length;
         /// <summary>The problems of one kind of a topic.</summary>
         public static Plan[] Kind(string topic, string[] kinds, string kind) => Plan.All.Where(p => p.Topic == topic && (kind == "" ? !kinds.Any(k => k.Split(' ').Any(n => Is(p, n))) : kind.Split(' ').Any(n => Is(p, n)))).ToArray();
@@ -216,17 +261,18 @@ namespace Quest.Lab
         class Try
         {
             public Plan[] Plans; public bool[][] Asked;
-            readonly (string topic, int marks, string[] kinds)[] topics;
-            public Try((string topic, int marks, string[] kinds)[] topics, Random random)
+            readonly (string topic, int marks, string[] kinds)[] topics; readonly int grade;
+            public Try((string topic, int marks, string[] kinds)[] topics, Random random, int grade = 12)
             {
-                this.topics = topics;
-var plans = new List<Plan>();
-                foreach (var t in topics) foreach (string kind in t.kinds) { var free = Kind(t.topic, t.kinds, kind).Where(p => !plans.Contains(p)).ToArray(); plans.Add(free[random.Next(free.Length)]); }
-                Plans = plans.OrderBy(p => Array.IndexOf(Plan.All, p)).ToArray();
+                this.topics = topics; this.grade = grade;
+                var plans = new List<Plan>();
+                foreach (var t in topics) foreach (string kind in t.kinds) { var free = (grade == 10 ? Plan.All10.Where(p => p.Id == kind) : Kind(t.topic, t.kinds, kind)).Where(p => !plans.Contains(p)).ToArray(); plans.Add(free[random.Next(free.Length)]); }
+                if (grade != 10) plans = plans.OrderBy(p => Array.IndexOf(Plan.All, p)).ToList();
+                Plans = plans.ToArray();
                 Asked = Plans.Select(p => p.Questions.Select(q => !q.Never).ToArray()).ToArray();
             }
 
-            public Try((string topic, int marks, string[] kinds)[] topics, Plan[] plans, bool[][] asked) { this.topics = topics; Plans = plans; Asked = asked; }
+            public Try((string topic, int marks, string[] kinds)[] topics, Plan[] plans, bool[][] asked, int grade = 12) { this.topics = topics; Plans = plans; Asked = asked; this.grade = grade; }
 
             /// <summary>Asks a question that was left out, with those that it needs, or leaves one out, with those that need it. False when that may not be done.</summary>
             public bool Turn(int p, int q, List<(int p, int q)> turned)
@@ -262,10 +308,10 @@ var plans = new List<Plan>();
                     }
                     total += marks; broken += Math.Max(0, Math.Abs(marks - t.marks) - TopicTolerance); cost += Math.Abs(marks - t.marks);
                 }
-                broken += 2 * Math.Abs(total - Marks);
-                if (topics.Length == 4) broken += Math.Max(0, bookwork - Bookwork) + (theorem == 0 ? 5 : 0);      // Paper 2 asks the proof of a theorem
-                bool close = true;
-                for (int i = 0; i < 4; i++) { int off = Math.Abs(10 * level[i] - Levels[i]); cost += off * off / 200; if (off > LevelTolerance[i]) { close = false; cost += 200; } }
+                broken += 2 * Math.Abs(total - MarksOf(grade));
+                if (grade != 10 && topics.Length == 4) broken += Math.Max(0, bookwork - Bookwork) + (theorem == 0 ? 5 : 0);      // Paper 2 asks the proof of a theorem
+                bool close = true; var levels = grade == 10 ? Levels10 : Levels; var tolerance = grade == 10 ? LevelTolerance10 : LevelTolerance;
+                for (int i = 0; i < 4; i++) { int off = Math.Abs(10 * level[i] - levels[i]); cost += off * off / 200; if (off > tolerance[i]) { close = false; cost += 200; } }
                 near = broken == 0 && close; return cost + 100 * broken + left / 8;
             }
         }
@@ -274,12 +320,12 @@ var plans = new List<Plan>();
         /// The problems in the order of the paper, each with the numbers of its questions. Each round takes other problems at random and turns a few of their questions at a
         /// time: at first a worse paper is often kept, and at the end never. The first round whose best paper keeps every rule is taken, so the papers stay different.
         /// </summary>
-        public static (string id, string[] numbers)[] Choose(int paper, Random random)
+        public static (string id, string[] numbers)[] Choose(int paper, Random random, int grade = 12)
         {
-            Plan[] plans = null; bool[][] asked = null; int least = int.MaxValue; bool near = false;
+            Plan[] plans = null; bool[][] asked = null; int least = int.MaxValue; bool near = false; var topics = (grade == 10 ? Topics10 : Topics)[paper - 1];
             for (int round = 0; round < Rounds && !near; round++)
             {
-                var t = new Try(Topics[paper - 1], random); int cost = t.Cost(out near); var turned = new List<(int p, int q)>();
+                var t = new Try(topics, random, grade); int cost = t.Cost(out near); var turned = new List<(int p, int q)>();
                 for (int step = 0; step < Steps; step++)
                 {
                     // Two or three questions at a time, because one alone changes the number of marks.
@@ -289,7 +335,7 @@ var plans = new List<Plan>();
                     if (may && now <= cost + (room > 0 ? random.Next(room) : 0)) cost = now; else { for (int i = turned.Count - 1; i >= 0; i--) t.Asked[turned[i].p][turned[i].q] ^= true; continue; }
                     if (cost < least) { least = cost; plans = t.Plans; asked = t.Asked.Select(a => a.ToArray()).ToArray(); }
                 }
-                near = least < int.MaxValue && new Try(Topics[paper - 1], plans, asked).Cost(out near) >= 0 && near;
+                near = least < int.MaxValue && new Try(topics, plans, asked, grade).Cost(out near) >= 0 && near;
             }
             return plans.Select((p, i) => (p.Id, p.Questions.Where((_, k) => asked[i][k]).Select(q => q.Number).ToArray())).ToArray();
         }

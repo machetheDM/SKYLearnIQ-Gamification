@@ -87,14 +87,14 @@ namespace Quest.Lab
         {
             Questions.Add(solveStage = new Question
             {
-                Number = "1.1", Concept = "A quadratic equation by factors", Marks = 4, Level = 2, Unit = "m", Ask = "Let the breadth of the stage be `x` metres. Write down an equation in `x`, solve it, and give the breadth of the stage.", Reply = Reply.Exact(breadth.ToString()),
+                Number = "1.1", Concept = "A quadratic equation by factors", Marks = 4, Level = 3, Unit = "m", Ask = "Let the breadth of the stage be `x` metres. Write down an equation in `x`, solve it, and give the breadth of the stage.", Reply = Reply.Exact(breadth.ToString()),
                 Slips = { new Slip { Code = "negative-root", Typed = () => (-(breadth + gap)).ToString(), Help = "That root of the equation is negative. A length can't be negative." }, new Slip { Code = "length-instead", Typed = () => (breadth + gap).ToString(), Help = "That is the length. The question asks for the breadth." } },
                 Working = () => new[] { $"`x(x + {gap}) = {Area}`", $"`x^2 + {gap}x - {Area} = 0`", $"`(x - {breadth})(x + {breadth + gap}) = 0`", $"`x = {breadth}` or `x = {-(breadth + gap)}`, and a length is positive: the breadth is {breadth} m" },
                 Show = Look(View.Stage, "Move x until the area is right. Then find it with an equation."), Prove = Look(View.Stage, $"With a breadth of {breadth} m the floor is {Area} m².", () => x.Value = breadth)
             });
             Questions.Add(together = new Question
             {
-                Number = "1.2", Concept = "Two equations at once", Marks = 4, Level = 3, Ask = "Let `a` be the number of adult tickets and `l` the number of learner tickets. Solve the two equations at once to find how many adult tickets the school sold.", Reply = Reply.Exact(adults.ToString()),
+                Number = "1.2", Concept = "Two equations at once", Marks = 4, Level = 4, Ask = "Let `a` be the number of adult tickets and `l` the number of learner tickets. Solve the two equations at once to find how many adult tickets the school sold.", Reply = Reply.Exact(adults.ToString()),
                 Slips = { new Slip { Code = "learners-instead", Typed = () => (all - adults).ToString(), Help = "That is the number of learner tickets. The question asks for adult tickets." } },
                 Working = () => new[] { $"`a + l = {all}`, so `l = {all} - a`", $"`{adult}a + {learner}({all} - a) = {Takings}`", $"`{adult - learner}a = {Takings - learner * all}`", $"`a = {adults}`" },
                 Show = Look(View.Tickets, "The blue line shows every way to sell the tickets. The red line shows every way to take in the money."), Prove = Look(View.Tickets, "Both lines pass through this point.")
@@ -109,7 +109,7 @@ namespace Quest.Lab
             int rhs5 = -k5 * (x5 - h5) - e5 * x5;
             Questions.Add(inequality = new Question
             {
-                Number = "1.4", Concept = "An inequality with a negative number", Marks = 3, Level = 2, Ask = $"A rule of the budget gives the inequality `-{k5}(x - {h5}) >= {Sum((e5, "x"), (rhs5, ""))}`. Solve it, and write the answer in interval notation.", Reply = Reply.Interval($"x <= {x5}").With("x", "≤", "≥", "(", "]", ";", "∞", "−"),
+                Number = "1.4", Concept = "An inequality with a negative number", Marks = 3, Level = 3, Ask = $"A rule of the budget gives the inequality `-{k5}(x - {h5}) >= {Sum((e5, "x"), (rhs5, ""))}`. Solve it, and write the answer in interval notation.", Reply = Reply.Interval($"x <= {x5}").With("x", "≤", "≥", "(", "]", ";", "∞", "−"),
                 Slips = { new Slip { Code = "sign-not-turned", Typed = () => $"x >= {x5}", Help = $"You divided by `-{k5 + e5}`. Dividing by a negative number turns the sign around." }, new Slip { Code = "end-left-out", Typed = () => $"x < {x5}", Help = "`>=` includes the end point." } },
                 Working = () => new[] { $"`{Sum((-k5, "x"), (k5 * h5, ""))} >= {Sum((e5, "x"), (rhs5, ""))}`", $"`{-k5 - e5}x >= {rhs5 - k5 * h5}`", $"`x <= {x5}`, so `x elem (-oo ; {x5}]`" },
                 Show = Look(View.Line, "Where does the shaded part of the number line end, and is the end point included?"), Prove = Look(View.Line, "The solution goes to the left of the end point, and includes it.")

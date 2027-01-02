@@ -112,7 +112,7 @@ namespace Quest.Lab
             int u = t + 2;
             Questions.Add(new Question
             {
-                Number = "1.7", Concept = "Simplify with a common factor of powers", Marks = 3, Level = 3, Ask = $"Simplify: `(2^(x + {u}) - 2^x)/(2^x * {(1 << u) - 1})`", Reply = Reply.Exact("1"),
+                Number = "1.7", Concept = "Simplify with a common factor of powers", Marks = 3, Level = 4, Ask = $"Simplify: `(2^(x + {u}) - 2^x)/(2^x * {(1 << u) - 1})`", Reply = Reply.Exact("1"),
                 Slips = { new Slip { Code = "added-exponents", Typed = () => Num(Math.Pow(2, u) / ((1 << u) - 1), 4), Help = $"Take out the common factor `2^x` on top: `2^x(2^{u} - 1)`." } },
                 Working = () => new[] { $"`= (2^x(2^{u} - 1))/(2^x * {(1 << u) - 1})`", $"`= (2^x * {(1 << u) - 1})/(2^x * {(1 << u) - 1}) = 1`" }
             });

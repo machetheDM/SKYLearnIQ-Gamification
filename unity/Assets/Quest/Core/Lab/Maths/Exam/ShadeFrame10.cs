@@ -74,7 +74,7 @@ namespace Quest.Lab
             });
             Questions.Add(xQ = new Question
             {
-                Number = "1.2", Concept = "The midpoint theorem with an unknown", Marks = 3, Level = 2, Ask = "Calculate the value of `x`.", Reply = Reply.Exact(x1.ToString()),
+                Number = "1.2", Concept = "The midpoint theorem with an unknown", Marks = 3, Level = 3, Ask = "Calculate the value of `x`.", Reply = Reply.Exact(x1.ToString()),
                 Slips = { new Slip { Code = "bar-equals-base", Typed = () => Num((double)(t1 - r1) / (2 - s1)), Help = "DE is not as long as BC. What does the midpoint theorem say about its length?" } },
                 Working = () => new[] { $"`DE = 1/2 BC` ({R.Midpt})", $"`2({DEx}) = {BCx}`", $"`x = {x1}`" },
                 Show = Look("DE joins the midpoints, so how long is it compared with BC?", () => { sayDE = $"`{DEx}`"; sayBC = $"`{BCx}`"; }),
@@ -96,7 +96,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "Opposite angles of a parallelogram", Marks = 2, Level = 2, Unit = "°", Ask = "Calculate `D hat(E) F`.", Reply = Reply.Exact(angB.ToString()),
+                Number = "1.5", Concept = "Opposite angles of a parallelogram", Marks = 2, Level = 3, Unit = "°", Ask = "Calculate `D hat(E) F`.", Reply = Reply.Exact(angB.ToString()),
                 Slips = { new Slip { Code = "angle-C", Typed = () => angC.ToString(), Help = "`D hat(E) F` is opposite `hat(B)` in the parallelogram BDEF." }, new Slip { Code = "supplement", Typed = () => (180 - angB).ToString(), Help = "Opposite angles of a parallelogram are equal, not supplementary." } },
                 Working = () => new[] { $"`D hat(E) F = hat(B) = {angB}°` ({R.ParmAngles})" }, Show = Look("Which angle of BDEF is opposite the orange one?", () => showF = true)
             });
@@ -114,7 +114,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.8", Concept = "The triangle of halves", Marks = 2, Level = 3, Unit = "cm", Ask = "Calculate the perimeter of `tri EFC`.", Reply = Reply.Exact(((ab + BC + ac) / 2).ToString()),
+                Number = "1.8", Concept = "The triangle of halves", Marks = 2, Level = 4, Unit = "cm", Ask = "Calculate the perimeter of `tri EFC`.", Reply = Reply.Exact(((ab + BC + ac) / 2).ToString()),
                 Slips = { new Slip { Code = "whole-triangle", Typed = () => (ab + BC + ac).ToString(), Help = "Each side of `tri EFC` is half of a side of `tri ABC`." } },
                 Working = () => new[] { $"`EF = 1/2 AB = {ab / 2}`, `FC = 1/2 BC = {BC / 2}`, `EC = 1/2 AC = {ac / 2}`", $"Perimeter `= {(ab + BC + ac) / 2}` cm" },
                 Show = Look("Each side of the green triangle is half of a side of the frame.", () => { showF = showSmall = true; }), Prove = Look("The green triangle has sides half as long as the frame.", () => { showF = showSmall = true; })

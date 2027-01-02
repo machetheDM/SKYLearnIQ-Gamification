@@ -129,7 +129,7 @@ namespace Quest.Lab
             double a7 = p7 * (1 + r7 / 100.0 * n7);
             Questions.Add(new Question
             {
-                Number = "1.7", Concept = "Find the rate of simple interest", Marks = 3, Level = 3, Unit = "%", Ask = $"A friend invested R{p7} at simple interest, and after {n7} years it had grown to R{Num(a7)}. At what rate of interest, as a percentage per year?", Reply = Reply.Exact(r7.ToString()),
+                Number = "1.7", Concept = "Find the rate of simple interest", Marks = 3, Level = 4, Unit = "%", Ask = $"A friend invested R{p7} at simple interest, and after {n7} years it had grown to R{Num(a7)}. At what rate of interest, as a percentage per year?", Reply = Reply.Exact(r7.ToString()),
                 Slips = { new Slip { Code = "years-left-out", Typed = () => Num(r7 * n7), Help = $"That is the rate for all {n7} years. Divide by the number of years." } },
                 Working = () => new[] { $"`{Num(a7)} = {p7}(1 + {n7}i)`", $"`{n7}i = {Num(r7 * n7 / 100.0)}`", $"`i = {Num(r7 / 100.0)}`, so {r7}% per year" }
             });

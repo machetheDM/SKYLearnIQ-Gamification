@@ -191,7 +191,7 @@ public static partial class Host
     [JSExport]
     public static string PaperNotice() => MockPaper.Notice;
     [JSExport]
-    public static void PaperMake(int number, int seed) => paper = MockPaper.Make(number, seed);
+    public static void PaperMake(int number, int seed, int grade) => paper = MockPaper.Make(number, seed, grade);
     /// <summary>Opens a paper that the page kept. False when it can't be read, and then nothing changes.</summary>
     [JSExport]
     public static bool PaperRead(string text) { var p = MockPaper.FromText(text); if (p != null) paper = p; return p != null; }
@@ -202,7 +202,7 @@ public static partial class Host
     public static string Paper()
     {
         string Rows((string name, int got, int marks)[] rows) => Arr((paper.Done ? rows : rows.Take(0)).Select(r => Arr(new[] { S(r.name), N(r.got), N(r.marks) })));
-        return Obj(("n", N(paper.Number)), ("seed", N(paper.Seed)), ("left", N(paper.Left)), ("clock", S(paper.Clock)), ("done", B(paper.Done)), ("up", B(paper.TimeUp)), ("got", N(paper.Got)), ("total", N(paper.Total)), ("percent", N(paper.Percent)),
+        return Obj(("n", N(paper.Number)), ("grade", N(paper.Grade)), ("seed", N(paper.Seed)), ("left", N(paper.Left)), ("clock", S(paper.Clock)), ("done", B(paper.Done)), ("up", B(paper.TimeUp)), ("got", N(paper.Got)), ("total", N(paper.Total)), ("percent", N(paper.Percent)),
             ("result", S(paper.Done ? paper.Result() : "")), ("topics", Rows(paper.Topics)), ("levels", Rows(paper.Levels)),
             ("parts", Arr(paper.Parts.Select(p => Obj(("n", N(p.Number)), ("title", S(p.Problem.Title)), ("marks", N(p.Marks)), ("got", N(p.Got)))))));
     }

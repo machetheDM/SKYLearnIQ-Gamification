@@ -88,7 +88,7 @@ namespace Quest.Lab
             });
             Questions.Add(kQ = new Question
             {
-                Number = "1.5", Concept = "A point on a hyperbola gives k", Marks = 2, Level = 2, Ask = "Use D to calculate the value of `k`.", Reply = Reply.Exact(k.ToString()),
+                Number = "1.5", Concept = "A point on a hyperbola gives k", Marks = 2, Level = 3, Ask = "Use D to calculate the value of `k`.", Reply = Reply.Exact(k.ToString()),
                 Slips = { new Slip { Code = "asymptote-left-out", Typed = () => (-2 * c * m).ToString(), Help = $"Keep the `{c}` in the equation: `{2 * c} = k/(-{m}) - {-c}`." } },
                 Working = () => new[] { $"`{2 * c} = k/(-{m}) - {-c}`", $"`{c} = k/(-{m})`", $"`k = {k}`" }, Show = Look("D is on the red graph, so its coordinates make the equation of `f` true.")
             });
@@ -100,7 +100,7 @@ namespace Quest.Lab
             });
             Questions.Add(above = new Question
             {
-                Number = "1.7", Concept = "Where one graph is above the other", Marks = 3, Level = 3, Ask = "For which values of `x` is `f(x) > g(x)`?", Reply = Reply.Interval($"0 < x < {m}"),
+                Number = "1.7", Concept = "Where one graph is above the other", Marks = 3, Level = 4, Ask = "For which values of `x` is `f(x) > g(x)`?", Reply = Reply.Interval($"0 < x < {m}"),
                 Slips = { new Slip { Code = "left-branch", Typed = () => $"x < {m}", Help = "For negative `x` the red graph is below its asymptote, and the blue graph is above it." }, new Slip { Code = "past-P", Typed = () => $"x > {m}", Help = "Past P the blue graph is the higher one." } },
                 Working = () => new[] { "For `x < 0`: `f(x) < " + c + " < g(x)`", $"The graphs meet at P, where `x = {m}`", $"`0 < x < {m}`" },
                 Show = Look("Move the line `x = t`. Where is the red point above the blue one?", () => showCut = true), Prove = Look("To the left of the `y`-axis the red graph is below the asymptote and the blue graph is above it.", () => { showCut = true; x.Value = -2; })

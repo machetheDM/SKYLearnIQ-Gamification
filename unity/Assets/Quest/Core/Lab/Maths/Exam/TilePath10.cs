@@ -92,7 +92,7 @@ namespace Quest.Lab
             int most = (stock - 2 * r - 4) / 2;
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "The largest stage from a stock", Marks = 3, Level = 3, Ask = $"The company has {stock} grey tiles. What is the largest stage whose border it can lay?", Reply = PatternsParts.Whole(most),
+                Number = "1.5", Concept = "The largest stage from a stock", Marks = 3, Level = 4, Ask = $"The company has {stock} grey tiles. What is the largest stage whose border it can lay?", Reply = PatternsParts.Whole(most),
                 Slips = { new Slip { Code = "rounded-up", Typed = () => (most + 1).ToString(), Help = $"Stage {most + 1} needs {Grey(most + 1)} grey tiles. That is more than {stock}." } },
                 Working = () => new[] { $"`{Tn} <= {stock}`", $"`n <= {Num((stock - 2 * r - 4) / 2.0)}`", $"The largest stage is {most}" }
             });

@@ -90,7 +90,7 @@ namespace Quest.Lab
             });
             Questions.Add(quart = new Question
             {
-                Number = "1.3", Concept = "The interquartile range", Marks = 3, Level = 2, Ask = "Determine the interquartile range of the marks.", Reply = Reply.Exact((Q(12) - Q(4)).ToString()),
+                Number = "1.3", Concept = "The interquartile range", Marks = 3, Level = 3, Ask = "Determine the interquartile range of the marks.", Reply = Reply.Exact((Q(12) - Q(4)).ToString()),
                 Slips = { new Slip { Code = "range-instead", Typed = () => (Q(15) - Q(1)).ToString(), Help = "That is the range. The interquartile range is `Q_3 - Q_1`." } },
                 Working = () => new[] { $"`Q_1` is the 4th mark: {Q(4)}", $"`Q_3` is the 12th mark: {Q(12)}", $"IQR `= {Q(12)} - {Q(4)} = {Q(12) - Q(4)}`" },
                 Show = Look(View.Marks, "Seven marks are below the median and seven above. Find the middle of each half."), Prove = Look(View.Marks, "The box goes from `Q_1` to `Q_3`: the middle half of the marks.")
@@ -103,13 +103,13 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "A missing value from the mean", Marks = 3, Level = 3, Ask = "Calculate the mark of the 16th learner.", Reply = Reply.Exact(late.ToString()),
+                Number = "1.5", Concept = "A missing value from the mean", Marks = 3, Level = 4, Ask = "Calculate the mark of the 16th learner.", Reply = Reply.Exact(late.ToString()),
                 Slips = { new Slip { Code = "new-mean", Typed = () => Fixed(newSum / 16.0, 2), Help = "That is the new mean. Work out the new total, and take away the total of the 15 marks." } },
                 Working = () => new[] { $"New total `= 16 xx {Fixed(newSum / 16.0, 2)} = {newSum}`", $"Mark `= {newSum} - {marks.Sum()} = {late}`" }
             });
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "An estimate of the mean from grouped data", Marks = 3, Level = 2, Ask = "Estimate the mean time of the runners. Round your answer to TWO decimal places.", Reply = Reply.Rounded(est, 2),
+                Number = "1.6", Concept = "An estimate of the mean from grouped data", Marks = 3, Level = 3, Ask = "Estimate the mean time of the runners. Round your answer to TWO decimal places.", Reply = Reply.Rounded(est, 2),
                 Slips = { new Slip { Code = "lower-bounds", Typed = () => Fixed(low, 2), Help = "Use the midpoint of each class: 5, 15, 25, 35 and 45." } },
                 Working = () => new[] { $"`(sum f xx \"midpoint\") = {Enumerable.Range(0, 5).Sum(c => freq[c] * (10 * c + 5))}`", $"Estimate `= {Enumerable.Range(0, 5).Sum(c => freq[c] * (10 * c + 5))}/{N} = {Fixed(est, 2)}` minutes" },
                 Show = Look(View.Times, "Each bar is a class. The middle of each bar stands for every runner in it.")

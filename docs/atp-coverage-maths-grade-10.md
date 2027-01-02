@@ -119,3 +119,8 @@ together from these.
 | `exam-g10-statistics-running-times` | 2 | Mean, median, quartiles, interquartile range and range of a list, a missing value from a new mean, a box and whisker plot, the estimated mean, modal class and median class of grouped data |
 | `exam-g10-analytical-town-map` | 2 | A length in surd form, a midpoint, a gradient, a right angle from gradients, the area of a right-angled triangle, the fourth corner of a rectangle, a point on a line |
 | `exam-g10-measurement-grain-silo` | 2 | A cylinder with a cone on top: volumes, the slant height, the curved area of a cone, the outside area of a combined object, scaling and volume, the radius of a sphere from its volume |
+| `exam-g10-trig-wave-board` | 2 | The graphs `y = a cos x + q` and `y = tan x`: `a` and `q` from two points, the period and the asymptotes of tan, the range, where a graph increases, the number of solutions, a graph moved down |
+
+## Mock papers
+
+The Grade 10 shelf has its own mock papers (`MockPaper.Make(paper, seed, 10)`, pages `#mock10-papers`): 100 marks in 2 hours, from the Grade 10 exam problems only, with the CAPS weights (`PaperPlan.Topics10`) and the levels 20, 35, 30 and 15 %. Paper 1: algebra, equations and inequalities 30, functions 30, number patterns 15, probability 15, finance and growth 10. Paper 2: trigonometry 40, Euclidean geometry and measurement 30, statistics 15, analytical geometry 15. Every paper asks every Grade 10 problem with new numbers, and leaves out other questions. The Grade 12 papers never take a Grade 10 problem, and Grade 10 papers don't count for the Grade 12 stars. Tests: `unity/Checks/Grade10Papers.cs`.

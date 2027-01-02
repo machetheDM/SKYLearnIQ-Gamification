@@ -18,6 +18,21 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-trig-wave-board: q and a fit P and Q, and the count of solutions agrees with a finer search", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-trig-wave-board", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Question Q(string n) => b.E.Questions.First(q => q.Number == n); double A(string n) => Expr.Read(Q(n).Reply.Model.Replace("−", "-")).Value; double D(double v) => v * Math.PI / 180;
+                var pq = NumbersList(e.Problem[1].Split(new[] { "through" }, StringSplitOptions.None)[1].Replace("−", "-")); double q = A("1.1"), a = A("1.2");
+                Close(a * Math.Cos(0) + q, pq[1], 1e-9, at + "P"); Close(a * Math.Cos(D(180)) + q, pq[3], 1e-9, at + "Q");
+                Func<double, double> f = v => a * Math.Cos(D(v)) + q; int n = 0; double last = double.NaN;
+                for (int i = 1; i < 360000; i++) { double v = i / 1000.0; if (Math.Abs(Math.Cos(D(v))) < 1e-6) { last = double.NaN; continue; } double d = f(v) - Math.Tan(D(v)); if (!double.IsNaN(last) && Math.Sign(d) != Math.Sign(last) && Math.Abs(d - last) < 1) n++; last = d; }
+                Close(A("1.7"), n, 0, at + "1.7");
+                var rng = NumbersList(Q("1.5").Reply.Model.Replace("−", "-")); Close(rng[0], q - a, 1e-9, at + "1.5"); Close(rng[1], q + a, 1e-9, at + "1.5");
+                double down = NumbersList(Q("1.8").Ask)[0]; var h = Expr.Read(Q("1.8").Reply.Model.Split('=')[1].Replace("cos x", "*0")); Close(h.Value, q - down, 1e-9, at + "1.8");
+            }
+        });
         yield return ("exam-g10-measurement-grain-silo: the volumes and areas agree with the silo's lengths, worked out again here", () =>
         {
             for (int seed = 1; seed <= 200; seed++)

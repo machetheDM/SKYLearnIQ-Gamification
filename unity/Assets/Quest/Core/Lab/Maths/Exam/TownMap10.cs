@@ -85,21 +85,21 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.4", Concept = "A right angle from gradients", Marks = 3, Level = 2, Ask = "Calculate `m_(AB) xx m_(BC)`. What does your answer tell you about the angle at B?", Reply = Reply.Exact("-1").With("−"),
+                Number = "1.4", Concept = "A right angle from gradients", Marks = 3, Level = 3, Ask = "Calculate `m_(AB) xx m_(BC)`. What does your answer tell you about the angle at B?", Reply = Reply.Exact("-1").With("−"),
                 Slips = { new Slip { Code = "sign", Typed = () => "1", Help = $"`m_(BC) = {mBC}`. Multiply the two gradients with their signs." } },
                 Working = () => new[] { $"`m_(BC) = ({Cy} - ({By}))/({Cx} - ({Bx})) = {mBC}`", $"`m_(AB) xx m_(BC) = {mAB} xx {mBC} = -1`", "So `AB bot BC`, and `hat(B) = 90°`." },
                 Show = Look("Look at the angle at B. Is it 90°?")
             });
             Questions.Add(new Question
             {
-                Number = "1.5", Concept = "The area of a right-angled triangle", Marks = 3, Level = 2, Ask = "Calculate the area of `tri ABC`, in square units.", Reply = Reply.Exact(Num(area)),
+                Number = "1.5", Concept = "The area of a right-angled triangle", Marks = 3, Level = 3, Ask = "Calculate the area of `tri ABC`, in square units.", Reply = Reply.Exact(Num(area)),
                 Slips = { new Slip { Code = "no-half", Typed = () => Num(area * 2), Help = "The area of a triangle is half the base times the height." } },
                 Working = () => new[] { $"`BC = sqrt({t * t * N}) = {t}sqrt({N})`", $"Area `= 1/2 xx AB xx BC = 1/2 xx sqrt({N}) xx {t}sqrt({N}) = {Num(area)}`" },
                 Show = Look("AB and BC meet at a right angle, so one is the base and the other the height.")
             });
             Questions.Add(dQ = new Question
             {
-                Number = "1.6", Concept = "The fourth corner of a rectangle", Marks = 2, Level = 2, Ask = "Determine the coordinates of D, so that ABCD is a rectangle.", Reply = Reply.Point($"({Dx} ; {Dy})"),
+                Number = "1.6", Concept = "The fourth corner of a rectangle", Marks = 2, Level = 3, Ask = "Determine the coordinates of D, so that ABCD is a rectangle.", Reply = Reply.Point($"({Dx} ; {Dy})"),
                 Slips = { new Slip { Code = "wrong-corner", Typed = () => $"({ax + Bx - Cx} ; {ay + By - Cy})", Help = "D is opposite B. Go from C the same way as from B to A." } },
                 Working = () => new[] { $"From B to A: {ax - Bx} across and {ay - By} up", $"D = ({Cx} + ({ax - Bx}) ; {Cy} + ({ay - By})) = ({Dx} ; {Dy})" },
                 Prove = Look("ABCD is a rectangle: its opposite sides are equal and parallel.", () => showD = true)
@@ -107,7 +107,7 @@ namespace Quest.Lab
             int k = ax + 2 * p;
             Questions.Add(new Question
             {
-                Number = "1.7", Concept = "A point on a line", Marks = 3, Level = 3, Ask = "Calculate the value of `k`.", Reply = Reply.Exact(k.ToString()),
+                Number = "1.7", Concept = "A point on a line", Marks = 3, Level = 4, Ask = "Calculate the value of `k`.", Reply = Reply.Exact(k.ToString()),
                 Slips = { new Slip { Code = "gradient-upside-down", Typed = () => Num(ax + 2.0 * q * q / p), Help = $"Use the gradient of AB: `({py} - ({ay}))/(k - ({ax})) = {mAB}`." } },
                 Working = () => new[] { $"`({py} - ({ay}))/(k - ({ax})) = {mAB}`", $"`k - ({ax}) = {2 * p}`", $"`k = {k}`" },
                 Show = Look("P is on the grey line through A and B.", () => showP = true)

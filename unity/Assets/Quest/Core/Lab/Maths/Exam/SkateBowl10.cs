@@ -81,7 +81,7 @@ namespace Quest.Lab
             });
             Questions.Add(railEq = new Question
             {
-                Number = "1.4", Concept = "The equation of a straight line", Marks = 3, Level = 2, Ask = "Determine the equation of the rail `g`.", Reply = Reply.Equation($"y = {g}", "y"),
+                Number = "1.4", Concept = "The equation of a straight line", Marks = 3, Level = 3, Ask = "Determine the equation of the rail `g`.", Reply = Reply.Equation($"y = {g}", "y"),
                 Slips = { new Slip { Code = "gradient-upside-down", Typed = () => $"y = -x/{a * p} - {-q}", Help = "Gradient is the change in `y` over the change in `x`." }, new Slip { Code = "gradient-sign", Typed = () => $"y = {a * p}x - {-q}", Help = "The rail goes down from A to B, so its gradient is negative." } },
                 Working = () => new[] { $"`m = ({q} - 0)/(0 - (-{p})) = {-a * p}`", $"`c = {q}`", $"`g(x) = {g}`" },
                 Show = Look("The rail goes from A down to B. How far down, for how far across?")
@@ -95,7 +95,7 @@ namespace Quest.Lab
             });
             Questions.Add(new Question
             {
-                Number = "1.6", Concept = "A vertical distance between graphs", Marks = 2, Level = 2, Ask = $"The line `x = {t0}` cuts the rail at M and the bowl at N. Calculate the length of MN.", Reply = Reply.Exact(mn.ToString()),
+                Number = "1.6", Concept = "A vertical distance between graphs", Marks = 2, Level = 3, Ask = $"The line `x = {t0}` cuts the rail at M and the bowl at N. Calculate the length of MN.", Reply = Reply.Exact(mn.ToString()),
                 Slips = { new Slip { Code = "bowl-only", Typed = () => Num(-F(t0)), Help = "MN goes from the bowl up to the rail, not up to the ground." } },
                 Working = () => new[] { $"`MN = g({t0}) - f({t0})`", $"`= {Num(G(t0))} - ({Num(F(t0))}) = {mn}`" },
                 Show = Look("Read M on the rail and N on the bowl. Which one is higher?", () => t.Value = t0)
@@ -109,7 +109,7 @@ namespace Quest.Lab
             });
             Questions.Add(none = new Question
             {
-                Number = "1.8", Concept = "When an equation has no roots", Marks = 2, Level = 3, Ask = "For which values of `k` does the equation `f(x) = k` have no real roots?", Reply = Reply.Interval($"k < {q}"),
+                Number = "1.8", Concept = "When an equation has no roots", Marks = 2, Level = 4, Ask = "For which values of `k` does the equation `f(x) = k` have no real roots?", Reply = Reply.Interval($"k < {q}"),
                 Slips = { new Slip { Code = "bottom-included", Typed = () => $"k <= {q}", Help = $"When `k = {q}`, the line touches the bowl at B, so there is one root." }, new Slip { Code = "above", Typed = () => $"k > {q}", Help = "Move the line `y = k`. Where does it miss the bowl?" } },
                 Working = () => new[] { "The line `y = k` must miss the graph", $"`k < {q}`" },
                 Show = Look("Move the line `y = k`. When does it miss the bowl?", () => showLevel = true)
