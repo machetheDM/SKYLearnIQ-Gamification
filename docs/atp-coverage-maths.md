@@ -221,6 +221,7 @@ Items made for Grade 11 alone. The Grade 12 items that also stand on the Grade 1
 | Concept | Where |
 | --- | --- |
 | A hyperbola given as one fraction, written as a/(x − p) + q; the translation from y = a/x; domain and range after f(−x) and −f(x) + t; x · f(x) ≥ 0 or ≤ 0; the image of a point in an axis of symmetry | `exam-functions-g11-neon-sign` |
+| A parabola from its turning point or its x-intercepts and the y-intercept, written as ax² + bx + c; the greatest vertical distance between a parabola and a line; an average gradient; where a line meets it again; where g(x)/f(x) > 0 or < 0 with a common root; k for roots of opposite signs; c for a tangent line (Δ = 0); a line through the turning point, perpendicular to another line | `exam-functions-g11-dolphin-line` |
 
 ## Not examined, so not built as exam problems
 

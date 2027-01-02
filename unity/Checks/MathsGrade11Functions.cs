@@ -75,6 +75,76 @@ public static partial class LabTests
         });
     }
 
+    /// <summary>The Grade 11 parabola and line: the dolphin and the fishing line.</summary>
+    public static IEnumerable<(string, Action)> MathsGrade11Parabola()
+    {
+        const string id = "exam-functions-g11-dolphin-line";
+        /// The turning point D, the y-intercept B, the rail g and the gradient n of the tangent in question 1.6, read from the words of the problem.
+        (double p, double q, double b, Func<double, double> g, double n) Given(Bench b)
+        {
+            var e = (ExamProblem)b.E; var words = Notation.Split(e.Problem[0]); var bb = NumbersIn(words.First(t => t.StartsWith("B(")));
+            // With the roots given, D is halfway between them, on a parabola y = a(x − x1)(x − x2) through B.
+            (double x, double y) d; if (words.Any(t => t.StartsWith("D("))) d = NumbersIn(words.First(t => t.StartsWith("D("))); else { double x1 = NumbersIn(words.First(t => t.StartsWith("A("))).x, x2 = NumbersIn(words.First(t => t.StartsWith("N("))).x, a = bb.y / (x1 * x2), m = (x1 + x2) / 2; d = (m, a * (m - x1) * (m - x2)); }
+            var g = FunctionsRead(Notation.Split(e.Problem[2]).First(t => t.StartsWith("g(x) ="))); double n = double.Parse(Regex.Match(b.Q("A line that touches a parabola").Ask, @"`y = (-?\d+)x \+ c`").Groups[1].Value);
+            return (d.x, d.y, bb.y, g, n);
+        }
+        (double a, double b, double c) Coefficients(Func<double, double> f) => ((f(1) + f(-1) - 2 * f(0)) / 2, (f(1) - f(-1)) / 2, f(0));
+        yield return (id + ": the answers are right when the path and the fishing line are searched", () =>
+        {
+            var seen = new HashSet<string>(); var kinds = new HashSet<string>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench(id, seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; Question Q(string c) => b.Q(c); FunctionsSlips(e, at); seen.Add(string.Join("|", e.Problem) + Q("Where a quotient of two graphs is positive or negative").Ask + Q("A line that touches a parabola").Ask);
+                var (p, q, yb, g, n) = Given(b);
+                // 1.1: the equation goes through B, has its turning point at D, opens downwards, and is in the form y = ax^2 + bx + c.
+                var equation = Q("Equation of a parabola from its turning point or its roots, and a point"); var f = FunctionsRead(equation.Reply.Model); Is(!equation.Reply.Model.Contains("("), at + "the form ax^2 + bx + c");
+                Close(f(0), yb, 1e-9, at + "B is on f"); Close(f(p), q, 1e-9, at + "D is on f"); Close(f(p - 1.3), f(p + 1.3), 1e-9, at + "D is on the axis of symmetry"); Is(f(p + 0.5) < q && f(p - 0.5) < q, at + "D is the highest point");
+                var zeros = FunctionsZeros(f, step: 0.05); Is(zeros.Count == 2, at + "two x-intercepts"); double A = zeros[0], N = zeros[1]; Close(g(A), 0, 1e-9, at + "the rail goes through A");
+                // 1.2: the average gradient from A to D.
+                Close(Expr.Read(Q("Average gradient of a parabola between two points").Reply.Model).Value, (f(p) - f(A)) / (p - A), 1e-9, at + "the average gradient");
+                // 1.3: E is the other place where the rail meets the jet.
+                var meet = FunctionsZeros(v => f(v) - g(v), step: 0.05).Where(v => Math.Abs(v - A) > 1e-6).ToList(); Is(meet.Count == 1, at + "one more meeting point"); var E = NumbersIn(Q("Where a line meets a parabola again").Reply.Model);
+                Close(E.x, meet[0], 1e-6, at + "E"); Close(E.y, g(meet[0]), 1e-6, at + "E");
+                // 1.4: the sign of g(x)/f(x) at every eighth.
+                var quotient = Q("Where a quotient of two graphs is positive or negative"); bool less = quotient.Ask.Contains("< 0");
+                AlgebraTruth(at, quotient, v => Math.Abs(f(v)) > 1e-9 && (less ? g(v) / f(v) < 0 : g(v) / f(v) > 0), -20, 20, 0.125);
+                // 1.5: f(x) = k has two roots of opposite signs exactly for the values of k in the answer.
+                var ks = NumberLine.Read(Q("Values of k for roots with opposite signs").Reply.Model);
+                Is(!ks.Has(yb) && ks.Has(yb - 1e-6), at + "B is the end of the values of k"); foreach (double k in new[] { yb - 6, yb - 0.25, yb + 0.25, (yb + q) / 2, q + 0.5 }) { var r = FunctionsZeros(v => f(v) - k, step: 0.01); Is(ks.Has(k) == (r.Count == 2 && r[0] * r[1] < 0), $"{at}the roots for k = {k}"); }
+                // 1.6: f(x) − (nx + c) has a double root.
+                double c = Expr.Read(Q("A line that touches a parabola").Reply.Model).Value; var (ka, kb, kc) = Coefficients(v => f(v) - n * v - c); Close(kb * kb - 4 * ka * kc, 0, 1e-7, at + "the tangent");
+                // 1.7: the line goes through D and is perpendicular to g.
+                var across = FunctionsRead(Q("Line through a point, perpendicular to another line").Reply.Model); Close(across(p), q, 1e-9, at + "the line through D"); Close((across(1) - across(0)) * (g(1) - g(0)), -1, 1e-9, at + "perpendicular");
+                // 1.8: the greatest vertical distance between A and E, by a search.
+                double most = double.MinValue; for (double v = Math.Min(A, E.x); v <= Math.Max(A, E.x); v += 0.001) most = Math.Max(most, f(v) - g(v)); Close(Expr.Read(Q("Greatest vertical distance between a parabola and a line").Reply.Model).Value, most, 1e-5, at + "the greatest distance");
+                kinds.Add($"{less}{Math.Sign(g(1) - g(0))}{Math.Sign(p)}{e.Problem[0].Contains("D(")}");
+                if (seed > 40) continue;
+                // The scene: the dolphin is on its path at x, and the points are inside the picture.
+                var plane = e.Scene.Planes[0]; var dolphin = e.Scene.Props.First(o => o.Model.Name == "FunctionsDolphin"); foreach (var o in e.Questions) Bench.Answer(o); var slider = b.E.Controls.OfType<LabSlider>().First();
+                foreach (double v in new[] { A, p, E.x }) { if (v < slider.Min || v > slider.Max) continue; double u = Math.Round(v * 4) / 4; b.Set("x", u).Wait(0.04); var here = plane.Of(dolphin.At); Close(here.x, u, 1e-6, at + "the dolphin"); Close(here.y, f(u), 1e-6, at + "the dolphin"); }
+                foreach (var (x, y) in new[] { (A, 0.0), (N, 0.0), (p, q), (0, yb), (E.x, E.y) }) Is(plane.Inside(x, y), $"{at}({x} ; {y}) is outside the picture");
+            }
+            Is(seen.Count > 100 && kinds.Count == 16, $"only {seen.Count} different problems and {kinds.Count} kinds");
+        });
+        yield return (id + ": a wrong equation of the path still earns the marks for what follows from it", () =>
+        {
+            const string first = "Equation of a parabola from its turning point or its roots, and a point";
+            string Wrong(Bench b) { var m = b.Q(first).Reply.Model; return $"y = 2({m.Substring(m.IndexOf('=') + 1).Trim()})"; }
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                Func<double, double> Twice(Bench b) { var f = FunctionsRead(b.Q(first).Reply.Model); return v => 2 * f(v); }
+                FunctionsFollows(id, seed, first, Wrong, "Average gradient of a parabola between two points", b => { var (p, q, _, g, _) = Given(b); var f = Twice(b); double A = FunctionsZeros(f, step: 0.05)[0]; return Exact.Num((f(p) - f(A)) / (p - A)); });
+                FunctionsFollows(id, seed, first, Wrong, "Where a line meets a parabola again", b =>
+                {
+                    var (_, _, _, g, _) = Given(b); var f = Twice(b); double A = FunctionsZeros(f, step: 0.05)[0]; double u = FunctionsZeros(v => f(v) - g(v), step: 0.01).First(v => Math.Abs(v - A) > 1e-6);
+                    return $"({Exact.Num(u)} ; {Exact.Num(g(u))})";
+                });
+                FunctionsFollows(id, seed, first, Wrong, "Greatest vertical distance between a parabola and a line", b => { var (_, _, _, g, _) = Given(b); var (a, bb, c) = Coefficients(v => Twice(b)(v) - g(v)); return Exact.Num(c - bb * bb / (4 * a)); });
+                FunctionsFollows(id, seed, first, Wrong, "A line that touches a parabola", b => { var (_, _, _, _, n) = Given(b); var (a, bb, c) = Coefficients(Twice(b)); bb -= n; return Exact.Num(c - bb * bb / (4 * a)); });
+            }
+        });
+    }
+
     /// <summary>The set where q·x(x − w)/(x − p) has the given sign to the right of everything, written as the problem writes it.</summary>
     static string FunctionsExamPartsWhere(int right, double w, double p)
     {
