@@ -127,4 +127,5 @@ The planet values are those of the NASA planetary fact sheet, rounded.
 Part C, life: 12. **Food web builder**, with what happens when one organism goes. 13. **Photosynthesis and respiration** with the starch and
 lime water tests. 14. **Micro-organisms**. 15. The words drill and investigation trainer extended to Terms 1 and 4.
 
-Part C needs new models and a new kind of scene, which the Physical Sciences labs never had.
+*Built on 2 January 2027* at the owner's word: `photosynthesis-lab`, `respiration-lime-water`, `food-web`, `energy-pyramid`, `ecosystem-trainer`,
+`microscope-microbes`, `stop-the-spread`, `yeast-balloon` and `words-life`. The investigation trainer has two more investigations.

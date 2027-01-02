@@ -150,8 +150,8 @@ These were built for the Grade 8 lab and stand on its shelf only (see `docs/natu
 | Charging by rubbing, a charged balloon and a neutral wall, forces between charges, lightning and safety | `static-balloon` |
 | The heating, magnetic and chemical effects of a current; fuses; the investigation of an electromagnet | `current-effects` |
 | Reactants and products, atoms rearranged, word equations, chemical and physical change | `atoms-rearranged` |
-| Variables, fair test, table, line or bar graph and conclusion, in eight investigations | `investigation-trainer` |
-| The words of Term 2 and of Term 3, in both directions | `words-matter`, `words-energy` |
+| Variables, fair test, table, line or bar graph and conclusion, in ten investigations | `investigation-trainer` |
+| The words of Terms 1, 2 and 3, in both directions | `words-life`, `words-matter`, `words-energy` |
 | The planets in order, inner and outer planets, asteroids, comets and dwarf planets, the planet table, the Sun | `solar-system` |
 | Conditions for life on Earth: distance from the Sun, liquid water, the atmosphere and the ozone layer | `life-on-earth` |
 | The light year, the nearest stars, the Milky Way and the place of the Sun in it | `light-years` |
@@ -162,3 +162,6 @@ These were built for the Grade 8 lab and stand on its shelf only (see `docs/natu
 | Producers, consumers and decomposers, food chains and webs, interdependence when one organism is gone | `food-web` |
 | The flow of energy, the ten per cent rule and the energy pyramid | `energy-pyramid` |
 | Biotic and abiotic parts, levels of an ecosystem, adaptations, natural and human changes, conservation | `ecosystem-trainer` |
+| Viruses, bacteria, protists and fungi; diseases, how they spread and how to prevent them; useful micro-organisms | `microscope-microbes` |
+| Vaccines, hygiene and the spread of a disease, as an investigation | `stop-the-spread` |
+| Yeast, sugar and temperature, as an investigation; bread and keeping food fresh | `yeast-balloon` |

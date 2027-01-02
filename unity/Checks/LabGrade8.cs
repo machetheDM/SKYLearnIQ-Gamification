@@ -164,7 +164,7 @@ public static partial class LabTests
         });
         yield return ("grade 8 words: every word has one meaning, and every round can be finished", () =>
         {
-            foreach (var id in new[] { "words-matter", "words-energy", "words-space" })
+            foreach (var id in new[] { "words-life", "words-matter", "words-energy", "words-space" })
             {
                 var b = new Bench(id, 3); var e = (Grade8Words)b.E; var all = Enumerable.Range(0, e.GroupCount).SelectMany(g => e.Words(g)).ToArray(); Is(all.Select(w => w.word).Distinct().Count() == all.Length && all.Select(w => w.meaning).Distinct().Count() == all.Length, "no word twice"); Is(b.AnswerAll() == b.E.Total, "full marks");
                 for (int g = 0; g < e.GroupCount; g++) for (int r = 0; r < 4; r++) { e.Make(g); WalkTrail(b, e.Trail, $"{id} {g}"); }
@@ -211,6 +211,19 @@ public static partial class LabTests
         {
             Is(EnergyPyramid.At(20000, 2) == 200, "a tenth of a tenth"); var b = new Bench("energy-pyramid", 2); var e = (EnergyPyramid)b.E; for (int l = 2; l <= 5; l++) b.Set("levels", l).Wait(0.1); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", EnergyPyramid.Kinds[1]); for (int k = 0; k < 3; k++) for (int g = 1; g <= 5; g++) { e.Make(k, 10000 * g); WalkTrail(b, e.Trail, $"pyramid {k} {g}"); }
             b = new Bench("ecosystem-trainer", 2); var t = (EcosystemTrainer)b.E; Is(b.AnswerAll() == b.E.Total, "full marks"); for (int k = 0; k < 3; k++) { t.Parts(k); WalkTrail(b, t.Trail, "parts " + k); } for (int k = 0; k < EcosystemTrainer.Adapted.Length; k++) { t.Adapt(k); WalkTrail(b, t.Trail, EcosystemTrainer.Adapted[k].who); } for (int k = 0; k < EcosystemTrainer.Upsets.Length; k++) { t.Upset(k); WalkTrail(b, t.Trail, EcosystemTrainer.Upsets[k].what); }
+        });
+        yield return ("microscope-microbes: every kind can be seen, and every disease explained", () =>
+        {
+            var b = new Bench("microscope-microbes", 2); var e = (Microscope)b.E; foreach (var t in Microscope.All) { b.Pick("type", t.Name).Wait(0.3); } Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", Microscope.Kinds[1]); for (int k = 0; k < Microscope.Diseases.Length; k++) { e.Disease(k); WalkTrail(b, e.Trail, Microscope.Diseases[k].name); } e.Useful(); WalkTrail(b, e.Trail, "useful"); for (int k = 0; k < 8; k++) { b.Press("new"); WalkTrail(b, e.Trail, "round " + k); }
+        });
+        yield return ("stop-the-spread: more vaccines and clean habits mean fewer ill people", () =>
+        {
+            for (int h = 0; h < 2; h++) { double last = 99; for (int v = 0; v <= 90; v += 10) { double n = StopTheSpread.EverIll(v, h, 90); Is(n < last && n >= 2, $"{v} {h}: {n}"); last = n; Is(StopTheSpread.EverIll(v, 1, 90) <= StopTheSpread.EverIll(v, 0, 90), "habits help"); } }
+            var b = new Bench("stop-the-spread", 2); var e = (StopTheSpread)b.E; foreach (int v in new[] { 0, 30, 60 }) { b.Set("vaccine", v).Press("go").Wait(16); Is(e.Over && e.Caught == (int)Math.Round(StopTheSpread.EverIll(v, 0, 90)), $"{v}: {e.Caught}"); b.Record(); } b.Set("vaccine", 0).Pick("habit", StopTheSpread.Habits[1]).Press("go").Wait(16).Record(); var n4 = b.E.Table.Numbers("People who were ill"); Is(n4[0] > 65 && n4[0] > n4[1] && n4[1] > n4[2] && n4[3] < n4[0], string.Join(" ", n4)); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", StopTheSpread.Kinds[1]); for (int k = 0; k < 3; k++) { e.Make(k); WalkTrail(b, e.Trail, "spread " + k); }
+        });
+        yield return ("yeast-balloon: the most gas at 40 degrees, none when it is boiled or has no sugar", () =>
+        {
+            var all = Enumerable.Range(0, 9).Select(k => YeastBalloon.Gas(10 * k, 2)).ToArray(); Is(all.Max() == all[4] && all[6] == 0 && all[8] == 0 && all[2] < all[3], string.Join(" ", all)); Is(YeastBalloon.Gas(40, 0) == 0 && YeastBalloon.Gas(40, 3) > YeastBalloon.Gas(40, 1), "sugar"); var b = new Bench("yeast-balloon", 2); var e = (YeastBalloon)b.E; foreach (int t in new[] { 20, 40, 60, 0 }) b.Set("heat", t).Press("wait").Wait(4.2).Record(); Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", YeastBalloon.Kinds[1]); for (int k = 0; k < 2; k++) { e.Make(k); WalkTrail(b, e.Trail, "yeast " + k); }
         });
     }
 }
