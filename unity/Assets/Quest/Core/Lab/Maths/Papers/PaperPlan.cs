@@ -135,7 +135,7 @@ namespace Quest.Lab
             new Plan(MathsTopic.Trigonometry, "exam-trig-general-solution", "1.1:3:2! 1.2:4:2<1.1 2.1:5:3! 2.2:3:3<2.1 3:5:3!"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-double-in-terms", "1.1:2:2 1.2:5:3 2.1:6:3 2.2:3:4<2.1 3.1:3:3 3.2:1:2<3.1"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-compound", "1:3:1b 2.1:2:2 2.2:2:3<2.1 2.3:5:3!<2.2 3:3:3 4:3:4"),
-            new Plan(MathsTopic.Trigonometry, "exam-trig-graph-shift", "1:1:1 2:3:2 3:2:2 4:2:3 5.1:2:3 5.2:4:4<2 6:2:2"),
+            new Plan(MathsTopic.Trigonometry, "exam-trig-graph-shift", "1:1:1 2:3:2 3:2:2 4:2:3 5.1:2:3 5.2:4:4<2 6:2:2 7:3:3<6"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-graphs-cross", "1:1:1 2:1:2 3:2:2 4:5:3<2 5.1:2:2<2 5.2:2:3<4 6:2:3<4 7:3:4"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-rule-proof", "1.1:2:1b 1.2:1:1b<1.1 2:4:1b 3:3:2 4:4:3 5:4:3<1.2"),
             new Plan(MathsTopic.Trigonometry, "exam-trig-two-dimensions", "1:3:2 2:3:2<1 3:4:3<2 4:4:3<3 5:4:4<2"),

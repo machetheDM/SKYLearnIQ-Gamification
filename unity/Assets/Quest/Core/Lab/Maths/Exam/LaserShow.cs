@@ -9,7 +9,8 @@ namespace Quest.Lab
 {
     /// <summary>
     /// A light show. A laser on a turntable makes a spot at the height tan(x + p) on a screen, so its graph has asymptotes. A lamp on the rim of a wheel
-    /// that turns K times as fast has the height a sin Kx or a cos Kx. The learner draws the graph of the lamp with two turning points, and then uses both graphs.
+    /// that turns K times as fast has the height a sin Kx or a cos Kx. The learner draws the graph of the lamp with two turning points, uses both graphs, and at the end
+    /// draws the laser's graph after a shift with an x-intercept and the point 45° further on.
     /// </summary>
     public class LaserShow : MathsProblem
     {
@@ -19,6 +20,7 @@ namespace Quest.Lab
 
         Plane plane, stage; Curve f, g, sketch, moved; Outline ray, back, link, level, floor, ceiling, arc, spoke, one; readonly List<Outline> walls = new List<Outline>(), newWalls = new List<Outline>(); readonly Outline[] marks = new Outline[3]; Spot walker, light, second; Name nameF, nameG, nameH, nameAngle, nameA, nameOne;
         Prop laser, wheel; LabChoice mode, point; LabSlider x, px, py; readonly Handle[] grips = new Handle[2]; readonly double[] gx = new double[2], gy = new double[2]; Question draw; bool busy;
+        LabChoice point2; LabSlider qx, qy; Curve tanSketch; readonly Handle[] tanGrips = new Handle[2]; readonly double[] tx = new double[2], ty = new double[2]; readonly List<Outline> sketchWalls = new List<Outline>(); Question drawTan;
         bool showLevel, showEnds, showH, showWalls; double levelAt; string mark = "";
 
         double Light(double v) => Tan(v + p); double Height(double v) => a * Value(F, K * v); string TextF => Wave(1, "tan", 1, p); string TextG => Wave(a, F, K);
@@ -35,7 +37,7 @@ namespace Quest.Lab
             $"A blue lamp sits on the rim of a wheel. The wheel turns {(K == 2 ? "two" : "three")} times as fast as the turntable. The lamp is `g(x) = {TextG}` metres above the middle of the wheel.",
             $"Both machines turn for `{Interval(low, high)}`. A negative angle is a turn in the other direction."
         };
-        public override string[] PastPapers => new[] { "NSC May/June 2026 P2, question 7", "NSC November 2025 P2, question 7", "NSC November 2023 P2, question 6", "NSC May/June 2023 P2, question 6" };
+        public override string[] PastPapers => new[] { "NSC May/June 2026 P2, question 7", "NSC November 2025 P2, question 7", "NSC November 2018 P2, question 6", "NSC November 2023 P2, question 6", "NSC May/June 2023 P2, question 6" };
         public override string Model => "A real screen has an end, so the light leaves it when the beam is almost parallel to the screen. The function `f` has no highest value. A strong laser can damage eyes: a real show never points one at people.";
         public override string[] DataSheet => new[] { "`y = a sin kx` and `y = a cos kx`: the period is `(360°)/k`", "`y = tan(x + p)`: the period is 180°" };
 
@@ -78,12 +80,17 @@ namespace Quest.Lab
             // The names of the graphs: f on a steep part, g at a turning point.
             int f0 = new[] { 63, -63, 117, -117, 243, -243 }.Select(v => v - p).First(v => v > low + 12 && v < high - 12); nameF = plane.Name("`f`", f0, Light(f0), 0, Laser); int g0 = Turns.OrderByDescending(v => Walls(0).Min(w => Math.Abs(w - v))).First(); nameG = plane.Name("`g`", g0, Height(g0), Height(g0) > 0 ? 90 : 270, Lamp); nameH = plane.Name("`h`", 0, 0, 90, Mine);
 
-            mode = Choice("mode", "What do you want to turn?", new[] { "The laser: `f`", "The lamp: `g`" }, () => { Clear(); Message = mode.Index == 0 ? "Turn the laser. The light on the screen and the point on the graph have the same height." : Drawing ? "Turn the lamp and watch its height. Then drag A and B, so that your purple graph shows this height for every `x`." : "The lamp and the point on the graph have the same height."; });
+            mode = Choice("mode", "What do you want to turn?", new[] { "The laser: `f`", "The lamp: `g`" }, () => { Clear(); Message = mode.Index == 0 ? (DrawingTan ? "Turn the laser and watch the light. Then drag C and D, so that your purple graph is the graph of `f` after the shift." : "Turn the laser. The light on the screen and the point on the graph have the same height.") : Drawing ? "Turn the lamp and watch its height. Then drag A and B, so that your purple graph shows this height for every `x`." : "The lamp and the point on the graph have the same height."; });
             x = Slider("x", "The turntable has turned by `x`", low, high, 5, 10, "°");
             point = Choice("point", "Which point do you move?", new[] { "A", "B" }, Pick); point.Visible = () => Drawing && mode.Index == 1;
             px = Slider("px", "The place of this point: `x`", low, high, 15, 0, "°", () => Put(point.Index, px.Value, gy[point.Index])); py = Slider("py", "The height of this point: `y`", -3, 3, 0.5, 0, "", () => Put(point.Index, gx[point.Index], py.Value)); px.Visible = py.Visible = () => Drawing && mode.Index == 1;
             for (int i = 0; i < 2; i++) { int n = i; grips[i] = plane.Grip("AB"[i].ToString(), "point " + "AB"[i], 0, 0, (u, v) => { point.Index = n; Put(n, u, v); }, 0, Mine); }
-            Put(0, -60, 0.5); Put(1, 60, -0.5); Ask(); Read("`x`", () => $"`{Num(x.Value)}°`"); Read("`f(x)`", () => { double v = Light(x.Value); return Expr.Real(v) ? Num(v, 2) + " m" : "no value"; }); Read("`g(x)`", () => draw.Closed ? Num(Height(x.Value), 2) + " m" : "?");
+            // The second drawing: the graph of f after the shift of 1.6, with C at an x-intercept and D 45° further on.
+            point2 = Choice("point2", "Which point do you move?", new[] { "C", "D" }, Pick2); point2.Visible = () => DrawingTan && mode.Index == 0;
+            qx = Slider("qx", "The place of this point: `x`", low, high, 5, 0, "°", () => Put2(point2.Index, qx.Value, ty[point2.Index])); qy = Slider("qy", "The height of this point: `y`", -3, 3, 0.5, 0, "", () => Put2(point2.Index, tx[point2.Index], qy.Value)); qx.Visible = qy.Visible = () => DrawingTan && mode.Index == 0;
+            for (int i = 0; i < 2; i++) { int n = i; tanGrips[i] = plane.Grip("CD"[i].ToString(), "point " + "CD"[i], 0, 0, (u, v) => { point2.Index = n; Put2(n, u, v); }, 0, Mine); }
+            tanSketch = plane.Curve(Mine, TanSketch); tanSketch.From = low; tanSketch.To = high; tanSketch.Pixels = 4.5; for (int i = 0; i < 8; i++) sketchWalls.Add(Wall(low, Mine));
+            Put(0, -60, 0.5); Put(1, 60, -0.5); Put2(0, low + 20, 1); Put2(1, low + 50, 2); Ask(); Read("`x`", () => $"`{Num(x.Value)}°`"); Read("`f(x)`", () => { double v = Light(x.Value); return Expr.Real(v) ? Num(v, 2) + " m" : "no value"; }); Read("`g(x)`", () => draw.Closed ? Num(Height(x.Value), 2) + " m" : "?");
             Formula = () => mode.Index == 0 ? $"`f(x) = {TextF}`" : $"`g(x) = {TextG}`"; Message = "Read the problem. Then turn the laser and the lamp with the slider.";
         }
         Outline Wall(int v, string colour) { var l = plane.Line(colour, (v, -High), (v, High)); l.Dashed = true; l.Pixels = 2.5; return l; }
@@ -103,6 +110,29 @@ namespace Quest.Lab
             return placed ? Verdict.Wrong("upside-down", "Your turning points are at the right angles, but the graph is upside down. Work out `g(x)` at A.", part) : Verdict.Wrong("intercepts", "The shape is right, but it stands at the wrong place. Work out `g(0°)` and compare it with your graph.", part);
         }
 
+        // ---- the second drawing: tan with C at an x-intercept and D 45° further on. Its asymptotes follow C and D.
+        bool DrawingTan => drawTan != null && !drawTan.Closed; double Moved(double v) => Light(v - slide); string TextMoved => Wave(1, "tan", 1, p - slide);
+        List<int> Zeros(int shift) => Enumerable.Range(-3, 7).Select(i => 180 * i - p + shift).Where(v => v >= low && v <= high).ToList();
+        double TanSketch(double v) => tx[0] == tx[1] ? double.NaN : ty[0] + (ty[1] - ty[0]) * Tan(45 * (v - tx[0]) / (tx[1] - tx[0]));
+        List<double> SketchWalls => tx[0] == tx[1] ? new List<double>() : Enumerable.Range(-20, 41).Select(i => tx[0] + (tx[1] - tx[0]) * (2 + 4 * i)).Where(v => v > low && v < high).Distinct().ToList();
+        void Pick2() { busy = true; qx.Value = tx[point2.Index]; qy.Value = ty[point2.Index]; busy = false; }
+        void Put2(int i, double u, double v) { if (busy) return; tx[i] = Math.Max(low, Math.Min(high, Math.Round(u / 5) * 5)); ty[i] = Math.Max(-3, Math.Min(3, Math.Round(v * 2) / 2)); Pick2(); }
+        Verdict DrawnTan()
+        {
+            if (tx[0] == tx[1]) return Verdict.Unread("C and D are above each other. Put C at an `x`-intercept and D 45° to its right.");
+            double d = tx[1] - tx[0]; bool Defined(double v) => Math.Abs(Cos(v + p - slide)) > 0.2 && Math.Abs(Cos(45 * (v - tx[0]) / d)) > 0.2;
+            var test = Enumerable.Range(0, 361).Select(i => low + i * (high - low) / 360.0).Where(Defined).ToList();
+            if (test.Count > 20 && test.All(v => Math.Abs(TanSketch(v) - Moved(v)) < 1e-9)) return Verdict.Right();
+            bool axis = ty[0] == 0, cut = axis && Zeros(slide).Contains((int)tx[0]), step = Math.Abs(d) == 45, tall = step && ty[1] == Math.Sign(d); double part = ((cut ? 1 : 0) + (step ? 1 : 0) + (tall ? 1 : 0)) / 3.0;
+            string Side(int m) => m < 0 ? "left" : "right";
+            if (!axis) return Verdict.Wrong("intercept", "C must be on the `x`-axis, at a place where the new graph cuts it.", part);
+            if (!cut && Zeros(0).Contains((int)tx[0])) return Verdict.Wrong("not-moved", $"C is at an `x`-intercept of `f`. The new graph is `f` moved {Math.Abs(slide)}° to the {Side(slide)}, and its `x`-intercepts move too.", part);
+            if (!cut && Zeros(-slide).Contains((int)tx[0])) return Verdict.Wrong("p-direction", $"You moved C {Math.Abs(slide)}° to the {Side(-slide)}. To the {Side(slide)}, every `x` becomes {(slide > 0 ? "larger" : "smaller")}.", part);
+            if (!cut) return Verdict.Wrong("intercept", "C is on the `x`-axis, but the new graph doesn't cut it there. Where is the new graph 0?", part);
+            if (!step) return Verdict.Wrong("spacing", "C is right. Now put D 45° to the right of C.", part);
+            return Verdict.Wrong("height", "C is right. How high is the new graph 45° after an `x`-intercept? Think of `tan 45°`.", part);
+        }
+
         void Clear() { showLevel = showEnds = showH = showWalls = false; mark = ""; }
         Action Look(int which, string say, double turn, Action also = null) => () => { mode.Index = which; Clear(); x.Value = turn; also?.Invoke(); Message = say; };
 
@@ -115,6 +145,8 @@ namespace Quest.Lab
             ray.Visible = back.Visible = one.Visible = arc.Visible = nameAngle.Visible = nameOne.Visible = !lamp; ray.To((0, 0), End(u)); back.To((0, 0), End(u + 180)); double half = u / 2; arc.Points = Math.Abs(u) < 1 ? new (double, double)[0] : Plane.Round(0, 0, 0.62, 0, u); nameAngle.To(0.62 * Cos(half), 0.62 * Sin(half)); nameAngle.Side = Cos(half) > 0.3 && Math.Abs(half) < 80 ? (half < 0 ? 250 : 110) : half;
             light.Visible = hit; light.Colour = lamp ? Lamp : Laser; light.To(lamp ? Math.Abs(a) * Cos(turn) : 1, hit ? y : 0); spoke.Visible = nameA.Visible = lamp; spoke.To((0, 0), (Math.Abs(a) * Cos(turn), Math.Abs(a) * Sin(turn))); nameA.To(Math.Abs(a) * 0.55 * Cos(turn), Math.Abs(a) * 0.55 * Sin(turn)); nameA.Side = turn + 90;
             second.Visible = lamp && showH; second.To(Math.Abs(a) * Cos(turn + K * -move), Math.Abs(a) * Sin(turn + K * -move));
+            bool tanDrawing = DrawingTan && !lamp; tanSketch.Visible = tanDrawing; for (int i = 0; i < 2; i++) { tanGrips[i].Visible = tanDrawing; plane.Put(tanGrips[i], tx[i], ty[i]); }
+            var sw = tanDrawing ? SketchWalls : new List<double>(); for (int i = 0; i < sketchWalls.Count; i++) { sketchWalls[i].Visible = i < sw.Count; if (i < sw.Count) sketchWalls[i].To((sw[i], -High), (sw[i], High)); }
             g.Visible = nameG.Visible = seen && !showWalls; sketch.Visible = !seen && lamp; for (int i = 0; i < 2; i++) { grips[i].Visible = !seen && lamp; plane.Put(grips[i], gx[i], gy[i]); }
             walker.Visible = hit && (seen || !lamp); walker.Colour = link.Colour = lamp ? Lamp : Laser; walker.To(v, hit ? y : 0); link.Visible = hit; if (hit) link.To((plane.Of(stage.At(light.X, 0)).x, y), (v, y));
             level.Visible = showLevel; level.To((low, levelAt), (high, levelAt)); floor.Visible = ceiling.Visible = showEnds; foreach (var w in newWalls) w.Visible = showWalls;
@@ -185,6 +217,15 @@ namespace Quest.Lab
                 Slips = new List<Slip> { new Slip { Code = "asymptotes-of-f", Typed = () => Two(Walls(0)), Help = "These are the asymptotes of `f`. They move with the graph." }, new Slip { Code = "p-direction", Typed = () => Two(wrong), Help = $"To the {Side(slide)}, every `x` becomes {(slide > 0 ? "larger" : "smaller")}." } }.Where(t => t.Code != "p-direction" || wrong.Count > 0).ToList(),
                 Working = () => new[] { $"`f` has its asymptotes where `x {(p > 0 ? "+" : "-")} {Math.Abs(p)}° = 90° + k * 180°`: `{Two(Walls(0))}`".Replace("° or x", "°` or `x"), $"{Math.Abs(slide)}° to the {Side(slide)}: `{Two(Walls(slide))}`".Replace("° or x", "°` or `x") },
                 Show = Look(0, "At an asymptote the beam is parallel to the screen. Every point of the graph moves by the same angle, and so does an asymptote.", Walls(0)[0]), Prove = Look(0, "The purple graph is the new one. Its asymptotes moved with it.", 0, () => showWalls = true)
+            });
+            int z = Zeros(slide).First(v => v + 45 <= high); var cuts = Zeros(slide);
+            Questions.Add(drawTan = new Question
+            {
+                Number = "1.7", Concept = "Draw a tan graph after a shift", Marks = 3, Level = 3, Uses = new[] { "point2", "qx", "qy" },
+                Ask = $"Draw the graph of `f` after it moves {Math.Abs(slide)}° to the {Side(slide)}. Drag C to an `x`-intercept of the new graph, and D to the point of the new graph 45° to the right of C. The asymptotes and the rest of the graph follow C and D. You may use the sliders.",
+                Check = DrawnTan, Solve = () => { mode.Index = 0; tx[0] = z; tx[1] = z + 45; ty[0] = 0; ty[1] = 1; Pick2(); },
+                Why = $"The new graph is `y = {TextMoved}`. It cuts the `x`-axis at {string.Join(" and ", cuts.Select(v => $"{v}°"))}. 45° after an `x`-intercept its height is 1, because `tan 45° = 1`. Its asymptotes are at {string.Join(" and ", Walls(slide).Select(v => $"{v}°"))}.".Replace(" -", " −"),
+                Show = Look(0, $"Begin with an `x`-intercept of the red graph. Every point moves {Math.Abs(slide)}° to the {Side(slide)}. Then think of `tan 45°`.", 0), Prove = Look(0, $"The dashed purple graph is the new one: `y = {TextMoved}`. It is 0 at {z}°, and 1 at {z + 45}°.".Replace(" -", " −"), 0, () => showWalls = true)
             });
         }
     }

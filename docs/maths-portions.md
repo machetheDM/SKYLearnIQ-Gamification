@@ -46,7 +46,7 @@ All exam problems are built.
  For a teacher to check: the gradient "not defined" table in triangle-lines, question 5, and R − r < MN < R + r in
 two-circles, question 1.
 
-**Trigonometry** (questions 5 to 7 of the papers from 2022 to 2026 were read). All activities are built. The exam problems, in this order:
+**Trigonometry** (questions 5 to 7 of the papers from 2022 to 2026 were read, and later every Paper 2 from 2018 to 2025: see docs/exam-scenarios/maths-trigonometry.md). All activities are built. The exam problems, in this order:
 
 All exam problems are built.
 Not placed yet: a long product of tan values (June 2025); sin 10° in k (November 2025); half angles in p with 45° (November 2024); 3 tan 4x = −2 cos 4x with "show that this is the only solution" (June 2023); an equation inside an arithmetic sequence (November 2025) or exponents with sin x < 0 (June 2026).
@@ -88,6 +88,6 @@ The paper asks 20 / 35 / 30 / 15 % at levels 1 to 4. The mock papers choose sing
 | **Paper 1** | 61 | 1207 | 150 | 12 | 32 | 39 | 16 |
 | Statistics | 7 | 129 | 20 | 22 | 29 | 40 | 9 |
 | Analytical | 11 | 230 | 40 | 15 | 32 | 36 | 17 |
-| Trigonometry | 14 | 267 | 50 | 13 | 24 | 48 | 15 |
+| Trigonometry | 14 | 270 | 50 | 13 | 24 | 49 | 14 |
 | Euclid | 13 | 255 | 40 | 22 | 25 | 38 | 15 |
-| **Paper 2** | 45 | 881 | 150 | 17 | 27 | 41 | 15 |
+| **Paper 2** | 45 | 884 | 150 | 17 | 27 | 41 | 15 |

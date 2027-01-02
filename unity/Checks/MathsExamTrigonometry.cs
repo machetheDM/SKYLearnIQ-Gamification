@@ -341,6 +341,26 @@ public static partial class LabTests
                 b.Pick("mode", "The laser: `f`"); var f = Expr.Read(Notation.Split(e.Problem[1]).First(t => t.StartsWith("f(x) = ")).Substring(7)); foreach (double v in new[] { -80.0, 5, 70 }) { b.Set("x", v).Wait(0.1); double turn = e.Scene.Props.First(q => q.Model.Name == "TrigonometryLaser")["Tube"].Turn.Z * Math.PI / 180, y = Math.Tan(turn); if (Math.Abs(y) < 1e6) Close(NumbersList(b.Read("`f(x)`"))[0], y, 0.0051, at + "the light"); Is(Math.Abs(y) > 1e6 || Math.Abs(y - f.At(_ => v)) < 1e-9, at + "the beam"); }
             }
         });
+        yield return ("exam-trig-graph-shift: the tan graph after the shift is marked by an x-intercept and the point 45° further on", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-trig-graph-shift", seed); var e = (ExamProblem)b.E; string at = $"seed {seed}: "; var plane = e.Scene.Planes[0]; var f = Expr.Read(Notation.Split(e.Problem[1]).First(t => t.StartsWith("f(x) = ")).Substring(7)); var (low, high) = Limits(e.Problem.Last());
+                var draw = b.Q("Draw a tan graph after a shift"); double by = Moves(draw.Ask); double New(double v) => f.At(_ => v - by);
+                Is(draw.Marks == 3 && Moves(b.Q("Asymptotes after a shift").Ask) == by, at + "the same shift as 1.6");
+                // The x-intercepts of the new graph, from a table of values: 0 there, and positive 45° later.
+                var cuts = Enumerable.Range((int)low, (int)(high - low) + 1).Where(v => Math.Abs(New(v)) < 1e-9).Select(v => (double)v).ToArray(); Is(cuts.Length >= 1 && cuts.All(v => v % 5 == 0), $"{at}{string.Join(" ", cuts)}");
+                double zero = cuts.First(v => v + 45 <= high), old = Enumerable.Range((int)low, (int)(high - low) + 1).First(v => Math.Abs(f.At(_ => v)) < 1e-9 && Math.Abs(New(v)) > 1e-6 && v + 45 <= high);
+                void Drag(int i, double u, double v) => e.Scene.Handles[2 + i].Moved(plane.At(u, v)); void Again(string what, string code) { draw.CheckDrawing(); Is(draw.Codes.Last() == code, $"{at}{what}: {draw.Codes.Last()} {draw.Feedback}"); }
+                b.Pick("mode", "The laser: `f`"); int way = seed % 5;
+                if (way == 0) { Drag(0, old, 0); Drag(1, old + 45, 1); Again("not moved", "not-moved"); }
+                if (way == 1) { Drag(0, zero, 0); Drag(1, zero + 45, -1); Again("upside down", "height"); }
+                if (way == 2) { Drag(0, zero, 0); Drag(1, zero + 90, 1); Again("too wide", "spacing"); }
+                if (way == 3) { Drag(0, zero, 0.5); Drag(1, zero + 45, 1); Again("off the axis", "intercept"); }
+                if (way == 4) { Drag(0, zero, 0); Drag(1, zero, 1); draw.CheckDrawing(); Is(draw.Codes.Count == 0, at + "a drawing that can't be read costs nothing"); }
+                int tries = draw.Codes.Count; bool left = zero - 45 >= low && seed % 2 == 0; Drag(0, zero, 0); Drag(1, left ? zero - 45 : zero + 45, left ? -1 : 1); draw.CheckDrawing(); Is(draw.Got == (tries == 0 ? 3 : 2), $"{at}{draw.Ask}: {draw.Feedback}");
+            }
+        });
         yield return ("exam-trig-graph-shift: other ways to write the answers", () =>
         {
             for (int seed = 1; seed <= 60; seed++)

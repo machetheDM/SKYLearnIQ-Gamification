@@ -192,6 +192,7 @@ those of the guidelines and of term 4 of the ATP; the first page of the ATP has 
 | Equations that factorise by grouping, or that also have a condition such as cos x < 0; an equation inside an arithmetic sequence; "show that this is the only solution" | `exam-trig-conditions` |
 | The greatest vertical distance between two trigonometric graphs | `exam-trig-conditions` |
 | Graphs of sin, cos and tan: amplitude, period, shifts; reading and solving with graphs | `wave-printer`, `exam-trig-graphs-cross`, `exam-trig-graph-shift`, `exam-trig-conditions` |
+| Drawing a sin or cos graph from its turning points, and a tan graph after a shift from an x-intercept and its asymptotes | `exam-trig-graph-shift` 1.2 and 1.7 |
 | Sine, cosine and area rules: the three proofs, when to use which, the ambiguous case of the sine rule, and use in two dimensions | `triangle-rules`, `twelve-matches`, `exam-trig-rule-proof`, `exam-trig-two-dimensions` |
 | Problems in three dimensions, with numbers and with letters | `tower-two-observers`, `exam-trig-tower-letters`, `exam-trig-net-stage` |
 
