@@ -96,4 +96,5 @@ Lines that no item covers yet say "not built yet".
 | Stem-and-leaf diagrams: median and range | `school-trip-times` |
 | Quartiles and the interquartile range; a missing value from a mean | `school-trip-times` |
 | Five-number summary and box and whisker diagrams (no outliers) | not built yet (the Grade 12 box-and-whisker item adds outliers) |
-| Measurement | not built yet |
+| Volume and surface area of cylinders, cones, spheres and square pyramids, with the slant height | `water-tank-solids` |
+| Multiplying every dimension by `k`: the volume by `k^3`, the area by `k^2`; a composite solid | `water-tank-solids` |
