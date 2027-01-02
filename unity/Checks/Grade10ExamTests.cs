@@ -18,6 +18,21 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-statistics-running-times: the summaries agree with the marks and the table, worked out again here", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-statistics-running-times", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Question Q(string n) => b.E.Questions.First(q => q.Number == n); double A(string n) => Expr.Read(Q(n).Reply.Model.Replace(",", ".")).Value;
+                var marks = NumbersList(e.Problem[0].Split(':')[1]).Select(v => (int)v).ToList(); Is(marks.Count == 15, at + "15 marks"); var s = marks.OrderBy(v => v).ToList();
+                Is(Math.Abs(A("1.1") - marks.Average()) <= 0.005, at + "1.1"); Close(A("1.2"), s[7], 0, at + "1.2"); Close(A("1.3"), s.Skip(8).Take(7).ElementAt(3) - s.Take(7).ElementAt(3), 0, at + "1.3 quartiles are the medians of the halves"); Close(A("1.4"), s[14] - s[0], 0, at + "1.4");
+                double newMean = NumbersList(e.Problem[1].Replace("16th", "").Replace("16 marks", ""))[0]; Close((marks.Sum() + A("1.5")) / 16, newMean, 1e-9, at + "1.5");
+                var t = NumbersList(e.Problem[2]); int n = (int)t[0]; var f = Enumerable.Range(0, 5).Select(i => t[3 + 3 * i]).ToList(); Close(f.Sum(), n, 0, at + "the table adds up");
+                Is(Math.Abs(A("1.6") - Enumerable.Range(0, 5).Sum(i => f[i] * (10 * i + 5)) / n) <= 0.005, at + "1.6");
+                int modal = f.IndexOf(f.Max()); Is(NumbersList(Q("1.7").Reply.Model)[0] == 10 * modal, at + "1.7");
+                double cum = 0; int med = 0; for (int i = 0; i < 5; i++) { cum += f[i]; if (cum >= (n + 1) / 2.0) { med = i; break; } } Is(NumbersList(Q("1.8").Reply.Model)[0] == 10 * med, at + "1.8");
+            }
+        });
         yield return ("exam-g10-euclid-shade-frame: x makes DE half of BC, the angles follow the parallel lines, and the reasons are the accepted ones", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
