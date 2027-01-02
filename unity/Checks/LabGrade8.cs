@@ -20,11 +20,11 @@ public static partial class LabTests
         }
     }
 
-    public static IEnumerable<(string, Action)> Grade8()
+    public static IEnumerable<(string, Action)> NaturalSciences8()
     {
         yield return ("grade 8 shelf: every item stands under a topic of the Grade 8 ATP, and on no other shelf", () =>
         {
-            var all = Catalogue.All.Select(make => make()).ToList(); Is(all.OfType<IGrade8>().Count() == Grade8Lab.All.Length, "the list holds every Grade 8 item");
+            var all = Catalogue.All.Select(make => make()).ToList(); Is(all.OfType<IGrade8>().Count() == NaturalSciences8Lab.All.Length, "the list holds every Grade 8 item");
             foreach (var e in all) { Is(Grades.On(e, 8) == (e is IGrade8), e.Id); if (e is IGrade8) { Is(Grades.Grade8Topics.Contains(e.Topic), e.Id + ": " + e.Topic); Is(Grades.Of(e).SequenceEqual(new[] { 8 }), e.Id + " is Grade 8 only"); } }
         });
         yield return ("circuit-symbols: every description can be drawn, and each mistake gets its help", () =>
@@ -107,15 +107,15 @@ public static partial class LabTests
             }
             Is(times[1] < times[0] && times[3] < times[2] && times[0] < times[2], string.Join(" ", times)); b.Pick("medium", Diffusion.Media[2]).Press("go").Wait(20); Is(!e.Done && e.Crossed == 0, "a solid does not mix"); b.Press("stop").Record(); Is(b.E.Table.Rows.Count == 5, "five rows"); Is(b.AnswerAll() == b.E.Total, "full marks");
         });
-        yield return ("atom-builder: every atom can be built, and each mistake gets its help", () =>
+        yield return ("atom-builder-8: every atom can be built, and each mistake gets its help", () =>
         {
-            Is(string.Join(" ", AtomBuilder.All.Select(x => x.Symbol)) == "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca" && AtomBuilder.All.Select(x => (x.Period, x.Group)).Distinct().Count() == 20, "20 elements, each in its own place"); var b = new Bench("atom-builder", 5); var e = (AtomBuilder)b.E;
+            Is(string.Join(" ", AtomBuilder8.All.Select(x => x.Symbol)) == "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca" && AtomBuilder8.All.Select(x => (x.Period, x.Group)).Distinct().Count() == 20, "20 elements, each in its own place"); var b = new Bench("atom-builder-8", 5); var e = (AtomBuilder8)b.E;
             for (int r = 0; r < 12; r++)
             {
                 var g = e.Goal; b.Set("p", g.Z == 20 ? 19 : g.Z + 1).Press("test"); Is(!e.Right && e.Message.Contains("protons"), e.Message); b.Set("p", g.Z).Set("n", g.N + (g.N > 0 ? -1 : 1)).Press("test"); Is(!e.Right && e.Message.Contains("neutrons"), e.Message); b.Set("n", g.N).Press("test"); Is(!e.Right && e.Message.Contains("Not neutral"), e.Message);
                 b.Set("e", g.Z).Press("test").Wait(0.2); Is(e.Right && b.E.Scene.Dots.Count == 2 * g.Z + g.N && b.E.Scene.Dots.Count(d => d.Colour == "DC2626") == g.Z, e.Message); b.Press("another"); Is(e.Goal != g, "another");
             }
-            Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", AtomBuilder.Kinds[1]); for (int z = 0; z < 20; z++) { e.Make(z); WalkTrail(b, e.Trail, AtomBuilder.All[z].Name); } for (int s = 1; s < 30; s++) { b = new Bench("atom-builder", s); Is(b.AnswerAll() == b.E.Total, "full marks"); }
+            Is(b.AnswerAll() == b.E.Total, "full marks"); b.Pick("kind", AtomBuilder8.Kinds[1]); for (int z = 0; z < 20; z++) { e.Make(z); WalkTrail(b, e.Trail, AtomBuilder8.All[z].Name); } for (int s = 1; s < 30; s++) { b = new Bench("atom-builder-8", s); Is(b.AnswerAll() == b.E.Total, "full marks"); }
         });
         yield return ("element-compound-mixture: every box can be classed, from its particles", () =>
         {

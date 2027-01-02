@@ -10,7 +10,7 @@ namespace Quest.Lab
     /// Grade 8, atoms and the first 20 elements. Atoms are about 24 % of the marks of the June papers of 2023 to 2025: name the three particles and
     /// their charges, say where they are, count them from the atomic number, and read a period and a group (see docs/natural-sciences-grade-8-plan.md).
     /// </summary>
-    public class AtomBuilder : Experiment, IGrade8
+    public class AtomBuilder8 : Experiment, IGrade8
     {
         public class Element { public string Name, Symbol; public int Z, N, Period, Group, Kind; }
         /// <summary>The first 20 elements. N is the number of neutrons of the most common atom. Kind is 0 metal, 1 semi-metal, 2 non-metal.</summary>
@@ -26,7 +26,7 @@ namespace Quest.Lab
         AtpForcesBoard board; LabChoice kind; LabSlider p, n, e; Grade8Trail trail; Shape here; Sign name, count, charge, title; double turn; bool right; int goal;
         public Grade8Trail Trail => trail; public Element Goal => All[goal]; public bool Right => right; bool Building => kind.Index == 0;
 
-        public override string Id => "atom-builder";
+        public override string Id => "atom-builder-8";
         public override string Title => "Build an atom: the first 20 elements";
         public override string Topic => "Atoms and the periodic table";
         public override string Subject => "Chemistry";

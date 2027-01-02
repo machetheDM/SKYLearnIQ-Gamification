@@ -108,7 +108,7 @@ Part A, physics and chemistry (the June exam and two thirds of November):
 3. **Particle box**: solid, liquid, gas, heating and cooling, diffusion.
    *Built on 1 January 2027*: `particle-states` and `diffusion`.
 4. **Atom and element builder**: the first 20 elements, then element, compound or mixture from particle pictures.
-   *Built on 1 January 2027*: `atom-builder` and `element-compound-mixture`.
+   *Built on 1 January 2027*: `atom-builder-8` and `element-compound-mixture`.
 5. **Density, expansion and gas pressure**: float or sink, ball and ring, the tin whose lid pops off.
    *Built on 1 January 2027*: `density-float` and `expansion-pressure` (ball and ring, tin of gas).
 6. **Static electricity**: rub, see electrons move, balloon and neutral wall.

@@ -318,6 +318,10 @@ in orange, with a key under the formula. It is on in `organic-draw-structure`, `
 `exam-organic-carbonyl` once the group is known. It stays off where finding the group or the chain is the learner's task, as in
 `name-the-molecule`.
 
+**Added on 29 December 2026, at the owner's request: the functional group as a structural formula** in `molecule-builder`. A card
+beside the model draws the group with open bonds and names it (formyl, carbonyl, carboxyl, hydroxyl, ester group, C=C, C≡C, halogen),
+because papers ask for the structural formula of the functional group.
+
 ## Items 6 to 8: what the organic questions ask
 
 Based on 13 sittings read in full with this purpose (November 2019 to June 2026), marking guidelines of the newest ones, and six

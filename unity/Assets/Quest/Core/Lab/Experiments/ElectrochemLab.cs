@@ -6,7 +6,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All =
         {
-            () => new GalvanicCell(), () => new MetalDisplacement(), () => new HalogenDisplacement(), () => new CopperChlorideElectrolysis(),
+            () => new GalvanicCell(), () => new TableFourEquations(), () => new MetalDisplacement(), () => new HalogenDisplacement(), () => new CopperChlorideElectrolysis(),
             () => new CopperRefining(), () => new RecreatePlatingGraph(), () => new BrineElectrolysis(), () => new AluminiumSmelter(), () => new RustingProtection()
         };
     }

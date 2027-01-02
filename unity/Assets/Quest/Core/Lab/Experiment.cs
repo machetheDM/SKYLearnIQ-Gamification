@@ -131,7 +131,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new[]
         {
-            Grade8Lab.All, Grade11Lab.All, AtpForcesLab.All, MechanicsLab.All, WavesLab.All, AtpMotionLab.All, ElectricityLab.All, AtpMatterLab.All, OrganicLab.All, AtpOrganicLab.All, AtpChangeLab.All, RatesEquilibriumLab.All, AcidsLab.All, ElectrochemLab.All, AtpIonsLab.All,
+            NaturalSciences8Lab.All, Grade11Lab.All, AtpForcesLab.All, MechanicsLab.All, WavesLab.All, AtpMotionLab.All, ElectricityLab.All, AtpMatterLab.All, OrganicLab.All, AtpOrganicLab.All, AtpChangeLab.All, RatesEquilibriumLab.All, AcidsLab.All, ElectrochemLab.All, AtpIonsLab.All,
             NewtonExam.All, ProjectileExam.All, MomentumExam.All, EnergyExam.All, WavesExam.All, ElectrostaticsExam.All, CircuitsExam.All, ElectrodynamicsExam.All,
             OrganicExam.All, RatesEquilibriumExam.All, AcidsExam.All, ElectrochemExam.All,
             // Mathematics: activities and then exam problems, in the order of the papers
