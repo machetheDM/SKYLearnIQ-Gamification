@@ -110,3 +110,4 @@ together from these.
 | `exam-g10-equations-concert-tickets` | 1 | A quadratic equation with a root to reject, two equations at once, an exponential equation, inequalities, counting integers, changing the subject |
 | `exam-g10-patterns-tile-path` | 1 | A linear pattern from a picture: the next stage, the general term, a far stage, which stage, the largest stage from a stock, all the tiles |
 | `exam-g10-functions-skate-bowl` | 1 | A parabola `y = ax^2 + q` and a straight line: `q` and `a` from points, range, the equation of the line, where one graph is above the other, a vertical distance, a reflection, when `f(x) = k` has no roots |
+| `exam-g10-functions-club-logo` | 1 | An exponential graph and a hyperbola with the same asymptote: intercepts, the asymptote and range, `k` from a point, where one graph is above the other, an axis of symmetry |

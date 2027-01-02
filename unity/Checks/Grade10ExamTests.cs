@@ -18,6 +18,21 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-functions-club-logo: the graphs pass through D and P, and every answer agrees with them", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-functions-club-logo", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Reply R(string n) => b.E.Questions.First(q => q.Number == n).Reply; double A(string n) => Expr.Read(R(n).Model.Split('=').Last()).Value;
+                var m = System.Text.RegularExpressions.Regex.Match(e.Problem[1].Replace("−", "-"), @"g\(x\) = (\d+)\^x ([-+]) (\d+)`.*D\((-?\d+) ; (-?\d+)\)"); Is(m.Success, at + "read the problem");
+                double bb = double.Parse(m.Groups[1].Value), c = (m.Groups[2].Value == "-" ? -1 : 1) * double.Parse(m.Groups[3].Value), dx = double.Parse(m.Groups[4].Value), dy = double.Parse(m.Groups[5].Value), k = A("1.5");
+                Func<double, double> g = x => Math.Pow(bb, x) + c, f = x => k / x + c; Close(f(dx), dy, 1e-9, at + "D on f");
+                var y0 = NumbersList(R("1.1").Model); Close(g(0), y0[1], 1e-9, at + "1.1"); Close(A("1.2"), c, 1e-9, at + "1.2"); Is(R("1.3").Model.Replace(" ", "") == $"y>{c}", at + "1.3");
+                var px = NumbersList(R("1.4").Model)[0]; Close(g(px), 0, 1e-9, at + "1.4"); Close(f(NumbersList(R("1.6").Model)[0]), 0, 1e-9, at + "1.6");
+                for (double x = -4.75; x <= 4.75; x += 0.25) { if (Math.Abs(x) < 1e-9 || Math.Abs(x - px) < 1e-9) continue; bool inside = x > 0 && x < px; Is(inside == (f(x) > g(x)), at + "1.7 at " + x); }
+                var axis = Expr.Read(R("1.8").Model.Split('=')[1]); for (double x = 0.5; x <= 4; x += 0.5) { double y = f(x), fx = y - c, fy = x + c; Close(f(fx), fy, 1e-9, at + "1.8 folds f onto itself"); Close(axis.At(_ => 1) - axis.At(_ => 0), 1, 1e-9, at + "1.8 gradient"); }
+            }
+        });
         yield return ("exam-g10-functions-skate-bowl: the graphs pass through the named points, and every answer agrees with them", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
