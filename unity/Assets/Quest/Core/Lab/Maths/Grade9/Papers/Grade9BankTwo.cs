@@ -163,7 +163,7 @@ namespace Quest.Lab
             });
             Add("short-side", "Calculate a short side with Pythagoras", 2, r =>
             {
-                var (a, b, c) = r.Triple(); var (ladder, wall) = (c, b);
+                var (a, b, c) = r.One((3, 4, 5), (6, 8, 10), (5, 12, 13), (8, 15, 17)); var (ladder, wall) = (c, b);
                 return T($"A ladder of {ladder} m leans against a wall and reaches {wall} m high. How far from the wall does it stand on the ground?", a, $"`{c}^2 - {b}^2 = {a * a}`, and `sqrt({a * a}) = {a}`.", (c - b, "Subtract the SQUARES, and then take the root."), (a * a, "Take the root."), (Num(Math.Sqrt(c * c + b * b), 1), "The ladder is the longest side, so subtract.")).In("m");
             });
             Add("right-angled-or-not", "Test if a triangle is right-angled", 2, r =>
@@ -226,7 +226,7 @@ namespace Quest.Lab
             Add("range", "Range", 1, r =>
             {
                 int low = -r.N(1, 6), high = r.N(8, 18); var d = r.Mix(low, high, r.N(0, 3), r.N(4, 7), r.N(1, 7));
-                return T($"The temperatures at noon on five days were {string.Join("; ", d.Select(x => $"{Quest.Text.Num(x)}°C"))}. Calculate the range.", high - low, $"`{high} - ({low}) = {high - low}`", (high + low, "Subtract the smallest number: minus and minus is plus."), (high, "That is the largest number."), (Math.Abs(d[4] - d[0]) == high - low ? 5 : Math.Abs(d[4] - d[0]), "Use the largest and the smallest number."));
+                return T($"The temperatures at noon on five days were {string.Join("; ", d.Select(x => $"{Quest.Text.Num(x)}°C"))}. Calculate the range.", high - low, $"`{high} - ({low}) = {high - low}`", (high + low, "Subtract the smallest number. To subtract a negative number, you add."), (high, "That is the largest number."), (Math.Abs(d[4] - d[0]) == high - low ? 5 : Math.Abs(d[4] - d[0]), "Use the largest and the smallest number."));
             });
             Add("missing-value", "A missing value from the mean", 3, r =>
             {
@@ -255,7 +255,7 @@ namespace Quest.Lab
             });
             Add("population", "Sample and population", 1, r =>
             {
-                var (who, all, some) = r.One(("A clinic", "all the patients of the clinic", "the 50 patients"), ("A school", "all the learners of the school", "the 50 learners"), ("A taxi rank", "all the passengers of the taxi rank", "the 50 passengers"));
+                var (who, all, some) = r.One(("A clinic", "all the patients of the clinic", "the 50 patients"), ("A tuck shop", "all the customers of the tuck shop", "the 50 customers"), ("A taxi rank", "all the passengers of the taxi rank", "the 50 passengers"));
                 return C($"{who} wants to know how long people wait. It asks {some.Substring(4)} out of {all}. What is the POPULATION here?", char.ToUpperInvariant(all[0]) + all.Substring(1), "The population is the whole group that you want to know something about.", (char.ToUpperInvariant(some[0]) + some.Substring(1) + " that were asked", "That is the sample."), ("The time that people wait", "That is what is measured."), ("Everybody in South Africa", $"The question is only about {all}."));
             });
             Add("fair-sample", "Choose a fair sample", 2, r =>
@@ -266,7 +266,7 @@ namespace Quest.Lab
             Add("read-bars", "Read a bar graph", 1, r =>
             {
                 int each = r.One(5, 10, 20); var v = r.Mix(1, 2, 3, 4, 5).Take(4).Select(x => x * each).ToArray(); int all = v.Sum(); if (v[0] <= v[1]) return null;
-                return T("The bar graph in the picture shows how learners come to school. How many MORE learners walk than come by taxi?", v[0] - v[1], $"`{v[0]} - {v[1]} = {v[0] - v[1]}`", (v[0], "That is how many walk. How many MORE is that?"), (v[0] + v[1], "How many MORE means: subtract."), (v[0] / each - v[1] / each, "Read the numbers on the axis, and don't count the lines.")).In("learners")
+                return T("The bar graph in the picture shows how learners come to school. How many MORE learners walk than come by taxi?", v[0] - v[1], $"`{v[0]} - {v[1]} = {v[0] - v[1]}`", (v[0], "That is how many walk. How many MORE is that?"), (v[0] + v[1], "How many MORE means: subtract."), (v[0] / each - v[1] / each, "Read the numbers on the axis, and don't count the lines."))
                     .Look(f => f.Bars("learners", each, ("walk", v[0]), ("taxi", v[1]), ("bus", v[2]), ("bicycle", v[3])));
             });
         }

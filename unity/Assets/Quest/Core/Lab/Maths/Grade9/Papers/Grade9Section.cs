@@ -29,7 +29,7 @@ namespace Quest.Lab
         public override string[] Problem => new[]
         {
             brief ? "Write down only the answer. Each question has 1 mark." : "Choose the right answer for each question. Each question has 1 mark.",
-            pictures.Count > 0 ? "Some questions have a picture. Press the button under the question, and the picture shows in the scene." : "These questions have no pictures."
+            pictures.Any(f => f.Number > 0) ? "Some questions have a picture. Press the button under the question, and the picture shows in the scene." : "These questions have no pictures."
         };
         public override string[] PastPapers => new[] { $"GEC 2026 P{paper}, question {(brief ? 2 : 1)}" };
         public override string Model => "The pictures are drawn to scale, but don't measure them. Calculate.";

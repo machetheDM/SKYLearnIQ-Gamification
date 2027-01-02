@@ -84,7 +84,7 @@ namespace Quest.Lab
         static BankDraft E(string ask, string right, Form form, string why, params (object text, string help)[] wrong) => T(ask, right, why, wrong).As(Reply.Expression(right, form));
         /// <summary>A multiple-choice question only. The options are texts, with ` signs around mathematics.</summary>
         static BankDraft C(string ask, string right, string why, params (string text, string help)[] wrong) => new BankDraft { Ask = ask, Right = right, Why = why, Wrong = wrong };
-        static string Say(object v) => v switch { double d => Num(d, 6), _ => Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) };
+        static string Say(object v) => v switch { double d => Num(d, 6), int i when Math.Abs(i) >= 10000 => Num(i), _ => Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) };
         static string M(string maths) => "`" + maths + "`";
         static string Row(params int[] terms) => string.Join("; ", terms.Select(t => Quest.Text.Num(t))) + "; …";
         static string Ratio(int a, int b) => $"{a}\u00a0:\u00a0{b}";

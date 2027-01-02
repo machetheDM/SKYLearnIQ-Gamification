@@ -233,11 +233,11 @@ const q0 = i => JSON.parse(lab.State()).questions[+i];
 // ---- the learner's progress in Mathematics: the lab's own code works it out, and this device keeps its text
 // The labs with stars and mock papers. Each grade keeps its own progress and papers, and its addresses begin with the grade, such as g9-my-progress. Grade 12 was first, and has no number.
 const LABS = { "Mathematics": { grade: 12, marks: 150, time: "3 hours", more: "" }, "Mathematics Grade 9": { grade: 9, marks: 75, time: "2 hours", more: "<li>Question 1 has 30 multiple-choice questions, and Question 2 has 15 short answers. Questions 3, 4 and 5 have 30 marks together.</li>" } };
-let maths = ONLY && LABS[ONLY] ? ONLY : "Mathematics";            // the lab whose progress and papers are open
-const grade = () => LABS[maths].grade, named = name => grade() === 12 ? name : `${name}-grade-${grade()}`, addr = id => grade() === 12 ? id : `g${grade()}-${id}`;
+let graded = ONLY && LABS[ONLY] ? ONLY : "Mathematics";            // the lab whose progress and papers are open
+const grade = () => LABS[graded].grade, named = name => grade() === 12 ? name : `${name}-grade-${grade()}`, addr = id => grade() === 12 ? id : `g${grade()}-${id}`;
 const MINE = "my-progress", KEY = () => named("skylearniq-maths-progress"), OLD = () => KEY() + "-old";
 /// Changes to the progress and the papers of another grade.
-function use(f) { if (maths === f) return; maths = f; P = null; sit = null; for (const k in slots) delete slots[k]; kept = ""; whole = true; lab.Grade(grade()); readKept(true); }
+function use(f) { if (graded === f) return; graded = f; P = null; sit = null; for (const k in slots) delete slots[k]; kept = ""; whole = true; lab.Grade(grade()); readKept(true); }
 let counted = false, kept = "", whole = true, keeps = true, clearing = false;        // kept: the text that this device has. keeps: it can keep one
 const NOT_KEPT = "This device can't keep your results. They stay only until you close or reload this page.";
 const today = () => { const d = new Date(), two = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
@@ -262,7 +262,7 @@ const starred = (t, stars) => { const s = stars.find(s => s.topic === t); return
 const starLine = () => { const s = starOf(placeIn(entry(), field).topic); return `<p id="star-line">${star(s)}<span>${T(s.topic)}: ${s.say} <a href="#${addr(MINE)}">My progress</a>${keeps ? "" : `<br>${NOT_KEPT}`}</span></p>`; };
 
 function progress(say = "") {
-  info = null; field = maths; turn("progress"); $("name").textContent = nameOf(field); $("back").textContent = exam ? "All exam problems" : "All activities";
+  info = null; field = graded; turn("progress"); $("name").textContent = nameOf(field); $("back").textContent = exam ? "All exam problems" : "All activities";
   const stars = JSON.parse(lab.Stars()), { done, weak } = JSON.parse(lab.Weak()), item = (id, kind, title) => `<button type="button" class="card" data-open="${T(id)}"><i>${kind}</i><b>${T(title)}</b></button>`;
   const row = s => `<li>${star(s)}<div><b>${T(s.topic)}</b><span>${s.say}${s.tried && !s.good ? ` Your best score so far is ${s.best}%.` : ""}</span></div></li>`;
   const next = w => { const did = w.open === w.problem, a = [w.activity, did ? "Activity, to do again" : "First: the activity", w.activityTitle], p = [w.problem, did ? "Now: an exam problem" : "Then: an exam problem", w.problemTitle];
@@ -327,21 +327,21 @@ const time = s => { const m = Math.floor(s / 60); return m < 1 ? "less than a mi
 
 // ---- the pages of text
 function sheet(html, back, to, name = "Mock papers") {
-  info = null; field = maths; turn("paper"); $("name").textContent = name; $("back").textContent = back; backTo = to; $("back").hidden = !back;
+  info = null; field = graded; turn("paper"); $("name").textContent = name; $("back").textContent = back; backTo = to; $("back").hidden = !back;
   $("paper").innerHTML = html; $("paper").scrollTop = 0; $("paper-name").focus();
 }
 const wait = (title, say) => { sheet(`<h2 id="paper-name" tabindex="-1">${title}</h2><p>${say}</p>`, "", ""); $("live").textContent = `${title} ${say}`; return painted(); };
 
 function papers(say = "") {
-  const open = [1, 2].map(openPaper), done = results(), about = n => [...new Set(all.flatMap(e => e.places).filter(p => p.field === maths && p.paper === n).sort((a, b) => a.order - b.order).map(p => p.topic))].join("; ");
+  const open = [1, 2].map(openPaper), done = results(), about = n => [...new Set(all.flatMap(e => e.places).filter(p => p.field === graded && p.paper === n).sort((a, b) => a.order - b.order).map(p => p.topic))].join("; ");
   const card = n => { const o = open[n - 1]; return `<section class="note" aria-labelledby="mock-${n}"><h3 id="mock-${n}">Paper ${n}</h3><p>${T(about(n))}.</p>`
     + (o ? `<button type="button" class="main" data-on="${n}">Go on with Paper ${n} (${time(o.left)} left)</button><p class="soft">${o.answered} of ${o.count} questions have an answer.</p>` : `<button type="button" class="main" data-start="${n}">Start Paper ${n}</button>`) + `</section>`; };
   sheet(`<h2 id="paper-name" tabindex="-1">Mock papers</h2><p>A mock paper is practice for the exam. It has the marks and the time of a real Mathematics paper.</p>`
-    + `<ul><li>A paper has ${LABS[maths].marks} marks and takes ${LABS[maths].time}. Keep a pen, paper and your calculator next to you.</li>${LABS[maths].more}<li>You write each paper once. You can change your answers until you hand it in.</li><li>There are no hints. After you hand in, you see your marks and the memo with all the working.</li><li>You can stop and go on later. The clock runs only while you write.</li><li>Every new paper has other problems and new numbers.</li></ul>`
+    + `<ul><li>A paper has ${LABS[graded].marks} marks and takes ${LABS[graded].time}. Keep a pen, paper and your calculator next to you.</li>${LABS[graded].more}<li>You write each paper once. You can change your answers until you hand it in.</li><li>There are no hints. After you hand in, you see your marks and the memo with all the working.</li><li>You can stop and go on later. The clock runs only while you write.</li><li>Every new paper has other problems and new numbers.</li></ul>`
     + (say ? `<p class="note" id="paper-say">${say}</p>` : "") + (roomy() ? "" : `<p class="note">${NO_ROOM}</p>`)
     + `<div class="two">${card(1)}${card(2)}</div><p class="soft">${T(lab.PaperNotice())}</p>`
     + (done.length ? `<h3>Your last results</h3><ul class="done">${done.map(r => `<li><div><b>Paper ${+r.n}: ${+r.got} of ${+r.total} marks</b><span>${date(r.day)}</span></div><button type="button" data-result="${+r.seed}" aria-label="Marks and memo of Paper ${+r.n}, ${date(r.day)}">Marks and memo</button></li>`).join("")}</ul>` : ""),
-    exam ? "All exam problems" : "All activities", "", nameOf(maths));
+    exam ? "All exam problems" : "All activities", "", nameOf(graded));
 }
 const date = d => { const t = new Date(d + "T12:00:00"); return isNaN(t) ? "" : t.toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" }); };
 
@@ -362,7 +362,7 @@ async function bring(n) {
 
 // ---- writing: one problem with its scene, and a bar with the clock and the list of questions
 async function part(i, done) {
-  i = Math.min(Math.max(i, 0), P.parts.length - 1); const me = sit = { i, done }; at = i; const p = P.parts[i]; busy = true; info = JSON.parse(lab.PaperOpen(i)); exam = true; field = maths; counted = true; shownAt = -1;
+  i = Math.min(Math.max(i, 0), P.parts.length - 1); const me = sit = { i, done }; at = i; const p = P.parts[i]; busy = true; info = JSON.parse(lab.PaperOpen(i)); exam = true; field = graded; counted = true; shownAt = -1;
   $("lab").className = "exam mathematics"; $("scene").setAttribute("aria-label", "Scene"); turn("lab");
   $("name").textContent = done ? `Memo of Paper ${P.n}` : `Practice paper ${P.n}`; $("back").textContent = done ? "My marks" : "Stop for now"; backTo = addr(done ? `mock-result-${P.seed}` : MOCK);
   $("title").innerHTML = `Question ${p.n} <span class="marks">(${done ? `${p.got} of ${p.marks}` : p.marks} marks)</span>`; $("topic").innerHTML = T(p.title); $("prepare").innerHTML = "";
@@ -457,7 +457,7 @@ function result() {
     + (roomy() ? "" : `<p class="note">This device can't keep your result. Copy it before you close or reload this page.</p>`)
     + `<div class="pair big"><button type="button" class="main" id="paper-copy">Copy my result</button><button type="button" data-go="${addr(MINE)}">My progress</button></div><p id="paper-copied"></p>`
     + `<h3>Each question, with the memo</h3><ul class="done">${P.parts.map((p, i) => `<li><div><b>Question ${p.n}: ${p.got} of ${p.marks} marks</b><span>${T(p.title)}</span></div><button type="button" data-memo="${i}" aria-label="Open the memo of question ${p.n}">Open the memo</button></li>`).join("")}</ul>`
-    + `<div class="two">${table("Marks for each topic", P.topics)}${table("Marks for each level", P.levels, LEVELS)}</div><p class="soft">${T(lab.PaperNotice())}</p>`, "Mock papers", addr(MOCK), nameOf(maths));
+    + `<div class="two">${table("Marks for each topic", P.topics)}${table("Marks for each level", P.levels, LEVELS)}</div><p class="soft">${T(lab.PaperNotice())}</p>`, "Mock papers", addr(MOCK), nameOf(graded));
 }
 $("paper").onclick = async e => {
   const b = e.target.closest("button"); if (!b || working) return; const d = b.dataset;

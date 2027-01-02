@@ -74,7 +74,7 @@ public static partial class LabTests
                     var random = new Random(item.Key.Length * 7 + 1); var asks = new HashSet<string>(); bool worked = false;
                     for (int n = 0; n < 120; n++)
                     {
-                        var d = item.Draw(random); string at = $"{item.Key}: {d.Ask} [{d.Right}]"; asks.Add(d.Ask + d.Right); Is(d.Reply != null == item.Short, at + " short or not");
+                        var d = item.Draw(random); string at = $"{item.Key}: {d.Ask} [{d.Right}]"; asks.Add(d.Ask + d.Right); if (n == 0 && Environment.GetEnvironmentVariable("BANK") != null) Console.WriteLine($"BANK {item.Key} L{item.Level} | {d.Ask} | {string.Join(" / ", d.Options)} | {d.Why} | {string.Join(" / ", d.Wrong.Select(w => w.help))}"); Is(d.Reply != null == item.Short, at + " short or not");
                         foreach (string t in d.Options.Concat(d.Wrong.Select(w => w.help)).Append(d.Ask).Append(d.Why)) { MathsText(at, t); Is(!t.Contains("  ") && !t.Contains("--") && !t.Contains("+ -") && !Regex.IsMatch(t, @"(?<![\d,])1x(?!\w)|\b0x"), $"{at}: '{t}'"); }
                         Is(d.Why != "" && d.Ask != "" && d.Options.Length == 4 && d.Options.Distinct().Count() == 4 && d.Wrong.Length == 3 && d.Wrong[0].help != "", at + ": four options, help for the first wrong one, and a Why");
                         if (d.Reply != null) { Is(d.Reply.Judge(d.Reply.Model).Is == Judged.Right && d.Reply.Judge(d.Right).Is == Judged.Right, $"{at}: the model {d.Reply.Model}"); foreach (var w in d.Wrong) Is(d.Reply.Judge(w.text).Is == Judged.Wrong, $"{at}: {w.text} is not wrong"); }

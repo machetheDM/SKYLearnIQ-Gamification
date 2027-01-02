@@ -148,6 +148,20 @@ Every question needs its `Level`: 1 knowledge, 2 routine procedures, 3 complex p
   keeps them, and the last six results, in `localStorage` (`skylearniq-maths-paper…`; Unity uses files). `sit` says that the lab shows a problem of a paper: then there is no Check button,
   each answer is kept at once, and `keepItem` doesn't run. A change to the questions in `lab.js` or `LabScreen.cs` must be tried in a paper too. In the test build `labTest.pass(seconds)` moves the clock.
 
+## Mock papers of Grade 9
+
+`MockPaper.Make(paper, seed, 9)` gives a paper in the layout of the GEC papers of 2026: 75 marks in 2 hours. (The cover of the GEC paper of November 2024 gives 2 hours; no cover of 2026 was read.)
+
+- **Question 1** has 30 multiple-choice questions, and **Question 2** has 15 short answers, each of 1 mark. `Grade9Section` makes both from `Grade9Bank`. They stand in no list.
+  **Questions 3 to 5** have 30 marks from three exam problems, each with 8 to 12 marks, and one from each of the `Groups` in `Grade9Paper.cs`.
+- **An item of the bank** is a line in `Grade9BankOne.cs` or `Grade9BankTwo.cs`: a key, a `Concept`, a level and a function that draws numbers. `T` has a typed answer, `E` an expression, and `C` only
+  options. `T` and `E` can be asked both ways. Give three wrong answers that learners give, with help for the first. The numbers are drawn again when two options are equal, or when the function gives null.
+- **A picture** is `.Look(f => …)` with a `BankFigure`, and the words say "the picture". Draw angles at their real size: a test measures them.
+- **Topics.** `Grade9Paper.Share` says how many questions each topic gets, after the marks of the 2026 papers. Each topic needs at least two items more than its share. The national guidelines give
+  no marks for the levels, so `Levels` only keeps the papers alike.
+- **A new item needs a check** in `unity/Checks/MathsGrade9Bank.cs` that works the answer out again from the words of the question. **A new exam problem** needs a line in `Grade9Paper.Problems` and in `GradeNine` of `Teaches.cs`.
+- **On the page**, each grade has its own progress, stars and papers: see `LABS` and `use` in `lab.js`. Another grade needs a line there, its numbers in `MockPaper`, and its own plan.
+
 ## Limits
 
 - At most 24 marks and 4 to 8 questions for a problem; 8 to 16 marks and 4 to 8 questions for an activity.

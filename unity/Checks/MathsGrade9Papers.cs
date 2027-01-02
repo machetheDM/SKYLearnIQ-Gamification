@@ -79,6 +79,7 @@ public static partial class LabTests
                     button.Press(); e.Step(0.05); e.Step(0.05); Whole(e, at); var f = e.Pictures.First(x => x.Number == int.Parse(button.Id.Split('-')[1])); Is(f.Plane.Board != null && e.Pictures.Count(x => x.Plane.Board != null) == 1, at + ": only this picture shows"); if (seed <= 6) NamesApart(e, at);
                     double x = Expr.TryValue(right[q.Number], out double v) ? v : double.NaN;
                     foreach (var a in f.Board.Angles) { string t = BankMaths(a.Text()).Replace("°", ""); if (t == "p" || t == "q" || double.IsNaN(x) && t.Contains('x')) continue; angles++; if (q.Concept == "Are the lines parallel?") { Is(Math.Abs(a.Size - BankValue(t)) <= 3.01, at); continue; } Close(a.Size, BankValue(t, x), 0.01, $"{at}: the angle {a.Text()}"); }
+                    if (q.Concept == "Read a bar graph") { e.Scene.View(390, 328); e.Step(0.05); string top = Quest.Text.Num(Math.Floor(f.Plane.Y1)); Is(f.Plane.Axes && f.Plane.Numbers && e.Scene.Signs.Count(s => s.Visible && Regex.IsMatch(s.Text, "^\\d+$")) >= 3, at + ": the axis has numbers"); }
                     if (q.Concept == "Equation of a line in a picture") { var line = f.Lines.Single(); var rule = right[q.Number].Substring(4); foreach (var p in line.Points) Close(p.y, BankValue(rule, p.x), 1e-9, at); }
                     if (q.Concept == "Gradient of a line in a picture") { var p = f.Lines.Single().Points; Close((p[p.Length - 1].y - p[0].y) / (p[p.Length - 1].x - p[0].x), x, 1e-9, at); }
                 }

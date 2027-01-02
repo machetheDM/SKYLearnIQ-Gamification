@@ -44,8 +44,8 @@ namespace Quest.Lab
             });
             Add("trip-time", "Time of a trip", 2, r =>
             {
-                int h = r.N(1, 4), speed = r.One(60, 80, 100), part = r.One(15, 30, 45); double t = h + part / 60.0, far = speed * t; string dec = Num(t), digits = dec.Substring(dec.IndexOf(',') + 1); string W(int hours, int min) => $"{hours} h {min} min";
-                return C($"A bus travels {Num(far)} km at an average speed of {speed} km/h. How long does the trip take?", W(h, part), $"`{Num(far)} -: {speed} = {dec}`. {dec} hours is {h} hours and {part} minutes, because an hour has 60 minutes.", (W(h, int.Parse(digits)), $"{dec} hours is not {h} hours and {digits} minutes. An hour has 60 minutes."), (W(h + 1, part), ""), (W(h, part == 30 ? 20 : 60 - part), ""));
+                int h = r.N(1, 4), speed = r.One(60, 80, 100), part = r.One(15, 30, 45); double t = h + part / 60.0, far = speed * t; string dec = Num(t), digits = dec.Substring(dec.IndexOf(',') + 1); string W(int hours, int min) => $"{hours} h {min} min"; string H = h == 1 ? "1 hour" : h + " hours";
+                return C($"A bus travels {Num(far)} km at an average speed of {speed} km/h. How long does the trip take?", W(h, part), $"`{Num(far)} -: {speed} = {dec}`. {dec} hours is {H} and {part} minutes, because an hour has 60 minutes.", (W(h, int.Parse(digits)), $"{dec} hours is not {H} and {digits} minutes. An hour has 60 minutes."), (W(h + 1, part), ""), (W(h, part == 30 ? 20 : 60 - part), ""));
             });
             Add("inverse-proportion", "More workers need less time", 2, r =>
             {
@@ -105,7 +105,7 @@ namespace Quest.Lab
             });
             Add("subtract-fractions", "Subtract fractions", 2, r =>
             {
-                var (b, d) = r.One((3, 4), (4, 5), (2, 5), (3, 5), (2, 7)); int a = r.N(1, b - 1), c = r.N(1, d - 1); var v = new Fraction(a, b) - new Fraction(c, d); if (v.Top == 0 || a == c || Gcd(a, b) > 1) return null;
+                var (b, d) = r.One((3, 4), (4, 5), (2, 5), (3, 5), (2, 7)); int a = r.N(1, b - 1), c = r.N(1, d - 1); var v = new Fraction(a, b) - new Fraction(c, d); if (v.Top == 0 || a == c || Gcd(a, b) > 1 || Gcd(c, d) > 1) return null;
                 return T($"Calculate: `{a}/{b} - {c}/{d}`", v, $"`{a * d}/{b * d} - {c * b}/{b * d} = {v}`", (new Fraction(a - c, b - d), "Don't subtract the tops and the bottoms. Write both fractions with the same bottom number."), (new Fraction(a - c, b * d), "Change the top numbers too."), (new Fraction(a, b) + new Fraction(c, d), ""));
             });
             Add("part-of-a-part", "A part that is used", 3, r =>
@@ -318,7 +318,7 @@ namespace Quest.Lab
             Add("difference-of-squares", "Difference of two squares", 2, r =>
             {
                 int a = r.N(1, 1) * r.One(1, 2, 3), b = r.One(4, 5, 7, 8, 9, 10); string ax = Sum((a, "x")); if (Gcd(a, b) > 1) return null;
-                return E($"Factorise: `{Sum((a * a, "x^2"), (-b * b, ""))}`", $"({ax} + {b})({ax} - {b})", Form.Full, $"`{Sum((a * a, "x^2"))} = ({ax})^2` and `{b * b} = {b}^2`", ($"({ax} - {b})^2", "That gives a middle term when you multiply it out."), ($"({ax} - {b * b})({ax} + 1)", "Use the ROOTS of the two squares."), ($"({ax} + {b})^2", "One bracket has a plus, and the other one a minus."));
+                return E($"Factorise: `{Sum((a * a, "x^2"), (-b * b, ""))}`", $"({ax} + {b})({ax} - {b})", Form.Full, a == 1 ? $"`{b * b} = {b}^2`, so the two squares are `x^2` and `{b}^2`." : $"`{a * a}x^2 = ({ax})^2` and `{b * b} = {b}^2`", ($"({ax} - {b})^2", "That gives a middle term when you multiply it out."), ($"({ax} - {b * b})({ax} + 1)", "Use the ROOTS of the two squares."), ($"({ax} + {b})^2", "One bracket has a plus, and the other one a minus."));
             });
             Add("factorise-twice", "Factorise in two steps", 3, r =>
             {

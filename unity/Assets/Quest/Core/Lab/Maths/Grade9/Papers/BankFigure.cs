@@ -40,7 +40,7 @@ namespace Quest.Lab
         /// <summary>Bars with names under them. Each unit of the board is `each` on the axis.</summary>
         public void Bars(string name, int each, params (string name, int value)[] bars)
         {
-            Quarter(1 + 2 * bars.Length, bars.Max(b => b.value) / (double)each + 1.2, "", name); Plane.Window(Plane.X0, Plane.X1, -1.1, Plane.Y1); Plane.StepX = 100; Plane.StepY = 1; Plane.TextY = v => Quest.Text.Num(v * each);
+            Quarter(1 + 2 * bars.Length, bars.Max(b => b.value) / (double)each + 1.2, "", name); Plane.Window(Plane.X0, Plane.X1, -1.1, Plane.Y1); Plane.StepX = 100; Plane.StepY = 1; Plane.Numbers = true; Plane.TextY = v => v < 0 ? "" : Quest.Text.Num(v * each);
             for (int i = 0; i < bars.Length; i++)
             {
                 double x = 0.6 + 2 * i, h = bars[i].value / (double)each; var p = Plane.Polygon(EuclidBoard.Blue, EuclidBoard.Blue, (x, 0), (x + 1.2, 0), (x + 1.2, h), (x, h)); p.Alpha = 0.55; Keep(p, (q, on) => q.Visible = on);
@@ -75,7 +75,7 @@ namespace Quest.Lab
         {
             double ta = Math.Tan(a * Math.PI / 180), tb = Math.Tan(b * Math.PI / 180), x = tb / (ta + tb), high = x * ta;
             double left = Math.Min(0, x), right = Math.Max(1, x), size = Math.Min(8 / (right - left), 6 / high), at = -(left + right) / 2 * size - (produced ? 1 : 0), low = -high * size / 2;
-            Pin("A", at, low); Pin("B", at + size, low); Pin("C", at + x * size, low + high * size); Line("ABCA"); if (produced) { Pin("D", at + size + 2.4, low); Line("BD"); }
+            Pin("A", at, low); Pin("B", at + size, low); Pin("C", at + x * size, low + high * size); Line("AB"); Line("BC"); Line("CA"); if (produced) { Pin("D", at + size + 2.4, low); Line("BD"); }
         }
     }
 }
