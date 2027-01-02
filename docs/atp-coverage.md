@@ -130,3 +130,27 @@ uses of the chemistry. They are extra.
 
 The exam guidelines say that learners must identify the titration apparatus from a diagram. The labs use the apparatus, but don't
 name it in the scene or ask for the names. This is planned: see `docs/physical-sciences-grade-12-next.md`, item 2.
+
+## Grade 10 activities
+
+These were built for the Grade 10 lab (see `docs/physical-sciences-grade-10-plan.md`).
+
+| Concept | Where |
+| --- | --- |
+| Position–time, velocity–time and acceleration–time graphs of a trolley; gradient and area (the Grade 10 formal practical) | `trolley-recreate-graph` |
+| Equations of motion on a flat road: one car catches another, stopping distance with a reaction time, who is ahead | `motion-two-vehicles` |
+| Water of crystallisation of CuSO₄·xH₂O (the Grade 10 formal practical); percentage composition, atoms in a mass, mass of a hydrate for a solution | `water-of-crystallisation` |
+| Transverse waves: amplitude, wavelength, period, f = 1/T and v = fλ read off a grid; pulses, superposition, constructive and destructive interference | `wave-reader` |
+| Sound: the speed of sound by an echo (a Grade 10 formal practical option); echoes, two listeners, ultrasound, pitch and loudness | `speed-of-sound` |
+| Series and parallel circuits with an ideal battery: effective resistance, meter readings, current in a branch, Q = IΔt, W = QV; what happens when a switch opens | `circuit-chain-10`, `series-parallel`, `emf-terminal-pd` |
+| Gravitational potential energy, kinetic energy, mechanical energy and its conservation: a track with a dip and a hump, thrown objects | `energy-track` |
+| Heating and cooling curves (the Grade 10 formal practical): melting and boiling points, phases, the kinetic molecular theory on the flat parts, particles | `heating-curve-reader`, `heating-curve` |
+| The atom: Aufbau diagrams of atoms and ions, Hund and Pauli, sp notation, protons, neutrons and electrons, isotopes and relative atomic mass | `atom-builder` |
+| The periodic table: atomic radius, first ionisation energy and electronegativity across period 3 and down groups 1 and 17, each explained point by point; the second ionisation energy and group 1 reactivity | `periodic-trends` |
+| Electrostatics: identical spheres touch and share, the charge before contact, three spheres in turn, n = ΔQ/e and which way the electrons move; conservation and quantisation of charge; polarisation | `touching-spheres` |
+| Chemical bonding: Lewis diagrams of how the ions of eleven ionic compounds form (NaCl, MgO, CaCl₂, MgCl₂, K₂O, Na₂S, AlN, CaO, LiF, Al₂O₃, CaF₂), formulae from valencies and names; Lewis diagrams of H₂O, NH₃, CH₄, HCl, O₂, N₂, CO₂, Cl₂ and HF with bonding and lone pairs | `lewis-bonding` |
+| Representing chemical change: balancing eleven equations from the papers (combustion of methane and propane, water, ammonia, rusting, metals in acid, decompositions) and adding molar masses to show that mass is conserved; physical or chemical change | `equation-balancer` |
+| Electromagnetic radiation: the order of the spectrum, wavelength, frequency and photon energy together along it, E = hf = hc/λ with nm changed to m, naming a radiation from its wavelength or its use, and what all EM waves share | `em-spectrum` |
+| Matter and classification: elements, compounds, homogeneous and heterogeneous mixtures, with their particles drawn; melting over a range, metals, separating a mixture | `classify-matter` |
+| Revision: 32 definitions and laws from both Grade 10 papers, filled in with the key words that earn the marks | `definitions-drill-10` |
+| Vectors and scalars: forces in a line and a walk there and back, a direction chosen as positive, the resultant with its direction, distance and displacement | `vectors-in-line` |
