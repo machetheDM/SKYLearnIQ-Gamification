@@ -18,6 +18,21 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-functions-skate-bowl: the graphs pass through the named points, and every answer agrees with them", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-functions-skate-bowl", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Reply R(string n) => b.E.Questions.First(q => q.Number == n).Reply; double A(string n) => Expr.Read(R(n).Model.Split('=').Last()).Value;
+                double q = A("1.1"), a = A("1.2"); Func<double, double> f = x => a * x * x + q; var pts = NumbersList(e.Problem[1].Replace("−", "-").Split(new[] { "at A" }, StringSplitOptions.None)[1]); double p = -pts[0];
+                Close(f(-p), 0, 1e-9, at + "A"); Close(f(p), 0, 1e-9, at + "C"); Close(f(pts[4]), pts[5], 1e-9, at + "E");
+                var g = Expr.Read(R("1.4").Model.Split('=')[1]); Close(g.At(_ => -p), 0, 1e-9, at + "g at A"); Close(g.At(_ => 0), q, 1e-9, at + "g at B");
+                for (double x = -p - 3; x <= p + 3; x += 0.25) { bool inside = x >= -p - 1e-9 && x <= 1e-9; Is(inside == (g.At(_ => x) >= f(x) - 1e-9), at + "1.5 at " + x); }
+                double t = NumbersList(b.E.Questions.First(qq => qq.Number == "1.6").Ask.Replace("−", "-"))[0]; Close(A("1.6"), g.At(_ => t) - f(t), 1e-9, at + "1.6");
+                var h = Expr.Read(R("1.7").Model.Split('=')[1]); for (double x = -3; x <= 3; x += 0.5) Close(h.At(_ => x), -f(x), 1e-9, at + "1.7");
+                Is(R("1.8").Model.Replace(" ", "") == $"k<{q}", at + "1.8 below the turning point");
+            }
+        });
         yield return ("exam-g10-patterns-tile-path: the tiles on the board follow the formula, and every answer agrees with them", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
