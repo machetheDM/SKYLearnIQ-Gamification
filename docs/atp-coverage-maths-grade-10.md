@@ -115,3 +115,4 @@ together from these.
 | `exam-g10-probability-clubs-venn` | 1 | A Venn diagram with an unknown, probabilities from it, the addition rule, mutually exclusive and complementary events, relative frequency |
 | `exam-g10-trig-school-ramp` | 2 | Pythagoras, a reciprocal ratio, an angle from two sides, special angles without a calculator, equations with a calculator and with sec, ratios of an angle past 90° from a point |
 | `exam-g10-trig-lighthouse-tide` | 2 | Two angles of elevation and the distance between, the graphs `y = a sin x + q` and `y = b cos x`: amplitude, range, period, where a graph is negative, the minimum |
+| `exam-g10-euclid-shade-frame` | 2 | The midpoint theorem and its converse with reasons, proving a parallelogram, an unknown from the midpoint theorem, angles from parallel lines and a parallelogram, the perimeter of the triangle of halves |

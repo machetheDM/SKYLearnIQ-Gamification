@@ -18,6 +18,19 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-euclid-shade-frame: x makes DE half of BC, the angles follow the parallel lines, and the reasons are the accepted ones", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-euclid-shade-frame", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Question Q(string n) => b.E.Questions.First(q => q.Number == n); double A(string n) => Expr.Read(Q(n).Reply.Model).Value;
+                var parts = Notation.Split(e.Problem[1]); Expr de = Expr.Read(parts[1]), bc = Expr.Read(parts[3]); double x = A("1.2"); Close(2 * de.At(_ => x), bc.At(_ => x), 1e-9, at + "1.2"); Is(de.At(_ => x) > 0, at + "a real bar");
+                var p2 = NumbersList(e.Problem[2].Replace("°", " ")); double angB = p2[0], angC = p2[1], ab = p2[2], ac = p2[3]; Is(angB + angC < 140, at + "angle A at least 40°");
+                Close(A("1.5"), angB, 0, at + "1.5"); Close(A("1.6"), angC, 0, at + "1.6"); Close(A("1.7"), ab / 2, 1e-9, at + "1.7"); Close(A("1.8"), (ab + bc.At(_ => x) + ac) / 2, 1e-9, at + "1.8");
+                Is(ab < bc.At(_ => x) + ac && ac < ab + bc.At(_ => x) && bc.At(_ => x) < ab + ac, at + "a real triangle");
+                foreach (var (n, want) in new[] { ("1.1", EuclidReason.Midpt), ("1.3", EuclidReason.ThroughMidpt), ("1.4", EuclidReason.ConverseParmParallel) }) Is(Q(n).Options[Q(n).Right] == want && EuclidReason.Accepted(want), at + n + " right reason: " + Q(n).Options[Q(n).Right]);
+            }
+        });
         yield return ("exam-g10-trig-lighthouse-tide: the distances fit both angles of elevation, and the graph answers agree with the graphs", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
