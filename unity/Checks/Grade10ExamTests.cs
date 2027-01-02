@@ -18,6 +18,24 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-equations-concert-tickets: every answer solves the equation or inequality in the problem", () =>
+        {
+            var rnd = new Random(9);
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var b = new Bench("exam-g10-equations-concert-tickets", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                double A(string n) => Expr.Read(b.E.Questions.First(q => q.Number == n).Reply.Model.Split('=').Last()).Value; string Ask(string n) => b.E.Questions.First(q => q.Number == n).Ask;
+                var p0 = NumbersList(e.Problem[0]); double gap = p0[0], area = p0[1], x = A("1.1"); Close(x * (x + gap), area, 1e-9, at + "the stage"); Is(x > 0, at + "a positive breadth");
+                var p1 = NumbersList(e.Problem[1].Replace("R", " ")); double adult = p1[0], learner = p1[1], all = p1[2], taken = p1[3], a = A("1.2"); Close(adult * a + learner * (all - a), taken, 1e-9, at + "the money"); Is(a > 0 && a < all && a == Math.Round(a), at + "whole tickets");
+                { var sides = Notation.Split(Ask("1.3")).Where((t, i) => i % 2 == 1 && t.Contains("=")).Last().Split('='); double v = A("1.3"); Close(Expr.Read(sides[0]).At(_ => v), Expr.Read(sides[1]).Value, 1e-9, at + "1.3"); }
+                { var sides = Notation.Split(Ask("1.4")).Where((t, i) => i % 2 == 1 && t.Contains(">=")).First().Split(new[] { ">=" }, StringSplitOptions.None); Expr l = Expr.Read(sides[0]), r = Expr.Read(sides[1]); double end = NumbersList(b.E.Questions.First(q => q.Number == "1.4").Reply.Model)[0];
+                  Is(l.At(_ => end) >= r.At(_ => end) - 1e-9 && l.At(_ => end - 0.3) > r.At(_ => end - 0.3) && !(l.At(_ => end + 0.3) >= r.At(_ => end + 0.3)), at + "1.4 turns at " + end); }
+                { var m = System.Text.RegularExpressions.Regex.Match(Notation.Split(Ask("1.5"))[1].Replace("−", "-"), @"^(-?\d+) <= (.+) < (-?\d+)$"); var mid = Expr.Read(m.Groups[2].Value); int lo = int.Parse(m.Groups[1].Value), hi = int.Parse(m.Groups[3].Value);
+                  Close(A("1.5"), Enumerable.Range(-60, 121).Count(v => lo <= mid.At(_ => v) && mid.At(_ => v) < hi), 0, at + "1.5"); }
+                { var f = Expr.Read(Notation.Split(Ask("1.6")).Where((t, i) => i % 2 == 1 && t.StartsWith("y =")).First().Substring(3)); var g = Expr.Read(b.E.Questions.First(q => q.Number == "1.6").Reply.Model.Split('=')[1]);
+                  for (int i = 0; i < 5; i++) { double y = rnd.NextDouble() * 40; Close(f.At(_ => g.At(_ => y)), y, 1e-9, at + "1.6"); } }
+            }
+        });
         yield return ("exam-g10-algebra-garden-plots: every answer equals the expression it comes from, at many points", () =>
         {
             var rnd = new Random(5);

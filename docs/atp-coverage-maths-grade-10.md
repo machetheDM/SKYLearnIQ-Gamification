@@ -107,3 +107,4 @@ together from these.
 | Problem | Paper | What it asks |
 | --- | --- | --- |
 | `exam-g10-algebra-garden-plots` | 1 | Factorising (trinomial, difference of squares, fully, grouping, cubes), an algebraic fraction, exponents |
+| `exam-g10-equations-concert-tickets` | 1 | A quadratic equation with a root to reject, two equations at once, an exponential equation, inequalities, counting integers, changing the subject |
