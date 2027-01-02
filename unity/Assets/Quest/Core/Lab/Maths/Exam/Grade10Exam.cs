@@ -10,7 +10,7 @@ namespace Quest.Lab
     {
         public static readonly Func<Experiment>[] All = new Func<Experiment>[]
         {
-            () => new GardenPlots10(), () => new ConcertTickets10(), () => new TilePath10(), () => new SkateBowl10(), () => new ClubLogo10(), () => new SavingsPlan10(), () => new ClubsVenn10(), () => new SchoolRamp10(), () => new LighthouseTide10(), () => new ShadeFrame10(), () => new RunningTimes10(),
+            () => new GardenPlots10(), () => new ConcertTickets10(), () => new TilePath10(), () => new SkateBowl10(), () => new ClubLogo10(), () => new SavingsPlan10(), () => new ClubsVenn10(), () => new SchoolRamp10(), () => new LighthouseTide10(), () => new ShadeFrame10(), () => new RunningTimes10(), () => new TownMap10(),
         };
     }
 }

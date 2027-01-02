@@ -18,6 +18,20 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-analytical-town-map: the answers agree with the three places, worked out again here", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-analytical-town-map", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Question Q(string n) => b.E.Questions.First(q => q.Number == n); double A(string n) => Expr.Read(Q(n).Reply.Model.Replace("√", "sqrt").Replace("−", "-")).Value;
+                var v = NumbersList(e.Problem[0].Split(new[] { "100 m." }, StringSplitOptions.None)[1].Replace("−", "-")); double ax = v[0], ay = v[1], bx = v[2], by = v[3], cx = v[4], cy = v[5];
+                Close(A("1.1"), Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)), 1e-9, at + "1.1"); var m = NumbersList(Q("1.2").Reply.Model.Replace("−", "-")); Close(m[0], (ax + cx) / 2, 1e-9, at + "1.2 x"); Close(m[1], (ay + cy) / 2, 1e-9, at + "1.2 y");
+                Close(A("1.3"), (by - ay) / (bx - ax), 1e-9, at + "1.3"); Close((by - ay) / (bx - ax) * (cy - by) / (cx - bx), -1, 1e-9, at + "1.4 a right angle"); Close(A("1.4"), -1, 0, at + "1.4");
+                Close(A("1.5"), Math.Abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2, 1e-9, at + "1.5");
+                var d = NumbersList(Q("1.6").Reply.Model.Replace("−", "-")); Close(d[0] - ax, cx - bx, 1e-9, at + "1.6 AD = BC"); Close(d[1] - ay, cy - by, 1e-9, at + "1.6");
+                double py = NumbersList(e.Problem[2].Replace("−", "-").Split('k')[1])[0], k = A("1.7"); Close((py - ay) * (bx - ax), (by - ay) * (k - ax), 1e-9, at + "1.7 on the line AB");
+            }
+        });
         yield return ("exam-g10-statistics-running-times: the summaries agree with the marks and the table, worked out again here", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
