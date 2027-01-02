@@ -108,3 +108,4 @@ together from these.
 | --- | --- | --- |
 | `exam-g10-algebra-garden-plots` | 1 | Factorising (trinomial, difference of squares, fully, grouping, cubes), an algebraic fraction, exponents |
 | `exam-g10-equations-concert-tickets` | 1 | A quadratic equation with a root to reject, two equations at once, an exponential equation, inequalities, counting integers, changing the subject |
+| `exam-g10-patterns-tile-path` | 1 | A linear pattern from a picture: the next stage, the general term, a far stage, which stage, the largest stage from a stock, all the tiles |

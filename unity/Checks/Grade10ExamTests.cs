@@ -18,6 +18,21 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-patterns-tile-path: the tiles on the board follow the formula, and every answer agrees with them", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-patterns-tile-path", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                var things = (System.Collections.IEnumerable)typeof(Plane).GetField("things", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(b.E.Scene.Planes[0]);
+                int Grey(int n) { b.Set("stage", n); b.Wait(0.02); return things.OfType<Outline>().Count(o => o.Visible && o.Inside == "94A3B8"); }
+                int g1 = Grey(1), g2 = Grey(2); var given = NumbersList(e.Problem[2]); Is(given[1] == g1 && given[3] == g2, at + "the stages in the words are the stages on the board");
+                Func<double, double> T = n => g1 + (n - 1) * (g2 - g1); Is(Grey(5) == T(5), at + "linear on the board");
+                double A(string n) => Expr.Read(b.E.Questions.First(q => q.Number == n).Reply.Model.Split('=').Last()).Value; double N(string n) => NumbersList(b.E.Questions.First(q => q.Number == n).Ask).Last();
+                Close(A("1.1"), T(4), 0, at + "1.1"); var rule = Expr.Read(b.E.Questions.First(q => q.Number == "1.2").Reply.Model.Split('=')[1]); for (int n = 1; n <= 5; n++) Close(rule.At(_ => n), T(n), 1e-9, at + "1.2");
+                Close(A("1.3"), T(N("1.3")), 0, at + "1.3"); Close(T(A("1.4")), N("1.4"), 0, at + "1.4"); double most = A("1.5"), stock = N("1.5"); Is(T(most) <= stock && T(most + 1) > stock, at + "1.5");
+                var all = Expr.Read(b.E.Questions.First(q => q.Number == "1.6").Reply.Model); b.Set("stage", 3); b.Wait(0.02); Close(all.At(_ => 3), things.OfType<Outline>().Count(o => o.Visible && (o.Inside == "94A3B8" || o.Inside == "FFFFFF")), 0, at + "1.6");
+            }
+        });
         yield return ("exam-g10-equations-concert-tickets: every answer solves the equation or inequality in the problem", () =>
         {
             var rnd = new Random(9);
