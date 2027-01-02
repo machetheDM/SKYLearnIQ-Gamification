@@ -114,3 +114,4 @@ together from these.
 | `exam-g10-finance-savings-plan` | 1 | Simple and compound interest compared, a hire purchase instalment, inflation, an exchange rate, the rate of simple interest |
 | `exam-g10-probability-clubs-venn` | 1 | A Venn diagram with an unknown, probabilities from it, the addition rule, mutually exclusive and complementary events, relative frequency |
 | `exam-g10-trig-school-ramp` | 2 | Pythagoras, a reciprocal ratio, an angle from two sides, special angles without a calculator, equations with a calculator and with sec, ratios of an angle past 90° from a point |
+| `exam-g10-trig-lighthouse-tide` | 2 | Two angles of elevation and the distance between, the graphs `y = a sin x + q` and `y = b cos x`: amplitude, range, period, where a graph is negative, the minimum |

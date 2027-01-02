@@ -18,6 +18,22 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-trig-lighthouse-tide: the distances fit both angles of elevation, and the graph answers agree with the graphs", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-trig-lighthouse-tide", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Question Q(string n) => b.E.Questions.First(q => q.Number == n); double A(string n) => Expr.Read(Q(n).Reply.Model.Replace(",", ".")).Value; double D(double v) => v * Math.PI / 180;
+                var p0 = NumbersList(e.Problem[0]); double H = p0[0], al = p0[1], be = p0[2]; Is(be > al, at + "closer means steeper");
+                Is(Math.Abs(Math.Atan(H / A("1.1")) * 180 / Math.PI - al) < 0.01, at + "1.1"); Is(Math.Abs(Math.Atan(H / A("1.2")) * 180 / Math.PI - be) < 0.01, at + "1.2"); Is(Math.Abs(A("1.3") - (A("1.1") - A("1.2"))) <= 0.0150001, at + "1.3");
+                var m = System.Text.RegularExpressions.Regex.Match(e.Problem[1], @"f\(x\) = (\d) sin x ([-+]) 1`.*g\(x\) = (\d?)cos x"); Is(m.Success, at + "read the graphs");
+                double a = double.Parse(m.Groups[1].Value), q = m.Groups[2].Value == "-" ? -1 : 1, bb = m.Groups[3].Value == "" ? 1 : double.Parse(m.Groups[3].Value);
+                var fs = Enumerable.Range(0, 3601).Select(i => a * Math.Sin(D(i / 10.0)) + q).ToList(); Close(A("1.4"), (fs.Max() - fs.Min()) / 2, 1e-6, at + "1.4"); Close(A("1.8"), fs.Min(), 1e-6, at + "1.8");
+                var rng = NumbersList(Q("1.5").Reply.Model.Replace("−", "-")); Close(rng[0], fs.Min(), 1e-6, at + "1.5 low"); Close(rng[1], fs.Max(), 1e-6, at + "1.5 high");
+                var neg = NumbersList(Q("1.7").Reply.Model); for (int v = 0; v <= 360; v += 5) { if (v == 90 || v == 270) continue; Is((bb * Math.Cos(D(v)) < 0) == (v > neg[0] && v < neg[1]), at + "1.7 at " + v); }
+                Close(bb * Math.Cos(D(A("1.6"))), bb, 1e-9, at + "1.6 one whole wave");
+            }
+        });
         yield return ("exam-g10-trig-school-ramp: the sides, angles and ratios agree with the ramp and the drone in the problem", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
