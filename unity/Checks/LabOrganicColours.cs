@@ -21,5 +21,23 @@ public static partial class LabTests
             var br = OrganicNames.Get("3-bromo-2-methylpentane"); var p4 = OrganicPage.Parts(br);
             Is(p4.group.Count == 1 && Kinds(br, 1) == 1 && p4.branch.Count(i => br.Atoms[i].El == "C") == 1, "a bromo group and one methyl branch");
         });
+        yield return ("molecule-builder: the functional group of every series is drawn as a structural formula, with its name", () =>
+        {
+            var want = new System.Collections.Generic.Dictionary<Homologous, (string name, int c, int h, int o, int cl, int open)>
+            {
+                [Homologous.Alkene] = ("Carbon–carbon double bond", 2, 0, 0, 0, 4), [Homologous.Alkyne] = ("Carbon–carbon triple bond", 2, 0, 0, 0, 2), [Homologous.Haloalkane] = ("Halogen atom (here Cl)", 1, 0, 0, 1, 3),
+                [Homologous.Alcohol] = ("Hydroxyl group", 0, 1, 1, 0, 1), [Homologous.Aldehyde] = ("Formyl group", 1, 1, 1, 0, 1), [Homologous.Ketone] = ("Carbonyl group", 1, 0, 1, 0, 2),
+                [Homologous.CarboxylicAcid] = ("Carboxyl group", 1, 1, 2, 0, 1), [Homologous.Ester] = ("Ester group", 1, 0, 2, 0, 2)
+            };
+            Is(MoleculeBuilder.GroupDrawing(Homologous.Alkane) == null, "an alkane has no functional group");
+            foreach (var (s, w) in want)
+            {
+                var m = MoleculeBuilder.GroupDrawing(s);
+                Is(MoleculeBuilder.Groups[(int)s].name == w.name, w.name);
+                Is(m.Count("C") == w.c && m.Count("H") == w.h && m.Count("O") == w.o && m.Count("Cl") == w.cl && m.Count("Z") == w.open, $"{w.name}: {m.Count("C")} C, {m.Count("H")} H, {m.Count("O")} O, {m.Count("Z")} open bonds");
+                Is(m.Atoms.Where(a => a.El == "C").All(a => m.Next(m.Atoms.IndexOf(a)).Sum(n => n.order) == 4), w.name + ": four bonds on each carbon");
+            }
+            var b = new Bench("molecule-builder", 1); b.Pick("series", "Aldehyde"); Is(b.E.Scene.Signs.Any(x => x.Text == "Formyl group"), "the card names the formyl group");
+        });
     }
 }

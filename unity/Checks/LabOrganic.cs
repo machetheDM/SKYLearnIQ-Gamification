@@ -153,7 +153,7 @@ public static partial class LabTests
             foreach (var s in series.Options) for (int n = 1; n <= 6; n++) foreach (var kind in new[] { "Chain isomer", "Positional isomer", "Functional isomer" })
             {
                 b.Pick("isomer", "No isomer").Pick("series", s).Set("carbons", n).Pick("isomer", kind).Wait(0.1);
-                var names = b.E.Scene.Signs.Where(x => x.Text.Contains("\n")).Select(x => x.Text).ToList(); if (names.Count == 2) { pairs++; Is(names[0] != names[1], names[0]); Is(b.E.Message.Contains("Both molecules are " + b.Read("Molecular formula")), b.E.Message); }
+                var names = b.E.Scene.Signs.Where(x => x.Text.Contains("\n") && x.Colour != OrganicPage.GroupColour).Select(x => x.Text).ToList(); if (names.Count == 2) { pairs++; Is(names[0] != names[1], names[0]); Is(b.E.Message.Contains("Both molecules are " + b.Read("Molecular formula")), b.E.Message); }
                 else Is(!b.E.Message.Contains("Both"), b.E.Message);
             }
             Is(pairs > 25, pairs + " pairs"); Full(b);
