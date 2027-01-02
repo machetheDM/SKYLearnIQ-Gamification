@@ -18,6 +18,22 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-finance-savings-plan: every amount follows from the numbers in the problem, worked out again here", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-finance-savings-plan", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                double A(string n) => double.Parse(System.Text.RegularExpressions.Regex.Replace(b.E.Questions.First(q => q.Number == n).Reply.Model, @"[^0-9,\-]", "").Replace(",", "."), System.Globalization.CultureInfo.InvariantCulture);
+                double C(double v) => (double)Math.Round((decimal)v, 2, MidpointRounding.AwayFromZero);
+                var p0 = NumbersList(e.Problem[0].Replace("R", " ")); double P = p0[0], n = p0[1], i = p0[2] / 100;
+                Close(A("1.1"), C(P * (1 + i * n)), 1e-9, at + "1.1"); Close(A("1.2"), C(P * Math.Pow(1 + i, n)), 1e-9, at + "1.2"); Close(A("1.3"), C(P * Math.Pow(1 + i, n)) - C(P * (1 + i * n)), 1e-9, at + "1.3");
+                var p1 = NumbersList(e.Problem[1].Replace("R", " ")); double L = p1[0], r = p1[2] / 100; Is(p1[1] == 15 && p1[3] == 2, at + "read the laptop");
+                Close(A("1.4"), C(L * 0.85 * (1 + r * 2) / 24), 0.0100001, at + "1.4");
+                var p2 = NumbersList(e.Problem[2].Replace("R", " ").Replace("€", " ")); Close(A("1.5"), C(p2[0] * Math.Pow(1 + p2[1] / 100, double.Parse(System.Text.RegularExpressions.Regex.Match(b.E.Questions.First(q => q.Number == "1.5").Ask, @"in (\d+) years").Groups[1].Value))), 1e-9, at + "1.5");
+                Close(A("1.6"), C(p2[2] * p2[4]), 1e-9, at + "1.6"); Is(p2[3] == 1, at + "one euro");
+                var p7 = NumbersList(b.E.Questions.First(q => q.Number == "1.7").Ask.Replace("R", " ")); Close(p7[0] * (1 + A("1.7") / 100 * p7[1]), p7[2], 1e-6, at + "1.7");
+            }
+        });
         yield return ("exam-g10-functions-club-logo: the graphs pass through D and P, and every answer agrees with them", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
