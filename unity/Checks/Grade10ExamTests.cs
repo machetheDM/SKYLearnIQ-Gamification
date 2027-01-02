@@ -18,6 +18,18 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-measurement-grain-silo: the volumes and areas agree with the silo's lengths, worked out again here", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-measurement-grain-silo", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Question Q(string n) => b.E.Questions.First(q => q.Number == n); double A(string n) => Expr.Read(Q(n).Reply.Model.Replace(",", ".")).Value; bool Near(double v, double w) => Math.Abs(v - w) <= 0.005 + 1e-9;
+                var p0 = NumbersList(e.Problem[0]); double r = p0[0], h = p0[1], hr = NumbersList(e.Problem[1])[0], s = A("1.2"), pi = Math.PI;
+                Close(s * s, r * r + hr * hr, 1e-9, at + "1.2"); Is(Near(A("1.1"), pi * r * r * h), at + "1.1"); Is(Near(A("1.3"), pi * r * s), at + "1.3"); Is(Near(A("1.4"), pi * r * r * hr / 3), at + "1.4");
+                Is(Near(A("1.5"), pi * r * r * (h + hr / 3)), at + "1.5"); Is(Near(A("1.6"), 2 * pi * r * h + pi * r * s), at + "1.6");
+                double k = NumbersList(Q("1.7").Ask)[0]; Close(A("1.7"), k * k * k, 0, at + "1.7"); double R = A("1.8"); Is(Math.Abs(4.0 / 3 * pi * R * R * R - pi * r * r * hr / 3) / (pi * r * r * hr / 3) < 0.01, at + "1.8");
+            }
+        });
         yield return ("exam-g10-analytical-town-map: the answers agree with the three places, worked out again here", () =>
         {
             for (int seed = 1; seed <= 200; seed++)
