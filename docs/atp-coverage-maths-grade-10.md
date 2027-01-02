@@ -98,3 +98,12 @@ Lines that no item covers yet say "not built yet".
 | Five-number summary and box and whisker diagrams (no outliers) | not built yet (the Grade 12 box-and-whisker item adds outliers) |
 | Volume and surface area of cylinders, cones, spheres and square pyramids, with the slant height | `water-tank-solids` |
 | Multiplying every dimension by `k`: the volume by `k^3`, the area by `k^2`; a composite solid | `water-tank-solids` |
+
+## Exam problems
+
+Each exam problem asks a whole question of a Grade 10 paper, in the order and style of the papers. The Grade 10 mock papers are put
+together from these.
+
+| Problem | Paper | What it asks |
+| --- | --- | --- |
+| `exam-g10-algebra-garden-plots` | 1 | Factorising (trinomial, difference of squares, fully, grouping, cubes), an algebraic fraction, exponents |
