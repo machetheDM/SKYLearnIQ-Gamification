@@ -6,6 +6,9 @@ namespace Quest.Lab
     /// <summary>An item made for Grade 11 alone. Every other science item is Grade 12, and some of those are on the Grade 11 shelf too.</summary>
     public interface IGrade11 { }
 
+    /// <summary>An item made for Grade 8 Natural Sciences alone. See docs/natural-sciences-grade-8-plan.md.</summary>
+    public interface IGrade8 { }
+
     /// <summary>Which grade's shelf each item stands on, and under which topic of that grade's ATP. See docs/physical-sciences-grade-11-plan.md.</summary>
     public static class Grades
     {
@@ -16,6 +19,19 @@ namespace Quest.Lab
             "Electric circuits", "Atomic combinations", "Intermolecular forces", "Quantitative aspects of chemical change",
             "Energy and chemical change", "Acids and bases", "Ideal gases", "Redox reactions", "Revision"
         };
+
+        // The topics of the Grade 8 Natural Sciences ATP (2026 file, kept for 2027), Terms 2 and 3, then revision across them.
+        // The Life and living topics of Term 1 and the Planet Earth and beyond topics of Term 4 join when the owner asks for them.
+        public static readonly string[] Grade8Topics =
+        {
+            "Photosynthesis and respiration", "Interactions and interdependence", "Micro-organisms",
+            "Atoms and the periodic table", "Particle model of matter", "Chemical reactions", "Static electricity",
+            "Energy transfer in electrical systems", "Series and parallel circuits", "Visible light", "The Solar System", "Beyond the Solar System",
+            "Looking into space", "Investigations and revision"
+        };
+
+        /// <summary>The topics of a grade that has its own shelf, in the order of its year.</summary>
+        public static string[] Topics(int grade) => grade == 8 ? Grade8Topics : Grade11Topics;
 
         /// <summary>Items made for Grade 12 that also belong on the Grade 11 shelf, with their Grade 11 topic.</summary>
         public static readonly Dictionary<string, string> AlsoGrade11 = new Dictionary<string, string>
@@ -47,7 +63,7 @@ namespace Quest.Lab
 
         /// <summary>The grades whose shelf shows this item. Mathematics is Grade 12 for now.</summary>
         public static int[] Of(Experiment e) =>
-            e is IGrade11 ? new[] { 11 } : AlsoGrade11.ContainsKey(e.Id) ? new[] { 11, 12 } : new[] { 12 };
+            e is IGrade8 ? new[] { 8 } : e is IGrade11 ? new[] { 11 } : AlsoGrade11.ContainsKey(e.Id) ? new[] { 11, 12 } : new[] { 12 };
 
         /// <summary>The topic that the item stands under on that grade's shelf.</summary>
         public static string TopicIn(Experiment e, int grade) =>

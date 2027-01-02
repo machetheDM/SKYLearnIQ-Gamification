@@ -130,3 +130,38 @@ uses of the chemistry. They are extra.
 
 The exam guidelines say that learners must identify the titration apparatus from a diagram. The labs use the apparatus, but don't
 name it in the scene or ask for the names. This is planned: see `docs/physical-sciences-grade-12-next.md`, item 2.
+
+## Grade 8 Natural Sciences activities
+
+These were built for the Grade 8 lab and stand on its shelf only (see `docs/natural-sciences-grade-8-plan.md`).
+
+| Concept | Where |
+| --- | --- |
+| Circuit symbols, drawing a diagram from a description, what each part does, short circuit | `circuit-symbols` |
+| Bulbs in series and in parallel: resistance, current and brightness; the investigation of bulbs in series | `bulbs-series-parallel` |
+| The law of reflection, refraction through a glass block, dispersion in a prism; labels on a ray diagram | `light-rays` |
+| The colour of an object in white and coloured light; opaque, translucent and transparent materials; shadows | `light-colours` |
+| Solids, liquids and gases in the particle model; melting, boiling, condensing and freezing; particles do not grow when heated | `particle-states` |
+| Diffusion in gases, liquids and solids, and at two temperatures, as an investigation | `diffusion` |
+| Protons, neutrons and electrons; neutral atoms; atomic number; periods, groups and metals of the first 20 elements | `atom-builder-8` |
+| Elements, compounds and mixtures from particle pictures, and how each can be broken down or separated | `element-compound-mixture` |
+| Mass, volume and density; floating and sinking; why ice floats | `density-float` |
+| Expansion and contraction of a solid; the pressure of a gas and temperature, amount and volume | `expansion-pressure` |
+| Charging by rubbing, a charged balloon and a neutral wall, forces between charges, lightning and safety | `static-balloon` |
+| The heating, magnetic and chemical effects of a current; fuses; the investigation of an electromagnet | `current-effects` |
+| Reactants and products, atoms rearranged, word equations, chemical and physical change | `atoms-rearranged` |
+| Variables, fair test, table, line or bar graph and conclusion, in ten investigations | `investigation-trainer` |
+| The words of Terms 1, 2 and 3, in both directions | `words-life`, `words-matter`, `words-energy` |
+| The planets in order, inner and outer planets, asteroids, comets and dwarf planets, the planet table, the Sun | `solar-system` |
+| Conditions for life on Earth: distance from the Sun, liquid water, the atmosphere and the ozone layer | `life-on-earth` |
+| The light year, the nearest stars, the Milky Way and the place of the Sun in it | `light-years` |
+| Refracting, reflecting and radio telescopes, SALT, MeerKAT and the SKA, constellations, finding south | `looking-into-space` |
+| The words of Term 4, in both directions | `words-space` |
+| What photosynthesis needs and makes, light and the rate, the starch test | `photosynthesis-lab` |
+| Respiration, the lime water test with its control, respiration beside photosynthesis | `respiration-lime-water` |
+| Producers, consumers and decomposers, food chains and webs, interdependence when one organism is gone | `food-web` |
+| The flow of energy, the ten per cent rule and the energy pyramid | `energy-pyramid` |
+| Biotic and abiotic parts, levels of an ecosystem, adaptations, natural and human changes, conservation | `ecosystem-trainer` |
+| Viruses, bacteria, protists and fungi; diseases, how they spread and how to prevent them; useful micro-organisms | `microscope-microbes` |
+| Vaccines, hygiene and the spread of a disease, as an investigation | `stop-the-spread` |
+| Yeast, sugar and temperature, as an investigation; bread and keeping food fresh | `yeast-balloon` |
