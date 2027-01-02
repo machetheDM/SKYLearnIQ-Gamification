@@ -23,7 +23,7 @@ namespace Quest.Lab
     class Plan
     {
         public readonly string Topic, Id; public readonly PlanQuestion[] Questions;
-        Plan(string topic, string id, string questions)
+        internal Plan(string topic, string id, string questions)
         {
             Topic = topic; Id = id; var all = questions.Split(' '); var numbers = all.Select(q => q.Split(':')[0]).ToList();
             Questions = all.Select(q =>
@@ -175,7 +175,7 @@ namespace Quest.Lab
             return new Plan(e.Topic, id, string.Join(" ", all.Select((q, i) => $"{q.Number.Substring(2)}:{q.Marks}:{q.Level}{(Shut(q) ? "x" : named.Contains(q.Number) ? "!" : "")}{(q.Ask.Contains("Prove the theorem") ? "b" : "")}{(i > 0 ? "<" + all[i - 1].Number.Substring(2) : "")}")));
         }
         /// <summary>Opens a problem, or gives null when there is no such problem any more.</summary>
-        public static ExamProblem Open(string id, int seed) { if (!makers.TryGetValue(id, out var make)) return null; var e = (ExamProblem)make(); e.Start(seed); return e; }
+        public static ExamProblem Open(string id, int seed) { if (!makers.TryGetValue(id, out var make) && !Grade9Paper.Makers.TryGetValue(id, out make)) return null; var e = (ExamProblem)make(); e.Start(seed); return e; }
     }
 
     /// <summary>Chooses the problems of a paper, and which of their questions it leaves out.</summary>

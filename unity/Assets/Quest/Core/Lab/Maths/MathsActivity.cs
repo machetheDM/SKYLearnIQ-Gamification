@@ -31,7 +31,7 @@ namespace Quest.Lab
     public abstract class MathsProblem : ExamProblem
     {
         public sealed override string Subject => "Mathematics";
-        public sealed override int PaperNumber => MathsShelves.PaperOf(SchoolGrade, Topic);
+        public override int PaperNumber => MathsShelves.PaperOf(SchoolGrade, Topic);
         public override string[] Method => new[] { "Read the problem.", "Move the scene and look at it from all sides.", "Work on paper, as in the exam. Then type or build your answers.", "Press Show me to see what a question is about." };
         /// <summary>For problems in which nothing plays: called about 60 times a second. dt is for easing.</summary>
         protected override void Pose(double dt) { }

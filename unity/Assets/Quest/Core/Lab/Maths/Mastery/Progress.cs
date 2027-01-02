@@ -58,6 +58,9 @@ namespace Quest.Lab
     /// </summary>
     public class Progress
     {
+        /// <summary>The grade whose stars and weak concepts these are. Each grade has its own Progress.</summary>
+        public readonly int Grade;
+        public Progress(int grade = 12) { Grade = grade; }
         public const int StarPercent = 80, StarProblems = 2;
         /// <summary>The most attempts that are kept. It is far under 1 MB of text.</summary>
         public const int Most = 200;
@@ -77,13 +80,15 @@ namespace Quest.Lab
         /// </summary>
         public LabAttempt Add(Experiment e, DateTime day, int paper = 0)
         {
-            if (e == null || e.Subject != "Mathematics" || e.SchoolGrade != 12 || e.Questions.Count == 0 || !e.Finished && paper <= 0) return null;
-            var a = LabAttempt.Of(e, day, Math.Max(0, paper));
+            if (e == null || !Mine(e) || e.Questions.Count == 0 || !e.Finished && paper <= 0) return null;
+            var a = LabAttempt.Of(e, day, Math.Max(0, paper)); if (Grade != 12) a.Topic = MathsShelves.Of(Grade).TopicOf(e);      // an item of Grade 12 can stand under a topic of this grade
             var same = all.LastOrDefault(x => x.Id == a.Id && x.Seed == a.Seed && x.Paper == a.Paper);
             if (same != null) { a.Again = same.Again; if (Write(same) == Write(a)) return same; }
             a.Again = all.Any(x => x.Id == a.Id && x.Seed == a.Seed);
             all.Add(a); Trim(); return a;
         }
+
+        bool Mine(Experiment e) => e.Subject == "Mathematics" && (Grade == 12 ? e.SchoolGrade == 12 : MathsShelves.Of(Grade).Has(e));
 
         public void Clear() { all.Clear(); ReadInFull = true; }
 
@@ -101,13 +106,13 @@ namespace Quest.Lab
         }
 
         // ---- stars
-        /// <summary>All ten topics, in the order of the papers.</summary>
-        public TopicStar[] Stars() => MathsTopic.Paper1.Concat(MathsTopic.Paper2).Select(Star).ToArray();
+        /// <summary>All the topics of the grade, in the order of the papers or of the year.</summary>
+        public TopicStar[] Stars() => (Grade == 12 ? MathsTopic.Paper1.Concat(MathsTopic.Paper2) : MathsShelves.Of(Grade).Topics.Select(t => t.Name)).Select(Star).ToArray();
 
         public TopicStar Star(string topic)
         {
             var tries = all.Where(a => a.IsProblem && a.Topic == topic).ToArray(); int good = Math.Min(StarProblems, tries.Count(a => a.Counts));
-            var s = new TopicStar { Topic = topic, Paper = MathsTopic.PaperOf(topic), Good = good, Earned = good >= StarProblems, Tried = tries.Length, Best = tries.Length == 0 ? 0 : tries.Max(a => a.Percent) };
+            var s = new TopicStar { Topic = topic, Paper = MathsShelves.PaperOf(Grade, topic), Good = good, Earned = good >= StarProblems, Tried = tries.Length, Best = tries.Length == 0 ? 0 : tries.Max(a => a.Percent) };
             s.Say = s.Earned ? "You earned the star of this topic." : good == 1 ? $"One more problem with {StarPercent}% or more." :
                 tries.Length == 0 ? $"Score {StarPercent}% or more on two exam problems to earn the star." : $"Two problems with {StarPercent}% or more earn the star.";
             return s;
@@ -127,14 +132,14 @@ namespace Quest.Lab
                 foreach (var group in a.Questions.GroupBy(q => Teaches.Activity(a.Id, q.Concept)))
                 {
                     // Another problem on the same activity went well: what was wrong before is repaired.
-                    if (a.IsProblem && group.Count() > 1 && group.Sum(q => q.Got) * 100 >= StarPercent * group.Sum(q => q.Marks))
+                    if ((a.IsProblem || Grade9Section.Is(a.Id)) && group.Count() > 1 && group.Sum(q => q.Got) * 100 >= StarPercent * group.Sum(q => q.Marks))
                         foreach (var key in open.Where(o => o.Value.W.Activity == group.Key).Select(o => o.Key).ToArray()) open.Remove(key);
                     foreach (var same in group.GroupBy(q => q.Concept))
                     {
-                        string key = a.Topic + "|" + group.Key + "|" + same.Key; int lost = same.Sum(q => q.Lost);
+                        string topic = Teaches.Topic(a.Id, same.Key) ?? a.Topic, key = topic + "|" + group.Key + "|" + same.Key; int lost = same.Sum(q => q.Lost);
                         if (same.All(q => q.Right)) open.Remove(key);
                         if (lost <= 0) continue;
-                        if (!open.TryGetValue(key, out var miss)) open[key] = miss = new Miss { W = new WeakConcept { Topic = a.Topic, Concept = same.Key, Activity = group.Key } };
+                        if (!open.TryGetValue(key, out var miss)) open[key] = miss = new Miss { W = new WeakConcept { Topic = topic, Concept = same.Key, Activity = group.Key } };
                         var worst = same.OrderByDescending(q => q.Lost).First();
                         miss.At = n; miss.W.From = a.Id; miss.W.Lost += lost; miss.W.Weight += lost * weight; miss.W.Mistake = worst.Mistake; miss.W.Level = worst.Level;
                     }
@@ -142,17 +147,17 @@ namespace Quest.Lab
             }
             // With the same weight, the simpler level comes first, because the others build on it.
             var list = open.Values.OrderByDescending(m => Math.Round(m.W.Weight, 6)).ThenBy(m => m.W.Level).ThenByDescending(m => m.At).ThenBy(m => m.W.Concept, StringComparer.Ordinal).ThenBy(m => m.W.Activity, StringComparer.Ordinal).Take(Math.Max(0, most)).ToArray();
-            foreach (var m in list) Lead(m, seen);
+            foreach (var m in list) Lead(m, seen, Grade);
             return list.Select(m => m.W).ToArray();
         }
 
         /// <summary>Chooses the activity and then the problem to open.</summary>
-        static void Lead(Miss m, LabAttempt[] seen)
+        static void Lead(Miss m, LabAttempt[] seen, int grade)
         {
             int Last(string id) => Array.FindLastIndex(seen, a => a.Id == id);
             var w = m.W;
             // A problem that the learner did not do yet, or did longest ago. The same problem has new numbers, so it is the last choice.
-            w.Problem = Teaches.Problems(w.Activity).Where(p => p != w.From).OrderBy(Last).FirstOrDefault() ?? (Teaches.IsProblem(w.From) ? w.From : "");
+            w.Problem = Teaches.Problems(w.Activity, grade).Where(p => p != w.From).OrderBy(Last).FirstOrDefault() ?? (Teaches.IsProblem(w.From) ? w.From : "");
             bool done = Last(w.Activity) > m.At && w.Problem != "";
             w.Open = done ? w.Problem : w.Activity;
             w.Say = done ? $"You did the activity. Now try the exam problem \"{Teaches.Title(w.Problem)}\"."
@@ -164,7 +169,7 @@ namespace Quest.Lab
         /// <summary>A plain text to copy, without a name or other personal details.</summary>
         public string Report(DateTime day)
         {
-            var lines = new List<string> { "SKYLearnIQ: my Mathematics practice", day.ToString("d MMMM yyyy", CultureInfo.InvariantCulture), "" };
+            var lines = new List<string> { $"SKYLearnIQ: my {MathsShelves.FieldOf(Grade)} practice", day.ToString("d MMMM yyyy", CultureInfo.InvariantCulture), "" };
             var stars = Stars(); int earned = stars.Count(s => s.Earned);
             lines.Add($"Topics with a star: {earned} of {stars.Length}");
             lines.AddRange(stars.Where(s => s.Earned).Select(s => "- " + s.Topic));
@@ -209,9 +214,9 @@ namespace Quest.Lab
         }
 
         /// <summary>Reads what ToText wrote. It never throws: it keeps every attempt that it can read, and ReadInFull says if that was all.</summary>
-        public static Progress FromText(string text)
+        public static Progress FromText(string text, int grade = 12)
         {
-            var p = new Progress(); if (string.IsNullOrWhiteSpace(text)) return p;
+            var p = new Progress(grade); if (string.IsNullOrWhiteSpace(text)) return p;
             bool full = true, ended = false; LabAttempt a = null; AnsweredQuestion q = null; int found = 0;
             var lines = text.Split('\n'); int from = 0;
             if (lines[0].TrimEnd('\r') == Head + Version) from = 1; else { full = false; if (lines[0].StartsWith("SKYLearnIQ", StringComparison.Ordinal)) from = 1; }

@@ -55,9 +55,9 @@ namespace Quest.Lab
             {
                 Number = "1.5", Concept = "Where two rules give the same value", Marks = 3, Level = 3, Unit = "km", Ask = "For which distance do both services cost the same?", Reply = Reply.Exact($"{meet}"), Slips = { new Slip { Code = "terms-added-across", Typed = () => new Fraction(cB - cA, mA + mB).ToString(), Help = $"Take `{mB}x` away from both sides. What is `{mA}x - {mB}x`?" } }, Working = () => new[] { $"`{mA}x + {cA} = {mB}x + {cB}`", $"`{mA - mB}x = {cB - cA}`", $"`x = {meet}`" }, Show = See("Both costs must be equal. Write an equation with the two rules."), Prove = See("Here both points lie at the same height.", meet)
             });
-            bool b = far > meet; Questions.Add(new Question
+            int go = far > meet ? far + 1 : far - 1; bool b = go > meet; Questions.Add(new Question
             {
-                Number = "1.6", Concept = "Use your answer to decide", Marks = 1, Level = 2, Ask = $"Nandi goes on a trip of {far} km. Which service costs less?", Options = new[] { b ? "Service B" : "Service A", b ? "Service A" : "Service B", "Both cost the same" }, Why = $"A costs R{mA * far + cA}, and B costs R{mB * far + cB}.", Show = See("Compare the costs for this distance.", far)
+                Number = "1.6", Concept = "Use your answer to decide", Marks = 1, Level = 2, Ask = $"Nandi goes on a trip of {go} km. Which service costs less?", Options = new[] { b ? "Service B" : "Service A", b ? "Service A" : "Service B", "Both cost the same" }, Why = $"A costs R{mA * go + cA}, and B costs R{mB * go + cB}.", Show = See("Compare the costs for this distance.", go)
             });
             Questions.Add(new Question
             {

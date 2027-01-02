@@ -11,18 +11,19 @@ namespace Quest.Lab
     public static class Teaches
     {
         static readonly Dictionary<string, (string main, Dictionary<string, string> other)> All = new Dictionary<string, (string, Dictionary<string, string>)>();
-        static readonly List<string> Order = new List<string>();
+        static readonly List<string> Order = new List<string>(); static int grade = 12; static readonly Dictionary<string, int> Grades = new Dictionary<string, int>();
 
         static void Add(string problem, string main, params string[] others)
         {
             if (All.ContainsKey(problem)) throw new InvalidOperationException(problem + " has two lines.");
             var other = new Dictionary<string, string>();
             foreach (var line in others) { int at = line.IndexOf(": ", StringComparison.Ordinal); foreach (var concept in line.Substring(at + 2).Split('|')) other[concept.Trim()] = line.Substring(0, at); }
-            All[problem] = (main, other); Order.Add(problem);
+            All[problem] = (main, other); Order.Add(problem); Grades[problem] = grade;
         }
 
         static Teaches()
         {
+            GradeNine(); grade = 12;
             // ---- Algebra
             Add("exam-algebra-garden-path", "algebra-tiles", "share-the-bus: Write a length with x | Reject a root that doesn't fit", "tunnel-inequality: A quadratic inequality in a real place", "roots-and-water-level: Quadratic formula in a problem");
             Add("exam-algebra-two-pumps", "share-the-bus", "roots-and-water-level: The quadratic formula | Prove that roots are always real");
@@ -141,6 +142,27 @@ namespace Quest.Lab
             Add("exam-euclid-last-rider", "similar-shadows", "angle-at-centre: Three other angles equal to x", "tangent-chord-swing: A tangent parallel to a side");
         }
 
+        /// <summary>The same for Grade 9, from docs/atp-coverage-maths-grade-9.md.</summary>
+        static void GradeNine()
+        {
+            grade = 9;
+            Add("exam-money-sewing", "money-grows", "share-and-rate: Simplify a ratio | Share in a ratio | Exchange rate | Work with a rate");
+            Add("exam-integers-mine", "integer-steps");
+            Add("exam-exponents-paper", "exponent-stacks");
+            Add("exam-patterns-tables", "pattern-builder", "line-graphs: A pattern as a graph");
+            Add("exam-functions-trip", "pattern-builder", "equation-balance: Where two rules give the same value", "line-graphs: From a rule to its graph");
+            Add("exam-algebra-kraal", "garden-beds", "cut-the-square: Factorise to find a side | Factorise, and then divide");
+            Add("exam-equations-hall", "equation-balance", "algebra-tiles: An area that leads to a quadratic equation");
+            Add("exam-graphs-two-tanks", "line-graphs", "equation-balance: Where two graphs meet");
+            Add("exam-angles-footbridge", "angle-detective", "triangle-corners: Names of triangles | Angles of an isosceles triangle between parallel lines | Make a triangle equilateral");
+            Add("exam-triangles-river", "twin-triangles", "triangle-corners: An angle in a right-angled triangle", "scaled-triangles: Prove that triangles are similar | Calculate a side with a ratio", "measure-shapes: Pythagoras in a story");
+            Add("exam-measurement-playground", "measure-shapes", "circle-slices: Area of a half circle | Perimeter of a composite shape", "nets-and-solids: Volume from an area");
+            Add("exam-objects-tank", "nets-and-solids");
+            Add("exam-transformations-wall", "move-the-shape", "measure-shapes: Area on a grid");
+            Add("exam-data-mealies", "data-story");
+            Add("exam-chance-two-boxes", "many-tries");
+        }
+
         // ---- the Mathematics items of the catalogue, made once
         class Item { public string Title, Topic; public bool Exam; }
         static Dictionary<string, Item> items; static List<string> ids;
@@ -150,32 +172,36 @@ namespace Quest.Lab
             {
                 if (items != null) return items;
                 var all = new Dictionary<string, Item>(); ids = new List<string>();
-                foreach (var make in Catalogue.All) { var e = make(); if (e.Subject != "Mathematics" || e.SchoolGrade != 12) continue; all[e.Id] = new Item { Title = e.Title, Topic = e.Topic, Exam = e.Kind == Kind.Exam }; ids.Add(e.Id); }
+                foreach (var make in Catalogue.All) { var e = make(); if (e.Subject != "Mathematics" || e.SchoolGrade != 12 && e.SchoolGrade != 9) continue; all[e.Id] = new Item { Title = e.Title, Topic = e.Topic, Exam = e.Kind == Kind.Exam }; ids.Add(e.Id); }
                 return items = all;
             }
         }
         /// <summary>Whether the lab has this Mathematics item now.</summary>
-        public static bool Has(string id) => Items.ContainsKey(id ?? "");
-        public static string Title(string id) => Items.TryGetValue(id ?? "", out var x) ? x.Title : "";
+        public static bool Has(string id) => Items.ContainsKey(id ?? "") || Grade9Section.Is(id);
+        public static string Title(string id) => Items.TryGetValue(id ?? "", out var x) ? x.Title : Grade9Section.Is(id) ? Grade9Section.TitleOf(id) + " in a mock paper" : "";
         public static bool IsProblem(string id) => Items.TryGetValue(id ?? "", out var x) && x.Exam;
 
         /// <summary>Whether the table has a line for this exam problem.</summary>
         public static bool Lists(string problem) => All.ContainsKey(problem);
         /// <summary>The Concepts that the line of a problem names, for the test.</summary>
         public static IEnumerable<string> Named(string problem) => All[problem].other.Keys;
-        public static IEnumerable<string> Listed => Order;
+        public static IEnumerable<string> Listed => ListedFor(12);
+        public static IEnumerable<string> ListedFor(int grade) => Order.Where(p => Grades[p] == grade);
 
         /// <summary>The activity that teaches a question. An activity teaches its own questions. "" if the lab doesn't have the item.</summary>
         public static string Activity(string id, string concept)
         {
-            if (!Has(id)) return "";
+            if (!Has(id)) return ""; if (Grade9Section.Is(id)) return Grade9Bank.Find(concept)?.Activity ?? "";
             if (!IsProblem(id)) return id;
             if (All.TryGetValue(id, out var line)) return line.other.TryGetValue(concept ?? "", out var other) ? other : line.main;
             string topic = Items[id].Topic; return ids.FirstOrDefault(x => !Items[x].Exam && Items[x].Topic == topic) ?? "";
         }
 
+        /// <summary>The topic of a question of a section that asks all topics. Null for every other item: then it is the topic of the item.</summary>
+        public static string Topic(string id, string concept) => Grade9Section.Is(id) ? Grade9Bank.Find(concept)?.Topic : null;
+
         /// <summary>The exam problems that ask what an activity teaches, with those that ask most of it first. Some activities have none, such as pyramid schemes.</summary>
-        public static string[] Problems(string activity) =>
-            Order.Where(p => Has(p) && (All[p].main == activity || All[p].other.ContainsValue(activity))).OrderBy(p => All[p].main == activity ? 0 : 1).ToArray();
+        public static string[] Problems(string activity, int grade = 12) =>
+            ListedFor(grade).Where(p => Has(p) && (All[p].main == activity || All[p].other.ContainsValue(activity))).OrderBy(p => All[p].main == activity ? 0 : 1).ToArray();
     }
 }

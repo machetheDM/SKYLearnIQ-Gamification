@@ -27,7 +27,7 @@ namespace Quest.Lab
     }
 
     /// <summary>
-    /// A practice paper of 150 marks, put together from the exam problems. The learner answers, may change every answer, and hands it in once. Until then nothing is marked
+    /// A practice paper of 150 marks (Grade 12) or 75 marks (Grade 9), put together from the exam problems, and in Grade 9 from a bank of short questions too. The learner answers, may change every answer, and hands it in once. Until then nothing is marked
     /// and nothing is shown. See "Mock papers" in docs/maths-authoring.md.
     /// </summary>
     public class MockPaper
@@ -36,6 +36,11 @@ namespace Quest.Lab
         public const string Notice = "This is a practice paper made by SKYLearnIQ. It is not a paper of the Department of Basic Education.";
 
         public int Number { get; private set; }
+        /// <summary>12 or 9.</summary>
+        public int Grade { get; private set; } = 12;
+        /// <summary>The time and the marks of a whole paper of a grade.</summary>
+        public static double TimeOf(int grade) => grade == 9 ? Grade9Paper.Time : Time;
+        public static int MarksOf(int grade) => grade == 9 ? Grade9Paper.Marks : PaperPlan.Marks;
         public int Seed { get; private set; }
         public PaperPart[] Parts { get; private set; } = new PaperPart[0];
         /// <summary>The seconds that are left.</summary>
@@ -45,7 +50,7 @@ namespace Quest.Lab
         /// <summary>The time was over before the learner handed it in.</summary>
         public bool TimeUp => Done && Left <= 0;
 
-        public string Title => $"Mathematics: practice paper {Number}";
+        public string Title => $"{MathsShelves.FieldOf(Grade)}: practice paper {Number}";
         /// <summary>The time that is left, as 2:59:59.</summary>
         public string Clock { get { int s = (int)Math.Ceiling(Left); return $"{s / 3600}:{s / 60 % 60:00}:{s % 60:00}"; } }
         public IEnumerable<Question> Questions => Parts.SelectMany(p => p.Questions);
@@ -59,11 +64,12 @@ namespace Quest.Lab
 
         MockPaper() { }
 
-        /// <summary>Paper 1 or 2. The same seed gives the same paper.</summary>
-        public static MockPaper Make(int paper, int seed)
+        /// <summary>Paper 1 or 2 of Grade 12 or Grade 9. The same seed gives the same paper.</summary>
+        public static MockPaper Make(int paper, int seed, int grade = 12)
         {
-            if (paper != 1 && paper != 2) throw new ArgumentException("There is a Paper 1 and a Paper 2.");
-            var random = new Random(unchecked(seed * 31 + paper)); var made = new MockPaper { Number = paper, Seed = seed };
+            if (paper != 1 && paper != 2) throw new ArgumentException("There is a Paper 1 and a Paper 2."); if (grade != 12 && grade != 9) throw new ArgumentException("There are no mock papers for Grade " + grade);
+            var random = new Random(unchecked(seed * 31 + paper)); var made = new MockPaper { Number = paper, Seed = seed, Grade = grade, Left = TimeOf(grade) };
+            if (grade == 9) { made.Parts = Grade9Paper.Choose(paper, random).Select((c, i) => Part(i + 1, c.id, c.seed, c.numbers)).ToArray(); return made; }
             made.Parts = PaperPlan.Choose(paper, random).Select((c, i) => Part(i + 1, c.id, random.Next(1, 1000000), c.numbers)).ToArray();
             return made;
         }
@@ -144,11 +150,21 @@ namespace Quest.Lab
         public int AddTo(Progress progress, DateTime day)
         {
             if (!Done || Kept > 0) return Kept;
+            if (progress.Grade != Grade) return 0;
             Kept = progress.NextPaper; foreach (var p in Parts) progress.Add(p.Problem, day, Kept); return Kept;
         }
 
         /// <summary>The marks of each topic, in the order of the paper.</summary>
-        public (string name, int got, int marks)[] Topics => Parts.GroupBy(p => p.Topic).Select(g => (g.Key, g.Sum(p => p.Got), g.Sum(p => p.Marks))).ToArray();
+        public (string name, int got, int marks)[] Topics
+        {
+            get
+            {
+                var rows = Parts.SelectMany(p => p.Questions.Select(q => (topic: TopicOf(p, q), q))).GroupBy(x => x.topic).Select(g => (g.Key, g.Sum(x => x.q.Got), g.Sum(x => x.q.Marks)));
+                return (Grade == 12 ? rows : rows.OrderBy(r => MathsShelves.Of(Grade).Order(r.Key))).ToArray();
+            }
+        }
+        /// <summary>A section with short questions has questions on all the topics of its paper.</summary>
+        static string TopicOf(PaperPart p, Question q) => p.Problem is Grade9Section ? Grade9Bank.Find(q.Concept).Topic : p.Topic;
         static readonly string[] LevelNames = { "Knowledge", "Routine procedures", "Complex procedures", "Problem solving" };
         /// <summary>The marks at each of the four levels of the exam guidelines.</summary>
         public (string name, int got, int marks)[] Levels => LevelNames.Select((n, i) => (n, Questions.Where(q => q.Level == i + 1).Sum(q => q.Got), Questions.Where(q => q.Level == i + 1).Sum(q => q.Marks))).ToArray();
@@ -182,7 +198,7 @@ namespace Quest.Lab
         public string ToText()
         {
             KeepDrawings();
-            var lines = new List<string> { Head, $"paper {Int(Number)} {Int(Seed)} {Int((int)Math.Ceiling(Left))} {(Done ? 1 : 0)} {Int(Kept)}" };
+            var lines = new List<string> { Head, $"paper {Int(Number)} {Int(Seed)} {Int((int)Math.Ceiling(Left))} {(Done ? 1 : 0)} {Int(Kept)}{(Grade == 12 ? "" : " " + Int(Grade))}" };
             foreach (var p in Parts)
             {
                 lines.Add($"part {p.Problem.Id} {Int(p.Problem.Seed)} {string.Join(" ", p.Asked)}");
@@ -197,8 +213,9 @@ namespace Quest.Lab
             if (string.IsNullOrEmpty(text) || text.Length > 200000) return null;
             text = text.Replace("\r", "").TrimEnd(); int end = text.LastIndexOf("\nend ", StringComparison.Ordinal); if (end < 0 || Sum(text.Substring(0, end)) != text.Substring(end + 5)) return null;
             var lines = text.Substring(0, end).Split('\n'); if (lines.Length < 3 || lines[0] != Head) return null;
-            var first = lines[1].Split(' '); if (first.Length != 6 || first[0] != "paper" || !Whole(first[1], out int number) || number < 1 || number > 2 || !Whole(first[2], out int seed) || !Whole(first[3], out int left) || left < 0 || left > Time || first[4] != "0" && first[4] != "1" || !Whole(first[5], out int kept) || kept < 0 || kept > 0 && first[4] == "0") return null;
-            var paper = new MockPaper { Number = number, Seed = seed, Left = left, Kept = kept }; var parts = new List<PaperPart>(); var answers = new List<(string number, string value)>();
+            var first = lines[1].Split(' '); int grade = 12; if (first.Length == 7 && !(Whole(first[6], out grade) && grade == 9)) return null;
+            if (first.Length < 6 || first.Length > 7 || first[0] != "paper" || !Whole(first[1], out int number) || number < 1 || number > 2 || !Whole(first[2], out int seed) || !Whole(first[3], out int left) || left < 0 || left > TimeOf(grade) || first[4] != "0" && first[4] != "1" || !Whole(first[5], out int kept) || kept < 0 || kept > 0 && first[4] == "0") return null;
+            var paper = new MockPaper { Number = number, Seed = seed, Grade = grade, Left = left, Kept = kept }; var parts = new List<PaperPart>(); var answers = new List<(string number, string value)>();
             foreach (string line in lines.Skip(2))
             {
                 var w = line.Split(' ');
@@ -206,7 +223,7 @@ namespace Quest.Lab
                 else if (w[0] == "answer" && w.Length == 3) answers.Add((w[1], w[2]));
                 else return null;
             }
-            paper.Parts = parts.ToArray(); if (paper.Total != PaperPlan.Marks || parts.Any(p => MathsTopic.PaperOf(p.Topic) != number)) return null;
+            paper.Parts = parts.ToArray(); if (paper.Total != MarksOf(grade) || parts.Any(p => p.Problem.SchoolGrade != grade || p.Problem.PaperNumber != number)) return null;
             foreach (var (n, value) in answers) { var p = parts.FirstOrDefault(x => x.Questions.Any(q => q.Number == n)); if (p == null || !Unpack(p, p.Questions.First(q => q.Number == n), value)) return null; }
             if (first[4] == "1" || left == 0) paper.HandIn();
             return paper;

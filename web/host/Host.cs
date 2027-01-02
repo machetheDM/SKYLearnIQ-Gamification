@@ -165,12 +165,15 @@ public static partial class Host
 #endif
 
     // ---- the learner's progress in Mathematics. The page keeps the text on the device.
-    static Progress progress = new Progress();
+    static int grade = 12; static Progress progress = new Progress();
+    /// <summary>The grade whose progress and mock papers the page uses from now on. The page loads the progress of that grade after it.</summary>
+    [JSExport]
+    public static void Grade(int number) { grade = number; progress = new Progress(grade); paper = null; }
     static DateTime Day(string day) => DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : DateTime.Today;
 
     /// <summary>Takes over the text that the page kept. False when some of it can't be read.</summary>
     [JSExport]
-    public static bool LoadProgress(string text) { progress = Progress.FromText(text); return progress.ReadInFull; }
+    public static bool LoadProgress(string text) { progress = Progress.FromText(text, grade); return progress.ReadInFull; }
     /// <summary>Adds the open item when it is finished, and returns the text to keep, or "" when there is nothing to add. Day is the learner's own date, as 2027-03-31.</summary>
     [JSExport]
     public static string AddProgress(string day) => progress.Add(e, Day(day)) == null ? "" : progress.ToText();
@@ -191,10 +194,10 @@ public static partial class Host
     [JSExport]
     public static string PaperNotice() => MockPaper.Notice;
     [JSExport]
-    public static void PaperMake(int number, int seed) => paper = MockPaper.Make(number, seed);
+    public static void PaperMake(int number, int seed) => paper = MockPaper.Make(number, seed, grade);
     /// <summary>Opens a paper that the page kept. False when it can't be read, and then nothing changes.</summary>
     [JSExport]
-    public static bool PaperRead(string text) { var p = MockPaper.FromText(text); if (p != null) paper = p; return p != null; }
+    public static bool PaperRead(string text) { var p = MockPaper.FromText(text); if (p == null || p.Grade != grade) return false; paper = p; return true; }
     [JSExport]
     public static string PaperText() => paper.ToText();
     /// <summary>The paper without the answers. It has marks only after it is handed in.</summary>
