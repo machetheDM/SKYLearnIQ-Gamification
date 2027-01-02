@@ -18,6 +18,23 @@ public static partial class LabTests
 
     public static IEnumerable<(string, Action)> Grade10ExamProblems()
     {
+        yield return ("exam-g10-trig-school-ramp: the sides, angles and ratios agree with the ramp and the drone in the problem", () =>
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var b = new Bench("exam-g10-trig-school-ramp", seed); string at = $"seed {seed}: "; ModelsAndSlips(b, at); var e = (ExamProblem)b.E;
+                Question Q(string n) => b.E.Questions.First(q => q.Number == n); double A(string n) => Expr.Read(Q(n).Reply.Model.Replace(",", ".")).Value; double D(double v) => v * Math.PI / 180;
+                var p0 = NumbersList(e.Problem[0]); double h = p0[0], a = p0[1], r = A("1.1"); Close(r * r, a * a + h * h, 1e-9, at + "1.1"); Close(A("1.2"), r / h, 1e-9, at + "1.2"); Close(A("1.3"), Math.Round(Math.Atan(h / a) * 180 / Math.PI, 2), 1e-9, at + "1.3");
+                var special = new Dictionary<string, double> { ["2 sin 30° + tan^2 60°"] = 4, ["cos 60° xx tan 45° + sin^2 45°"] = 1, ["tan 30° xx sin 60° - cos^2 30°"] = -0.25, ["4 sin 45° xx cos 45° - tan 45°"] = 1 };
+                Close(A("1.4"), special[Notation.Split(Q("1.4").Ask)[1]], 1e-9, at + "1.4");
+                Is(Math.Abs(2 * Math.Sin(D(30)) + Math.Pow(Math.Tan(D(60)), 2) - 4) + Math.Abs(Math.Cos(D(60)) + 0.5 - 1) + Math.Abs(Math.Tan(D(30)) * Math.Sin(D(60)) - 0.75 + 0.25) + Math.Abs(4 * Math.Sin(D(45)) * Math.Cos(D(45)) - 2) < 1e-9, "the table of special angles");
+                var m = System.Text.RegularExpressions.Regex.Match(Q("1.5").Ask.Replace(",", "."), @"theta \+ (\d+)°\) = ([\d.]+)"); Is(m.Success, at + "read 1.5: " + Q("1.5").Ask); double sh = double.Parse(m.Groups[1].Value), rhs = double.Parse(m.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture), t5 = A("1.5");
+                Is(Math.Abs(2 * Math.Sin(D(t5 + sh)) - rhs) < 0.001 && t5 > 0 && t5 < 90, at + "1.5 solves the equation");
+                var p1 = NumbersList(e.Problem[1].Replace("−", "-")); double px = p1[0], pr = p1[1], k = A("1.6"); Close(px * px + k * k, pr * pr, 1e-9, at + "1.6");
+                double py = e.Problem[1].Contains("−k") ? -k : k; Is(px < 0 || py < 0, at + "past 90°"); Close(A("1.7"), px / pr + py / px, 1e-9, at + "1.7");
+                var m8 = System.Text.RegularExpressions.Regex.Match(Q("1.8").Ask, @"(\d+) sec x [-−] (\d+) = (\d+)"); Close(double.Parse(m8.Groups[1].Value) / Math.Cos(D(A("1.8"))) - double.Parse(m8.Groups[2].Value), double.Parse(m8.Groups[3].Value), 1e-9, at + "1.8");
+            }
+        });
         yield return ("exam-g10-probability-clubs-venn: the Venn diagram adds up, and every probability agrees with the numbers in the problem", () =>
         {
             for (int seed = 1; seed <= 200; seed++)

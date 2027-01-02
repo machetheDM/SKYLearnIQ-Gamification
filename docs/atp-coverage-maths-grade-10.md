@@ -113,3 +113,4 @@ together from these.
 | `exam-g10-functions-club-logo` | 1 | An exponential graph and a hyperbola with the same asymptote: intercepts, the asymptote and range, `k` from a point, where one graph is above the other, an axis of symmetry |
 | `exam-g10-finance-savings-plan` | 1 | Simple and compound interest compared, a hire purchase instalment, inflation, an exchange rate, the rate of simple interest |
 | `exam-g10-probability-clubs-venn` | 1 | A Venn diagram with an unknown, probabilities from it, the addition rule, mutually exclusive and complementary events, relative frequency |
+| `exam-g10-trig-school-ramp` | 2 | Pythagoras, a reciprocal ratio, an angle from two sides, special angles without a calculator, equations with a calculator and with sec, ratios of an angle past 90° from a point |
