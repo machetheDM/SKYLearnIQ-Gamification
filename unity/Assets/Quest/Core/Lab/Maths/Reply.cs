@@ -93,7 +93,7 @@ namespace Quest.Lab
     }
 
     /// <summary>How an expression must be written.</summary>
-    public enum Form { Any, Factors, NoBrackets }
+    public enum Form { Any, Factors, NoBrackets, Fully }   // Fully: a product that can't be factorised further (Grade 10)
 
     class ExactReply : Reply
     {
@@ -128,6 +128,9 @@ namespace Quest.Lab
     class ExpressionReply : Reply
     {
         public Form Form;
+        /// <summary>The number of factors with a letter in a product: x(x − 2)² has three.</summary>
+        static int Pieces(Expr x) => x.Op == "*" ? x.Of.Sum(Pieces) : x.Op == "neg" ? Pieces(x.Of[0])
+            : x.Op == "^" && x.Of[1].Vars().Count == 0 && x.Of[0].Vars().Count > 0 ? (int)Math.Round(x.Of[1].Value) * Pieces(x.Of[0]) : x.Vars().Count > 0 ? 1 : 0;
         protected override Verdict Compare(string typed, string right)
         {
             string Side(string s) { int i = s.LastIndexOf('='); return i >= 0 ? s.Substring(i + 1) : s; }        // f'(x) = 2x + 1 is fine
@@ -136,7 +139,8 @@ namespace Quest.Lab
             if (odd != null && known.Count > 0) return Verdict.Unread($"There is a letter {odd} in your answer. Use {string.Join(" and ", known.OrderBy(n => n))}.");
             if (!Expr.Same(e, r)) return Verdict.Wrong();
             bool sum = false; e.Walk(x => { if ((x.Op == "*" || x.Op == "^") && x.Of.Any(y => y.IsSum) && x.Of[x.Of.Length - 1].Vars().Count == 0 | x.Op == "*") sum = true; });
-            if (Form == Form.Factors && e.IsSum) return Verdict.Again("That is equal to the right answer. Now write it as a product of factors.");
+            if ((Form == Form.Factors || Form == Form.Fully) && e.IsSum) return Verdict.Again("That is equal to the right answer. Now write it as a product of factors.");
+            if (Form == Form.Fully && Pieces(e) < Pieces(r)) return Verdict.Again("That is equal to the right answer, but one of its factors can still be factorised. Factorise fully.");
             if (Form == Form.NoBrackets && sum) return Verdict.Again("That is equal to the right answer. Now multiply out the brackets.");
             if (e.Size > r.Size * 2 + 4) return Verdict.Again("That is equal to the right answer. Now simplify it.");
             return Verdict.Right();

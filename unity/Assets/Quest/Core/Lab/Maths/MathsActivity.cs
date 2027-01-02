@@ -9,7 +9,7 @@ namespace Quest.Lab
             Finance = "Finance, growth and decay", Calculus = "Differential calculus", Probability = "Counting and probability",
             Statistics = "Statistics and regression", Analytical = "Analytical geometry", Trigonometry = "Trigonometry", Euclid = "Euclidean geometry";
         public static readonly string[] Paper1 = { Algebra, Patterns, Functions, Finance, Calculus, Probability }, Paper2 = { Statistics, Analytical, Trigonometry, Euclid };
-        public static int PaperOf(string topic) => Array.IndexOf(Paper1, topic) >= 0 ? 1 : Array.IndexOf(Paper2, topic) >= 0 ? 2 : throw new ArgumentException("There is no Mathematics topic " + topic);
+        public static int PaperOf(string topic) => Array.IndexOf(Paper1, topic) >= 0 || Array.IndexOf(Grades.Grade10Paper1, topic) >= 0 ? 1 : Array.IndexOf(Paper2, topic) >= 0 || Array.IndexOf(Grades.Grade10Paper2, topic) >= 0 ? 2 : throw new ArgumentException("There is no Mathematics topic " + topic);
     }
 
     /// <summary>

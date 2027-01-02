@@ -187,7 +187,10 @@ public static partial class LabTests
             Is(id.StartsWith("exam-"), id + ": start the id with exam-");
             Is(!e.HasTable || e.Subject == "Mathematics", id + ": an exam problem has no table"); foreach (var p in e.Problem) if (e.Subject == "Mathematics") MathsText(id + " problem", p);
             Is(e.Problem.Length >= 1 && e.Problem.All(p => p != "" && p.Length < 600) && !string.Concat(e.Problem).Contains("NaN"), id + ": the problem's words");
-            Is(e.PastPapers.Length >= 1 && e.PastPapers.All(p => System.Text.RegularExpressions.Regex.IsMatch(p, @"^NSC (November|May/June|February/March) 20\d\d P[12], question \d+(\.\d+)*( and \d+(\.\d+)*)?$")), id + ": write past papers as NSC November 2024 P1, question 3");
+            // Grade 10 has no NSC papers: its problems name provincial and school papers, by question where the notes of the reading give one, or by topic.
+            Is(e.PastPapers.Length >= 1 && e.PastPapers.All(p => e is IGrade10
+                ? System.Text.RegularExpressions.Regex.IsMatch(p, @"^[A-Z][A-Za-z .]* (November|June) 20\d\d Grade 10 P[12](, questions? \d+(\.\d+)*( and \d+(\.\d+)*)?| \([a-z ,]+\))$")
+                : System.Text.RegularExpressions.Regex.IsMatch(p, @"^NSC (November|May/June|February/March) 20\d\d P[12], question \d+(\.\d+)*( and \d+(\.\d+)*)?$")), id + (e is IGrade10 ? ": write Grade 10 past papers as GP November 2022 Grade 10 P1, question 4, or with the topic in brackets" : ": write past papers as NSC November 2024 P1, question 3"));
             Is(e.Questions.Count >= 4 && e.Total >= 8 && e.Total <= 24, $"{id}: {e.Questions.Count} questions for {e.Total} marks");
             Is(e.Questions.All(q => System.Text.RegularExpressions.Regex.IsMatch(q.Number, @"^1(\.\d+)+$")) && e.Questions.Select(q => q.Number).Distinct().Count() == e.Questions.Count, id + ": number the questions 1.1, 1.2, 1.2.1");
             Is(e.Questions.Count(q => q.Show != null) * 2 >= e.Questions.Count, id + ": at least half of the questions need Show");

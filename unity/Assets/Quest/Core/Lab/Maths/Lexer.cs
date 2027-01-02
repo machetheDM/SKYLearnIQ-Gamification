@@ -27,11 +27,12 @@ namespace Quest.Lab
         static readonly (string word, string text)[] Words = new[]
         {
             ("alpha", "α"), ("beta", "β"), ("gamma", "γ"), ("theta", "θ"), ("omega", "ω"), ("sigma", "σ"), ("phi", "φ"), ("Delta", "Δ"), ("pi", "π"),
+            ("cosec", "cosec"), ("sec", "sec"), ("cot", "cot"),     // the reciprocal ratios of Grade 10, only as whole words
             ("sin", "sin"), ("cos", "cos"), ("tan", "tan"), ("log", "log"), ("lim", "lim"), ("sum", "sum"), ("sqrt", "sqrt"), ("root", "root"),
             ("hat", "hat"), ("bar", "bar"), ("col", "col"), ("elem", "∈"), ("perp", "⊥"), ("ang", "∠"), ("tri", "Δ"), ("deg", "°"), ("or", "or"), ("and", "and"),
             ("xx", "×"), ("oo", "∞"), ("RR", "ℝ"), ("ZZ", "ℤ"), ("NN", "ℕ")
         };
-        static readonly HashSet<string> Names = new HashSet<string> { "sin", "cos", "tan", "log", "lim", "sum", "sqrt", "root", "hat", "bar", "col", "or", "and" };
+        static readonly HashSet<string> Names = new HashSet<string> { "sin", "cos", "tan", "cosec", "sec", "cot", "log", "lim", "sum", "sqrt", "root", "hat", "bar", "col", "or", "and" };
         // Longer signs come first.
         static readonly (string typed, string text)[] Signs = new[]
         {
@@ -63,7 +64,7 @@ namespace Quest.Lab
                 }
                 if (IsLetter(c))
                 {
-                    var word = Words.FirstOrDefault(w => string.CompareOrdinal(line, i, w.word, 0, w.word.Length) == 0);
+                    var word = Words.FirstOrDefault(w => string.CompareOrdinal(line, i, w.word, 0, w.word.Length) == 0 && !(Whole.Contains(w.word) && i + w.word.Length < line.Length && IsLetter(line[i + w.word.Length])));
                     if (word.word == null) { Add(TokenKind.Letter, c.ToString()); i++; }
                     else { Add(Names.Contains(word.text) ? TokenKind.Name : IsLetter(word.text[0]) && word.text[0] != 'Δ' ? TokenKind.Letter : TokenKind.Sign, word.text); i += word.word.Length; }
                     continue;
@@ -79,6 +80,7 @@ namespace Quest.Lab
             return all;
         }
 
+        static readonly HashSet<string> Whole = new HashSet<string> { "cosec", "sec", "cot" };
         static bool IsLetter(char c) => c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= 'α' && c <= 'ω' || c == 'Δ';
 
         /// <summary>The length of the number at a place: 12, 0,25, 0.25 or 12 500,00.</summary>

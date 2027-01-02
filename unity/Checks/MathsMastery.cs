@@ -9,7 +9,7 @@ using Quest.Lab;
 public static partial class LabTests
 {
     static readonly DateTime MasteryDay = new DateTime(2026, 5, 4);
-    static readonly Dictionary<string, Func<Experiment>> MasteryItems = Catalogue.All.Select(make => (make, e: make())).Where(x => x.e.Subject == "Mathematics").ToDictionary(x => x.e.Id, x => x.make);
+    static readonly Dictionary<string, Func<Experiment>> MasteryItems = Catalogue.All.Select(make => (make, e: make())).Where(x => x.e.Subject == "Mathematics" && !(x.e is IGrade10)).ToDictionary(x => x.e.Id, x => x.make);
     static readonly string[] MasteryTopics = MathsTopic.Paper1.Concat(MathsTopic.Paper2).ToArray();
     static string[] ProblemsOf(string topic) => MasteryItems.Where(x => x.Key.StartsWith("exam-") && x.Value().Topic == topic).Select(x => x.Key).ToArray();
 
